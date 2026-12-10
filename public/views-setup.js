@@ -5,6 +5,8 @@
 import { h, raw, openSheet, closeSheet, sheetOpen, toast, buzzOk, chip, meter } from './ui.js';
 import { S, ACT, CHG, INPUT, render, go, putItem, item, itemsOf, ctx, saveSettings, ls } from './state.js';
 import { uid } from './shared.js';
+import { V1_SPORTS } from './v1.js';
+import { showAllSports, setShowAllSports } from './sportprefs.js';
 import { AVOID_ZONES, keywordCaps } from './intentions.js';
 import { MY, isMine, matchOption, minutesOf, fmtMinutes, resolveChoice, cleanLabel } from './choices.js';
 import { mine, addField, onChoice } from './views-choices.js';
@@ -138,7 +140,10 @@ CHG.setOther = (el) => {
   if (!a || !st || !String(text).trim()) return;
   const bad = (m) => toast(m, 4500, 'bad');
   switch (st.other) {
-    case 'sport': { const id = ownSport(text); if (!id) return bad('Écris le nom du sport (au moins deux lettres).'); a.acts = [...new Set([...(a.acts || []), id])]; toast(ACTIVITIES[id] ? `« ${ACTIVITIES[id].label} » coché.` : `« ${cleanLabel(text, 60)} » ajouté à tes sports.`); break; }
+    case 'sport': { const id = ownSport(text); if (!id) return bad('Écris le nom du sport (au moins deux lettres).'); a.acts = [...new Set([...(a.acts || []), id])];
+      // Sport v1 : natation et sports libres sont masqués par défaut ; les écrire soi-même, c'est les demander (on les affiche).
+      const extra = !V1_SPORTS.includes(id) && !showAllSports(); if (extra) setShowAllSports(true);
+      toast((ACTIVITIES[id] ? `« ${ACTIVITIES[id].label} » coché.` : `« ${cleanLabel(text, 60)} » ajouté à tes sports.`) + (extra ? ' Les sports en dehors des 4 de base sont maintenant affichés (Profil › Mes sports).' : ''), 5000); break; }
     case 'minutes': { const n = minutesOf(text, { min: 5, max: 300 }); if (!n) return bad('Écris une durée entre 5 min et 5 h (ex. 75 ou 1 h 15).'); a.minutes = String(n); break; }
     case 'count': { const n = Math.round(Number(String(text).replace(',', '.'))); if (!(n >= 1 && n <= 14)) return bad('Écris un nombre de séances entre 1 et 14.'); a.perWeek = String(n); break; }
     case 'place': { const n = cleanLabel(text, 60); if (n.length < 2) return bad('Écris le nom du lieu.'); const t = matchOption(n, Object.entries(ENV_TYPES).filter(([k]) => k !== 'autre')); if (t) a.places = [...new Set([...(a.places || []), t.key])]; else a.placesOwn = [...new Set([...(a.placesOwn || []), n])].slice(0, 6); break; }

@@ -1,4 +1,5 @@
 import { advancedUI, comparisonView } from './views-experience.js';
+import { checkCard } from './views-check.js';
 import { visibleEx, exHidden } from './sportprefs.js';
 import { registerPaths } from './pathlinks.js';
 // views-library.js — Bibliothèque : mes séances (création, édition, modèles, archives), générateur avec simulation,
@@ -313,6 +314,7 @@ function vEditor(s, mode) {
     ${shared ? h`<div class="card flat warn-b small">Tu modifies une contribution de la bibliothèque commune${S.sharedDraft.admin ? ' en tant qu’administrateur' : ''}. Les copies déjà faites par d’autres ne changeront pas.</div>` : ''}
     ${s.origin ? h`<p class="tiny muted">Copie indépendante de « ${s.origin.author || 'bibliothèque'} » (${s.origin.kind === 'common' ? 'commune' : s.origin.kind === 'link' ? 'lien partagé' : 'publique'}) du ${fmtDay(s.origin.copiedAt)} : modifiable librement, l’original n’est jamais modifié.</p>` : ''}
     ${empty ? '' : sessionBrief(s, { edit: !shared })}
+    ${empty ? '' : checkCard(s)}
     <div class="card"><div class="row"><input type="text" data-change="sEmoji" value="${s.emoji}" maxlength="4" class="emoji-in" aria-label="Emoji"><input type="text" data-change="sName" value="${s.name}" maxlength="100" aria-label="Nom de la séance"></div>
       ${empty ? (meta ? h`<div class="muted small">${meta}</div>` : '') : h`<div class="muted small">~${sessionMinutes(s)} min · ${s.exercises.length} exercice${s.exercises.length > 1 ? 's' : ''} ${levelTag(lv)}${meta ? h` · ${meta}` : ''}</div>`}
       <label>Notes <span class="tiny muted">(facultatif)</span><textarea data-change="sNotes" maxlength="1200" placeholder="Consignes générales, objectifs, remarques…">${s.notes.find((n) => n.title === 'Notes')?.text || ''}</textarea></label>

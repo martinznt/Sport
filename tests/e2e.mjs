@@ -592,7 +592,7 @@ const cpFinish = async () => { await cpTo(6); if(await a.count('[data-act=cpKeep
 // 8.35 : « Plus de contrôle » n'existe plus. À l'étape 1, des cases « ce que je choisis moi-même » montrent les étapes
 // correspondantes ; ces parcours cochent les cinq cases pour garder les 6 étapes qu'ils parcourent.
 const cpMore = async () => {};
-const cpChooseAll = async (on = true) => { for (const k of ['aims', 'phases', 'durations', 'exercises', 'improve']) { const box = A.locator(`input[data-change=cpChoose][data-id=${k}]`); if (await box.count() && (await box.isChecked()) !== on) { await box.click(); await A.waitForTimeout(80); } } };
+const cpChooseAll = async (on = true) => { if(await A.locator('#cp-more:not([open]) > summary').count())await A.click('#cp-more > summary'); for (const k of ['aims', 'phases', 'durations', 'exercises', 'improve']) { const box = A.locator(`input[data-change=cpChoose][data-id=${k}]`); if (await box.count() && (await box.isChecked()) !== on) { await box.click(); await A.waitForTimeout(80); } } };
 const cpExMode = async (m) => { if (await a.count(`[data-act=cpExMode][data-id=${m}]`)) await a.click(`[data-act=cpExMode][data-id=${m}]`); };
 const cpFresh = async (help = 'auto') => { await a.tab('library'); await a.sub('libSub', 'climbplan'); await A.waitForSelector('.steps'); if (await a.count('[data-act=cpRestart]')) await a.click('[data-act=cpRestart]'); await cpChooseAll(true); await cpExMode(help === 'free' ? 'free' : 'guide'); };
 await step('créer une séance (assistant en 6 étapes) : sport, lieu, cotation à réussir, format modifiable, surprise', async () => {
@@ -793,7 +793,7 @@ await step('8.30 : « 🔁 Adapter » une séance (20 min, zone à ménager, phr
 });
 await step('8.28 : « L’essentiel » puis ⚡ Proposer ma séance ; envies → bilan physique guidé, valeur mesurée, objectif précis proposé', async () => {
   await cpFresh('auto'); await a.click('[data-act=cpSport][data-id=conditioning]'); await a.click('[data-act=cpMin][data-id="45"]');
-  assert.match(await a.text('.steps b'), /Étape 1\/6 · L’essentiel/); assert.match(await a.text('#main'), /Tes objectifs/);
+  assert.match(await a.text('.steps b'), /Étape 1\/6 · L’essentiel/); assert.match(await a.text('#main'), /Le but du jour/);
   await a.click('[data-act=cpQuick]'); await A.waitForSelector('#cpresult'); assert.match(await a.text('.steps b'), /Étape 4\/6/);
   await a.click('[data-act=cpQuickGo]'); await A.waitForSelector('#cpresult [data-act=cpSave]'); assert.match(await a.text('.steps b'), /Étape 6\/6/);
   // Envies → tests utiles ; bilan guidé : un test, une valeur, enregistrée comme mesurée.
@@ -816,7 +816,7 @@ await step('V1 : séance structurée (bloc → pause → voie), but ponctuel, pr
     await A.waitForFunction(async () => !(await import('/state.js')).S.syncing);
     await A.evaluate(async () => { await (await import('/state.js')).syncAll(); });
   };
-  await syncCreator(); assert.equal(await A.locator('input[data-change=cpChoose][data-id=phases]').isChecked(), true, 'choix du créateur conservés après synchronisation');
+  await syncCreator(); if(await A.locator('#cp-more:not([open]) > summary').count())await A.click('#cp-more > summary'); assert.equal(await A.locator('input[data-change=cpChoose][data-id=phases]').isChecked(), true, 'choix du créateur conservés après synchronisation');
   await A.locator('input[data-change=cpChoose][data-id=improve]').click(); await syncCreator();
   assert.equal(await A.locator('input[data-change=cpChoose][data-id=improve]').isChecked(), false, 'un choix retiré le reste après synchronisation');
   await A.locator('input[data-change=cpChoose][data-id=improve]').click(); await cpTo(1);

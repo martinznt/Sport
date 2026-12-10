@@ -22,7 +22,7 @@ const login=async name=>{
   await p.waitForSelector('form[data-submit=login]');await p.fill('[name=username]',name);await p.fill('[name=password]','motdepasse1');await p.click('form[data-submit=login] button[type=submit]');
   await p.waitForSelector('nav.tabs');await p.waitForFunction(async()=>(await import('/state.js')).S.loaded);await p.waitForFunction(async()=>(await import('/views-setup.js')).mainConfig().setupDone);
 };
-const logout=async()=>{await p.evaluate(()=>location.hash='#/settings/main');await p.waitForSelector('[data-act=logout]');await p.click('[data-act=logout]');await p.click('#dialog.open [data-dlg="1"]');await p.waitForSelector('form[data-submit=login]');activeAccount='';};
+const logout=async()=>{await p.evaluate(()=>location.hash='#/settings/account');await p.waitForSelector('[data-act=logout]');await p.click('[data-act=logout]');await p.click('#dialog.open [data-dlg="1"]');await p.waitForSelector('form[data-submit=login]');activeAccount='';};
 try{
   await p.goto(srv.base);await login('LocalOwnerA');await p.waitForFunction(async()=>(await import('/state.js')).S.sync==='ok');
   await step('compte A : données privées et intentions hors ligne gardées sous sa clé',async()=>{
