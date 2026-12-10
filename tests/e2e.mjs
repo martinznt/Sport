@@ -82,8 +82,8 @@ const H = (page) => ({
   text: (sel) => page.locator(sel).first().innerText(),
   count: (sel) => page.locator(sel).count(),
   confirm: async () => { await page.waitForSelector('#dialog.open [data-dlg="1"]'); await page.click('#dialog.open [data-dlg="1"]'); await page.waitForSelector('#dialog:not(.open)', { state: 'attached' }); },
-  // La Bibliothèque s'ouvre sur sa liste : les étapes qui l'utilisent partent de « Mes séances ».
-  tab: async (id) => { await page.click(`nav.tabs [data-id=${id}]`); await page.waitForTimeout(120); if (id === 'library') { await page.click('[data-act=libSub][data-id=seances]'); await page.waitForTimeout(120); } },
+  // Paramètres : bouton du compte en haut à droite (comme Livre de recettes). La Bibliothèque s'ouvre sur sa liste : les étapes qui l'utilisent partent de « Mes séances ».
+  tab: async (id) => { await page.click(id === 'settings' ? 'header .acct-top' : `nav.tabs [data-id=${id}]`); await page.waitForTimeout(120); if (id === 'library') { await page.click('[data-act=libSub][data-id=seances]'); await page.waitForTimeout(120); } },
   // Rubriques en liste : si la rubrique n'est pas à l'écran, on revient d'abord à la liste (bouton retour).
   sub: async (act, id) => {
     const sel = `[data-act=${act}][data-id=${id}]`, root = { libSub: 'home', progSub: 'summary', profSub: 'home', setSub: 'main' }[act];
@@ -144,7 +144,7 @@ await step('fiche de profil (tout sur une page) : sports et lieu, puis visite gu
   assert.equal(await a.count('[data-act=setupStart]'), 0, 'profil marqué comme complété');
   await poll(async () => (await a.api('GET', '/api/items?since=0')).data.items.some((i) => i.c === 'config' && i.id === 'main' && i.d.setupDone), 12000, 'profil enregistré sur le serveur');
 });
-await step('navigation sur les 5 onglets, sans erreur ni débordement', async () => {
+await step('navigation sur les 4 onglets et les Paramètres, sans erreur ni débordement', async () => {
   for (const t of ['progress', 'library', 'profile', 'settings', 'home']) { await a.tab(t); await a.noOverflow(t); }
 });
 await step('rechargement : session conservée', async () => {
@@ -766,7 +766,7 @@ await step('8.30 : visite de la page (reste sur la page, chaque partie expliqué
   await a.click('[data-act=pageTour]'); await A.waitForSelector('#tour .tour-bubble'); assert.match(await a.text('#tour'), /Le carnet de séances/);
   const total = Number((await a.text('#tour .tour-step')).split('/')[1]); assert.ok(total >= 4, `${total} étapes`);
   for (let k = 1; k < total; k++) await a.click('#tour [data-act=tourNext]');
-  assert.match(await a.text('#tour'), /Les onglets[\s\S]*Bibliothèque/);
+  assert.match(await a.text('#tour'), /Les onglets[\s\S]*Séances[\s\S]*Paramètres/);
   await a.click('#tour [data-act=tourEnd]'); await A.waitForSelector('#tour', { state: 'detached' });
   assert.match(await A.evaluate(() => location.hash), /#\/library\/catalog/, 'la visite de la page reste sur la page');
   await a.click('[data-act=catView][data-id=focus]'); await a.click('[data-act=catFocus][data-id="m:pecs"]');
@@ -1143,8 +1143,7 @@ await step('demande de modification d’un non-administrateur → l’admin l’
   await C.waitForSelector('text=Rien n’a encore été changé');
 });
 await step('idée avec l’endroit : B vise un élément, l’admin y est emmené et le modifie pour tout le monde', async () => {
-  cur = B; await b.tab('home'); await B.evaluate(() => { location.hash = '#/settings/main'; }); await B.waitForSelector('[data-act=ideaNew]', { state: 'attached' });
-  if (!(await B.locator('[data-act=ideaNew]').first().isVisible())) await B.click('#settings-more > summary'); // interface simple : dans « Autres options »
+  cur = B; await b.tab('home'); await B.evaluate(() => { location.hash = '#/settings/news'; }); await B.waitForSelector('[data-act=ideaNew]'); // « ? Nouveautés et aide » (comme Livre de recettes)
   await b.click('[data-act=ideaNew]'); await B.fill('#sheet textarea[name=detail]', 'Ce titre pourrait être plus clair');
   await b.click('#sheet [data-act=ideaPick]'); await B.waitForSelector('#pickbar');
   await b.click('#pickbar [data-act=pickNav]'); await b.tab('library'); await B.waitForSelector('#main h1');
@@ -1234,7 +1233,7 @@ await step('retour en ligne : tout est synchronisé, sans doublon', async () => 
 });
 await step('déconnexion puis reconnexion : données intactes', async () => {
   const a2 = H(A2);
-  await a2.tab('settings'); await a2.click('[data-act=logout]'); await a2.confirm(); await A2.waitForSelector('form[data-submit=login]');
+  await a2.tab('settings'); await a2.sub('setSub', 'account'); await a2.click('[data-act=logout]'); await a2.confirm(); await A2.waitForSelector('form[data-submit=login]');
   await A2.fill('input[name=password]', 'motdepasse1'); await a2.click('button[type=submit]'); await A2.waitForSelector('nav.tabs');
   await a2.tab('library'); await a2.sub('libSub', 'seances'); await A2.waitForSelector('text=Créée hors ligne'); await A2.waitForSelector('text=Tirage maison');
 });

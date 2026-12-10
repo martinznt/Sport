@@ -822,3 +822,8 @@ header.top .brand{min-width:0;overflow:hidden}
 @media (max-width:480px){header.top .acct-top .acct-name{display:none}header.top .help-top,header.top .acct-top{min-width:40px;height:40px;padding:0 8px}header.top .help-top{margin-right:4px}}
 @media (max-width:400px){header.top .brand{display:none}header.top .topicons{gap:4px}}
 @media (max-width:360px){header.top .help-top,header.top .acct-top{min-width:36px;height:40px;padding:0 6px;margin-left:2px}header.top .help-top{margin-right:2px}header.top .topicons .ti{width:34px;height:36px}header.top .wrap{padding-left:8px;padding-right:8px}}
+/* Séance express : gros boutons de sport (≥ 56 px de haut, doigts fatigués en salle). */
+.express .xsports{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;margin-top:8px}
+.express .xsport{min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700;padding:6px}
+.express .xsport .xe{font-size:1.4rem;line-height:1}
+.xgo{min-height:56px}.xredo,.xtype{min-height:44px;text-align:left;white-space:normal}

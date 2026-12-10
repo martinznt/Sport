@@ -1085,6 +1085,13 @@ export function openWizard({ sport = '', minutes = 0, goalIds = [], forme = '', 
   if (auto) { c.parts = proposedPhases(); c.partsFor = partsKey(); c.partsTouched = false; c.result = null; c.builtFor = ''; buildNow(); c.step = NSTEPS; c.generated = false; } else c.step = SI.base;
   keep(); go('library', 'climbplan'); window.scrollTo(0, 0);
 }
+/** Séance express (accueil) : la même proposition que « Créer une séance » en mode automatique, sans passer par ses
+ * étapes. Retourne la séance prête à lancer (ou null). Aucune IA : générateur local. */
+export function expressSession({ sport, minutes, envId = '' } = {}) {
+  openWizard({ sport, minutes, envId, auto: true });
+  const c = CP(); if (!c.result) ensureFresh();
+  return c.result || null;
+}
 ACT.cpAgain = () => { const c = CP(); c.seed = (c.seed || 1) + 1; if (isClimb(c.sport)) { c.parts = proposeParts(); c.partsFor = partsKey(); } c.result = null; buildNow(); keep(); render(); };
 CHG.cpEnv = (el) => { if (el.value === '__new') { keep(); setReturn('Retour à ma séance', 'library/climbplan'); go('profile', 'equipment'); return; } CP().envId = el.value; CP().envPicked = true; CP().sys = {}; keep(); render(); };
 CHG.cpSys = (el) => { CP().sys = { ...CP().sys, [el.dataset.k]: el.value }; CP().target = null; keep(); render(); };
