@@ -410,41 +410,44 @@ function vAdmin() {
   const openBugs = (S.admin.bugs || []).filter((b) => b.status === 'open').length, props = (S.admin.propF || 'open') === 'open' ? (S.admin.props || []).length : 0, changed = globalChanges().length;
   const row = (role, r) => (canRole(role) ? [r] : []);
   const section = (title, description, rows) => rows.length ? h`<section class="card stack" aria-label="${title}"><h3>${title}</h3><p class="small muted">${description}</p>${menuList(rows)}</section>` : '';
-  const edit = [
-      ...(canRole('content') || canRole('intelligence') ? [['setSub', 'assistant', '💬', 'Assistant du site', canRole('content') ? 'Décris la modification ; relis le brouillon proposé avant de publier' : 'Modèle, style des réponses et limite quotidienne de l’IA']] : []),
-      ...row('content', ['setSub', 'content', '🧩', 'Contenu de l’app', 'Exercices, séances prêtes, intentions par sport, aide, cotations']),
-      ...row('content', ['setSub', 'look', '✏️', 'Textes et apparence', 'Textes, annonces et organisation des écrans pour tous les membres']),
-      ...row('content', ['setSub', 'studio', '📝', 'Brouillons et publication', 'Vérifier et publier une modification, ou annuler une publication']),
+  // Organisation reprise du Livre de recettes (Martin, 7-8 et 10 déc. 2026) : cinq groupes, tout visible, rien à dérouler.
+  const accounts = [
+      ...row('users', ['setSub', 'users', '👥', 'Comptes et rôles', 'Dernières connexions, rôles par cases à cocher, droits d’administration']),
+      ...row('technical', ['setSub', 'maintMode', '🚧', 'Accès au site (mode maintenance)', 'Fermer le site aux membres pendant une mise à jour, prévenir à la réouverture']),
+      ['adminNewbie', '', '🐣', 'Voir l’app comme un nouveau membre', 'Ce que découvre quelqu’un qui arrive'],
+      ['adminStatsOpen', '', '📊', 'Statistiques anonymes', 'Totaux sur tous les comptes, sans aucune donnée personnelle'],
     ];
-  const members = [
-      ...row('users', ['setSub', 'users', '👥', 'Comptes et rôles', 'Dernières connexions, droits d’administration']),
+  const content = [
+      ...row('content', ['setSub', 'content', '🧩', 'Contenu de l’app', 'Exercices, séances prêtes, intentions par sport, aide, cotations']),
+      ['libSub', 'common', '🌍', 'Bibliothèque commune', 'Séances partagées par les membres'],
       ...row('content', ['setSub', 'members', '📬', 'Propositions des membres', S.admin.propErr ? 'Chargement impossible · ouvrir pour réessayer' : !S.admin.props ? 'Chargement des propositions…' : props ? `${props} à traiter` : 'Idées, intentions, demandes de modification']),
       ...row('technical', ['setSub', 'bugs', '🐞', 'Signalements', S.admin.error ? 'Chargement impossible · ouvrir pour réessayer' : !S.admin.bugs ? 'Chargement des signalements…' : openBugs ? `${openBugs} ouvert${openBugs > 1 ? 's' : ''}` : 'Aucun signalement ouvert']),
       ...row('content', ['adminIdeasOpen', '', '🗳️', 'Idées à voter', 'Publier une idée et suivre son avancement']),
-      ['libSub', 'common', '🌍', 'Bibliothèque commune', 'Séances partagées par les membres'],
     ];
-  const follow = [
-      ...row('technical', ['setSub', 'maintMode', '🚧', 'Mode maintenance', 'Fermer le site aux membres pendant une mise à jour, prévenir à la réouverture']),
-      ...row('technical', ['setSub', 'push', '🔔', 'Notifications de mise à jour', 'Vérifier les envois et les appareils abonnés']),
-      ...row('content', ['setSub', 'changes', '📝', 'Tout ce qui a été modifié', changed ? `${changed} élément${changed > 1 ? 's' : ''} différent${changed > 1 ? 's' : ''} de l’origine · annulable` : 'Aucune modification publiée pour l’instant']),
-      ['setSub', 'audit', '📜', 'Journal', 'Retrouver les actions des administrateurs, avec leurs dates'],
-    ];
-  const advanced = [
-      ...row('intelligence', ['setSub', 'health', '🩺', 'Santé des données', 'Vérifier les doublons et les liens entre exercices et objectifs']),
+  const ai = [
+      ...(canRole('content') || canRole('intelligence') ? [['setSub', 'assistant', '💬', 'Assistant du site', canRole('content') ? 'Décris la modification ; relis le brouillon proposé avant de publier. Modèle, test et limite de l’IA' : 'Modèle, style des réponses et limite quotidienne de l’IA']] : []),
       ...row('intelligence', ['setSub', 'lab', '🧠', 'Laboratoire', 'Tester les règles de séance et analyser un problème']),
+    ];
+  const look = [
+      ...row('content', ['setSub', 'look', '✏️', 'Textes et apparence', 'Textes, annonces et organisation des écrans pour tous les membres']),
+      ...row('content', ['setSub', 'studio', '📝', 'Brouillons et publication', 'Vérifier et publier une modification, ou annuler une publication']),
+      ...row('content', ['setSub', 'changes', '📝', 'Tout ce qui a été modifié', changed ? `${changed} élément${changed > 1 ? 's' : ''} différent${changed > 1 ? 's' : ''} de l’origine · annulable` : 'Aucune modification publiée pour l’instant']),
+    ];
+  const backup = [
+      ...row('intelligence', ['setSub', 'health', '🩺', 'Santé des données', 'Vérifier les doublons et les liens entre exercices et objectifs']),
+      ...row('content', ['adminGlobalExport', '', '📦', 'Sauvegarder le contenu commun', 'Télécharger une copie des contenus publiés']),
+      ['setSub', 'audit', '📜', 'Journal', 'Retrouver les actions des administrateurs, avec leurs dates'],
+      ...row('technical', ['setSub', 'push', '🔔', 'Notifications de mise à jour', 'Vérifier les envois et les appareils abonnés']),
       ...row('technical', ['setSub', 'maint', '🛠️', 'Maintenance', 'Regrouper les signalements et préparer des pistes de correction']),
       ...row('technical', ['setSub', 'code', '💻', 'Propositions de code', 'Relire une correction et préparer une Pull Request GitHub']),
-      ['adminStatsOpen', '', '📊', 'Statistiques anonymes', 'Totaux sur tous les comptes, sans aucune donnée personnelle'],
-      ['adminNewbie', '', '🐣', 'Voir l’app comme un nouveau membre', 'Ce que découvre quelqu’un qui arrive'],
-      ...row('content', ['adminGlobalExport', '', '📦', 'Sauvegarder le contenu commun', 'Télécharger une copie des contenus publiés']),
     ];
-  return h`<div class="card"><h3>Tu es administrateur</h3><p class="small muted">Choisis ce que tu veux modifier ou gérer.</p>
-      <details class="how mini"><summary>Mes droits d’administration</summary><p class="tiny muted">Tes rôles : ${(S.user.roles || ['super']).map((r) => ROLE_L[r] || r).join(', ')}. Les actions sont vérifiées par le serveur et conservées dans le Journal.</p><button class="btn sm ghost" data-act="adminOff">Quitter ce rôle</button></details></div>
-    ${adminSearchCard([...edit, ...members, ...follow, ...advanced])}
-    ${section('Modifier le site', 'Prépare une modification, vérifie-la, puis publie-la pour les membres.', edit)}
-    ${section('Gérer les membres', 'Comptes, demandes et problèmes signalés.', members)}
-    ${section('Suivre le site', 'Notifications, modifications publiées et historique des actions.', follow)}
-    <details class="card" id="admin-advanced" ${S.admin.advancedOpen ? 'open' : ''}><summary data-act="adminAdvanced">Outils avancés</summary><p class="small muted">Diagnostic, règles d’entraînement, code et sauvegardes.</p>${menuList(advanced)}</details>`;
+  return h`<div class="card"><h3>Tu es administrateur</h3><p class="small muted">Tes rôles : ${(S.user.roles || ['super']).map((r) => ROLE_L[r] || r).join(', ')}. Les actions sont vérifiées par le serveur et conservées dans le Journal.</p><button class="btn sm ghost" data-act="adminOff">Quitter ce rôle</button></div>
+    ${adminSearchCard([...accounts, ...content, ...ai, ...look, ...backup])}
+    ${section('Comptes et accès', 'Qui peut entrer, avec quels droits.', accounts)}
+    ${section('Contenu de l’app', 'Exercices, séances communes, propositions et problèmes signalés.', content)}
+    ${section('IA du site', 'Facultative : tout le site marche sans elle.', ai)}
+    ${section('Apparence du site', 'Textes, organisation des écrans et modifications publiées.', look)}
+    ${section('Sauvegardes et diagnostic', 'Santé des données, copie de sauvegarde, journal et outils techniques.', backup)}`;
 }
 ACT.adminAdvanced = (el) => { S.admin.advancedOpen = !S.admin.advancedOpen; const panel = el.closest('details'); if (panel) panel.open = S.admin.advancedOpen; };
 function vAdminBugs() {

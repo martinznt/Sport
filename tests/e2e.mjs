@@ -1062,12 +1062,11 @@ await step('Studio : brouillon invisible, vérifications, publication confirmée
   await C.evaluate(async () => { window.__priorAdminBugs = (await import('/state.js')).S.admin.bugs; });
   await C.route(bugListURL, delayedBugs, { times: 1 });
   try {
-    await c.click('.subhead [data-act=setSub]'); await C.waitForSelector('#admin-advanced > summary');
-    if (!(await C.locator('#admin-advanced').evaluate((el) => el.open))) await c.click('#admin-advanced > summary');
-    const lab = C.locator('#admin-advanced [data-act=setSub][data-id=lab]'); await lab.scrollIntoViewIfNeeded();
+    await c.click('.subhead [data-act=setSub]'); await C.waitForSelector('main [data-act=setSub][data-id=lab]');
+    const lab = C.locator('main [data-act=setSub][data-id=lab]'); await lab.scrollIntoViewIfNeeded();
     const box = await lab.boundingBox(); assert.ok(box); await C.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await C.mouse.down(); releaseBugs();
     await C.waitForFunction(async () => (await import('/state.js')).S.admin.bugs !== window.__priorAdminBugs);
-    assert.equal(await C.locator('#admin-advanced').evaluate((el) => el.open), true, 'les nouveaux compteurs ne referment pas les outils avancés');
+    assert.ok(await C.locator('main [data-act=setSub][data-id=lab]').isVisible(), 'les nouveaux compteurs ne font pas disparaître les outils (plus rien de replié)');
     await C.mouse.up(); await C.waitForSelector('[data-act=labEx]');
   } finally { releaseBugs(); await C.unroute(bugListURL, delayedBugs); }
   await c.click('[data-act=labEx][data-i="1"]'); await C.waitForSelector('main summary:has-text("échauffement")');
@@ -1163,9 +1162,9 @@ await step('idée avec l’endroit : B vise un élément, l’admin y est emmen�
   cur = B; await B.reload(); await B.waitForSelector('nav.tabs'); await b.tab('library'); await B.waitForSelector('#main h1:has-text("Ma bibliothèque")', { timeout: 10000 });
   cur = C; await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=changes]'); await C.waitForSelector('[data-act=glReset]'); await c.click('[data-act=glReset]'); await c.confirm();
 });
-await step('Admin organisé en 3 groupes ; assistant du site : on lui écrit, il répond, rien n’est publié sans relecture', async () => {
+await step('Admin organisé en 5 groupes ; assistant du site : on lui écrit, il répond, rien n’est publié sans relecture', async () => {
   cur = C; await c.tab('settings'); await c.sub('setSub', 'admin');
-  for (const title of ['Modifier le site', 'Gérer les membres', 'Suivre le site']) assert.ok(await C.getByRole('region', { name: title, exact: true }).isVisible(), title);
+  for (const title of ['Comptes et accès', 'Contenu de l’app', 'IA du site', 'Apparence du site', 'Sauvegardes et diagnostic']) assert.ok(await C.getByRole('region', { name: title, exact: true }).isVisible(), title);
   await c.click('[data-act=setSub][data-id=assistant]'); await C.waitForSelector('form[data-submit=asSend]');
   assert.match(await c.text('#main'), /tu relis puis tu publies/);
   const published = (await b.api('GET', '/api/global')).data.items;
