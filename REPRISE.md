@@ -1,0 +1,95 @@
+# REPRISE — Séances entraînement (site Sport)
+
+Ce fichier dit **où le travail s'est arrêté** et **quoi faire ensuite**. Il est tenu à jour à chaque tâche, par toute IA qui
+travaille sur ce dépôt. Martin donne toujours le même prompt (section 1) ; c'est ce fichier qui change, jamais le prompt.
+Dossier complet de passation : `docs/passation/` (lire `docs/passation/LISEZ-MOI.md` d'abord).
+
+---
+
+## 1. Le prompt unique (Martin le copie tel quel, à chaque fois, dans n'importe quelle IA)
+
+```
+Tu reprends un de mes sites web. Je ne suis pas développeur : réponds en français simple, en phrases courtes.
+
+1. Ouvre le fichier REPRISE.md à la racine du dépôt GitHub que je t'ai donné (ou que je t'ai collé) et suis-le à la lettre.
+   Il dit où le travail s'est arrêté, les règles à respecter et quoi faire ensuite.
+2. Si tu ne peux pas lire le dépôt toi-même, dis-moi exactement quel fichier coller (un à la fois) et je le colle.
+3. Fais la PREMIÈRE tâche non cochée de la section « Tâches » de REPRISE.md, entièrement, avec son test. Ne me pose
+   aucune question : si une information manque, prends l'option la plus prudente et la plus facile à annuler, et note-la.
+4. Quand une tâche est finie et testée : coche-la dans REPRISE.md, écris une ligne dans « Journal » (date, ce qui est
+   fait, tests lancés et résultat), enregistre (commit) et passe à la tâche suivante. Ne dis jamais « testé » sans
+   avoir lancé le test.
+5. Si tu dois t'arrêter (limite, erreur, fin de conversation) : écris dans « Point d'arrêt » ce que tu faisais, ce qui
+   reste et la prochaine commande exacte, puis enregistre. La prochaine IA repartira de là.
+6. À la fin de ta réponse, dis-moi en 3 lignes maximum : ce qui est fait, ce qui reste, et ce que JE dois faire
+   (par exemple : fusionner une demande de fusion, avec son lien).
+```
+
+---
+
+## 2. Règles du dépôt (à ne jamais enfreindre)
+
+1. Lire `AGENTS.md` s'il existe, puis `docs/passation/LISEZ-MOI.md`, avant de toucher au code.
+2. Aucune clé d'API, aucun mot de passe ni secret dans le code, les tests, les journaux ou les messages (secrets Cloudflare
+   seulement : `GEMINI_API_KEY`, `EDIT_PASSWORD`…).
+3. Ne jamais changer l'identifiant de la base D1 (`96b79d1b-00a4-4471-be3d-12eeaa27e170`) ni du KV `SEANCES_KV`
+   (`31069536a98340b08806589d340ae9c8`), ne supprimer aucune donnée : migrations **additives** seulement. Les 487 séances
+   de Martin doivent toujours se relire sans perte (test de migration si le modèle change).
+4. Tout reste gratuit : aucun service, aucune IA ni bibliothèque payante. Le plus possible **sans IA** ; l'IA est facultative.
+5. Chaque nouveauté et chaque correction a son test ; vérifier que le test **échoue sans** la correction. Ne jamais
+   supprimer ni affaiblir un test.
+6. Textes du site en français simple. Deux unités quand il y a une mesure (kg et lb, km et miles).
+7. Contrôles : `npm ci` (une fois), `npm run check`, `npm test` (unitaires, doit finir sans « FAIL »), puis seulement les
+   fichiers `tests/*-e2e.mjs` liés au changement (navigateur Playwright, écran 360 × 800). Ne dis jamais « testé » sans
+   avoir lancé la commande. Détails et pièges : `docs/passation/METHODE_ET_PIEGES.md`.
+8. Après un changement dans `public/` : mettre à jour la liste de précache si un fichier est ajouté (`public/sw.js`
+   `SHELL` ET `PUBLIC_FILES` de `worker.js`, identiques).
+9. Jamais de commit dans `main`. Une branche + UNE demande de fusion intitulée « ✅ À FUSIONNER — … ». Martin fusionne
+   lui-même ; la fusion met le site en ligne.
+10. Ne jamais inventer un conseil d'entraînement : source lue, sinon « pratique de terrain, non prouvé, à vérifier ».
+    Le site ne remplace jamais un avis médical.
+11. Ne rien cocher ni choisir à la place de Martin dans le site.
+
+---
+
+## 3. État (voir `docs/passation/ETAT.md` pour le détail, mis à jour à chaque tâche)
+
+- Base : site Sport **8.35.0** + mode maintenance + correctif Gemini (`main` = `c485100`). Branche de travail :
+  `claude/project-thread-empmj1` (demande de fusion « ✅ À FUSIONNER — Sport v1 » ouverte en brouillon).
+- Décisions validées de Martin : Sport v1 pour lui seul ; 4 sports (escalade, course, renforcement, musculation) ;
+  natation et sports libres masqués sans rien supprimer ; objectif « séance en moins d'une minute » ; pas de chat IA ;
+  le moins d'IA possible ; tout gratuit ; fiabilité avant nombre de fonctions.
+- Registre des exigences : `docs/passation/REGISTRE_EXIGENCES.md` (SPT-001 à SPT-063, avec statut et preuve).
+- « Création de recette » dit par Martin = création de **séance** dans Sport (interprétation à confirmer).
+- Rien n'est « vérifié en réel » : aucun essai sur le Galaxy A05s, aucun appel réel à Gemini depuis ce dépôt.
+
+---
+
+## 4. Tâches (faire la première non cochée)
+
+- [ ] **S0 — Inventaire** de ce que Sport 8.35 fait déjà pour chaque exigence (`docs/passation/INVENTAIRE.md`) et point de départ des tests.
+- [ ] **S1 — Masquer natation et sports libres** (SPT-005, SPT-033) : rien supprimé, réversible dans Profil › Mes sports ; test des 4 sports et de la conservation de l'historique.
+- [ ] **S2 — Séance express** (SPT-010, 011, 013, 014) : à l'accueil, 4 sports en un toucher → durée et lieu préremplis → « ▶ Commencer » ; séances types relançables en un geste ; test de gestes (≤ 4 touchers) à 360 × 800.
+- [ ] **S3 — Création par texte sans IA** : coller ou dicter « 4×8 tractions, repos 2 min » (existe : « ✍️ Écrire des exercices »). Méthode Recettes : 15 à 20 textes réels variés → script qui montre ce qui est compris → corriger → un test par défaut.
+- [ ] **S4 — « Vérifier ma séance »** sans IA : volume incohérent, repos manquant, même muscle trop sollicité ; réparation en un toucher.
+- [ ] **S5 — Pendant et après la séance** (SPT-020 à 023) : séries cochées, reprise après coupure, questionnaire de fin ≤ 30 s, récurrences (mardi/vendredi), phases « 2 h bloc, 30 min, 2 h voie », cotations de salle intactes.
+- [ ] **S6 — IA : bascule et diagnostic** (SPT-040) : modèle Gemini suivant puis Workers AI ; « Tester les IA » avec le message exact du service ; voie de secours sans IA partout.
+- [ ] **S7 — Sources et avertissement** (SPT-041 à 045) : sources croisées avec lien, « pratique de terrain, non prouvé, à vérifier » sinon, avertissement médical sur chaque écran de conseil.
+- [ ] **S8 — Administration sans IA** : rôles par cases, blocage d'une fonction par personne ou groupe, réglages par défaut des nouveaux comptes, barre du bas réglable, journal des actions.
+- [ ] **S9 — Affichage et aide** : clair/sombre puis style, teintes Noir/Marron/Ardoise, bulles « ? » + « Niveau d'aide », bouton Retour à l'endroit exact, « ? » Nouveautés et aide.
+- [ ] **S10 — Données** : sauvegarde zip complète + restauration, « Ce que le site sait de moi », test « le nombre de séances est le même après mise à jour ».
+- [ ] **S11 — Unités** : kg/lb, km/miles, min/km et km/h partout.
+- [ ] **S12 — Vérification finale** : toute la suite de tests, captures 360 px, `/api/health` après la mise en ligne, guide d'essai de 10 minutes pour Martin sur son A05s (`docs/passation/GUIDE_ESSAI_A05S.md`).
+
+---
+
+## 5. Point d'arrêt
+
+(vide = rien en cours ; sinon : tâche, ce qui est fait, ce qui reste, prochaine commande exacte)
+
+---
+
+## 6. Journal (une ligne par tâche finie, la plus récente en bas)
+
+- 2026-12-10 — Départ : `npm ci` + `npm test` : 109 fichiers verts, 1 rouge (`tests/planning-server.test.mjs`, dates figées en octobre,
+  corrigé en dates relatives). Dépendances (`jsqr`) installées par `npm ci`.
