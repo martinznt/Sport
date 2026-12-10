@@ -79,7 +79,7 @@ export function vLibrary() {
   const views = { seances: vSeances, climbplan: vClimbPlan, generate: vGenerate, gym: vGym, stretch: vStretch, catalog: vCatalog, best: vBest, exercises: vExercises, common: vCommon, search: vSearch };
   if (cur === 'best') return views.best(); // a son propre retour vers Exercices
   const [ic, t] = LIB_INFO[cur];
-  return h`${subHead('libSub', 'home', 'Bibliothèque', `${ic} ${t}`)}${views[cur]()}`;
+  return h`${subHead('libSub', 'home', 'Séances', `${ic} ${t}`)}${views[cur]()}`;
 }
 const LIB_INFO = {
   generate: ['🎯', 'Séance sur mesure', () => ''],
@@ -92,15 +92,15 @@ const LIB_INFO = {
   common: ['🌍', 'Bibliothèque commune', () => 'Séances partagées par les membres (non vérifiées)'],
   search: ['🔍', 'Rechercher', () => 'Une séance, un exercice, une capacité…'],
 };
-registerPaths('Bibliothèque', 'library', Object.entries(LIB_INFO).map(([id, [, label]]) => [label, id]));
+registerPaths('Séances', 'library', Object.entries(LIB_INFO).map(([id, [, label]]) => [label, id]));
 /** Bibliothèque : créer une séance, puis la liste des rubriques (même format que les paramètres). */
 function vLibHome() {
   // Interface simple : les mêmes rubriques et les mêmes noms qu'en avancé (LIB_INFO), juste moins nombreuses.
   const libRows = (ids) => menuList(ids.map((k) => { const [ic, t, d] = LIB_INFO[k]; return ['libSub', k, ic, t, d()]; }));
-  if (!advancedUI() && !S.lay && !savedLayouts().library) return h`<h1>Bibliothèque</h1><p class="small muted">Tes séances, les exercices et des séances prêtes à l’emploi.</p>${libRows(['seances', 'stretch', 'exercises', 'catalog', 'common'])}<details class="card"><summary>Programmes et outils spécialisés</summary>${libRows(['gym', 'search'])}</details>${goHint('Tes phases perso (échauffement, spray wall…) sont dans', 'Profil › Mes phases', 'profile/phases')}`;
+  if (!advancedUI() && !S.lay && !savedLayouts().library) return h`<h1>Séances</h1><p class="small muted">Tes séances, les exercices et des séances prêtes à l’emploi.</p>${libRows(['seances', 'stretch', 'exercises', 'catalog', 'common'])}<details class="card"><summary>Programmes et outils spécialisés</summary>${libRows(['gym', 'search'])}</details>${goHint('Tes phases perso (échauffement, spray wall…) sont dans', 'Profil › Mes phases', 'profile/phases')}`;
   // Chaque élément se déplace, se masque ou se colore avec ✏️ « Organiser » (mise en page de la Bibliothèque).
   const row = (k) => () => { const [ic, t, d] = LIB_INFO[k]; return menuRow(['libSub', k, ic, t, d()]); };
-  return h`<h1>Bibliothèque</h1><p class="tiny muted pagehelp">Tes séances, et tout pour en créer : par l’app, guidée, prête à l’emploi ou à la main.</p>${goHint('Tes phases perso (échauffement, spray wall…) sont dans', 'Profil › Mes phases', 'profile/phases')}${composePage('library', {
+  return h`<h1>Séances</h1><p class="tiny muted pagehelp">Tes séances, et tout pour en créer : par l’app, guidée, prête à l’emploi ou à la main.</p>${goHint('Tes phases perso (échauffement, spray wall…) sont dans', 'Profil › Mes phases', 'profile/phases')}${composePage('library', {
     newbtn: () => h`<button class="btn pri big" data-act="newChoose">＋ Nouvelle séance</button>`, draft: () => draftBanner(),
     'r-seances': row('seances'), 'r-gym': row('gym'), 'r-stretch': row('stretch'), 'r-catalog': row('catalog'), 'r-exercises': row('exercises'), 'r-common': row('common'), 'r-search': row('search'),
   })}`;
@@ -650,7 +650,7 @@ function vExercises() {
   const lib = visibleEx(LIBRARY).filter((x) => x.role === 'main' && match(x.name) && (!act || x.acts.includes(act)) && (!cap || (x.caps[cap] || 0) >= 0.5));
   const c = ctx(), tried = neverTried(c, { activityId: act || undefined, level: 1 });
   const top = h`<button class="card pick row" data-act="libSub" data-id="best"><span class="catemoji">🏆</span><span class="grow"><b>Top exercices pour toi</b><small class="tiny muted" style="display:block">Les plus utiles par catégorie, selon ton profil</small></span><span class="chev">›</span></button>`;
-  return h`${goHint('▶ Pour les mettre dans une séance, va dans', 'Bibliothèque › Mes séances', 'library/seances')}${top}${contentAdmin() ? h`<button class="btn" data-act="exNewGlobal">🌍 ＋ Exercice pour tout le monde</button>` : ''}<button class="card pick ai-cta" data-act="aiOpen" data-id="exercise"><span>🤖</span><div><b>Créer un exercice avec l’assistant</b><small>Écris « clipage », « pompes diamant »… elle prépare la fiche.</small></div></button>
+  return h`${goHint('▶ Pour les mettre dans une séance, va dans', 'Séances › Mes séances', 'library/seances')}${top}${contentAdmin() ? h`<button class="btn" data-act="exNewGlobal">🌍 ＋ Exercice pour tout le monde</button>` : ''}<button class="card pick ai-cta" data-act="aiOpen" data-id="exercise"><span>🤖</span><div><b>Créer un exercice avec l’assistant</b><small>Écris « clipage », « pompes diamant »… elle prépare la fiche.</small></div></button>
     <input type="search" data-input="exQ" value="${q}" placeholder="Rechercher un exercice…" aria-label="Rechercher un exercice">
     <div class="grid2"><select data-change="exAct" aria-label="Activité"><option value="">Toutes activités</option>${Object.entries(ACTIVITIES).map(([id, a]) => h`<option value="${id}" ${act === id ? 'selected' : ''}>${a.emoji} ${a.label}</option>`)}</select>
     <select data-change="exCap" aria-label="Capacité"><option value="">Toutes capacités</option>${raw(capOptionGroups(Object.keys(CAPACITIES), cap))}</select></div>

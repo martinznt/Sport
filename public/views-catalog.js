@@ -1,4 +1,4 @@
-// views-catalog.js — Bibliothèque › « Prêtes » (séances sourcées, filtres, tri pour toi), « Top exercices »
+// views-catalog.js — Séances › « Prêtes » (séances sourcées, filtres, tri pour toi), « Top exercices »
 // (classement par catégorie, adapté à ton profil) et la liste des sources scientifiques citées.
 import { h, raw, chip, openSheet, closeSheet, toast, fmtDur, subHead, seg, ask } from './ui.js';
 import { LIBRARY } from './library.js';

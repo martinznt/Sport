@@ -125,7 +125,7 @@ export function composePage(page, renderers) {
 function editor(page) {
   const list = S.lay.list, feats = FEATURES[page], n = list.length;
   const FORM = { big: 'Grand', icon: 'Icône', off: 'Masqué' };
-  const name = { home: 'l’Accueil', progress: 'Progrès', library: 'la Bibliothèque', profile: 'le Profil', settings: 'les Paramètres' }[page] || 'cette page';
+  const name = { home: 'l’Accueil', progress: 'Progrès', library: 'Séances', profile: 'le Profil', settings: 'les Paramètres' }[page] || 'cette page';
   return h`<section class="card editbar"><h2>Personnaliser ${name}</h2><p class="small">${page === 'settings' ? 'Choisis les raccourcis de l’en-tête des paramètres.' : 'Choisis les rubriques de la page principale de cet onglet et les raccourcis de son en-tête.'}</p>
     <ul class="clean tight small"><li><b>Grand</b> : un bloc sur la page</li><li><b>Icône</b> : un petit bouton en haut à droite</li><li><b>Masqué</b> : n’apparaît plus (tu peux le remettre ici)</li><li><b>↑ ↓</b> : l’ordre · <b>🎨</b> : la couleur</li></ul>
     <p class="tiny muted">Rien ne change tant que tu n’as pas enregistré. <b>👁 Aperçu</b> pour voir le résultat, <b>✕ Quitter</b> en haut pour sortir sans rien changer. <button class="linkish acc-t" data-act="layReset">Revenir à la mise en page de base</button></p></section>

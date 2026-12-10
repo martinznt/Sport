@@ -42,14 +42,14 @@ export const PAGE_INTRO = {
   'profile/climbing': ['🧗 Carnet d’escalade', 'Tes blocs et voies notés, tes projets, ta pyramide.'],
   'profile/public': ['🌍 Partage', 'Ce que tu choisis de montrer aux autres (rien par défaut), et le lien de partage.'],
   'settings/session': ['▶️ Pendant la séance', 'Coach vocal, bips, vibrations, repos par défaut et grand affichage.'],
-  'settings/data': ['💾 Mes données', 'Exporter ou importer tes données, et ce qui est gardé sur cet appareil.'],
+  'settings/data': ['💾 Données', 'Exporter ou importer tes données, et ce qui est gardé sur cet appareil.'],
   'settings/sync': ['🔄 Synchronisation', 'L’état de l’envoi de tes données vers ton compte, et ce qui attend d’être envoyé.'],
   'settings/updates': ['🆕 Toutes les mises à jour', 'Chaque version de l’app : ce qui a changé et pourquoi, avec une visite de chaque nouveauté.'],
   'settings/bug': ['🐞 Signaler un bug', 'Décris ce qui ne marche pas : le message arrive directement aux administrateurs.'],
   'settings/admin': ['🛡️ Admin', 'Les outils des administrateurs : assistant du site, contenu, brouillons et publication, propositions, signalements, comptes, notifications.'],
   'settings/help': ['❓ Aide', 'Les questions fréquentes, la visite générale de l’app et les nouveautés.'],
 };
-const TAB_TEXT = 'En bas, les 5 onglets : 🏠 Accueil (aujourd’hui), 📈 Progrès (ce que tu as fait), 📚 Bibliothèque (tes séances et en créer), 👤 Profil (ce que l’app sait de toi), ⚙️ Paramètres (réglages et aide).';
+const TAB_TEXT = 'En bas, les 4 onglets : 🏠 Accueil (aujourd’hui), 📚 Séances (tes séances et en créer), 📈 Progrès (ce que tu as fait), 👤 Profil (ce que l’app sait de toi). En haut : ⚙️ Paramètres à droite (avec ton nom), « ? » Nouveautés et aide à gauche.';
 const MAX_STEPS = 14, MAX_TEXT = 260;
 const clean = (t) => String(t || '').replace(/\s+/g, ' ').trim();
 const cut = (t, n = MAX_TEXT) => (t.length > n ? t.slice(0, n - 1).trim() + '…' : t);

@@ -754,7 +754,7 @@ function proposedPhases() {
 const roEq = (c = CP()) => { const x = ctx(), ids = [...new Set([baseEnv(c), ...Object.values(c.places || {})])]; const eq = new Set(); for (const id of ids) for (const k of availableEquipment(x, id)) eq.add(k); return eq; };
 const roSugs = (parts = CP().parts) => { const c = CP(), x = ctx(), places=resolvePlaces(parts||[],x.envs,baseEnv(c)); return suggestRoutines(myRoutines(), parts || [], { sports: [...new Set([...sportsOf(c), ...sessionActivities(parts || [])])], eq: roEq(c), equipmentAt:(at)=>places[Math.min(at,places.length-1)]?.equipment, minutes: c.minutes, history: x.history, now: Date.now() }); };
 /** Les étirements se préparent à part, pour la séance choisie : on dit où (8.35). */
-const stretchHint = () => goHint('🧘 Pour des étirements adaptés à cette séance, après coup, va dans', 'Bibliothèque › Étirements', 'library/stretch');
+const stretchHint = () => goHint('🧘 Pour des étirements adaptés à cette séance, après coup, va dans', 'Séances › Étirements', 'library/stretch');
 /** Étape « Ta structure » : mes moments proposés au bon endroit, adaptés à cette séance (et pourquoi). */
 function routinesCard() {
   const c = CP(), l = myRoutines(), sg = roSugs(), inS = (c.parts || []).filter((p) => p.type === 'routine');

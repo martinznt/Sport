@@ -40,7 +40,7 @@ try {
     assert.equal(await p.locator('[data-act=setSub][data-id=code]').isVisible(), false);
     const actions = await p.locator('main .setrow').evaluateAll((rows) => rows.map((x) => `${x.dataset.act}/${x.dataset.id || ''}`));
     assert.equal(new Set(actions).size, actions.length, 'chaque destination présente une seule fois');
-    assert.equal(actions.length, 19, 'toutes les fonctions existantes sont conservées');
+    assert.equal(actions.length, 20, 'toutes les fonctions existantes sont conservées (19 + Mode maintenance, ajouté après la 8.35)');
   });
   await step('administration lisible sur petit écran et bureau, outils accessibles à la demande', async () => {
     for (const [width, height] of [[320, 568], [390, 844], [1280, 900]]) {

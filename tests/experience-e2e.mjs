@@ -27,10 +27,10 @@ try {
   await step('paramètres en un toucher : six rubriques et plus aucun choix d’interface (8.35)',async()=>{
     await p.getByRole('button',{name:'Paramètres',exact:true}).click();
     await p.waitForSelector('.setmain > .setmenu .setrow');
-    assert.equal(await p.locator('nav .ico svg').count(),5);
-    assert.equal(await p.locator('.setmain > .setmenu .setrow').count(),6);
+    assert.equal(await p.locator('nav.tabs .ico svg').count(),4,'4 onglets en bas (Paramètres en haut à droite, comme le Livre de recettes)');
+    assert.equal(await p.locator('.setmain > .setmenu .setrow').count(),7,'Mon compte, Notifications, Affichage, Données, Nouveautés et aide, Partager le site, Administration');
     assert.equal(await p.locator('[data-act=interfaceSet]').count(),0);
-    assert.equal(await p.locator('#settings-more').getAttribute('open'),null);
+    assert.equal(await p.locator('#settings-more').count(),0,'plus rien à dérouler');
     await p.fill('[data-input=setFind]','administration');await p.click('#setfindres [data-act=findGo]');await p.waitForSelector('[data-submit=adminOn]');
     assert.equal((await api('/api/auth/me')).user.isAdmin,false);await p.click('nav [data-id=settings]');await p.waitForSelector('.setmain:not([hidden])');
   });
@@ -50,24 +50,23 @@ try {
   await step('recherche : compte et profil repliés accessibles ; mobile, bureau, clair et sombre',async()=>{
     await p.click('nav [data-id=settings]');await p.fill('[data-input=setFind]','mot de passe');await p.click('#setfindres [data-act=findGo]');
     await p.waitForSelector('[data-act=chpass].found');assert.ok(await p.locator('[data-act=chpass]').isVisible());
-    await p.fill('[data-input=setFind]','profil questionnaire');await p.click('#setfindres [data-act=findGo]');
-    await p.waitForSelector('[data-act=setupAgain].found');assert.ok(await p.locator('#settings-more [data-act=setupAgain][data-id=quiz]').isVisible());
+    await p.click('nav [data-id=settings]');await p.fill('[data-input=setFind]','profil questionnaire');await p.click('#setfindres [data-act=findGo]');
+    await p.waitForSelector('[data-act=setupAgain].found');assert.ok(await p.locator('[data-act=setupAgain][data-id=quiz]').isVisible());
     for(const [width,height] of [[320,568],[390,844],[1280,900]]) {
       await p.setViewportSize({width,height});
       for(const mode of ['dark','light']) {
-        await p.click('nav [data-id=settings]');await p.click('[data-act=setSub][data-id=display]');await p.click(`[data-act=appear][data-k=mode][data-v=${mode}]`);await p.click('nav [data-id=settings]');await p.waitForSelector('.setmain:not([hidden])');
+        await p.click('nav [data-id=settings]');await p.click('[data-act=setSub][data-id=display]');await p.click(`[data-act=appear][data-k=mode][data-v=${mode}]`);await p.click('nav [data-id=settings]');await p.click('[data-act=setSub][data-id=account]');await p.waitForSelector('[data-act=chpass]');
         const noOverflow=async state=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${width}px ${mode}, ${state}`);
-        await noOverflow('options repliées');
+        await noOverflow('Mon compte');
         assert.equal(await p.locator('.set-account-name').innerText(),'👤 SimpleAgendaMobileCompte');
         const logout=await p.locator('[data-act=logout]').boundingBox();assert.ok(logout&&logout.x>=0&&logout.x+logout.width<=width,'bouton de déconnexion entièrement visible');
         // Une rubrique ouverte par la personne reste ouverte quand elle revient sur la page : on ne l'ouvre que si besoin.
         const openDetails=async sel=>{const d=p.locator(sel).first();if(!(await d.evaluate(x=>x.open)))await d.locator(':scope > summary').click();};
-        await openDetails('details:has([data-act=chpass])');await noOverflow('compte ouvert');assert.ok(await p.locator('[data-act=chpass]').isVisible());
-        await openDetails('#settings-more');await noOverflow('compte et profil ouverts');assert.ok(await p.locator('#settings-more [data-act=setupAgain][data-id=quiz]').isVisible());
+        assert.ok(await p.locator('[data-act=chpass]').isVisible());assert.ok(await p.locator('[data-act=setupAgain][data-id=quiz]').isVisible(),'profil sportif dans Mon compte, sans rien déplier');
         await p.screenshot({path:`/tmp/escalade-settings-${width}-${mode}.png`,fullPage:true});
       }
     }
-    await p.setViewportSize({width:390,height:844});await p.click('[data-act=setSub][data-id=display]');
+    await p.setViewportSize({width:390,height:844});await p.click('nav [data-id=settings]');await p.click('[data-act=setSub][data-id=display]');
     await p.click('[data-act=appear][data-k=mode][data-v=light]');assert.equal(await p.locator('html').getAttribute('data-mode'),'light');
     await p.screenshot({path:'/tmp/escalade-display-light.png',fullPage:true});
     await p.click('[data-act=appear][data-k=mode][data-v=dark]');
@@ -77,13 +76,13 @@ try {
     const canSkip=async()=>{const b=p.getByRole('button',{name:'Passer la visite',exact:true});await b.waitFor();await p.waitForTimeout(350);const r=await b.boundingBox();assert.ok(r&&r.y>=0&&r.y+r.height<=p.viewportSize().height);};
     await p.click('nav [data-id=settings]');await p.click('[data-act=pageTour]');await canSkip();await p.click('#tour [data-act=tourNext]');await p.waitForSelector('#tour .tour-step:text-matches("^2 /")');await canSkip();
     await p.getByRole('button',{name:'Passer la visite',exact:true}).click();await p.waitForSelector('#tour',{state:'detached'});assert.match(p.url(),/#\/settings\/main/);
-    await p.click('[data-act=setSub][data-id=help]');await p.click('[data-act=helpTour]');await canSkip();await p.click('#tour [data-act=tourNext]');await p.waitForSelector('#tour .tour-step:text-matches("^2 /")');await canSkip();
+    await p.click('[data-act=setSub][data-id=news]');await p.click('[data-act=setSub][data-id=help]');await p.click('[data-act=helpTour]');await canSkip();await p.click('#tour [data-act=tourNext]');await p.waitForSelector('#tour .tour-step:text-matches("^2 /")');await canSkip();
     await p.getByRole('button',{name:'Passer la visite',exact:true}).click();await p.waitForSelector('#tour',{state:'detached'});
     await p.reload();await p.waitForSelector('nav.tabs');await p.waitForTimeout(600);assert.equal(await p.locator('#tour').count(),0);
-    await p.click('nav [data-id=settings]');await p.click('#settings-more > summary');await p.click('[data-act=setSub][data-id=updates]');await p.click('[data-act=notifTour][data-v="8.32.1"]');await canSkip();
+    await p.click('header [data-act=setSub][data-id=news]');await p.click('main [data-act=setSub][data-id=updates]');await p.click('[data-act=notifTour][data-v="8.32.1"]');await canSkip();
     await p.click('#tour [data-act=tourNext]');await p.waitForSelector('#tour .tour-step:text-matches("^2 /")');await canSkip();
     await p.getByRole('button',{name:'Passer la visite',exact:true}).click();await p.waitForSelector('#tour',{state:'detached'});
-    await p.click('nav [data-id=settings]');await p.click('[data-act=setSub][data-id=help]');await p.click('[data-act=helpTour]');await canSkip();
+    await p.click('header [data-act=setSub][data-id=news]');await p.click('main [data-act=setSub][data-id=help]');await p.click('[data-act=helpTour]');await canSkip();
     await p.getByRole('button',{name:'Passer la visite',exact:true}).click();await p.waitForSelector('#tour',{state:'detached'});
     assert.equal((await api('/api/settings')).settings.interfaceMode,'simple');assert.equal((await api('/api/history')).history.length,0);
     await p.setViewportSize({width:390,height:844});await p.click('nav [data-id=home]');

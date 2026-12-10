@@ -38,7 +38,7 @@ ACT.hintGo = (el) => {
   else if (x.act) ACT[x.act]?.({ dataset: {} });
 };
 // Petits messages « … va dans Profil › Mes phases » : le chemin emmène directement, et « ‹ Retour » ramène ici.
-const PAGE_NAME = { home: 'l’accueil', progress: 'Progrès', library: 'la Bibliothèque', profile: 'mon profil', settings: 'les Paramètres' };
+const PAGE_NAME = { home: 'l’accueil', progress: 'Progrès', library: 'Séances', profile: 'mon profil', settings: 'les Paramètres' };
 ACT.pathGo = (el) => {
   const to = String(el.dataset.to || ''); if (!to) return;
   const cur = `${S.tab}/${S.sub?.[S.tab] || ''}${S.param ? '/' + S.param : ''}`;

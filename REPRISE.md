@@ -67,6 +67,9 @@ Tu reprends un de mes sites web. Je ne suis pas développeur : réponds en fran�
 
 ## 4. Tâches (faire la première non cochée)
 
+- [x] **S-ORG1 — Organisation comme le Livre de recettes (1/3)** : barre du bas à 4 onglets (Accueil, Séances, Progrès, Profil), ⚙ Paramètres + nom du compte en haut à droite, « ? » Nouveautés et aide en haut à gauche ; Paramètres = Mon compte, Notifications, Affichage, Données, Nouveautés et aide, Partager le site, Administration (titre + sous-titre, rien à dérouler).
+- [ ] **S-ORG2 — Organisation (2/3) : Administration** rangée comme Recettes (Comptes et accès · Contenu · IA du site · Apparence du site · Sauvegardes et diagnostic), tout visible sans rien dérouler.
+- [ ] **S-ORG3 — Organisation (3/3) : Accueil** allégé (séance express en haut, aujourd'hui, prochaines séances, le reste derrière « Voir tous les détails ») et Profil regroupé.
 - [ ] **S0 — Inventaire** de ce que Sport 8.35 fait déjà pour chaque exigence (`docs/passation/INVENTAIRE.md`) et point de départ des tests.
 - [x] **S1 — Masquer natation et sports libres** (SPT-005, SPT-033) : rien supprimé, réversible dans Profil › Mes sports ; test des 4 sports et de la conservation de l'historique.
 - [ ] **S2 — Séance express** (SPT-010, 011, 013, 014) : à l'accueil, 4 sports en un toucher → durée et lieu préremplis → « ▶ Commencer » ; séances types relançables en un geste ; test de gestes (≤ 4 touchers) à 360 × 800.
@@ -94,3 +97,4 @@ Tu reprends un de mes sites web. Je ne suis pas développeur : réponds en fran�
 - 2026-12-10 — Départ : `npm ci` + `npm test` : 109 fichiers verts, 1 rouge (`tests/planning-server.test.mjs`, dates figées en octobre,
   corrigé en dates relatives). Dépendances (`jsqr`) installées par `npm ci`.
 - 2026-12-10 — S1 : natation et sports libres masqués (`public/v1.js`, `brain.js`, `sportprefs.js`, Profil › Mes sports). Tests : `tests/v1-sports.test.mjs` 6/6 (échoue sans le code), `tests/v1-sports-e2e.mjs` 3/3 à 360 × 800, `tests/sports-never-e2e.mjs` 3/3 ; unitaires 111 fichiers verts. Sources : `docs/passation/SOURCES_ET_ANALYSE.md`.
+- 2026-12-10 — S-ORG1 : organisation de Recettes appliquée (barre, en-tête, Paramètres). Tests : unitaires 111 fichiers verts ; navigateur `experience-e2e` 17/17, `admin-clarity-e2e`, `app-icons-e2e`, `icon-creator-e2e`, `install-e2e` verts (tests adaptés : déconnexion dans Mon compte, 4 onglets, 7 rubriques ; `admin-clarity` comptait 19 lignes alors que `main` en a 20 depuis le mode maintenance : déjà rouge sur `main`).

@@ -13,12 +13,12 @@ const block = (src, start, end) => { const a = src.indexOf(start); assert.ok(a >
 const grab = (b, re) => [...b.matchAll(re)].map((m) => m[1]);
 const prof = read('views-profile.js'), set = read('views-settings.js'), lib = read('views-library.js'), prog = read('views-progress.js');
 const TILES = grab(block(prof, 'const TILES = {', '};'), /\w+: \['[^']*', '([^']+)'/g);
-const MENU = grab(block(set, 'const MENU = [', '];'), /\['\w+', '[^']*', '([^']+)'/g);
+const MENU = [...grab(block(set, 'const MENU = [', '];'), /\['\w+', '[^']*', '([^']+)'/g), ...grab(block(set, 'const HUB = {', '};'), /\['\w+', '[^']*', '([^']+)'/g)]; // rubriques + pages rangées dedans
 const ADMIN = grab(block(set, 'const ADMIN_TITLE = {', '};'), /\w+: '\S+ ([^']+)'/g);
 const LIB = grab(block(lib, 'const LIB_INFO = {', '};'), /\w+: \['[^']*', '([^']+)'/g);
 const PROG = grab(block(prog, 'const SUB_INFO = {', '};'), /\w+: \['[^']*', '([^']+)'/g);
 /** Ce qu'on trouve à chaque niveau : section → pages ; certaines pages ont leurs propres sous-pages. */
-const KNOWN = { Profil: TILES, Paramètres: MENU, Admin: ADMIN, Bibliothèque: LIB, Progrès: PROG, 'Mon analyse': [...TILES, 'Lab', 'Tendances et diagnostics'] };
+const KNOWN = { Profil: TILES, Paramètres: MENU, Admin: ADMIN, Bibliothèque: LIB, Séances: LIB, Progrès: PROG, 'Mon analyse': [...TILES, 'Lab', 'Tendances et diagnostics'] };
 const unquote = (t) => t.replace(/^«\s*/, '').replace(/\s*».*$/, '');
 /** Un bouton cité « … » existe-t-il dans l'app (ailleurs que dans la phrase qui le cite) ? */
 const buttonExists = (label, line) => { const l = label.replace(/^\p{Extended_Pictographic}️?\s*/u, '').trim(); return l.length > 2 && all.split(line).join('').includes(l); };
@@ -40,15 +40,15 @@ function check(section, rest, line, where) {
 const mentions = () => {
   const out = [];
   for (const [f, src] of files) src.split('\n').forEach((line, i) => {
-    for (const m of line.matchAll(/(?<!› )\b(Profil|Paramètres|Bibliothèque|Progrès|Admin) › ([^\n]+)/g)) out.push({ where: `${f}:${i + 1}`, section: m[1], rest: m[2], line });
-    for (const m of line.matchAll(/\b(?:dans|va dans|ouvre) (Profil|Paramètres|Bibliothèque|Progrès),? puis (?:« )?([A-ZÉ][^\n]+)/g)) out.push({ where: `${f}:${i + 1}`, section: m[1], rest: m[2], line });
+    for (const m of line.matchAll(/(?<!› )\b(Profil|Paramètres|Bibliothèque|Séances|Progrès|Admin) › ([^\n]+)/g)) out.push({ where: `${f}:${i + 1}`, section: m[1], rest: m[2], line });
+    for (const m of line.matchAll(/\b(?:dans|va dans|ouvre) (Profil|Paramètres|Bibliothèque|Séances|Progrès),? puis (?:« )?([A-ZÉ][^\n]+)/g)) out.push({ where: `${f}:${i + 1}`, section: m[1], rest: m[2], line });
   });
   return out;
 };
 
 ok('les vrais libellés des écrans sont lus (sinon le test ne vérifierait rien)', () => {
   for (const [k, l] of Object.entries({ TILES, MENU, ADMIN, LIB, PROG })) assert.ok(l.length >= 3, `${k} : ${l.length} libellés`);
-  assert.ok(TILES.includes('Records et mesures') && MENU.includes('Notifications et rappels') && LIB.includes('Exercices'));
+  assert.ok(TILES.includes('Records et mesures') && MENU.includes('Notifications') && MENU.includes('Pendant la séance') && LIB.includes('Exercices'));
 });
 ok('chaque « X › Y » écrit dans l’app mène à une page (ou un bouton) qui existe', () => {
   const m = mentions(), bad = m.map((x) => check(x.section, x.rest, x.line, x.where)).filter(Boolean);

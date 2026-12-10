@@ -1,4 +1,4 @@
-// views-gym.js — Bibliothèque › « 🏋️ Ma salle de sport » : ma salle (machines cochées par zone), la séance du jour
+// views-gym.js — Séances › « 🏋️ Ma salle de sport » : ma salle (machines cochées par zone), la séance du jour
 // (découpage, but, durée, machines d'abord, remplacer un exercice), et le carnet de mes machines (charges, réglages).
 import { h, openSheet, closeSheet, toast, chip, fmtDay, askText } from './ui.js';
 import { addField, onChoice, withMyMinutes } from './views-choices.js';

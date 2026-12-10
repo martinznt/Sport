@@ -31,25 +31,31 @@ import { CAPACITIES, ACTIVITIES } from './model.js';
 export const APPEAR_KEYS = ['mode', 'palette', 'accent', 'shape', 'radius', 'size', 'density', 'motion', 'vibe', 'easy', 'cb', 'big', 'contrast'];
 export const VIBES = [['classique', 'Classique', 'Sobre et lisible'], ['chaleureux', 'Chaleureux', 'Tons chauds, tout en douceur'], ['muscu', 'Salle de muscu', 'Noir, rouge, énergique'], ['nature', 'Grand air', 'Vert forêt, esprit falaise'], ['minimal', 'Minimal', 'Épuré, sans effets'], ['neon', 'Néon', 'Sombre et lumineux']];
 const PALETTES = [['gres', '#d4a056', 'Or'], ['granit', '#5fa8d3', 'Bleu'], ['foret', '#5cb87a', 'Vert'], ['corail', '#ef6f5e', 'Rouge'], ['encre', '#a78bfa', 'Violet'], ['rose', '#f472b6', 'Rose'], ['contraste', '#ffd60a', 'Contraste élevé (jaune)']];
-const SUBS = [['main', 'Paramètres'], ['display', 'Affichage et accessibilité'], ['session', 'Pendant la séance'], ['notifs', 'Notifications et rappels'], ['help', 'Aide'], ['data', 'Mes données'], ['integrations', 'Applications connectées'], ['sync', 'Synchronisation'], ['updates', 'Toutes les mises à jour'], ['bug', 'Signaler un bug'], ['admin', 'Administration'], ['studio', 'Studio'], ['studioSet', 'Lot'], ['audit', 'Journal'], ['lab', 'Laboratoire'], ['health', 'Santé des données'], ['maint', 'Maintenance'], ['maintMode', 'Mode maintenance'], ['code', 'Propositions de code'], ['codeItem', 'Proposition'], ['assistant', 'Assistant du site'], ['content', 'Contenu de l’app'], ['look', 'Textes et apparence'], ['changes', 'Tout ce qui a été modifié'], ['members', 'Propositions des membres'], ['bugs', 'Signalements'], ['users', 'Comptes et rôles'], ['push', 'Notifications de mise à jour']];
+const SUBS = [['main', 'Paramètres'], ['account', 'Mon compte'], ['news', 'Nouveautés et aide'], ['display', 'Affichage'], ['session', 'Pendant la séance'], ['notifs', 'Notifications'], ['help', 'Aide'], ['data', 'Données'], ['integrations', 'Applications connectées'], ['sync', 'Synchronisation'], ['updates', 'Toutes les mises à jour'], ['bug', 'Signaler un bug'], ['admin', 'Administration'], ['studio', 'Studio'], ['studioSet', 'Lot'], ['audit', 'Journal'], ['lab', 'Laboratoire'], ['health', 'Santé des données'], ['maint', 'Maintenance'], ['maintMode', 'Mode maintenance'], ['code', 'Propositions de code'], ['codeItem', 'Proposition'], ['assistant', 'Assistant du site'], ['content', 'Contenu de l’app'], ['look', 'Textes et apparence'], ['changes', 'Tout ce qui a été modifié'], ['members', 'Propositions des membres'], ['bugs', 'Signalements'], ['users', 'Comptes et rôles'], ['push', 'Notifications de mise à jour']];
 /** Rubriques des paramètres : une ligne claire par rubrique, comme les réglages d'un téléphone. */
+// Organisation reprise du Livre de recettes (Martin, 10 déc. 2026) : un titre simple et englobant, et en sous-titre ce
+// qu'il y a dedans, comme les réglages d'un téléphone. Rien à dérouler. Les autres pages sont rangées dans ces rubriques (HUB).
 const MENU = [
-  ['display', '🎨', 'Affichage et accessibilité', 'Thème, icônes de l’app et des notifications, texte, couleurs, langue'],
-  ['session', '▶️', 'Pendant la séance', 'Voix, sons, vibration, repos et durée'],
-  ['notifs', '🔔', 'Notifications et rappels', 'Choisir ce qui m’avertit et quand'],
-  ['integrations', '🔗', 'Applications connectées', 'Strava, montres et imports sportifs'],
-  ['data', '💾', 'Mes données', 'Exporter, importer un historique'],
-  ['sync', '🔄', 'Synchronisation', 'État de l’envoi de tes données'],
-  ['shareapp', '📲', 'Partager l’app', 'Un QR code à scanner pour ouvrir le site sur un autre téléphone', 'shareApp'],
-  ['help', '❓', 'Aide', 'Visite guidée, questions fréquentes, sources'],
-  ['updates', '🆕', 'Toutes les mises à jour', 'L’évolution de l’app depuis le début, avec une visite pour chacune'],
-  ['bug', '🐞', 'Signaler un bug', 'Un problème ? Dis-le nous'],
-  ['idea', '💡', 'Proposer une amélioration', 'Une idée, une modification ? Les administrateurs répondent', 'ideaNew'],
-  ['votes', '🗳️', 'Idées à voter', 'Les idées retenues par l’équipe : vote pour celles que tu veux', 'ideasOpen'],
-  ['admin', '🛡️', 'Administration', 'Modifier le site et gérer les membres'],
+  ['account', '👤', 'Mon compte', 'Nom, mot de passe, mon profil sportif, déconnexion, suppression'],
+  ['notifs', '🔔', 'Notifications', 'Rappels de séance, mises à jour, appareils qui reçoivent'],
+  ['display', '🎨', 'Affichage', 'Clair ou sombre, taille du texte, couleurs, icônes, puis pendant la séance (voix, sons, vibration)'],
+  ['data', '💾', 'Données', 'Sauvegarde, importer et exporter, synchronisation, applications connectées'],
+  ['news', '🆕', 'Nouveautés et aide', 'Mises à jour, aide et visite guidée, signaler un bug, proposer une idée'],
+  ['shareapp', '📲', 'Partager le site', 'Lien et QR code à montrer ou envoyer à un proche', 'shareApp'],
+  ['admin', '🛡️', 'Administration', 'Comptes et accès, contenu, apparence, IA du site, sauvegardes et diagnostic'],
 ];
+/** Pages rangées dans une rubrique : [id, icône, titre, sous-titre, action?] et leur rubrique (pour « ‹ Retour »). */
+const HUB = {
+  display: [['session', '▶️', 'Pendant la séance', 'Voix, sons, vibration, repos et durée']],
+  data: [['sync', '🔄', 'Synchronisation', 'État de l’envoi de tes données'], ['integrations', '🔗', 'Applications connectées', 'Strava, montres et imports sportifs']],
+  news: [['updates', '🆕', 'Toutes les mises à jour', 'L’évolution de l’app depuis le début, avec une visite pour chacune'], ['help', '❓', 'Aide', 'Visite guidée, questions fréquentes, sources'],
+    ['bug', '🐞', 'Signaler un bug', 'Un problème ? Dis-le nous'], ['idea', '💡', 'Proposer une amélioration', 'Une idée, une modification ? Les administrateurs répondent', 'ideaNew'],
+    ['votes', '🗳️', 'Idées à voter', 'Les idées retenues par l’équipe : vote pour celles que tu veux', 'ideasOpen']],
+};
+const HUB_OF = Object.fromEntries(Object.entries(HUB).flatMap(([hub, list]) => list.map(([k]) => [k, hub])));
+const hubRows = (hub) => { const list = (HUB[hub] || []).filter(([k]) => !(S.user.guest && ['sync', 'idea', 'votes'].includes(k))); return list.length ? h`<div class="setmenu">${list.map(([k, ic, t, d, a]) => h`<button class="setrow" data-act="${a || 'setSub'}" data-id="${k}"><span class="sic" aria-hidden="true">${icon(k, ic)}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">›</span></button>`)}</div>` : ''; };
 // Les indications de chemin vers ces pages, écrites dans l'app, deviennent des liens (pas les actions).
-registerPaths('Paramètres', 'settings', MENU.filter((m) => m.length < 5).map(([id, , label]) => [label, id]));
+registerPaths('Paramètres', 'settings', [...MENU, ...Object.values(HUB).flat()].filter((m) => m.length < 5).map(([id, , label]) => [label, id]));
 /** Partager le site : QR code qui ouvre l'adresse de l'app, comme si on la tapait. */
 export const SITE_URL = 'https://seances-sport.pages.dev/';
 ACT.shareApp = async () => {
@@ -76,36 +82,41 @@ const adminOnly = (fn, role) => () => (!S.user?.isAdmin ? h`<p class="small mute
 export function vSettings() {
   const subs = S.user.guest ? SUBS.filter(([k]) => k !== 'sync' && !ADMIN_PARENT[k] && k !== 'admin') : SUBS;
   const sub = subs.some(([k]) => k === S.sub.settings) ? S.sub.settings : 'main';
-  const views = { main: vMain, display: vDisplay, session: vSession, updates: vUpdates, notifs: vNotifs, help: vHelp, data: vData, integrations: vIntegrations, sync: vSync, admin: vAdmin, studio: vStudio, studioSet: vStudioSet, audit: vAudit, lab: vLab, health: vHealth, maint: vMaint, maintMode: adminOnly(vMaintMode, 'technical'), code: vCode, codeItem: vCodeItem, assistant: adminOnly(vAssistant), content: adminOnly(vAdminContent, 'content'), look: adminOnly(vAdminLook, 'content'), changes: adminOnly(vAdminChanges, 'content'), members: adminOnly(vAdminProposals, 'content'), bugs: adminOnly(vAdminBugs, 'technical'), users: adminOnly(vAdminUsers, 'users'), push: adminOnly(vAdminPush, 'technical'), bug: () => (S.user.guest ? guestNeed('Envoyer un signalement') : vBug()) };
-  if (sub === 'main') return h`<h1>Paramètres</h1><p class="tiny muted pagehelp">Choisis ton interface, puis le réglage à modifier.</p>${views.main()}`;
+  const views = { main: vMain, account: vAccount, news: vNews, display: vDisplay, session: vSession, updates: vUpdates, notifs: vNotifs, help: vHelp, data: vData, integrations: vIntegrations, sync: vSync, admin: vAdmin, studio: vStudio, studioSet: vStudioSet, audit: vAudit, lab: vLab, health: vHealth, maint: vMaint, maintMode: adminOnly(vMaintMode, 'technical'), code: vCode, codeItem: vCodeItem, assistant: adminOnly(vAssistant), content: adminOnly(vAdminContent, 'content'), look: adminOnly(vAdminLook, 'content'), changes: adminOnly(vAdminChanges, 'content'), members: adminOnly(vAdminProposals, 'content'), bugs: adminOnly(vAdminBugs, 'technical'), users: adminOnly(vAdminUsers, 'users'), push: adminOnly(vAdminPush, 'technical'), bug: () => (S.user.guest ? guestNeed('Envoyer un signalement') : vBug()) };
+  if (sub === 'main') return h`<h1>Paramètres</h1><p class="tiny muted pagehelp">${S.user.guest ? 'Mode invité' : S.user.username}${S.user.isAdmin ? ' · administrateur' : ''}</p>${views.main()}`;
   if (ADMIN_PARENT[sub]) { const [pk, pl] = ADMIN_PARENT[sub]; return h`${subHead('setSub', pk, pl, ADMIN_TITLE[sub] || sub)}${views[sub]()}`; }
+  if (HUB_OF[sub]) { const hub = HUB_OF[sub]; return h`${subHead('setSub', hub, SUBS.find(([k]) => k === hub)[1], subs.find(([k]) => k === sub)[1])}${views[sub]()}`; }
   return h`${subHead('setSub', 'main', 'Paramètres', subs.find(([k]) => k === sub)[1])}${views[sub]()}`;
 }
 ACT.setSub = (el) => { go('settings', el.dataset.id); if (el.dataset.id === 'admin' && S.user?.isAdmin) loadBugs(); if (el.dataset.id === 'bug' && !S.user?.guest) loadMyBugs(); };
 
 /* ═════════ Accueil des paramètres : compte, rubriques, profil sportif, installation ═════════ */
 function vMain() {
-  const account = S.user.guest
-    ? h`<div class="card acc-b"><h3>👀 Mode invité</h3><p class="small">Tes données restent <b>uniquement sur cet appareil</b> : si tu effaces le navigateur ou changes de téléphone, elles sont perdues. Crée un compte gratuit pour les garder et les retrouver partout.</p>
+  const guestCard = S.user.guest ? h`<div class="card acc-b"><h3>👀 Mode invité</h3><p class="small">Tes données restent <b>uniquement sur cet appareil</b> : si tu effaces le navigateur ou changes de téléphone, elles sont perdues. Crée un compte gratuit pour les garder.</p>
         <button class="btn pri big" data-act="guestUpgrade">Créer mon compte (je garde mes données)</button>
-        <div class="row wrapf"><button class="btn" data-act="guestLogin">J’ai déjà un compte</button><button class="btn danger" data-act="guestQuit">Quitter le mode invité</button></div></div>`
-    : h`<div class="card"><div class="row between wrapf"><h3 class="set-account-name">👤 ${S.user.username} ${S.user.isAdmin ? tag('administrateur', 'acc') : ''}</h3><button class="btn sm" data-act="logout">Se déconnecter</button></div>
-        <details class="how mini"><summary>Gérer mon compte</summary><div class="row wrapf"><button class="btn" data-act="chpass">Changer le mot de passe</button><button class="btn danger" data-act="delAccount">Supprimer mon compte</button></div></details></div>`;
-  const entries = MENU.filter(([k]) => !(S.user.guest && ['sync', 'admin', 'idea', 'votes'].includes(k)));
-  const common = new Set(['display', 'session', 'notifs', 'integrations', 'data', 'help', ...(S.user.isAdmin ? ['admin'] : [])]);
-  const rows = (list) => h`<div class="setmenu">${list.map(([k, ic, t, d, a]) => h`<button class="setrow" data-act="${a || 'setSub'}" data-id="${k}"><span class="sic" aria-hidden="true">${icon(k, ic)}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev" aria-hidden="true">›</span></button>`)}</div>`;
+        <div class="row wrapf"><button class="btn" data-act="guestLogin">J’ai déjà un compte</button><button class="btn danger" data-act="guestQuit">Quitter le mode invité</button></div></div>` : '';
+  const entries = MENU.filter(([k]) => !(S.user.guest && ['admin'].includes(k)))
+    .map((m) => (m[0] === 'account' && S.user.guest ? ['account', '👀', 'Mode invité', 'Créer un compte, se connecter, profil sportif'] : m));
+  const rows = (list) => h`<div class="setmenu">${list.map(([k, ic, t, d, a]) => h`<button class="setrow" data-act="${a || 'setSub'}" data-id="${k}"><span class="sic" aria-hidden="true">${icon(k, ic)}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">›</span></button>`)}</div>`;
   return h`<label class="findbox"><span aria-hidden="true">🔍</span><input type="search" data-input="setFind" placeholder="Ex. texte, rappel, mot de passe…" aria-label="Rechercher un paramètre" autocomplete="off"></label>
     <div id="setfindres" aria-live="polite"></div>
-    <div class="setmain">${rows(entries.filter(([k]) => common.has(k)))}${account}${isInstalled() ? '' : installCard({ force: true })}
-    <details class="card" id="settings-more" ${advancedUI() ? 'open' : ''}><summary>Autres options</summary>
-    ${rows(entries.filter(([k]) => !common.has(k)))}
-    <div class="card"><h3>🧩 Mon profil sportif</h3><p class="small muted">Pour que l’app s’adapte à toi (sports, niveau, temps, matériel, objectif).</p>
-      <button class="btn pri" data-act="setupAgain" data-id="quiz">Mettre à jour mon profil</button>
-      <details class="how mini"><summary>Modifier avec la fiche complète</summary><button class="btn" data-act="setupAgain" data-id="form">Ouvrir la fiche</button></details></div>
-    ${isInstalled() ? installCard({ force: true }) : ''}
-    <div class="card"><h3>ℹ️ À propos</h3><p class="small">Séances entraînement · version ${APP_VERSION}. ${S.user.guest ? 'Mode invité : données sur cet appareil uniquement.' : 'Tes données sont liées à ton compte et synchronisées ; elles restent utilisables hors ligne.'}</p>
-      <p class="tiny muted">Les séances et analyses suivent des principes d’entraînement courants. Elles ne constituent ni un avis médical ni un diagnostic. Aucune comparaison avec d’autres personnes n’est faite.</p></div></details></div>`;
+    <div class="setmain">${guestCard}${rows(entries)}${isInstalled() ? '' : installCard({ force: true })}
+    <p class="tiny muted">Séances entraînement · version ${APP_VERSION}. Les séances et analyses suivent des principes d’entraînement publiés (sources citées) ; elles ne remplacent pas un avis médical.</p></div>`;
 }
+/* Mon compte : le compte, puis le profil sportif (ce qui permet à l'app de s'adapter). */
+function vAccount() {
+  const account = S.user.guest ? h`<div class="card acc-b"><h3>👀 Mode invité</h3><p class="small">Tes données restent uniquement sur cet appareil.</p><button class="btn pri" data-act="guestUpgrade">Créer mon compte (je garde mes données)</button>
+      <div class="row wrapf"><button class="btn" data-act="guestLogin">J’ai déjà un compte</button><button class="btn danger" data-act="guestQuit">Quitter le mode invité</button></div></div>`
+    : h`<div class="card"><h3 class="set-account-name">👤 ${S.user.username} ${S.user.isAdmin ? tag('administrateur', 'acc') : ''}</h3>
+      <div class="row wrapf"><button class="btn" data-act="chpass">Changer le mot de passe</button><button class="btn" data-act="logout">Se déconnecter</button></div>
+      <button class="btn ghost danger" data-act="delAccount">Supprimer mon compte</button></div>`;
+  const prof = [['activities', '🏅', 'Mes sports', 'Escalade, course, renforcement, musculation'], ['equipment', '📍', 'Mes lieux et mon matériel', 'Salles, falaises, matériel de chaque lieu'], ['body', '🫀', 'Mon corps et mes préférences', 'Âge, forme, aime / évite, zones à ménager']];
+  return h`${account}<div class="card"><h3>🧩 Mon profil sportif</h3><p class="small muted">Pour que l’app s’adapte à toi (sports, niveau, temps, matériel, objectif).</p>
+      <button class="btn pri" data-act="setupAgain" data-id="quiz">Mettre à jour mon profil</button><button class="btn" data-act="setupAgain" data-id="form">Ouvrir la fiche complète</button></div>
+    <div class="setmenu">${prof.map(([k, ic, t, d]) => h`<button class="setrow" data-act="goProfile" data-id="${k}"><span class="sic" aria-hidden="true">${ic}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">›</span></button>`)}</div>`;
+}
+/* Nouveautés et aide : aussi ouvert par l'icône « ? » en haut à gauche. */
+function vNews() { return h`<p class="small muted">Ce qui a changé, l’aide, et pour nous écrire.</p>${hubRows('news')}`; }
 function prefs() {
   const st = S.settings, a = window.__sea.load();
   const segA = (k, opts) => h`<div class="chips">${opts.map(([v, l]) => chip(a[k] === v, l, `data-act="appear" data-k="${k}" data-v="${v}"`))}</div>`;
@@ -126,7 +137,7 @@ function vUpdates() {
 /* ═════════ Affichage et mise en page ═════════ */
 function vDisplay() {
   const { st, a, segA, tog } = prefs();
-  return h`<div class="card"><h3>Thème et langue</h3>
+  return h`${hubRows('display')}<div class="card"><h3>Thème et langue</h3>
       <label>Thème</label>${segA('mode', [['dark', 'Sombre'], ['light', 'Clair'], ['auto', 'Automatique']])}
       <label>Langue<select data-change="pref" name="lang"><option value="fr" ${st.lang !== 'en' ? 'selected' : ''}>Français</option><option value="en" ${st.lang === 'en' ? 'selected' : ''}>English (beta)</option></select></label></div>
     <span class="kicker">🖼️ Icônes de l’app et des notifications</span>
@@ -139,7 +150,7 @@ function vDisplay() {
       ${tog(['season', '🍂 Décor de saison sur l’accueil (neige, fleurs, feuilles…)'])}
       <label>Espacement</label>${segA('density', [['compact', 'Serré'], ['normal', 'Normal'], ['airy', 'Aéré']])}<label>Animations</label>${segA('motion', [['on', 'Oui'], ['off', 'Non']])}</details>
     <details class="card" ${advancedUI() ? 'open' : ''}><summary>Organiser mes écrans</summary><p class="small muted">Choisis les rubriques et leur ordre. Tu peux aussi utiliser le bouton « Organiser » sur chaque page.</p>
-      <div class="row wrapf"><button class="btn" data-act="layEditAt" data-to="home/dash">Accueil</button><button class="btn" data-act="layEditAt" data-to="progress/summary">Progrès</button><button class="btn" data-act="layEditAt" data-to="library/home">Bibliothèque</button><button class="btn" data-act="layEditAt" data-to="profile/home">Profil</button></div>
+      <div class="row wrapf"><button class="btn" data-act="layEditAt" data-to="home/dash">Accueil</button><button class="btn" data-act="layEditAt" data-to="progress/summary">Progrès</button><button class="btn" data-act="layEditAt" data-to="library/home">Séances</button><button class="btn" data-act="layEditAt" data-to="profile/home">Profil</button></div>
       ${tog(['hideLayEdit', 'Masquer le bouton ✏️ « Organiser » en haut des pages (la mise en page reste ici, et dans ☰ › « Mise en page »)'])}
       <button class="btn ghost" data-act="layReset" data-scope="all">Revenir à la mise en page de base partout</button></details>
 `;
@@ -193,7 +204,7 @@ CHG.pref = (el) => { S.settings[el.name] = el.type === 'checkbox' ? el.checked :
 function vNotifs() {
   const st = S.settings;
   return h`${remindersCard()}
-    <button type="button" class="card spotlink" data-act="goSpot" data-to="settings/display" data-spot="#notification-icons"><span class="sic">🖼️</span><span class="grow"><b>Icône et image des notifications</b><small>Elles se changent dans Paramètres › Affichage et accessibilité, avec l’icône de l’app : touche ici pour y aller.</small></span><span class="chev">›</span></button>
+    <button type="button" class="card spotlink" data-act="goSpot" data-to="settings/display" data-spot="#notification-icons"><span class="sic">🖼️</span><span class="grow"><b>Icône et image des notifications</b><small>Elles se changent dans Paramètres › Affichage, avec l’icône de l’app : touche ici pour y aller.</small></span><span class="chev">›</span></button>
     <div class="card"><h3>🎵 Son dans l’app</h3><p class="small muted">Joué quand de nouvelles notifications arrivent pendant que l’app est ouverte. Le son des notifications du téléphone, lui, se règle dans les réglages du téléphone.</p>
       <div class="row"><select data-change="pref" name="notifSound" class="grow" aria-label="Son des notifications dans l’app">${[['aucun', 'Aucun'], ...SOUND_STYLES].map(([v, l]) => h`<option value="${v}" ${(st.notifSound || 'doux') === v ? 'selected' : ''}>${l}</option>`)}</select><button class="btn sm" data-act="notifSoundTest">Écouter</button></div></div>
     <button class="btn" data-act="notifOpen">🔔 Ouvrir mes notifications</button>`;
@@ -233,7 +244,7 @@ SUBMIT.delacct = async (f) => { const token = accountToken(); try { const id = S
 /* ═════════ Données : export / import JSON, import CSV ═════════ */
 function vData() {
   const c = S.csv;
-  return h`<div class="card"><h3>📦 Sauvegarde complète</h3><p class="small muted">Exporte toutes tes données (séances, historique, calendrier, profil, performances, objectifs, cotations, préférences…) dans un fichier JSON réimportable.</p>
+  return h`${hubRows('data')}<div class="card"><h3>📦 Sauvegarde complète</h3><p class="small muted">Exporte toutes tes données (séances, historique, calendrier, profil, performances, objectifs, cotations, préférences…) dans un fichier JSON réimportable.</p>
       <div class="row wrapf"><button class="btn pri" data-act="export">📥 Exporter</button><label class="btn">📤 Importer un JSON<input type="file" accept="application/json,.json" data-change="importJson" class="hidden"></label></div>
       <label class="chk"><input type="checkbox" data-change="backupWeekly" ${own.get('sea:backup-weekly', !!S.user?.guest, { legacy: 'keep' }) ? 'checked' : ''}> 🗓️ Me rappeler chaque semaine de faire une sauvegarde (une carte sur l’accueil)</label>
       ${own.get('sea:backup-last', 0, { legacy: 'keep' }) ? h`<p class="tiny muted">Dernière sauvegarde depuis cet appareil : ${fmtDay(own.get('sea:backup-last', 0, { legacy: 'keep' }))}</p>` : ''}</div>
@@ -380,7 +391,7 @@ function pushStatusCard(open = false) {
   return h`<details class="card how" ${open ? 'open' : ''}><summary>État des envois</summary>
     <p class="small">${l ? `Dernier envoi le ${when} : ${l.sent} appareil(s) joint(s) sur ${l.targeted} appareil(s) ciblé(s)${l.gone ? `, ${l.gone} abonnement(s) expiré(s) retiré(s)` : ''}${l.pending ? `, ${l.pending} en attente de reprise` : l.errors ? `, ${l.errors} en erreur` : ''}.` : 'Aucune notification envoyée pour l’instant.'}</p>
     ${cronLine(p)}
-    <p class="tiny muted">${p.devices} appareil(s) abonné(s) en tout. Version en ligne : ${p.version || APP_VERSION}. Un appareil qui ne reçoit rien : Paramètres › Notifications et rappels › « 🩺 Vérifier cet appareil ».</p>
+    <p class="tiny muted">${p.devices} appareil(s) abonné(s) en tout. Version en ligne : ${p.version || APP_VERSION}. Un appareil qui ne reçoit rien : Paramètres › Notifications › « 🩺 Vérifier cet appareil ».</p>
     <details class="how mini"><summary>Identifiant du déploiement</summary><p class="tiny muted">${p.build}${p.lastBuild && p.lastBuild !== p.build ? ` · dernière version annoncée : ${p.lastBuild}` : ''}</p></details></details>`;
 }
 /** La tâche planifiée (chaque minute) prévient d'une nouvelle version même si personne n'ouvre l'app : tourne-t-elle ? */
@@ -586,7 +597,7 @@ async function loadMyBugs() {
   if (S.tab === 'settings' && S.sub.settings === 'bug') render();
 }
 function vBug() {
-  const pages = [['', '—'], ['accueil', 'Accueil'], ['progres', 'Progrès'], ['bibliotheque', 'Bibliothèque'], ['generateur', 'Générateur'], ['seance', 'Mode séance'], ['profil', 'Profil'], ['parametres', 'Paramètres'], ['synchronisation', 'Synchronisation / hors ligne']];
+  const pages = [['', '—'], ['accueil', 'Accueil'], ['progres', 'Progrès'], ['bibliotheque', 'Séances'], ['generateur', 'Générateur'], ['seance', 'Mode séance'], ['profil', 'Profil'], ['parametres', 'Paramètres'], ['synchronisation', 'Synchronisation / hors ligne']];
   const previous = (window.__seaRoutes || []).filter((r) => !r.startsWith('#/settings/bug')).at(-1);
   const page = S.bugFrom?.owner === S.user?.id ? S.bugFrom.page : previous?.split('/').slice(1, 3).join('/') || 'settings/main';
   pages.unshift([page, `Page d’origine : ${page}`]);

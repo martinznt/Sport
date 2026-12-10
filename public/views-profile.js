@@ -763,7 +763,7 @@ function vEquipment() {
       : empty('Aucun lieu pour l’instant. Ajoute ta salle, ta falaise ou ta maison : l’app adapte les séances à leur matériel et garde ce que tu y fais.')}
     <div class="card"><h3>Indisponible aujourd’hui</h3><p class="tiny muted">Une barre prise, pas de poutre ? Décoche-le : les séances générées s’adaptent et expliquent les remplacements.</p>
       <div class="chips">${[...new Set(c.envs.flatMap((e) => e.equipment))].map((k) => chip(!un.has(k), EQUIPMENT[k] || k, `data-act="eqToggle" data-id="${k}"`))}</div>${un.size ? h`<button class="btn sm" data-act="eqReset">Tout est disponible</button>` : ''}</div>
-    ${goHint('▶ Pour une séance faite pour un de ces lieux et son matériel, va dans', 'Bibliothèque › Créer une séance', 'library/climbplan')}`;
+    ${goHint('▶ Pour une séance faite pour un de ces lieux et son matériel, va dans', 'Séances › Créer une séance', 'library/climbplan')}`;
 }
 /** Créneaux de « Mes disponibilités » passés dans ce lieu. */
 const slotsAt = (id) => cleanSlots(item('config', 'availability')?.slots).filter((x) => x.envId === id);

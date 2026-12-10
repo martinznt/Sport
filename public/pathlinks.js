@@ -1,4 +1,4 @@
-// pathlinks.js — les indications écrites comme « Paramètres › Notifications et rappels » ou « Profil › Mes lieux »
+// pathlinks.js — les indications écrites comme « Paramètres › Notifications » ou « Profil › Mes lieux »
 // deviennent des liens colorés : un toucher emmène sur la page. Chaque partie de l'app déclare ses pages
 // (registerPaths) ; seules les pages connues sont liées, le texte reste identique. Les boutons, liens, champs et
 // titres de rubrique (<summary>) ne sont jamais touchés.

@@ -22,7 +22,7 @@ const placesList = () => h`<datalist id="agenda-places">${ctx().envs.filter((v) 
 const editableQuickLog = (entry) => !!entry.data?.quickLog && Array.isArray(entry.data.exercises) && entry.data.exercises.length === 0;
 const reminderField = (current = 0, timeZone = zone()) => {
   const values=[0,10,30,60];if(Number.isInteger(Number(current)) && Number(current)>0 && !values.includes(Number(current)))values.push(Number(current));
-  return h`<label>Rappel avant le rendez-vous<select name="reminderMin">${values.map((v)=>h`<option value="${v}" ${Number(current || 0)===v?'selected':''}>${v ? v+' min avant' : 'Sans rappel'}</option>`)}</select></label><p class="tiny muted">Avec une heure renseignée. Autorise les notifications sur cet appareil et active les rappels dans Paramètres › Notifications et rappels. Fuseau du rendez-vous : ${timeZone}.</p>`;
+  return h`<label>Rappel avant le rendez-vous<select name="reminderMin">${values.map((v)=>h`<option value="${v}" ${Number(current || 0)===v?'selected':''}>${v ? v+' min avant' : 'Sans rappel'}</option>`)}</select></label><p class="tiny muted">Avec une heure renseignée. Autorise les notifications sur cet appareil et active les rappels dans Paramètres › Notifications. Fuseau du rendez-vous : ${timeZone}.</p>`;
 };
 export function agendaActions(date = today()) {
   return h`<div class="row wrapf"><button class="btn pri" data-act="agendaPlan" data-date="${date}">＋ Planifier une activité</button>${date <= today() ? h`<button class="btn" data-act="quickLog" data-date="${date}">✓ Raconter ma séance</button>` : ''}</div>`;

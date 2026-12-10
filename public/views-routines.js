@@ -1,4 +1,4 @@
-// views-routines.js — Profil › « 🧩 Mes phases » (avant : Bibliothèque › Mes moments) : les blocs que tu aimes glisser dans tes séances
+// views-routines.js — Profil › « 🧩 Mes phases » (avant : Séances › Mes moments) : les blocs que tu aimes glisser dans tes séances
 // (élastiques à l'échauffement, no foot ou spray wall en fin de séance…). Ils sont proposés dans « Créer une séance »
 // (étape « Ta structure »), au bon endroit et adaptés à la séance. Conseil spray wall d'après tes séances notées.
 import { h, openSheet, closeSheet, toast, goHint } from './ui.js';
@@ -22,7 +22,7 @@ export function vRoutines() {
       <button class="btn pri" data-act="roNew">＋ Ajouter une phase</button></div>
     ${l.length ? Object.entries(WHEN).map(([w, [ic, t]]) => { const g = l.filter((r) => r.when === w); return g.length ? h`<span class="kicker">${ic} ${t}</span><div class="setmenu">${g.map((r) => h`<button class="setrow" data-act="roEdit" data-id="${r.id}"><span class="sic">${r.emoji || '🧩'}</span><span class="grow"><b>${r.label}</b><small>${sub(r)}</small></span><span class="chev">›</span></button>`)}</div>` : ''; })
       : h`<div class="card flat"><p class="small muted">Aucune phase pour l’instant. Pars d’un modèle (élastiques, no foot, spray wall…) avec « ＋ Ajouter une phase ».</p></div>`}
-    ${goHint('Pour les placer dans une séance, va dans', 'Bibliothèque › Créer une séance', 'library/climbplan')}
+    ${goHint('Pour les placer dans une séance, va dans', 'Séances › Créer une séance', 'library/climbplan')}
     ${sprayOn ? h`<section class="card stack"><h3 style="margin:0">🧱 Conseil spray wall</h3><b class="small">${adv.title}</b><ul class="clean tight small">${adv.how.map((t) => h`<li>${t}</li>`)}</ul><p class="tiny muted">Pourquoi : ${adv.why}.</p>
       ${byId(adv.libId) ? h`<p class="tiny muted">Exercice conseillé : ${byId(adv.libId).emoji} ${byId(adv.libId).name}.</p>` : ''}</section>` : ''}`;
 }
