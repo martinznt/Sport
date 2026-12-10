@@ -3,7 +3,8 @@ import { advancedUI, memoryView } from './views-experience.js';
 // performances, escalade (cotations, styles, maxima, journal), objectifs complexes, matériel, préférences, profil public.
 import { h, subHead, menuList, raw, $, toast, openSheet, closeSheet, ask, seg, chip, tag, empty, howBox, meter, fmtDay, relDate, numberField, buzzOk, lineChart, skeleton, SOURCE_TAG, ymd, goHint } from './ui.js';
 import { openGoalWizard } from './views-goalwizard.js';
-import { sportState, setSportState, hiddenSports } from './sportprefs.js';
+import { sportState, setSportState, hiddenSports, showAllSports, setShowAllSports } from './sportprefs.js';
+import { V1_HIDDEN_NATIVE } from './v1.js';
 import { registerPaths } from './pathlinks.js';
 import { hoursText, cleanSlots } from './planning.js';
 import { composePage, savedLayouts } from './layout.js';
@@ -158,13 +159,14 @@ ACT.capTrain = (el) => { closeSheet(); openWizard({ focus: { label: CAPACITIES[e
 /* ═════════ Activités et catégories ═════════ */
 function vActivities() {
   const c = ctx(), acts = itemsOf('activity');
-  const natives = Object.entries(ACTIVITIES);
+  const showAll = showAllSports(), natives = Object.entries(ACTIVITIES).filter(([id]) => showAll || !V1_HIDDEN_NATIVE.includes(id));
   const hide = hiddenSports(), word = { on: '✓ Je le fais', off: 'Pas pour l’instant', never: '🚫 Jamais : plus jamais proposé' };
   return h`<span class="kicker">🏅 Les sports de l’app</span><p class="tiny muted">Touche un sport pour dire si tu le fais, pas pour l’instant, ou jamais (il ne te sera plus proposé ; tu peux aussi masquer ses exercices et séances).</p>
     <div class="setmenu">${natives.map(([id, a]) => { const st = sportState(id, c.activities); return h`<button class="setrow ${st === 'never' ? 'dim' : ''}" data-act="sportPick" data-id="${id}"><span class="sic">${a.emoji}</span><span class="grow"><b>${a.label}</b><small>${word[st]}${st === 'never' && hide.has(id) ? ' · exercices et séances masqués' : ''}</small></span><span class="chev">›</span></button>`; })}</div>
-    <div class="card"><div class="row between"><h3>Mes activités personnalisées</h3><button class="btn sm pri" data-act="actNew">＋ Activité</button></div>
+    <label class="chk card flat"><input type="checkbox" data-change="showAllSports" ${showAll ? 'checked' : ''}> Afficher aussi la natation et les sports libres <span class="tiny muted">(masqués dans cette version ; rien n’est supprimé, ton historique reste là)</span></label>
+    ${showAll ? h`<div class="card"><div class="row between"><h3>Mes activités personnalisées</h3><button class="btn sm pri" data-act="actNew">＋ Activité</button></div>
       ${acts.filter((a) => !a.preset && !a.archived).map((a) => h`<div class="item"><div class="ico">${a.emoji || '🏅'}</div><div class="grow"><b>${a.label}</b><div class="tiny muted">${itemsOf('category').filter((x) => x.activityId === a.id && !x.archived).map((x) => x.label).join(', ') || 'aucune catégorie'}</div></div><button class="btn sm" data-act="actEdit" data-id="${a.id}">✎</button></div>`)}
-      ${!acts.some((a) => !a.preset && !a.archived) ? h`<p class="muted small">Basketball, cyclisme, tennis, ski… : crée ton activité avec ses propres catégories, mesures et exercices.</p>` : ''}</div>
+      ${!acts.some((a) => !a.preset && !a.archived) ? h`<p class="muted small">Basketball, cyclisme, tennis, ski… : crée ton activité avec ses propres catégories, mesures et exercices.</p>` : ''}</div>` : ''}
     ${Object.values(c.activities).map((a) => vActivityCard(a))}
     ${Object.keys(c.activities).some((a) => a.startsWith('climbing')) ? h`<span class="kicker">🧗 Escalade : cotations et styles</span>${climbSystemsStyles()}` : h`<details class="card how"><summary><b>🧗 Escalade : cotations et styles</b></summary>${climbSystemsStyles()}</details>`}
     ${goHint('Pour suivre un chiffre à toi (détente, 40 km vélo…), crée une mesure dans', 'Profil › Records et mesures', 'profile/perfs')}`;
@@ -187,6 +189,7 @@ ACT.sportPick = (el) => {
     <p class="tiny muted">Tout se remet d’un toucher, ici.</p></div>`);
 };
 ACT.sportSet = (el) => { const id = el.dataset.id, v = el.dataset.v; if (!['on', 'off', 'never'].includes(v)) return; setSportState(id, v); buzzOk(); toast(v === 'never' ? `${ACTIVITIES[id].label} : plus jamais proposé` : v === 'on' ? `${ACTIVITIES[id].label} ajouté à tes sports` : `${ACTIVITIES[id].label} rangé`); render(); ACT.sportPick({ dataset: { id } }); };
+CHG.showAllSports = (el) => { setShowAllSports(el.checked); toast(el.checked ? 'Natation et sports libres affichés' : 'Natation et sports libres masqués (rien n’est supprimé)'); render(); };
 CHG.sportHide = (el) => { setSportState(el.dataset.id, 'never', { hide: el.checked }); toast(el.checked ? 'Exercices et séances de ce sport masqués' : 'Exercices et séances de ce sport visibles'); render(); ACT.sportPick({ dataset: { id: el.dataset.id } }); };
 ACT.actNew = (el) => openSheet(h`<h2 style="margin:0">Nouvelle activité</h2><form data-submit="actSave" class="stack"><input type="hidden" name="id" value=""><div class="row"><input name="emoji" value="🏅" maxlength="4" class="emoji-in" aria-label="Emoji"><input name="label" required maxlength="60" value="${el?.dataset?.q || ''}" placeholder="Ex. Basketball, cyclisme, tennis…" aria-label="Nom"></div><label>Mots-clés (séparés par des virgules)<input name="aliases" maxlength="180"></label><button class="btn pri" type="submit">Créer</button></form>`);
 ACT.actEdit = (el) => { const a = item('activity', el.dataset.id); if (!a) return; openSheet(h`<h2 style="margin:0">Modifier l’activité</h2><form data-submit="actSave" class="stack"><input type="hidden" name="id" value="${a.id}"><div class="row"><input name="emoji" value="${a.emoji || '🏅'}" maxlength="4" class="emoji-in" aria-label="Emoji"><input name="label" required maxlength="60" value="${a.label}" aria-label="Nom"></div><label>Mots-clés<input name="aliases" maxlength="180" value="${(a.aliases || []).join(', ')}"></label><div class="row wrapf"><button class="btn pri" type="submit">Enregistrer</button><button class="btn danger" type="button" data-act="actArchive" data-id="${a.id}">Archiver</button></div></form>`); };

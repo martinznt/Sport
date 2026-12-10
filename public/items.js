@@ -195,6 +195,8 @@ export const SCHEMAS = {
     favs: ['strs', 300, 60],
     // 8.34 — sports que je ne fais jamais (item « sports ») et ceux dont exercices et séances prêtes sont masqués.
     never: ['strs', 20, 40], neverHide: ['strs', 20, 40],
+    // Sport v1 : « Afficher aussi la natation et les sports libres » (masqués par défaut, jamais supprimés).
+    showAllSports: ['b'],
   },
 };
 export const COLLECTIONS = Object.keys(SCHEMAS);

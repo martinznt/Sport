@@ -68,7 +68,7 @@ Tu reprends un de mes sites web. Je ne suis pas développeur : réponds en fran�
 ## 4. Tâches (faire la première non cochée)
 
 - [ ] **S0 — Inventaire** de ce que Sport 8.35 fait déjà pour chaque exigence (`docs/passation/INVENTAIRE.md`) et point de départ des tests.
-- [ ] **S1 — Masquer natation et sports libres** (SPT-005, SPT-033) : rien supprimé, réversible dans Profil › Mes sports ; test des 4 sports et de la conservation de l'historique.
+- [x] **S1 — Masquer natation et sports libres** (SPT-005, SPT-033) : rien supprimé, réversible dans Profil › Mes sports ; test des 4 sports et de la conservation de l'historique.
 - [ ] **S2 — Séance express** (SPT-010, 011, 013, 014) : à l'accueil, 4 sports en un toucher → durée et lieu préremplis → « ▶ Commencer » ; séances types relançables en un geste ; test de gestes (≤ 4 touchers) à 360 × 800.
 - [ ] **S3 — Création par texte sans IA** : coller ou dicter « 4×8 tractions, repos 2 min » (existe : « ✍️ Écrire des exercices »). Méthode Recettes : 15 à 20 textes réels variés → script qui montre ce qui est compris → corriger → un test par défaut.
 - [ ] **S4 — « Vérifier ma séance »** sans IA : volume incohérent, repos manquant, même muscle trop sollicité ; réparation en un toucher.
@@ -93,3 +93,4 @@ Tu reprends un de mes sites web. Je ne suis pas développeur : réponds en fran�
 
 - 2026-12-10 — Départ : `npm ci` + `npm test` : 109 fichiers verts, 1 rouge (`tests/planning-server.test.mjs`, dates figées en octobre,
   corrigé en dates relatives). Dépendances (`jsqr`) installées par `npm ci`.
+- 2026-12-10 — S1 : natation et sports libres masqués (`public/v1.js`, `brain.js`, `sportprefs.js`, Profil › Mes sports). Tests : `tests/v1-sports.test.mjs` 6/6 (échoue sans le code), `tests/v1-sports-e2e.mjs` 3/3 à 360 × 800, `tests/sports-never-e2e.mjs` 3/3 ; unitaires 111 fichiers verts. Sources : `docs/passation/SOURCES_ET_ANALYSE.md`.

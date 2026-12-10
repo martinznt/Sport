@@ -14,6 +14,7 @@ import { LIBRARY, byId } from './library.js';
 import { allSystems, toReference, levelFromReference, bestReferenceLevel, LEVEL_WORDS } from './grading.js';
 import { exKey, norm, normalizeHistory } from './shared.js';
 import { cleanItem } from './items.js';
+import { v1Hides } from './v1.js';
 
 export const DAY = 86400000;
 const HOUR = 3600000;
@@ -41,9 +42,11 @@ export function buildContext(raw = {}) {
 
   // Activités : natives activées + personnalisées (non archivées). Les activités pratiquées sont aussi reconnues.
   const activities = {};
+  const v1All = !!get('config').sports?.showAllSports; // v1 : natation et sports libres masqués (rien n'est supprimé)
   for (const [id, a] of Object.entries(get('activity'))) {
     if (a.archived) continue;
     const preset = ACTIVITIES[a.preset] ? a.preset : ACTIVITIES[id] ? id : '';
+    if (v1Hides(preset, v1All)) continue;
     activities[preset || id] = { id: preset || id, label: a.label || ACTIVITIES[preset]?.label || id, emoji: a.emoji || ACTIVITIES[preset]?.emoji || '🏅', native: !!preset, itemId: id, aliases: a.aliases || [] };
   }
   const categories = {};
