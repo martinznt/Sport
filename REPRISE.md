@@ -108,4 +108,5 @@ Tu reprends un de mes sites web. Je ne suis pas développeur : réponds en fran�
 - 2026-12-11 — Version 8.36.0 + Nouveautés. Grande analyse : `docs/passation/GRANDE_ANALYSE_2026-12-11.md`.
 - 2026-12-11 — Revue Opus complète (10 points : rythme des objectifs faux, décalage d'un jour, brouillon effacé par la séance express, « Sans matériel » ignoré, mémoire partagée entre comptes, alerte course sur d'autres sports, natation cachée après l'avoir choisie, masquage pour tous les membres, carte de l'assistant périmée, condition du sport écrit) : tous corrigés, unitaires 115/115.
 
+- 2026-12-11 — Test ajouté pour 3 corrections de la revue (brouillon gardé, mémoire par compte, « Sans matériel ») : il échoue sans chacune d'elles (`tests/express-e2e.mjs`, 8 étapes).
 - 2026-12-11 — Écran de maintenance : le bloc « Je suis administrateur » s'ouvrait tout seul avec le message en rouge (défaut déjà présent sur `main`, `tests/maintenance-e2e.mjs` rouge sur `main`) ; corrigé, test qui échoue sans la correction. `admin-search-e2e` adapté (déconnexion dans Mon compte).

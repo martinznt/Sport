@@ -72,6 +72,18 @@ try {
     await page.evaluate(() => { location.hash = '#/profile/goals/g-pace'; }); await page.waitForSelector('#main .goalpace');
     assert.match(await page.locator('#main .goalpace').innerText(), /Date visée dans 20 jours/); // objectif « perso » : la date seulement (pas d'avance/retard inventé)
   });
+  await step('la séance express garde le brouillon de « Créer une séance », sa mémoire est propre au compte, « Sans matériel » = aucun matériel', async () => {
+    const r = await page.evaluate(async () => {
+      const { S, ctx, ls, own } = await import('/state.js'); const cp = await import('/views-climbplan.js'); const { availableEquipment } = await import('/brain.js');
+      cp.openWizard({ sport: 'strength', minutes: 75 }); const before = JSON.stringify([S.cp.sport, S.cp.minutes]);
+      const s = cp.expressSession({ sport: 'running', minutes: 20, envId: 'none' });
+      return { before, after: JSON.stringify([S.cp.sport, S.cp.minutes]), made: !!s?.exercises?.length, eq: availableEquipment(ctx(), 'none').size,
+        mine: Object.keys(own.get('sea:express', null) || {}).length > 0, shared: ls.get('sea:express', null) };
+    });
+    assert.equal(r.after, r.before, 'brouillon intact'); assert.ok(r.made, 'séance express préparée');
+    assert.equal(r.eq, 0, 'Sans matériel'); assert.ok(r.mine, 'mémoire dans le compte'); assert.equal(r.shared, null, 'rien dans la mémoire commune du téléphone');
+    await page.evaluate(() => { location.hash = '#/home'; }); await page.waitForSelector('nav.tabs');
+  });
   await step('en-tête : jamais plus large que l’écran, même avec une police large (DejaVu) de 320 à 430 px, sur les 4 onglets et les Paramètres', async () => {
     await page.addStyleTag({ content: '*{font-family:"DejaVu Sans" !important}' });
     for (const w of [320, 360, 390, 412, 430]) { await page.setViewportSize({ width: w, height: 800 });
