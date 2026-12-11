@@ -42,4 +42,11 @@ await ok('un membre ne peut ni débloquer son compte ni changer les réglages pa
   assert.notEqual((await b.call('PUT', `/api/admin/global/block/${B}`, { data: { ai: false, share: false } })).status, 200);
   assert.notEqual((await c.call('PUT', '/api/admin/global/defaults/settings', { data: { settings: { units: 'metric' } } })).status, 200);
 });
+await ok('revue : lire /api/global ne prolonge pas la session en silence (sinon le cookie expirerait trop tôt)', async () => {
+  const soon = Date.now() + 86400000;
+  await env.DB.prepare('UPDATE sessions SET expires_at=?').bind(soon).run();
+  assert.equal((await c.get('/api/global')).status, 200);
+  const rows = (await env.DB.prepare('SELECT expires_at FROM sessions').all()).results;
+  assert.ok(rows.every((r) => r.expires_at === soon), 'aucune session prolongée par /api/global');
+});
 done('contrôles S8 administration sans IA');

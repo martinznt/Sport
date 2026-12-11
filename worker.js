@@ -322,6 +322,16 @@ function roleFor(p, m) {
   if (p.startsWith('/api/admin/studio') || p.startsWith('/api/admin/versions') || p.startsWith('/api/admin/global') || p.startsWith('/api/admin/proposals') || p.startsWith('/api/admin/intents')) return 'content';
   return null; // journal : tout administrateur peut le lire
 }
+/** Lecture seule (revue du 11/12) : qui demande, sans prolonger la session ni écrire la dernière visite — sinon le
+ *  prolongement serait « consommé » ici sans renvoyer le cookie, et la session finirait par expirer trop tôt. */
+async function viewerOf(request, env) {
+  const token = cookiesOf(request).session;
+  if (!token) return null;
+  try {
+    const row = await db(env, 'SELECT u.id,u.is_admin FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?', await sha(token), Date.now()).first();
+    return row ? { user: { id: row.id, isAdmin: !!row.is_admin } } : null;
+  } catch { return null; }
+}
 async function authenticate(request, env) {
   const token = cookiesOf(request).session;
   if (!token) return null;
@@ -451,7 +461,7 @@ async function handleApi(request, env, url) {
     if (!(await mayEnter(env, maint, a, !!env.EDIT_PASSWORD))) return json({ ok: false, error: maint.message, maintenance: true, message: maint.message, since: maint.since, signedIn: !!a, needsAdminPassword: !!a?.user.isAdmin && !!env.EDIT_PASSWORD }, 503, { 'Cache-Control': 'no-store' });
   }
   // Contenu modifié par les administrateurs pour tous les comptes : lisible par tout le monde (même sans compte).
-  if (p === '/api/global' && m === 'GET') return globalList(env, await authenticate(request, env).catch(() => null));
+  if (p === '/api/global' && m === 'GET') return globalList(env, await viewerOf(request, env));
   // 8.35 : « Voir le passage » des sources (lisible sans compte, comme les sources elles-mêmes). Chaque passage est lu
   // une fois sur PubMed puis gardé 30 jours ; un échec est retenu 1 jour (pas de relance en boucle).
   if (p === '/api/sources/passages' && m === 'GET') {
@@ -715,7 +725,7 @@ async function routeAuthed(request, env, url, auth, secure) {
       if (await limited(env, 'ai-test:' + u.id, 3, 600000)) return fail('Trois tests par dix minutes suffisent. Réessaie plus tard.', 429);
       const started = Date.now();
       try {
-        const raw = await runAI(env, { max_tokens: 100, temperature: 0, messages: [{ role: 'system', content: 'Réponds uniquement avec un objet JSON {"reply":"L’IA est disponible."}.' }, { role: 'user', content: 'Vérifie que tu peux répondre en français.' }] }, { timeoutMs: 15000 });
+        const raw = await runAI(env, { max_tokens: 100, temperature: 0, messages: [{ role: 'system', content: 'Réponds uniquement avec un objet JSON {"reply":"L’IA est disponible."}.' }, { role: 'user', content: 'Vérifie que tu peux répondre en français.' }] }, { timeoutMs: 15000, noFallback: true });
         const value = extractJson(raw)?.reply;
         if (value !== 'L’IA est disponible.') return fail('Le modèle n’a pas renvoyé la réponse de test attendue. Choisis l’autre modèle ou réessaie.', 502);
         return json({ ok: true, status: 'ok', reply: 'L’IA est disponible.', testScope: 'connection_only', sources: [{ id: 'server/connection-test', label: 'Réponse reçue au test de connexion ; exactitude des conseils non testée', kind: 'app' }], elapsedMs: Date.now() - started, ...await aiStatus(env) });

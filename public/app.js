@@ -344,7 +344,10 @@ const readSeen = () => { try { return JSON.parse(localStorage.getItem(SEEN_KEY) 
 const writeSeen = (build) => { try { localStorage.setItem(SEEN_KEY, JSON.stringify({ build, at: Date.now() })); } catch { /* stockage indisponible */ } };
 // Mises à jour automatiques (comme le Livre de recettes) : la version prête s'installe seule au premier moment sûr.
 const screenState = () => ({ hash: location.hash, player: !!S.player || !!document.getElementById('player')?.classList.contains('open'), sheetOpen: !!document.querySelector('#sheet.open'),
-  dialogOpen: !!document.querySelector('#dialog.open'), touring: document.body.classList.contains('touring'), organizing: !!S.lay, sending: !!S.syncing });
+  dialogOpen: !!document.querySelector('#dialog.open'), touring: document.body.classList.contains('touring'), organizing: !!S.lay, sending: !!S.syncing,
+  typing: (() => { const a = document.activeElement; return !!a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable); })(), lastInputAgo: Date.now() - lastInputAt });
+let lastInputAt = 0;
+addEventListener('input', () => { lastInputAt = Date.now(); }, true);
 let autoTimer = 0;
 function watchAuto() {
   if (autoTimer) return;

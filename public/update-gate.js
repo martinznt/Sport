@@ -5,7 +5,7 @@
 /** Pages où l'on crée ou écrit : on n'y recharge jamais seul. */
 export const WRITING_ROUTE = /^#\/library\/(climbplan|new|edit)(\/|$)/;
 /**
- * s : { hash, player, sheetOpen, dialogOpen, touring, organizing, sending }
+ * s : { hash, player, sheetOpen, dialogOpen, touring, organizing, sending, typing, lastInputAgo (ms) }
  * @returns {string[]} raisons d'attendre (vide : moment sûr)
  */
 export function updateBlockers(s = {}) {
@@ -17,6 +17,9 @@ export function updateBlockers(s = {}) {
   if (s.touring) out.push('visite en cours');
   if (s.organizing) out.push('« Organiser » en cours');
   if (s.sending) out.push('envoi en cours');
+  // Revue du 11/12 : un champ en cours de saisie (nom de séance, note, signalement…) ou une frappe il y a moins de 30 s.
+  if (s.typing) out.push('saisie en cours');
+  if (Number.isFinite(s.lastInputAgo) && s.lastInputAgo < 30000) out.push('saisie récente');
   return out;
 }
 export const canUpdateNow = (s) => updateBlockers(s).length === 0;

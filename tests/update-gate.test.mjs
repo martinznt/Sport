@@ -13,3 +13,8 @@ test('chaque situation à risque bloque, avec sa raison', () => {
   assert.deepEqual(updateBlockers({ sending: true }), ['envoi en cours']);
   assert.ok(canUpdateNow({ hash: '#/library/seances' }), 'la liste des séances n’est pas une création');
 });
+test('revue 11/12 : une saisie en cours ou récente (moins de 30 s) bloque aussi', () => {
+  assert.deepEqual(updateBlockers({ typing: true }), ['saisie en cours']);
+  assert.deepEqual(updateBlockers({ lastInputAgo: 5000 }), ['saisie récente']);
+  assert.ok(canUpdateNow({ lastInputAgo: 31000 })); assert.ok(canUpdateNow({ lastInputAgo: NaN }));
+});

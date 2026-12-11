@@ -157,6 +157,8 @@ await ok('S6 : les deux modèles Gemini saturés → Workers AI répond (gratuit
   assert.equal(workers,1);assert.match(responseText(raw),/Réponse de secours/);assert.deepEqual(urls.map((u)=>u.match(/models\/([^:]+)/)[1]),['gemini-3.8-flash','gemini-flash-latest']);
   workers=0;let googleCalls=0;const refusedRaw=await runAI(makeEnv({AI}),input,{fetchFn:async()=>{googleCalls++;return Response.json({},{status:403});}});
   assert.equal(googleCalls,1,'clé refusée : pas d’essai du second modèle Gemini');assert.equal(workers,1,'Workers AI répond quand même');assert.match(responseText(refusedRaw),/Réponse de secours/);
+  workers=0;urls.length=0;const tested=await fail(()=>runAI(makeEnv({AI}),input,{fetchFn:quota,noFallback:true}));
+  assert.equal(aiError(tested).status,429);assert.equal(workers,0);assert.equal(urls.length,1,'Tester l’IA : le modèle choisi seul, sans relais');
   workers=0;const pic=await fail(()=>runAI(makeEnv({AI}),{...input,images:[{mime:'image/png',data:'AAAA'}]},{fetchFn:quota}));
   assert.equal(workers,0,'une capture ne part jamais vers Workers AI, qui ne lit pas les images');assert.equal(aiError(pic).status,429);
 });

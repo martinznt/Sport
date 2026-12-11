@@ -132,7 +132,7 @@ async function reserveGemini(env, input, budget) {
   await query(env, 'DELETE FROM system_state WHERE (key LIKE ? AND key<?) OR (key LIKE ? AND key<?)', 'ai:gemini-minute:%', 'ai:gemini-minute:' + cutoff, 'ai:gemini-input:%', 'ai:gemini-input:' + cutoff).run();
 }
 /** Appel borné ; les réservations restent comptées même en cas de panne ou de délai dépassé. */
-export async function runAI(env, options, { json = true, timeoutMs = 30000, fetchFn, expectedProvider,allowClarification = false } = {}) {
+export async function runAI(env, options, { json = true, timeoutMs = 30000, fetchFn, expectedProvider,allowClarification = false, noFallback = false } = {}) {
   const c = await config(env), max = Number(options.max_tokens),requestedTemperature=Number(options.temperature);
   const provider = AI_MODELS[c.model].provider;
   if (expectedProvider && expectedProvider !== provider) throw safeError('Le modèle de l’assistant a changé. Renvoie ton message pour utiliser le nouveau modèle.', 409, 'AI_CONFIG');
@@ -147,7 +147,8 @@ export async function runAI(env, options, { json = true, timeoutMs = 30000, fetc
     await reserveGemini(env, input, c.budget);
     // S6 (11/12) : quota Google atteint, modèle indisponible, panne ou délai → l'autre modèle Gemini, puis Workers AI
     // (gratuit, sans images). Une clé refusée ou une réponse inexploitable ne déclenche pas de bascule entre modèles Gemini.
-    const started = Date.now(), order = [c.model, ...[GEMINI_MODEL, GEMINI_LATEST_MODEL].filter((m) => m !== c.model)];
+    // noFallback : « Tester l’IA » (Administration) mesure le modèle choisi seul, sans relais qui masquerait sa panne.
+    const started = Date.now(), order = noFallback ? [c.model] : [c.model, ...[GEMINI_MODEL, GEMINI_LATEST_MODEL].filter((m) => m !== c.model)];
     let lastError = null;
     for (const model of order) {
       const left = timeoutMs - (Date.now() - started);
@@ -159,7 +160,7 @@ export async function runAI(env, options, { json = true, timeoutMs = 30000, fetc
         if (!googleSide) break;
       }
     }
-    if (['AI_QUOTA', 'AI_TIMEOUT', 'AI_UNAVAILABLE'].includes(lastError?.code) && configured(env, 'cloudflare') && !input.images?.length) {
+    if (!noFallback && ['AI_QUOTA', 'AI_TIMEOUT', 'AI_UNAVAILABLE'].includes(lastError?.code) && configured(env, 'cloudflare') && !input.images?.length) {
       const backup = { ...input }; delete backup.thinking_level;
       const n = Number(env.AI_DAILY_BUDGET), meta = AI_MODELS[DEFAULT_MODEL];
       const budget = Number.isFinite(n) ? Math.max(meta.minBudget, Math.min(meta.maxBudget, Math.round(n))) : meta.defaultBudget;
