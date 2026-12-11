@@ -24,3 +24,15 @@ Sport v1 pour lui seul · 4 sports (escalade, course, renforcement, musculation)
 - Accueil simple : séance express, aujourd'hui, programme, créer. « Que faire aujourd'hui ? », conseils et progression sont dans « Tout l'accueil ».
 - La langue (Français / English bêta) est repliée dans Affichage › Espacement, animations et langue.
 - IA de secours : 2e modèle Gemini puis Workers AI (gratuit, Cloudflare), sans rien demander ; une capture d'écran n'est jamais envoyée à Workers AI.
+
+## Rapporté par Martin le 25 novembre 2026 (pas des décisions)
+- « Fini » veut dire que le site peut rapporter de l'argent (fonctions payantes). Ce qui est indispensable pour ça : une vraie clé Gemini, des sources scientifiques vérifiées et de vrais utilisateurs.
+- La réflexion de fond a déjà été faite avec ChatGPT (export dans le dépôt Memoire-Projets).
+
+## Ce qui reste à décider par Martin (liste du 4/12, mise à jour le 11/12)
+1. Qui reprend le code après le 11 décembre : lui avec des IA gratuites (prompt unique de `REPRISE.md`), ou un développeur.
+2. Activer Gemini en vrai (secret `GEMINI_API_KEY` dans Cloudflare), puis essayer Administration › IA du site › « Tester les IA ».
+3. Fonctions payantes : lesquelles, à quel prix, avec quel service de paiement. Aucun achat sans son accord.
+4. Accueil de vrais utilisateurs : quand, combien, sur invitation ou non.
+5. Son essai sur le Galaxy A05s (`GUIDE_ESSAI_A05S.md`).
+(Décidé depuis le 4/12 : la v1 à 4 sports est codée, le 11/12.)
