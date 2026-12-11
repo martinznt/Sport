@@ -82,13 +82,13 @@ Tu reprends un de mes sites web. Je ne suis pas développeur : réponds en fran�
 - [x] **S9 — Affichage et aide** : clair/sombre puis style, teintes Noir/Marron/Ardoise, bulles « ? » + « Niveau d'aide », bouton Retour à l'endroit exact, « ? » Nouveautés et aide. **Fait le 11/12** : Affichage réorganisé, teinte Noir/Marron/Ardoise (`tint-e2e.mjs`), Niveau d’aide (`help-units-e2e.mjs`), Retour à l’endroit exact (déjà là, app.js).
 - [x] **S10 — Données** : sauvegarde zip complète + restauration, « Ce que le site sait de moi », test « le nombre de séances est le même après mise à jour ». **Fait le 11/12** : « Ce que le site sait de moi » (`aboutme.test.mjs`) ; sauvegarde/restauration déjà là (`backup.test.mjs`, `backup-e2e.mjs`).
 - [x] **S11 — Unités** : kg/lb, km/miles, min/km et km/h partout. **Fait le 11/12** (`units.test.mjs`, `help-units-e2e.mjs`).
-- [ ] **S12 — Vérification finale** : toute la suite de tests, captures 360 px, `/api/health` après la mise en ligne, guide d'essai de 10 minutes pour Martin sur son A05s (`docs/passation/GUIDE_ESSAI_A05S.md`).
+- [x] **S12 — Vérification finale** : toute la suite de tests, captures 360 px, `/api/health` après la mise en ligne, guide d'essai de 10 minutes pour Martin sur son A05s (`docs/passation/GUIDE_ESSAI_A05S.md`). **Fait le 11/12** : suites complètes vertes (121 unitaires, 34 navigateur), revue Opus corrigée, CI verte, PR #31 fusionnée (2db4e97), Workers Builds production verte ; guide `docs/passation/GUIDE_ESSAI_A05S.md`. **Non fait par l'IA** : lecture de `/api/health` en ligne (adresse bloquée ici) et essai sur le téléphone → Martin.
 
 ---
 
 ## 5. Point d'arrêt
 
-11/12/2026 matin (Paris) : version 8.37.0 sur la branche `claude/project-thread-empmj1` (S-ORG3, S3 à S11 faits). Reste : S12 (suite complète, revue, fusion, `/api/health`, guide A05s).
+11/12/2026 vers 10 h 15 (Paris) : **toutes les tâches sont cochées.** Sport 8.37.0 fusionné dans `main` (PR #31, commit `2db4e97`). Prochaine étape : l'essai de 10 minutes de Martin (`docs/passation/GUIDE_ESSAI_A05S.md`), puis corriger ce qu'il signale (nouvelle tâche à ajouter ici).
 
 ---
 
@@ -115,3 +115,4 @@ Tu reprends un de mes sites web. Je ne suis pas développeur : réponds en fran�
 - 2026-12-11 — Recherche : `tests/finder-targets-e2e.mjs` vérifie que les 37 résultats mènent à leur réglage (2 défauts corrigés : profil sportif, langue).
 - 2026-12-11 — Sources comparées règle par règle au générateur : `docs/passation/GRANDE_ANALYSE_2026-12-11.md` §9 (ACSM 2026 lu en résumé seulement, non ajouté à sources.js).
 - 2026-12-11 — S6, S8, S9 (teinte), S4 (réparations) ; version 8.37.0 + Nouveautés.
+- 2026-12-11 — S12 : PR #31 fusionnée (2db4e97) après revue Opus (mise à jour jamais pendant une saisie, session non prolongée par /api/global, « Tester l'IA » sans relais) et CI verte.
