@@ -4,7 +4,7 @@
 import { normalizeEx } from '../public/shared.js';
 import { cleanParts } from '../public/format.js';
 
-export const KINDS = ['exercise', 'catalog', 'intent', 'format', 'grading', 'style', 'text', 'announce', 'layout', 'faq', 'source', 'hint', 'appicon'];
+export const KINDS = ['exercise', 'catalog', 'intent', 'format', 'grading', 'style', 'text', 'announce', 'layout', 'faq', 'source', 'hint', 'appicon', 'defaults', 'block'];
 export const ID_OK = /^[\w-]{1,64}$/;
 const str = (v, n) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n);
 const strs = (a, n, len) => (Array.isArray(a) ? a.map((x) => str(x, len)).filter(Boolean).slice(0, n) : []);
@@ -53,6 +53,17 @@ export function cleanGlobal(kind, d) {
     const until = Number.isFinite(Number(d.until)) ? Math.max(0, Math.min(Number(d.until), 9e15)) : 0;
     return { title, body, update: !!d.update, emoji: str(d.emoji, 8) || (d.update ? '🆕' : d.banner ? '🛠️' : '📣'), ...(d.banner ? { banner: true, until } : {}) };
   }
+  if (kind === 'defaults') { // S8 : réglages des nouveaux comptes (liste fermée ; revérifiés par cleanSettings à l'inscription)
+    const s = d.settings && typeof d.settings === 'object' ? d.settings : {}, out = {};
+    for (const k of ['sound', 'vibration', 'voice', 'keepAwake', 'handsFree', 'autoWarm', 'season', 'bigMode', 'showLayEdit']) if (k in s) out[k] = !!s[k];
+    if (['full', 'light', 'none'].includes(s.helpLevel)) out.helpLevel = s.helpLevel;
+    if (['metric', 'imperial'].includes(s.units)) out.units = s.units;
+    if (['pace', 'speed'].includes(s.pace)) out.pace = s.pace;
+    if ('defaultMinutes' in s) out.defaultMinutes = int(s.defaultMinutes, 5, 300, 30);
+    if ('defaultRest' in s) out.defaultRest = int(s.defaultRest, 0, 600, 60);
+    return { settings: out };
+  }
+  if (kind === 'block') return { ai: !!d.ai, share: !!d.share }; // S8 : fonctions coupées pour un compte (id = identifiant du compte)
   if (kind === 'appicon') return { appIcon: /^[a-z]{2,12}$/.test(String(d.appIcon || '')) ? String(d.appIcon) : 'gold' }; // icône de l'app pour tous (Administration)
   if (kind === 'layout') { // mise en page de base pour tous, et fonctions masquées pour tous (validées côté app par layout.js)
     const pages = {}; for (const [k, v] of Object.entries(d.pages || {}).slice(0, 8)) if (/^\w{1,20}$/.test(k) && Array.isArray(v)) pages[k] = v.slice(0, 40).map((e) => ({ id: str(e?.id, 30), as: ['big', 'icon', 'off'].includes(e?.as) ? e.as : 'off', color: /^#[0-9a-f]{6}$/i.test(String(e?.color || '')) ? e.color : '' })).filter((e) => /^\w{1,30}$/.test(e.id));

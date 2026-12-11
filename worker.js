@@ -451,7 +451,7 @@ async function handleApi(request, env, url) {
     if (!(await mayEnter(env, maint, a, !!env.EDIT_PASSWORD))) return json({ ok: false, error: maint.message, maintenance: true, message: maint.message, since: maint.since, signedIn: !!a, needsAdminPassword: !!a?.user.isAdmin && !!env.EDIT_PASSWORD }, 503, { 'Cache-Control': 'no-store' });
   }
   // Contenu modifié par les administrateurs pour tous les comptes : lisible par tout le monde (même sans compte).
-  if (p === '/api/global' && m === 'GET') return globalList(env);
+  if (p === '/api/global' && m === 'GET') return globalList(env, await authenticate(request, env).catch(() => null));
   // 8.35 : « Voir le passage » des sources (lisible sans compte, comme les sources elles-mêmes). Chaque passage est lu
   // une fois sur PubMed puis gardé 30 jours ; un échec est retenu 1 jour (pas de relance en boucle).
   if (p === '/api/sources/passages' && m === 'GET') {
@@ -600,6 +600,13 @@ async function routeAuthed(request, env, url, auth, secure) {
     if (m === 'DELETE') { const r = await db(env, 'DELETE FROM user_exercises WHERE id=? AND user_id=?', x[1], u.id).run(); if (!r.meta?.changes) return fail('Exercice introuvable.', 404); return json({ ok: true }); }
   }
 
+  // S8 (11/12) : un administrateur peut couper l'assistant ou le partage pour un compte (sans IA ni code).
+  if (!u.isAdmin && ((p.startsWith('/api/ai/') && p !== '/api/ai/status') || (m === 'POST' && (p === '/api/shared' || p === '/api/proposals')))) {
+    const row = await db(env, "SELECT data_json FROM global_content WHERE kind='block' AND id=? AND hidden=0", u.id).first();
+    const b = safeParse(row?.data_json || '{}') || {};
+    if (b.ai && p.startsWith('/api/ai/')) return fail('L’administrateur a désactivé l’assistant pour ton compte. Les formulaires restent disponibles.', 403);
+    if (b.share && !p.startsWith('/api/ai/')) return fail('L’administrateur a désactivé le partage et les propositions pour ton compte.', 403);
+  }
   // Séances partagées : bibliothèque commune (scope common) et séances publiques (scope public).
   if (p === '/api/shared' && m === 'GET') return sharedList(url, env, u);
   if (p === '/api/shared' && m === 'POST') return sharedCreate(request, env, u);
@@ -911,7 +918,10 @@ async function register(request, env, secure) {
   if (taken) return fail('Pseudo ou e-mail déjà utilisé.', 409);
   const { salt, hash } = await newPassword(password), now = Date.now(), id = uid();
   await db(env, 'INSERT INTO users(id,username,email,password_hash,password_salt,created_at,updated_at) VALUES(?,?,?,?,?,?,?)', id, username, email, hash, salt, now, now).run();
-  await db(env, "INSERT INTO user_data(user_id,seances_json,settings_json,favorites_json,goals_json,updated_at,v2_migrated) VALUES(?,?,?,?,?,?,1)", id, '{"items":[],"tomb":{}}', '{}', '[]', '{}', now).run();
+  // S8 : réglages par défaut choisis par les administrateurs pour les nouveaux comptes (le compte peut tout changer ensuite).
+  const defRow = await db(env, "SELECT data_json FROM global_content WHERE kind='defaults' AND id='settings' AND hidden=0").first().catch(() => null);
+  const defaults = cleanSettings(safeParse(defRow?.data_json || '{}')?.settings || {});
+  await db(env, "INSERT INTO user_data(user_id,seances_json,settings_json,favorites_json,goals_json,updated_at,v2_migrated) VALUES(?,?,?,?,?,?,1)", id, '{"items":[],"tomb":{}}', JSON.stringify(defaults), '[]', '{}', now).run();
   await db(env, 'INSERT OR IGNORE INTO profiles(user_id,updated_at) VALUES(?,?)', id, now).run();
   await migrateLegacyForFirstUser(env, id);
   await revokePresented(request, env);
@@ -1562,9 +1572,10 @@ async function duoRoom(request, env, u, code, join, m) {
 }
 
 /* ═════════════ Contenu global (administrateurs) ═════════════ */
-async function globalList(env) {
+async function globalList(env, viewer = null) {
   const r = (await db(env, 'SELECT g.kind,g.id,g.data_json,g.hidden,g.updated_at,us.username FROM global_content g LEFT JOIN users us ON us.id=g.updated_by ORDER BY g.updated_at').all()).results || [];
-  const items = r.map((x) => ({ kind: x.kind, id: x.id, hidden: !!x.hidden, data: x.hidden ? null : safeParse(x.data_json), updatedAt: x.updated_at, by: x.username || '' })).filter((x) => x.hidden || x.data);
+  // S8 : les blocages par compte ne sont visibles que par les administrateurs et par la personne concernée.
+  const items = r.filter((x) => x.kind !== 'block' || viewer?.user?.isAdmin || x.id === viewer?.user?.id).map((x) => ({ kind: x.kind, id: x.id, hidden: !!x.hidden, data: x.hidden ? null : safeParse(x.data_json), updatedAt: x.updated_at, by: x.username || '' })).filter((x) => x.hidden || x.data);
   return new Response(JSON.stringify({ ok: true, ver: Math.max(0, ...items.map((x) => x.updatedAt)), items }), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-cache' } });
 }
 async function globalPut(request, env, u, kind, id) {

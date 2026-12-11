@@ -50,8 +50,9 @@ try {
   await step('recherche : compte et profil repliés accessibles ; mobile, bureau, clair et sombre',async()=>{
     await p.click('nav [data-id=settings]');await p.fill('[data-input=setFind]','mot de passe');await p.click('#setfindres [data-act=findGo]');
     await p.waitForSelector('[data-act=chpass].found');assert.ok(await p.locator('[data-act=chpass]').isVisible());
-    await p.click('nav [data-id=settings]');await p.fill('[data-input=setFind]','profil questionnaire');await p.click('#setfindres [data-act=findGo]');
-    await p.waitForSelector('[data-act=setupAgain].found');assert.ok(await p.locator('[data-act=setupAgain][data-id=quiz]').isVisible());
+    // 11/12 : le profil sportif est dans Profil ; la grande recherche (🔍) y mène directement.
+    await p.locator('[data-act=findOpen]').first().click();await p.fill('#sheet input[data-input=findQ]','profil questionnaire');await p.locator('#findres [data-act=findGo]').filter({hasText:'Mon profil sportif'}).click();
+    await p.waitForSelector('[data-act=setupAgain].found');assert.ok(await p.locator('[data-act=setupAgain][data-id=quiz]').isVisible());assert.match(p.url(),/#\/profile/);
     for(const [width,height] of [[320,568],[390,844],[1280,900]]) {
       await p.setViewportSize({width,height});
       for(const mode of ['dark','light']) {

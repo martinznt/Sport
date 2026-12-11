@@ -26,6 +26,7 @@ import { vStudio, vStudioSet, vAudit, vLab, vHealth, vMaint, vCode, vCodeItem, c
 import { FAQ } from './help.js';
 import { faqAdminButtons, announcements, loadGlobal } from './content.js';
 import { vAdminContent, vAdminLook, vAdminChanges, globalChanges } from './content.js';
+import { globalItems } from './global.js';
 import { vAssistant } from './views-assistant.js';
 import { vSources } from './views-catalog.js';
 import { CAPACITIES, ACTIVITIES } from './model.js';
@@ -594,8 +595,39 @@ function vAdminUsers() {
         <div class="ustat"><b>${x.sessionsDone}</b><span>séance${x.sessionsDone > 1 ? 's' : ''}</span></div>
         <div class="ustat"><span title="${seen(x) ? fmtDateTime(seen(x)) : ''}">${seen(x) ? relDate(seen(x)) : 'jamais'}</span><span class="tiny muted">dernière visite</span>${canRole('super') ? h`<button class="btn sm ${x.isAdmin ? 'ghost' : ''}" data-act="userRole" data-id="${x.id}" data-v="${x.isAdmin ? '0' : '1'}">${x.isAdmin ? 'Retirer admin' : 'Nommer admin'}</button>${x.isAdmin ? h`<button class="btn sm" data-act="userRoles" data-id="${x.id}">Rôles</button>` : ''}` : ''}${x.isAdmin ? h`<span class="tiny muted">${(x.roles || []).map((r) => ROLE_L[r]).join(', ')}</span>` : ''}</div></div>`)}
         ${list.length > 200 ? h`<p class="tiny muted">… ${list.length - 200} autre(s) : affine la recherche.</p>` : ''}${!list.length ? h`<p class="small muted">Aucun compte trouvé.</p>` : ''}</div>
-      <details class="how mini"><summary>Ce que tu vois ici</summary><p class="tiny">Pseudo, date d’inscription, e-mail masqué, nombre de séances réalisées et dernière visite (à 10 minutes près). Les séances, performances et profils des membres restent privés.</p></details>`}</div>`;
+      <details class="how mini"><summary>Ce que tu vois ici</summary><p class="tiny">Pseudo, date d’inscription, e-mail masqué, nombre de séances réalisées et dernière visite (à 10 minutes près). Les séances, performances et profils des membres restent privés.</p></details>`}</div>
+    ${u ? blocksCard(list.filter((x) => !x.isAdmin)) : ''}${defaultsCard()}`;
 }
+/* ═════════ S8 (11/12) : couper une fonction pour un compte, réglages des nouveaux comptes — sans IA ni code ═════════ */
+const blockOf = (id) => globalItems().find((g) => g.kind === 'block' && g.id === id && !g.hidden)?.data || {};
+function blocksCard(members) {
+  return h`<div class="card" id="user-blocks"><h3>🚫 Couper une fonction pour un compte</h3>
+    <p class="tiny muted">Coché = coupé pour ce compte. Le serveur refuse alors la demande avec un message clair ; le reste de l’app marche normalement. Seuls toi et la personne concernée voyez ce réglage.</p>
+    ${members.length ? h`<div class="setmenu">${members.slice(0, 100).map((x) => { const b = blockOf(x.id); return h`<div class="setrow"><span class="grow"><b>${x.username}</b></span>
+      <label class="chk"><input type="checkbox" data-change="userBlock" data-id="${x.id}" data-k="ai" ${b.ai ? 'checked' : ''}> Assistant</label>
+      <label class="chk"><input type="checkbox" data-change="userBlock" data-id="${x.id}" data-k="share" ${b.share ? 'checked' : ''}> Partage et propositions</label></div>`; })}</div>` : h`<p class="small muted">Aucun compte membre.</p>`}</div>`;
+}
+CHG.userBlock = async (el) => {
+  const id = el.dataset.id, next = { ai: !!blockOf(id).ai, share: !!blockOf(id).share, [el.dataset.k]: el.checked };
+  try { await api('PUT', `/api/admin/global/block/${encodeURIComponent(id)}`, { data: next }); const { loadGlobal } = await import('./content.js'); await loadGlobal(); render(); toast(el.checked ? 'Fonction coupée pour ce compte' : 'Fonction rendue à ce compte'); }
+  catch (e) { el.checked = !el.checked; toast(e.message || 'Impossible d’enregistrer.', 4500, 'bad'); }
+};
+const DEF_KEYS = [['helpLevel', 'Niveau d’aide', [['full', 'Complet'], ['light', 'Léger'], ['none', 'Aucun']]], ['units', 'Unités', [['metric', 'kg et km'], ['imperial', 'lb et miles']]], ['pace', 'Course', [['pace', 'Allure'], ['speed', 'Vitesse']]]];
+function defaultsCard() {
+  const d = globalItems().find((g) => g.kind === 'defaults' && g.id === 'settings' && !g.hidden)?.data?.settings || {};
+  return h`<form class="card stack" id="new-account-defaults" data-submit="defaultsSave"><h3>🆕 Réglages des nouveaux comptes</h3>
+    <p class="tiny muted">Appliqués une seule fois, à la création d’un compte. Chacun peut ensuite tout changer dans ses Paramètres ; les comptes existants ne changent pas.</p>
+    ${DEF_KEYS.map(([k, l, opts]) => h`<label>${l}<select name="${k}">${opts.map(([v, t]) => h`<option value="${v}" ${(d[k] || opts[0][0]) === v ? 'selected' : ''}>${t}</option>`)}</select></label>`)}
+    <label>Durée proposée d’une séance (min)<input type="number" name="defaultMinutes" min="5" max="300" value="${d.defaultMinutes || 30}"></label>
+    <label class="chk"><input type="checkbox" name="season" ${d.season ? 'checked' : ''}> Décor de saison sur l’accueil</label>
+    <label class="chk"><input type="checkbox" name="keepAwake" ${d.keepAwake ? 'checked' : ''}> Écran toujours allumé pendant la séance</label>
+    <button class="btn pri" type="submit">Enregistrer pour les nouveaux comptes</button></form>`;
+}
+SUBMIT.defaultsSave = async (f) => {
+  const v = new FormData(f), settings = { helpLevel: v.get('helpLevel'), units: v.get('units'), pace: v.get('pace'), defaultMinutes: Number(v.get('defaultMinutes')) || 30, season: v.get('season') === 'on', keepAwake: v.get('keepAwake') === 'on' };
+  try { await api('PUT', '/api/admin/global/defaults/settings', { data: { settings } }); const { loadGlobal } = await import('./content.js'); await loadGlobal(); render(); toast('Réglages enregistrés pour les prochains comptes'); }
+  catch (e) { toast(e.message || 'Impossible d’enregistrer.', 4500, 'bad'); }
+};
 ACT.usersReload = () => { S.admin.users = null; loadUsers(); };
 ACT.userSort = (el) => { S.admin.userSort = el.dataset.id; render(); };
 INPUT.userQ = (el) => { S.admin.userQ = el.value; clearTimeout(INPUT.userQ.t); INPUT.userQ.t = setTimeout(() => whenReleased(() => { render(); const i = document.querySelector('input[data-input=userQ]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }), 250); };
