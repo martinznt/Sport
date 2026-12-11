@@ -1302,6 +1302,8 @@ await step('mise à jour automatique : un nouveau déploiement s’installe tout
   await G.waitForFunction(() => navigator.serviceWorker?.controller, null, { timeout: 15000 });
   await G.evaluate(() => { location.hash = '#/home/dash'; }); await G.evaluate(async () => (await import('/ui.js')).closeSheet?.());
   await G.evaluate(() => window.__seaCheckUpdate());
+  // Revue du 11/12 : jamais de mise à jour pendant une saisie ni moins de 30 s après (le compte vient d'être créé ici).
+  await G.evaluate(() => document.activeElement?.blur()); await G.waitForFunction(() => window.__seaUpdateState().lastInputAgo > 30000, null, { timeout: 45000 });
   env.CF_VERSION_METADATA = { id: 'deploy-e2e-2' }; // simulation d'une modification poussée sur GitHub
   const reloaded = G.waitForNavigation({ timeout: 30000 });
   await G.evaluate(() => window.__seaCheckUpdate());

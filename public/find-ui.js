@@ -54,11 +54,13 @@ ACT.findGo = (el) => {
 function spotlight(sel, tries = 0) {
   setTimeout(() => {
     const el = document.querySelector(`#main ${sel}`);
-    if (!el) { if (tries < 8) spotlight(sel, tries + 1); return; }
+    if (!el) { if (tries < 15) spotlight(sel, tries + 1); return; }
     for (let det = el.closest('details'); det; det = det.parentElement?.closest('details')) det.open = true;
     const target = el.closest('label, .card, .vibes, .palette, .chips') && !el.matches('.card, .vibes, .palette') ? el.closest('label') || el : el;
     target.scrollIntoView({ block: 'center', behavior: 'smooth' });
     target.classList.remove('found'); void target.offsetWidth; target.classList.add('found');
     setTimeout(() => target.classList.remove('found'), 2600);
+    // Une synchronisation peut redessiner la page juste après : on remet la surbrillance sur le nouvel élément.
+    for (const t of [400, 1200]) setTimeout(() => { if (target.isConnected) return; const again = document.querySelector(`#main ${sel}`); if (!again) return; const t2 = again.closest('label') && !again.matches('.card, .vibes, .palette') ? again.closest('label') : again; t2.classList.add('found'); setTimeout(() => t2.classList.remove('found'), 2200); }, t);
   }, 180);
 }
