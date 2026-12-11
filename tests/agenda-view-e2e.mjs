@@ -25,12 +25,14 @@ try {
     const event=(await api('/api/calendar')).events[0];eventId=event.id;assert.equal(event.meta.reminderMin,30);assert.equal(event.recurrence.timeZone,'Europe/Paris');
   });
   await step('activité libre du jour : bilan et occurrence accessibles, sans fausse suppression',async()=>{
-    await page.evaluate(()=>location.hash='#/home/dash');await page.waitForSelector('[data-act=nothingPlanned]');
+    await page.evaluate(()=>location.hash='#/home/dash');await page.waitForSelector('#main h1, .hero');if(await page.locator('[data-act=homeDetails]').count())await page.click('[data-act=homeDetails]'); // 11/12 : « Que faire aujourd’hui ? » est dans « Tout l’accueil »
+    await page.waitForSelector('[data-act=nothingPlanned]');
     const card=page.locator('section.card').filter({has:page.locator('[data-act=nothingPlanned]')});
     assert.doesNotMatch(await card.innerText(),/séance.*supprimée/);await card.locator('[data-act=agendaEdit]').click();await page.waitForSelector('[data-submit=agendaEditSave]');
     assert.equal(await page.inputValue('[name=title]'),'Escalade — voie · Salle régression');await page.keyboard.press('Escape');
     await card.locator('[data-act=quickLog]').click();await page.fill('[name=minutes-0]','60');await page.getByText('＋ Ajouter autre chose avant / après',{exact:true}).click();await page.fill('[name=minutes-1]','20');await saveLog();
     await poll(async()=>(await api('/api/history')).history.length===2);
+    if(await page.locator('[data-act=homeSimple]').count()){await page.locator('[data-act=homeSimple]').first().click();await page.waitForSelector('.agenda-event');}
   });
   await step('modifier voie + bloc en voie seule retire le bloc après validation et conserve les exercices',async()=>{
     await page.evaluate(async({eventId,today})=>{const m=await import('/state.js');m.addHistory({id:'protected-structured',sessionName:'Séance structurée conservée',startedAt:Date.now()-60000,durationSeconds:600,data:{activity:'conditioning',quickLog:{order:'after'},agenda:{eventId,occurrenceDate:today},exercises:[{name:'Squats',sets:[{reps:10,done:true}]}]}});m.render();},{eventId,today});

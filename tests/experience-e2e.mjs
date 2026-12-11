@@ -38,7 +38,7 @@ try {
     await p.click('[data-act=setSub][data-id=display]');await p.waitForSelector('[data-act=a11ySize]');assert.equal(await p.locator('[data-act=interfaceSet]').count(),0);
     assert.equal((await p.locator('main').innerText()).match(/Taille du texte/g)?.length,1);
     assert.equal(await p.locator('[data-act=a11ySize]').count(),4);
-    assert.equal(await p.locator('[data-act=appearColor]').first().isVisible(),false);
+    assert.equal(await p.locator('[data-act=appearColor]').first().isVisible(),true,'11/12 : couleurs visibles directement dans Affichage');assert.equal(await p.locator('[data-k=density]').first().isVisible(),false,'espacement replié');
     await p.click('[data-act=a11ySize][data-v=l]');assert.equal(await p.locator('html').getAttribute('data-size'),'l');
     await p.click('[data-act=a11ySize][data-v=m]');
     await p.click('nav [data-id=settings]');await p.fill('[data-input=setFind]','espacement');await p.click('#setfindres [data-act=findGo]');
@@ -62,7 +62,7 @@ try {
         const logout=await p.locator('[data-act=logout]').boundingBox();assert.ok(logout&&logout.x>=0&&logout.x+logout.width<=width,'bouton de déconnexion entièrement visible');
         // Une rubrique ouverte par la personne reste ouverte quand elle revient sur la page : on ne l'ouvre que si besoin.
         const openDetails=async sel=>{const d=p.locator(sel).first();if(!(await d.evaluate(x=>x.open)))await d.locator(':scope > summary').click();};
-        assert.ok(await p.locator('[data-act=chpass]').isVisible());assert.ok(await p.locator('[data-act=setupAgain][data-id=quiz]').isVisible(),'profil sportif dans Mon compte, sans rien déplier');
+        assert.ok(await p.locator('[data-act=chpass]').isVisible());assert.equal(await p.locator('[data-act=setupAgain]').count(),0,'11/12 : Mon compte = nom, mot de passe, déconnexion, suppression ; le profil sportif est dans Profil');
         await p.screenshot({path:`/tmp/escalade-settings-${width}-${mode}.png`,fullPage:true});
       }
     }

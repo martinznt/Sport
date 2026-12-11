@@ -178,3 +178,27 @@ Sources : [ISSN 2017 protéines](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC54
    ℹ️ info), sur la page de la séance et à la fin du créateur.
 3. **Carte « 🍽️ Avant / après ta séance »** (repères ISSN/ACSM, calculés avec le poids s'il est noté).
 4. Objectifs : cible + mesure + date, et « prochaine séance pour cet objectif » (plan d'action).
+
+## 9. Contrôle règle par règle : ce que disent les sources ↔ ce que fait le site (11 déc., journée)
+
+Méthode : chaque règle des sources est comparée au code qui crée les séances (`public/generator.js`, `public/sportplan.js`,
+`public/aimplan.js`), puis vérifiée sur **3 456 séances générées** (6 sports × 4 lieux × 6 durées × niveaux × mode léger ;
+test permanent `tests/creation-essais.test.mjs`). V = vérifié dans le code ou par test ; R = lu dans un résumé, article non lu.
+
+| Règle des sources | Source | Ce que fait le site | État |
+|---|---|---|---|
+| Chaque grand groupe musculaire ≥ 2 fois par semaine | OMS 2020 (V, déjà dans `sources.js`) ; ACSM 2026 (R) | Programmes prêts « chaque muscle deux fois par semaine » (catalog.js : haut / bas, full body) ; aucun contrôle automatique du nombre de passages par muscle sur le planning libre | V conforme pour les programmes prêts ; contrôle du planning libre = idée, non faite |
+| Force : charges lourdes (≥ 80 % du max), 2-3 séries et plus, longs repos | ACSM 2009 (V) ; ACSM 2026 (R) | 5×5 à 80 %, 5×3 à 85 %, repos 150-180 s (sportplan.js) | V conforme |
+| Muscle : beaucoup de charges marchent si l'effort est suffisant ; ≥ 10 séries par muscle et par semaine | Schoenfeld 2017 (V) ; ACSM 2026 (R) | 4×8-12 à ~70 %, repos 60-120 s ; schéma « hypertrophie » | V conforme |
+| Pas besoin d'aller à l'échec : s'arrêter avec 1-3 répétitions en réserve | ACSM 2026 (R) | Charge affichée = « que tu pourrais soulever (répétitions + 2) fois » ; conseils « garde 2 répétitions en réserve » | V conforme |
+| La périodisation complexe n'apporte pas plus à l'adulte moyen | ACSM 2026 (R) | Programmes simples ; semaines allégées dans planning.js et program.js | V présent (code lu, pas testé ici) |
+| Endurance : ~80 % du temps facile, peu de très intense | Seiler 2010, Stöggl 2014 (V) | Footing « en pouvant parler », intensités facile/modéré/intense/max | V conforme |
+| Intervalles (4×4, 30/30) pour la VO2max | Helgerud 2007, Milanović 2015 (V) | Fractionné long 4 min, 30/30 | V conforme |
+| Échauffement avant l'effort, retour au calme | ACSM 2009 (V) | Échauffement dès 20 min dans 100 % des 3 456 essais | V test |
+| La séance tient le temps prévu | bon sens des coachs (GRANDE_ANALYSE §3) | **Défaut trouvé et corrigé** : 90 min demandées → 63-71 min ; escalade sans mur 60 min → 36 min | V corrigé + test |
+| Pas deux fois le même exercice | bon sens des coachs | **Défaut trouvé et corrigé** : « Mobilité des hanches » et « Course courte » répétés dans l'échauffement / le retour au calme | V corrigé + test |
+
+**Non fait, honnêtement :** l'article ACSM 2026 (Med Sci Sports Exerc 2026;58(4):851-872, 137 revues systématiques) n'a pas
+pu être lu en entier : acsm.org, eurekalert.org et PubMed sont bloqués depuis cet environnement. Il n'est donc **pas** ajouté
+dans `sources.js` (qui ne contient que des sources lues). À faire par Martin ou une autre IA avec internet : lire l'article,
+vérifier les chiffres marqués R ci-dessus, puis l'ajouter dans `sources.js` avec la phrase exacte.

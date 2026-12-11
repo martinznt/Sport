@@ -9,7 +9,7 @@ const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/gemini
 const PRIVATE_PROFILE = 'PERFORMANCES_PRIVEES_DU_PROFIL_9f721';
 const originalFetch = globalThis.fetch;
 const requests = [];
-let nextResponse = null, nextFailure = null, seq = 0;
+let nextResponse = null, nextFailure = null, seq = 0, nextResponses = [];
 const googleAnswer = data => ({ candidates: [{ content: { role: 'model', parts: [
   { thought: true, text: 'RAISONNEMENT_INTERNE' }, { text: JSON.stringify(data) },
 ] } }] });
@@ -64,7 +64,7 @@ function responseFor(body) {
 globalThis.fetch = async (url, options) => {
   // Aucun résumé scientifique n'est fourni : les propositions restent fondées sur la demande et le modèle interne.
   if (String(url).startsWith('https://eutils.ncbi.nlm.nih.gov/')) return new Response('', { status: 503 });
-  assert.equal(String(url), ENDPOINT, 'aucun autre appel réseau n’est autorisé dans cette suite');
+  assert.ok([ENDPOINT, ENDPOINT.replace('gemini-3.8-flash', 'gemini-flash-latest')].includes(String(url)), 'aucun autre appel réseau n’est autorisé dans cette suite (S6 : second modèle Gemini en relais)');
   assert.equal(options.method, 'POST'); assert.equal(options.redirect, 'error');
   assert.equal(new Headers(options.headers).get('x-goog-api-key'), KEY);
   const body = JSON.parse(options.body);
@@ -76,6 +76,7 @@ globalThis.fetch = async (url, options) => {
   assert.doesNotMatch(JSON.stringify(body), /fake-gemini-workflow-key/);
   requests.push({ url: String(url), body });
   if (nextFailure) { const error = nextFailure; nextFailure = null; throw error; }
+  if (nextResponses.length) return nextResponses.shift();
   if (nextResponse) { const response = nextResponse; nextResponse = null; return response; }
   return Response.json(googleAnswer(responseFor(body)));
 };
@@ -241,16 +242,28 @@ try {
     }
   });
 
-  await ok('quota Google et erreurs fournisseur : une tentative, messages sûrs, aucune clé ni réponse interne renvoyée', async () => {
+  await ok('quota Google et erreurs fournisseur : l’autre modèle Gemini prend le relais une fois (S6), messages sûrs, aucune clé renvoyée', async () => {
+    const bad = (status) => Response.json({ error: { message: 'DÉTAIL_FOURNISSEUR '+KEY } }, { status });
     for (const status of [429,401,403,404,500]) {
-      const { env, client } = await setup(), before = requests.length;
-      nextResponse = Response.json({ error: { message: 'DÉTAIL_FOURNISSEUR '+KEY } }, { status });
+      // Les deux modèles refusent : une tentative par modèle (une seule si la clé est refusée), erreur claire.
+      const { env, client } = await setup(), before = requests.length, both = ![401,403].includes(status);
+      nextResponses = both ? [bad(status), bad(status)] : [bad(status)];
       const response = await client.post('/api/ai/chat', chatBody());
       assert.equal(response.status, status === 429 ? 429 : 503); assert.equal(!!response.data.quota, status === 429); assertNoSecret(response.data);
-      assert.equal(requests.length, before + 1); assert.equal((await aiStatus(env)).used, 1);
+      assert.equal(requests.length, before + (both ? 2 : 1)); assert.equal((await aiStatus(env)).used, 1, 'la réserve du site n’est comptée qu’une fois');
+      assert.equal(nextResponses.length, 0);
+    }
+    for (const status of [429,404,500]) {
+      // Seul le premier modèle refuse : la réponse arrive par le second, sans rien demander à la personne.
+      const { env, client } = await setup(), before = requests.length;
+      nextResponses = [bad(status)];
+      const response = await client.post('/api/ai/chat', chatBody());
+      assert.equal(response.status, 200, `bascule après ${status}`); assert.equal(requests.length, before + 2);
+      assert.match(requests.at(-2).url, /gemini-3\.8-flash/); assert.match(requests.at(-1).url, /gemini-flash-latest/); assertNoSecret(response.data);
+      assert.equal((await aiStatus(env)).used, 1);
     }
     const { client } = await setup(); nextFailure = new Error('DÉTAIL_FOURNISSEUR '+KEY);
-    const response = await client.post('/api/ai/chat', chatBody()); assert.equal(response.status, 503); assertNoSecret(response.data);
+    const response = await client.post('/api/ai/chat', chatBody()); assert.equal(response.status, 200, 'coupure réseau sur le premier modèle : le second répond'); assertNoSecret(response.data);
   });
 
   await ok('réserve Gemini quotidienne commune : autre fonction bloquée avant Google, formulaire et historique intacts', async () => {

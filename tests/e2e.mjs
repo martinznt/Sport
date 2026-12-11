@@ -101,7 +101,7 @@ const H = (page) => ({
   },
   noOverflow: async (where) => { const ok = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1); assert.ok(ok, `défilement horizontal de page détecté (${where})`); },
   api: (method, path, body) => page.evaluate(async ([m, p, b]) => { const r = await fetch(p, { method: m, headers: b ? { 'Content-Type': 'application/json' } : {}, body: b ? JSON.stringify(b) : undefined }); let d = null; try { d = await r.json(); } catch {} return { status: r.status, data: d }; }, [method, path, body]),
-  waitSynced: async () => { await page.waitForFunction(() => document.querySelector('.syncbadge.ok'), null, { timeout: 15000 }); },
+  waitSynced: async () => { await page.waitForFunction(async () => { const { S } = await import('/state.js'); return S.sync === 'ok' && !S.syncing && !S.outbox.length && !document.querySelector('.syncbadge'); }, null, { timeout: 15000 }); }, // 11/12 : plus de pastille quand tout est synchronisé
 });
 
 /* ═════════ Compte A ═════════ */
@@ -112,7 +112,7 @@ await step('première ouverture : page d’accueil claire (présentation, créer
   assert.equal(await A.title(), 'Séances entraînement');
   assert.match(await a.text('main'), /coach d’entraînement/); assert.equal(await a.count('[data-act=authPick][data-id=register]'), 1);
   assert.equal(await A.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(0, 0, 0)', 'mode sombre noir pur');
-  const man = await (await A.request.get(BASE + '/manifest.json')).json(); assert.equal(man.name, 'Séances entraînement'); assert.equal(man.display, 'standalone'); assert.equal(man.background_color, '#223341');
+  const man = await (await A.request.get(BASE + '/manifest.json')).json(); assert.equal(man.name, 'Séances entraînement'); assert.equal(man.display, 'standalone'); assert.equal(man.background_color, '#000000'); // 11/12 : icône Sommet doré par défaut
   await a.noOverflow('connexion');
 });
 await step('mauvais identifiants : message clair', async () => {
@@ -274,7 +274,7 @@ await step('programme : création en 4 questions, calendrier rempli, séance du 
   await a.tab('home'); await A.waitForSelector('.prog'); assert.match(await a.text('.prog'), /1 séance sur/);
 });
 await step('coach : question en un toucher, réponse affichée', async () => {
-  await a.click('.topicons [data-act=allOpen]'); await A.waitForSelector('.allf'); await a.click('.allf [data-act=coachOpen]'); await A.waitForSelector('.chat [data-act=chatIdea]');
+  await a.tab('profile'); await a.click('.topicons [data-act=coachOpen]'); await A.waitForSelector('.chat [data-act=chatIdea]'); // 11/12 : plus de menu ☰ ; l'assistant est en haut de Profil
   await a.click('.chat [data-act=chatIdea]'); await A.waitForSelector('.msg.assistant:not(.typing)', { timeout: 10000 });
   assert.match(await a.text('.msg.assistant'), /Conseil du coach/);
   // Le centre du fond peut être recouvert par une longue conversation : utiliser le bouton visible.
@@ -399,7 +399,7 @@ await step('commande naturelle : « je n’ai que 12 minutes » reconstruit la s
   assert.ok(before?.exercises.length, 'une séance enregistrée est réellement ouverte');
   await a.tab('home');
   const coach = async (q, releaseStatus) => {
-    await a.click('.topicons [data-act=allOpen]'); await a.click('.allf [data-act=coachOpen]'); await A.waitForSelector('.chat-in input');
+    await a.tab('profile'); await a.click('.topicons [data-act=coachOpen]'); await A.waitForSelector('.chat-in input');
     const replies = await a.count('.msg.assistant:not(.typing)');
     await A.fill('.chat-in input', q);
     if (releaseStatus) {
@@ -438,6 +438,11 @@ await step('commande naturelle : « je n’ai que 12 minutes » reconstruit la s
   await A.keyboard.press('Escape');
 });
 await step('« Que faire aujourd’hui ? » et tableau de bord personnalisé', async () => {
+  // 11/12 : l'accueil simple montre la séance express ; « Que faire aujourd’hui ? » est dans « Tout l’accueil ».
+  // Le bouton ✏️ « Organiser » en haut s'active dans Paramètres › Affichage › Organiser mes écrans.
+  await a.tab('home'); assert.equal(await a.count('[data-act=nothingPlanned]'), 0); assert.equal(await a.count('.express [data-act=xpSport]') > 0, true, 'séance express sur l’accueil simple');
+  await A.evaluate(async () => { const { S, saveSettings, render } = await import('/state.js'); S.settings.showLayEdit = true; saveSettings(); S.homeDetails = true; render(); });
+  await A.waitForSelector('[data-act=nothingPlanned]');
   assert.match(await a.text('main'), /Que faire aujourd’hui/);
   // Mode édition : explication claire, « ✕ Quitter » en haut, aperçu avant d'enregistrer
   await a.click('.topicons [data-act=layEdit]'); await A.waitForSelector('.edlist');
@@ -460,7 +465,7 @@ await step('« Que faire aujourd’hui ? » et tableau de bord personnalisé', a
   // Retour à la base (deux validations)
   await a.tab('settings'); await a.sub('setSub', 'display'); await a.click('[data-act=layReset][data-scope=all]'); await confirm2(A);
   // 8.35 : la mise en page de base est l'accueil simple.
-  await a.tab('home'); await A.waitForFunction(() => /Que faire aujourd’hui/.test(document.querySelector('main')?.innerText || '')); assert.equal(await a.count('h3:has-text("Records")'), 0);
+  await a.tab('home'); await A.evaluate(async () => { const { S, render } = await import('/state.js'); S.homeDetails = false; render(); }); await A.waitForSelector('.express'); assert.equal(await a.count('h3:has-text("Records")'), 0);
   assert.equal(await a.count('.topicons [data-act=timerOpen]'), 0, 'le minuteur n’est plus en icône après le retour à la base');
 });
 await step('recherche intelligente et classique', async () => {

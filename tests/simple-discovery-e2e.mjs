@@ -39,14 +39,14 @@ try{
   await step('recherche « Créer une séance » : durée, lieu, intention et étape du brouillon conservés',async()=>{
     await home();await search('Créer une séance','Créer une séance');await page.waitForSelector('.steps');assert.deepEqual(await state(),preserved);assert.match(await page.locator('.steps b').innerText(),/Étape 2\//);await noOverflow();
   });
-  await step('menu Toutes les fonctions : le même brouillon est repris sans le réinitialiser',async()=>{
-    await home();await page.locator('[data-act=allOpen]').first().click();const create=page.locator('#sheet.open [data-act=cpResume]').filter({hasText:'Créer une séance'});assert.equal(await create.count(),1);await create.click();await page.waitForSelector('.steps');assert.deepEqual(await state(),preserved);assert.equal(await page.locator('#sheet').evaluate(el=>el.classList.contains('open')),false);await noOverflow();
+  await step('bouton « Créer une séance » de l’accueil (11/12 : plus de menu fourre-tout) : le même brouillon est repris sans le réinitialiser',async()=>{
+    await home();assert.equal(await page.locator('[data-act=allOpen]').count(),0,'aucun menu ☰');const create=page.locator('main button[data-act=cpResume]').filter({hasText:/^Créer une séance$/});assert.equal(await create.count(),1);await create.click();await page.waitForSelector('.steps');assert.deepEqual(await state(),preserved);assert.equal(await page.locator('#sheet').evaluate(el=>el.classList.contains('open')),false);await noOverflow();
   });
   await step('rechargement puis recherche : le brouillon sauvegardé reste disponible',async()=>{
     await home();await page.reload();await page.waitForSelector('nav.tabs');await page.waitForFunction(async()=>(await import('/state.js')).S.loaded);await search('Créer une séance','Créer une séance');await page.waitForSelector('.steps');assert.deepEqual(await state(),preserved);
   });
-  await step('Moi en mode simple : les détails donnent accès au bilan physique et aux tests',async()=>{
-    await page.locator('nav.tabs [data-id=profile]').click();const link=page.locator('#main [data-act=profSub][data-id=bilan]');await link.waitFor({state:'attached'});assert.equal(await link.count(),1);assert.equal(await link.isVisible(),false);await page.getByText('Préférences, capacités et autres détails',{exact:true}).click();await link.click();await page.waitForURL('**/#/profile/bilan');assert.match(await page.locator('#main').innerText(),/Mon bilan physique/);await page.waitForSelector('[data-act=bilanRun]');assert.ok(await page.locator('[data-act=perfAdd]').count()>0);await noOverflow();
+  await step('Profil (11/12 : 3 groupes visibles, rien de caché) : accès direct au bilan physique et aux tests',async()=>{
+    await page.locator('nav.tabs [data-id=profile]').click();const link=page.locator('#main [data-act=profSub][data-id=bilan]');await link.waitFor({state:'attached'});assert.equal(await link.count(),1);assert.equal(await link.isVisible(),true,'visible sans rien déplier');assert.equal(await page.getByText('Préférences, capacités et autres détails',{exact:true}).count(),0);await link.click();await page.waitForURL('**/#/profile/bilan');assert.match(await page.locator('#main').innerText(),/Mon bilan physique/);await page.waitForSelector('[data-act=bilanRun]');assert.ok(await page.locator('[data-act=perfAdd]').count()>0);await noOverflow();
   });
   await step('recherche « bilan physique » : accès direct au même bilan, sans changer le mode',async()=>{
     await home();await search('bilan physique','Mon bilan physique');await page.waitForURL('**/#/profile/bilan');await page.waitForSelector('[data-act=bilanRun]');assert.equal(await page.locator('html').getAttribute('data-interface'),'simple');

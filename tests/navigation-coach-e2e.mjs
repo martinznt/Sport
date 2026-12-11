@@ -40,15 +40,15 @@ try {
   await p.goto(srv.base); await p.waitForSelector('nav.tabs');
   await p.evaluate(async () => { window.__escaladeNavigationState = (await import('/state.js')).S; });
   await p.evaluate(async () => {
-    const { S, putItem, saveSeance, render } = await import('/state.js'), { closeSheet } = await import('/ui.js');
+    const { S, putItem, saveSeance, render, saveSettings } = await import('/state.js'), { closeSheet } = await import('/ui.js');
     putItem('config', 'main', { setupDone: true, tourDone: true, asked: ['acts', 'climbPerWeek', 'place', 'minutes', 'perWeek', 'bloc', 'tractions', 'pompes', 'goal', 'avoid'] });
     putItem('activity', 'act-conditioning', { preset: 'conditioning', label: 'Renforcement', archived: false });
     saveSeance({ id: 'nav-session', name: 'Séance de vérification', exercises: [{ id: 'nav-push', name: 'Pompes', mode: 'reps', sets: 3, repsMin: 8, repsMax: 8, rest: 60 }] });
-    S.setup = null; closeSheet(); render();
+    S.setup = null; S.settings.showLayEdit = true; saveSettings(); closeSheet(); render(); // 11/12 : bouton « Organiser » en haut seulement si activé dans Affichage
   });
   for (const mode of ['simple']) { // 8.35 : une seule interface
     await step(`Organiser sur les 46 pages et sous-pages en mode ${mode} : aperçu, continuer, quitter`, async () => {
-      await p.evaluate(async (mode) => { const { S, render } = await import('/state.js'); S.settings.interfaceMode = mode; render(); }, mode);
+      await p.evaluate(async (mode) => { const { S, render } = await import('/state.js'); S.settings.interfaceMode = mode; S.settings.showLayEdit = true; render(); }, mode);
       for (const [tab, subs] of Object.entries(routes)) for (const path of subs) {
         const [sub, param] = path.split('/'); await open(tab, sub, param); const origin = p.url(), currentTab = await p.evaluate(async () => (await import('/state.js')).S.tab);
         await p.click('[data-act=layEdit]'); await p.waitForSelector('.editbar');
@@ -110,9 +110,9 @@ try {
   await step('Organiser depuis toutes les rubriques administrateur : retour au bon outil dans les deux interfaces', async () => {
     assert.equal((await ctx.request.post(srv.base + '/api/admin/activate', { headers: { Origin: srv.base }, data: { password: 'secret-admin-de-test' } })).status(), 200);
     await p.evaluate(async () => { const { S, api } = await import('/state.js'); S.user = (await api('GET', '/api/auth/me')).user; });
-    const adminPages = ['admin', 'assistant', 'content', 'look', 'changes', 'members', 'bugs', 'users', 'push', 'studio', 'audit', 'lab', 'health', 'maint', 'code'];
+    const adminPages = ['admin', 'assistant', 'content', 'look', 'changes', 'members', 'bugs', 'users', 'push', 'studio', 'audit', 'lab', 'health', 'maint', 'code', 'icons'];
     for (const mode of ['simple']) { // 8.35 : une seule interface
-      await p.evaluate(async (mode) => { const { S, render } = await import('/state.js'); S.settings.interfaceMode = mode; render(); }, mode);
+      await p.evaluate(async (mode) => { const { S, render } = await import('/state.js'); S.settings.interfaceMode = mode; S.settings.showLayEdit = true; render(); }, mode);
       for (const sub of adminPages) {
         await open('settings', sub); const origin = p.url();
         await p.click('[data-act=layEdit]'); await p.waitForSelector('.editbar'); assert.equal((await state()).layout.page, 'settings');

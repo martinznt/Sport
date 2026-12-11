@@ -150,10 +150,20 @@ await ok('minuit UTC : renouvellement du compteur gratuit et ancien jour conserv
   assert.equal((await env.DB.prepare("SELECT COUNT(*) n FROM system_state WHERE key LIKE 'ai:gemini:%'").first()).n,2);
 }));
 
-await ok('quota Google, clé rejetée et panne : une seule tentative, erreurs sans détail secret',async()=>{
+await ok('S6 : les deux modèles Gemini saturés → Workers AI répond (gratuit) ; clé refusée : Workers AI seulement ; capture d’écran : pas de Workers AI',async()=>{
+  let workers=0;const AI={run:async(model,payload)=>{workers++;assert.equal(model,DEFAULT_MODEL);assert.equal(payload.thinking_level,undefined);return {response:JSON.stringify({reply:'Réponse de secours',actions:[]})};}};
+  const urls=[];const quota=async(url)=>{urls.push(String(url));return Response.json({error:{message:'x'}},{status:429});};
+  const raw=await runAI(makeEnv({AI}),input,{fetchFn:quota});
+  assert.equal(workers,1);assert.match(responseText(raw),/Réponse de secours/);assert.deepEqual(urls.map((u)=>u.match(/models\/([^:]+)/)[1]),['gemini-3.8-flash','gemini-flash-latest']);
+  workers=0;let googleCalls=0;const refusedRaw=await runAI(makeEnv({AI}),input,{fetchFn:async()=>{googleCalls++;return Response.json({},{status:403});}});
+  assert.equal(googleCalls,1,'clé refusée : pas d’essai du second modèle Gemini');assert.equal(workers,1,'Workers AI répond quand même');assert.match(responseText(refusedRaw),/Réponse de secours/);
+  workers=0;const pic=await fail(()=>runAI(makeEnv({AI}),{...input,images:[{mime:'image/png',data:'AAAA'}]},{fetchFn:quota}));
+  assert.equal(workers,0,'une capture ne part jamais vers Workers AI, qui ne lit pas les images');assert.equal(aiError(pic).status,429);
+});
+await ok('quota Google et panne : l’autre modèle Gemini est essayé une fois (S6) ; clé rejetée : une seule tentative ; erreurs sans détail secret',async()=>{
   for(const httpStatus of [429,401,403,500]){
     const env=makeEnv();let calls=0;const fetchFn=async()=>{calls++;return Response.json({error:{message:'DÉTAIL_INTERNE '+TEST_KEY}},{status:httpStatus});};
-    const error=await fail(()=>runAI(env,input,{fetchFn})),out=aiError(error);assert.equal(calls,1);assert.doesNotMatch(JSON.stringify(out),/DÉTAIL_INTERNE|test-gemini-credential/);
+    const error=await fail(()=>runAI(env,input,{fetchFn})),out=aiError(error);assert.equal(calls,[401,403].includes(httpStatus)?1:2);assert.doesNotMatch(JSON.stringify(out),/DÉTAIL_INTERNE|test-gemini-credential/);
     assert.equal(out.status,httpStatus===429?429:503);assert.equal(!!out.quota,httpStatus===429);assert.equal((await aiStatus(env)).used,1,'une tentative fournisseur reste comptée');
   }
   const env=makeEnv(),error=await fail(()=>runAI(env,input,{fetchFn:async()=>{throw new Error('DÉTAIL_INTERNE '+TEST_KEY);}}));assert.equal(aiError(error).status,503);assert.doesNotMatch(JSON.stringify(aiError(error)),/DÉTAIL_INTERNE|test-gemini-credential/);

@@ -145,17 +145,42 @@ export async function runAI(env, options, { json = true, timeoutMs = 30000, fetc
   if (provider === 'gemini') {
     input.thinking_level=c.preferences.reasoning.toUpperCase();
     await reserveGemini(env, input, c.budget);
-    return checkedResponse(await runGemini(env, input, { json, timeoutMs, model: c.model, ...(fetchFn ? { fetchFn } : {}) }),{json,allowClarification});
+    // S6 (11/12) : quota Google atteint, modèle indisponible, panne ou délai → l'autre modèle Gemini, puis Workers AI
+    // (gratuit, sans images). Une clé refusée ou une réponse inexploitable ne déclenche pas de bascule entre modèles Gemini.
+    const started = Date.now(), order = [c.model, ...[GEMINI_MODEL, GEMINI_LATEST_MODEL].filter((m) => m !== c.model)];
+    let lastError = null;
+    for (const model of order) {
+      const left = timeoutMs - (Date.now() - started);
+      if (lastError && left < 5000) break;
+      try { return checkedResponse(await runGemini(env, input, { json, timeoutMs: lastError ? left : timeoutMs, model, ...(fetchFn ? { fetchFn } : {}) }),{json,allowClarification}); }
+      catch (e) {
+        lastError = e;
+        const googleSide = ['AI_QUOTA', 'AI_TIMEOUT'].includes(e?.code) || (e?.code === 'AI_UNAVAILABLE' && !/GEMINI_API_KEY|refuse la connexion/.test(e.message || ''));
+        if (!googleSide) break;
+      }
+    }
+    if (['AI_QUOTA', 'AI_TIMEOUT', 'AI_UNAVAILABLE'].includes(lastError?.code) && configured(env, 'cloudflare') && !input.images?.length) {
+      const backup = { ...input }; delete backup.thinking_level;
+      const n = Number(env.AI_DAILY_BUDGET), meta = AI_MODELS[DEFAULT_MODEL];
+      const budget = Number.isFinite(n) ? Math.max(meta.minBudget, Math.min(meta.maxBudget, Math.round(n))) : meta.defaultBudget;
+      try { return await runWorkersAI(env, DEFAULT_MODEL, backup, { ...c, budget }, { json, timeoutMs, allowClarification }); }
+      catch { /* la vraie raison reste celle de Gemini */ }
+    }
+    throw lastError;
   }
+  return runWorkersAI(env, c.model, input, c, { json, timeoutMs, allowClarification });
+}
+/** Workers AI (Cloudflare) : réserve de neurones comptée, délai borné, quota traduit en message clair. */
+async function runWorkersAI(env, model, input, c, { json, timeoutMs, allowClarification }) {
   if (json) input.response_format = { type: 'json_object' };
-  if (c.model === DEFAULT_MODEL && input.messages?.length) {
+  if (model === DEFAULT_MODEL && input.messages?.length) {
     const first=input.messages.findIndex((m)=>m.role==='system');
     input.messages = input.messages.map((m, i) => i === first ? { ...m, content: m.content + '\n/no_think' } : m);
   }
-  await reserve(env, c.model, input, c.budget);
+  await reserve(env, model, input, c.budget);
   let timer;
   try {
-    return checkedResponse(await Promise.race([env.AI.run(c.model, input), new Promise((_, reject) => { timer = setTimeout(() => reject(safeError('L’assistant a pris trop de temps. Réessaie ou utilise le formulaire.', 504, 'AI_TIMEOUT')), timeoutMs); })]),{json,allowClarification});
+    return checkedResponse(await Promise.race([env.AI.run(model, input), new Promise((_, reject) => { timer = setTimeout(() => reject(safeError('L’assistant a pris trop de temps. Réessaie ou utilise le formulaire.', 504, 'AI_TIMEOUT')), timeoutMs); })]),{json,allowClarification});
   } catch (e) {
     if (e?.aiSafe) throw e;
     if (/quota|neurons|daily.*limit|rate.?limit|too many requests/i.test(String(e?.message || ''))) throw safeError('Le quota gratuit Cloudflare est atteint. Réessaie après son renouvellement ; les formulaires restent disponibles.', 429, 'AI_QUOTA');
