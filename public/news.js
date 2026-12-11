@@ -244,6 +244,10 @@ export const NEWS = [
     ['','','','🔁 Plus d’exercice en double','Un exercice déjà fait plus tôt dans la séance n’est plus reproposé dans une autre phase.'],
     ['','','','⏳ Séances courtes plus justes','Sur 20 minutes, les blocs au seuil, les 4×4 ou les voies dures sont raccourcis pour tenir dans le temps.'],
   ] },
+  { v:'8.39.0', date:'2026-12-11', title:'Encore plus de séances essayées', why:'708 séances créées et vérifiées : deux sports dans une séance, ta forme du jour, la séance express et la surprise tiennent la durée choisie.', steps:[
+    ['','','','😴 Même fatigué','Une longue séance de muscu quand tu es épuisé tient sa durée : les exercices restent légers, avec une série de plus si besoin.'],
+    ['','','','🎲 Surprise courte','La surprise d’escalade marche aussi sur 20 ou 30 minutes (avant, elle durait au moins 40 minutes).'],
+  ] },
 ];
 
 const KEY = 'sea:news-toured';

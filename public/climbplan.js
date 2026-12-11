@@ -254,6 +254,16 @@ export function buildFromParts(parts, ctx, opts = {}) {
       }
       if (t >= left * 0.85) break;
     }
+    // Toujours court (forme basse, peu de matériel) : une série de plus sur les exercices ajoutés, 6 au plus chacun.
+    for (let grew = true; grew && t < left * 0.85;) {
+      grew = false;
+      for (const e of add) {
+        if (t >= left * 0.85 || (e.sets || 1) >= 6) continue;
+        const before = sessionMinutes({ exercises: [e] }); e.sets = (e.sets || 1) + 1; const d = sessionMinutes({ exercises: [e] }) - before;
+        if (t + d > left + 3) { e.sets -= 1; continue; }
+        t += d; grew = true;
+      }
+    }
     return add;
   }
   /** 8.38 : une partie « travail » choisie par l'app tient sa durée. Le mouvement principal garde ses séries et ses repos ;

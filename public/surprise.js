@@ -48,8 +48,8 @@ const whyStyle = (s, st, now) => (!st ? `jamais de ${s.label.toLowerCase()} dans
 export function surpriseClimbParts(o, ctx) {
   const now = ctx.now || Date.now(), r = mkRng(o.seed || 1), H = climbHabits(ctx.history, now), reasons = [];
   let aim = o.aim || 'any'; if (aim === 'any') aim = r() < 0.5 ? 'new' : 'progress';
-  const kind = o.kind || (H.kinds.voie && !H.kinds.bloc ? 'voie' : 'bloc'), M = Math.max(40, Math.min(240, o.minutes || 90));
-  const low = o.forme === 'low', top = o.forme === 'top', warm = Math.min(15, Math.round(M * 0.12)), cool = Math.min(10, Math.max(5, Math.round(M * 0.07))), climb = M - warm - cool;
+  const kind = o.kind || (H.kinds.voie && !H.kinds.bloc ? 'voie' : 'bloc'), M = Math.max(20, Math.min(240, o.minutes || 90)); // 8.39 : 20 et 30 min tenus (avant : 40 min au moins)
+  const low = o.forme === 'low', top = o.forme === 'top', warm = Math.min(15, Math.max(5, Math.round(M * 0.12))), cool = Math.min(10, Math.max(5, Math.round(M * 0.07))), climb = M - warm - cool;
   // Progresser : l'objectif de cotation s'il y en a un pour ce type d'escalade.
   if (aim === 'progress' && !low) {
     const g = activeGoals(ctx).find((x) => x.gradeTarget?.systemId && ctx.systems?.[x.gradeTarget.systemId]?.activity === kind);
