@@ -2,6 +2,8 @@
    Le thème repose sur data-mode (clair/sombre) + data-palette, posés par boot.js avant l'affichage. */
 :root{--accent:#c8914d;--on-accent:#1b1208;--ok:#7fae7a;--warn:#d4a94f;--bad:#d06a5a;--info:#7ea3b8;--r:14px;--ico-r:30%;--gap:12px;font-size:16px;--tap:44px}
 html[data-mode=dark]{color-scheme:dark;--bg:#000;--card:#111113;--card2:#1c1c1f;--line:#2e2e33;--text:#f4f4f5;--muted:#a1a1aa;--shadow:0 8px 28px #000c;--body:#202024;--bodyline:#3f3f46}
+html[data-mode=dark][data-vibe=classique][data-tint=marron]:not([data-palette=contraste]){--bg:#140f0b;--card:#1d1611;--card2:#271e17;--line:#3a2d22;--body:#2a2119;--bodyline:#4a3a2c}
+html[data-mode=dark][data-vibe=classique][data-tint=ardoise]:not([data-palette=contraste]){--bg:#0e1418;--card:#151d23;--card2:#1d272f;--line:#2e3b45;--body:#1f2a33;--bodyline:#3b4b57}
 html[data-mode=light]{color-scheme:light;--bg:#f5f5f7;--card:#fff;--card2:#ececf0;--line:#dcdce2;--text:#18181b;--muted:#5b5b66;--shadow:0 6px 22px #0000001a;--body:#e4e4e8;--bodyline:#c4c4cc;--on-accent:#fff}
 html[data-palette=gres]{--accent:#d4a056}html[data-palette=granit]{--accent:#5fa8d3}html[data-palette=foret]{--accent:#5cb87a}html[data-palette=corail]{--accent:#ef6f5e}html[data-palette=encre]{--accent:#a78bfa}html[data-palette=rose]{--accent:#f472b6}
 html[data-mode=light][data-palette=gres]{--accent:#a86f2f}html[data-mode=light][data-palette=granit]{--accent:#1f6f9f}html[data-mode=light][data-palette=foret]{--accent:#2f7d4a}html[data-mode=light][data-palette=corail]{--accent:#c2412f}html[data-mode=light][data-palette=encre]{--accent:#6d4fd8}html[data-mode=light][data-palette=rose]{--accent:#c0307c}
