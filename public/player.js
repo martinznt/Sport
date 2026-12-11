@@ -242,7 +242,7 @@ function vQuiz(p) {
     ${(() => { const g = goalsServed(done, c); return g.length ? h`<div class="card ok-b small">🎯 Cette séance a travaillé ce qui compte pour : <b>${g.join(', ')}</b></div>` : ''; })()}
     ${sets ? h`<div class="card"><h3>Questionnaire rapide</h3><p class="tiny muted">Tes réponses affinent ton profil, tes préférences et les prochaines séances. Tout est facultatif.</p>
       <b class="small">Difficulté globale</b><div class="chips">${[[1, '😌 Facile'], [2, '🙂 Bien'], [3, '😅 Costaud'], [4, '🥵 Dur'], [5, '💀 Très dur']].map(([v, l]) => h`<button type="button" class="chip ${q.difficulty === v ? 'on' : ''}" data-act="qDiff" data-v="${v}">${l}</button>`)}</div>
-      <details class="how" ${advancedUI() ? 'open' : ''}><summary>Plus de détails sur ma séance</summary>
+      <details class="how" ${advancedUI() ? 'open' : ''}><summary>Muscles sentis, exercices, ressenti</summary>
       ${muscles.length ? h`<b class="small">Quels muscles as-tu le plus sentis ?</b><div class="chips">${muscles.map((m) => h`<button type="button" class="chip ${q.felt.includes(m) ? 'on' : ''}" data-act="qFelt" data-v="${m}">${MUSCLES[m]?.label || m}</button>`)}</div>` : ''}
       ${done.length > 1 ? h`<b class="small">Exercice le plus difficile ?</b><div class="chips">${done.map((l) => h`<button type="button" class="chip ${q.hardest === l.name ? 'on' : ''}" data-act="qPick" data-k="hardest" data-v="${l.name}">${l.name}</button>`)}</div>
         <b class="small">Exercice le plus facile ?</b><div class="chips">${done.map((l) => h`<button type="button" class="chip ${q.easiest === l.name ? 'on' : ''}" data-act="qPick" data-k="easiest" data-v="${l.name}">${l.name}</button>`)}</div>` : ''}

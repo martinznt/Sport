@@ -94,7 +94,7 @@ try {
     await page.evaluate(async () => { (await import('/state.js')).saveSeance({ id: 's-gone', name: 'À récupérer', activity: 'conditioning', exercises: [{ id: 'e2', name: 'Pompes', mode: 'reps', sets: 3, repsMin: 10, repsMax: 10 }] }); });
     await synced(); file = await exportFile();
     await page.evaluate(() => { location.hash = '#/library/seance/s-gone'; }); await page.waitForSelector('[data-act=sDelete]', { state: 'attached' });
-    if (!(await page.locator('[data-act=sDelete]').isVisible())) await page.locator('summary', { hasText: 'Plus d’actions' }).click();
+    if (!(await page.locator('[data-act=sDelete]').isVisible())) await page.locator('summary', { hasText: 'Modèle, archiver, copier en texte, supprimer' }).click();
     await page.click('[data-act=sDelete]'); await page.click('#dialog.open [data-dlg="1"]'); await synced();
     await importFile(file); await page.click('#dialog.open [data-dlg="1"]');
     await page.waitForFunction(() => /Récupérer la séance supprimée/.test(document.querySelector('#dialog.open')?.textContent || ''));

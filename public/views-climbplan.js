@@ -287,7 +287,7 @@ function todayAims() {
   return h`<span class="kicker">🎯 Le but du jour <span class="tiny muted">(un ou plusieurs, ou rien : séance équilibrée)</span></span>
     <div class="chips">${cat.families.map((a) => chip(has(a.key), `${a.emoji} ${FAM_TITLE[a.family] || a.label}`, `data-act="cpAimAdd" data-k="${a.key}" data-sp="${c.sport}"`))}<button type="button" class="chip add" data-act="cpStepTo" data-id="2">Plus précis ›</button></div>`;
 }
-/** « Plus de réglages » : tout ce qui sert moins souvent, replié ; ouvert d'office si l'un d'eux est déjà utilisé. */
+/** « Autres sports, lieux et horaires » : tout ce qui sert moins souvent, replié ; ouvert d'office si l'un d'eux est déjà utilisé. */
 const moreUsed = (c = CP()) => sportsOf(c).length > 1 || !!c.useWin || Object.values(chooseOf(c)).some(Boolean);
 function vMoreSettings() {
   const c = CP(), x = ctx(), more = sportsOf(c).slice(1), open = c.moreOpen ?? moreUsed(c);

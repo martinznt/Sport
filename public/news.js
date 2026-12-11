@@ -227,7 +227,7 @@ export const NEWS = [
   { v:'8.36.0', date:'2026-12-11', title:'Plus simple et mieux rangé', why:'Le site est rangé comme le Livre de recettes, une séance démarre en deux touchers, et l’app vérifie tes séances avec des repères publiés.', steps:[
     ['home','dash','.express','⚡ Séance express','Touche ton sport puis « Commencer » : la séance démarre. Durée et lieu sont ceux de ta dernière fois ; « Refaire ma dernière séance » la relance.'],
     ['','','','🧭 Tout est rangé autrement','En bas : Accueil, Séances, Progrès, Profil. En haut à droite, ⚙️ avec ton nom : les Paramètres et ton compte. En haut à gauche, « ? » : nouveautés et aide.'],
-    ['library','climbplan','','🎯 Le but du jour','En créant une séance, choisis d’abord le sport, le but du jour (force, endurance…), la durée et ta forme. Le reste est dans « Plus de réglages ».'],
+    ['library','climbplan','','🎯 Le but du jour','En créant une séance, choisis d’abord le sport, le but du jour (force, endurance…), la durée et ta forme. Le reste est dans « Autres sports, lieux et horaires ».'],
     ['','','','🔎 Vérifier ma séance','Sur chaque séance : l’app contrôle l’échauffement, l’ordre des exercices, les repos et les hausses de durée en course, avec la source de chaque conseil. Sans IA.'],
     ['','','','🍽️ Manger et boire','Sur chaque séance et à la fin : des repères pour avant et après, calculés avec ton poids s’il est noté. Ce n’est pas un avis médical.'],
     ['','','','🏃 Quatre sports','Escalade, course, renforcement et musculation. La natation et les sports libres sont masqués, rien n’est supprimé : Profil › Mes sports › « Afficher aussi ».'],

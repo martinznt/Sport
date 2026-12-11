@@ -102,7 +102,7 @@ function aqBody() {
     <label>Résultat</label><div class="chips">${results.map(([k, l]) => h`<button type="button" class="chip ${q.result === k ? 'on' : ''}" data-act="aqResult" data-v="${k}">${l}</button>`)}</div>
     ${q.result === 'onsight' || q.result === 'flash' ? h`<p class="tiny muted">${q.result === 'onsight' ? 'À vue : du premier coup, sans rien savoir de la voie à l’avance.' : 'Flash : du premier coup, en ayant vu quelqu’un ou eu des infos.'}</p>` : ''}
     ${q.result !== 'flash' && q.result !== 'onsight' ? h`<label>Essais</label><div class="stepper sm"><button type="button" data-act="aqAtt" data-d="-1" aria-label="Moins" ${q.attempts > 1 ? '' : 'disabled'}>−</button><b>${q.attempts}</b><button type="button" data-act="aqAtt" data-d="1" aria-label="Plus">+</button></div>` : ''}
-    <details class="how mini" ${q.id || q.day !== ymd(new Date()) || q.note ? 'open' : ''}><summary>Plus de détails : date, nom, note</summary>
+    <details class="how mini" ${q.id || q.day !== ymd(new Date()) || q.note ? 'open' : ''}><summary>Date, nom et note</summary>
       <label>Quand ?<input id="aq-day" type="date" max="${ymd(new Date())}" min="1990-01-01" value="${q.day}"></label>
       <label>Nom<input id="aq-name" maxlength="80" value="${q.name || ''}" placeholder="Le jaune du dévers…"></label>
       <label>Note <span class="tiny muted">(facultatif)</span><input id="aq-note" maxlength="300" value="${q.note || ''}" placeholder="Ex. pied gauche sur la réglette du milieu"></label>

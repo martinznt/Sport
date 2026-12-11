@@ -347,7 +347,7 @@ await step('mode séance : séries, chrono, pause (non comptée), repos, fin', a
   assert.match(await a.text('#player'), /de pause \(non comptée\)/);
 });
 await step('questionnaire adaptatif puis enregistrement', async () => {
-  // Interface simple : les questions détaillées sont dans « Plus de détails sur ma séance », qui reste ouvert après un choix.
+  // Interface simple : les questions détaillées sont dans « Muscles sentis, exercices, ressenti », qui reste ouvert après un choix.
   if (!(await A.locator('#player [data-act=qFelt]').first().isVisible())) await A.locator('#player details:has([data-act=qFelt]) > summary').click();
   await A.locator('#player [data-act=qFelt]').first().click();
   assert.equal(await A.locator('#player details:has([data-act=qFelt])').evaluate((d) => d.open), true, 'la rubrique ouverte reste ouverte après un choix');
