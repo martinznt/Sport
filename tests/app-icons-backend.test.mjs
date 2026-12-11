@@ -18,8 +18,10 @@ function png(size,{seed=0,badge=false,alpha=255,metadata=false,color=6,filter=0,
 }
 const data=(bytes)=>'data:image/png;base64,'+bytes.toString('base64');
 const bundle=(seed=0)=>({images:{icon192:data(png(192,{seed})),icon512:data(png(512)),apple180:data(png(180)),maskable512:data(png(512)),badge96:data(png(96,{badge:true}))}});
-const payload=bundle(),env=makeEnv({ASSETS:{fetch:async()=>new Response(readFileSync(new URL('../public/index.html',import.meta.url)),{headers:{'Content-Type':'text/html'}})}}),a=new Client(env),b=new Client(env);
+const payload=bundle(),env=makeEnv({EDIT_PASSWORD:'Adm1n-Secret!',ASSETS:{fetch:async()=>new Response(readFileSync(new URL('../public/index.html',import.meta.url)),{headers:{'Content-Type':'text/html'}})}}),a=new Client(env),b=new Client(env);
 const A=(await a.register('CustomIconA')).data.user.id,B=(await b.register('CustomIconB')).data.user.id;
+// 11/12 (Martin) : seul un administrateur garde une icône personnelle ; A l'est, B est un membre (icône du site).
+await a.post('/api/admin/activate',{password:'Adm1n-Secret!'});
 let uploaded;
 const post=async(client,input,headers)=>{
   const started=await client.post('/api/app-icons/start',{},headers);if(started.status!==200)return started;
@@ -119,8 +121,9 @@ const setPreference=(owner,id,value)=>env.DB.raw.prepare("INSERT INTO user_items
 await ok('sélections : notifications suivent l’app ou leur choix propre, token d’autrui neutralisé',async()=>{
   setPreference(A,'app-icon',{appIcon:'custom',appIconToken:uploaded.token});assert.equal((await resolveAppIconSelection(env,A)).icon,uploaded.icon);assert.equal((await resolveAppIconSelection(env,A,{kind:'notification'})).badge,uploaded.badge);
   setPreference(A,'notification-icon',{notificationIcon:'gold'});assert.equal((await resolveAppIconSelection(env,A,{kind:'notification'})).id,'gold');assert.equal((await resolveAppIconSelection(env,A)).id,'custom');
-  setPreference(B,'app-icon',null);assert.equal((await resolveAppIconSelection(env,B)).id,'seances');
-  setPreference(B,'app-icon',{appIcon:'custom',appIconToken:uploaded.token});assert.equal((await resolveAppIconSelection(env,B)).id,'seances');
+  setPreference(B,'app-icon',null);assert.equal((await resolveAppIconSelection(env,B)).id,'gold','membre : Sommet doré, icône du site par défaut');
+  setPreference(B,'app-icon',{appIcon:'custom',appIconToken:uploaded.token});assert.equal((await resolveAppIconSelection(env,B)).id,'gold');
+  setPreference(B,'app-icon',{appIcon:'ocean'});assert.equal((await resolveAppIconSelection(env,B)).id,'gold','un ancien choix personnel d’un membre est ignoré');
   setPreference(A,'notification-icon',{notificationIcon:'custom',notificationToken:uploaded.token});assert.equal((await resolveAppIconSelection(env,A,{kind:'notification'})).icon,uploaded.icon);
 });
 await ok('suppression : propriétaire exigé, choix courants protégés et token supprimé indisponible',async()=>{

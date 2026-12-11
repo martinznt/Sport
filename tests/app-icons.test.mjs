@@ -22,17 +22,17 @@ function pixels(file){
   return {out,width,height};
 }
 await ok('catalogue : onze choix, calendrier sobre par défaut et aucun chemin fourni par le client',()=>{
-  assert.equal(APP_ICONS.length,11);assert.equal(new Set(APP_ICONS.map(x=>x.id)).size,11);assert.equal(appIcon().id,'seances');
-  for(const bad of ['constructor','__proto__','../../secret','https://autre.test/icone','']){assert.equal(validAppIcon(bad),false);assert.equal(appIcon(bad).id,'seances');}
+  assert.equal(APP_ICONS.length,11);assert.equal(new Set(APP_ICONS.map(x=>x.id)).size,11);assert.equal(appIcon().id,'gold','11/12 (Martin) : Sommet doré par défaut, pour tous');
+  for(const bad of ['constructor','__proto__','../../secret','https://autre.test/icone','']){assert.equal(validAppIcon(bad),false);assert.equal(appIcon(bad).id,'gold');}
   for(const x of APP_ICONS)assert.match(x.manifest,new RegExp('^/manifest-icons-'+x.id+'-v1\\.json$'));
 });
 await ok('réglage facile à retrouver : icône et installation pointent sur la carte de choix',()=>{
-  for(const query of ['icône','installation android','icone application']){const entry=findIn(SETTINGS_INDEX,query)[0];assert.equal(entry.title,'Icône de l’application');assert.equal(entry.to,'settings/display');assert.equal(entry.sel,'#app-icons');}
+  for(const query of ['icône','installation android','icone application']){const entry=findIn(SETTINGS_INDEX,query)[0];assert.equal(entry.title,'Icône de l’application');assert.equal(entry.to,'settings/icons');assert.equal(entry.sel,'#site-icon');}
 });
 await ok('manifestes : même identité et entrée, icônes versionnées et raccourcis du choix',()=>{
   const base=json('public/manifest.json');
   for(const x of APP_ICONS){const m=json('public'+x.manifest);for(const key of ['id','start_url','scope','name','short_name','display','orientation'])assert.equal(m[key],base[key],x.id+' '+key);assert.equal(m.id,'/');assert.equal(m.start_url,'/#/home/dash');assert.equal(m.display,'standalone');assert.ok(m.icons.some(icon=>icon.src===x.maskable&&icon.purpose==='maskable'));assert.ok(m.icons.some(icon=>icon.src===x.large&&icon.sizes==='512x512'));for(const shortcut of m.shortcuts)assert.equal(shortcut.icons[0].src,x.icon);for(const icon of m.icons)assert.ok(existsSync(new URL('public'+icon.src,root)));}
-  assert.deepEqual(base,json('public'+appIcon('seances').manifest),'installation par défaut = calendrier de séances sobre');
+  assert.deepEqual(base,json('public'+appIcon('gold').manifest),'installation par défaut = Sommet doré (11/12)');
   const defaults=appIcon();for(const [legacy,current] of [['/icon-192.png',defaults.icon],['/icon-512.png',defaults.large],['/icon-maskable-512.png',defaults.maskable]])assert.deepEqual(read('public'+legacy),read('public'+current));
 });
 await ok('images installables : tailles PNG opaques et dessins maskable entièrement dans la zone sûre',()=>{

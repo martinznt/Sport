@@ -1,6 +1,7 @@
 // Icône personnelle : les données restent liées au compte ; l'installation appartient au navigateur et au système.
 import { h, toast, ask } from './ui.js';
 import { S, ACT, CHG, api, item, putItem, render } from './state.js';
+import { globalAppIcon } from './global.js';
 import { ICON_BASES, ICON_STYLES, ICON_SPORTS, ICON_PALETTES, ICON_PRESETS, normalizeIconDesign, readIconDesign, presetIconDesign, drawIcon, iconPngBundle } from './icon-art.js';
 
 export const APP_ICONS = Object.freeze([
@@ -9,15 +10,19 @@ export const APP_ICONS = Object.freeze([
   ['climb','Grimpeur','#242D3B'],['route','Voie','#264D59'],['rope','Mousqueton','#4D2F49'],['mono','Monogramme','#17191C'],['terra','Terre','#73503E'],
 ].map(([id,label,background]) => Object.freeze({ id,label,background,manifest:`/manifest-icons-${id}-v1.json`,icon:`/app-icon-${id}-v1-192.png`,apple:`/app-icon-${id}-v1-180.png`,large:`/app-icon-${id}-v1-512.png`,maskable:`/app-icon-${id}-v1-maskable-512.png`,badge:`/app-icon-${id}-v1-badge-96.png` })));
 export const validAppIcon = (id) => APP_ICONS.some((choice) => choice.id === id);
-export const appIcon = (id) => APP_ICONS.find((choice) => choice.id === id) || APP_ICONS[0];
+export const appIcon = (id) => APP_ICONS.find((choice) => choice.id === id) || APP_ICONS.find((choice) => choice.id === 'gold');
+/** Icône du site pour tout le monde (Administration › Icône de l'appli) ; « Sommet doré » tant que rien n'est choisi. */
+export const siteAppIcon = () => appIcon(globalAppIcon());
+// 11/12 (Martin) : l'icône ne se change plus côté utilisateur. Seul un administrateur garde un choix personnel (essais).
+const personalAllowed = () => !!S.user?.isAdmin && !S.user?.guest;
 export function customAppIcon(token) {
   if(!/^[A-Za-z0-9_-]{43}$/.test(token||''))return null;
   const path='/app-icons-custom/'+token+'/';
   return {id:'custom',token,label:'Personnelle',manifest:path+'manifest.json',icon:path+'192.png',large:path+'512.png',apple:path+'180.png',maskable:path+'maskable-512.png',badge:path+'badge-96.png'};
 }
 const config=(target)=>S.user&&S.loaded?item('config',target==='notification'?'notification-icon':'app-icon')||{}:{};
-export function currentAppIcon() {const c=config('app');return c.appIcon==='custom'?(customAppIcon(c.appIconToken)||appIcon()):appIcon(c.appIcon);}
-export function currentNotificationIcon() {const c=config('notification');return !c.notificationIcon||c.notificationIcon==='app'?currentAppIcon():c.notificationIcon==='custom'?(customAppIcon(c.notificationToken)||appIcon()):appIcon(c.notificationIcon);}
+export function currentAppIcon() {const c=config('app');if(!personalAllowed()||!c.appIcon)return siteAppIcon();return c.appIcon==='custom'?(customAppIcon(c.appIconToken)||siteAppIcon()):appIcon(c.appIcon);}
+export function currentNotificationIcon() {const c=config('notification');return !personalAllowed()||!c.notificationIcon||c.notificationIcon==='app'?currentAppIcon():c.notificationIcon==='custom'?(customAppIcon(c.notificationToken)||appIcon()):appIcon(c.notificationIcon);}
 const installChoice = () => {
   try {
     const query=new URL(location.href).searchParams,id=query.get('appIcon');
@@ -30,7 +35,7 @@ const installChoice = () => {
 };
 export function appIconInstallUrl(id=currentAppIcon().id,token=currentAppIcon().token) {
   const choice=id==='custom'?customAppIcon(token)||appIcon():appIcon(id);
-  return `/?appIcon=${choice.id}${choice.token?'&appIconToken='+choice.token:''}#/settings/display`;
+  return `/?appIcon=${choice.id}${choice.token?'&appIconToken='+choice.token:''}#/settings/icons`;
 }
 let previousOwner, panelOpen=false, notificationOpen=false, focusedIcon=null, creators={}, collection=null;
 const panelListeners = new WeakMap();
@@ -246,3 +251,17 @@ if (typeof document !== 'undefined') document.addEventListener('keydown', (event
 if (typeof document !== 'undefined') document.addEventListener('focusin', (event) => {
   focusedIcon=event.target.matches?.('[data-act="appIconSet"],[data-act="notificationIconSet"]')?{action:event.target.dataset.act,id:event.target.dataset.id}:null;
 });
+
+/** Administration › Icône de l'appli : l'icône de TOUS les comptes (comme dans le Livre de recettes). */
+export function siteIconCard() {
+  const cur = siteAppIcon();
+  return h`<section class="card" id="site-icon"><h3>🖼️ Icône pour tout le monde · ${cur.label}</h3>
+    <p class="small muted">Tous les comptes ont cette icône (application installée et notifications). Les membres ne peuvent plus la changer.</p>
+    <div class="app-icon-options" role="radiogroup" aria-label="Icône du site">${APP_ICONS.map((x) => h`<button type="button" class="app-icon-choice ${x.id === cur.id ? 'selected' : ''}" role="radio" aria-checked="${String(x.id === cur.id)}" data-act="siteIconSet" data-id="${x.id}"><img src="${x.icon}" alt="" width="64" height="64" loading="lazy"><span>${x.label}</span>${x.id === cur.id ? h`<small>✓ Choisie</small>` : ''}</button>`)}</div>
+    <p class="tiny muted">Une app déjà installée peut garder son ancienne icône jusqu’à sa réinstallation : le site ne peut pas l’imposer au téléphone.</p></section>`;
+}
+ACT.siteIconSet = async (el) => {
+  if (!S.user?.isAdmin || !validAppIcon(el.dataset.id)) return;
+  try { await api('PUT', '/api/admin/global/appicon/site', { data: { appIcon: el.dataset.id } }); const { loadGlobal } = await import('./content.js'); await loadGlobal(); syncAppIcon(); render(); toast('Icône changée pour tout le monde'); }
+  catch (e) { toast(e.message || 'Impossible de changer l’icône.', 4500, 'bad'); }
+};

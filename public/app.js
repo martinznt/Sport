@@ -55,6 +55,7 @@ function syncBadge() {
   const n = pendingCount();
   if (S.user?.guest) return h`<button class="syncbadge guest" data-act="goAccount" aria-label="Mode invité : créer un compte">👀 Invité</button>`;
   const label = { ok: 'Synchronisé', sync: 'Synchronisation…', pending: `${n} modification(s) en attente`, offline: `Hors ligne${n ? ` · ${n} en attente` : ''}`, error: 'Erreur de synchronisation', auth: 'Reconnexion nécessaire', idle: '' }[S.sync] || '';
+  if (S.sync === 'ok' || S.sync === 'idle') return ''; // 11/12 : en-tête allégé ; l'état reste dans Paramètres › Données › Synchronisation
   return h`<button class="syncbadge ${S.sync}" data-act="goSync" aria-label="${label}" title="${label}"><span class="dot"></span><span class="sw">${SYNC_WORD[S.sync]?.(n) || ''}</span></button>`;
 }
 onSheetRender(linkPaths);

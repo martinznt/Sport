@@ -91,4 +91,6 @@ export const activeBanner = (now = Date.now()) => announcements().find((a) => a.
 /** Raccourcis contextuels ajoutés par un administrateur. */
 export const globalHints = () => GLOBAL.filter((x) => x.kind === 'hint' && !x.hidden && x.data).map((x) => ({ id: 'g-' + x.id, ...x.data }));
 /** Mise en page de base pour tous (par page) et fonctions masquées pour tous. */
+/** Icône de l'app pour tout le monde, choisie dans Administration (11/12 : « Sommet doré » par défaut). */
+export const globalAppIcon = () => GLOBAL.find((x) => x.kind === 'appicon' && x.id === 'site' && !x.hidden)?.data?.appIcon || 'gold';
 export const globalLayout = () => GLOBAL.find((x) => x.kind === 'layout' && x.id === 'default' && !x.hidden)?.data || { pages: {}, off: {} };

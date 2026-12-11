@@ -8,7 +8,7 @@ const E = (kind, icon, title, sub, to, keys = '', extra = {}) => ({ kind, icon, 
 /** Paramètres : chaque réglage, sur la page où il se trouve (sel = l'élément à mettre en lumière). */
 export const SETTINGS_INDEX = [
   E('setting', '🌙', 'Thème sombre ou clair', 'Affichage', 'settings/display', 'mode nuit jour clair sombre couleur fond noir blanc', { sel: '[data-k=mode]' }),
-  E('setting', '🖼️', 'Icône de l’application', 'Affichage', 'settings/display', 'icone icon app application accueil telephone installer installation android iphone pwa sobre dore', { sel: '#app-icons' }),
+  E('setting', '🖼️', 'Icône de l’application', 'Administration', 'settings/icons', 'icone icon app application accueil telephone installer installation android iphone pwa sobre dore', { sel: '#site-icon' }),
   E('setting', '🎨', 'Ambiance', 'Affichage', 'settings/display', 'style look chaleureux muscu neon nature minimal apparence', { sel: '.vibes' }),
   E('setting', '🖍️', 'Couleur principale', 'Affichage', 'settings/display', 'couleur accent palette or bleu vert rouge rose violet', { sel: '.palette' }),
   E('setting', '🔠', 'Taille du texte', 'Affichage', 'settings/display', 'police grand petit lisible ecriture zoom', { sel: '[data-act=a11ySize]' }),

@@ -2,7 +2,7 @@ import { aboutMe } from './aboutme.js';
 import { HELP_LEVELS, helpLevel } from './helplevel.js';
 import { vIntegrations } from './views-integrations.js';
 import { advancedUI } from './views-experience.js';
-import { appIconsCard, notificationIconsCard } from './app-icons.js';
+import { appIconsCard, notificationIconsCard, siteIconCard } from './app-icons.js';
 import { registerPaths } from './pathlinks.js';
 import { adminSearchCard } from './admin-search.js';
 import { vMaintMode } from './views-maintenance.js';
@@ -33,12 +33,12 @@ import { CAPACITIES, ACTIVITIES } from './model.js';
 export const APPEAR_KEYS = ['mode', 'palette', 'accent', 'shape', 'radius', 'size', 'density', 'motion', 'vibe', 'easy', 'cb', 'big', 'contrast'];
 export const VIBES = [['classique', 'Classique', 'Sobre et lisible'], ['chaleureux', 'Chaleureux', 'Tons chauds, tout en douceur'], ['muscu', 'Salle de muscu', 'Noir, rouge, énergique'], ['nature', 'Grand air', 'Vert forêt, esprit falaise'], ['minimal', 'Minimal', 'Épuré, sans effets'], ['neon', 'Néon', 'Sombre et lumineux']];
 const PALETTES = [['gres', '#d4a056', 'Or'], ['granit', '#5fa8d3', 'Bleu'], ['foret', '#5cb87a', 'Vert'], ['corail', '#ef6f5e', 'Rouge'], ['encre', '#a78bfa', 'Violet'], ['rose', '#f472b6', 'Rose'], ['contraste', '#ffd60a', 'Contraste élevé (jaune)']];
-const SUBS = [['main', 'Paramètres'], ['account', 'Mon compte'], ['news', 'Nouveautés et aide'], ['display', 'Affichage'], ['session', 'Pendant la séance'], ['notifs', 'Notifications'], ['help', 'Aide'], ['data', 'Données'], ['integrations', 'Applications connectées'], ['sync', 'Synchronisation'], ['updates', 'Toutes les mises à jour'], ['bug', 'Signaler un bug'], ['admin', 'Administration'], ['studio', 'Studio'], ['studioSet', 'Lot'], ['audit', 'Journal'], ['lab', 'Laboratoire'], ['health', 'Santé des données'], ['maint', 'Maintenance'], ['maintMode', 'Mode maintenance'], ['code', 'Propositions de code'], ['codeItem', 'Proposition'], ['assistant', 'Assistant du site'], ['content', 'Contenu de l’app'], ['look', 'Textes et apparence'], ['changes', 'Tout ce qui a été modifié'], ['members', 'Propositions des membres'], ['bugs', 'Signalements'], ['users', 'Comptes et rôles'], ['push', 'Notifications de mise à jour']];
+const SUBS = [['main', 'Paramètres'], ['account', 'Mon compte'], ['news', 'Nouveautés et aide'], ['display', 'Affichage'], ['session', 'Pendant la séance'], ['notifs', 'Notifications'], ['help', 'Aide'], ['data', 'Données'], ['integrations', 'Applications connectées'], ['sync', 'Synchronisation'], ['updates', 'Toutes les mises à jour'], ['bug', 'Signaler un bug'], ['admin', 'Administration'], ['studio', 'Studio'], ['studioSet', 'Lot'], ['audit', 'Journal'], ['lab', 'Laboratoire'], ['health', 'Santé des données'], ['maint', 'Maintenance'], ['maintMode', 'Mode maintenance'], ['code', 'Propositions de code'], ['codeItem', 'Proposition'], ['assistant', 'Assistant du site'], ['content', 'Contenu de l’app'], ['look', 'Textes et apparence'], ['changes', 'Tout ce qui a été modifié'], ['members', 'Propositions des membres'], ['bugs', 'Signalements'], ['users', 'Comptes et rôles'], ['push', 'Notifications de mise à jour'], ['icons', 'Icône de l’appli']];
 /** Rubriques des paramètres : une ligne claire par rubrique, comme les réglages d'un téléphone. */
 // Organisation reprise du Livre de recettes (Martin, 10 déc. 2026) : un titre simple et englobant, et en sous-titre ce
 // qu'il y a dedans, comme les réglages d'un téléphone. Rien à dérouler. Les autres pages sont rangées dans ces rubriques (HUB).
 const MENU = [
-  ['account', '👤', 'Mon compte', 'Nom, mot de passe, mon profil sportif, déconnexion, suppression'],
+  ['account', '👤', 'Mon compte', 'Nom, mot de passe, déconnexion, suppression'],
   ['notifs', '🔔', 'Notifications', 'Rappels de séance, mises à jour, appareils qui reçoivent'],
   ['display', '🎨', 'Affichage', 'Clair ou sombre, taille du texte, couleurs, icônes, puis pendant la séance (voix, sons, vibration)'],
   ['data', '💾', 'Données', 'Ce que le site sait de moi, sauvegarde, importer et exporter, synchronisation, applications connectées'],
@@ -76,15 +76,15 @@ ACT.shareAppSave = () => {
 };
 const guestNeed = (what) => h`<div class="card acc-b"><h3>🔒 Compte nécessaire</h3><p class="small">${what} demande un compte (gratuit). En le créant, tout ce que tu as fait en mode invité est conservé.</p><button class="btn pri" data-act="guestUpgrade">Créer mon compte</button></div>`;
 /* Pages de l'administration : d'où l'on vient (retour) et leur titre. */
-const ADMIN_PARENT = { assistant: ['admin', 'Administration'], content: ['admin', 'Administration'], look: ['admin', 'Administration'], changes: ['admin', 'Administration'], members: ['admin', 'Administration'], bugs: ['admin', 'Administration'], users: ['admin', 'Administration'], push: ['admin', 'Administration'],
+const ADMIN_PARENT = { icons: ['admin', 'Administration'], assistant: ['admin', 'Administration'], content: ['admin', 'Administration'], look: ['admin', 'Administration'], changes: ['admin', 'Administration'], members: ['admin', 'Administration'], bugs: ['admin', 'Administration'], users: ['admin', 'Administration'], push: ['admin', 'Administration'],
   studio: ['admin', 'Administration'], studioSet: ['studio', 'Brouillons et publication'], audit: ['admin', 'Administration'], lab: ['admin', 'Administration'], health: ['admin', 'Administration'], maint: ['admin', 'Administration'], maintMode: ['admin', 'Administration'], code: ['admin', 'Administration'], codeItem: ['code', 'Propositions de code'] };
-const ADMIN_TITLE = { assistant: '💬 Assistant du site', content: '🧩 Contenu de l’app', look: '✏️ Textes et apparence', changes: '📝 Tout ce qui a été modifié', members: '📬 Propositions des membres', bugs: '🐞 Signalements', users: '👥 Comptes et rôles', push: '🔔 Notifications de mise à jour',
+const ADMIN_TITLE = { icons: '🖼️ Icône de l’appli', assistant: '💬 Assistant du site', content: '🧩 Contenu de l’app', look: '✏️ Textes et apparence', changes: '📝 Tout ce qui a été modifié', members: '📬 Propositions des membres', bugs: '🐞 Signalements', users: '👥 Comptes et rôles', push: '🔔 Notifications de mise à jour',
   studio: '🧪 Brouillons et publication', studioSet: '📝 Brouillon et modifications', audit: '📜 Journal', lab: '🧠 Laboratoire', health: '🩺 Santé des données', maint: '🛠️ Maintenance', code: '💻 Propositions de code', codeItem: '💻 Proposition' };
 const adminOnly = (fn, role) => () => (!S.user?.isAdmin ? h`<p class="small muted">Réservé aux administrateurs.</p>` : role && !canRole(role) ? h`<div class="card"><p class="small">Rôle « ${ROLE_L[role]} » nécessaire pour cette rubrique.</p></div>` : fn());
 export function vSettings() {
   const subs = S.user.guest ? SUBS.filter(([k]) => k !== 'sync' && !ADMIN_PARENT[k] && k !== 'admin') : SUBS;
   const sub = subs.some(([k]) => k === S.sub.settings) ? S.sub.settings : 'main';
-  const views = { main: vMain, account: vAccount, news: vNews, display: vDisplay, session: vSession, updates: vUpdates, notifs: vNotifs, help: vHelp, data: vData, integrations: vIntegrations, sync: vSync, admin: vAdmin, studio: vStudio, studioSet: vStudioSet, audit: vAudit, lab: vLab, health: vHealth, maint: vMaint, maintMode: adminOnly(vMaintMode, 'technical'), code: vCode, codeItem: vCodeItem, assistant: adminOnly(vAssistant), content: adminOnly(vAdminContent, 'content'), look: adminOnly(vAdminLook, 'content'), changes: adminOnly(vAdminChanges, 'content'), members: adminOnly(vAdminProposals, 'content'), bugs: adminOnly(vAdminBugs, 'technical'), users: adminOnly(vAdminUsers, 'users'), push: adminOnly(vAdminPush, 'technical'), bug: () => (S.user.guest ? guestNeed('Envoyer un signalement') : vBug()) };
+  const views = { main: vMain, account: vAccount, news: vNews, display: vDisplay, session: vSession, updates: vUpdates, notifs: vNotifs, help: vHelp, data: vData, integrations: vIntegrations, sync: vSync, admin: vAdmin, studio: vStudio, studioSet: vStudioSet, audit: vAudit, lab: vLab, health: vHealth, maint: vMaint, maintMode: adminOnly(vMaintMode, 'technical'), code: vCode, codeItem: vCodeItem, assistant: adminOnly(vAssistant), content: adminOnly(vAdminContent, 'content'), look: adminOnly(vAdminLook, 'content'), changes: adminOnly(vAdminChanges, 'content'), members: adminOnly(vAdminProposals, 'content'), bugs: adminOnly(vAdminBugs, 'technical'), users: adminOnly(vAdminUsers, 'users'), push: adminOnly(vAdminPush, 'technical'), icons: adminOnly(vAdminIcons, 'content'), bug: () => (S.user.guest ? guestNeed('Envoyer un signalement') : vBug()) };
   if (sub === 'main') return h`<h1>Paramètres</h1><p class="tiny muted pagehelp">${S.user.guest ? 'Mode invité' : S.user.username}${S.user.isAdmin ? ' · administrateur' : ''}</p>${views.main()}`;
   if (ADMIN_PARENT[sub]) { const [pk, pl] = ADMIN_PARENT[sub]; return h`${subHead('setSub', pk, pl, ADMIN_TITLE[sub] || sub)}${views[sub]()}`; }
   if (HUB_OF[sub]) { const hub = HUB_OF[sub]; return h`${subHead('setSub', hub, SUBS.find(([k]) => k === hub)[1], subs.find(([k]) => k === sub)[1])}${views[sub]()}`; }
@@ -112,10 +112,7 @@ function vAccount() {
     : h`<div class="card"><h3 class="set-account-name">👤 ${S.user.username} ${S.user.isAdmin ? tag('administrateur', 'acc') : ''}</h3>
       <div class="row wrapf"><button class="btn" data-act="chpass">Changer le mot de passe</button><button class="btn" data-act="logout">Se déconnecter</button></div>
       <button class="btn ghost danger" data-act="delAccount">Supprimer mon compte</button></div>`;
-  const prof = [['activities', '🏅', 'Mes sports', 'Escalade, course, renforcement, musculation'], ['equipment', '📍', 'Mes lieux et mon matériel', 'Salles, falaises, matériel de chaque lieu'], ['body', '🫀', 'Mon corps et mes préférences', 'Âge, forme, aime / évite, zones à ménager']];
-  return h`${account}<div class="card"><h3>🧩 Mon profil sportif</h3><p class="small muted">Pour que l’app s’adapte à toi (sports, niveau, temps, matériel, objectif).</p>
-      <button class="btn pri" data-act="setupAgain" data-id="quiz">Mettre à jour mon profil</button><button class="btn" data-act="setupAgain" data-id="form">Ouvrir la fiche complète</button></div>
-    <div class="setmenu">${prof.map(([k, ic, t, d]) => h`<button class="setrow" data-act="goProfile" data-id="${k}"><span class="sic" aria-hidden="true">${ic}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">›</span></button>`)}</div>`;
+  return account;
 }
 /* Nouveautés et aide : aussi ouvert par l'icône « ? » en haut à gauche. */
 function vNews() { return h`<p class="small muted">Ce qui a changé, l’aide, et pour nous écrire.</p>${hubRows('news')}`; }
@@ -139,26 +136,28 @@ function vUpdates() {
 /* ═════════ Affichage et mise en page ═════════ */
 function vDisplay() {
   const { st, a, segA, tog } = prefs();
-  return h`${hubRows('display')}<div class="card"><h3>Thème, langue et unités</h3>
+  // 11/12 (Martin) : d'abord l'essentiel (clair ou sombre, taille du texte), puis des rubriques au titre clair qui disent
+  // ce qu'elles contiennent. L'icône de l'app se règle maintenant dans Administration (la même pour tous).
+  return h`<div class="card"><h3>Clair ou sombre</h3>
       <label>Thème</label>${segA('mode', [['dark', 'Sombre'], ['light', 'Clair'], ['auto', 'Automatique']])}
+      ${st.lang === 'en' ? h`<label>Langue<select data-change="pref" name="lang"><option value="fr" ${st.lang !== 'en' ? 'selected' : ''}>Français</option><option value="en" ${st.lang === 'en' ? 'selected' : ''}>English (beta)</option></select></label>` : ''}</div>
+    ${a11yCard(a)}
+    <details class="card" open><summary>Couleurs et ambiance <small class="tiny muted">· ambiance, couleur principale, décor de saison</small></summary>
+      <label>Ambiance</label><div class="vibes">${VIBES.map(([id, n, d]) => h`<button type="button" class="vibe ${(a.vibe || 'classique') === id ? 'on' : ''}" data-act="appear" data-k="vibe" data-v="${id}" data-vibe-preview="${id}"><span class="vprev"><i></i><i></i><i></i></span><b>${n}</b><small>${d}</small></button>`)}</div>
+      <label>Couleur</label><div class="palette">${(a.vibe || 'classique') !== 'classique' ? h`<button type="button" class="sw none ${a.accent ? '' : 'on'}" title="Couleur de l’ambiance" aria-label="Couleur de l’ambiance" data-act="appearColor" data-v="">∅</button>` : ''}${PALETTES.map(([id, c, n]) => h`<button type="button" class="sw ${((a.vibe || 'classique') === 'classique' ? a.palette === id && !a.accent : a.accent === c) ? 'on' : ''}" style="background:${c}" title="${n}" aria-label="${n}" data-act="appearColor" data-id="${id}" data-v="${c}"></button>`)}</div>
+      ${tog(['season', '🍂 Décor de saison sur l’accueil (neige, fleurs, feuilles…)'])}</details>
+    ${hubRows('display')}
+    <div class="card"><h3>Aide et unités</h3>
       <label>Niveau d’aide<select data-change="pref" name="helpLevel">${HELP_LEVELS.map(([v, l]) => h`<option value="${v}" ${helpLevel(st) === v ? 'selected' : ''}>${l}</option>`)}</select></label>
       <p class="tiny muted">Complet : toutes les explications et suggestions. Léger : une seule suggestion par page, sans les petites explications. Aucun : ni l’un ni l’autre. L’icône « ? » en haut à gauche reste toujours là.</p>
       <label>Unités<select data-change="pref" name="units"><option value="metric" ${st.units !== 'imperial' ? 'selected' : ''}>Kilos et kilomètres (kg, km)</option><option value="imperial" ${st.units === 'imperial' ? 'selected' : ''}>Livres et miles (lb, mi)</option></select></label>
       <label>Course : allure ou vitesse<select data-change="pref" name="pace"><option value="pace" ${st.pace !== 'speed' ? 'selected' : ''}>Allure (min/km ou min/mi)</option><option value="speed" ${st.pace === 'speed' ? 'selected' : ''}>Vitesse (km/h ou mph)</option></select></label>
-      <p class="tiny muted">Seul l’affichage change : tes séances restent enregistrées en kg et km, rien n’est perdu si tu changes d’avis.</p>
-      <label>Langue<select data-change="pref" name="lang"><option value="fr" ${st.lang !== 'en' ? 'selected' : ''}>Français</option><option value="en" ${st.lang === 'en' ? 'selected' : ''}>English (beta)</option></select></label></div>
-    <span class="kicker">🖼️ Icônes de l’app et des notifications</span>
-    ${appIconsCard()}
-    ${notificationIconsCard()}
-    ${a11yCard(a)}
-    <details class="card" ${advancedUI() ? 'open' : ''}><summary>Couleurs, ambiance et animations</summary>
-      <label>Ambiance</label><div class="vibes">${VIBES.map(([id, n, d]) => h`<button type="button" class="vibe ${(a.vibe || 'classique') === id ? 'on' : ''}" data-act="appear" data-k="vibe" data-v="${id}" data-vibe-preview="${id}"><span class="vprev"><i></i><i></i><i></i></span><b>${n}</b><small>${d}</small></button>`)}</div>
-      <label>Couleur</label><div class="palette">${(a.vibe || 'classique') !== 'classique' ? h`<button type="button" class="sw none ${a.accent ? '' : 'on'}" title="Couleur de l’ambiance" aria-label="Couleur de l’ambiance" data-act="appearColor" data-v="">∅</button>` : ''}${PALETTES.map(([id, c, n]) => h`<button type="button" class="sw ${((a.vibe || 'classique') === 'classique' ? a.palette === id && !a.accent : a.accent === c) ? 'on' : ''}" style="background:${c}" title="${n}" aria-label="${n}" data-act="appearColor" data-id="${id}" data-v="${c}"></button>`)}</div>
-      ${tog(['season', '🍂 Décor de saison sur l’accueil (neige, fleurs, feuilles…)'])}
+      <p class="tiny muted">Seul l’affichage change : tes séances restent enregistrées en kg et km, rien n’est perdu si tu changes d’avis.</p></div>
+    <details class="card"><summary>Espacement et animations <small class="tiny muted">· boutons serrés ou aérés, mouvements</small></summary>
       <label>Espacement</label>${segA('density', [['compact', 'Serré'], ['normal', 'Normal'], ['airy', 'Aéré']])}<label>Animations</label>${segA('motion', [['on', 'Oui'], ['off', 'Non']])}</details>
-    <details class="card" ${advancedUI() ? 'open' : ''}><summary>Organiser mes écrans</summary><p class="small muted">Choisis les rubriques et leur ordre. Tu peux aussi utiliser le bouton « Organiser » sur chaque page.</p>
+    <details class="card" ${advancedUI() ? 'open' : ''}><summary>Organiser mes écrans <small class="tiny muted">· ordre et contenu de l’accueil, de Progrès, Séances et Profil</small></summary><p class="small muted">Choisis les rubriques et leur ordre. Tu peux aussi utiliser le bouton « Organiser » sur chaque page.</p>
       <div class="row wrapf"><button class="btn" data-act="layEditAt" data-to="home/dash">Accueil</button><button class="btn" data-act="layEditAt" data-to="progress/summary">Progrès</button><button class="btn" data-act="layEditAt" data-to="library/home">Séances</button><button class="btn" data-act="layEditAt" data-to="profile/home">Profil</button></div>
-      ${tog(['hideLayEdit', 'Masquer le bouton ✏️ « Organiser » en haut des pages (la mise en page reste ici, et dans ☰ › « Mise en page »)'])}
+      ${tog(['showLayEdit', 'Afficher aussi le bouton ✏️ « Organiser » en haut des pages'])}
       <button class="btn ghost" data-act="layReset" data-scope="all">Revenir à la mise en page de base partout</button></details>
 `;
 }
@@ -443,6 +442,7 @@ function vAdmin() {
     ];
   const look = [
       ...row('content', ['setSub', 'look', '✏️', 'Textes et apparence', 'Textes, annonces et organisation des écrans pour tous les membres']),
+      ...row('content', ['setSub', 'icons', '🖼️', 'Icône de l’appli et des notifications', 'La même pour tous les comptes (Sommet doré par défaut)']),
       ...row('content', ['setSub', 'studio', '📝', 'Brouillons et publication', 'Vérifier et publier une modification, ou annuler une publication']),
       ...row('content', ['setSub', 'changes', '📝', 'Tout ce qui a été modifié', changed ? `${changed} élément${changed > 1 ? 's' : ''} différent${changed > 1 ? 's' : ''} de l’origine · annulable` : 'Aucune modification publiée pour l’instant']),
     ];
@@ -461,6 +461,10 @@ function vAdmin() {
     ${section('IA du site', 'Facultative : tout le site marche sans elle.', ai)}
     ${section('Apparence du site', 'Textes, organisation des écrans et modifications publiées.', look)}
     ${section('Sauvegardes et diagnostic', 'Santé des données, copie de sauvegarde, journal et outils techniques.', backup)}`;
+}
+/** Administration › Icône de l'appli : l'icône de tous, puis (essais) celle de mon compte d'administrateur. */
+function vAdminIcons() {
+  return h`${siteIconCard()}<span class="kicker">Mon compte d’administrateur seulement (essais)</span>${appIconsCard()}${notificationIconsCard()}`;
 }
 ACT.adminAdvanced = (el) => { S.admin.advancedOpen = !S.admin.advancedOpen; const panel = el.closest('details'); if (panel) panel.open = S.admin.advancedOpen; };
 function vAdminBugs() {

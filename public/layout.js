@@ -96,10 +96,11 @@ export const layoutEditor = () => editor(S.lay.page);
 export const layoutPreviewBar = () => S.lay?.preview ? h`<div class="editdock top"><span class="grow small"><b>Aperçu</b> — pas encore enregistré</span><button class="btn sm" data-act="layBack">Continuer</button><button class="btn sm pri" data-act="laySave">Enregistrer</button></div>` : '';
 export function topIcons(page) {
   if (editing(page)) return h`<button class="btn sm" data-act="layQuit">✕ Quitter</button>`;
-  const icons = shown(page).filter((e) => e.as === 'icon' && ICONS[e.id]);
+  // 11/12 (Martin) : jamais de menu fourre-tout (« ☰ toutes les fonctions ») : chaque fonction a sa place claire.
+  const icons = shown(page).filter((e) => e.as === 'icon' && ICONS[e.id] && e.id !== 'all');
   const unread = S.notifUnread || 0;
   return h`<nav class="topicons" aria-label="Raccourcis">${icons.map((e) => { const [ic, label, act] = ICONS[e.id]; const w = CLEAR.has(e.id) ? '' : SHORT[e.id] || label; const drawing = icon(e.id === 'notif' ? 'notifs' : e.id, ic); return h`<button class="ti ${w ? 'lbl' : ''}" data-act="${act}" data-id="${e.id}" aria-label="${label}" title="${label}" ${e.color ? raw(`style="--wc:${e.color}"`) : ''}>${w ? h`<span>${drawing}</span><small>${w}</small>` : drawing}${e.id === 'notif' && unread ? h`<i class="badge-dot">${unread > 9 ? '9+' : unread}</i>` : ''}</button>`; })}
-    ${FEATURES[page] && !S.lay && !S.settings?.hideLayEdit ? h`<button class="ti edit lbl" data-act="layEdit" aria-label="Organiser cette page : choisir ce qui s’affiche, l’ordre et les couleurs" title="Organiser cette page"><span>${icon('edit')}</span><small>Organiser</small></button>` : ''}</nav>`;
+    ${FEATURES[page] && !S.lay && S.settings?.showLayEdit ? h`<button class="ti edit lbl" data-act="layEdit" aria-label="Organiser cette page : choisir ce qui s’affiche, l’ordre et les couleurs" title="Organiser cette page"><span>${icon('edit')}</span><small>Organiser</small></button>` : ''}</nav>`;
 }
 
 /**
