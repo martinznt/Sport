@@ -59,5 +59,19 @@ try {
     assert.match(await page.locator('#player').innerText(), /Squat/);
     await quit();
   });
+  await step('page de la séance : « 🍽️ Avant ta séance » avec mon poids (70 kg → 100 à 140 g de protéines par jour) et ses sources', async () => {
+    await page.evaluate(async () => { const { putItem, item } = await import('/state.js'); putItem('config', 'body', { ...(item('config', 'body') || {}), weight: 70 }); });
+    const id = await page.evaluate(async () => { const { saveSeance } = await import('/state.js'); return saveSeance({ name: 'Muscu test', activity: 'strength', exercises: [{ name: 'Tractions', libId: 'pullup', sets: 3, repsMin: 5, repsMax: 6, rest: 120 }] }).id; });
+    await page.evaluate((i) => { location.hash = `#/library/seance/${i}`; }, id); await page.waitForSelector('#main .fuelcard');
+    await page.click('#main .fuelcard > summary'); const t = await page.locator('#main .fuelcard').innerText();
+    assert.match(t, /100 à 140 g/); assert.match(t, /pas un régime ni un avis médical/); assert.match(t, /ISSN 2017/);
+  });
+  await step('en-tête : jamais plus large que l’écran, même avec une police large (DejaVu) de 320 à 430 px, sur les 4 onglets et les Paramètres', async () => {
+    await page.addStyleTag({ content: '*{font-family:"DejaVu Sans" !important}' });
+    for (const w of [320, 360, 390, 412, 430]) { await page.setViewportSize({ width: w, height: 800 });
+      for (const hsh of ['#/home', '#/library/home', '#/progress/summary', '#/profile/home', '#/settings/main']) { await page.evaluate((x) => { location.hash = x; }, hsh); await page.waitForTimeout(150);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `débordement à ${w} px sur ${hsh}`); } }
+    await page.setViewportSize({ width: 360, height: 800 });
+  });
   assert.deepEqual(errors, []); console.log(`\n${count} étapes Séance express E2E OK`);
 } catch (error) { await page.screenshot({ path: '/tmp/express-fail.png', fullPage: true }).catch(() => {}); throw error; } finally { await browser.close(); await new Promise((resolve) => srv.server.close(resolve)); }

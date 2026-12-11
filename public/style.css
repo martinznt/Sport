@@ -827,3 +827,8 @@ header.top .brand{min-width:0;overflow:hidden}
 .express .xsport{min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700;padding:6px}
 .express .xsport .xe{font-size:1.4rem;line-height:1}
 .xgo{min-height:56px}.xredo,.xtype{min-height:44px;text-align:left;white-space:normal}
+/* 11/12 : l'en-tête ne doit jamais élargir la page, quelle que soit la police du téléphone (vu avec une police plus large
+   sur le serveur de tests : +3 px à 390 px sur Profil). Les icônes rétrécissent, puis défilent à l'intérieur de l'en-tête. */
+header.top .topicons{min-width:0;flex-shrink:1;overflow-x:auto;scrollbar-width:none}
+header.top .topicons::-webkit-scrollbar{display:none}
+@media (max-width:430px){header.top .topicons{gap:2px}header.top .topicons .ti{width:36px}header.top .help-top,header.top .acct-top{min-width:38px}}

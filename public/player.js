@@ -1,5 +1,6 @@
 import { interfaceMode } from './experience.js';
 const advancedUI = () => interfaceMode(S.settings) === 'advanced';
+import { fuelCard } from './views-check.js';
 import { agendaEvents, occurrenceChange } from './agenda.js';
 // player.js — mode séance (téléphone) : exercice courant, séries, chronos, repos, pause / reprise, passage,
 // abandon, fin, puis questionnaire adaptatif très court et enregistrement.
@@ -250,6 +251,7 @@ function vQuiz(p) {
       ${stored ? h`<label class="chk"><input type="checkbox" data-change="qBase" ${p.useBase ? 'checked' : ''}> Utiliser mes valeurs réalisées comme nouvelle base de « ${stored.name} » <span class="tiny muted">(seulement quand elles sont supérieures ou égales à la prescription)</span></label>` : ''}
     </div>` : h`<p class="muted center">Aucune série réalisée : rien à enregistrer.</p>`}
     ${sets && quizExtra ? quizExtra(p) : ''}
+    ${sets && !p.aborted ? fuelCard(p.s || {}, { when: 'after', minutes: Math.round((p.activeSeconds || p.durationSeconds || 0) / 60) }) : ''}
     <button class="btn pri big" data-act="pSave" ${sets ? '' : 'disabled'}>💾 Enregistrer</button><button class="btn" data-act="pDiscard">Ne pas enregistrer</button></div>`;
 }
 /** Objectifs en cours que la séance a fait travailler (capacités des exercices faits ∩ capacités de l'objectif). */
