@@ -1,6 +1,6 @@
 # État exact du site Sport (mis à jour à chaque tâche)
 
-Dernière mise à jour : 11 décembre 2026, matin (Paris). Version 8.41.0. Branche : `claude/project-thread-empmj1`.
+Dernière mise à jour : 11 décembre 2026, soir (Paris). Version 8.42.0. Branche : `claude/project-thread-empmj1`.
 
 ## ✅ Fait et vérifié (V)
 - Dépendances installées (`npm ci`), `npm run check` : OK. Tests unitaires : 110 fichiers, tous verts après correction de `tests/planning-server.test.mjs` (dates figées en octobre → relatives).
@@ -10,6 +10,7 @@ Dernière mise à jour : 11 décembre 2026, matin (Paris). Version 8.41.0. Branc
 - Le 11/12 (8.38.0) : 450 séances créées par le vrai bouton « ⚡ Proposer ma séance » (6 sports, 5 buts, 5 durées, 3 lieux) : 0 défaut de durée, de doublon ou d'échauffement (80 sur 150 avant la correction). Test `tests/creation-ui-essais-e2e.mjs`.
 - Le 11/12 (8.39.0) : le même test couvre 708 séances (deux sports, forme du jour, séance express, surprise) : 0 défaut.
 - Le 11/12 (8.40.0) : 1 209 séances avec objectif chiffré et cotation en plus : 0 défaut.
+- Le 11/12 soir (8.42.0) : ergonomie revue (`docs/passation/ERGONOMIE_2026-12-11.md`) : barre du bas pleine largeur, plus aucun bloc à dérouler qui cache des fonctions, Administration en 6 rubriques, « Pour commencer », bulles « ? », « Trouver mon objectif », barre du bas réglable par les admins. 122 fichiers unitaires et 36 fichiers navigateur verts.
 - Ces vérifications sont faites dans un navigateur automatique (Chromium), pas sur le téléphone de Martin.
 
 ## 🟡 Fait mais non vérifié

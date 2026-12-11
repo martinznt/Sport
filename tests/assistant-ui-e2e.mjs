@@ -76,8 +76,8 @@ try{
     await logout();await login('AssistantC');await assistant();await panel();assert.equal(await p.locator('[data-submit=asAIConfig]').count(),0);assert.equal(await p.locator('[data-act=asAITest]').count(),0);assert.match(await p.locator('main').innerText(),/Le rôle Intelligence permet/);assert.equal((await api('POST','/api/admin/ai/test',{})).status,403);assert.equal((await api('POST','/api/admin/ai',{model:'@cf/qwen/qwen3-30b-a3b-fp8',budget:1000})).status,403);
   });
   await step('rôle Intelligence seul : réglages accessibles depuis le menu, opérations Contenu interdites',async()=>{
-    await logout();await login('AssistantD');await go('#/settings/admin','[data-act=setSub][data-id=assistant]');
-    assert.equal(await p.locator('[data-act=setSub][data-id=content],[data-act=setSub][data-id=studio]').count(),0);await p.click('[data-act=setSub][data-id=assistant]');await panel();
+    await logout();await login('AssistantD');await go('#/settings/admin','[data-act=setSub][data-id=aAI]');
+    assert.equal(await p.locator('[data-act=setSub][data-id=content],[data-act=setSub][data-id=aEdit],[data-act=setSub][data-id=studio]').count(),0);await p.click('[data-act=setSub][data-id=aAI]');await p.waitForFunction(()=>location.hash==='#/settings/aAI');await p.click('main [data-act=setSub][data-id=assistant]');await p.waitForFunction(()=>location.hash==='#/settings/assistant');await panel();
     assert.equal(await p.locator('[data-submit=asSend],[data-act=asCodeNow],[data-act=studioOpen],#aslog').count(),0);assert.match(await p.locator('main').innerText(),/Le rôle Contenu est nécessaire/);
     const form=p.locator('[data-submit=asAIConfig]');assert.ok(await form.isVisible());await p.getByText('Style des réponses',{exact:true}).click();await form.locator('[name=answerStyle]').selectOption('direct');await form.locator('[name=budget]').fill('6100');
     const savedResponse=p.waitForResponse(r=>new URL(r.url()).pathname==='/api/admin/ai'&&r.request().method()==='POST');await form.locator('button').click();assert.equal((await savedResponse).status(),200);await p.waitForFunction(async()=>((await import('/state.js')).S.admin.ai?.budget)===6100);

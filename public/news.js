@@ -255,6 +255,12 @@ export const NEWS = [
   { v:'8.41.0', date:'2026-12-11', title:'Des boutons qui disent où ils mènent', why:'Plus aucun bouton fourre-tout : chaque bouton dit où il mène.', steps:[
     ['library','climbplan','','🎯 Objectifs détaillés','En créant une séance, « 🎯 Objectifs détaillés › » ouvre le choix précis de tes objectifs.'],
   ] },
+  { v:'8.42.0', date:'2026-12-11', title:'Un site mieux rangé, qui te guide', why:'Tout est rangé en grandes rubriques visibles, rien à dérouler pour savoir ce qu’il y a dedans, et l’app te guide pour trouver ton objectif.', steps:[
+    ['home','dash','[data-start-guide]','✅ Pour commencer','4 étapes qui se cochent toutes seules : ton profil, ton objectif, ta première séance, puis la faire.'],
+    ['library','home','[data-act=newChoose]','📚 Séances','« Créer une séance » en tête, puis trois rubriques visibles : tes séances, les séances prêtes, les exercices.'],
+    ['profile','goals','[data-act=goalFinder]','🧭 Trouver mon objectif','3 étapes : ce que tu veux, ton point de départ, puis des objectifs calculés depuis tes valeurs.'],
+    ['','','','❔ Les bulles « ? »','À côté de certains titres, un « ? » explique en une phrase à quoi ça sert. Niveau d’aide « Aucun » les retire.'],
+  ] },
 ];
 
 const KEY = 'sea:news-toured';

@@ -42,8 +42,11 @@ export const slotsForDay = (date) => slotsOn(slots(), date).map((s) => ({ ...s, 
 export const suitsPlace = (a, env) => { const c = ctx(), it = c.activities[a]; return placeSuits(it?.native === false ? '' : a, env, env ? availableEquipment(c, env.id) : null); };
 
 /* ═════════ Outils (liste façon Réglages) ═════════ */
-export function planTools() {
+export function planTools(group = '') {
   const P = pauseState(pauseCfg()), prog = activeProgram(), ep = prog?.eventDate ? eventPhase(prog) : null, sl = slots();
+  // 11/12 soir : rangés en deux rubriques visibles (organiser ma semaine / agenda et partage) au lieu d'un bloc à dérouler.
+  const WEEK = ['autoWeek', 'eventGoal', 'slotsOpen', 'pauseOpen', 'weekReviewOpen'], SHARE = ['icalOpen', 'shareWeek'];
+  const keep = group === 'week' ? (r) => WEEK.includes(r[0]) : group === 'share' ? (r) => SHARE.includes(r[0]) : () => true;
   return menuList([
     ['autoWeek', '', '🤖', 'Ma semaine automatique', 'Les 7 prochains jours proposés d’après tes créneaux, ta forme et tes événements'],
     ['eventGoal', '', '🎯', ep && ep.left >= 0 ? `Objectif daté : J−${ep.left}` : 'Objectif daté', ep && ep.left >= 0 ? `${prog.eventLabel || 'Mon objectif'} · ${ep.label}` : 'Compétition, course, sortie : un programme à rebours jusqu’à la date'],
@@ -52,7 +55,8 @@ export function planTools() {
     ['weekReviewOpen', '', '📅', 'Ta semaine en 10 secondes', 'Le bilan de la semaine en cours'],
     ['icalOpen', '', '📡', 'Abonnement agenda', 'Ton planning toujours à jour dans ton agenda (Google, iPhone, Outlook)'],
     ['shareWeek', '', '🤝', 'Partager ma semaine', 'Pour caler des séances avec un partenaire'],
-  ]);
+    ...(group === 'share' ? [['icsExport', '', '📲', 'Ajouter mes séances à l’agenda du téléphone', 'Un fichier, une fois (programme et séances prévues, 90 jours)'], ['allGo', '', '⏰', 'Rappels d’entraînement', 'Quels jours, à quelle heure (dans Notifications)', 'settings/notifs']] : []),
+  ].filter((r) => group === 'share' && ['icsExport', 'allGo'].includes(r[0]) || keep(r)));
 }
 
 /* ═════════ Alertes : conflits et séances non faites ═════════ */

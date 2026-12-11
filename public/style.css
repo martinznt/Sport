@@ -837,3 +837,25 @@ header.top .topicons::-webkit-scrollbar{display:none}
 
 /* S9 : Niveau d'aide léger ou aucun : les petites explications de page disparaissent (le « ? » reste). */
 html[data-help=light] .pagehelp,html[data-help=none] .pagehelp{display:none}
+
+/* 11/12 soir (Martin) : la barre du bas occupe TOUTE la largeur — autant de colonnes égales que d'onglets (il y en avait 5 de prévues pour 4 onglets : vide à droite).
+   Repère : Material Design 3 / Android, barre de navigation pleine largeur, destinations réparties également (3 à 5). */
+nav.tabs{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+@media (min-width:1000px){nav.tabs{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:1fr}}
+/* Les raccourcis du haut avec un mot (ex. « Assistant ») gardent leur largeur : le mot n'est plus coupé. */
+header.top .topicons .ti.lbl{width:auto;min-width:38px}
+
+/* 11/12 soir : bulles « ? » (comme le Livre de recettes) et carte « Pour commencer ». Cible tactile ≥ 24 px (WCAG 2.2, 2.5.8). */
+.help-bubble{display:inline-grid;place-items:center;width:26px;height:26px;margin-left:6px;vertical-align:middle;border-radius:50%;border:1px solid var(--line);background:var(--card2);color:var(--muted);font:700 .8rem/1 inherit;cursor:pointer;padding:0;flex:none}
+.help-bubble[aria-expanded=true]{color:var(--text);border-color:var(--accent)}
+.help-bubble-text{display:block;margin:6px 0 2px;padding:8px 10px;border-radius:10px;background:var(--card2);color:var(--text);font-size:.85rem;font-weight:400;line-height:1.4;letter-spacing:0;text-transform:none}
+.help-bubble-text[hidden]{display:none}
+html[data-help=none] .help-bubble,html[data-help=none] .help-bubble-text{display:none}
+.start-guide .start-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.start-guide .start-list li{display:flex;align-items:center;gap:10px}
+.start-guide .start-mark{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:.8rem}
+.start-guide li.is-done .start-mark{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.start-guide li.is-done .start-lbl{color:var(--muted);text-decoration:line-through}
+.start-guide li .btn{flex:1;justify-content:flex-start;text-align:left}
+.create-card .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.create-card .grid2 .btn{width:100%}
+.express h3{white-space:nowrap}

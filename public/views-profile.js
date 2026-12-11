@@ -1,9 +1,11 @@
 import { advancedUI, memoryView } from './views-experience.js';
 // views-profile.js — Profil : comprendre mon profil, carte d'entraînement et graphe, activités et catégories,
 // performances, escalade (cotations, styles, maxima, journal), objectifs complexes, matériel, préférences, profil public.
+import { tip } from './tips.js';
 import { goalPace } from './goalpace.js';
 import { h, subHead, menuList, raw, $, toast, openSheet, closeSheet, ask, seg, chip, tag, empty, howBox, meter, fmtDay, relDate, numberField, buzzOk, lineChart, skeleton, SOURCE_TAG, ymd, goHint } from './ui.js';
 import { openGoalWizard } from './views-goalwizard.js';
+import './views-goalfinder.js';
 import { sportState, setSportState, hiddenSports, showAllSports, setShowAllSports } from './sportprefs.js';
 import { V1_HIDDEN_NATIVE } from './v1.js';
 import { registerPaths } from './pathlinks.js';
@@ -242,8 +244,8 @@ function vPerfs() {
   const own = itemsOf('metric').filter((m) => !m.archived);
   return h`<p class="small muted pagehelp">Tes chiffres : records, résultats de tests et mesures. Note un résultat quand tu veux : l’app suit ta progression et règle le niveau de tes séances d’après ces valeurs.</p>
     <div class="row wrapf"><button class="btn pri" data-act="perfAdd">＋ Noter un résultat</button><button class="btn" data-act="metricNew">＋ Créer une mesure</button></div>
-    ${nBilan ? goHint(`📏 ${nBilan} test${nBilan > 1 ? 's' : ''} à faire pour connaître ton niveau, avec la façon de faire chacun : va dans`, 'Profil › Mon bilan physique', 'profile/bilan') : ''}
-    ${recordsCards()}
+    ${nBilan ? h`<section class="card flat stack"><b>📏 ${nBilan} test${nBilan > 1 ? 's' : ''} simple${nBilan > 1 ? 's' : ''} pour connaître ton niveau</b><p class="tiny muted">Un test à la fois : comment le faire, puis ta valeur. « Je ne sais pas » est toujours possible.</p><div class="row wrapf">${guidedTests(c).length ? h`<button class="btn pri sm" data-act="bilanRun">▶ Faire les tests guidés</button>` : ''}<button class="btn sm" data-act="profSub" data-id="bilan">Voir mon bilan physique ›</button></div></section>` : ''}
+    ${groups.size || c.history.length ? recordsCards() : ''}
     ${climber ? h`<span class="kicker">🧗 Escalade</span>${climbMaxima()}${pyramidCard()}${fingerCard()}` : ''}
     ${sportTools()}
     ${bodyCount ? goHint('⚖️ Ton poids, ta composition et tes mensurations (avec leurs courbes) sont dans', 'Profil › Mon corps et mes préférences', 'profile/body') : ''}
@@ -252,7 +254,7 @@ function vPerfs() {
     ${groups.size ? [...groups.entries()].map(([mid, list]) => { const m = c.metrics[mid] || { label: mid, unit: '' }; const t = metricTrend(mid, c); const pts = list.filter((p) => !p.unknown && p.value != null).sort((a, b) => a.date - b.date).map((p) => ({ v: p.value })); return h`<div class="card"><div class="row between"><h3>${m.label}</h3><button class="btn sm" data-act="perfAdd" data-id="${mid}">＋</button></div>
       ${m.tiers ? h`<p class="tiny muted">${metricTierText(m)}</p>` : ''}${t ? h`<p class="small">${t.dir > 0 ? '📈' : t.dir < 0 ? '📉' : '➖'} ${t.text}</p>` : ''}${pts.length >= 2 ? lineChart(pts, m.unit) : ''}
       ${list.slice(0, 8).map((p) => h`<div class="item"><div class="grow"><b>${perfText(p, c)}</b> ${tag(({ measured: 'mesuré', declared: 'déclaré', imported: 'importé', session: 'relevé en séance' })[p.source] || p.source, SOURCE_TAG[({ measured: 'mesuré', declared: 'déclaré' })[p.source]] || '')}${p.styles?.length ? h`<div class="tiny muted">${p.styles.map((s) => c.styles[s]?.label || s).join(', ')}</div>` : ''}<div class="tiny muted">${fmtDay(p.date)}${p.note ? ' · ' + p.note : ''}</div></div><button class="btn sm ic" data-act="perfEdit" data-id="${p.id}" aria-label="Modifier">✎</button><button class="btn danger sm ic" data-act="perfDel" data-id="${p.id}" aria-label="Supprimer">✕</button></div>`)}</div>`; })
-      : empty('Aucun résultat noté. Note un test (tractions max, 5 km, suspension…) ou indique « je ne sais pas » : l’app te proposera un test.', h`<button class="btn pri" data-act="perfAdd">＋ Noter un résultat</button>`)}`;
+      : empty('Aucun résultat noté pour l’instant. Touche « ＋ Noter un résultat » en haut (tractions max, 5 km, suspension…) ou fais les tests guidés.')}`;
 }
 function perfForm(p, metricId) {
   const c = ctx(), mid = p?.metricId || metricId || '', m = c.metrics[mid];
@@ -364,11 +366,13 @@ function vGoals() {
   if (f === 'done') return h`<button class="btn sm ghost" data-act="goalFilter" data-id="active">‹ Objectifs en cours</button>${doneList(c.goals)}`;
   if (f !== 'active') return h`<button class="btn sm ghost" data-act="goalFilter" data-id="active">‹ Objectifs en cours</button><h2>${f === 'done' ? '🏆 Objectifs réussis' : '🗄️ Objectifs archivés'}</h2>
     ${list.length ? list.map((g) => { const pr = goalProgress(g, c); return h`<button class="card pick goalcard" data-act="goalOpen" data-id="${g.id}"><div class="row between"><b>${g.type === 'skill' ? SKILLS[g.skillId]?.emoji + ' ' : ''}${goalLabel(g)}</b><span class="small">${pr.pct == null ? '—' : pr.pct + ' %'}</span></div>${meter(pr.pct || 0, '', `Progression : ${goalLabel(g)}`)}<div class="tiny muted">${pr.text}</div></button>`; }) : itemsOf('project').some((p) => p.status === f) ? '' : empty('Aucun objectif ici. Exemples : front lever, drapeau, traction à un bras, 20 tractions, 7A en bloc, 3 séances par semaine…', h`<button class="btn pri" data-act="goalNew">＋ Ajouter un objectif</button>`)}${f === 'archived' ? projectsSection('archived') : ''}${f === 'done' && doneProjects().length ? doneList(c.goals) : ''}`;
-  return h`${goalsPicker()}<div class="row wrapf"><button class="btn pri big" data-act="goalNew">＋ Ajouter un objectif</button></div>
-    <p class="tiny muted"><em>Un objectif précis (un niveau, un chiffre, une figure, une régularité) : l’app y oriente tes séances et suit ta progression.</em></p>
+  // 11/12 soir (Martin) : se faire guider d'abord ; « Je sais déjà » pour qui sait ; les envies générales ensuite.
+  return h`<section class="card acc-b stack goal-finder-card"><h3 style="margin:0">🧭 Trouver mon objectif ${tip('goal-finder')}</h3><p class="small">3 étapes courtes : ce que tu veux, ton point de départ, puis l’app te propose des objectifs précis calculés depuis tes valeurs.</p>
+      <button class="btn pri big" data-act="goalFinder">Me faire guider (2 min)</button><button class="btn" data-act="goalNew">＋ Je sais déjà ce que je veux</button></section>
     <span class="kicker">En cours</span>
-    ${list.length ? list.map((g) => { const pr = goalProgress(g, c); return h`<button class="card pick goalcard" data-act="goalOpen" data-id="${g.id}"><div class="row between"><b>${g.type === 'skill' ? SKILLS[g.skillId]?.emoji + ' ' : ''}${goalLabel(g)}</b><span class="small">${pr.pct == null ? '—' : pr.pct + ' %'}</span></div>${meter(pr.pct || 0, '', `Progression : ${goalLabel(g)}`)}<div class="tiny muted">${pr.text}</div></button>`; }) : empty('Aucun objectif ici. Exemples : front lever, drapeau, traction à un bras, 20 tractions, 7A en bloc, 3 séances par semaine…', h`<button class="btn pri" data-act="goalNew">＋ Ajouter un objectif</button>`)}
+    ${list.length ? list.map((g) => { const pr = goalProgress(g, c); return h`<button class="card pick goalcard" data-act="goalOpen" data-id="${g.id}"><div class="row between"><b>${g.type === 'skill' ? SKILLS[g.skillId]?.emoji + ' ' : ''}${goalLabel(g)}</b><span class="small">${pr.pct == null ? '—' : pr.pct + ' %'}</span></div>${meter(pr.pct || 0, '', `Progression : ${goalLabel(g)}`)}<div class="tiny muted">${pr.text}</div></button>`; }) : empty('Aucun objectif en cours. Exemples : front lever, 20 tractions, 7A en bloc, 3 séances par semaine… Le guide ci-dessus t’aide à choisir.')}
     ${projectsSection('active')}
+    ${goalsPicker()}
     ${doneGoals(c.goals).length || doneProjects().length ? doneList(c.goals, 5) : ''}
     ${nArch ? menuList([['goalFilter', 'archived', '🗄️', `Objectifs archivés (${nArch})`, 'Mis de côté, gardés dans l’historique']]) : ''}
     <div class="card flat"><h3>Figures proposées</h3><div class="chips">${Object.entries(SKILLS).map(([id, s]) => chip(false, `${s.emoji} ${s.label}`, `data-act="goalNewSkill" data-id="${id}"`))}</div></div>`;
@@ -473,7 +477,7 @@ SUBMIT.weighSave = (f) => { const kg = cleanBody({ weight: new FormData(f).get('
 /* ═════════ Objectifs du moment (plusieurs) et objectif écrit, analysé par l'assistant ═════════ */
 function goalsPicker() {
   const cur = item('config', 'main')?.goals || (item('config', 'main')?.goal ? [item('config', 'main').goal] : []);
-  return h`<section class="card"><h3>Ce que je veux en ce moment</h3><p class="tiny muted"><em>Tes envies générales : coche-en autant que tu veux, elles orientent les séances proposées.</em></p><div class="chips">${GOALS.map(([k, l]) => chip(cur.includes(k), l, `data-act="goalsToggle" data-id="${k}"`))}</div>
+  return h`<section class="card"><h3>Ce que je veux en ce moment${tip('envies', 'mes envies')}</h3><p class="tiny muted"><em>Tes envies générales : coche-en autant que tu veux, elles orientent les séances proposées.</em></p><div class="chips">${GOALS.map(([k, l]) => chip(cur.includes(k), l, `data-act="goalsToggle" data-id="${k}"`))}</div>
     <button class="btn" data-act="goalWrite">✍️ Écrire mon objectif avec mes mots</button></section>`;
 }
 ACT.goalsToggle = (el) => {
@@ -993,7 +997,7 @@ ACT.bilanGoal = (el) => {
 /* Tests guidés : un test par écran (protocole, valeur, « je ne sais pas » ou passer). Valeurs enregistrées comme MESURÉES. */
 const bilanStep = () => {
   const r = S.bilan, t = r.list[r.i];
-  if (!t) { closeSheet(); toast(r.saved ? `${r.saved} mesure${r.saved > 1 ? 's' : ''} enregistrée${r.saved > 1 ? 's' : ''} : ton bilan est à jour.` : 'Bilan terminé.', 4500); S.bilan = null; render(); return; }
+  if (!t) { closeSheet(); toast(r.saved ? `${r.saved} mesure${r.saved > 1 ? 's' : ''} enregistrée${r.saved > 1 ? 's' : ''} : ton bilan est à jour.` : 'Bilan terminé.', 4500); S.bilan = null; render(); if (S.gfAfterTests) { S.gfAfterTests = false; ACT.gfStep({ dataset: { id: '3' } }); } return; }
   const unit = t.unit === 'reps' ? 'rép.' : t.unit;
   openSheet(h`<div class="stack"><span class="tiny muted">Test ${r.i + 1} sur ${r.list.length}</span><h2 style="margin:0">${t.label}</h2>
     <p class="small muted">Pour savoir : ${t.why}</p>

@@ -7,4 +7,4 @@ export const MEMBER_ROUTES = [
   'progress/summary', 'progress/history', 'progress/records', 'progress/timeline', 'progress/journal', 'progress/analyses', 'progress/lab',
   'settings/main', 'settings/display', 'settings/session', 'settings/notifs', 'settings/help', 'settings/data', 'settings/integrations', 'settings/sync', 'settings/updates', 'settings/bug', 'settings/admin',
 ];
-export const ADMIN_ROUTES = ['settings/studio', 'settings/studioSet/inexistant', 'settings/audit', 'settings/lab', 'settings/health', 'settings/maint', 'settings/code', 'settings/codeItem/inexistant', 'settings/assistant', 'settings/content', 'settings/look', 'settings/changes', 'settings/members', 'settings/bugs', 'settings/users', 'settings/push'];
+export const ADMIN_ROUTES = ['settings/studio', 'settings/studioSet/inexistant', 'settings/audit', 'settings/lab', 'settings/health', 'settings/maint', 'settings/code', 'settings/codeItem/inexistant', 'settings/assistant', 'settings/content', 'settings/look', 'settings/changes', 'settings/members', 'settings/bugs', 'settings/users', 'settings/push', 'settings/aPeople', 'settings/aInbox', 'settings/aEdit', 'settings/aAI', 'settings/aTech'];

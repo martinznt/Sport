@@ -1,4 +1,5 @@
 import { comparisonView, advancedUI } from './views-experience.js';
+import { tip } from './tips.js';
 import { checkCard } from './views-check.js';
 import { proposable } from './sportprefs.js';
 import { sessionFromHistory } from './live.js';
@@ -284,7 +285,7 @@ function vBase() {
 const otherAims = (c = CP()) => (c.aim || 'goals') !== 'goals' || (c.aims || []).some((a) => !String(a.key || '').startsWith('fam:') || a.sport !== c.sport);
 function todayAims() {
   const c = CP(), x = ctx(), cat = aimCatalog(c.sport, x.activities, extraIntents()), has = (k) => (c.aims || []).some((a) => a.key === k);
-  return h`<span class="kicker">🎯 Le but du jour <span class="tiny muted">(un ou plusieurs, ou rien : séance équilibrée)</span></span>
+  return h`<span class="kicker">🎯 Le but du jour <span class="tiny muted">(un ou plusieurs, ou rien : séance équilibrée)</span>${tip('cp-aim', 'le but du jour')}</span>
     <div class="chips">${cat.families.map((a) => chip(has(a.key), `${a.emoji} ${FAM_TITLE[a.family] || a.label}`, `data-act="cpAimAdd" data-k="${a.key}" data-sp="${c.sport}"`))}<button type="button" class="chip add" data-act="cpStepTo" data-id="2">🎯 Objectifs détaillés ›</button></div>`;
 }
 /** « Autres sports, lieux et horaires » : tout ce qui sert moins souvent, replié ; ouvert d'office si l'un d'eux est déjà utilisé. */
@@ -319,9 +320,9 @@ function vWhere() {
   return h`<div class="card stack">
     <span class="kicker">Sport</span><div class="chips">${sports.map((id) => chip(c.sport === id, sportLabel(id), `data-act="cpSport" data-id="${id}"`))}<button type="button" class="chip add" data-act="allGo" data-to="profile/activities">＋ Ajouter un sport</button></div>
     ${todayAims()}
-    ${winOn(c) ? h`<p class="small">⏱ Temps disponible : <b>${fmtMin(c.minutes)}</b> <span class="tiny muted">(calculé d’après tes horaires)</span></p>` : h`<span class="kicker">Temps disponible${more.length ? ' (trajets compris)' : ''}</span>
+    ${winOn(c) ? h`<p class="small">⏱ Temps disponible : <b>${fmtMin(c.minutes)}</b> <span class="tiny muted">(calculé d’après tes horaires)</span></p>` : h`<span class="kicker">Temps disponible${more.length ? ' (trajets compris)' : ''}${tip('cp-time', 'le temps disponible')}</span>
     <div class="chips">${slotMinutes(c) ? chip(c.minutes === slotMinutes(c), `🕒 Mon créneau (${fmtMin(slotMinutes(c))})`, `data-act="cpMin" data-id="${slotMinutes(c)}"`) : ''}${withMyMinutes([30, 45, 60, 90, 120, 150, 180, 240, 300]).filter((m) => m >= 10 && m !== slotMinutes(c)).map((m) => chip(c.minutes === m, fmtMin(m), `data-act="cpMin" data-id="${m}"`))}<label class="row tight"><input type="number" min="10" max="300" step="5" value="${c.minutes}" data-change="cpMinIn" style="width:80px" aria-label="Minutes"><span class="tiny">min</span></label></div>`}
-    <span class="kicker">Ma forme aujourd’hui</span><div class="chips">${FORMES.map(([k, e, l]) => chip((c.forme || 'ok') === k, `${e} ${l}`, `data-act="cpForme" data-id="${k}"`))}</div>${c.formeFrom === 'checkin' ? h`<p class="tiny muted">Pré-rempli d’après ton check-in du matin : change-le si besoin.</p>` : ''}
+    <span class="kicker">Ma forme aujourd’hui${tip('cp-forme', 'ma forme')}</span><div class="chips">${FORMES.map(([k, e, l]) => chip((c.forme || 'ok') === k, `${e} ${l}`, `data-act="cpForme" data-id="${k}"`))}</div>${c.formeFrom === 'checkin' ? h`<p class="tiny muted">Pré-rempli d’après ton check-in du matin : change-le si besoin.</p>` : ''}
     <label>Lieu${more.length ? ` pour ${sportLabel(c.sport)}` : ''}<select data-change="cpEnv"><option value="">${x.defEnv ? 'Par défaut : ' + x.defEnv.name : 'Aucun lieu décrit'}</option>${envOptions(c.envId, x)}<option value="none" ${c.envId === 'none' ? 'selected' : ''}>🧍 Sans matériel</option><option value="__new">＋ Ajouter un lieu…</option></select></label>
     ${hintToday(c) && hintToday(c).envId === c.envId ? h`<p class="tiny muted">📍 Lieu de ton créneau du ${DAY_LONG[c.slotHint.day]} (${c.slotHint.from}–${c.slotHint.to}), d’après « Mes disponibilités ».</p>` : ''}
     <p class="tiny ${eq.length ? 'muted' : 'warn-t'}">🧰 ${env ? `Matériel de ${env.name}` : 'Matériel'} : ${eq.length ? eq.map((k) => EQUIPMENT[k] || k).join(', ').toLowerCase() : 'aucun déclaré (séance sans matériel)'} · <button class="linkish acc-t" data-act="allGo" data-to="profile/equipment">modifier</button></p>

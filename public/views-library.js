@@ -1,4 +1,5 @@
 import { advancedUI, comparisonView } from './views-experience.js';
+import { tip } from './tips.js';
 import { checkCard, fuelCard } from './views-check.js';
 import { visibleEx, exHidden } from './sportprefs.js';
 import { registerPaths } from './pathlinks.js';
@@ -98,7 +99,12 @@ registerPaths('Séances', 'library', Object.entries(LIB_INFO).map(([id, [, label
 function vLibHome() {
   // Interface simple : les mêmes rubriques et les mêmes noms qu'en avancé (LIB_INFO), juste moins nombreuses.
   const libRows = (ids) => menuList(ids.map((k) => { const [ic, t, d] = LIB_INFO[k]; return ['libSub', k, ic, t, d()]; }));
-  if (!advancedUI() && !S.lay && !savedLayouts().library) return h`<h1>Séances</h1><p class="small muted">Tes séances, les exercices et des séances prêtes à l’emploi.</p>${libRows(['seances', 'stretch', 'exercises', 'catalog', 'common'])}<details class="card"><summary>Programmes et outils spécialisés</summary>${libRows(['gym', 'search'])}</details>${goHint('Tes phases perso (échauffement, spray wall…) sont dans', 'Profil › Mes phases', 'profile/phases')}`;
+  // 11/12 soir (Martin) : plus aucun bloc « à dérouler » (« Programmes et outils spécialisés » cachait la salle et la recherche).
+  // De grandes rubriques visibles, chacune avec ses petites fonctions ; « Créer une séance » en tête (avant, elle n'était que sur l'Accueil).
+  if (!advancedUI() && !S.lay && !savedLayouts().library) return h`<h1>Séances</h1><p class="small muted pagehelp">Créer une séance, retrouver les tiennes, ou en prendre une toute prête.</p>${draftBanner()}<button class="btn pri big" data-act="newChoose">＋ Créer une séance</button>
+    <span class="kicker">Mes séances${tip('lib-mine', 'mes séances')}</span>${libRows(['seances', 'gym'])}
+    <span class="kicker">Séances prêtes à lancer${tip('lib-ready', 'les séances prêtes')}</span>${libRows(['catalog', 'stretch', 'common'])}
+    <span class="kicker">Exercices et recherche</span>${libRows(['exercises', 'search'])}${goHint('Tes phases perso (échauffement, spray wall…) sont dans', 'Profil › Mes phases', 'profile/phases')}`;
   // Chaque élément se déplace, se masque ou se colore avec ✏️ « Organiser » (mise en page de la Bibliothèque).
   const row = (k) => () => { const [ic, t, d] = LIB_INFO[k]; return menuRow(['libSub', k, ic, t, d()]); };
   return h`<h1>Séances</h1><p class="tiny muted pagehelp">Tes séances, et tout pour en créer : par l’app, guidée, prête à l’emploi ou à la main.</p>${goHint('Tes phases perso (échauffement, spray wall…) sont dans', 'Profil › Mes phases', 'profile/phases')}${composePage('library', {
@@ -220,7 +226,7 @@ INPUT.sfQ = (el) => { sf().q = el.value; clearTimeout(sfT); sfT = setTimeout(() 
 /** Nouvelle séance : les façons de la créer, expliquées en une ligne. */
 ACT.exMore = () => { S.exMore = true; render(); };
 ACT.newChoose = () => openSheet(h`<div class="stack"><h2 style="margin:0">Nouvelle séance</h2>${draftBanner()}
-  ${[['cpNew', '', '✨', 'Créer une séance', 'Tous sports. L’app choisit tout, te guide, ou tu composes toi-même.'], ['newSeance', '', '✍️', 'À ma façon (page blanche)', 'Tu écris tout toi-même : exercices, ordre, durées, notes. Rien n’est imposé.'], ['libSub', 'seances', '📂', 'Reprendre une de mes séances', 'La relancer, la modifier ou la dupliquer.'], ['libSub', 'catalog', '🗂', 'Séance prête', 'Des séances expliquées et sourcées, à lancer tout de suite.'],
+  ${[['cpNew', '', '⚡', 'L’app me prépare une séance (conseillé)', 'Sport, lieu et durée déjà remplis d’après ton profil : tu choisis le but, l’app fait le reste.'], ['expressOpen', '', '💬', 'Décrire mon envie', 'Écris-la avec tes mots (« 30 min tirage et gainage ») : l’app prépare la séance.'], ['libSub', 'catalog', '📖', 'Séance prête', 'Des séances expliquées et sourcées, à lancer tout de suite.'], ['newSeance', '', '✍️', 'Je l’écris moi-même (page blanche)', 'Tu écris tout toi-même : exercices, ordre, durées, notes. Rien n’est imposé.'], ['libSub', 'seances', '📂', 'Reprendre une de mes séances', 'La relancer, la modifier ou la dupliquer.'],
     ['openImport', '', '📋', 'Coller un texte', 'Tu as déjà ta séance écrite quelque part ? Colle-la.'],
     ...(S.user?.guest ? [] : [['groupMenu', '', '👥', 'Séance à plusieurs', 'Rejoindre avec un code, chrono à plusieurs (ex. 7 s / 3 s), ou une séance pour un groupe.']])]
     .map(([act, id, ic, t, d]) => h`<button class="setrow" data-act="${act}" ${id ? raw(`data-id="${id}"`) : ''}><span class="sic">${ic}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">›</span></button>`)}</div>`);

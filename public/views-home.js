@@ -1,4 +1,5 @@
 import { advancedUI, creationChoices, applyInterfaceRequest } from './views-experience.js';
+import { tip } from './tips.js';
 import { occurrenceChange, agendaEvents } from './agenda.js';
 import { agendaActions, agendaDayCards, openActivityPlan } from './views-agenda.js';
 import { parseAgendaText } from './agenda.js';
@@ -28,7 +29,8 @@ import { composePage, savedLayouts } from './layout.js';
 import { programCard, fingerCard, activeProgram } from './views-program.js';
 import { programStatus } from './program.js';
 import { buildIcs } from './ics.js';
-import { vSetup, setupCard, installCard, reinstallCard, questionCard } from './views-setup.js';
+import { vSetup, setupCard, setupDone, installCard, reinstallCard, questionCard } from './views-setup.js';
+import { startCard } from './start.js';
 import { formeBlock } from './views-forme.js';
 import { planTools, planAlerts, weekReviewCard, slotPlaceNow } from './views-planning.js';
 import { storyHome } from './views-story.js';
@@ -64,7 +66,7 @@ function simpleHome() {
   // S-ORG3 (11/12) : l'accueil simple garde l'essentiel, sans doublons : séance express (remplace « Que faire
   // aujourd'hui ? » et « Express 10 minutes »), ce qui est prévu aujourd'hui, UNE carte pour créer, planifier ou
   // raconter. Le reste (conseils, progression, commandes) est derrière « Tout l'accueil : conseils, progression, commandes ».
-  return h`${hero()}${loopCard()}${resumeCard()}${expressCard()}${setupCard()}${agendaDayCards(date)}${activeProgram() ? programCard() : ''}${creationChoices()}${agendaActions(date)}${questionCard()}${installCard()}<button class="btn ghost" data-act="homeDetails">Tout l’accueil : conseils, progression, commandes</button>`;
+  return h`${hero()}${loopCard()}${resumeCard()}${expressCard()}${setupCard() || startCard(setupDone())}${agendaDayCards(date)}${activeProgram() ? programCard() : ''}${creationChoices()}${agendaActions(date)}${questionCard()}${installCard()}<button class="btn ghost" data-act="homeDetails">Tout l’accueil : conseils, progression, commandes</button>`;
 }
 ACT.homeSimple = () => { S.homeDetails = false; render(); };
 ACT.homeDetails = () => { S.homeDetails = true; render(); };
@@ -357,8 +359,8 @@ function vCalendar() {
   const acts = {}; for (const x of inMonth) { const a = entryActivity(x, c); acts[a] = (acts[a] || 0) + 1; }
   const reg = regularity(c);
   return h`${planAlerts()}<div class="card">${monthGrid()}<div class="legend small"><span><i class="lg done"></i> réalisée</span><span><i class="lg plan"></i> prévue</span>${activeProgram() ? h`<span><i class="lg prog"></i> programme</span>` : ''}</div></div>
-    ${advancedUI() ? planTools() : h`<details class="card"><summary>Programmes, disponibilités et autres outils de planning</summary>${planTools()}</details>`}
-    ${menuList([['icsExport', '', '📲', 'Ajouter mes séances à l’agenda du téléphone', 'Un fichier, une fois (programme et séances prévues, 90 jours)'], ['allGo', '', '⏰', 'Rappels d’entraînement', 'Quels jours, à quelle heure (dans Notifications)', 'settings/notifs']])}
+    <span class="kicker">Organiser ma semaine${tip('plan-week', 'organiser ma semaine')}</span>${planTools('week')}
+    <span class="kicker">Agenda du téléphone et partage</span>${planTools('share')}
     ${activeProgram() ? programCard() : h`<section class="card prog"><b>📆 Un objectif sur plusieurs semaines ?</b><p class="small muted">4 questions, et ton calendrier se remplit tout seul.</p><button class="btn pri" data-act="progNew">Créer un programme</button></section>`}
     <div class="card"><h3>Ce mois-ci</h3><p class="small">${inMonth.length} séance(s) réalisée(s)${Object.keys(acts).length ? ' · ' + Object.entries(acts).map(([a, n]) => `${activityLabel(a, c)} ×${n}`).join(', ') : ''}.</p><p class="small muted">${reg.text}</p>
       ${activeGoals(c).length ? h`<p class="tiny muted">Objectifs suivis : ${activeGoals(c).map(goalLabel).join(', ')}.</p>` : ''}</div>`;
@@ -377,6 +379,19 @@ ACT.icsExport = () => {
   toast(`${ev.length} séance${ev.length > 1 ? 's' : ''} exportée${ev.length > 1 ? 's' : ''}. Ouvre le fichier pour les ajouter à ton agenda.`, 5000);
 };
 ACT.calMove = (el) => { const n = S.cal.m + Number(el.dataset.id); S.cal = { y: S.cal.y + Math.floor(n / 12), m: ((n % 12) + 12) % 12 }; render(); };
+/* 11/12 soir : plus de blocs à dérouler dans la fiche d'un jour : deux boutons clairs ouvrent chacun leur formulaire. */
+function dayPlanForm(date, seanceId) {
+  const list = S.seances.items.filter((s) => !s.archived);
+  return h`<form data-submit="addEvent" class="card flat"><h3>Planifier une séance</h3>
+      <label>Séance<select name="sid">${list.map((s) => h`<option value="${s.id}" ${s.id === seanceId ? 'selected' : ''}>${s.emoji} ${s.name}</option>`)}</select></label>
+      <label>Heure <span class="tiny muted">(facultatif : sert au rappel dans l’agenda du téléphone)</span><input type="time" name="time"></label>
+      <label class="chk"><input type="checkbox" name="weekly"> Répéter chaque semaine</label>
+      <button class="btn pri" type="submit">Planifier le ${date.split('-').reverse().join('/')}</button></form>`;
+}
+ACT.dayPlanForm = (el) => { S.selDay = el.dataset.id; openSheet(h`<button class="btn sm ghost" data-act="calDay" data-id="${el.dataset.id}">‹ Retour au jour</button>${dayPlanForm(el.dataset.id, '')}`); };
+ACT.dayRaceForm = (el) => { S.selDay = el.dataset.id; openSheet(h`<button class="btn sm ghost" data-act="calDay" data-id="${el.dataset.id}">‹ Retour au jour</button><h2 style="margin:0">🏁 Ajouter un événement important</h2>
+      <form data-submit="addRace" class="stack"><label>Quoi ?<input name="title" maxlength="80" required placeholder="Ex. Contest de bloc, 10 km, sortie à Bleau"></label><label>Heure <span class="tiny muted">(facultatif)</span><input type="time" name="time"></label>
+        <p class="tiny muted">Le planning garde un jour de repos la veille et te prévient s’il y a une séance dure.</p><button class="btn pri" type="submit">Ajouter</button></form>`); };
 ACT.calDay = (el) => openPlanSheet(el.dataset.id);
 export function openPlanSheet(date, seanceId) {
   S.selDay = date;
@@ -388,15 +403,7 @@ export function openPlanSheet(date, seanceId) {
     ${programOn(date).map((x) => h`<div class="item"><div class="ico sm">📆</div><div class="grow"><b>${x.name.split(' · ')[0]} · S${x.week}</b><div class="tiny muted">${x.minutes} min · programme${x.status === 'missed' ? ' · manquée' : ''}</div></div>${date <= ymd(new Date()) ? h`<button class="btn pri sm" data-act="progPlay" data-id="${x.pid}" data-i="${x.i}">▶</button>` : ''}</div>`)}
     ${!done.length && !evs.length && !programOn(date).length ? h`<p class="muted small">Rien ce jour-là.</p>` : ''}
     ${agendaActions(date)}
-    <details class="card flat" ${advancedUI() ? 'open' : ''}><summary>Associer une séance détaillée</summary>
-    ${list.length ? h`<form data-submit="addEvent" class="card flat"><h3>Planifier une séance</h3>
-      <label>Séance<select name="sid">${list.map((s) => h`<option value="${s.id}" ${s.id === seanceId ? 'selected' : ''}>${s.emoji} ${s.name}</option>`)}</select></label>
-      <label>Heure <span class="tiny muted">(facultatif : sert au rappel dans l’agenda du téléphone)</span><input type="time" name="time"></label>
-      <label class="chk"><input type="checkbox" name="weekly"> Répéter chaque semaine</label>
-      <button class="btn pri" type="submit">Planifier le ${date.split('-').reverse().join('/')}</button></form>` : h`<p class="muted small">Tu peux aussi planifier une activité libre ci-dessus.</p>`}</details>
-    <details class="card flat"><summary><b>🏁 Ajouter un événement important</b> <span class="tiny muted">(compétition, course, sortie…)</span></summary>
-      <form data-submit="addRace" class="stack"><label>Quoi ?<input name="title" maxlength="80" required placeholder="Ex. Contest de bloc, 10 km, sortie à Bleau"></label><label>Heure <span class="tiny muted">(facultatif)</span><input type="time" name="time"></label>
-        <p class="tiny muted">Le planning garde un jour de repos la veille et te prévient s’il y a une séance dure.</p><button class="btn" type="submit">Ajouter</button></form></details>
+    ${list.length && seanceId ? dayPlanForm(date, seanceId) : h`<div class="grid2">${list.length ? h`<button class="btn" data-act="dayPlanForm" data-id="${date}">📋 Planifier une de mes séances</button>` : ''}<button class="btn" data-act="dayRaceForm" data-id="${date}">🏁 Événement important</button></div><p class="tiny muted">Événement important : compétition, course, sortie… Le planning garde un jour de repos la veille.</p>`}
     <button class="btn" data-act="closeSheet">Fermer</button>`);
 }
 CHG.evTime = (el) => { const day = el.dataset.date || S.selDay; const e = eventsOn(day).find((x) => x.id === el.dataset.id); if (!e) return; const base = S.events.find((x) => x.id === e.sourceId); saveEvent(occurrenceChange(base, e.occurrenceDate, {date:e.on, time:el.value, completed:e.completed, meta:e.meta})); toast('Heure modifiée pour cette occurrence'); render(); };

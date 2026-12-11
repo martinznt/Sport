@@ -134,8 +134,9 @@ try {
     }
     await p.waitForSelector('#player [data-act=qDiff]');assert.equal(await p.locator('#player details[open]').count(),0);await p.click('#player [data-act=qDiff][data-v="3"]');await p.click('#player [data-act=pSave]');await poll(async()=>(await api('/api/history')).history.length===3);assert.ok((await api('/api/history')).history.some(h=>h.data.exercises.length));
   });
-  await step('création guidée : trois choix essentiels puis le même créateur',async()=>{
-    await p.click('nav [data-id=home]');await p.click('[data-act=guidedOpen]');await p.selectOption('[data-submit=guidedCreate] [name=sport]','conditioning');await p.fill('[data-submit=guidedCreate] [name=minutes]','12');await p.click('[data-submit=guidedCreate] button[type=submit]');await p.waitForSelector('[data-act=cpGenerate]');assert.equal(await p.evaluate(async()=>(await import('/state.js')).S.cp.minutes),12);
+  // 11/12 soir : « Sport et durée » (doublon de « Créer une séance ») est retiré ; sport, lieu et durée sont maintenant visibles dans « Décrire mon envie ».
+  await step('création guidée : sport et durée choisis sans rien déplier, puis le même créateur',async()=>{
+    await p.click('nav [data-id=home]');assert.equal(await p.locator('[data-act=guidedOpen]').count(),0,'plus de doublon « Sport et durée »');await p.click('[data-act=expressOpen]');assert.ok(await p.locator('[data-submit=expressCreate] [name=sport]').isVisible(),'sport visible sans déplier');await p.selectOption('[data-submit=expressCreate] [name=sport]','conditioning');await p.fill('[data-submit=expressCreate] [name=minutes]','12');await p.click('[data-submit=expressCreate] button[type=submit]');await p.waitForSelector('[data-act=cpGenerate]');assert.equal(await p.evaluate(async()=>(await import('/state.js')).S.cp.minutes),12);
   });
   await step('activité libre : associer une séance générée à une seule occurrence',async()=>{
     await p.click('[data-act=cpGenerate]');await p.waitForSelector('[data-act=cpSave]');await p.click('[data-act=cpSave]');await p.waitForSelector('input[data-change=sName]');const sessionId=await p.evaluate(async()=>(await import('/state.js')).S.seances.items[0].id);

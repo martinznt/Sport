@@ -1,5 +1,6 @@
 // views-story.js — Progrès › « 🌟 Mon parcours » : saison de 4 semaines, lettre à toi-même, ton année en sport,
 // avant / après, rapport du mois à imprimer, photos de progrès (gardées sur ce téléphone uniquement).
+import { tip } from './tips.js';
 import { h, openSheet, closeSheet, toast, menuList, chip, fmtDay, ask } from './ui.js';
 import { S, ACT, SUBMIT, CHG, ctx, render, putItem, delItem, itemsOf, idb, own } from './state.js';
 import { uid } from './shared.js';
@@ -21,7 +22,7 @@ const readyLetters = (now = Date.now()) => letters().filter((l) => letterState(l
 export function storyCard() {
   const c = ctx(), s = activeSeason(), sp = s && seasonProgress(s, c), ready = readyLetters(), sealed = letters().filter((l) => letterState(l).state === 'sealed');
   const seasonLine = sp ? (sp.finished ? `Terminée : ${sp.doneWeeks} semaine${sp.doneWeeks > 1 ? 's' : ''} réussie${sp.doneWeeks > 1 ? 's' : ''} sur ${SEASON_WEEKS}` : `${sp.icon} ${sp.label} · semaine ${sp.week}/${SEASON_WEEKS}${sp.left ? ` · encore ${fr(sp.left)} ${sp.unit}${sp.left > 1 && sp.unit !== 'min' ? 's' : ''}` : ' · objectif de la semaine atteint'}`) : '4 semaines, un thème, un petit objectif par semaine';
-  return h`<section class="card"><h3>🌟 Mon parcours</h3>${menuList([
+  return h`<section class="card"><h3>🌟 Mon parcours${tip('parcours', 'mon parcours')}</h3>${menuList([
     ['seasonOpen', '', '🗓️', sp ? 'Ma saison' : 'Lancer une saison', seasonLine],
     ['letterOpen', '', '✉️', 'Lettre à moi-même', ready.length ? `📬 ${ready.length} lettre${ready.length > 1 ? 's' : ''} à ouvrir` : sealed.length ? `Prochaine ouverture : ${fmtDay(sealed[0].openAt)}` : 'Écris à toi dans 3 mois'],
     ['yearOpen', '', '📅', 'Mon année en sport', 'Tes chiffres, tes sports, tes réussites'],

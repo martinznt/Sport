@@ -34,7 +34,7 @@ import { CAPACITIES, ACTIVITIES } from './model.js';
 export const APPEAR_KEYS = ['mode', 'palette', 'accent', 'shape', 'radius', 'size', 'density', 'motion', 'vibe', 'easy', 'cb', 'big', 'contrast', 'tint'];
 export const VIBES = [['classique', 'Classique', 'Sobre et lisible'], ['chaleureux', 'Chaleureux', 'Tons chauds, tout en douceur'], ['muscu', 'Salle de muscu', 'Noir, rouge, énergique'], ['nature', 'Grand air', 'Vert forêt, esprit falaise'], ['minimal', 'Minimal', 'Épuré, sans effets'], ['neon', 'Néon', 'Sombre et lumineux']];
 const PALETTES = [['gres', '#d4a056', 'Or'], ['granit', '#5fa8d3', 'Bleu'], ['foret', '#5cb87a', 'Vert'], ['corail', '#ef6f5e', 'Rouge'], ['encre', '#a78bfa', 'Violet'], ['rose', '#f472b6', 'Rose'], ['contraste', '#ffd60a', 'Contraste élevé (jaune)']];
-const SUBS = [['main', 'Paramètres'], ['account', 'Mon compte'], ['news', 'Nouveautés et aide'], ['display', 'Affichage'], ['session', 'Pendant la séance'], ['notifs', 'Notifications'], ['help', 'Aide'], ['data', 'Données'], ['integrations', 'Applications connectées'], ['sync', 'Synchronisation'], ['updates', 'Toutes les mises à jour'], ['bug', 'Signaler un bug'], ['admin', 'Administration'], ['studio', 'Studio'], ['studioSet', 'Lot'], ['audit', 'Journal'], ['lab', 'Laboratoire'], ['health', 'Santé des données'], ['maint', 'Maintenance'], ['maintMode', 'Mode maintenance'], ['code', 'Propositions de code'], ['codeItem', 'Proposition'], ['assistant', 'Assistant du site'], ['content', 'Contenu de l’app'], ['look', 'Textes et apparence'], ['changes', 'Tout ce qui a été modifié'], ['members', 'Propositions des membres'], ['bugs', 'Signalements'], ['users', 'Comptes et rôles'], ['push', 'Notifications de mise à jour'], ['icons', 'Icône de l’appli']];
+const SUBS = [['main', 'Paramètres'], ['account', 'Mon compte'], ['news', 'Nouveautés et aide'], ['display', 'Affichage'], ['session', 'Pendant la séance'], ['notifs', 'Notifications'], ['help', 'Aide'], ['data', 'Données'], ['integrations', 'Applications connectées'], ['sync', 'Synchronisation'], ['updates', 'Toutes les mises à jour'], ['bug', 'Signaler un bug'], ['admin', 'Administration'], ['studio', 'Studio'], ['studioSet', 'Lot'], ['audit', 'Journal'], ['lab', 'Laboratoire'], ['health', 'Santé des données'], ['maint', 'Maintenance'], ['maintMode', 'Mode maintenance'], ['code', 'Propositions de code'], ['codeItem', 'Proposition'], ['assistant', 'Assistant du site'], ['content', 'Contenu de l’app'], ['look', 'Textes et apparence'], ['changes', 'Tout ce qui a été modifié'], ['members', 'Propositions des membres'], ['bugs', 'Signalements'], ['users', 'Comptes et rôles'], ['push', 'Notifications de mise à jour'], ['icons', 'Icône de l’appli'], ['aPeople', 'Membres et accès'], ['aInbox', 'Messages des membres'], ['aEdit', 'Modifier le site'], ['aAI', 'IA du site'], ['aTech', 'Technique et sauvegardes']];
 /** Rubriques des paramètres : une ligne claire par rubrique, comme les réglages d'un téléphone. */
 // Organisation reprise du Livre de recettes (Martin, 10 déc. 2026) : un titre simple et englobant, et en sous-titre ce
 // qu'il y a dedans, comme les réglages d'un téléphone. Rien à dérouler. Les autres pages sont rangées dans ces rubriques (HUB).
@@ -45,7 +45,7 @@ const MENU = [
   ['data', '💾', 'Données', 'Ce que le site sait de moi, sauvegarde, importer et exporter, synchronisation, applications connectées'],
   ['news', '🆕', 'Nouveautés et aide', 'Mises à jour, aide et visite guidée, signaler un bug, proposer une idée'],
   ['shareapp', '📲', 'Partager le site', 'Lien et QR code à montrer ou envoyer à un proche', 'shareApp'],
-  ['admin', '🛡️', 'Administration', 'Comptes et accès, contenu, apparence, IA du site, sauvegardes et diagnostic'],
+  ['admin', '🛡️', 'Administration', 'Membres et accès, messages des membres, contenu, modifier le site, IA, technique et sauvegardes'],
 ];
 /** Pages rangées dans une rubrique : [id, icône, titre, sous-titre, action?] et leur rubrique (pour « ‹ Retour »). */
 const HUB = {
@@ -77,21 +77,28 @@ ACT.shareAppSave = () => {
 };
 const guestNeed = (what) => h`<div class="card acc-b"><h3>🔒 Compte nécessaire</h3><p class="small">${what} demande un compte (gratuit). En le créant, tout ce que tu as fait en mode invité est conservé.</p><button class="btn pri" data-act="guestUpgrade">Créer mon compte</button></div>`;
 /* Pages de l'administration : d'où l'on vient (retour) et leur titre. */
-const ADMIN_PARENT = { icons: ['admin', 'Administration'], assistant: ['admin', 'Administration'], content: ['admin', 'Administration'], look: ['admin', 'Administration'], changes: ['admin', 'Administration'], members: ['admin', 'Administration'], bugs: ['admin', 'Administration'], users: ['admin', 'Administration'], push: ['admin', 'Administration'],
-  studio: ['admin', 'Administration'], studioSet: ['studio', 'Brouillons et publication'], audit: ['admin', 'Administration'], lab: ['admin', 'Administration'], health: ['admin', 'Administration'], maint: ['admin', 'Administration'], maintMode: ['admin', 'Administration'], code: ['admin', 'Administration'], codeItem: ['code', 'Propositions de code'] };
-const ADMIN_TITLE = { icons: '🖼️ Icône de l’appli', assistant: '💬 Assistant du site', content: '🧩 Contenu de l’app', look: '✏️ Textes et apparence', changes: '📝 Tout ce qui a été modifié', members: '📬 Propositions des membres', bugs: '🐞 Signalements', users: '👥 Comptes et rôles', push: '🔔 Notifications de mise à jour',
-  studio: '🧪 Brouillons et publication', studioSet: '📝 Brouillon et modifications', audit: '📜 Journal', lab: '🧠 Laboratoire', health: '🩺 Santé des données', maint: '🛠️ Maintenance', code: '💻 Propositions de code', codeItem: '💻 Proposition' };
+// 11/12 soir (Martin : « Administration très mal rangée ») : 6 grandes rubriques, chacune avec ses outils ; le retour mène à la rubrique.
+const HUB_P = (k, l) => [k, l];
+const ADMIN_PARENT = { aPeople: ['admin', 'Administration'], aInbox: ['admin', 'Administration'], aEdit: ['admin', 'Administration'], aAI: ['admin', 'Administration'], aTech: ['admin', 'Administration'],
+  users: HUB_P('aPeople', 'Membres et accès'), maintMode: HUB_P('aPeople', 'Membres et accès'),
+  members: HUB_P('aInbox', 'Messages des membres'), bugs: HUB_P('aInbox', 'Messages des membres'),
+  content: ['admin', 'Administration'],
+  look: HUB_P('aEdit', 'Modifier le site'), icons: HUB_P('aEdit', 'Modifier le site'), studio: HUB_P('aEdit', 'Modifier le site'), changes: HUB_P('aEdit', 'Modifier le site'), studioSet: ['studio', 'Brouillons et publication'],
+  assistant: HUB_P('aAI', 'IA du site'), lab: HUB_P('aAI', 'IA du site'),
+  health: HUB_P('aTech', 'Technique et sauvegardes'), audit: HUB_P('aTech', 'Technique et sauvegardes'), push: HUB_P('aTech', 'Technique et sauvegardes'), maint: HUB_P('aTech', 'Technique et sauvegardes'), code: HUB_P('aTech', 'Technique et sauvegardes'), codeItem: ['code', 'Propositions de code'] };
+const ADMIN_TITLE = { aPeople: '👥 Membres et accès', aInbox: '📬 Messages des membres', aEdit: '✏️ Modifier le site', aAI: '💬 IA du site', aTech: '🛠️ Technique et sauvegardes', icons: '🖼️ Icône de l’appli', assistant: '💬 Assistant du site', content: '🧩 Contenu de l’app', look: '✏️ Textes et apparence', changes: '📝 Tout ce qui a été modifié', members: '📬 Propositions des membres', bugs: '🐞 Signalements', users: '👥 Comptes et rôles', push: '🔔 Notifications de mise à jour',
+  studio: '🧪 Brouillons et publication', studioSet: '📝 Brouillon et modifications', audit: '📜 Journal', lab: '🧠 Laboratoire', health: '🩺 Santé des données', maint: '🧰 Pistes de correction', code: '💻 Propositions de code', codeItem: '💻 Proposition' };
 const adminOnly = (fn, role) => () => (!S.user?.isAdmin ? h`<p class="small muted">Réservé aux administrateurs.</p>` : role && !canRole(role) ? h`<div class="card"><p class="small">Rôle « ${ROLE_L[role]} » nécessaire pour cette rubrique.</p></div>` : fn());
 export function vSettings() {
   const subs = S.user.guest ? SUBS.filter(([k]) => k !== 'sync' && !ADMIN_PARENT[k] && k !== 'admin') : SUBS;
   const sub = subs.some(([k]) => k === S.sub.settings) ? S.sub.settings : 'main';
-  const views = { main: vMain, account: vAccount, news: vNews, display: vDisplay, session: vSession, updates: vUpdates, notifs: vNotifs, help: vHelp, data: vData, integrations: vIntegrations, sync: vSync, admin: vAdmin, studio: vStudio, studioSet: vStudioSet, audit: vAudit, lab: vLab, health: vHealth, maint: vMaint, maintMode: adminOnly(vMaintMode, 'technical'), code: vCode, codeItem: vCodeItem, assistant: adminOnly(vAssistant), content: adminOnly(vAdminContent, 'content'), look: adminOnly(vAdminLook, 'content'), changes: adminOnly(vAdminChanges, 'content'), members: adminOnly(vAdminProposals, 'content'), bugs: adminOnly(vAdminBugs, 'technical'), users: adminOnly(vAdminUsers, 'users'), push: adminOnly(vAdminPush, 'technical'), icons: adminOnly(vAdminIcons, 'content'), bug: () => (S.user.guest ? guestNeed('Envoyer un signalement') : vBug()) };
+  const views = { aPeople: () => vAdminHub('aPeople'), aInbox: () => vAdminHub('aInbox'), aEdit: () => vAdminHub('aEdit'), aAI: () => vAdminHub('aAI'), aTech: () => vAdminHub('aTech'), main: vMain, account: vAccount, news: vNews, display: vDisplay, session: vSession, updates: vUpdates, notifs: vNotifs, help: vHelp, data: vData, integrations: vIntegrations, sync: vSync, admin: vAdmin, studio: vStudio, studioSet: vStudioSet, audit: vAudit, lab: vLab, health: vHealth, maint: vMaint, maintMode: adminOnly(vMaintMode, 'technical'), code: vCode, codeItem: vCodeItem, assistant: adminOnly(vAssistant), content: adminOnly(vAdminContent, 'content'), look: adminOnly(vAdminLook, 'content'), changes: adminOnly(vAdminChanges, 'content'), members: adminOnly(vAdminProposals, 'content'), bugs: adminOnly(vAdminBugs, 'technical'), users: adminOnly(vAdminUsers, 'users'), push: adminOnly(vAdminPush, 'technical'), icons: adminOnly(vAdminIcons, 'content'), bug: () => (S.user.guest ? guestNeed('Envoyer un signalement') : vBug()) };
   if (sub === 'main') return h`<h1>Paramètres</h1><p class="tiny muted pagehelp">${S.user.guest ? 'Mode invité' : S.user.username}${S.user.isAdmin ? ' · administrateur' : ''}</p>${views.main()}`;
   if (ADMIN_PARENT[sub]) { const [pk, pl] = ADMIN_PARENT[sub]; return h`${subHead('setSub', pk, pl, ADMIN_TITLE[sub] || sub)}${views[sub]()}`; }
   if (HUB_OF[sub]) { const hub = HUB_OF[sub]; return h`${subHead('setSub', hub, SUBS.find(([k]) => k === hub)[1], subs.find(([k]) => k === sub)[1])}${views[sub]()}`; }
   return h`${subHead('setSub', 'main', 'Paramètres', subs.find(([k]) => k === sub)[1])}${views[sub]()}`;
 }
-ACT.setSub = (el) => { go('settings', el.dataset.id); if (el.dataset.id === 'admin' && S.user?.isAdmin) loadBugs(); if (el.dataset.id === 'bug' && !S.user?.guest) loadMyBugs(); };
+ACT.setSub = (el) => { go('settings', el.dataset.id); if ((el.dataset.id === 'admin' || el.dataset.id === 'aInbox') && S.user?.isAdmin) loadBugs(); if (el.dataset.id === 'bug' && !S.user?.guest) loadMyBugs(); };
 
 /* ═════════ Accueil des paramètres : compte, rubriques, profil sportif, installation ═════════ */
 function vMain() {
@@ -417,53 +424,74 @@ function cronLine(p) {
   if (age > 20) return h`<p class="small warn-t">⚠️ Dernier passage de la tâche planifiée il y a ${age} min : elle devrait passer chaque minute. Vérifie les Cron Triggers du Worker dans Cloudflare.${c.error ? ` Dernière erreur : ${c.error}` : ''}</p>`;
   return h`<p class="small ok-t">✓ Tâche planifiée active : dernier passage il y a ${age ? `${age} min` : 'moins d’une minute'}${c.error ? ` (erreur : ${c.error})` : ''}. Une nouvelle version est annoncée dans la minute, même si personne n’ouvre l’app.</p>`;
 }
+function adminGroups() {
+  const openBugs = (S.admin.bugs || []).filter((b) => b.status === 'open').length, props = (S.admin.propF || 'open') === 'open' ? (S.admin.props || []).length : 0, changed = globalChanges().length;
+  const row = (role, r) => (canRole(role) ? [r] : []);
+  const people = [
+    ...row('users', ['setSub', 'users', '👥', 'Comptes et rôles', 'Dernières connexions, rôles par cases à cocher, couper une fonction, réglages des nouveaux comptes']),
+    ...row('technical', ['setSub', 'maintMode', '🚧', 'Accès au site (mode maintenance)', 'Fermer le site aux membres pendant une mise à jour, prévenir à la réouverture']),
+    ['adminNewbie', '', '🐣', 'Voir l’app comme un nouveau membre', 'Ce que découvre quelqu’un qui arrive'],
+    ['adminStatsOpen', '', '📊', 'Statistiques anonymes', 'Totaux sur tous les comptes, sans aucune donnée personnelle'],
+  ];
+  const inbox = [
+    ...row('content', ['setSub', 'members', '📬', 'Propositions des membres', S.admin.propErr ? 'Chargement impossible · ouvrir pour réessayer' : !S.admin.props ? 'Chargement des propositions…' : props ? `${props} à traiter` : 'Idées, intentions, demandes de modification']),
+    ...row('technical', ['setSub', 'bugs', '🐞', 'Signalements', S.admin.error ? 'Chargement impossible · ouvrir pour réessayer' : !S.admin.bugs ? 'Chargement des signalements…' : openBugs ? `${openBugs} ouvert${openBugs > 1 ? 's' : ''}` : 'Aucun signalement ouvert']),
+    ...row('content', ['adminIdeasOpen', '', '🗳️', 'Idées à voter', 'Publier une idée et suivre son avancement']),
+    ['libSub', 'common', '🌍', 'Bibliothèque commune', 'Séances partagées par les membres : relire, masquer'],
+  ];
+  const edit = [
+    ...row('content', ['textModeOn', '', '✏️', 'Modifier les textes', 'Touche n’importe quel texte de l’app et réécris-le pour tout le monde']),
+    ...row('content', ['layEditAt', '', '🧩', 'Mise en page pour tous', 'Sur chaque page, ✏️ en haut puis « Pour tout le monde » : ordre, taille, blocs masqués', 'home/dash']),
+    ...row('content', ['tabsEdit', '', '🧭', 'Barre du bas', 'Ordre, nom et icône des 4 onglets du bas, pour tout le monde']),
+    ...row('content', ['hintNew', '', '💡', 'Ajouter un raccourci', 'Une indication cliquable sur une page, qui mène à une autre']),
+    ...row('content', ['announceNew', '', '📣', 'Écrire une annonce', 'Un message à tous, envoyé en notification']),
+    ...row('content', ['setSub', 'icons', '🖼️', 'Icône de l’appli et des notifications', 'La même pour tous les comptes (Sommet doré par défaut)']),
+    ...row('content', ['setSub', 'studio', '🧪', 'Brouillons et publication', 'Vérifier et publier une modification, ou annuler une publication']),
+    ...row('content', ['setSub', 'changes', '📝', 'Tout ce qui a été modifié', changed ? `${changed} élément${changed > 1 ? 's' : ''} différent${changed > 1 ? 's' : ''} de l’origine · annulable` : 'Aucune modification publiée pour l’instant']),
+  ];
+  const ai = [
+    ...(canRole('content') || canRole('intelligence') ? [['setSub', 'assistant', '💬', 'Assistant du site', canRole('content') ? 'Décris la modification ; relis le brouillon proposé avant de publier. Modèle, test et limite de l’IA' : 'Modèle, style des réponses et limite quotidienne de l’IA']] : []),
+    ...row('intelligence', ['setSub', 'lab', '🧠', 'Laboratoire', 'Tester les règles de séance et analyser un problème']),
+  ];
+  const tech = [
+    ...row('intelligence', ['setSub', 'health', '🩺', 'Santé des données', 'Vérifier les doublons et les liens entre exercices et objectifs']),
+    ...row('content', ['adminGlobalExport', '', '📦', 'Sauvegarder le contenu commun', 'Télécharger une copie des contenus publiés']),
+    ['setSub', 'audit', '📜', 'Journal', 'Retrouver les actions des administrateurs, avec leurs dates'],
+    ...row('technical', ['setSub', 'push', '🔔', 'Notifications de mise à jour', 'Vérifier les envois et les appareils abonnés']),
+    ...row('technical', ['setSub', 'maint', '🧰', 'Pistes de correction', 'Regrouper les signalements et préparer des pistes de correction']),
+    ...row('technical', ['setSub', 'code', '💻', 'Propositions de code', 'Relire une correction et préparer une Pull Request GitHub']),
+  ];
+  const content = row('content', ['setSub', 'content', '🧩', 'Contenu de l’app', 'Exercices, séances prêtes, intentions par sport, aide, cotations']);
+  return { people, inbox, content, edit, ai, tech, openBugs, props, changed };
+}
+const HUB_INTRO = { aPeople: 'Qui peut entrer, avec quels droits, et ce que voit un nouveau membre.', aInbox: 'Ce que les membres t’envoient : propositions, problèmes signalés, idées, séances partagées.', aEdit: 'Tout se modifie directement sur le site, pour tout le monde. Chaque changement reste annulable dans « Tout ce qui a été modifié ».', aAI: 'Facultative : tout le site marche sans elle.', aTech: 'Santé des données, copie de sauvegarde, journal et outils techniques.' };
+const HUB_KEY = { aPeople: 'people', aInbox: 'inbox', aEdit: 'edit', aAI: 'ai', aTech: 'tech' };
+function vAdminHub(hub) {
+  if (!S.user?.isAdmin) return h`<p class="small muted">Réservé aux administrateurs.</p>`;
+  if (hub === 'aInbox') { if (!S.admin.bugs && !S.admin.error && canRole('technical')) setTimeout(loadBugs, 0); if (!S.admin.props && !S.admin.propErr && canRole('content')) setTimeout(loadProps, 0); }
+  const rows = adminGroups()[HUB_KEY[hub]];
+  return h`<p class="small muted pagehelp">${HUB_INTRO[hub]}</p>${rows.length ? menuList(rows) : h`<p class="small muted">Aucun outil de cette rubrique pour tes rôles.</p>`}`;
+}
 function vAdmin() {
   if (!S.user.isAdmin) return h`<form data-submit="adminOn" class="card" autocomplete="off"><h3>🛡️ Administration</h3><p class="small muted">Saisis le mot de passe administrateur pour activer les droits d’administration sur ton compte. Il est vérifié uniquement par le serveur.</p>
     <label>Mot de passe administrateur<input type="password" name="password" autocomplete="off" required></label><button class="btn pri" type="submit">Activer</button></form>`;
   if (!S.admin.bugs && !S.admin.error && canRole('technical')) setTimeout(loadBugs, 0);
   if (!S.admin.props && !S.admin.propErr && canRole('content')) setTimeout(loadProps, 0);
-  const openBugs = (S.admin.bugs || []).filter((b) => b.status === 'open').length, props = (S.admin.propF || 'open') === 'open' ? (S.admin.props || []).length : 0, changed = globalChanges().length;
-  const row = (role, r) => (canRole(role) ? [r] : []);
-  const section = (title, description, rows) => rows.length ? h`<section class="card stack" aria-label="${title}"><h3>${title}</h3><p class="small muted">${description}</p>${menuList(rows)}</section>` : '';
-  // Organisation reprise du Livre de recettes (Martin, 7-8 et 10 déc. 2026) : cinq groupes, tout visible, rien à dérouler.
-  const accounts = [
-      ...row('users', ['setSub', 'users', '👥', 'Comptes et rôles', 'Dernières connexions, rôles par cases à cocher, droits d’administration']),
-      ...row('technical', ['setSub', 'maintMode', '🚧', 'Accès au site (mode maintenance)', 'Fermer le site aux membres pendant une mise à jour, prévenir à la réouverture']),
-      ['adminNewbie', '', '🐣', 'Voir l’app comme un nouveau membre', 'Ce que découvre quelqu’un qui arrive'],
-      ['adminStatsOpen', '', '📊', 'Statistiques anonymes', 'Totaux sur tous les comptes, sans aucune donnée personnelle'],
-    ];
-  const content = [
-      ...row('content', ['setSub', 'content', '🧩', 'Contenu de l’app', 'Exercices, séances prêtes, intentions par sport, aide, cotations']),
-      ['libSub', 'common', '🌍', 'Bibliothèque commune', 'Séances partagées par les membres'],
-      ...row('content', ['setSub', 'members', '📬', 'Propositions des membres', S.admin.propErr ? 'Chargement impossible · ouvrir pour réessayer' : !S.admin.props ? 'Chargement des propositions…' : props ? `${props} à traiter` : 'Idées, intentions, demandes de modification']),
-      ...row('technical', ['setSub', 'bugs', '🐞', 'Signalements', S.admin.error ? 'Chargement impossible · ouvrir pour réessayer' : !S.admin.bugs ? 'Chargement des signalements…' : openBugs ? `${openBugs} ouvert${openBugs > 1 ? 's' : ''}` : 'Aucun signalement ouvert']),
-      ...row('content', ['adminIdeasOpen', '', '🗳️', 'Idées à voter', 'Publier une idée et suivre son avancement']),
-    ];
-  const ai = [
-      ...(canRole('content') || canRole('intelligence') ? [['setSub', 'assistant', '💬', 'Assistant du site', canRole('content') ? 'Décris la modification ; relis le brouillon proposé avant de publier. Modèle, test et limite de l’IA' : 'Modèle, style des réponses et limite quotidienne de l’IA']] : []),
-      ...row('intelligence', ['setSub', 'lab', '🧠', 'Laboratoire', 'Tester les règles de séance et analyser un problème']),
-    ];
-  const look = [
-      ...row('content', ['setSub', 'look', '✏️', 'Textes et apparence', 'Textes, annonces et organisation des écrans pour tous les membres']),
-      ...row('content', ['setSub', 'icons', '🖼️', 'Icône de l’appli et des notifications', 'La même pour tous les comptes (Sommet doré par défaut)']),
-      ...row('content', ['setSub', 'studio', '📝', 'Brouillons et publication', 'Vérifier et publier une modification, ou annuler une publication']),
-      ...row('content', ['setSub', 'changes', '📝', 'Tout ce qui a été modifié', changed ? `${changed} élément${changed > 1 ? 's' : ''} différent${changed > 1 ? 's' : ''} de l’origine · annulable` : 'Aucune modification publiée pour l’instant']),
-    ];
-  const backup = [
-      ...row('intelligence', ['setSub', 'health', '🩺', 'Santé des données', 'Vérifier les doublons et les liens entre exercices et objectifs']),
-      ...row('content', ['adminGlobalExport', '', '📦', 'Sauvegarder le contenu commun', 'Télécharger une copie des contenus publiés']),
-      ['setSub', 'audit', '📜', 'Journal', 'Retrouver les actions des administrateurs, avec leurs dates'],
-      ...row('technical', ['setSub', 'push', '🔔', 'Notifications de mise à jour', 'Vérifier les envois et les appareils abonnés']),
-      ...row('technical', ['setSub', 'maint', '🛠️', 'Maintenance', 'Regrouper les signalements et préparer des pistes de correction']),
-      ...row('technical', ['setSub', 'code', '💻', 'Propositions de code', 'Relire une correction et préparer une Pull Request GitHub']),
-    ];
+  const g = adminGroups(), n = (list) => list.length;
+  // 11/12 soir (Martin) : comme les Paramètres (7 rubriques bien rangées) : 6 grandes rubriques, les outils sont dedans.
+  // Sources : NN/G, « Progressive Disclosure » (peu d'options d'abord, le reste à un 2e niveau évident) ; rien n'est caché derrière un bloc à déplier.
+  const inboxNote = [g.props ? `${g.props} proposition${g.props > 1 ? 's' : ''} à traiter` : '', g.openBugs ? `${g.openBugs} signalement${g.openBugs > 1 ? 's' : ''} ouvert${g.openBugs > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ');
+  const hubs = [
+    n(g.people) ? ['setSub', 'aPeople', '👥', 'Membres et accès', 'Comptes et rôles, mode maintenance, voir l’app comme un nouveau membre, statistiques'] : null,
+    n(g.inbox) ? ['setSub', 'aInbox', '📬', 'Messages des membres', inboxNote || 'Propositions, signalements, idées à voter, bibliothèque commune'] : null,
+    ...g.content,
+    n(g.edit) ? ['setSub', 'aEdit', '✏️', 'Modifier le site', 'Textes, barre du bas, mise en page, raccourcis, annonces, icône, brouillons et tout ce qui a été modifié'] : null,
+    n(g.ai) ? ['setSub', 'aAI', '💬', 'IA du site', 'Assistant du site et laboratoire (facultatifs)'] : null,
+    n(g.tech) ? ['setSub', 'aTech', '🛠️', 'Technique et sauvegardes', 'Santé des données, sauvegarde, journal, notifications de mise à jour, pistes de correction, code'] : null,
+  ].filter(Boolean);
   return h`<div class="card"><h3>Tu es administrateur</h3><p class="small muted">Tes rôles : ${(S.user.roles || ['super']).map((r) => ROLE_L[r] || r).join(', ')}. Les actions sont vérifiées par le serveur et conservées dans le Journal.</p><button class="btn sm ghost" data-act="adminOff">Quitter ce rôle</button></div>
-    ${adminSearchCard([...accounts, ...content, ...ai, ...look, ...backup])}
-    ${section('Comptes et accès', 'Qui peut entrer, avec quels droits.', accounts)}
-    ${section('Contenu de l’app', 'Exercices, séances communes, propositions et problèmes signalés.', content)}
-    ${section('IA du site', 'Facultative : tout le site marche sans elle.', ai)}
-    ${section('Apparence du site', 'Textes, organisation des écrans et modifications publiées.', look)}
-    ${section('Sauvegardes et diagnostic', 'Santé des données, copie de sauvegarde, journal et outils techniques.', backup)}`;
+    ${adminSearchCard([...g.people, ...g.inbox, ...g.content, ...g.edit, ...g.ai, ...g.tech])}
+    <section class="card stack" aria-label="Rubriques de l’administration">${menuList(hubs)}</section>`;
 }
 /** Administration › Icône de l'appli : l'icône de tous, puis (essais) celle de mon compte d'administrateur. */
 function vAdminIcons() {

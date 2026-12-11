@@ -87,12 +87,13 @@ Tu reprends un de mes sites web. Je ne suis pas développeur : réponds en fran�
 - [x] **S14 — Essais suivants** : deux sports dans une séance (60), forme du jour (54), séance express et « 🎲 Surprise » (144). **Fait le 11/12 (8.39.0)** : muscu « épuisé » 120 min → 89 min corrigé (séries ajoutées aux exercices complémentaires) ; surprise d'escalade de 20-30 min qui durait 37-44 min corrigée (minimum 40 min retiré). `tests/creation-ui-essais-e2e.mjs` : 708 séances, 0 défaut ; `tests/surprise.test.mjs`.
 - [x] **S15 — Objectif chiffré et cotation** : toutes les mesures de chaque sport × 3 durées, et cotation d'escalade × 4 durées (501 séances). **Fait le 11/12 (8.40.0)** : test de 12 min choisi en renfo/poids du corps qui durait 66-110 min → préparé en courant ; objectif de cotation sur 20 min qui durait 40 min → séance courte sans montée séparée. `tests/creation-ui-essais-e2e.mjs` : 1 209 séances, 0 défaut ; `sportplan.test.mjs`, `climbplan.test.mjs`.
 - [x] **S16 — Aucun bouton « Plus »** (demande de Martin du 11/12) : vérification des 46 pages, dossiers ouverts. **Fait le 11/12 (8.41.0)** : « Plus précis › » → « 🎯 Objectifs détaillés › », « Voir plus » du journal → « Afficher la suite (N) ». Tests `navigation-coach-e2e.mjs` (toutes les pages) et `creator-step1-e2e.mjs`.
+- [x] **S17 — Ergonomie complète et aides comme Recettes** (demande de Martin du 11/12, 20 h 04) : barre du bas pleine largeur ; plus aucun bloc « à dérouler » qui cache des fonctions (Séances, Accueil, Planning, fiche du jour) ; grandes rubriques visibles avec les petites fonctions dedans ; Administration en 6 rubriques ; « Pour commencer » qui se coche tout seul ; bulles « ? » ; « 🧭 Trouver mon objectif » en 3 étapes ; analyse et sources : `docs/passation/ERGONOMIE_2026-12-11.md`. **Fait le 11/12 (8.42.0)** : + « 🧭 Barre du bas » réglable par les admins (type additif `tabs`). `tests/ergonomie-e2e.mjs` (9), `tests/guidance.test.mjs` (6), `tests/global.test.mjs` ; 122 unitaires et 36 fichiers navigateur verts.
 
 ---
 
 ## 5. Point d'arrêt
 
-11/12/2026 (Paris) : **toutes les tâches sont cochées** (S16 compris, Sport 8.41.0). Prochaine étape : l'essai de 10 minutes de Martin (`docs/passation/GUIDE_ESSAI_A05S.md`), puis corriger ce qu'il signale (nouvelle tâche à ajouter ici).
+11/12/2026 vers 23 h (Paris) : **S17 fait** (8.42.0), demande de fusion ouverte depuis `claude/project-thread-empmj1`. Si elle n'est pas fusionnée : vérifier la CI « test », puis fusionner et contrôler `/api/health` = 8.42.0. Ensuite : essai de 10 minutes de Martin (`docs/passation/GUIDE_ESSAI_A05S.md`).
 
 ---
 
@@ -124,3 +125,4 @@ Tu reprends un de mes sites web. Je ne suis pas développeur : réponds en fran�
 - 2026-12-11 — S14 : 708 vraies créations (deux sports, forme, express, surprise), 10 défauts corrigés (8.39.0).
 - 2026-12-11 — S15 : objectifs chiffrés et cotations, 11 défauts corrigés, 1 209 essais au total (8.40.0).
 - 2026-12-11 — S16 : plus aucun bouton « Plus », contrôlé sur toutes les pages (8.41.0).
+- 2026-12-11 — S17 : ergonomie complète (barre du bas pleine largeur, plus de blocs à dérouler, Administration en 6 rubriques, « Pour commencer », bulles « ? », « Trouver mon objectif », barre du bas réglable par les admins) ; analyse et sources : `docs/passation/ERGONOMIE_2026-12-11.md` (8.42.0).

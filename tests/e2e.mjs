@@ -490,9 +490,8 @@ await step('export JSON', async () => {
 });
 await step('calendrier : planifier une séance, prévu visible, enregistré sur le serveur', async () => {
   await a.tab('home'); await a.click('.topicons [data-act=topCal]'); await A.waitForSelector('[data-act=calDay].today');
-  await a.click('[data-act=calDay].today'); await A.waitForSelector('#sheet form[data-submit=addEvent]', { state: 'attached' });
-  // Interface simple : « Associer une séance détaillée » est replié sous « Planifier une activité ».
-  if (!(await A.locator('#sheet form[data-submit=addEvent]').isVisible())) await A.locator('#sheet details:has(form[data-submit=addEvent]) > summary').click();
+  // 11/12 soir : la fiche du jour n'a plus de bloc à dérouler : « 📋 Planifier une de mes séances » ouvre le formulaire.
+  await a.click('[data-act=calDay].today'); await a.click('#sheet [data-act=dayPlanForm]'); await A.waitForSelector('#sheet form[data-submit=addEvent]');
   await a.click('#sheet form[data-submit=addEvent] button[type=submit]'); await A.waitForSelector('#sheet >> text=Prévu');
   await a.click('#sheet [data-act=closeSheet].btn');
   await A.waitForSelector('[data-act=calDay].today i.plan');
@@ -742,8 +741,7 @@ await step('8.29 : planning — séance planifiée avec son heure (et heure modi
   await A.evaluate(async () => { const st = await import('/state.js'); st.addHistory({ id: 'e2e-oops', sessionId: 'x', sessionName: 'Séance pas vraiment faite', startedAt: Date.now() - 60000, durationSeconds: 60, data: { exercises: [] } }); });
   await a.tab('home'); await A.evaluate(() => { location.hash = '#/home/cal'; }); await A.waitForSelector(`[data-act=calDay][data-id="${today}"]`);
   assert.match(await a.text('#main'), /Touche un jour pour planifier une séance \(avec son heure\)/);
-  await a.click(`[data-act=calDay][data-id="${today}"]`); await A.waitForSelector('#sheet form[data-submit=addEvent]', { state: 'attached' });
-  if (!(await A.locator('#sheet form[data-submit=addEvent]').isVisible())) await A.locator('#sheet details:has(form[data-submit=addEvent]) > summary').click();
+  await a.click(`[data-act=calDay][data-id="${today}"]`); await a.click('#sheet [data-act=dayPlanForm]'); await A.waitForSelector('#sheet form[data-submit=addEvent]');
   await A.fill('#sheet input[name=time]', '18:30'); await a.click('#sheet form[data-submit=addEvent] button[type=submit]'); await A.waitForTimeout(300);
   assert.match(await a.text('#sheet'), /Séance pas vraiment faite[\s\S]*Pas faite/);
   assert.equal(await A.inputValue('#sheet input[data-change=evTime]'), '18:30');
@@ -968,7 +966,7 @@ await step('mauvais mot de passe admin refusé ; bon EDIT_PASSWORD → compte ad
   await C.reload(); await C.waitForSelector('nav.tabs'); await c.tab('settings'); await c.sub('setSub', 'admin'); await C.waitForSelector('text=Tu es administrateur');
 });
 await step('l’admin voit le signalement (texte échappé, auteur) et le marque traité', async () => {
-  await c.click('[data-act=setSub][data-id=bugs]');
+  await c.click('[data-act=setSub][data-id=aInbox]'); await c.click('[data-act=setSub][data-id=bugs]'); // 11/12 soir : Administration en 6 rubriques
   await C.waitForSelector('text=Le bouton ne répond pas');
   assert.equal(await c.count('.card script'), 0); assert.match(await c.text('main'), /par Bob/);
   const done = C.locator('[data-act=bugStatus][data-v="done"]').first(), id = await done.getAttribute('data-id');
@@ -976,12 +974,12 @@ await step('l’admin voit le signalement (texte échappé, auteur) et le marque
   await poll(async () => (await c.api('GET', '/api/admin/bugs')).data.reports.find((report) => report.id === id)?.status === 'done', 12000, 'signalement marqué traité sur le serveur');
 });
 await step('l’admin voit la liste de tous les comptes (sans leurs données privées)', async () => {
-  await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=users]'); await C.waitForSelector('.ulist .urow');
+  await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=aPeople]'); await c.click('[data-act=setSub][data-id=users]'); await C.waitForSelector('.ulist .urow');
   const txt = await c.text('.ulist'); for (const name of ['Alice', 'Bob']) assert.match(txt, new RegExp(name));
   assert.ok(await c.count('.ulist .urow') >= 3);
 });
 await step('Studio : brouillon invisible, vérifications, publication confirmée, journal, retour arrière ; Laboratoire', async () => {
-  await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=studio]'); await C.waitForSelector('text=Nouveau brouillon');
+  await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('[data-act=setSub][data-id=studio]'); await C.waitForSelector('text=Nouveau brouillon');
   await c.click('[data-act=studioNew]'); await C.waitForSelector('#sheet form[data-submit=studioDraftGo]');
   await C.fill('#sheet input[name=title]', 'Aide E2E'); await C.fill('#sheet input[name=q]', 'Question E2E ?'); await C.fill('#sheet textarea[name=a]', 'Réponse <b>E2E</b>.');
   await c.click('#sheet form[data-submit=studioDraftGo] button.pri'); await C.waitForSelector('[data-act=studioPublish]');
@@ -1067,7 +1065,7 @@ await step('Studio : brouillon invisible, vérifications, publication confirmée
   await C.evaluate(async () => { window.__priorAdminBugs = (await import('/state.js')).S.admin.bugs; });
   await C.route(bugListURL, delayedBugs, { times: 1 });
   try {
-    await c.click('.subhead [data-act=setSub]'); await C.waitForSelector('main [data-act=setSub][data-id=lab]');
+    await c.click('.subhead [data-act=setSub]'); await c.click('.subhead [data-act=setSub][data-id=admin]'); await c.click('[data-act=setSub][data-id=aAI]'); await C.waitForSelector('main [data-act=setSub][data-id=lab]');
     const lab = C.locator('main [data-act=setSub][data-id=lab]'); await lab.scrollIntoViewIfNeeded();
     const box = await lab.boundingBox(); assert.ok(box); await C.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await C.mouse.down(); releaseBugs();
     await C.waitForFunction(async () => (await import('/state.js')).S.admin.bugs !== window.__priorAdminBugs);
@@ -1077,7 +1075,7 @@ await step('Studio : brouillon invisible, vérifications, publication confirmée
   await c.click('[data-act=labEx][data-i="1"]'); await C.waitForSelector('main summary:has-text("échauffement")');
   assert.equal(await (await b.api('GET', '/api/admin/studio')).status, 403, 'un membre n’a pas accès au Studio');
   // V2 : santé des données, maintenance et propositions de code (lecture ; rien n'est appliqué).
-  await c.click('.subhead [data-act=setSub]'); await c.click('[data-act=setSub][data-id=health]'); await C.waitForSelector('text=Santé des données');
+  await c.click('.subhead [data-act=setSub]'); await c.click('.subhead [data-act=setSub][data-id=admin]'); await c.click('[data-act=setSub][data-id=aTech]'); await c.click('[data-act=setSub][data-id=health]'); await C.waitForSelector('text=Santé des données');
   await C.waitForSelector('[data-act=healthReload]'); assert.match(await c.text('main'), /capacités/);
   await c.click('.subhead [data-act=setSub]'); await c.click('[data-act=setSub][data-id=code]'); await C.waitForSelector('text=L’app ne fusionne et ne déploie jamais de code');
 });
@@ -1106,7 +1104,7 @@ await step('admin : modifier un exercice « pour tout le monde » (au choix), un
   await B.locator('#main [data-act=libInfo]').first().click(); await B.waitForSelector('#sheet [data-act=gxEdit]');
   assert.equal(await b.count('#sheet [data-act=exHide]'), 0, 'un compte normal ne voit pas « Masquer pour tout le monde »');
   await B.keyboard.press('Escape');
-  cur = C; await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=changes]'); await C.waitForSelector('[data-act=glReset]');
+  cur = C; await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('[data-act=setSub][data-id=changes]'); await C.waitForSelector('[data-act=glReset]');
   await c.click('[data-act=glReset]'); await c.confirm(); await C.waitForSelector('text=Rien n’a encore été changé');
   cur = B; await B.reload(); await B.waitForSelector('nav.tabs'); await b.tab('library'); await b.sub('libSub', 'exercises');
   await B.waitForSelector(`#main :text-is("${old}")`, { timeout: 10000 });
@@ -1126,7 +1124,7 @@ await step('idée d’un utilisateur (système de cotation) → notification de 
   await B.evaluate(() => { for (const d of document.querySelectorAll('#main details')) if (d.querySelector('[data-act=sysNew]')) d.open = true; }); await B.waitForTimeout(400);
   await B.waitForSelector('#main .tag:has-text("pour tous")', { timeout: 10000 });
   await b.click('[data-act=ascNew]').catch(() => {});
-  cur = C; await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=changes]'); await C.waitForSelector('[data-act=glReset][data-k=grading]'); await c.click('[data-act=glReset][data-k=grading]'); await c.confirm();
+  cur = C; await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('[data-act=setSub][data-id=changes]'); await C.waitForSelector('[data-act=glReset][data-k=grading]'); await c.click('[data-act=glReset][data-k=grading]'); await c.confirm();
   await c.tab('settings'); await c.sub('setSub', 'updates'); await C.waitForSelector('.upd [data-act=notifTour]'); assert.ok(await c.count('.upd') >= 10, 'toutes les mises à jour listées');
   await B.keyboard.press('Escape');
 });
@@ -1144,7 +1142,7 @@ await step('demande de modification d’un non-administrateur → l’admin l’
   await c.click('#sheet button[value=accept]'); await C.waitForSelector('#toast.show:has-text("tout le monde")');
   cur = B; await B.reload(); await B.waitForSelector('nav.tabs'); await b.tab('library'); await b.sub('libSub', 'exercises');
   await B.waitForSelector(`#main :text("${old} (demande)")`, { timeout: 10000 });
-  cur = C; await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=changes]'); await C.waitForSelector('[data-act=glReset]'); await c.click('[data-act=glReset]'); await c.confirm();
+  cur = C; await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('[data-act=setSub][data-id=changes]'); await C.waitForSelector('[data-act=glReset]'); await c.click('[data-act=glReset]'); await c.confirm();
   await C.waitForSelector('text=Rien n’a encore été changé');
 });
 await step('idée avec l’endroit : B vise un élément, l’admin y est emmené et le modifie pour tout le monde', async () => {
@@ -1164,12 +1162,12 @@ await step('idée avec l’endroit : B vise un élément, l’admin y est emmen�
   await c.click('#sheet form[data-submit=textSave] button.pri'); await C.waitForSelector('#toast.show:has-text("tout le monde")');
   await c.click('.topicons [data-act=notifOpen]'); await c.click(`#sheet [data-act=propOpen][data-id="${id}"]`); await C.waitForSelector('#sheet button[value=accept]'); await c.click('#sheet button[value=accept]');
   cur = B; await B.reload(); await B.waitForSelector('nav.tabs'); await b.tab('library'); await B.waitForSelector('#main h1:has-text("Ma bibliothèque")', { timeout: 10000 });
-  cur = C; await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=changes]'); await C.waitForSelector('[data-act=glReset]'); await c.click('[data-act=glReset]'); await c.confirm();
+  cur = C; await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('[data-act=setSub][data-id=changes]'); await C.waitForSelector('[data-act=glReset]'); await c.click('[data-act=glReset]'); await c.confirm();
 });
-await step('Admin organisé en 5 groupes ; assistant du site : on lui écrit, il répond, rien n’est publié sans relecture', async () => {
+await step('Admin organisé en 6 rubriques ; assistant du site : on lui écrit, il répond, rien n’est publié sans relecture', async () => {
   cur = C; await c.tab('settings'); await c.sub('setSub', 'admin');
-  for (const title of ['Comptes et accès', 'Contenu de l’app', 'IA du site', 'Apparence du site', 'Sauvegardes et diagnostic']) assert.ok(await C.getByRole('region', { name: title, exact: true }).isVisible(), title);
-  await c.click('[data-act=setSub][data-id=assistant]'); await C.waitForSelector('form[data-submit=asSend]');
+  for (const id of ['aPeople', 'aInbox', 'content', 'aEdit', 'aAI', 'aTech']) assert.ok(await C.locator(`main [data-act=setSub][data-id=${id}]`).isVisible(), id); // 11/12 soir : 6 rubriques
+  await c.click('[data-act=setSub][data-id=aAI]'); await c.click('[data-act=setSub][data-id=assistant]'); await C.waitForSelector('form[data-submit=asSend]');
   assert.match(await c.text('#main'), /tu relis puis tu publies/);
   const published = (await b.api('GET', '/api/global')).data.items;
   await C.fill('textarea[name=t]', 'Ajoute une question sur les doigts'); await c.click('form[data-submit=asSend] button.pri');
@@ -1181,17 +1179,17 @@ await step('Admin organisé en 5 groupes ; assistant du site : on lui écrit, il
   assert.equal(await c.count('.msg.user'), 1);
 });
 await step('admin sans code : réécrire un texte et envoyer une annonce ; l’autre compte les voit ; tout s’annule', async () => {
-  cur = C; await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=look]'); await c.click('[data-act=textModeOn]'); await C.waitForSelector('#textbar');
+  cur = C; await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('[data-act=textModeOn]'); await C.waitForSelector('#textbar');
   // 8.35 : l'accueil est l'accueil simple ; on réécrit son titre « Créer ma séance ».
   await C.locator('#main h3', { hasText: 'Créer ma séance' }).first().click(); await C.waitForSelector('#sheet textarea[name=to]');
   await C.fill('#sheet textarea[name=to]', 'Ma séance du jour'); await c.click('#sheet form[data-submit=textSave] button.pri'); await C.waitForSelector('#toast.show:has-text("tout le monde")');
   await c.click('#textbar [data-act=textModeOff]');
-  await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=look]'); await c.click('[data-act=announceNew]');
+  await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('[data-act=announceNew]');
   await C.fill('#sheet input[name=title]', 'Salle Bloc Club ajoutée'); await c.click('#sheet form[data-submit=announceGo] button.pri'); await c.confirm(); await C.waitForSelector('#toast.show:has-text("Annonce")');
   cur = B; await B.reload(); await B.waitForSelector('nav.tabs'); await b.tab('home');
   await B.waitForSelector('#main :text("Ma séance du jour")', { timeout: 10000 });
   await b.click('.topicons [data-act=notifOpen]'); await B.waitForSelector('#sheet :text("Salle Bloc Club ajoutée")', { timeout: 10000 }); await B.keyboard.press('Escape');
-  cur = C; await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=changes]');
+  cur = C; await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('[data-act=setSub][data-id=changes]');
   for (let k = 0; k < 2; k++) { await C.locator('[data-act=glReset]').first().click(); await c.confirm(); await C.waitForTimeout(400); }
   cur = B; await B.reload(); await B.waitForSelector('nav.tabs'); await b.tab('home'); await B.waitForSelector('#main :text-is("Créer ma séance")', { timeout: 10000 });
 });
@@ -1345,7 +1343,8 @@ await step('après une mise à jour : visite des nouveautés, seulement ce qui a
   assert.equal(await g.count('#updbar'), 0, 'plus proposée une fois faite');
 });
 await step('chrono, format intervalles : préréglage, préparation puis effort, pause, arrêt', async () => {
-  await g.tab('home'); await g.click('[data-act=timerOpen]'); await G.waitForSelector('#tform');
+  // 11/12 soir : le chrono est en haut de Séances (plus dans la carte « Créer ma séance »).
+  await g.tab('library'); await g.click('.topicons [data-act=timerOpen]'); await G.waitForSelector('#tform');
   await g.click('[data-act=timerFmt][data-id=intervals]'); await G.waitForSelector('#tform input[name=work]');
   await g.click('[data-act=timerPreset][data-id=tabata]'); assert.equal(await G.inputValue('#tform input[name=work]'), '20');
   await g.click('#tform button[type=submit]'); await G.waitForSelector('#itimer.ph-prep');
