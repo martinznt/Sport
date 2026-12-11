@@ -41,7 +41,7 @@ const go=async(hash,selector)=>{await p.evaluate(hash=>location.hash=hash,hash);
 const assistant=()=>go('#/settings/assistant','form[data-submit=asSend]');
 const panel=async()=>{const summary=p.getByText('Modèle et réserve gratuite',{exact:true});await summary.waitFor();await p.waitForFunction(async()=>!!(await import('/state.js')).S.admin.ai);if(!(await summary.evaluate(el=>el.parentElement.open)))await summary.click();};
 const send=async(text)=>{await p.fill('form[data-submit=asSend] textarea[name=t]',text);await p.click('form[data-submit=asSend] button.btn.pri');await p.waitForSelector('form[data-submit=asSend] textarea:not([disabled])');};
-const logout=async()=>{await go('#/settings/main','[data-act=logout]');await p.click('[data-act=logout]');await p.click('#dialog.open [data-dlg="1"]');await p.waitForSelector('form[data-submit=login]');};
+const logout=async()=>{await go('#/settings/account','[data-act=logout]');await p.click('[data-act=logout]');await p.click('#dialog.open [data-dlg="1"]');await p.waitForSelector('form[data-submit=login]');};
 try{
   await p.goto(srv.base);await login('AssistantA');
   await step('assistant accessible, modèle et test concret de réponse',async()=>{

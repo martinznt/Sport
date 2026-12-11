@@ -97,7 +97,7 @@ try {
     };
     await page.waitForFunction(async () => !(await import('/state.js')).S.syncing);
     await page.evaluate(async () => { (await import('/state.js')).ACT.stravaStatus(); }); await poll(async () => !!releaseStatus);
-    const button = page.locator('#main [data-act=setSub][data-id=main]').first(); await button.scrollIntoViewIfNeeded(); await button.evaluate((el) => { window.__pressedIntegrationBack = el; });
+    const button = page.locator('#main [data-act=setSub][data-id=data]').first(); await button.scrollIntoViewIfNeeded(); await button.evaluate((el) => { window.__pressedIntegrationBack = el; });
     const hit = await button.boundingBox(); assert.ok(hit);
     await page.mouse.move(hit.x + hit.width / 2, hit.y + hit.height / 2); await page.mouse.down();
     // L'animation visuelle normale de l'appui finit avant la mesure comparée à la réponse.
@@ -106,7 +106,7 @@ try {
     // Attend le modèle reçu, jamais un rendu volontairement différé pendant l'appui.
     await page.waitForFunction(async () => { const { S } = await import('/state.js'); return S.connections.status && !S.connections.loading; });
     assert.equal(await page.evaluate(() => window.__pressedIntegrationBack.isConnected), true); assert.deepEqual(await button.boundingBox(), before);
-    await page.mouse.up(); await page.waitForFunction(() => location.hash === '#/settings/main'); await page.waitForSelector('[data-act=setSub][data-id=integrations]');
+    await page.mouse.up(); await page.waitForFunction(() => location.hash === '#/settings/data'); await page.waitForSelector('[data-act=setSub][data-id=integrations]'); // retour à « Données », la rubrique qui la contient
     routeOverride = null; await page.setViewportSize({ width: 390, height: 844 }); await integration();
   });
   await step('fichier sans mesures : aperçu honnête, ajout explicite et provenance privée conservée sur serveur', async () => {
@@ -198,7 +198,7 @@ try {
       const { CHG } = await import('/state.js'), input = document.querySelector('[data-change=importFile]');
       Object.defineProperty(input, 'files', { configurable: true, value: [{ size: 100, text: () => new Promise((resolve) => { window.__fileRelease = resolve; }) }] }); window.__pendingFile = CHG.importFile(input);
     });
-    await page.keyboard.press('Escape'); await go('#/settings/main', '[data-act=logout]'); await page.click('[data-act=logout]'); await page.click('#dialog [data-dlg="1"]'); await login('AppsOwnerB');
+    await page.keyboard.press('Escape'); await go('#/settings/account', '[data-act=logout]'); await page.click('[data-act=logout]'); await page.click('#dialog [data-dlg="1"]'); await login('AppsOwnerB');
     await page.evaluate(async (file) => { window.__fileRelease(file); await window.__pendingFile; }, file);
     assert.equal(await page.evaluate(async () => (await import('/state.js')).S.imp), null); assert.equal(await page.locator('#sheet.open').count(), 0); await integration(); assert.doesNotMatch(await page.locator('main').innerText(), /COURSE_STRAVA_PRIVEE|ESCALADE_STRAVA_PRIVEE/); assert.equal((await history()).length, 0);
   });
@@ -206,7 +206,7 @@ try {
     // Le compte B connecte lui-même l'athlète simulé pour tester une lecture en vol.
     await page.check('[data-change=stravaConsent]'); await page.click('[data-act=stravaConnect]'); await page.waitForSelector('[data-act=stravaPreview]');
     holdPreview = true; await page.click('[data-act=stravaPreview]'); await poll(async () => !!releasePreview);
-    await go('#/settings/main', '[data-act=logout]'); await page.click('[data-act=logout]'); await page.click('#dialog [data-dlg="1"]'); await login('AppsOwnerA');
+    await go('#/settings/account', '[data-act=logout]'); await page.click('[data-act=logout]'); await page.click('#dialog [data-dlg="1"]'); await login('AppsOwnerA');
     const response = page.waitForResponse((response) => new URL(response.url()).pathname === ROOT + '/preview'); releasePreview(); holdPreview = false; await (await response).finished();
     await integration(); assert.equal(await page.locator('#strava-preview').count(), 0); assert.doesNotMatch(await page.locator('main').innerText(), /COURSE_STRAVA_PRIVEE|ESCALADE_STRAVA_PRIVEE/);
   });

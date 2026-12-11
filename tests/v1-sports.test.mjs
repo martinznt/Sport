@@ -2,7 +2,7 @@
 // jamais supprimés ; tout revient avec « Afficher aussi la natation et les sports libres ».
 import assert from 'node:assert/strict';
 import { ctxOf, it, act, entry } from './fixtures.mjs';
-import { V1_SPORTS, V1_HIDDEN_NATIVE, v1Hides } from '../public/v1.js';
+import { V1_SPORTS, V1_HIDDEN_NATIVE, v1Hides, v1ShowAll } from '../public/v1.js';
 import { cleanItem } from '../public/items.js';
 import { ACTIVITIES } from '../public/model.js';
 let n = 0; const ok = (name, fn) => { fn(); n++; console.log('  ✓', name); };
@@ -34,5 +34,17 @@ ok('le réglage passe le nettoyage des données (sinon il serait perdu à la syn
 ok('v1Hides : natif v1 visible, natation et personnalisé masqués, tout visible si demandé', () => {
   assert.equal(v1Hides('running'), false); assert.equal(v1Hides('swimming'), true); assert.equal(v1Hides(''), true);
   assert.equal(v1Hides('swimming', true), false); assert.equal(v1Hides('', true), false);
+});
+
+ok('v1ShowAll : le choix de la personne l’emporte ; sinon masqué, sauf pour un compte qui n’a que natation ou sports libres', () => {
+  const bloc = { key: 'act-climbing_boulder', preset: 'climbing_boulder' }, nage = { key: 'act-swimming', preset: 'swimming' }, velo = { key: 'custom-velo', preset: '' };
+  assert.equal(v1ShowAll(true, [bloc]), true); assert.equal(v1ShowAll(false, [nage]), false);
+  assert.equal(v1ShowAll(undefined, [bloc, nage, velo]), false, 'Martin : masqué par défaut');
+  assert.equal(v1ShowAll(undefined, [nage]), true, 'un membre qui ne fait que nager garde son sport');
+  assert.equal(v1ShowAll(undefined, [velo, nage]), true, 'idem pour des sports libres seuls');
+  assert.equal(v1ShowAll(undefined, [bloc, { ...nage, archived: true }]), false);
+  assert.equal(v1ShowAll(undefined, []), false);
+  const c = ctxOf({ items: [it('activity', { preset: '', label: 'Cyclisme', emoji: '🚴' }, 'custom-cyclo')], history: [] });
+  assert.ok(c.activities['custom-cyclo'], 'buildContext applique l’exception');
 });
 console.log(`\n${n} tests Sport v1 OK`);

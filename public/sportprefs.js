@@ -3,12 +3,12 @@
 // partout. Un exercice qui sert aussi à un autre sport reste visible. Tout se remet d'un toucher.
 import { item, putItem, itemsOf } from './state.js';
 import { ACTIVITIES } from './model.js';
-import { V1_HIDDEN_NATIVE } from './v1.js';
+import { V1_HIDDEN_NATIVE, v1ShowAll } from './v1.js';
 
 const cfg = () => item('config', 'sports') || {};
 /** Sports marqués « jamais ». */
 /** Sport v1 : « Afficher aussi la natation et les sports libres » est coché (sinon ils sont masqués, jamais supprimés). */
-export const showAllSports = () => !!cfg().showAllSports;
+export const showAllSports = () => v1ShowAll(cfg().showAllSports, itemsOf('activity').map((a) => ({ key: a.id, preset: ACTIVITIES[a.preset] ? a.preset : ACTIVITIES[a.id] ? a.id : '', archived: a.archived })));
 const v1Off = () => (showAllSports() ? [] : V1_HIDDEN_NATIVE);
 export const neverSports = () => new Set([...(cfg().never || []), ...v1Off()]);
 /** Sports « jamais » dont les exercices et séances prêtes sont aussi masqués. */

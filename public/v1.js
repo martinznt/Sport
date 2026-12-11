@@ -9,3 +9,14 @@ export const V1_SPORTS = ['climbing_boulder', 'climbing_route', 'running', 'cond
 export const V1_HIDDEN_NATIVE = ['swimming'];
 /** Cette activité est-elle masquée en v1 ? `preset` = identifiant natif ('' pour une activité personnalisée). */
 export const v1Hides = (preset, showAll = false) => !showAll && (!preset || V1_HIDDEN_NATIVE.includes(preset));
+/**
+ * Faut-il tout afficher ? `flag` : la case cochée (true) ou décochée (false) par la personne — son choix l'emporte.
+ * Case jamais touchée : masqué (décision de Martin du 02/12), SAUF pour un compte dont tous les sports sont natation ou
+ * sports libres : sans cette exception, ce membre n'aurait plus aucun sport (le site a d'autres membres).
+ * acts : [{ key, preset, archived }]. history et now : gardés pour une règle future (non utilisés aujourd'hui).
+ */
+export function v1ShowAll(flag, acts = []) {
+  if (flag === true || flag === false) return flag;
+  const live = acts.filter((a) => a && !a.archived);
+  return live.length > 0 && live.every((a) => v1Hides(a.preset || ''));
+}

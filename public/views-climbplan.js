@@ -237,7 +237,7 @@ ACT.cpChooseChip = (el) => setChoice(el.dataset.id, !chooseOf()[el.dataset.id]);
 const isClimb = (sp) => sp === 'climbing_boulder' || sp === 'climbing_route';
 const kindOf = (sp) => (sp === 'climbing_route' ? 'voie' : 'bloc');
 const sportLabel = (id) => { const a = ctx().activities[id] || ACTIVITIES[id]; return a ? `${a.emoji || '🏅'} ${a.label}` : id; };
-const envOf = () => { const x = ctx(); return x.envs.find((e) => e.id === CP().envId) || x.defEnv || null; };
+const envOf = () => { const x = ctx(); if (CP().envId === 'none') return null; return x.envs.find((e) => e.id === CP().envId) || x.defEnv || null; };
 export function vClimbPlan() {
   const c = CP(); c.step ||= 1; c.sport ||= Object.keys(ctx().activities)[0] || 'conditioning';
   c.step = Math.max(1, Math.min(NSTEPS, c.step));
@@ -322,7 +322,7 @@ function vWhere() {
     ${winOn(c) ? h`<p class="small">⏱ Temps disponible : <b>${fmtMin(c.minutes)}</b> <span class="tiny muted">(calculé d’après tes horaires)</span></p>` : h`<span class="kicker">Temps disponible${more.length ? ' (trajets compris)' : ''}</span>
     <div class="chips">${slotMinutes(c) ? chip(c.minutes === slotMinutes(c), `🕒 Mon créneau (${fmtMin(slotMinutes(c))})`, `data-act="cpMin" data-id="${slotMinutes(c)}"`) : ''}${withMyMinutes([30, 45, 60, 90, 120, 150, 180, 240, 300]).filter((m) => m >= 10 && m !== slotMinutes(c)).map((m) => chip(c.minutes === m, fmtMin(m), `data-act="cpMin" data-id="${m}"`))}<label class="row tight"><input type="number" min="10" max="300" step="5" value="${c.minutes}" data-change="cpMinIn" style="width:80px" aria-label="Minutes"><span class="tiny">min</span></label></div>`}
     <span class="kicker">Ma forme aujourd’hui</span><div class="chips">${FORMES.map(([k, e, l]) => chip((c.forme || 'ok') === k, `${e} ${l}`, `data-act="cpForme" data-id="${k}"`))}</div>${c.formeFrom === 'checkin' ? h`<p class="tiny muted">Pré-rempli d’après ton check-in du matin : change-le si besoin.</p>` : ''}
-    <label>Lieu${more.length ? ` pour ${sportLabel(c.sport)}` : ''}<select data-change="cpEnv"><option value="">${x.defEnv ? 'Par défaut : ' + x.defEnv.name : 'Aucun lieu décrit'}</option>${envOptions(c.envId, x)}<option value="__new">＋ Ajouter un lieu…</option></select></label>
+    <label>Lieu${more.length ? ` pour ${sportLabel(c.sport)}` : ''}<select data-change="cpEnv"><option value="">${x.defEnv ? 'Par défaut : ' + x.defEnv.name : 'Aucun lieu décrit'}</option>${envOptions(c.envId, x)}<option value="none" ${c.envId === 'none' ? 'selected' : ''}>🧍 Sans matériel</option><option value="__new">＋ Ajouter un lieu…</option></select></label>
     ${hintToday(c) && hintToday(c).envId === c.envId ? h`<p class="tiny muted">📍 Lieu de ton créneau du ${DAY_LONG[c.slotHint.day]} (${c.slotHint.from}–${c.slotHint.to}), d’après « Mes disponibilités ».</p>` : ''}
     <p class="tiny ${eq.length ? 'muted' : 'warn-t'}">🧰 ${env ? `Matériel de ${env.name}` : 'Matériel'} : ${eq.length ? eq.map((k) => EQUIPMENT[k] || k).join(', ').toLowerCase() : 'aucun déclaré (séance sans matériel)'} · <button class="linkish acc-t" data-act="allGo" data-to="profile/equipment">modifier</button></p>
     ${sportsOf(c).map(wallWarn)}
@@ -1099,7 +1099,7 @@ export function openWizard({ sport = '', minutes = 0, goalIds = [], forme = '', 
   c.help = help; c.sport = sport || c.sport || Object.keys(x.activities)[0] || 'conditioning'; placeFor(c); c.minutes = Math.max(10, Math.min(300, minutes || S.settings.defaultMinutes || 45));
   c.goalIds = goalIds.filter(Boolean); c.intents = intents; c.focus = focus?.caps ? focus : null; c.aim = 'goals'; if (forme) c.forme = forme;
   if (words) c.intentText = String(words).slice(0, 240); // envie écrite avec ses mots : l'intention de cette séance
-  if (envId && x.envs.some((v) => v.id === envId)) { c.envId = envId; c.envPicked = true; } else if (envId === 'none') { c.envId = ''; c.envPicked = true; }
+  if (envId && x.envs.some((v) => v.id === envId)) { c.envId = envId; c.envPicked = true; } else if (envId === 'none') { c.envId = 'none'; c.envPicked = true; }
   // Une demande précise (objectif, intention, capacité) remplace les objectifs tirés du profil ; sinon ceux-ci suivent le sport.
   if (c.goalIds.length || intents.length || c.focus) c.aims = [];
   else c.aims = (c.aims || []).filter((a) => a.source === 'profile').map((a) => familyAim(a.family, c.sport, x.activities)).filter(Boolean).map((a) => ({ ...a, source: 'profile' }));
@@ -1110,9 +1110,12 @@ export function openWizard({ sport = '', minutes = 0, goalIds = [], forme = '', 
 /** Séance express (accueil) : la même proposition que « Créer une séance » en mode automatique, sans passer par ses
  * étapes. Retourne la séance prête à lancer (ou null). Aucune IA : générateur local. */
 export function expressSession({ sport, minutes, envId = '' } = {}) {
-  openWizard({ sport, minutes, envId, auto: true });
-  const c = CP(); if (!c.result) ensureFresh();
-  return c.result || null;
+  // Le brouillon de « Créer une séance » et la page où l'on est ne doivent pas changer : on les remet après.
+  const prevCp = S.cp, prevStore = ls.get(key(), null), prevHash = location.hash, prevSub = { ...S.sub };
+  let result = null;
+  try { openWizard({ sport, minutes, envId, auto: true }); const c = CP(); if (!c.result) ensureFresh(); result = c.result ? JSON.parse(JSON.stringify(c.result)) : null; }
+  finally { S.cp = prevCp; S.sub = prevSub; ls.set(key(), prevStore || {}); if (location.hash !== prevHash) history.replaceState(null, '', prevHash || '#/home'); }
+  return result;
 }
 ACT.cpAgain = () => { const c = CP(); c.seed = (c.seed || 1) + 1; if (isClimb(c.sport)) { c.parts = proposeParts(); c.partsFor = partsKey(); } c.result = null; buildNow(); keep(); render(); };
 CHG.cpEnv = (el) => { if (el.value === '__new') { keep(); setReturn('Retour à ma séance', 'library/climbplan'); go('profile', 'equipment'); return; } CP().envId = el.value; CP().envPicked = true; CP().sys = {}; keep(); render(); };

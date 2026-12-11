@@ -38,7 +38,7 @@ const login = async (name) => {
   return page.evaluate(async () => (await import('/state.js')).S.user.id);
 };
 const logout = async () => {
-  await page.evaluate(() => { location.hash = '#/settings/main'; }); await page.waitForSelector('[data-act=logout]');
+  await page.evaluate(() => { location.hash = '#/settings/account'; }); await page.waitForSelector('[data-act=logout]');
   await page.click('[data-act=logout]'); await page.click('#dialog.open [data-dlg="1"]'); await page.waitForSelector('form[data-submit=login]');
 };
 const openEmom = async () => {
@@ -96,8 +96,8 @@ try {
     await page.evaluate(async () => { (await import('/ui.js')).closeSheet(); });
   });
   await step('suppression du compte d’Alice : ses photos et réglages locaux quittent l’appareil, ceux de Bob restent', async () => {
-    await page.evaluate(() => { location.hash = '#/settings/main'; }); await page.waitForSelector('[data-act=delAccount]', { state: 'attached' });
-    await page.locator('summary', { hasText: 'Gérer mon compte' }).click(); await page.click('[data-act=delAccount]'); await page.waitForSelector('#dialog.open');
+    await page.evaluate(() => { location.hash = '#/settings/account'; }); await page.waitForSelector('[data-act=delAccount]', { state: 'attached' });
+    await page.click('[data-act=delAccount]'); // « Mon compte » : bouton visible directement await page.waitForSelector('#dialog.open');
     assert.match(await page.locator('#dialog.open').innerText(), /photos de progrès sont effacées de cet appareil/); await noOverflow();
     await page.click('#dialog.open [data-dlg="1"]');
     await page.waitForSelector('#sheet.open form[data-submit=delacct]'); await page.fill('#sheet form[data-submit=delacct] [name=password]', 'motdepasse1');

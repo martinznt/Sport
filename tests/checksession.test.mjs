@@ -38,6 +38,8 @@ test('course : bien plus longue que la plus longue des 30 jours → avertissemen
   assert.equal(lvl(checkSession(s, { now, history: [h(3, 45), h(10, 50), h(40, 90)] }), 'spike'), 'warn');
   assert.equal(lvl(checkSession(s, { now, history: [h(3, 65)] }), 'spike'), 'ok');
   assert.equal(lvl(checkSession(s, { now, history: [] }), 'spike'), undefined, 'sans historique : on ne dit rien');
+  const climb = { activity: 'climbing_boulder', durationMin: 120, exercises: [ex('run-short', { mode: 'time', block: 'warmup' }), ex('dev-power-blocs', { mode: 'time' })] };
+  assert.equal(lvl(checkSession(climb, { now, history: [h(3, 40)] }), 'spike'), undefined, 'escalade avec footing d’échauffement : pas d’alerte course');
 });
 test('séance vide et données abîmées : pas d’erreur', () => {
   assert.equal(checkSession({}).items[0].id, 'empty');

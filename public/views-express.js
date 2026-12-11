@@ -3,7 +3,7 @@
 // (durée, lieu) se changent d'un toucher, rien d'autre n'est demandé. « Refaire ma dernière séance » et tes séances
 // types se relancent aussi en un toucher.
 import { h, openSheet, closeSheet, toast, chip, relDate } from './ui.js';
-import { S, ACT, ctx, getSeance, ls } from './state.js';
+import { S, ACT, ctx, getSeance, own } from './state.js';
 import { ACTIVITIES } from './model.js';
 import { entryActivity } from './brain.js';
 import { sessionFromHistory } from './live.js';
@@ -11,7 +11,7 @@ import { startPlayer } from './player.js';
 import { EXPRESS_MINUTES, expressSports, expressDefaults, rememberExpress, sessionTypes } from './express-core.js';
 
 const MEM = 'sea:express';
-const memory = () => { const m = ls.get(MEM, {}); return m && typeof m === 'object' ? m : {}; };
+const memory = () => { const m = own.get(MEM, {}); return m && typeof m === 'object' ? m : {}; }; // propre au compte (téléphone partagé)
 const label = (id) => { const a = ctx().activities[id] || ACTIVITIES[id]; return a ? `${a.emoji || ''} ${a.label || id}`.trim() : id; };
 const short = (id) => ({ climbing_boulder: 'Bloc', climbing_route: 'Voie', running: 'Course', conditioning: 'Renfo', strength: 'Muscu' }[id] || label(id));
 
@@ -43,7 +43,7 @@ ACT.xpSport = (el) => {
 ACT.xpSet = (el) => { const k = el.dataset.k; S.xp[k] = k === 'minutes' ? Number(el.dataset.v) : el.dataset.v; sheet(); };
 ACT.xpGo = async () => {
   const q = S.xp; if (!q) return;
-  ls.set(MEM, rememberExpress(memory(), q.sport, q)); closeSheet();
+  own.set(MEM, rememberExpress(memory(), q.sport, q)); closeSheet();
   const { expressSession } = await import('./views-climbplan.js');
   const s = expressSession({ sport: q.sport, minutes: q.minutes, envId: q.envId });
   if (!s?.exercises?.length) { toast('Impossible de préparer cette séance ici : ouvre « Créer une séance » pour la régler.', 5000, 'bad'); return; }

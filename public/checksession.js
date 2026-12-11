@@ -84,7 +84,8 @@ export function checkSession(session = {}, ctx = {}) {
   if (!rows.some((r) => isCool(r.e, r.lib)) && main.length) add('cool', 'info', 'Pas de retour au calme', 'Quelques minutes au calme pour finir : habitude courante (non prouvée pour éviter les courbatures).', 'cool');
 
   // 6. Course : séance bien plus longue que la plus longue des 30 derniers jours (repère par la durée)
-  const running = session.activity === 'running' || rows.some((r) => r.lib?.kind === 'run');
+  // Séance de course seulement (un footing d'échauffement dans une séance d'escalade ne compte pas).
+  const running = session.activity === 'running' || (main.length > 0 && main.every((r) => r.lib?.kind === 'run'));
   const planned = Number(session.durationMin) || 0;
   if (running && planned > 0) {
     const now = ctx.now || Date.now(), month = (ctx.history || []).filter((x) => x?.data?.activity === 'running' && now - (x.startedAt || 0) <= 30 * 864e5 && x.startedAt <= now);

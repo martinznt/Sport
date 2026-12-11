@@ -66,11 +66,11 @@ try {
     await page.click('#main .fuelcard > summary'); const t = await page.locator('#main .fuelcard').innerText();
     assert.match(t, /100 à 140 g/); assert.match(t, /pas un régime ni un avis médical/); assert.match(t, /ISSN 2017/);
   });
-  await step('objectif daté : la page de l’objectif dit si je suis dans les temps', async () => {
+  await step('objectif daté : la page de l’objectif rappelle la date visée', async () => {
     await page.evaluate(async () => { const { putItem } = await import('/state.js'); const d = new Date(Date.now() + 20 * 864e5).toISOString().slice(0, 10);
       putItem('goal', 'g-pace', { type: 'custom', label: 'Courir 10 km', target: 10, current: 1, unit: 'km', deadline: d, status: 'active', startedAt: Date.now() - 20 * 864e5 }); });
     await page.evaluate(() => { location.hash = '#/profile/goals/g-pace'; }); await page.waitForSelector('#main .goalpace');
-    assert.match(await page.locator('#main .goalpace').innerText(), /En retard : 10 % fait, (49|50) % attendu/);
+    assert.match(await page.locator('#main .goalpace').innerText(), /Date visée dans 20 jours/); // objectif « perso » : la date seulement (pas d'avance/retard inventé)
   });
   await step('en-tête : jamais plus large que l’écran, même avec une police large (DejaVu) de 320 à 430 px, sur les 4 onglets et les Paramètres', async () => {
     await page.addStyleTag({ content: '*{font-family:"DejaVu Sans" !important}' });
