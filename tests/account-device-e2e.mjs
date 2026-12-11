@@ -120,7 +120,8 @@ try {
     await page.evaluate(() => { location.hash = '#/settings/main'; }); await page.waitForSelector('[data-act=guestUpgrade]'); await page.click('[data-act=guestUpgrade]');
     await page.waitForSelector('form[data-submit=register]'); await page.fill('[name=username]', 'DeviceGuest'); await page.fill('[name=password]', 'motdepasse1');
     await page.click('form[data-submit=register] button[type=submit]'); await page.waitForSelector('nav.tabs');
-    await page.waitForFunction(async () => { const { S } = await import('/state.js'); return S.loaded && S.user && !S.user.guest; });
+    // Le transfert de l'invité se termine après le chargement (photos puis réglages locaux) : on attend sa fin réelle.
+    await page.waitForFunction(async () => { const { S } = await import('/state.js'); return S.loaded && S.user && !S.user.guest && !S.upgradeGuest; });
     const id = await page.evaluate(async () => (await import('/state.js')).S.user.id), st = await local();
     assert.ok(st.idb.includes(`photos:${id}`) && st.idb.some((k) => k.startsWith(`photos:${id}:`)), 'la photo est passée au nouveau compte');
     assert.deepEqual(st.idb.filter((k) => k.startsWith('photos:guest')), [], 'plus rien sous l’invité');
