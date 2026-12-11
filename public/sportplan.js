@@ -4,6 +4,7 @@
 // Les allures et les charges viennent de TES perfs notées ou de ta cible ; sinon, des repères de ressenti. Rien n'est inventé.
 // Sans DOM, testé.
 import { normalizeEx, uid } from './shared.js';
+import { sessionMinutes } from './engine.js';
 import { METRICS, ACTIVITIES } from './model.js';
 
 /** Famille de chaque sport natif (les sports sans famille gardent le format par exercices). */
@@ -100,6 +101,15 @@ export function targetAdvice(metricId, target, known, ctx) {
 
 /* ───────── Construction d'une partie « travail » ───────── */
 const INT = { easy: 'low', mod: 'mod', hard: 'high', max: 'high' };
+/** 8.38 : une structure qui déborde nettement d'une partie courte est réduite (moins de séries, puis bloc plus court). */
+function shrinkTo(out, T) {
+  const tot = () => sessionMinutes({ exercises: out });
+  if (!out.length || tot() <= T * 1.25 + 2) return;
+  const f = (T + 1) / tot();
+  for (const e of out) if ((e.sets || 1) > 1) e.sets = Math.max(1, Math.floor(e.sets * f));
+  for (const e of out) if (tot() > T * 1.25 + 2 && e.mode === 'time' && (e.sets || 1) === 1 && e.secMin > 120) { e.secMin = Math.max(120, Math.round(e.secMin * (T * 60) / (tot() * 60))); if (e.secMax) e.secMax = e.secMin; e.name = e.name.replace(/\(\d+ min\)/, `(${Math.round(e.secMin / 60)} min)`); }
+}
+
 /**
  * Exercices d'une partie : p = { type: 'work', activity, intensity, minutes, structure, move, target: { metricId, value } }.
  * Retourne { exercises, notes }.
@@ -129,6 +139,7 @@ export function buildWorkPart(p, ctx = {}, { label = '' } = {}) {
       else if (s === 'sprint') out.push(mk('25 m à fond', { mode: 'reps', unit: 'm', repsMin: 25, repsMax: 25, sets: Math.min(12, Math.max(4, Math.floor(T / 1.5))), rest: 45, repSec: 1, intensity: 'high', caps: { vitesse: 1 } }));
       else { const n = Math.max(3, Math.floor((T * 60) / (per100 + 25))); out.push(mk(s === 'allure' && tp ? `100 m${at}` : '100 m soutenu', { mode: 'reps', unit: 'm', repsMin: 100, repsMax: 100, sets: Math.min(20, n), rest: 25, repSec: per100 / 100, note: s === 'allure' && !tp ? 'Note ton objectif de temps pour avoir l’allure exacte.' : 'Récupère 20-30 s au bord.', caps: { endurance_aerobie: 0.6, vitesse: 0.5 } })); }
     }
+    shrinkTo(out, T);
     return { exercises: out, notes };
   }
   // Muscu (charges) et poids du corps (répétitions ou temps) : un mouvement, sa meilleure perf notée, sa cible.
@@ -137,7 +148,8 @@ export function buildWorkPart(p, ctx = {}, { label = '' } = {}) {
   const fit = (rest, work = 30) => Math.min(8, Math.max(2, Math.floor((T * 60) / (rest + work))));
   if (fam === 'load') {
     const kg = (x) => (K ? `${r25(K * x)} kg` : ''), rpe = (reps) => `charge que tu pourrais soulever ${reps + 2} fois`;
-    const set = (label, reps, pct, rest, o = {}) => mk(`${name} — ${label}`, { mode: 'reps', repsMin: reps, repsMax: o.repsMax || reps, sets: o.sets || fit(rest), rest, load: kg(pct) || rpe(reps), repSec: 4, caps: m?.caps || {}, ...o });
+    // Nombre de séries prévu, réduit quand la partie est trop courte pour le faire avec ses repos (8.38).
+    const set = (label, reps, pct, rest, o = {}) => mk(`${name} — ${label}`, { mode: 'reps', repsMin: reps, repsMax: o.repsMax || reps, rest, load: kg(pct) || rpe(reps), repSec: 4, caps: m?.caps || {}, ...o, sets: o.sets > 1 ? Math.min(o.sets, fit(rest)) : o.sets || fit(rest) });
     if (s === 'technique') out.push(set('technique', 5, 0.5, 90, { intensity: 'low', note: 'Léger : amplitude complète, mouvement propre.' }));
     else if (s === 'hypertrophie') out.push(set('4×8-12', 8, 0.7, 90, { repsMax: 12, sets: 4 }));
     else if (s === 'cinq') out.push(set('5×5', 5, 0.8, 150, { sets: 5 }));
@@ -148,6 +160,7 @@ export function buildWorkPart(p, ctx = {}, { label = '' } = {}) {
       if (goal && K && goal <= K * 1.05) out.push(mk(`${name} — essai à ${goal} kg`, { mode: 'reps', repsMin: 1, repsMax: 1, sets: 2, rest: 240, load: `${goal} kg`, repSec: 5, intensity: 'high', note: 'Seulement si le palier à 90 % est passé proprement. Sinon, reste à 90 %.', caps: m?.caps || {} }));
       else out.push(set('singles lourds', 1, 0.92, 210, { sets: 2, note: goal ? `Objectif ${goal} kg : on s’en rapproche par des singles solides${K ? '' : ' (note ton max pour les charges exactes)'}.` : 'Arrête avant l’échec.' }));
     }
+    shrinkTo(out, T);
     if (!K) notes.push(`Charges données au ressenti : note ton max de « ${name} » dans Profil › Records et mesures pour des charges en kg.`);
     return { exercises: out, notes };
   }
@@ -157,9 +170,10 @@ export function buildWorkPart(p, ctx = {}, { label = '' } = {}) {
   const ex = (label, x, rest, o = {}) => mk(`${name}${label ? ' — ' + label : ''}`, time ? { mode: 'time', secMin: rep(x), sets: o.sets || fit(rest, rep(x)), rest, caps: m?.caps || {}, ...o } : { mode: 'reps', repsMin: rep(x), repsMax: rep(x), sets: o.sets || fit(rest), rest, repSec: 3, caps: m?.caps || {}, ...o });
   if (s === 'sousmax') out.push(ex('séries faciles', 0.5, 90, { intensity: 'low', note: 'Jamais jusqu’à l’échec : garde de la réserve.' }));
   else if (s === 'circuit') { out.push(ex('circuit', 0.5, 45)); out.push(mk('Gainage bateau', { mode: 'time', secMin: 30, sets: fit(45, 30), rest: 45, caps: { gainage_anterieur: 1 } })); }
-  else if (s === 'pyramide') [0.2, 0.35, 0.5, 0.35, 0.2].forEach((x) => out.push(ex('', x, 60, { sets: 1 })));
+  else if (s === 'pyramide') [0.2, 0.35, 0.5, 0.35, 0.2].forEach((x, k) => out.push(ex(`pyramide ${k + 1}/5`, x, 60, { sets: 1 })));
   else if (s === 'emom') out.push(ex('EMOM (au début de chaque minute)', 0.35, 30, { sets: Math.min(20, T), note: 'Le reste de la minute sert de repos.' }));
   else { out.push(ex('série max', 1, 180, { sets: 3, intensity: 'high', note: goal ? `Objectif : ${goal}${time ? ' s' : ''}. Note ton meilleur résultat dans Mesures.` : 'Arrête dès que la forme se dégrade.' })); }
+  shrinkTo(out, T);
   if (K == null) notes.push(`Répétitions au ressenti : note ton max de « ${name} » dans Profil › Records et mesures pour des séries sur mesure.`);
   return { exercises: out, notes };
 }

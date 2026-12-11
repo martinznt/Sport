@@ -3,6 +3,8 @@
 import assert from 'node:assert/strict';
 import { sportFamily, sportProposals, sportTargets, bestPerf, paceOf, fmtPace, targetAdvice, buildWorkPart, targetParts, targetLabel, defaultWorkParts, SPORT_STRUCTS } from '../public/sportplan.js';
 import { buildFromParts } from '../public/climbplan.js';
+import { exMinutes } from '../public/engine.js';
+import { env, act, ctxOf } from './fixtures.mjs';
 let n = 0; const ok = (name, fn) => { fn(); n++; console.log('  ✓', name); };
 const ctx = (perfs = []) => ({ perfs, metrics: {}, activities: {}, envs: [], systems: {}, styles: {}, goals: [] });
 
@@ -70,5 +72,18 @@ ok('structure par défaut : le temps choisi est tenu pile, de 10 min à 5 h, cha
     const d = defaultWorkParts(sp, M); assert.equal(d.reduce((t, p) => t + p.minutes, 0), M, `${sp} ${M}`); assert.ok(d.every((p) => p.minutes >= 5), `${sp} ${M}`);
   }
   assert.deepEqual(defaultWorkParts('conditioning', 12).map((p) => p.type), ['warmup', 'work'], 'moins de 20 min : pas de retour au calme séparé');
+});
+ok('8.38 : une partie « travail » choisie par l’app tient sa durée, sans exercice en double ; les parties courtes sont réduites', () => {
+  const salle = env('Salle', ['mat', 'dumbbells', 'barbell', 'rack', 'bench', 'cable', 'pullup_bar'], { type: 'salle' });
+  const c = ctxOf({ items: [act('strength'), act('conditioning'), act('running'), salle] }), E = salle.id;
+  for (const [activity, structure, minutes] of [['strength', 'hypertrophie', 75], ['strength', 'force', 60], ['conditioning', 'pyramide', 35], ['running', 'cotes', 60], ['running', 'seuil', 5], ['strength', 'cinq', 5], ['conditioning', 'circuit', 10]]) {
+    const s = buildFromParts([{ id: 'w', type: 'work', activity, intensity: 'mod', structure, minutes }], c, { envId: E, sport: activity });
+    const m = s.exercises.reduce((t, e) => t + exMinutes(e), 0), names = s.exercises.map((e) => e.name);
+    assert.ok(Math.abs(m - minutes) <= Math.max(6, minutes * 0.25), `${activity} ${structure} ${minutes} min → ${Math.round(m)} min : ${names.join(' | ')}`);
+    assert.equal(new Set(names).size, names.length, names.join(' | '));
+  }
+  // Structure choisie à la main par l'utilisateur : rien n'est ajouté.
+  const picked = buildFromParts([{ id: 'w', type: 'work', activity: 'strength', intensity: 'mod', pick: ['hypertrophie'], minutes: 75 }], c, { envId: E, sport: 'strength' });
+  assert.equal(picked.exercises.length, 1);
 });
 console.log(`${n} tests des séances tous sports OK`);
