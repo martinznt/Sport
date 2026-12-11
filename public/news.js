@@ -12,7 +12,7 @@ export const NEWS = [
     ['progress', 'summary', 'h1', '📈 Tes progrès', 'Historique, records et régularité, calculés seulement à partir de ce que tu fais.'],
   ] },
   { v: '8.1.0', date: '2026-09-22', title: 'Prise en main pour tous', why: 'Un questionnaire pour que l’app s’adapte à toi, un mode invité sans compte, et l’installation comme une vraie application.', steps: [
-    ['settings', 'account', '[data-act=setupAgain]', '🧩 Ton profil sportif', 'Réponds à quelques questions (ou « plus tard ») : sports, niveau, temps, matériel.'],
+    ['profile', 'home', '[data-act=setupAgain]', '🧩 Ton profil sportif', 'Réponds à quelques questions (ou « plus tard ») : sports, niveau, temps, matériel.'],
     ['settings', 'main', '[data-act=installNow]', '📲 Installer l’app', 'Elle s’ouvre en plein écran, depuis l’écran d’accueil de ton téléphone.'],
   ] },
   { v: '8.2.0', date: '2026-09-24', title: 'Plus joli, et un assistant', why: 'Un nouveau look plus léger, et un assistant qui crée la fiche d’un exercice à partir de son nom.', steps: [
@@ -57,7 +57,7 @@ export const NEWS = [
   { v: '8.9.0', date: '2026-09-29', title: 'Une app plus simple à parcourir', why: 'Chaque chose a sa place : la séance du jour en premier, un seul bouton pour créer une séance, des paramètres rangés par rubrique.', steps: [
     ['home', 'dash', '.quick .qa.pri', '🎯 En premier', 'La séance du jour est tout en haut : un toucher et c’est parti.'],
     ['library', 'seances', '[data-act=newChoose]', '＋ Un seul bouton', 'Pour créer une séance : sur mesure, prête, à la main, collée, ou avec un ami. Tout est ici.'],
-    ['home', 'dash', '[data-act=allOpen]', '☰ Menu', 'Toutes les fonctions, rangées par thème, sont dans ce menu.'],
+    ['home', 'dash', '[data-act=findOpen]', '🔍 Rechercher', 'Écris ce que tu cherches (une fonction, un réglage) : la recherche t’y emmène directement.'],
     ['settings', 'main', '.setmenu', '⚙️ Paramètres rangés', 'Une rubrique par ligne : affichage, séance, notifications, données, aide.'],
   ] },
   { v: '8.10.0', date: '2026-09-29', title: 'Des listes claires, sans barres d’onglets', why: 'Bibliothèque, Progrès et Profil prennent le format des paramètres : une rubrique par ligne, une page par rubrique. Et les notifications se cochent « vu ».', steps: [
@@ -227,10 +227,17 @@ export const NEWS = [
   { v:'8.36.0', date:'2026-12-11', title:'Plus simple et mieux rangé', why:'Le site est rangé comme le Livre de recettes, une séance démarre en deux touchers, et l’app vérifie tes séances avec des repères publiés.', steps:[
     ['home','dash','.express','⚡ Séance express','Touche ton sport puis « Commencer » : la séance démarre. Durée et lieu sont ceux de ta dernière fois ; « Refaire ma dernière séance » la relance.'],
     ['','','','🧭 Tout est rangé autrement','En bas : Accueil, Séances, Progrès, Profil. En haut à droite, ⚙️ avec ton nom : les Paramètres et ton compte. En haut à gauche, « ? » : nouveautés et aide.'],
-    ['library','climbplan','','🎯 Le but du jour','En créant une séance, choisis d’abord le sport, le but du jour (force, endurance…), la durée et ta forme. Le reste est dans « Plus de réglages ».'],
+    ['library','climbplan','','🎯 Le but du jour','En créant une séance, choisis d’abord le sport, le but du jour (force, endurance…), la durée et ta forme. Le reste est dans « Autres sports, lieux et horaires ».'],
     ['','','','🔎 Vérifier ma séance','Sur chaque séance : l’app contrôle l’échauffement, l’ordre des exercices, les repos et les hausses de durée en course, avec la source de chaque conseil. Sans IA.'],
     ['','','','🍽️ Manger et boire','Sur chaque séance et à la fin : des repères pour avant et après, calculés avec ton poids s’il est noté. Ce n’est pas un avis médical.'],
     ['','','','🏃 Quatre sports','Escalade, course, renforcement et musculation. La natation et les sports libres sont masqués, rien n’est supprimé : Profil › Mes sports › « Afficher aussi ».'],
+  ] },
+  { v:'8.37.0', date:'2026-12-11', title:'Mises à jour toutes seules, réglages bien rangés', why:'L’app se met à jour seule, sans jamais couper une séance. Les réglages sont rangés sans doublon, les séances longues tiennent vraiment leur durée.', steps:[
+    ['','','','🔄 Mises à jour automatiques','Plus de bouton à toucher : l’app se met à jour seule, au calme, jamais pendant une séance ou une saisie.'],
+    ['settings','display','#main h1','🎨 Affichage réorganisé','Clair ou sombre d’abord, puis taille du texte, couleurs, aide et unités (kg ou lb, allure ou vitesse). Le reste est replié avec un titre qui dit ce qu’il contient.'],
+    ['profile','home','.kicker','🗂️ Profil en trois groupes','Mon entraînement, Mon corps et mes résultats, Mes réponses et mon partage : tout est visible, rien de caché.'],
+    ['','','','⏱️ Séances qui tiennent leur durée','Une séance de 90 minutes dure vraiment 90 minutes, et aucun exercice n’est répété dans l’échauffement ou le retour au calme.'],
+    ['settings','data','','🔎 Ce que le site sait de moi','Dans Paramètres › Données : un résumé clair de ce que le site garde sur toi, et où le changer.'],
   ] },
 ];
 

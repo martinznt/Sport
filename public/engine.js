@@ -290,13 +290,16 @@ const Q_NOT = '(?![A-Za-zÀ-ÿ0-9])';
 const Q_REST = new RegExp(`(?:^|[\\s,;(—–-])(?:repos|r[ée]cup(?:[ée]ration)?|pause)\\s*:?\\s*(\\d+\\s*:\\s*\\d{1,2}|\\d+(?:[.,]\\d+)?\\s*(?:min(?:utes?)?|mn|s(?:ec(?:ondes?)?)?)(?:\\s*\\d{1,2}(?:\\s*s(?:ec)?)?)?|\\d+)${Q_NOT}\\)?`, 'i');
 const Q_SIDE = /\s*(?:\(?\s*(?:par|chaque|\/)\s*(?:jambe|c[oô]t[ée]|bras|main|pied)s?\s*\)?)/i;
 const Q_LOAD = new RegExp(`(?:^|\\s)(?:avec|à|a|@|lest[ée]?(?:\\s+de)?)?\\s*(\\+?\\s*\\d+(?:[.,]\\d+)?\\s*kg)${Q_NOT}|(?:^|\\s)(poids du corps|sans charge)${Q_NOT}`, 'i');
-const Q_SETS = new RegExp(`(\\d+)\\s*(?:[x×*]|s[ée]ries?\\s*(?:de|x|×)?)\\s*(\\d+(?:[.,]\\d+)?)(?:\\s*(?:-|–|à)\\s*(\\d+(?:[.,]\\d+)?))?(?:\\s*(km|m(?:[eè]tres?)?|s(?:ec(?:ondes?)?)?|min(?:utes?)?|mn|r[ée]p(?:[ée]titions?|s)?\\.?|reps?|fois)${Q_NOT}(?:\\s*(\\d{1,2})\\s*(?:s(?:ec)?)?${Q_NOT})?)?`, 'i');
+const Q_SETS = new RegExp(`(\\d+)\\s*(?:[x×*]|fois(?:\\s+de)?|s[ée]ries?\\s*(?:de|x|×)?)\\s*(\\d+(?:[.,]\\d+)?)(?:\\s*(?:-|–|à)\\s*(\\d+(?:[.,]\\d+)?))?(?:\\s*(km|m(?:[eè]tres?)?|s(?:ec(?:ondes?)?)?|min(?:utes?)?|mn|r[ée]p(?:[ée]titions?|s)?\\.?|reps?|fois)${Q_NOT}(?:\\s*(\\d{1,2})\\s*(?:s(?:ec)?)?${Q_NOT})?)?`, 'i');
 // Heures : « 1 h 30 », « 2 heures », « 1,5 h » (heures décimales : jamais lues comme « 5 h » au milieu du nombre), « 2 hours ».
 const Q_HOURS = new RegExp(`(?<![\\d.,])(?:(\\d+)[.,](\\d+)\\s*h(?:eures?|ours?|rs?)?|(\\d+)\\s*h(?:eures?|ours?|rs?)?(?:\\s*(\\d{1,2})(?:\\s*(?:min(?:utes?)?|mn))?)?)${Q_NOT}`, 'i');
 const Q_MIN = new RegExp(`(\\d+(?:[.,]\\d+)?)\\s*(?:min(?:utes?)?|mn)${Q_NOT}(?:\\s*(\\d{1,2})\\s*(?:s(?:ec(?:ondes?)?)?)?${Q_NOT})?`, 'i');
 const Q_SEC = new RegExp(`(\\d+)\\s*(?:s|sec|secondes?)${Q_NOT}`, 'i');
 const Q_DIST = new RegExp(`(\\d+(?:[.,]\\d+)?)\\s*(km|m(?:[eè]tres?)?)${Q_NOT}`, 'i');
 const qNum = (v) => Number(String(v).replace(',', '.'));
+// Travail / repos en secondes : « suspensions 7/3 × 6 », « Tabata burpees 8 × 20s/10s » (7 s d'effort, 3 s de pause).
+const Q_ONOFF = /(?<![\d.,/])(\d{1,3})\s*(?:s|sec)?\s*\/\s*(\d{1,3})\s*(?:s|sec)?(?![\d/])/i;
+const Q_TIMES = /(?:^|\s)(\d{1,2})\s*[x×*](?=\s|$)|(?:^|\s)[x×*]\s*(\d{1,2})(?![\d])/i;
 /** Distance lisible : 1500 m → 1,5 km ; 0,4 km → 400 m. */
 function qDist(v, unit) {
   let n = qNum(v), u = /^k/i.test(unit) ? 'km' : 'm';
@@ -322,7 +325,12 @@ export function parseExerciseLine(line) {
   if ((m = t.match(Q_REST))) { const r = parseRest(m[1]); if (r !== null) out.rest = Math.min(3600, r); t = t.replace(m[0], ' '); }
   if (Q_SIDE.test(t)) { out.perSide = true; t = t.replace(Q_SIDE, ' '); }
   if ((m = t.match(Q_LOAD))) { out.load = (m[1] || m[2]).replace(/\s+/g, ' ').replace(/^\+\s*/, '+').trim(); t = t.replace(m[0], ' '); }
-  if ((m = t.match(Q_SETS))) {
+  const onoff = t.match(Q_ONOFF);
+  if (onoff && Number(onoff[1]) > 0 && Number(onoff[1]) <= 120 && Number(onoff[2]) <= 600 && (/\d\s*[x×*]|[x×*]\s*\d|\d\s*s\b|tabata|suspension|poutre|hang/i.test(t))) {
+    const on = Number(onoff[1]), off = Number(onoff[2]); t = t.replace(onoff[0], ' ');
+    Object.assign(out, { mode: 'time', secMin: on, secMax: on }); if (out.rest == null) out.rest = off;
+    const k = t.match(Q_TIMES); out.sets = k ? Math.max(1, Math.min(30, Number(k[1] || k[2]))) : 1; if (k) t = t.replace(k[0], ' ');
+  } else if ((m = t.match(Q_SETS))) {
     out.sets = Math.max(1, Math.min(30, Number(m[1])));
     const u = norm(m[4] || ''), a = qNum(m[2]), b = m[3] ? qNum(m[3]) : a;
     if (/^(s|sec|secondes?|min|minutes?|mn)$/.test(u)) {
@@ -344,7 +352,7 @@ export function parseExerciseLine(line) {
   } else if ((m = t.match(/^(\d+)\s+(?=[A-Za-zÀ-ÿ])/)) || (m = t.match(/\s(\d+)\s*$/))) {
     const n = Number(m[1]); Object.assign(out, { sets: 1, mode: 'reps', repsMin: n, repsMax: n }); t = t.replace(m[0], ' ');
   }
-  let name = t.replace(/\s+/g, ' ').replace(/^[\s—–:,;.()-]+|[\s—–:,;(-]+$/g, '').replace(/^(?:de|d’|d'|du|des)\s+/i, '').replace(/\s+(?:à|a|avec|de|@)$/i, '').trim();
+  let name = t.replace(/\s+/g, ' ').replace(/\s+,/g, ',').replace(/,\s*,/g, ',').replace(/^[\s—–:,;.()-]+|[\s—–:,;(-]+$/g, '').replace(/^(?:de|d’|d'|du|des)\s+/i, '').replace(/\s+(?:à|a|avec|de|@)$/i, '').trim();
   if (!/[A-Za-zÀ-ÿ]/.test(name)) name = '';
   if (!name) name = out.unit ? `${String(out.repsMax).replace('.', ',')} ${out.unit}` : out.mode === 'time' ? 'Effort' : sentenceCase(raw).slice(0, 80);
   return { name: sentenceCase(name).slice(0, 80), fields: out, understood: Object.keys(out).length > 0 };
@@ -362,7 +370,10 @@ function quickLib(name, hasLoad) {
 export function parseQuickList(text) {
   const exercises = [];
   let place = { block: 'main', part: '' }, parts = 0;
-  for (const line of String(text || '').replace(/\r/g, '').split('\n').slice(0, 80)) {
+  for (let line of String(text || '').replace(/\r/g, '').split('\n').slice(0, 80)) {
+    // « Échauffement : 10 min vélo » : la partie s'ouvre et l'exercice de la même ligne y entre.
+    const inl = String(line || '').match(/^\s*([^:\d]{3,40}?)\s*:\s*(.*\d.*)$/);
+    if (inl && qPart(inl[1]).block !== 'main') { place = qPart(inl[1]); parts++; line = inl[2]; }
     const r = parseExerciseLine(line); if (!r) continue;
     if (r.heading) { place = qPart(r.heading); parts++; continue; }
     if (exercises.length >= 60) break;

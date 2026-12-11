@@ -280,6 +280,21 @@ function selectMain(plan, ctx, pool, o = {}) {
   }
   return { items, targets };
 }
+/** Complète une partie principale trop courte (≥ 15 % sous le budget) avec d'autres exercices compatibles, sans répétition. */
+function topUpMain(plan, ctx, eq, mainExs, mainBudget) {
+  const have = mainExs.reduce((t, e) => t + exMinutes(e), 0);
+  if (!mainExs.length || have >= mainBudget * 0.85) return [];
+  const { ok } = candidates(plan.activityId, ctx, { eq, level: plan.level, light: plan.light, noPlyo: plan.noPlyo, zones: plan.avoidZones || [], levelCap: plan.levelCap ?? null });
+  const used = new Set(mainExs.map((e) => e.libId).filter(Boolean));
+  for (const id of [...Object.values(WARM).flat(), ...Object.values(COOL).flat()]) used.add(id);
+  let { items } = selectMain(plan, ctx, ok, { mainMin: mainBudget - have, exclude: used, salt: 7 });
+  // Rien ne travaille les capacités visées avec ce matériel : on prend les autres capacités utiles à l'activité (gainage, épaules…).
+  if (!items.length) ({ items } = selectMain(plan, ctx, ok, { mainMin: mainBudget - have, exclude: used, salt: 11, targets: relevantCaps(ctx, plan.activityId) }));
+  if (!items.length) return [];
+  fitTime(items, mainBudget - have);
+  for (const it of items) it.ex.why ||= 'Complète la séance pour tenir la durée demandée';
+  return items;
+}
 function fitTime(items, target) {
   const total = () => items.reduce((t, i) => t + exMinutes(i.ex), 0);
   for (let g = 0; g < 40; g++) {
@@ -429,6 +444,14 @@ export function generateFromPlan(plan, ctx) {
       s = a.session; if (a.changes.length) why.push(`Adapté à ${plan.minutes} min : ${a.changes.join(' ; ')}.`);
     }
     exercises = s.exercises;
+    // Sans mur ni pan (escalade à la maison), le générateur d'escalade manque d'exercices : on complète la partie principale.
+    const mainNow = exercises.filter((e) => e.block === 'main');
+    const extra = topUpMain(plan, ctx, eq, mainNow, B.main);
+    if (extra.length) {
+      const lastMain = exercises.lastIndexOf(mainNow.at(-1));
+      exercises = [...exercises.slice(0, lastMain + 1), ...extra.map((i) => ({ ...i.ex, why: 'Complète la séance pour tenir la durée demandée' })), ...exercises.slice(lastMain + 1)];
+      why.push(`Complétée avec ${extra.map((i) => i.lib.name).join(', ')} pour tenir les ${plan.minutes} min demandées.`);
+    }
   } else {
     const { ok, excluded } = candidates(plan.activityId, ctx, { eq, level: plan.level, light: plan.light, noPlyo: plan.noPlyo, zones: plan.avoidZones || [], levelCap: plan.levelCap ?? null });
     for (const e of excluded.filter((e) => Object.keys(e.x.caps || {}).some((c) => plan.distribution.some((d) => d.capId === c && (e.x.caps[c] || 0) >= 0.6))).slice(0, 6)) excludedTxt.push(`${e.x.name} : ${e.why.join(', ')}.`);
@@ -446,8 +469,13 @@ export function generateFromPlan(plan, ctx) {
       if (hint) { it.ex.note = `Dernière fois : ${hint.last}.${hint.next ? ' ' + hint.next + '.' : ''}`; if (hint.load && !it.ex.load) it.ex.load = `${hint.load} kg`; facts.push(`${it.lib.name} — dernière performance : ${hint.last}.`); }
     }
     fitTime(items, B.main);
-    const warmIds = (WARM[plan.activityId] || WARM.custom).filter((id) => byId(id) && byId(id).needs.every((n) => eq.has(n)));
-    const coolIds = plan.light ? ['cd-breath', 'mob-hips'] : (COOL[plan.activityId] || COOL.custom);
+    // Longue séance (90 min…) : si les exercices choisis ne remplissent pas le temps, on complète au lieu de rendre 65 min.
+    const extra = topUpMain(plan, ctx, eq, items.map((i) => i.ex), B.main);
+    if (extra.length) { items.push(...extra); why.push(`Complétée avec ${extra.map((i) => i.lib.name).join(', ')} pour tenir les ${plan.minutes} min demandées.`); }
+    // Un exercice déjà au programme n'est pas répété dans l'échauffement ou le retour au calme.
+    const inMain = new Set(items.map((i) => i.lib.id));
+    const warmIds = (WARM[plan.activityId] || WARM.custom).filter((id) => byId(id) && byId(id).needs.every((n) => eq.has(n)) && !inMain.has(id));
+    const coolIds = (plan.light ? ['cd-breath', 'mob-hips'] : (COOL[plan.activityId] || COOL.custom)).filter((id) => !inMain.has(id));
     const warm = B.warm <= 2 ? buildBlock([warmIds.find((id) => byId(id).mode === 'time') || warmIds[0]].filter(Boolean), 'warmup', B.warm, targets) : buildBlock(warmIds, 'warmup', B.warm, targets);
     const cool = B.cool ? buildBlock(coolIds, 'cool', B.cool, targets) : [];
     // Repos adaptés au profil : plus longs si la forme est basse, courts en circuit (objectif perte de poids).

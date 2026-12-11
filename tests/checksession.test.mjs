@@ -51,3 +51,20 @@ test('les 513 séances du catalogue de l’app ne déclenchent aucun avertisseme
   for (const e of CATALOG) { let s; try { s = buildSession(e); } catch { continue; } for (const i of checkSession(s).items) if (i.level === 'warn') bad.push(`${e.name}: ${i.id}`); }
   assert.deepEqual(bad, []);
 });
+
+test('S4 (11/12) : même muscle très sollicité → repère sourcé ; volume normal → rien', async () => {
+  const { checkSession: c, repairOrder, repairAdd, FIXABLE } = await import('../public/checksession.js');
+  const pecs = c({ exercises: [ex('pushup', { sets: 6 }), ex('pushup', { id: 'b', sets: 4 }), ex('pushup', { id: 'c', sets: 4 })] });
+  const m = pecs.items.find((i) => i.id === 'muscle'); assert.equal(m?.level, 'info'); assert.match(m.text, /pectoraux : 14 séries/); assert.ok(CHECK_SOURCES[m.source]);
+  assert.equal(c({ exercises: [ex('pushup', { sets: 4 }), ex('pullup', { sets: 4 })] }).items.some((i) => i.id === 'muscle'), false);
+  // Réparations en un toucher : ordre (endurance après force, échauffement et retour au calme à leur place), ajout de blocs.
+  const s = { id: 'x', exercises: [ex('wu-pulse', { block: 'warmup' }), ex('arc', { mode: 'time' }), ex('hang-max', { mode: 'time' }), ex('cd-forearm', { block: 'cool' })] };
+  const fixed = repairOrder(s);
+  assert.deepEqual(fixed.exercises.map((e) => e.libId), ['wu-pulse', 'hang-max', 'arc', 'cd-forearm']);
+  assert.notEqual(c(fixed).items.find((i) => i.id === 'order')?.level, 'warn', 'plus d’avertissement après réparation');
+  assert.deepEqual(s.exercises.map((e) => e.libId), ['wu-pulse', 'arc', 'hang-max', 'cd-forearm'], 'l’original n’est pas modifié');
+  const warm = repairAdd({ exercises: [ex('pullup')] }, 'warmup', [ex('wu-pulse', { block: 'main' })]);
+  assert.deepEqual(warm.exercises.map((e) => [e.libId, e.block]), [['wu-pulse', 'warmup'], ['pullup', 'main']]);
+  assert.equal(lvl(c(warm), 'warmup'), 'ok');
+  assert.deepEqual(Object.keys(FIXABLE).sort(), ['cool', 'order', 'warmup']);
+});

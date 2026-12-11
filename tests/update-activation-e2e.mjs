@@ -37,13 +37,15 @@ try {
   await poll(async()=>await activeBuild()==='activation-base','contrôleur initial actif');
   await step('mise à jour demandée pendant install : cache nouveau présent, contrôleur encore ancien, demande conservée après reload',async()=>{
     env.CF_VERSION_METADATA={id:'activation-next'};
+    // Mise à jour automatique : la demande part toute seule (aucun bouton) et la page se recharge pendant l'installation.
+    const reloaded=page.waitForNavigation({timeout:30000});
     await page.evaluate(async()=>{const registration=await navigator.serviceWorker.getRegistration();await registration.update();await window.__seaCheckUpdate();});
     await poll(()=>gateRequests>0,'installation délibérément suspendue');
-    await page.waitForSelector('#updbar [data-act=updNow]');
+    assert.equal(await page.locator('#updbar [data-act=updNow]').count(),0,'pas de bouton à toucher');
+    await reloaded;await page.waitForSelector('nav.tabs');
     const pending=await page.evaluate(async()=>{const registration=await navigator.serviceWorker.getRegistration();return {installing:registration.installing?.state,waiting:!!registration.waiting,cache:await caches.keys()};});
     assert.equal(pending.installing,'installing');assert.equal(pending.waiting,false);assert.ok(pending.cache.some(key=>key.endsWith('activation-next')));
     assert.equal(await activeBuild(),'activation-base');
-    await Promise.all([page.waitForNavigation(),page.click('#updbar [data-act=updNow]')]);await page.waitForSelector('nav.tabs');
     const flag=()=>page.evaluate(()=>Number(sessionStorage.getItem('sea:user-update')));
     assert.ok(Date.now()-await flag()<60000,'demande datée et conservée après le rechargement');
     assert.equal(await activeBuild(),'activation-base');

@@ -61,7 +61,10 @@ function loopCard() {
 }
 function simpleHome() {
   const date = ymd(new Date());
-  return h`${hero()}${loopCard()}${resumeCard()}${expressCard()}${setupCard()}${questionCard()}${installCard()}${agendaDayCards(date)}${activeProgram() ? programCard() : ''}${BLOCK_VIEWS.today()}${creationChoices()}${agendaActions(date)}${BLOCK_VIEWS.command()}${BLOCK_VIEWS.progress()}<details class="card"><summary>Pourquoi ces conseils ?</summary>${impactCard()}${BLOCK_VIEWS.goals()}</details><button class="btn ghost" data-act="homeDetails">Voir tous les détails de l’accueil</button>`;
+  // S-ORG3 (11/12) : l'accueil simple garde l'essentiel, sans doublons : séance express (remplace « Que faire
+  // aujourd'hui ? » et « Express 10 minutes »), ce qui est prévu aujourd'hui, UNE carte pour créer, planifier ou
+  // raconter. Le reste (conseils, progression, commandes) est derrière « Tout l'accueil : conseils, progression, commandes ».
+  return h`${hero()}${loopCard()}${resumeCard()}${expressCard()}${setupCard()}${agendaDayCards(date)}${activeProgram() ? programCard() : ''}${creationChoices()}${agendaActions(date)}${questionCard()}${installCard()}<button class="btn ghost" data-act="homeDetails">Tout l’accueil : conseils, progression, commandes</button>`;
 }
 ACT.homeSimple = () => { S.homeDetails = false; render(); };
 ACT.homeDetails = () => { S.homeDetails = true; render(); };
@@ -92,7 +95,7 @@ function vDash() {
     ? h`<button class="qa pri" data-act="${act}" ${id ? raw(`data-id="${id}"`) : ''}><span class="qi">${ic}</span><span class="qt"><b>${title}</b><small>${sub}</small></span><span class="qgo" aria-hidden="true">▶</span></button>`
     : h`<button class="qa" data-act="${act}" ${id ? raw(`data-id="${id}"`) : ''}><span class="qi">${ic}</span><b>${title}</b><small>${sub}</small></button>`);
   const safe = (b) => () => BLOCK_VIEWS[b]();
-  return h`${!advancedUI() && S.homeDetails ? h`<button class="btn ghost" data-act="homeSimple">Revenir à l’accueil simple</button>` : ''}${resumeCard()}${setupCard()}${installCard()}
+  return h`${!advancedUI() && S.homeDetails ? h`<button class="btn ghost" data-act="homeSimple">‹ Revenir à l’accueil simple</button>` : ''}${resumeCard()}${setupCard()}${installCard()}
     ${loopCard()}
     ${impactCard()}
     <div class="${S.lay?.page === 'home' ? '' : 'home-grid'}">${composePage('home', {

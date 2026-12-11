@@ -94,6 +94,7 @@ try {
     await page.waitForSelector('#player.open [data-act=pDiscard], #player:not(.open)', { state: 'attached' });
     if (await page.locator('#player [data-act=pDiscard]').count()) { await page.click('#player [data-act=pDiscard]'); await page.waitForSelector('#dialog.open [data-dlg="1"]'); await page.click('#dialog.open [data-dlg="1"]'); }
     await page.waitForSelector('#player:not(.open)', { state: 'attached' }); await page.waitForSelector('#updbar', { state: 'visible' });
+    await page.evaluate(async () => { const { S, render } = await import('/state.js'); S.settings.showLayEdit = true; render(); }); // 11/12 : bouton activé dans Affichage
     await go('#/library/seances', '[data-act=layEdit]'); await page.click('[data-act=layEdit]'); await page.waitForSelector('[data-act=layPreview]');
     assert.equal(await page.locator('#updbar').isVisible().catch(() => false), false, 'pas devant « Organiser »');
     await page.click('[data-act=layPreview]'); await page.waitForSelector('[data-act=layBack]');

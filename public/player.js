@@ -19,6 +19,7 @@ import { byId } from './library.js';
 import { exCaps, exMuscles, entryActivity, activeGoals, goalCaps, goalLabel } from './brain.js';
 import { warmupFor, alternatives, replaceExercise } from './generator.js';
 import { plates, withFingerWarm } from './sports.js';
+import { loadOut, fmtLoad, fmtLoadText, loadStepKg } from './units.js';
 import { hrSupported, hrConnect, hrConnected, hrNow, onHr } from './hr.js';
 import { celebrate } from './fx.js';
 import { figure } from './anim.js';
@@ -149,7 +150,7 @@ function finish(aborted) {
   for (const l of p.log.filter((x) => x.sets.length)) {
     const prev = prevBest.get(exKey(l.name)); if (!prev) continue;
     const b = { load: Math.max(0, ...l.sets.map((s) => s.load || 0)), reps: Math.max(0, ...l.sets.map((s) => s.reps || 0)), seconds: Math.max(0, ...l.sets.map((s) => s.seconds || 0)) };
-    if (b.load > prev.load && b.load > 0) p.prs.push(`${l.name} : ${b.load} kg (avant ${prev.load} kg)`);
+    if (b.load > prev.load && b.load > 0) p.prs.push(`${l.name} : ${fmtLoad(b.load, S.settings)} (avant ${fmtLoad(prev.load, S.settings)})`);
     else if (!b.load && b.reps > prev.reps && prev.reps > 0) p.prs.push(`${l.name} : ${b.reps} rép. (avant ${prev.reps})`);
     else if (b.seconds > prev.seconds && prev.seconds > 0) p.prs.push(`${l.name} : ${b.seconds} s (avant ${prev.seconds} s)`);
   }
@@ -194,9 +195,9 @@ function vSet(p) {
   const ex = cur(), t = ex.mode === 'time', working = p.phase === 'work';
   const usesLoad = p.load > 0 || !!String(ex.load || '').trim() || p.hint?.load > 0;
   return h`<div class="row"><div class="figbox">${raw(figure(ex, { size: 84 }))}</div><div class="grow">${ex.part ? h`<div class="tiny acc-t">${ex.part}</div>` : ''}<h1 style="margin:0">${ex.emoji} ${ex.name}</h1><div class="muted">Série ${p.set + 1} / ${ex.sets}${ex.perSide ? ` · côté ${p.side + 1} / 2` : ''}</div>${item('exsetup', setupId(ex))?.setup ? h`<div class="tiny acc-t">⚙️ ${item('exsetup', setupId(ex)).setup}</div>` : ''}</div></div>
-    <div class="center"><b class="presc">${t ? (ex.secMin >= 120 ? fmtDur(ex.secMin) + (ex.secMax !== ex.secMin ? ' à ' + fmtDur(ex.secMax) : '') : rng(ex.secMin, ex.secMax) + ' s') : rng(ex.repsMin, ex.repsMax) + (ex.unit ? ' ' + ex.unit : ' rép.')}</b>${ex.load ? h`<div class="muted">${ex.load}</div>` : ''}${p.hint ? h`<div class="small acc-t">Dernière fois : ${p.hint.last}${p.hint.next ? ' · ' + p.hint.next : ''}</div>` : ''}${ex.rest ? h`<div class="tiny muted">Repos prévu : ${fmtDur(ex.rest)}</div>` : ''}</div>
+    <div class="center"><b class="presc">${t ? (ex.secMin >= 120 ? fmtDur(ex.secMin) + (ex.secMax !== ex.secMin ? ' à ' + fmtDur(ex.secMax) : '') : rng(ex.secMin, ex.secMax) + ' s') : rng(ex.repsMin, ex.repsMax) + (ex.unit ? ' ' + ex.unit : ' rép.')}</b>${ex.load ? h`<div class="muted">${fmtLoadText(ex.load, S.settings)}</div>` : ''}${p.hint ? h`<div class="small acc-t">Dernière fois : ${p.hint.last}${p.hint.next ? ' · ' + p.hint.next : ''}</div>` : ''}${ex.rest ? h`<div class="tiny muted">Repos prévu : ${fmtDur(ex.rest)}</div>` : ''}</div>
     ${working ? h`<div class="timer" id="ptimer">${mmss(Math.max(0, Math.ceil(((p.paused ? p.remaining : p.end - Date.now())) / 1000)))}</div><div class="bar"><i id="pbar2" style="width:0%"></i></div><button class="btn big pri" data-act="pWorkDone">✓ Terminer la série</button>`
-      : h`${t ? stepper('secs', p.secs, 's', 'Durée') : stepper('reps', p.reps, ex.unit || 'rép.', 'Répétitions faites')}${!t && usesLoad ? stepper('load', p.load, 'kg', 'Charge') : ''}${!t && usesLoad && isBarbell(ex) && p.load >= 20 ? h`<div class="tiny muted center">⚖️ ${plates(p.load).text}</div>` : ''}
+      : h`${t ? stepper('secs', p.secs, 's', 'Durée') : stepper('reps', p.reps, ex.unit || 'rép.', 'Répétitions faites')}${!t && usesLoad ? stepper('load', String(loadOut(p.load, S.settings).v).replace('.', ','), loadOut(p.load, S.settings).u, 'Charge') : ''}${!t && usesLoad && isBarbell(ex) && p.load >= 20 ? h`<div class="tiny muted center">⚖️ ${plates(p.load).text}</div>` : ''}
         <button class="btn pri big" data-act="pGo" ${p.paused ? 'disabled' : ''}>${t ? `▶ Démarrer (${mmss(p.secs)})` : '✓ Série faite'}</button>`}
     ${cues(ex, p.s)}`;
 }
@@ -241,7 +242,7 @@ function vQuiz(p) {
     ${(() => { const g = goalsServed(done, c); return g.length ? h`<div class="card ok-b small">🎯 Cette séance a travaillé ce qui compte pour : <b>${g.join(', ')}</b></div>` : ''; })()}
     ${sets ? h`<div class="card"><h3>Questionnaire rapide</h3><p class="tiny muted">Tes réponses affinent ton profil, tes préférences et les prochaines séances. Tout est facultatif.</p>
       <b class="small">Difficulté globale</b><div class="chips">${[[1, '😌 Facile'], [2, '🙂 Bien'], [3, '😅 Costaud'], [4, '🥵 Dur'], [5, '💀 Très dur']].map(([v, l]) => h`<button type="button" class="chip ${q.difficulty === v ? 'on' : ''}" data-act="qDiff" data-v="${v}">${l}</button>`)}</div>
-      <details class="how" ${advancedUI() ? 'open' : ''}><summary>Plus de détails sur ma séance</summary>
+      <details class="how" ${advancedUI() ? 'open' : ''}><summary>Muscles sentis, exercices, ressenti</summary>
       ${muscles.length ? h`<b class="small">Quels muscles as-tu le plus sentis ?</b><div class="chips">${muscles.map((m) => h`<button type="button" class="chip ${q.felt.includes(m) ? 'on' : ''}" data-act="qFelt" data-v="${m}">${MUSCLES[m]?.label || m}</button>`)}</div>` : ''}
       ${done.length > 1 ? h`<b class="small">Exercice le plus difficile ?</b><div class="chips">${done.map((l) => h`<button type="button" class="chip ${q.hardest === l.name ? 'on' : ''}" data-act="qPick" data-k="hardest" data-v="${l.name}">${l.name}</button>`)}</div>
         <b class="small">Exercice le plus facile ?</b><div class="chips">${done.map((l) => h`<button type="button" class="chip ${q.easiest === l.name ? 'on' : ''}" data-act="qPick" data-k="easiest" data-v="${l.name}">${l.name}</button>`)}</div>` : ''}
@@ -265,7 +266,7 @@ Object.assign(ACT, {
   qDiff: (el) => { S.player.quiz.difficulty = Number(el.dataset.v); draw(); },
   qLike: (el) => { S.player.quiz.likes[el.dataset.n] = el.dataset.v; draw(); },
   qAns: (el) => { S.player.quiz.answers[el.dataset.k] = el.dataset.v; draw(); },
-  pAdj: (el) => { const p = S.player, k = el.dataset.k, d = Number(el.dataset.d); if (k === 'reps') p.reps = Math.max(0, p.reps + d); else if (k === 'load') p.load = Math.max(0, Math.round((p.load + d * 0.5) * 10) / 10); else p.secs = Math.max(1, p.secs + d * 5); draw(); },
+  pAdj: (el) => { const p = S.player, k = el.dataset.k, d = Number(el.dataset.d); if (k === 'reps') p.reps = Math.max(0, p.reps + d); else if (k === 'load') p.load = Math.max(0, Math.round((p.load + d * loadStepKg(S.settings)) * 100) / 100); else p.secs = Math.max(1, p.secs + d * 5); draw(); },
   pGo: () => { const p = S.player, ex = cur(); if (p.paused) return; if (ex.mode === 'time') { const now = Date.now(); p.phase = 'work'; p.workStart = now; p.workPausedMs = 0; p.end = now + p.secs * 1000; p.total = p.secs * 1000; p.lastBeep = 0; p.said = ''; beep(880, 120); speak(`${p.secs} secondes, c’est parti.`); draw(); } else { buzz(40); completeSet(0); } },
   pWorkDone: () => { const p = S.player; if (p.paused) clock.resume(p); completeSet(Math.max(1, Math.round((Date.now() - p.workStart - p.workPausedMs) / 1000))); },
   pPause: () => { const p = S.player; if (!p || p.phase === 'done') return; if (p.paused) { const before = p.pauseStart; clock.resume(p); if (p.phase === 'rest') p.restPaused = (p.restPaused || 0) + (Date.now() - before); } else clock.pause(p); draw(); },

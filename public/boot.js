@@ -2,7 +2,7 @@
 // qu'une erreur de démarrage n'affiche jamais un écran blanc (écran d'erreur identifiable + réparation).
 (function () {
   var KEY = 'sea:appearance';
-  var DEFAULTS = { mode: 'dark', palette: 'gres', accent: '', shape: 'squircle', radius: 'soft', size: 'm', density: 'normal', motion: 'on', vibe: 'classique', easy: 'off', cb: 'off', big: 'off', contrast: 'off' };
+  var DEFAULTS = { mode: 'dark', palette: 'gres', accent: '', shape: 'squircle', radius: 'soft', size: 'm', density: 'normal', motion: 'on', vibe: 'classique', easy: 'off', cb: 'off', big: 'off', contrast: 'off', tint: 'noir' };
   function load() {
     try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return Object.assign({}, DEFAULTS); }
   }
@@ -15,11 +15,13 @@
     root.dataset.size = a.size; root.dataset.density = a.density; root.dataset.motion = a.motion;
     // Accessibilité : lecture facile, couleurs adaptées au daltonisme, gros boutons, contraste renforcé.
     root.dataset.easy = a.easy === 'on' ? 'on' : 'off'; root.dataset.cb = a.cb === 'on' ? 'on' : 'off'; root.dataset.big = a.big === 'on' ? 'on' : 'off'; root.dataset.contrast = a.contrast === 'on' ? 'on' : 'off';
+    // Teinte du thème sombre (11/12, comme le Livre de recettes) : noir, marron ou ardoise.
+    root.dataset.tint = /^(noir|marron|ardoise)$/.test(a.tint || '') ? a.tint : 'noir';
     root.dataset.vibe = /^(classique|chaleureux|muscu|nature|minimal|neon)$/.test(a.vibe || '') ? a.vibe : 'classique';
     // Couleur choisie à la main (par-dessus l'ambiance) : prioritaire sur la couleur de l'ambiance.
     if (/^#[0-9a-f]{6}$/i.test(a.accent || '')) root.style.setProperty('--accent', a.accent); else root.style.removeProperty('--accent');
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', dark ? '#000000' : '#f5f5f7');
+    if (meta) meta.setAttribute('content', dark ? ({ marron: '#140f0b', ardoise: '#0e1418' }[root.dataset.tint] || '#000000') : '#f5f5f7');
   }
   function save(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) { /* stockage indisponible */ } apply(a); }
   window.__sea = { load: load, apply: apply, save: save, DEFAULTS: DEFAULTS };

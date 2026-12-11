@@ -41,7 +41,8 @@ try {
     assert.ok(await p.locator('[data-act=setSub][data-id=code]').isVisible(), 'outils techniques visibles directement');
     const actions = await p.locator('main .setrow').evaluateAll((rows) => rows.map((x) => `${x.dataset.act}/${x.dataset.id || ''}`));
     assert.equal(new Set(actions).size, actions.length, 'chaque destination présente une seule fois');
-    assert.equal(actions.length, 20, 'toutes les fonctions existantes sont conservées (19 + Mode maintenance, ajouté après la 8.35)');
+    assert.equal(actions.length, 21, 'toutes les fonctions existantes sont conservées (19 + Mode maintenance après la 8.35 + Icône du site le 11/12/2026)');
+    assert.ok(actions.includes('setSub/icons'), 'icône du site réglée dans Administration');
   });
   await step('administration lisible sur petit écran et bureau, outils accessibles à la demande', async () => {
     for (const [width, height] of [[320, 568], [390, 844], [1280, 900]]) {

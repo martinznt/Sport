@@ -12,7 +12,10 @@ export const CHECK_SOURCES = {
   volume: { label: 'Séries par exercice : ACSM 2009 ; dose-réponse Schoenfeld 2017', url: 'https://pubmed.ncbi.nlm.nih.gov/19204579/', proof: 'position officielle + méta-analyse' },
   spike: { label: 'Une sortie bien plus longue que d’habitude augmente le risque de blessure (Nielsen, 5 205 coureurs)', url: 'https://www.galaxus.ch/en/page/why-the-10-per-cent-rule-in-jogging-is-actually-wrong-40303', proof: 'étude de cohorte (résumé de presse, à relire)' },
   cool: { label: 'Retour au calme : pratique courante', url: '', proof: 'pratique de terrain, non prouvé' },
+  muscle: { label: 'Répartir le volume d’un muscle sur la semaine (dose-réponse : Schoenfeld 2017)', url: 'https://pubmed.ncbi.nlm.nih.gov/27433992/', proof: 'méta-analyse pour la semaine ; le plafond par séance est une pratique de terrain, non prouvée' },
 };
+/** Contrôles qu'un toucher peut réparer (views-check.js) : la séance d'origine n'est modifiée qu'après ce toucher. */
+export const FIXABLE = { warmup: 'Ajouter un échauffement', order: 'Remettre dans le bon ordre', cool: 'Ajouter un retour au calme' };
 
 const WARM_KINDS = new Set(['raise', 'activate', 'mobilize', 'potentiate']);
 const COOL_KINDS = new Set(['cool', 'recovery']);
@@ -83,6 +86,12 @@ export function checkSession(session = {}, ctx = {}) {
   // 5. Retour au calme
   if (!rows.some((r) => isCool(r.e, r.lib)) && main.length) add('cool', 'info', 'Pas de retour au calme', 'Quelques minutes au calme pour finir : habitude courante (non prouvée pour éviter les courbatures).', 'cool');
 
+  // 5 bis. Même muscle très sollicité dans une seule séance (fiches qui indiquent leurs muscles ; muscle principal = le 1er).
+  const perMuscle = {};
+  for (const r of main) { const m = r.lib?.muscles?.[0]; if (m && (rankOf(r.e, r.lib) || 9) <= 3) perMuscle[m] = (perMuscle[m] || 0) + (Number(r.e.sets) || 1); }
+  const heavy = Object.entries(perMuscle).filter(([, n]) => n > 12).sort((a, b) => b[1] - a[1]);
+  if (heavy.length) add('muscle', 'info', 'Même muscle très sollicité', `${heavy.slice(0, 2).map(([m, n]) => `${m} : ${n} séries`).join(' ; ')} dans cette séance. Au-delà d’une douzaine de séries, l’effet en plus est faible et la fatigue grimpe : répartis plutôt sur deux séances dans la semaine.`, 'muscle');
+
   // 6. Course : séance bien plus longue que la plus longue des 30 derniers jours (repère par la durée)
   // Séance de course seulement (un footing d'échauffement dans une séance d'escalade ne compte pas).
   const running = session.activity === 'running' || (main.length > 0 && main.every((r) => r.lib?.kind === 'run'));
@@ -98,4 +107,19 @@ export function checkSession(session = {}, ctx = {}) {
   const order = { warn: 0, info: 1, ok: 2 };
   items.sort((a, b) => order[a.level] - order[b.level]);
   return { items, unknown, known: rows.length - unknown.length, total: rows.length };
+}
+
+/** Réparation « Remettre dans le bon ordre » : l'endurance « cardio » passe après le reste de la partie principale ;
+ *  échauffement et retour au calme gardent leur place ; l'ordre entre exercices de même type ne change pas. */
+export function repairOrder(session = {}) {
+  const exs = [...(session.exercises || [])], slots = [], main = [];
+  exs.forEach((e, i) => { const lib = libOf(e); if (!isWarm(e, lib) && !isCool(e, lib)) { slots.push(i); main.push({ e, end: isEndurance(lib) }); } });
+  const sorted = [...main.filter((x) => !x.end), ...main.filter((x) => x.end)];
+  slots.forEach((i, k) => { exs[i] = sorted[k].e; });
+  return { ...session, exercises: exs };
+}
+/** Ajoute un bloc (échauffement au début, retour au calme à la fin) sans toucher aux exercices existants. */
+export function repairAdd(session = {}, block, list = []) {
+  const exs = session.exercises || [], add = list.map((e) => ({ ...e, block }));
+  return { ...session, exercises: block === 'warmup' ? [...add, ...exs] : [...exs, ...add] };
 }

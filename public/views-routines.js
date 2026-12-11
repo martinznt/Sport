@@ -27,7 +27,7 @@ export function vRoutines() {
       ${byId(adv.libId) ? h`<p class="tiny muted">Exercice conseillé : ${byId(adv.libId).emoji} ${byId(adv.libId).name}.</p>` : ''}</section>` : ''}`;
 }
 
-/** Fiche d'une phase : l'essentiel d'abord (nom, sport, moment, durée, contenu), le reste dans « Plus d'options ». */
+/** Fiche d'une phase : l'essentiel d'abord (nom, sport, moment, durée, contenu), le reste dans « Effort, emoji, matériel et note ». */
 function sheet(r = {}) {
   const lib = [...LIBRARY].sort((a, b) => a.name.localeCompare(b.name)), text = r.text ? 'text' : r.libId || !r.id ? 'ex' : 'time';
   openSheet(h`<h2 style="margin:0">${r.id ? 'Modifier la phase' : 'Nouvelle phase'}</h2>
@@ -44,7 +44,7 @@ function sheet(r = {}) {
       <label class="chk"><input type="radio" name="content" value="text" ${text === 'text' ? 'checked' : ''}> Pas d’exercice : juste une consigne</label>
       <textarea name="text" maxlength="600" rows="3" placeholder="Ex. Spray wall libre : invente des passages courts, un essai toutes les 2 à 3 minutes.">${r.text || ''}</textarea>
       <label class="chk"><input type="radio" name="content" value="time" ${text === 'time' ? 'checked' : ''}> Juste un temps chronométré</label>
-      <details class="how mini"><summary>Plus d’options</summary><div class="stack">
+      <details class="how mini"><summary>Effort, emoji, matériel et note</summary><div class="stack">
         <label>Effort<select name="effort">${Object.entries(EFFORT).map(([k, t]) => h`<option value="${k}" ${(r.effort || 'mod') === k ? 'selected' : ''}>${t}</option>`)}</select></label>
         <label>Emoji<input name="emoji" maxlength="8" value="${r.emoji || ''}" placeholder="🧩" style="max-width:90px"></label>
         <span class="kicker">Matériel nécessaire <span class="tiny muted">(signalé s’il manque dans le lieu)</span></span>

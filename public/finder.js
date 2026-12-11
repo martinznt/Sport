@@ -8,7 +8,7 @@ const E = (kind, icon, title, sub, to, keys = '', extra = {}) => ({ kind, icon, 
 /** Paramètres : chaque réglage, sur la page où il se trouve (sel = l'élément à mettre en lumière). */
 export const SETTINGS_INDEX = [
   E('setting', '🌙', 'Thème sombre ou clair', 'Affichage', 'settings/display', 'mode nuit jour clair sombre couleur fond noir blanc', { sel: '[data-k=mode]' }),
-  E('setting', '🖼️', 'Icône de l’application', 'Affichage', 'settings/display', 'icone icon app application accueil telephone installer installation android iphone pwa sobre dore', { sel: '#app-icons' }),
+  E('setting', '🖼️', 'Icône de l’application', 'Administration', 'settings/icons', 'icone icon app application accueil telephone installer installation android iphone pwa sobre dore', { sel: '#site-icon' }),
   E('setting', '🎨', 'Ambiance', 'Affichage', 'settings/display', 'style look chaleureux muscu neon nature minimal apparence', { sel: '.vibes' }),
   E('setting', '🖍️', 'Couleur principale', 'Affichage', 'settings/display', 'couleur accent palette or bleu vert rouge rose violet', { sel: '.palette' }),
   E('setting', '🔠', 'Taille du texte', 'Affichage', 'settings/display', 'police grand petit lisible ecriture zoom', { sel: '[data-act=a11ySize]' }),
@@ -45,7 +45,6 @@ export const SETTINGS_INDEX = [
   E('setting', '🚪', 'Se déconnecter', 'Compte', 'settings/account', 'deconnexion quitter compte', { sel: '[data-act=logout]' }),
   E('setting', '🔑', 'Changer le mot de passe', 'Compte', 'settings/account', 'mot de passe password securite', { sel: '[data-act=chpass]' }),
   E('setting', '🗑️', 'Supprimer mon compte', 'Compte', 'settings/account', 'supprimer effacer compte donnees', { sel: '[data-act=delAccount]' }),
-  E('setting', '🧩', 'Mon profil sportif (questions)', 'Paramètres', 'settings/account', 'profil questionnaire niveau sports refaire', { sel: '[data-act=setupAgain]' }),
   E('setting', '📲', 'Installer l’application', 'Paramètres', 'settings/main', 'installer application ecran accueil telephone iphone ipad android ordinateur safari chrome samsung raccourci icone', { sel: '[data-act=installNow]' }),
 ];
 /** Fonctions de l'app (onglets, rubriques, outils). act = action à lancer ; to = page/sous-page. */
@@ -78,6 +77,7 @@ export const FEATURE_INDEX = [
   E('feature', '🧪', 'Lab (expériences)', 'Mon analyse', 'progress/lab', 'graphique courbe lab details', {}),
   E('feature', '📸', 'Bilan du mois', 'Progrès', '', 'bilan mois image partager recap', { act: 'recapOpen' }),
   E('feature', '🫀', 'Mon corps', 'Profil', 'profile/body', 'age poids taille silhouette forme corps pesee', {}),
+  E('feature', '🧩', 'Mon profil sportif (questions)', 'Profil', 'profile/home', 'profil questionnaire niveau sports refaire', { sel: '[data-act=setupAgain]' }),
   E('feature', '📋', 'Mon bilan physique', 'Profil', 'profile/bilan', 'bilan physique condition tests reperes questionnaire forme', {}),
   E('feature', '🏅', 'Mes sports', 'Profil', 'profile/activities', 'sport activites categories', {}),
   E('feature', '🎯', 'Objectifs', 'Profil', 'profile/goals', 'objectif but perte de poids figure front lever', {}),

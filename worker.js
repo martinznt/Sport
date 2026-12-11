@@ -38,7 +38,7 @@ import { searchAdmin } from './server/admin-search.js';
 import { cleanExternal, externalOf } from './public/external.js';
 import { stravaRoute } from './server/strava.js';
 
-const APP_VERSION = '8.36.0';
+const APP_VERSION = '8.37.0';
 const SESSION_DAYS = 365;           // on reste connecté 1 an (renouvelé à l'usage)
 const PBKDF2_ITERATIONS = 100000;   // maximum autorisé sur Workers
 const DAY = 86400000;
@@ -47,7 +47,7 @@ const MAX_ITEMS_PER_USER = 20000;
 
 // Seuls ces fichiers sont servis publiquement (worker.js, wrangler.json, README, tests… restent privés).
 // tests/assets.test.mjs vérifie que chaque module importé par le navigateur figure ici ET dans le précache du Service Worker.
-const PUBLIC_FILES = new Set(['/external.js', '/pathlinks.js', '/sportprefs.js', '/v1.js', '/express-core.js', '/views-express.js', '/checksession.js', '/views-check.js', '/fuel.js', '/goalpace.js', '/library-howto.js', '/choices.js', '/views-choices.js', '/backup.js', '/integrations.js', '/views-integrations.js', '/', '/index.html', '/style.css', '/boot.js', '/app.js', '/ui.js', '/state.js', '/views-home.js', '/views-progress.js', '/views-library.js', '/views-profile.js', '/views-settings.js', '/views-setup.js', '/install.js', '/questions.js', '/views-ai.js', '/tour.js', '/move.js', '/news.js', '/hr.js', '/fx.js', '/anim.js', '/timer.js', '/sound.js', '/climb.js', '/views-climb.js', '/motivation.js', '/views-motiv.js', '/program.js', '/views-program.js', '/views-coach.js', '/reminders.js', '/ics.js', '/layout.js', '/body.js', '/body-rules.js', '/intentions.js', '/views-gen.js', '/inbox.js', '/sources.js', '/srcui.js', '/catalog.js', '/views-catalog.js', '/qr.js', '/share.js', '/duo.js', '/scene.js', '/i18n.js', '/format.js', '/finder.js', '/find-ui.js', '/global.js', '/content.js', '/help.js', '/merge.js', '/sfilter.js', '/explain.js', '/climbplan.js', '/views-climbplan.js', '/surprise.js', '/guide.js', '/goaldone.js', '/nav.js', '/places.js', '/picker.js', '/hints.js', '/sportplan.js', '/catchup.js', '/phase.js', '/phaseplan.js', '/adminlist.js', '/sessionmeta.js', '/views-studio.js', '/intents.js', '/filters.js', '/budget.js', '/sessionchain.js', '/whatif.js', '/dna.js', '/strategy.js', '/knowledge.js', '/sessionedit.js', '/assess.js', '/views-assistant.js', '/loop.js', '/fit.js', '/aimplan.js', '/physique.js', '/pagetour.js', '/adapt.js', '/views-adapt.js', '/group.js', '/views-group.js', '/bodycomp.js', '/coachbrain.js', '/views-forme.js', '/agenda.js', '/experience.js', '/views-agenda.js', '/views-experience.js', '/planning.js', '/views-planning.js', '/live.js', '/sports.js', '/views-sports.js', '/story.js', '/views-story.js', '/views-community.js', '/demo.js', '/catgen.js', '/gym.js', '/routines.js', '/views-routines.js', '/views-maintenance.js', '/stretch.js', '/views-stretch.js', '/shots.js', '/views-goalwizard.js', '/views-gym.js', '/library-more.js', '/player.js',
+const PUBLIC_FILES = new Set(['/external.js', '/pathlinks.js', '/sportprefs.js', '/v1.js', '/express-core.js', '/views-express.js', '/units.js', '/helplevel.js', '/update-gate.js', '/aboutme.js', '/checksession.js', '/views-check.js', '/fuel.js', '/goalpace.js', '/library-howto.js', '/choices.js', '/views-choices.js', '/backup.js', '/integrations.js', '/views-integrations.js', '/', '/index.html', '/style.css', '/boot.js', '/app.js', '/ui.js', '/state.js', '/views-home.js', '/views-progress.js', '/views-library.js', '/views-profile.js', '/views-settings.js', '/views-setup.js', '/install.js', '/questions.js', '/views-ai.js', '/tour.js', '/move.js', '/news.js', '/hr.js', '/fx.js', '/anim.js', '/timer.js', '/sound.js', '/climb.js', '/views-climb.js', '/motivation.js', '/views-motiv.js', '/program.js', '/views-program.js', '/views-coach.js', '/reminders.js', '/ics.js', '/layout.js', '/body.js', '/body-rules.js', '/intentions.js', '/views-gen.js', '/inbox.js', '/sources.js', '/srcui.js', '/catalog.js', '/views-catalog.js', '/qr.js', '/share.js', '/duo.js', '/scene.js', '/i18n.js', '/format.js', '/finder.js', '/find-ui.js', '/global.js', '/content.js', '/help.js', '/merge.js', '/sfilter.js', '/explain.js', '/climbplan.js', '/views-climbplan.js', '/surprise.js', '/guide.js', '/goaldone.js', '/nav.js', '/places.js', '/picker.js', '/hints.js', '/sportplan.js', '/catchup.js', '/phase.js', '/phaseplan.js', '/adminlist.js', '/sessionmeta.js', '/views-studio.js', '/intents.js', '/filters.js', '/budget.js', '/sessionchain.js', '/whatif.js', '/dna.js', '/strategy.js', '/knowledge.js', '/sessionedit.js', '/assess.js', '/views-assistant.js', '/loop.js', '/fit.js', '/aimplan.js', '/physique.js', '/pagetour.js', '/adapt.js', '/views-adapt.js', '/group.js', '/views-group.js', '/bodycomp.js', '/coachbrain.js', '/views-forme.js', '/agenda.js', '/experience.js', '/views-agenda.js', '/views-experience.js', '/planning.js', '/views-planning.js', '/live.js', '/sports.js', '/views-sports.js', '/story.js', '/views-story.js', '/views-community.js', '/demo.js', '/catgen.js', '/gym.js', '/routines.js', '/views-routines.js', '/views-maintenance.js', '/stretch.js', '/views-stretch.js', '/shots.js', '/views-goalwizard.js', '/views-gym.js', '/library-more.js', '/player.js',
   '/objectivelinks.js', '/engine.js', '/library.js', '/shared.js', '/items.js', '/model.js', '/grading.js', '/brain.js', '/estimate.js', '/generator.js', '/csv.js', '/search.js', '/anatomy.js', '/commands.js', '/outbox.js',
   '/sw.js', '/manifest.json', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/badge-96.png', '/robots.txt',
   '/app-icon-seances-v1-badge-96.png', '/app-icon-gold-v1-badge-96.png', '/app-icon-slate-v1-badge-96.png', '/app-icon-white-v1-badge-96.png', '/app-icon-forest-v1-badge-96.png', '/app-icon-ocean-v1-badge-96.png', '/app-icon-climb-v1-badge-96.png', '/app-icon-route-v1-badge-96.png', '/app-icon-rope-v1-badge-96.png', '/app-icon-mono-v1-badge-96.png', '/app-icon-terra-v1-badge-96.png', '/app-icons.js', '/app-icons.css', '/icon-art.js', '/admin-search.js', '/app-icon-seances-v1-180.png', '/app-icon-seances-v1-192.png', '/app-icon-seances-v1-512.png', '/app-icon-seances-v1-maskable-512.png', '/manifest-icons-seances-v1.json', '/app-icon-gold-v1-180.png', '/app-icon-gold-v1-192.png', '/app-icon-gold-v1-512.png', '/app-icon-gold-v1-maskable-512.png', '/manifest-icons-gold-v1.json', '/app-icon-slate-v1-180.png', '/app-icon-slate-v1-192.png', '/app-icon-slate-v1-512.png', '/app-icon-slate-v1-maskable-512.png', '/manifest-icons-slate-v1.json', '/app-icon-white-v1-180.png', '/app-icon-white-v1-192.png', '/app-icon-white-v1-512.png', '/app-icon-white-v1-maskable-512.png', '/manifest-icons-white-v1.json', '/app-icon-forest-v1-180.png', '/app-icon-forest-v1-192.png', '/app-icon-forest-v1-512.png', '/app-icon-forest-v1-maskable-512.png', '/manifest-icons-forest-v1.json', '/app-icon-ocean-v1-180.png', '/app-icon-ocean-v1-192.png', '/app-icon-ocean-v1-512.png', '/app-icon-ocean-v1-maskable-512.png', '/manifest-icons-ocean-v1.json', '/app-icon-climb-v1-180.png', '/app-icon-climb-v1-192.png', '/app-icon-climb-v1-512.png', '/app-icon-climb-v1-maskable-512.png', '/manifest-icons-climb-v1.json', '/app-icon-route-v1-180.png', '/app-icon-route-v1-192.png', '/app-icon-route-v1-512.png', '/app-icon-route-v1-maskable-512.png', '/manifest-icons-route-v1.json', '/app-icon-rope-v1-180.png', '/app-icon-rope-v1-192.png', '/app-icon-rope-v1-512.png', '/app-icon-rope-v1-maskable-512.png', '/manifest-icons-rope-v1.json', '/app-icon-mono-v1-180.png', '/app-icon-mono-v1-192.png', '/app-icon-mono-v1-512.png', '/app-icon-mono-v1-maskable-512.png', '/manifest-icons-mono-v1.json', '/app-icon-terra-v1-180.png', '/app-icon-terra-v1-192.png', '/app-icon-terra-v1-512.png', '/app-icon-terra-v1-maskable-512.png', '/manifest-icons-terra-v1.json']);
@@ -322,6 +322,16 @@ function roleFor(p, m) {
   if (p.startsWith('/api/admin/studio') || p.startsWith('/api/admin/versions') || p.startsWith('/api/admin/global') || p.startsWith('/api/admin/proposals') || p.startsWith('/api/admin/intents')) return 'content';
   return null; // journal : tout administrateur peut le lire
 }
+/** Lecture seule (revue du 11/12) : qui demande, sans prolonger la session ni écrire la dernière visite — sinon le
+ *  prolongement serait « consommé » ici sans renvoyer le cookie, et la session finirait par expirer trop tôt. */
+async function viewerOf(request, env) {
+  const token = cookiesOf(request).session;
+  if (!token) return null;
+  try {
+    const row = await db(env, 'SELECT u.id,u.is_admin FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?', await sha(token), Date.now()).first();
+    return row ? { user: { id: row.id, isAdmin: !!row.is_admin } } : null;
+  } catch { return null; }
+}
 async function authenticate(request, env) {
   const token = cookiesOf(request).session;
   if (!token) return null;
@@ -451,7 +461,7 @@ async function handleApi(request, env, url) {
     if (!(await mayEnter(env, maint, a, !!env.EDIT_PASSWORD))) return json({ ok: false, error: maint.message, maintenance: true, message: maint.message, since: maint.since, signedIn: !!a, needsAdminPassword: !!a?.user.isAdmin && !!env.EDIT_PASSWORD }, 503, { 'Cache-Control': 'no-store' });
   }
   // Contenu modifié par les administrateurs pour tous les comptes : lisible par tout le monde (même sans compte).
-  if (p === '/api/global' && m === 'GET') return globalList(env);
+  if (p === '/api/global' && m === 'GET') return globalList(env, await viewerOf(request, env));
   // 8.35 : « Voir le passage » des sources (lisible sans compte, comme les sources elles-mêmes). Chaque passage est lu
   // une fois sur PubMed puis gardé 30 jours ; un échec est retenu 1 jour (pas de relance en boucle).
   if (p === '/api/sources/passages' && m === 'GET') {
@@ -600,6 +610,13 @@ async function routeAuthed(request, env, url, auth, secure) {
     if (m === 'DELETE') { const r = await db(env, 'DELETE FROM user_exercises WHERE id=? AND user_id=?', x[1], u.id).run(); if (!r.meta?.changes) return fail('Exercice introuvable.', 404); return json({ ok: true }); }
   }
 
+  // S8 (11/12) : un administrateur peut couper l'assistant ou le partage pour un compte (sans IA ni code).
+  if (!u.isAdmin && ((p.startsWith('/api/ai/') && p !== '/api/ai/status') || (m === 'POST' && (p === '/api/shared' || p === '/api/proposals')))) {
+    const row = await db(env, "SELECT data_json FROM global_content WHERE kind='block' AND id=? AND hidden=0", u.id).first();
+    const b = safeParse(row?.data_json || '{}') || {};
+    if (b.ai && p.startsWith('/api/ai/')) return fail('L’administrateur a désactivé l’assistant pour ton compte. Les formulaires restent disponibles.', 403);
+    if (b.share && !p.startsWith('/api/ai/')) return fail('L’administrateur a désactivé le partage et les propositions pour ton compte.', 403);
+  }
   // Séances partagées : bibliothèque commune (scope common) et séances publiques (scope public).
   if (p === '/api/shared' && m === 'GET') return sharedList(url, env, u);
   if (p === '/api/shared' && m === 'POST') return sharedCreate(request, env, u);
@@ -708,7 +725,7 @@ async function routeAuthed(request, env, url, auth, secure) {
       if (await limited(env, 'ai-test:' + u.id, 3, 600000)) return fail('Trois tests par dix minutes suffisent. Réessaie plus tard.', 429);
       const started = Date.now();
       try {
-        const raw = await runAI(env, { max_tokens: 100, temperature: 0, messages: [{ role: 'system', content: 'Réponds uniquement avec un objet JSON {"reply":"L’IA est disponible."}.' }, { role: 'user', content: 'Vérifie que tu peux répondre en français.' }] }, { timeoutMs: 15000 });
+        const raw = await runAI(env, { max_tokens: 100, temperature: 0, messages: [{ role: 'system', content: 'Réponds uniquement avec un objet JSON {"reply":"L’IA est disponible."}.' }, { role: 'user', content: 'Vérifie que tu peux répondre en français.' }] }, { timeoutMs: 15000, noFallback: true });
         const value = extractJson(raw)?.reply;
         if (value !== 'L’IA est disponible.') return fail('Le modèle n’a pas renvoyé la réponse de test attendue. Choisis l’autre modèle ou réessaie.', 502);
         return json({ ok: true, status: 'ok', reply: 'L’IA est disponible.', testScope: 'connection_only', sources: [{ id: 'server/connection-test', label: 'Réponse reçue au test de connexion ; exactitude des conseils non testée', kind: 'app' }], elapsedMs: Date.now() - started, ...await aiStatus(env) });
@@ -911,7 +928,10 @@ async function register(request, env, secure) {
   if (taken) return fail('Pseudo ou e-mail déjà utilisé.', 409);
   const { salt, hash } = await newPassword(password), now = Date.now(), id = uid();
   await db(env, 'INSERT INTO users(id,username,email,password_hash,password_salt,created_at,updated_at) VALUES(?,?,?,?,?,?,?)', id, username, email, hash, salt, now, now).run();
-  await db(env, "INSERT INTO user_data(user_id,seances_json,settings_json,favorites_json,goals_json,updated_at,v2_migrated) VALUES(?,?,?,?,?,?,1)", id, '{"items":[],"tomb":{}}', '{}', '[]', '{}', now).run();
+  // S8 : réglages par défaut choisis par les administrateurs pour les nouveaux comptes (le compte peut tout changer ensuite).
+  const defRow = await db(env, "SELECT data_json FROM global_content WHERE kind='defaults' AND id='settings' AND hidden=0").first().catch(() => null);
+  const defaults = cleanSettings(safeParse(defRow?.data_json || '{}')?.settings || {});
+  await db(env, "INSERT INTO user_data(user_id,seances_json,settings_json,favorites_json,goals_json,updated_at,v2_migrated) VALUES(?,?,?,?,?,?,1)", id, '{"items":[],"tomb":{}}', JSON.stringify(defaults), '[]', '{}', now).run();
   await db(env, 'INSERT OR IGNORE INTO profiles(user_id,updated_at) VALUES(?,?)', id, now).run();
   await migrateLegacyForFirstUser(env, id);
   await revokePresented(request, env);
@@ -1088,12 +1108,15 @@ function cleanSettings(o) {
   if (o.equipment && typeof o.equipment === 'object') out.equipment = Object.fromEntries(['wall', 'hangboard', 'bar', 'dips', 'weights', 'band'].map((k) => [k, bool(o.equipment[k])]));
   if (o.avoid && typeof o.avoid === 'object') out.avoid = Object.fromEntries(['fingers', 'shoulders', 'elbows', 'knees', 'wrists', 'back', 'ankles'].map((k) => [k, bool(o.avoid[k])]));
   if (Array.isArray(o.climbingLogs)) out.climbingLogs = o.climbingLogs.slice(0, 500).map((x) => ({ id: str(x?.id, 64) || uid(), date: clamp(x?.date, 0, 9e15, Date.now()), type: str(x?.type, 30), grade: str(x?.grade, 20), result: ['send', 'attempt', 'flash', 'top', 'fail', 'work'].includes(x?.result) ? x.result : 'attempt', attempts: clamp(x?.attempts, 1, 999, 1), style: str(x?.style, 60), note: str(x?.note, 500) }));
-  for (const k of ['sound', 'vibration', 'voice', 'keepAwake', 'handsFree', 'onboarded', 'autoBase', 'bigMode', 'autoWarm', 'season', 'redMode']) if (k in o) out[k] = bool(o[k]);
+  for (const k of ['sound', 'vibration', 'voice', 'keepAwake', 'handsFree', 'onboarded', 'autoBase', 'bigMode', 'autoWarm', 'season', 'redMode', 'showLayEdit']) if (k in o) out[k] = bool(o[k]);
   if ('soundStyle' in o) out.soundStyle = ['bip', 'cloche', 'bois', 'doux'].includes(o.soundStyle) ? o.soundStyle : 'bip';
   if ('notifSound' in o) out.notifSound = ['aucun', 'bip', 'cloche', 'bois', 'doux'].includes(o.notifSound) ? o.notifSound : 'doux';
   if ('volume' in o) out.volume = clamp(o.volume, 0, 100, 60);
   if ('interfaceMode' in o) out.interfaceMode = o.interfaceMode === 'advanced' ? 'advanced' : 'simple';
   if ('lang' in o) out.lang = ['fr', 'en'].includes(o.lang) ? o.lang : 'fr';
+  if ('helpLevel' in o) out.helpLevel = ['full', 'light', 'none'].includes(o.helpLevel) ? o.helpLevel : 'full';
+  if ('units' in o) out.units = o.units === 'imperial' ? 'imperial' : 'metric'; // S11 : affichage seulement, données en kg/km
+  if ('pace' in o) out.pace = o.pace === 'speed' ? 'speed' : 'pace';
   if ('defaultRest' in o) out.defaultRest = clamp(o.defaultRest, 0, 600, 60);
   if ('defaultMinutes' in o) out.defaultMinutes = clamp(o.defaultMinutes, 5, 300, 30);
   if (o.sportProfile && typeof o.sportProfile === 'object') out.sportProfile = o.sportProfile; // ancien format conservé tel quel (lecture seule)
@@ -1559,9 +1582,10 @@ async function duoRoom(request, env, u, code, join, m) {
 }
 
 /* ═════════════ Contenu global (administrateurs) ═════════════ */
-async function globalList(env) {
+async function globalList(env, viewer = null) {
   const r = (await db(env, 'SELECT g.kind,g.id,g.data_json,g.hidden,g.updated_at,us.username FROM global_content g LEFT JOIN users us ON us.id=g.updated_by ORDER BY g.updated_at').all()).results || [];
-  const items = r.map((x) => ({ kind: x.kind, id: x.id, hidden: !!x.hidden, data: x.hidden ? null : safeParse(x.data_json), updatedAt: x.updated_at, by: x.username || '' })).filter((x) => x.hidden || x.data);
+  // S8 : les blocages par compte ne sont visibles que par les administrateurs et par la personne concernée.
+  const items = r.filter((x) => x.kind !== 'block' || viewer?.user?.isAdmin || x.id === viewer?.user?.id).map((x) => ({ kind: x.kind, id: x.id, hidden: !!x.hidden, data: x.hidden ? null : safeParse(x.data_json), updatedAt: x.updated_at, by: x.username || '' })).filter((x) => x.hidden || x.data);
   return new Response(JSON.stringify({ ok: true, ver: Math.max(0, ...items.map((x) => x.updatedAt)), items }), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-cache' } });
 }
 async function globalPut(request, env, u, kind, id) {

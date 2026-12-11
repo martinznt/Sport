@@ -194,8 +194,12 @@ export async function customAppIconsRoute(request,env) {
 }
 
 /** Résout uniquement une préférence appartenant au destinataire ; jamais un token d'un autre compte. */
+const builtinIcon=(id)=>({id,icon:'/app-icon-'+id+'-v1-192.png',large:'/app-icon-'+id+'-v1-512.png',apple:'/app-icon-'+id+'-v1-180.png',maskable:'/app-icon-'+id+'-v1-maskable-512.png',badge:'/app-icon-'+id+'-v1-badge-96.png',manifest:'/manifest-icons-'+id+'-v1.json'});
+/** 11/12 (Martin) : l'icône est la même pour tous (Administration, « Sommet doré » par défaut) ; seul un administrateur garde un choix personnel. */
+async function siteIcon(env){try{const r=env.DB?await q(env,"SELECT data_json,hidden FROM global_content WHERE kind='appicon' AND id='site'").first():null;const id=r&&!r.hidden?JSON.parse(r.data_json||'{}').appIcon:'';return builtinIcon(BUILTINS.has(id)?id:'gold');}catch{return builtinIcon('gold');}}
 export async function resolveAppIconSelection(env,userId,{kind='app'}={}) {
-  const fallback={id:'seances',icon:'/app-icon-seances-v1-192.png',large:'/app-icon-seances-v1-512.png',apple:'/app-icon-seances-v1-180.png',maskable:'/app-icon-seances-v1-maskable-512.png',badge:'/app-icon-seances-v1-badge-96.png',manifest:'/manifest-icons-seances-v1.json'};
+  const fallback=await siteIcon(env);
+  if(userId&&env.DB){const u=await q(env,'SELECT is_admin FROM users WHERE id=?',userId).first().catch(()=>null);if(!u?.is_admin)return fallback;}
   if(!userId||!env.DB)return fallback;
   const row=await q(env,"SELECT data_json FROM user_items WHERE user_id=? AND collection='config' AND id=? AND deleted=0",userId,kind==='notification'?'notification-icon':'app-icon').first();
   let preference;try{preference=JSON.parse(row?.data_json||'{}');}catch{return fallback;}

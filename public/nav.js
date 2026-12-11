@@ -1,5 +1,6 @@
 // nav.js — « ‹ Retour à … » : quand un raccourci emmène ailleurs (ajouter un objectif, un lieu, un exercice…),
 // un bouton en haut de la page ramène à l'endroit d'où l'on vient, sans rien perdre (les brouillons sont gardés).
+import { helpLevel } from './helplevel.js';
 import { h, closeSheet } from './ui.js';
 import { S, ACT, go, ls, ctx, render } from './state.js';
 import { hintsFor, hintState } from './hints.js';
@@ -28,6 +29,7 @@ export function hintsBar() {
   if (!S.user || S.lay || S.player) return '';
   const route = here(); let list = [];
   try { list = hintsFor(route, hintState(ctx(), { cp: S.sub?.library === 'climbplan' ? S.cp : null, seances: S.seances?.items?.filter((s) => !s.archived).length || 0, draft: ((S.cp || ls.get('sea:climbplan:' + (S.user?.id || 'guest'), null))?.step || 1) > 1 }), { off: ls.get(OFF, []) || [], extra: globalHints() }); } catch { list = []; }
+  const lvl = helpLevel(S.settings); if (lvl === 'none') list = []; else if (lvl === 'light') list = list.slice(0, 1); // S9 : Niveau d'aide
   shown = list; if (!list.length) return '';
   return h`<div class="hints">${list.map((x, i) => h`<div class="hint"><button class="linkish grow" data-act="hintGo" data-i="${i}"><span>${x.icon}</span> ${x.text} <b class="acc-t">›</b></button><button class="btn sm ic ghost" data-act="hintOff" data-id="${x.id}" aria-label="Ne plus afficher ce conseil">✕</button></div>`)}</div>`;
 }

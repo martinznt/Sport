@@ -101,7 +101,7 @@ const H = (page) => ({
   },
   noOverflow: async (where) => { const ok = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1); assert.ok(ok, `défilement horizontal de page détecté (${where})`); },
   api: (method, path, body) => page.evaluate(async ([m, p, b]) => { const r = await fetch(p, { method: m, headers: b ? { 'Content-Type': 'application/json' } : {}, body: b ? JSON.stringify(b) : undefined }); let d = null; try { d = await r.json(); } catch {} return { status: r.status, data: d }; }, [method, path, body]),
-  waitSynced: async () => { await page.waitForFunction(() => document.querySelector('.syncbadge.ok'), null, { timeout: 15000 }); },
+  waitSynced: async () => { await page.waitForFunction(async () => { const { S } = await import('/state.js'); return S.sync === 'ok' && !S.syncing && !S.outbox.length && !document.querySelector('.syncbadge'); }, null, { timeout: 15000 }); }, // 11/12 : plus de pastille quand tout est synchronisé
 });
 
 /* ═════════ Compte A ═════════ */
@@ -112,7 +112,7 @@ await step('première ouverture : page d’accueil claire (présentation, créer
   assert.equal(await A.title(), 'Séances entraînement');
   assert.match(await a.text('main'), /coach d’entraînement/); assert.equal(await a.count('[data-act=authPick][data-id=register]'), 1);
   assert.equal(await A.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(0, 0, 0)', 'mode sombre noir pur');
-  const man = await (await A.request.get(BASE + '/manifest.json')).json(); assert.equal(man.name, 'Séances entraînement'); assert.equal(man.display, 'standalone'); assert.equal(man.background_color, '#223341');
+  const man = await (await A.request.get(BASE + '/manifest.json')).json(); assert.equal(man.name, 'Séances entraînement'); assert.equal(man.display, 'standalone'); assert.equal(man.background_color, '#000000'); // 11/12 : icône Sommet doré par défaut
   await a.noOverflow('connexion');
 });
 await step('mauvais identifiants : message clair', async () => {
@@ -274,7 +274,7 @@ await step('programme : création en 4 questions, calendrier rempli, séance du 
   await a.tab('home'); await A.waitForSelector('.prog'); assert.match(await a.text('.prog'), /1 séance sur/);
 });
 await step('coach : question en un toucher, réponse affichée', async () => {
-  await a.click('.topicons [data-act=allOpen]'); await A.waitForSelector('.allf'); await a.click('.allf [data-act=coachOpen]'); await A.waitForSelector('.chat [data-act=chatIdea]');
+  await a.tab('profile'); await a.click('.topicons [data-act=coachOpen]'); await A.waitForSelector('.chat [data-act=chatIdea]'); // 11/12 : plus de menu ☰ ; l'assistant est en haut de Profil
   await a.click('.chat [data-act=chatIdea]'); await A.waitForSelector('.msg.assistant:not(.typing)', { timeout: 10000 });
   assert.match(await a.text('.msg.assistant'), /Conseil du coach/);
   // Le centre du fond peut être recouvert par une longue conversation : utiliser le bouton visible.
@@ -347,7 +347,7 @@ await step('mode séance : séries, chrono, pause (non comptée), repos, fin', a
   assert.match(await a.text('#player'), /de pause \(non comptée\)/);
 });
 await step('questionnaire adaptatif puis enregistrement', async () => {
-  // Interface simple : les questions détaillées sont dans « Plus de détails sur ma séance », qui reste ouvert après un choix.
+  // Interface simple : les questions détaillées sont dans « Muscles sentis, exercices, ressenti », qui reste ouvert après un choix.
   if (!(await A.locator('#player [data-act=qFelt]').first().isVisible())) await A.locator('#player details:has([data-act=qFelt]) > summary').click();
   await A.locator('#player [data-act=qFelt]').first().click();
   assert.equal(await A.locator('#player details:has([data-act=qFelt])').evaluate((d) => d.open), true, 'la rubrique ouverte reste ouverte après un choix');
@@ -399,7 +399,7 @@ await step('commande naturelle : « je n’ai que 12 minutes » reconstruit la s
   assert.ok(before?.exercises.length, 'une séance enregistrée est réellement ouverte');
   await a.tab('home');
   const coach = async (q, releaseStatus) => {
-    await a.click('.topicons [data-act=allOpen]'); await a.click('.allf [data-act=coachOpen]'); await A.waitForSelector('.chat-in input');
+    await a.tab('profile'); await a.click('.topicons [data-act=coachOpen]'); await A.waitForSelector('.chat-in input');
     const replies = await a.count('.msg.assistant:not(.typing)');
     await A.fill('.chat-in input', q);
     if (releaseStatus) {
@@ -438,6 +438,11 @@ await step('commande naturelle : « je n’ai que 12 minutes » reconstruit la s
   await A.keyboard.press('Escape');
 });
 await step('« Que faire aujourd’hui ? » et tableau de bord personnalisé', async () => {
+  // 11/12 : l'accueil simple montre la séance express ; « Que faire aujourd’hui ? » est dans « Tout l’accueil ».
+  // Le bouton ✏️ « Organiser » en haut s'active dans Paramètres › Affichage › Organiser mes écrans.
+  await a.tab('home'); assert.equal(await a.count('[data-act=nothingPlanned]'), 0); assert.equal(await a.count('.express [data-act=xpSport]') > 0, true, 'séance express sur l’accueil simple');
+  await A.evaluate(async () => { const { S, saveSettings, render } = await import('/state.js'); S.settings.showLayEdit = true; saveSettings(); S.homeDetails = true; render(); });
+  await A.waitForSelector('[data-act=nothingPlanned]');
   assert.match(await a.text('main'), /Que faire aujourd’hui/);
   // Mode édition : explication claire, « ✕ Quitter » en haut, aperçu avant d'enregistrer
   await a.click('.topicons [data-act=layEdit]'); await A.waitForSelector('.edlist');
@@ -460,7 +465,7 @@ await step('« Que faire aujourd’hui ? » et tableau de bord personnalisé', a
   // Retour à la base (deux validations)
   await a.tab('settings'); await a.sub('setSub', 'display'); await a.click('[data-act=layReset][data-scope=all]'); await confirm2(A);
   // 8.35 : la mise en page de base est l'accueil simple.
-  await a.tab('home'); await A.waitForFunction(() => /Que faire aujourd’hui/.test(document.querySelector('main')?.innerText || '')); assert.equal(await a.count('h3:has-text("Records")'), 0);
+  await a.tab('home'); await A.evaluate(async () => { const { S, render } = await import('/state.js'); S.homeDetails = false; render(); }); await A.waitForSelector('.express'); assert.equal(await a.count('h3:has-text("Records")'), 0);
   assert.equal(await a.count('.topicons [data-act=timerOpen]'), 0, 'le minuteur n’est plus en icône après le retour à la base');
 });
 await step('recherche intelligente et classique', async () => {
@@ -1293,13 +1298,17 @@ await step('invité → compte : les données locales sont transférées sur le 
   await poll(async () => (await g.api('GET', '/api/sync')).data.items.some((x) => x.name === 'Séance invitée'), 15000, 'séance invitée transférée');
   await poll(async () => (await g.api('GET', '/api/items?since=0')).data.items.some((x) => x.c === 'activity' && x.d.preset === 'running'), 15000, 'profil invité transféré');
 });
-await step('mise à jour : un nouveau déploiement est proposé (« Mettre à jour ») puis installé', async () => {
+await step('mise à jour automatique : un nouveau déploiement s’installe tout seul (sans bouton), au premier moment sûr', async () => {
   await G.waitForFunction(() => navigator.serviceWorker?.controller, null, { timeout: 15000 });
+  await G.evaluate(() => { location.hash = '#/home/dash'; }); await G.evaluate(async () => (await import('/ui.js')).closeSheet?.());
   await G.evaluate(() => window.__seaCheckUpdate());
+  // Revue du 11/12 : jamais de mise à jour pendant une saisie ni moins de 30 s après (le compte vient d'être créé ici).
+  await G.evaluate(() => document.activeElement?.blur()); await G.waitForFunction(() => window.__seaUpdateState().lastInputAgo > 30000, null, { timeout: 45000 });
   env.CF_VERSION_METADATA = { id: 'deploy-e2e-2' }; // simulation d'une modification poussée sur GitHub
+  const reloaded = G.waitForNavigation({ timeout: 30000 });
   await G.evaluate(() => window.__seaCheckUpdate());
-  await G.waitForSelector('#updbar [data-act=updNow]', { timeout: 20000 });
-  await Promise.all([G.waitForNavigation({ timeout: 20000 }), g.click('#updbar [data-act=updNow]')]);
+  assert.equal(await g.count('#updbar [data-act=updNow]'), 0, 'aucun bouton « Mettre à jour » à toucher');
+  await reloaded;
   await G.waitForSelector('nav.tabs');
   // Un cache est créé dès install : on attend que la nouvelle version soit active (son activation supprime l'ancien
   // cache), sans envoyer de messages en boucle à l'ancien contrôleur (ils le réveillent et retardent l'activation),

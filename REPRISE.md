@@ -69,26 +69,26 @@ Tu reprends un de mes sites web. Je ne suis pas développeur : réponds en fran�
 
 - [x] **S-ORG1 — Organisation comme le Livre de recettes (1/3)** : barre du bas à 4 onglets (Accueil, Séances, Progrès, Profil), ⚙ Paramètres + nom du compte en haut à droite, « ? » Nouveautés et aide en haut à gauche ; Paramètres = Mon compte, Notifications, Affichage, Données, Nouveautés et aide, Partager le site, Administration (titre + sous-titre, rien à dérouler).
 - [x] **S-ORG2 — Organisation (2/3) : Administration** rangée comme Recettes (Comptes et accès · Contenu · IA du site · Apparence du site · Sauvegardes et diagnostic), tout visible sans rien dérouler.
-- [ ] **S-ORG3 — Organisation (3/3) : Accueil** allégé (séance express en haut, aujourd'hui, prochaines séances, le reste derrière « Voir tous les détails ») et Profil regroupé.
-- [ ] **S0 — Inventaire** de ce que Sport 8.35 fait déjà pour chaque exigence (`docs/passation/INVENTAIRE.md`) et point de départ des tests.
+- [x] **S-ORG3 — Organisation (3/3) : Accueil** allégé (séance express en haut, aujourd'hui, prochaines séances, le reste derrière « Voir tous les détails ») et Profil regroupé. **Fait le 11/12** : accueil simple = express, aujourd'hui, programme, créer ; le reste derrière « Tout l’accueil » ; Profil en 3 groupes visibles.
+- [x] **S0 — Inventaire** de ce que Sport 8.35 fait déjà pour chaque exigence (`docs/passation/INVENTAIRE.md`) et point de départ des tests. **Remplacé** par le registre `docs/passation/REGISTRE_EXIGENCES.md` (statut et preuve par exigence) : pas de fichier INVENTAIRE séparé.
 - [x] **S1 — Masquer natation et sports libres** (SPT-005, SPT-033) : rien supprimé, réversible dans Profil › Mes sports ; test des 4 sports et de la conservation de l'historique.
 - [x] **S2 — Séance express** (SPT-010, 011, 013, 014) : à l'accueil, 4 sports en un toucher → durée et lieu préremplis → « ▶ Commencer » ; séances types relançables en un geste ; test de gestes (≤ 4 touchers) à 360 × 800.
-- [ ] **S3 — Création par texte sans IA** : coller ou dicter « 4×8 tractions, repos 2 min » (existe : « ✍️ Écrire des exercices »). Méthode Recettes : 15 à 20 textes réels variés → script qui montre ce qui est compris → corriger → un test par défaut.
-- [x] **S4 — « Vérifier ma séance »** sans IA (fait le 11/12 : échauffement, ordre, repos, volume, retour au calme, pic de course, avec sources). **Reste** : « même muscle trop sollicité » et la réparation en un toucher (pas faits).
-- [ ] **S5 — Pendant et après la séance** (SPT-020 à 023) : séries cochées, reprise après coupure, questionnaire de fin ≤ 30 s, récurrences (mardi/vendredi), phases « 2 h bloc, 30 min, 2 h voie », cotations de salle intactes.
-- [ ] **S6 — IA : bascule et diagnostic** (SPT-040) : modèle Gemini suivant puis Workers AI ; « Tester les IA » avec le message exact du service ; voie de secours sans IA partout.
-- [ ] **S7 — Sources et avertissement** (SPT-041 à 045) : sources croisées avec lien, « pratique de terrain, non prouvé, à vérifier » sinon, avertissement médical sur chaque écran de conseil.
-- [ ] **S8 — Administration sans IA** : rôles par cases, blocage d'une fonction par personne ou groupe, réglages par défaut des nouveaux comptes, barre du bas réglable, journal des actions.
-- [ ] **S9 — Affichage et aide** : clair/sombre puis style, teintes Noir/Marron/Ardoise, bulles « ? » + « Niveau d'aide », bouton Retour à l'endroit exact, « ? » Nouveautés et aide.
-- [ ] **S10 — Données** : sauvegarde zip complète + restauration, « Ce que le site sait de moi », test « le nombre de séances est le même après mise à jour ».
-- [ ] **S11 — Unités** : kg/lb, km/miles, min/km et km/h partout.
+- [x] **S3 — Création par texte sans IA** : coller ou dicter « 4×8 tractions, repos 2 min » (existe : « ✍️ Écrire des exercices »). Méthode Recettes : 15 à 20 textes réels variés → script qui montre ce qui est compris → corriger → un test par défaut. **Fait le 11/12** (`tests/s3-texte.test.mjs`).
+- [x] **S4 — « Vérifier ma séance »** sans IA (fait le 11/12 : échauffement, ordre, repos, volume, retour au calme, pic de course, avec sources). **Fait aussi le 11/12** : « même muscle très sollicité » et réparation en un toucher (ordre, échauffement, retour au calme) ; `tests/checksession.test.mjs`, `tests/checkfix-e2e.mjs`.
+- [x] **S5 — Pendant et après la séance** (SPT-020 à 023) : séries cochées, reprise après coupure, questionnaire de fin ≤ 30 s, récurrences (mardi/vendredi), phases « 2 h bloc, 30 min, 2 h voie », cotations de salle intactes. **Vérifié le 11/12** : déjà présent et couvert par les tests existants (player, player-snapshot, agenda, phaseplan, climb-grades-e2e, objectives-phases-e2e), tous verts.
+- [x] **S6 — IA : bascule et diagnostic** (SPT-040) : modèle Gemini suivant puis Workers AI ; « Tester les IA » avec le message exact du service ; voie de secours sans IA partout. **Fait le 11/12** (`server/ai-runtime.js`) : 2e modèle Gemini puis Workers AI (sans images) ; clé refusée → Workers AI seulement ; tests `gemini.test.mjs`, `gemini-workflows.test.mjs`.
+- [x] **S7 — Sources et avertissement** (SPT-041 à 045) : sources croisées avec lien, « pratique de terrain, non prouvé, à vérifier » sinon, avertissement médical sur chaque écran de conseil. **Vérifié le 11/12** : sources avec lien ou « pratique de terrain, non prouvé » (checksession, fuel), avertissement médical présent sur les écrans de conseil (25 fichiers). Contrôle par lecture du code, pas écran par écran.
+- [x] **S8 — Administration sans IA** : rôles par cases, blocage d'une fonction par personne ou groupe, réglages par défaut des nouveaux comptes, barre du bas réglable, journal des actions. **Fait le 11/12** : rôles par cases (déjà là), couper l’assistant ou le partage pour un compte (refus serveur, réglage privé), réglages des nouveaux comptes, barre/pages réglables pour tous (déjà là : « layout » global), journal (déjà là). Tests `s8-admin.test.mjs`, `s8-admin-e2e.mjs`. **Pas fait** : blocage par groupe (pas de groupes dans Sport).
+- [x] **S9 — Affichage et aide** : clair/sombre puis style, teintes Noir/Marron/Ardoise, bulles « ? » + « Niveau d'aide », bouton Retour à l'endroit exact, « ? » Nouveautés et aide. **Fait le 11/12** : Affichage réorganisé, teinte Noir/Marron/Ardoise (`tint-e2e.mjs`), Niveau d’aide (`help-units-e2e.mjs`), Retour à l’endroit exact (déjà là, app.js).
+- [x] **S10 — Données** : sauvegarde zip complète + restauration, « Ce que le site sait de moi », test « le nombre de séances est le même après mise à jour ». **Fait le 11/12** : « Ce que le site sait de moi » (`aboutme.test.mjs`) ; sauvegarde/restauration déjà là (`backup.test.mjs`, `backup-e2e.mjs`).
+- [x] **S11 — Unités** : kg/lb, km/miles, min/km et km/h partout. **Fait le 11/12** (`units.test.mjs`, `help-units-e2e.mjs`).
 - [ ] **S12 — Vérification finale** : toute la suite de tests, captures 360 px, `/api/health` après la mise en ligne, guide d'essai de 10 minutes pour Martin sur son A05s (`docs/passation/GUIDE_ESSAI_A05S.md`).
 
 ---
 
 ## 5. Point d'arrêt
 
-11/12/2026 vers 1 h 30 (Paris) : version 8.36.0 sur la branche, revue Opus faite et corrigée (commit `17017b7`). Reste : faire passer toute la suite (`npm test` puis `npm run test:e2e`), puis la prochaine tâche non cochée (S-ORG3).
+11/12/2026 matin (Paris) : version 8.37.0 sur la branche `claude/project-thread-empmj1` (S-ORG3, S3 à S11 faits). Reste : S12 (suite complète, revue, fusion, `/api/health`, guide A05s).
 
 ---
 
@@ -110,3 +110,8 @@ Tu reprends un de mes sites web. Je ne suis pas développeur : réponds en fran�
 
 - 2026-12-11 — Test ajouté pour 3 corrections de la revue (brouillon gardé, mémoire par compte, « Sans matériel ») : il échoue sans chacune d'elles (`tests/express-e2e.mjs`, 8 étapes).
 - 2026-12-11 — Écran de maintenance : le bloc « Je suis administrateur » s'ouvrait tout seul avec le message en rouge (défaut déjà présent sur `main`, `tests/maintenance-e2e.mjs` rouge sur `main`) ; corrigé, test qui échoue sans la correction. `admin-search-e2e` adapté (déconnexion dans Mon compte).
+- 2026-12-11 — Demandes de Martin (7 h 33) : mises à jour automatiques comme Recettes (`public/update-gate.js`, jamais pendant une séance ou une saisie) ; icône « Sommet doré » pour tous, choix réservé aux admins (Administration › Apparence › Icône) ; plus de menu ☰ ni de « Plus … » ; Compte = nom, mot de passe, déconnexion, suppression ; Profil en 3 groupes ; Affichage réorganisé.
+- 2026-12-11 — Vrais essais de création : 3 456 séances générées (`tests/creation-essais.test.mjs`) → 3 défauts corrigés (90 min rendues en 65 min, escalade sans mur trop courte, exercice répété dans l’échauffement).
+- 2026-12-11 — Recherche : `tests/finder-targets-e2e.mjs` vérifie que les 37 résultats mènent à leur réglage (2 défauts corrigés : profil sportif, langue).
+- 2026-12-11 — Sources comparées règle par règle au générateur : `docs/passation/GRANDE_ANALYSE_2026-12-11.md` §9 (ACSM 2026 lu en résumé seulement, non ajouté à sources.js).
+- 2026-12-11 — S6, S8, S9 (teinte), S4 (réparations) ; version 8.37.0 + Nouveautés.
