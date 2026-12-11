@@ -11,6 +11,7 @@ const pairs = (b, re) => Object.fromEntries([...b.matchAll(re)].map((m) => [m[2]
 const PAGES = {
   Profil: ['profile', pairs(block(read('views-profile.js'), 'const TILES = {', '};'), /(\w+): \['[^']*', '([^']+)'/g)],
   Bibliothèque: ['library', pairs(block(read('views-library.js'), 'const LIB_INFO = {', '};'), /(\w+): \['[^']*', '([^']+)'/g)],
+  Séances: ['library', pairs(block(read('views-library.js'), 'const LIB_INFO = {', '};'), /(\w+): \['[^']*', '([^']+)'/g)], // nouveau nom de l'onglet (organisation du Livre de recettes)
   Progrès: ['progress', pairs(block(read('views-progress.js'), 'const SUB_INFO = {', '};'), /(\w+): \['[^']*', '([^']+)'/g)],
   Paramètres: ['settings', pairs(block(read('views-settings.js'), 'const MENU = [', '];'), /\['(\w+)', '[^']*', '([^']+)'/g)],
 };

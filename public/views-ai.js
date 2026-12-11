@@ -70,7 +70,7 @@ function showDraft() {
   const body = d.type === 'exercise'
     ? h`<form data-submit="aiSaveEx" class="stack">${badge}${exBlock(d, true)}
         ${d.safety ? h`<p class="tiny warn-t">⚠️ ${d.safety}</p>` : ''}
-        <p class="tiny muted">Relis la fiche : tu pourras tout modifier ensuite dans Bibliothèque › Exercices.</p>
+        <p class="tiny muted">Relis la fiche : tu pourras tout modifier ensuite dans Séances › Exercices.</p>
         <button class="btn pri big" type="submit">✓ Ajouter à mes exercices</button></form>`
     : h`<form data-submit="aiSaveCap" class="stack">${badge}
         <label>Nom de la capacité<input name="label" maxlength="60" value="${d.label}"></label>

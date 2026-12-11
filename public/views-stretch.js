@@ -1,4 +1,4 @@
-// views-stretch.js — Bibliothèque › « 🧘 Étirements » (8.35) : une séance d'étirement adaptée à une séance (les zones
+// views-stretch.js — Séances › « 🧘 Étirements » (8.35) : une séance d'étirement adaptée à une séance (les zones
 // qu'elle fait travailler, le lieu et son matériel, la place au sol, le délai après la séance et la durée voulue).
 // « Toujours après cette séance » la relie à la séance (plusieurs possibles) ; en fin de séance, « dans X min » la
 // programme dans le calendrier, avec un rappel qui la lance, ou la lance tout de suite.
@@ -42,7 +42,7 @@ export function vStretch() {
     </div>
     ${v.plan ? planCard(v.plan, base) : ''}
     ${mine.length ? h`<span class="kicker">Mes séances d’étirement</span><div class="setmenu">${mine.map((s) => { const b = getSeance(s.stretch?.forId); return h`<div class="setrow"><span class="sic">🧘</span><span class="grow"><b>${s.name}</b><small>${s.exercises.length} étirements · ~${Math.round(s.durationMin || 0) || '?'} min${b ? ` · après « ${b.name} »${(b.stretchIds || []).includes(s.id) ? ' ✓' : ''}` : ''}</small></span><button class="btn sm pri" data-act="stPlay" data-id="${s.id}" aria-label="Lancer ${s.name}">▶</button></div>`; })}</div>` : ''}
-    ${goHint('Pour voir les étirements reliés à une séance, ouvre-la dans', 'Bibliothèque › Mes séances', 'library/seances')}`;
+    ${goHint('Pour voir les étirements reliés à une séance, ouvre-la dans', 'Séances › Mes séances', 'library/seances')}`;
 }
 function planCard(p, base) {
   return h`<div class="card stack" id="stplan"><h3 style="margin:0">${p.name}</h3><p class="small muted">~${p.minutes} min · ${p.exercises.length} étirements${S.st.delay ? ` · à faire ${DELAYS.find(([m]) => m === S.st.delay)?.[1].toLowerCase() || ''}` : ''}</p>

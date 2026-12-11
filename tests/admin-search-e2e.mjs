@@ -75,7 +75,7 @@ try {
 
   await step('réponse admin tardive après changement de compte : ni cache ni rendu chez le membre', async () => {
     await open('admin'); prepareHold(); await input().fill('BrowserUnique'); await ready;
-    await open('main'); await page.click('[data-act=logout]'); await page.click('#dialog.open [data-dlg="1"]'); await login('member');
+    await open('account'); await page.click('[data-act=logout]'); await page.click('#dialog.open [data-dlg="1"]'); await login('member');
     const response = page.waitForResponse((response) => response.url().includes('/api/admin/search?q=BrowserUnique'));
     await held.release(); await response;
     assert.equal(await page.evaluate(async () => (await import('/state.js')).S.admin.search), undefined);

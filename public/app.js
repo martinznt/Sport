@@ -42,7 +42,8 @@ addEventListener('unhandledrejection', (e) => { window.__seaErrs = [...window.__
 import { setLang } from './i18n.js';
 
 import { advancedUI } from './views-experience.js';
-const TABS = [['home', '🏠', 'Accueil'], ['progress', '📈', 'Progrès'], ['library', '📚', 'Bibliothèque'], ['profile', '👤', 'Profil'], ['settings', '⚙️', 'Paramètres']];
+// Barre du bas à 4 onglets, Paramètres en haut à droite avec le compte, « ? » Nouveautés et aide en haut à gauche (comme le Livre de recettes).
+const TABS = [['home', '🏠', 'Accueil'], ['library', '📚', 'Séances'], ['progress', '📈', 'Progrès'], ['profile', '👤', 'Profil']];
 const VIEWS = { home: vHome, progress: vProgress, library: vLibrary, profile: vProfile, settings: vSettings };
 
 /* ═════════ Rendu ═════════ */
@@ -88,7 +89,7 @@ function doRender() {
       <details class="how mini"><summary>Détail technique</summary><p class="tiny">${S.tab}/${S.sub[S.tab] || ''} — ${where || 'aucun'}</p></details>
       <div class="row wrapf">${S.tab !== 'home' ? h`<button class="btn" data-act="tab" data-id="home">Retour à l’accueil</button>` : ''}<button class="btn" data-act="tab" data-id="settings">Paramètres</button></div></div>`;
   }
-  app.innerHTML = h`<header class="top"><div class="wrap row between"><span class="brand"><img src="/icon-192.png" alt="" width="26" height="26"><span class="bt"> Séances <em>entraînement</em></span></span><span class="grow"></span>${topIcons(S.tab)}${syncBadge()}</div></header>
+  app.innerHTML = h`<header class="top"><div class="wrap row between"><button class="ti help-top" data-act="setSub" data-id="news" aria-label="Nouveautés et aide" title="Nouveautés et aide">?</button><span class="brand"><img src="/icon-192.png" alt="" width="26" height="26"><span class="bt"> Séances <em>entraînement</em></span></span><span class="grow"></span>${topIcons(S.tab)}${syncBadge()}<nav class="acctnav" aria-label="Compte et paramètres"><button class="ti acct-top ${S.tab === 'settings' ? 'on' : ''}" data-act="tab" data-id="settings" aria-label="Paramètres" title="Paramètres et mon compte"><span class="acct-name" aria-hidden="true">${S.user?.guest ? 'Invité' : S.user?.username || ''}</span><span aria-hidden="true">⚙</span></button></nav></div></header>
     <main class="wrap" id="main">${demoBar()}<div id="site-banner">${bannerBar()}</div>${layoutEditing() ? '' : h`${returnBar()}${advancedUI() ? hintsBar() : ''}${S.tab === 'home' && S.sub.home === 'setup' ? '' : pageTourBar()}`}${layoutPreviewBar()}${body}</main>
     <nav class="tabs" aria-label="Navigation principale">${TABS.map(([id, ic, label]) => h`<button data-act="tab" data-id="${id}" class="${S.tab === id ? 'on' : ''}" aria-current="${S.tab === id ? 'page' : 'false'}"><span class="ico">${icon(id, ic)}</span><span class="lbl">${label}</span></button>`)}</nav>`.s;
   linkPaths($('#main'));

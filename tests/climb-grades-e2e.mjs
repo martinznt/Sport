@@ -61,6 +61,7 @@ try {
   await step('objectif de cotation : aucun objectif implicite, choix requis puis respecté', async () => {
     await p.click('[data-act=cpRestart]'); await p.waitForSelector('[data-act=cpQuick]');
     // 8.35 : « Tes objectifs » et « Ta structure » se montrent quand on coche « Mes objectifs » et « Les phases ».
+    if(await p.locator('#cp-more:not([open]) > summary').count())await p.click('#cp-more > summary'); // « Plus de réglages » (étape 1 allégée)
     for (const k of ['aims', 'phases']) { const box = p.locator(`input[data-change=cpChoose][data-id=${k}]`); if (!(await box.isChecked())) await box.click(); }
     await p.click('[data-act=cpStep][data-d="1"]'); await p.waitForSelector('[data-act=cpAim][data-id=grade]');
     await p.click('[data-act=cpAim][data-id=grade]'); await p.waitForSelector('[data-change=cpTargetSel]', { state: 'attached' });

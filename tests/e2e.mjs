@@ -82,8 +82,8 @@ const H = (page) => ({
   text: (sel) => page.locator(sel).first().innerText(),
   count: (sel) => page.locator(sel).count(),
   confirm: async () => { await page.waitForSelector('#dialog.open [data-dlg="1"]'); await page.click('#dialog.open [data-dlg="1"]'); await page.waitForSelector('#dialog:not(.open)', { state: 'attached' }); },
-  // La Bibliothèque s'ouvre sur sa liste : les étapes qui l'utilisent partent de « Mes séances ».
-  tab: async (id) => { await page.click(`nav.tabs [data-id=${id}]`); await page.waitForTimeout(120); if (id === 'library') { await page.click('[data-act=libSub][data-id=seances]'); await page.waitForTimeout(120); } },
+  // Paramètres : bouton du compte en haut à droite (comme Livre de recettes). La Bibliothèque s'ouvre sur sa liste : les étapes qui l'utilisent partent de « Mes séances ».
+  tab: async (id) => { await page.click(id === 'settings' ? 'header .acct-top' : `nav.tabs [data-id=${id}]`); await page.waitForTimeout(120); if (id === 'library') { await page.click('[data-act=libSub][data-id=seances]'); await page.waitForTimeout(120); } },
   // Rubriques en liste : si la rubrique n'est pas à l'écran, on revient d'abord à la liste (bouton retour).
   sub: async (act, id) => {
     const sel = `[data-act=${act}][data-id=${id}]`, root = { libSub: 'home', progSub: 'summary', profSub: 'home', setSub: 'main' }[act];
@@ -144,7 +144,7 @@ await step('fiche de profil (tout sur une page) : sports et lieu, puis visite gu
   assert.equal(await a.count('[data-act=setupStart]'), 0, 'profil marqué comme complété');
   await poll(async () => (await a.api('GET', '/api/items?since=0')).data.items.some((i) => i.c === 'config' && i.id === 'main' && i.d.setupDone), 12000, 'profil enregistré sur le serveur');
 });
-await step('navigation sur les 5 onglets, sans erreur ni débordement', async () => {
+await step('navigation sur les 4 onglets et les Paramètres, sans erreur ni débordement', async () => {
   for (const t of ['progress', 'library', 'profile', 'settings', 'home']) { await a.tab(t); await a.noOverflow(t); }
 });
 await step('rechargement : session conservée', async () => {
@@ -592,7 +592,7 @@ const cpFinish = async () => { await cpTo(6); if(await a.count('[data-act=cpKeep
 // 8.35 : « Plus de contrôle » n'existe plus. À l'étape 1, des cases « ce que je choisis moi-même » montrent les étapes
 // correspondantes ; ces parcours cochent les cinq cases pour garder les 6 étapes qu'ils parcourent.
 const cpMore = async () => {};
-const cpChooseAll = async (on = true) => { for (const k of ['aims', 'phases', 'durations', 'exercises', 'improve']) { const box = A.locator(`input[data-change=cpChoose][data-id=${k}]`); if (await box.count() && (await box.isChecked()) !== on) { await box.click(); await A.waitForTimeout(80); } } };
+const cpChooseAll = async (on = true) => { if(await A.locator('#cp-more:not([open]) > summary').count())await A.click('#cp-more > summary'); for (const k of ['aims', 'phases', 'durations', 'exercises', 'improve']) { const box = A.locator(`input[data-change=cpChoose][data-id=${k}]`); if (await box.count() && (await box.isChecked()) !== on) { await box.click(); await A.waitForTimeout(80); } } };
 const cpExMode = async (m) => { if (await a.count(`[data-act=cpExMode][data-id=${m}]`)) await a.click(`[data-act=cpExMode][data-id=${m}]`); };
 const cpFresh = async (help = 'auto') => { await a.tab('library'); await a.sub('libSub', 'climbplan'); await A.waitForSelector('.steps'); if (await a.count('[data-act=cpRestart]')) await a.click('[data-act=cpRestart]'); await cpChooseAll(true); await cpExMode(help === 'free' ? 'free' : 'guide'); };
 await step('créer une séance (assistant en 6 étapes) : sport, lieu, cotation à réussir, format modifiable, surprise', async () => {
@@ -766,7 +766,7 @@ await step('8.30 : visite de la page (reste sur la page, chaque partie expliqué
   await a.click('[data-act=pageTour]'); await A.waitForSelector('#tour .tour-bubble'); assert.match(await a.text('#tour'), /Le carnet de séances/);
   const total = Number((await a.text('#tour .tour-step')).split('/')[1]); assert.ok(total >= 4, `${total} étapes`);
   for (let k = 1; k < total; k++) await a.click('#tour [data-act=tourNext]');
-  assert.match(await a.text('#tour'), /Les onglets[\s\S]*Bibliothèque/);
+  assert.match(await a.text('#tour'), /Les onglets[\s\S]*Séances[\s\S]*Paramètres/);
   await a.click('#tour [data-act=tourEnd]'); await A.waitForSelector('#tour', { state: 'detached' });
   assert.match(await A.evaluate(() => location.hash), /#\/library\/catalog/, 'la visite de la page reste sur la page');
   await a.click('[data-act=catView][data-id=focus]'); await a.click('[data-act=catFocus][data-id="m:pecs"]');
@@ -793,7 +793,7 @@ await step('8.30 : « 🔁 Adapter » une séance (20 min, zone à ménager, phr
 });
 await step('8.28 : « L’essentiel » puis ⚡ Proposer ma séance ; envies → bilan physique guidé, valeur mesurée, objectif précis proposé', async () => {
   await cpFresh('auto'); await a.click('[data-act=cpSport][data-id=conditioning]'); await a.click('[data-act=cpMin][data-id="45"]');
-  assert.match(await a.text('.steps b'), /Étape 1\/6 · L’essentiel/); assert.match(await a.text('#main'), /Tes objectifs/);
+  assert.match(await a.text('.steps b'), /Étape 1\/6 · L’essentiel/); assert.match(await a.text('#main'), /le but du jour/i);
   await a.click('[data-act=cpQuick]'); await A.waitForSelector('#cpresult'); assert.match(await a.text('.steps b'), /Étape 4\/6/);
   await a.click('[data-act=cpQuickGo]'); await A.waitForSelector('#cpresult [data-act=cpSave]'); assert.match(await a.text('.steps b'), /Étape 6\/6/);
   // Envies → tests utiles ; bilan guidé : un test, une valeur, enregistrée comme mesurée.
@@ -816,7 +816,7 @@ await step('V1 : séance structurée (bloc → pause → voie), but ponctuel, pr
     await A.waitForFunction(async () => !(await import('/state.js')).S.syncing);
     await A.evaluate(async () => { await (await import('/state.js')).syncAll(); });
   };
-  await syncCreator(); assert.equal(await A.locator('input[data-change=cpChoose][data-id=phases]').isChecked(), true, 'choix du créateur conservés après synchronisation');
+  await syncCreator(); if(await A.locator('#cp-more:not([open]) > summary').count())await A.click('#cp-more > summary'); assert.equal(await A.locator('input[data-change=cpChoose][data-id=phases]').isChecked(), true, 'choix du créateur conservés après synchronisation');
   await A.locator('input[data-change=cpChoose][data-id=improve]').click(); await syncCreator();
   assert.equal(await A.locator('input[data-change=cpChoose][data-id=improve]').isChecked(), false, 'un choix retiré le reste après synchronisation');
   await A.locator('input[data-change=cpChoose][data-id=improve]').click(); await cpTo(1);
@@ -1062,12 +1062,11 @@ await step('Studio : brouillon invisible, vérifications, publication confirmée
   await C.evaluate(async () => { window.__priorAdminBugs = (await import('/state.js')).S.admin.bugs; });
   await C.route(bugListURL, delayedBugs, { times: 1 });
   try {
-    await c.click('.subhead [data-act=setSub]'); await C.waitForSelector('#admin-advanced > summary');
-    if (!(await C.locator('#admin-advanced').evaluate((el) => el.open))) await c.click('#admin-advanced > summary');
-    const lab = C.locator('#admin-advanced [data-act=setSub][data-id=lab]'); await lab.scrollIntoViewIfNeeded();
+    await c.click('.subhead [data-act=setSub]'); await C.waitForSelector('main [data-act=setSub][data-id=lab]');
+    const lab = C.locator('main [data-act=setSub][data-id=lab]'); await lab.scrollIntoViewIfNeeded();
     const box = await lab.boundingBox(); assert.ok(box); await C.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await C.mouse.down(); releaseBugs();
     await C.waitForFunction(async () => (await import('/state.js')).S.admin.bugs !== window.__priorAdminBugs);
-    assert.equal(await C.locator('#admin-advanced').evaluate((el) => el.open), true, 'les nouveaux compteurs ne referment pas les outils avancés');
+    assert.ok(await C.locator('main [data-act=setSub][data-id=lab]').isVisible(), 'les nouveaux compteurs ne font pas disparaître les outils (plus rien de replié)');
     await C.mouse.up(); await C.waitForSelector('[data-act=labEx]');
   } finally { releaseBugs(); await C.unroute(bugListURL, delayedBugs); }
   await c.click('[data-act=labEx][data-i="1"]'); await C.waitForSelector('main summary:has-text("échauffement")');
@@ -1144,8 +1143,7 @@ await step('demande de modification d’un non-administrateur → l’admin l’
   await C.waitForSelector('text=Rien n’a encore été changé');
 });
 await step('idée avec l’endroit : B vise un élément, l’admin y est emmené et le modifie pour tout le monde', async () => {
-  cur = B; await b.tab('home'); await B.evaluate(() => { location.hash = '#/settings/main'; }); await B.waitForSelector('[data-act=ideaNew]', { state: 'attached' });
-  if (!(await B.locator('[data-act=ideaNew]').first().isVisible())) await B.click('#settings-more > summary'); // interface simple : dans « Autres options »
+  cur = B; await b.tab('home'); await B.evaluate(() => { location.hash = '#/settings/news'; }); await B.waitForSelector('[data-act=ideaNew]'); // « ? Nouveautés et aide » (comme Livre de recettes)
   await b.click('[data-act=ideaNew]'); await B.fill('#sheet textarea[name=detail]', 'Ce titre pourrait être plus clair');
   await b.click('#sheet [data-act=ideaPick]'); await B.waitForSelector('#pickbar');
   await b.click('#pickbar [data-act=pickNav]'); await b.tab('library'); await B.waitForSelector('#main h1');
@@ -1163,9 +1161,9 @@ await step('idée avec l’endroit : B vise un élément, l’admin y est emmen�
   cur = B; await B.reload(); await B.waitForSelector('nav.tabs'); await b.tab('library'); await B.waitForSelector('#main h1:has-text("Ma bibliothèque")', { timeout: 10000 });
   cur = C; await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=changes]'); await C.waitForSelector('[data-act=glReset]'); await c.click('[data-act=glReset]'); await c.confirm();
 });
-await step('Admin organisé en 3 groupes ; assistant du site : on lui écrit, il répond, rien n’est publié sans relecture', async () => {
+await step('Admin organisé en 5 groupes ; assistant du site : on lui écrit, il répond, rien n’est publié sans relecture', async () => {
   cur = C; await c.tab('settings'); await c.sub('setSub', 'admin');
-  for (const title of ['Modifier le site', 'Gérer les membres', 'Suivre le site']) assert.ok(await C.getByRole('region', { name: title, exact: true }).isVisible(), title);
+  for (const title of ['Comptes et accès', 'Contenu de l’app', 'IA du site', 'Apparence du site', 'Sauvegardes et diagnostic']) assert.ok(await C.getByRole('region', { name: title, exact: true }).isVisible(), title);
   await c.click('[data-act=setSub][data-id=assistant]'); await C.waitForSelector('form[data-submit=asSend]');
   assert.match(await c.text('#main'), /tu relis puis tu publies/);
   const published = (await b.api('GET', '/api/global')).data.items;
@@ -1235,7 +1233,7 @@ await step('retour en ligne : tout est synchronisé, sans doublon', async () => 
 });
 await step('déconnexion puis reconnexion : données intactes', async () => {
   const a2 = H(A2);
-  await a2.tab('settings'); await a2.click('[data-act=logout]'); await a2.confirm(); await A2.waitForSelector('form[data-submit=login]');
+  await a2.tab('settings'); await a2.sub('setSub', 'account'); await a2.click('[data-act=logout]'); await a2.confirm(); await A2.waitForSelector('form[data-submit=login]');
   await A2.fill('input[name=password]', 'motdepasse1'); await a2.click('button[type=submit]'); await A2.waitForSelector('nav.tabs');
   await a2.tab('library'); await a2.sub('libSub', 'seances'); await A2.waitForSelector('text=Créée hors ligne'); await A2.waitForSelector('text=Tirage maison');
 });

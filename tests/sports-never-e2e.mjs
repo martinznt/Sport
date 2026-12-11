@@ -10,6 +10,8 @@ assert.equal((await account.post('/api/items', { changes: [
   { c: 'config', id: 'main', u: Date.now(), d: { setupDone: true, tourDone: true, asked: ['acts', 'place', 'minutes', 'perWeek', 'goal', 'avoid'] } },
   { c: 'activity', id: 'act-climbing_boulder', u: Date.now(), d: { preset: 'climbing_boulder', label: 'Escalade — bloc', archived: false } },
   { c: 'activity', id: 'act-swimming', u: Date.now(), d: { preset: 'swimming', label: 'Natation', archived: false } },
+  // Sport v1 masque la natation par défaut : ce test porte sur « Jamais », on affiche donc tous les sports (tests/v1-sports-e2e.mjs couvre le masquage).
+  { c: 'config', id: 'sports', u: Date.now(), d: { showAllSports: true } },
 ] })).status, 200);
 const srv = await startServer(env), browser = await chromium.launch(process.env.PW_EXEC ? { executablePath: process.env.PW_EXEC } : {});
 const context = await browser.newContext({ viewport: { width: 320, height: 844 }, serviceWorkers: 'block' }), page = await context.newPage(), errors = [];

@@ -3,12 +3,18 @@
 // partout. Un exercice qui sert aussi à un autre sport reste visible. Tout se remet d'un toucher.
 import { item, putItem, itemsOf } from './state.js';
 import { ACTIVITIES } from './model.js';
+import { V1_HIDDEN_NATIVE, v1ShowAll } from './v1.js';
 
 const cfg = () => item('config', 'sports') || {};
 /** Sports marqués « jamais ». */
-export const neverSports = () => new Set(cfg().never || []);
+/** Sport v1 : « Afficher aussi la natation et les sports libres » est coché (sinon ils sont masqués, jamais supprimés). */
+export const showAllSports = () => v1ShowAll(cfg().showAllSports, itemsOf('activity').map((a) => ({ key: a.id, preset: ACTIVITIES[a.preset] ? a.preset : ACTIVITIES[a.id] ? a.id : '', archived: a.archived })));
+const v1Off = () => (showAllSports() ? [] : V1_HIDDEN_NATIVE);
+export const neverSports = () => new Set([...(cfg().never || []), ...v1Off()]);
 /** Sports « jamais » dont les exercices et séances prêtes sont aussi masqués. */
-export const hiddenSports = () => { const c = cfg(), never = new Set(c.never || []); return new Set((c.neverHide || []).filter((x) => never.has(x))); };
+export const hiddenSports = () => { const c = cfg(), never = new Set(c.never || []); return new Set([...(c.neverHide || []).filter((x) => never.has(x)), ...v1Off()]); };
+/** Coche ou décoche « Afficher aussi la natation et les sports libres » (Profil › Mes sports). */
+export const setShowAllSports = (on) => putItem('config', 'sports', { ...cfg(), showAllSports: !!on });
 /** Exercice masqué : tous ses sports sont masqués (un exercice sans sport noté reste visible). */
 export const exHidden = (x, hide = hiddenSports()) => hide.size > 0 && Array.isArray(x?.acts) && x.acts.length > 0 && x.acts.every((a) => hide.has(a));
 /** Séance prête masquée : son sport est masqué. */

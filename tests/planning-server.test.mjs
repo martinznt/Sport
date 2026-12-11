@@ -19,14 +19,15 @@ await ok('abonnement agenda : lien secret, lecture seule, empreinte seule en bas
   const env = makeEnv(), u = new Client(env), o = new Client(env); await u.register('agenda'); await o.register('autre');
   assert.equal((await u.get('/api/ical')).data.active, false);
   await u.post('/api/calendar', { id: 'w1', date: '2026-10-05', time: '18:00', title: 'Bloc; dévers', recurrence: { freq: 'weekly', until: '2026-12-20' }, meta: { minutes: 90 } });
-  await u.post('/api/calendar', { id: 'c1', date: '2026-10-17', title: 'Contest', meta: { kind: 'race' } });
+  const contest = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10); // relatif à aujourd'hui : un événement unique ancien n'est plus exporté
+  await u.post('/api/calendar', { id: 'c1', date: contest, title: 'Contest', meta: { kind: 'race' } });
   await o.post('/api/calendar', { id: 'secret', date: '2026-10-07', title: 'Pas à toi' });
   const c = await u.post('/api/ical'); assert.equal(c.status, 200); const link = c.data.url; assert.match(link, /^https:\/\/site\.test\/ical\/[A-Za-z0-9_-]{43}\.ics$/);
   const token = link.split('/ical/')[1].replace('.ics', ''), row = await env.DB.prepare('SELECT token_hash FROM ical_feeds').first();
   assert.notEqual(row.token_hash, token); assert.match(row.token_hash, /^[0-9a-f]{64}$/, 'empreinte SHA-256, jamais le jeton');
   const anon = new Client(env), f = await anon.get(link.replace(ORIGIN, ''));
   assert.equal(f.status, 200); assert.match(f.res.headers.get('Content-Type'), /text\/calendar/); const ics = await f.res.text();
-  assert.match(ics, /SUMMARY:🏋️ Bloc\\; dévers/); assert.match(ics, /RRULE:FREQ=WEEKLY;UNTIL=20261220T235959/); assert.match(ics, /DTSTART;VALUE=DATE:20261017/); assert.ok(!/Pas à toi/.test(ics), 'jamais les événements d’un autre compte');
+  assert.match(ics, /SUMMARY:🏋️ Bloc\\; dévers/); assert.match(ics, /RRULE:FREQ=WEEKLY;UNTIL=20261220T235959/); assert.ok(ics.includes('DTSTART;VALUE=DATE:' + contest.replaceAll('-', '')), 'événement unique à venir exporté'); assert.ok(!/Pas à toi/.test(ics), 'jamais les événements d’un autre compte');
   assert.equal((await anon.get('/ical/' + 'x'.repeat(43) + '.ics')).status, 404);
   const c2 = await u.post('/api/ical'); assert.notEqual(c2.data.url, link); assert.equal((await anon.get(link.replace(ORIGIN, ''))).status, 404, 'ancien lien coupé');
   assert.equal((await u.del('/api/ical')).status, 200); assert.equal((await anon.get(c2.data.url.replace(ORIGIN, ''))).status, 404);

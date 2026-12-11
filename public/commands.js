@@ -8,9 +8,9 @@
 const norm = (s) => String(s || '').toLocaleLowerCase('fr-FR').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’`]/g, "'").replace(/\s+/g, ' ').trim();
 /** Suggestions du coach : routes existantes et commandes relues par le parseur, jamais exécutées automatiquement. */
 export const COACH_ROUTES = {
-  'home/dash': 'Accueil', 'home/cal': 'Calendrier', 'library/home': 'Bibliothèque', 'library/seances': 'Mes séances', 'library/catalog': 'Séances prêtes',
+  'home/dash': 'Accueil', 'home/cal': 'Calendrier', 'library/home': 'Séances', 'library/seances': 'Mes séances', 'library/catalog': 'Séances prêtes',
   'profile/home': 'Profil', 'profile/goals': 'Mes objectifs', 'profile/equipment': 'Mes lieux et matériel', 'profile/memory': 'Mémoire d’entraînement',
-  'progress/summary': 'Progrès', 'progress/journal': 'Journal', 'settings/main': 'Paramètres', 'settings/display': 'Affichage et accessibilité', 'settings/notifs': 'Notifications et rappels', 'settings/help': 'Aide',
+  'progress/summary': 'Progrès', 'progress/journal': 'Journal', 'settings/main': 'Paramètres', 'settings/display': 'Affichage', 'settings/notifs': 'Notifications', 'settings/help': 'Aide',
 };
 const COACH_COMMANDS = new Set(['generate', 'adaptDuration', 'redo', 'today', 'showRecords', 'showProgress', 'search', 'blockers', 'whyNoProgress', 'plan']);
 export function cleanCoachActions(raw) {

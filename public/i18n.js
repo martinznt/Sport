@@ -8,7 +8,7 @@ const EN = {
   'Proposer une amélioration': 'Suggest an improvement', '💡 Proposer une amélioration': '💡 Suggest an improvement', 'Aider l’app': 'Help the app', 'Envoyer': 'Send', 'Ton idée': 'Your idea',
   'Pour moi seulement': 'Just for me', 'Proposer pour tout le monde': 'Suggest for everyone', 'Demande de modification': 'Change request', '✓ Appliquer pour tout le monde': '✓ Apply for everyone',
   // Accueil, navigation
-  'Séances entraînement': 'Training sessions', 'Accueil': 'Home', 'Progrès': 'Progress', 'Bibliothèque': 'Library', 'Profil': 'Profile', 'Paramètres': 'Settings',
+  'Séances entraînement': 'Training sessions', 'Accueil': 'Home', 'Progrès': 'Progress', 'Bibliothèque': 'Library', 'Séances': 'Sessions', 'Nouveautés et aide': 'News and help', 'Mon compte': 'My account', 'Données': 'Data', 'Profil': 'Profile', 'Paramètres': 'Settings',
   'Raccourcis': 'Shortcuts', 'Calendrier': 'Calendar', 'Notifications': 'Notifications', 'Toutes les fonctions': 'All features', 'Modifier la mise en page': 'Edit layout',
   'Synchronisé': 'Synced', 'Navigation principale': 'Main navigation', 'Bonjour': 'Good morning', 'Salut': 'Hi', 'Bonsoir': 'Good evening', 'Bonne nuit': 'Good night',
   'Séance du jour': 'Today’s session', 'Préparée selon ton niveau et ton temps': 'Built for your level and your time', 'Mes séances': 'My sessions', 'Lancer, créer, modifier': 'Start, create, edit',

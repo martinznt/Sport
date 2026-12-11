@@ -17,7 +17,7 @@ const creator=async target=>{await panel(target);await p.click(`[data-act=iconCr
 const next=async target=>p.click(`[data-act=iconCreatorStep][data-step="1"][data-target=${target}]`);
 const color=async(name,value,target='app')=>p.locator(`input[name=${name}][data-change=iconDesign][data-target=${target}]`).evaluate((el,value)=>{el.value=value;el.dispatchEvent(new Event('change',{bubbles:true}));},value);
 const waitSaved=async target=>{await p.waitForFunction(target=>{const it=window.iconState.items.get('config/'+(target==='app'?'app-icon':'notification-icon'))?.d;return target==='app'?it?.appIcon==='custom':it?.notificationIcon==='custom';},target);await p.waitForFunction(target=>!document.querySelector(`[data-act=iconCreateSave][data-target=${target}]`)?.disabled,target);await synced();return p.evaluate(target=>window.iconState.items.get('config/'+(target==='app'?'app-icon':'notification-icon')).d[target==='app'?'appIconToken':'notificationToken'],target);};
-const logout=async()=>{await p.evaluate(()=>location.hash='#/settings/main');await p.waitForSelector('[data-act=logout]');await p.click('[data-act=logout]');await p.click('#dialog.open [data-dlg="1"]');await p.waitForSelector('form[data-submit=login]');};
+const logout=async()=>{await p.evaluate(()=>location.hash='#/settings/account');/* déconnexion : Paramètres › Mon compte (organisation du Livre de recettes) */await p.waitForSelector('[data-act=logout]');await p.click('[data-act=logout]');await p.click('#dialog.open [data-dlg="1"]');await p.waitForSelector('form[data-submit=login]');};
 try{
   await p.goto(srv.base);await login('IconCreatorA');await synced();
   await step('six modèles vraiment variés : PNG exacts, opaques et badges blancs transparents',async()=>{

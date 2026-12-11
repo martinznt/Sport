@@ -39,6 +39,7 @@ try {
     const foot='int:pieds@climbing_boulder', placement='int:placement@climbing_boulder';
     await step(`${mode} : deux résultats compatibles partagent un bloc et le même moteur`,async()=>{
       // 8.35 : les étapes « Tes objectifs » et « Ta structure » se montrent quand on coche ce qu'on veut choisir soi-même.
+      if(await p.locator('#cp-more:not([open]) > summary').count())await p.click('#cp-more > summary');
       for(const k of ['aims','phases','durations']){const b=p.locator(`input[data-change=cpChoose][data-id=${k}]`);if(!(await b.isChecked()))await b.click();}
       await click('[data-act=cpSport][data-id=climbing_boulder]');await click('[data-act=cpMin][data-id="60"]');await to(2);
       // Les objectifs précis sont rangés dans « 2 · Ou plus précis » (replié) : on l'ouvre.

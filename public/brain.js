@@ -14,6 +14,7 @@ import { LIBRARY, byId } from './library.js';
 import { allSystems, toReference, levelFromReference, bestReferenceLevel, LEVEL_WORDS } from './grading.js';
 import { exKey, norm, normalizeHistory } from './shared.js';
 import { cleanItem } from './items.js';
+import { v1Hides, v1ShowAll } from './v1.js';
 
 export const DAY = 86400000;
 const HOUR = 3600000;
@@ -41,9 +42,12 @@ export function buildContext(raw = {}) {
 
   // Activités : natives activées + personnalisées (non archivées). Les activités pratiquées sont aussi reconnues.
   const activities = {};
+  // v1 : natation et sports libres masqués (rien n'est supprimé), sauf choix de la personne ou compte sans autre sport (v1.js).
+  const v1All = v1ShowAll(get('config').sports?.showAllSports, Object.entries(get('activity')).map(([id, a]) => ({ key: id, preset: ACTIVITIES[a.preset] ? a.preset : ACTIVITIES[id] ? id : '', archived: a.archived })));
   for (const [id, a] of Object.entries(get('activity'))) {
     if (a.archived) continue;
     const preset = ACTIVITIES[a.preset] ? a.preset : ACTIVITIES[id] ? id : '';
+    if (v1Hides(preset, v1All)) continue;
     activities[preset || id] = { id: preset || id, label: a.label || ACTIVITIES[preset]?.label || id, emoji: a.emoji || ACTIVITIES[preset]?.emoji || '🏅', native: !!preset, itemId: id, aliases: a.aliases || [] };
   }
   const categories = {};
@@ -366,6 +370,8 @@ export function blockers(g, ctx) {
 
 /* ═════════════ Plusieurs chemins vers un objectif (non classés) ═════════════ */
 export function availableEquipment(ctx, envId) {
+  // « 🧍 Sans matériel » (séance express, « Rien de prévu ») : aucun matériel, surtout pas celui du lieu par défaut.
+  if (envId === 'none') return new Set();
   const env = (envId && ctx.envs.find((e) => e.id === envId)) || ctx.defEnv;
   const set = new Set(env ? env.equipment : []);
   // Profil jamais rempli : on reprend l'ancien réglage escalade (mur par défaut) pour rester prudent.

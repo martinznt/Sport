@@ -29,18 +29,19 @@ try {
   if (await p.locator('[data-act=setupSkip]').count()) await p.click('[data-act=setupSkip]');
   await p.click('nav [data-id=settings]');
   await p.click('[data-act=setSub][data-id=admin]');
-  await p.getByRole('region', { name: 'Modifier le site', exact: true }).waitFor();
-  await step('trois groupes clairs, accès direct à l’assistant et aux notifications', async () => {
-    for (const title of ['Modifier le site', 'Gérer les membres', 'Suivre le site']) {
+  await p.getByRole('region', { name: 'Comptes et accès', exact: true }).waitFor();
+  await step('cinq groupes clairs comme le Livre de recettes, tout visible, accès direct à l’assistant et aux notifications', async () => {
+    for (const title of ['Comptes et accès', 'Contenu de l’app', 'IA du site', 'Apparence du site', 'Sauvegardes et diagnostic']) {
       assert.ok(await p.getByRole('region', { name: title, exact: true }).isVisible(), title);
     }
     assert.ok(await p.locator('[data-act=setSub][data-id=assistant]').isVisible());
     assert.ok(await p.locator('[data-act=setSub][data-id=push]').isVisible());
-    assert.equal(await p.locator('#admin-advanced').getAttribute('open'), null);
-    assert.equal(await p.locator('[data-act=setSub][data-id=code]').isVisible(), false);
+    assert.equal(await p.locator('#admin-advanced').count(), 0, 'rien à dérouler (Martin, 7 déc.)');
+    assert.equal(await p.locator('main details').count(), 0, 'aucune rubrique repliée');
+    assert.ok(await p.locator('[data-act=setSub][data-id=code]').isVisible(), 'outils techniques visibles directement');
     const actions = await p.locator('main .setrow').evaluateAll((rows) => rows.map((x) => `${x.dataset.act}/${x.dataset.id || ''}`));
     assert.equal(new Set(actions).size, actions.length, 'chaque destination présente une seule fois');
-    assert.equal(actions.length, 19, 'toutes les fonctions existantes sont conservées');
+    assert.equal(actions.length, 20, 'toutes les fonctions existantes sont conservées (19 + Mode maintenance, ajouté après la 8.35)');
   });
   await step('administration lisible sur petit écran et bureau, outils accessibles à la demande', async () => {
     for (const [width, height] of [[320, 568], [390, 844], [1280, 900]]) {
@@ -50,7 +51,6 @@ try {
       await p.screenshot({ path: `/tmp/escalade-admin-${width}.png`, fullPage: true });
     }
     await p.setViewportSize({ width: 390, height: 844 });
-    await p.click('#admin-advanced > summary');
     await p.click('[data-act=setSub][data-id=health]');
     await p.waitForSelector('[data-act=healthReload]');
     assert.match(await p.locator('main').innerText(), /Aucun problème détecté/);

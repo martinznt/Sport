@@ -1,0 +1,112 @@
+# REPRISE — Séances entraînement (site Sport)
+
+Ce fichier dit **où le travail s'est arrêté** et **quoi faire ensuite**. Il est tenu à jour à chaque tâche, par toute IA qui
+travaille sur ce dépôt. Martin donne toujours le même prompt (section 1) ; c'est ce fichier qui change, jamais le prompt.
+Dossier complet de passation : `docs/passation/` (lire `docs/passation/LISEZ-MOI.md` d'abord).
+
+---
+
+## 1. Le prompt unique (Martin le copie tel quel, à chaque fois, dans n'importe quelle IA)
+
+```
+Tu reprends un de mes sites web. Je ne suis pas développeur : réponds en français simple, en phrases courtes.
+
+1. Ouvre le fichier REPRISE.md à la racine du dépôt GitHub que je t'ai donné (ou que je t'ai collé) et suis-le à la lettre.
+   Il dit où le travail s'est arrêté, les règles à respecter et quoi faire ensuite.
+2. Si tu ne peux pas lire le dépôt toi-même, dis-moi exactement quel fichier coller (un à la fois) et je le colle.
+3. Fais la PREMIÈRE tâche non cochée de la section « Tâches » de REPRISE.md, entièrement, avec son test. Ne me pose
+   aucune question : si une information manque, prends l'option la plus prudente et la plus facile à annuler, et note-la.
+4. Quand une tâche est finie et testée : coche-la dans REPRISE.md, écris une ligne dans « Journal » (date, ce qui est
+   fait, tests lancés et résultat), enregistre (commit) et passe à la tâche suivante. Ne dis jamais « testé » sans
+   avoir lancé le test.
+5. Si tu dois t'arrêter (limite, erreur, fin de conversation) : écris dans « Point d'arrêt » ce que tu faisais, ce qui
+   reste et la prochaine commande exacte, puis enregistre. La prochaine IA repartira de là.
+6. À la fin de ta réponse, dis-moi en 3 lignes maximum : ce qui est fait, ce qui reste, et ce que JE dois faire
+   (par exemple : fusionner une demande de fusion, avec son lien).
+```
+
+---
+
+## 2. Règles du dépôt (à ne jamais enfreindre)
+
+1. Lire `AGENTS.md` s'il existe, puis `docs/passation/LISEZ-MOI.md`, avant de toucher au code.
+2. Aucune clé d'API, aucun mot de passe ni secret dans le code, les tests, les journaux ou les messages (secrets Cloudflare
+   seulement : `GEMINI_API_KEY`, `EDIT_PASSWORD`…).
+3. Ne jamais changer l'identifiant de la base D1 (`96b79d1b-00a4-4471-be3d-12eeaa27e170`) ni du KV `SEANCES_KV`
+   (`31069536a98340b08806589d340ae9c8`), ne supprimer aucune donnée : migrations **additives** seulement. Les 487 séances
+   de Martin doivent toujours se relire sans perte (test de migration si le modèle change).
+4. Tout reste gratuit : aucun service, aucune IA ni bibliothèque payante. Le plus possible **sans IA** ; l'IA est facultative.
+5. Chaque nouveauté et chaque correction a son test ; vérifier que le test **échoue sans** la correction. Ne jamais
+   supprimer ni affaiblir un test.
+6. Textes du site en français simple. Deux unités quand il y a une mesure (kg et lb, km et miles).
+7. Contrôles : `npm ci` (une fois), `npm run check`, `npm test` (unitaires, doit finir sans « FAIL »), puis seulement les
+   fichiers `tests/*-e2e.mjs` liés au changement (navigateur Playwright, écran 360 × 800). Ne dis jamais « testé » sans
+   avoir lancé la commande. Détails et pièges : `docs/passation/METHODE_ET_PIEGES.md`.
+8. Après un changement dans `public/` : mettre à jour la liste de précache si un fichier est ajouté (`public/sw.js`
+   `SHELL` ET `PUBLIC_FILES` de `worker.js`, identiques).
+9. Jamais de commit dans `main`. Une branche + UNE demande de fusion intitulée « ✅ À FUSIONNER — … ». Martin fusionne
+   lui-même ; la fusion met le site en ligne.
+10. Ne jamais inventer un conseil d'entraînement : source lue, sinon « pratique de terrain, non prouvé, à vérifier ».
+    Le site ne remplace jamais un avis médical.
+11. Ne rien cocher ni choisir à la place de Martin dans le site.
+
+---
+
+## 3. État (voir `docs/passation/ETAT.md` pour le détail, mis à jour à chaque tâche)
+
+- Base : site Sport **8.35.0** + mode maintenance + correctif Gemini (`main` = `c485100`). Branche de travail :
+  `claude/project-thread-empmj1` (demande de fusion « ✅ À FUSIONNER — Sport v1 » ouverte en brouillon).
+- Décisions validées de Martin : Sport v1 pour lui seul ; 4 sports (escalade, course, renforcement, musculation) ;
+  natation et sports libres masqués sans rien supprimer ; objectif « séance en moins d'une minute » ; pas de chat IA ;
+  le moins d'IA possible ; tout gratuit ; fiabilité avant nombre de fonctions.
+- Registre des exigences : `docs/passation/REGISTRE_EXIGENCES.md` (SPT-001 à SPT-063, avec statut et preuve).
+- « Création de recette » dit par Martin = création de **séance** dans Sport (interprétation à confirmer).
+- Rien n'est « vérifié en réel » : aucun essai sur le Galaxy A05s, aucun appel réel à Gemini depuis ce dépôt.
+
+---
+
+## 4. Tâches (faire la première non cochée)
+
+- [x] **S-ORG1 — Organisation comme le Livre de recettes (1/3)** : barre du bas à 4 onglets (Accueil, Séances, Progrès, Profil), ⚙ Paramètres + nom du compte en haut à droite, « ? » Nouveautés et aide en haut à gauche ; Paramètres = Mon compte, Notifications, Affichage, Données, Nouveautés et aide, Partager le site, Administration (titre + sous-titre, rien à dérouler).
+- [x] **S-ORG2 — Organisation (2/3) : Administration** rangée comme Recettes (Comptes et accès · Contenu · IA du site · Apparence du site · Sauvegardes et diagnostic), tout visible sans rien dérouler.
+- [ ] **S-ORG3 — Organisation (3/3) : Accueil** allégé (séance express en haut, aujourd'hui, prochaines séances, le reste derrière « Voir tous les détails ») et Profil regroupé.
+- [ ] **S0 — Inventaire** de ce que Sport 8.35 fait déjà pour chaque exigence (`docs/passation/INVENTAIRE.md`) et point de départ des tests.
+- [x] **S1 — Masquer natation et sports libres** (SPT-005, SPT-033) : rien supprimé, réversible dans Profil › Mes sports ; test des 4 sports et de la conservation de l'historique.
+- [x] **S2 — Séance express** (SPT-010, 011, 013, 014) : à l'accueil, 4 sports en un toucher → durée et lieu préremplis → « ▶ Commencer » ; séances types relançables en un geste ; test de gestes (≤ 4 touchers) à 360 × 800.
+- [ ] **S3 — Création par texte sans IA** : coller ou dicter « 4×8 tractions, repos 2 min » (existe : « ✍️ Écrire des exercices »). Méthode Recettes : 15 à 20 textes réels variés → script qui montre ce qui est compris → corriger → un test par défaut.
+- [x] **S4 — « Vérifier ma séance »** sans IA (fait le 11/12 : échauffement, ordre, repos, volume, retour au calme, pic de course, avec sources). **Reste** : « même muscle trop sollicité » et la réparation en un toucher (pas faits).
+- [ ] **S5 — Pendant et après la séance** (SPT-020 à 023) : séries cochées, reprise après coupure, questionnaire de fin ≤ 30 s, récurrences (mardi/vendredi), phases « 2 h bloc, 30 min, 2 h voie », cotations de salle intactes.
+- [ ] **S6 — IA : bascule et diagnostic** (SPT-040) : modèle Gemini suivant puis Workers AI ; « Tester les IA » avec le message exact du service ; voie de secours sans IA partout.
+- [ ] **S7 — Sources et avertissement** (SPT-041 à 045) : sources croisées avec lien, « pratique de terrain, non prouvé, à vérifier » sinon, avertissement médical sur chaque écran de conseil.
+- [ ] **S8 — Administration sans IA** : rôles par cases, blocage d'une fonction par personne ou groupe, réglages par défaut des nouveaux comptes, barre du bas réglable, journal des actions.
+- [ ] **S9 — Affichage et aide** : clair/sombre puis style, teintes Noir/Marron/Ardoise, bulles « ? » + « Niveau d'aide », bouton Retour à l'endroit exact, « ? » Nouveautés et aide.
+- [ ] **S10 — Données** : sauvegarde zip complète + restauration, « Ce que le site sait de moi », test « le nombre de séances est le même après mise à jour ».
+- [ ] **S11 — Unités** : kg/lb, km/miles, min/km et km/h partout.
+- [ ] **S12 — Vérification finale** : toute la suite de tests, captures 360 px, `/api/health` après la mise en ligne, guide d'essai de 10 minutes pour Martin sur son A05s (`docs/passation/GUIDE_ESSAI_A05S.md`).
+
+---
+
+## 5. Point d'arrêt
+
+11/12/2026 vers 1 h 30 (Paris) : version 8.36.0 sur la branche, revue Opus faite et corrigée (commit `17017b7`). Reste : faire passer toute la suite (`npm test` puis `npm run test:e2e`), puis la prochaine tâche non cochée (S-ORG3).
+
+---
+
+## 6. Journal (une ligne par tâche finie, la plus récente en bas)
+
+- 2026-12-10 — Départ : `npm ci` + `npm test` : 109 fichiers verts, 1 rouge (`tests/planning-server.test.mjs`, dates figées en octobre,
+  corrigé en dates relatives). Dépendances (`jsqr`) installées par `npm ci`.
+- 2026-12-10 — S1 : natation et sports libres masqués (`public/v1.js`, `brain.js`, `sportprefs.js`, Profil › Mes sports). Tests : `tests/v1-sports.test.mjs` 6/6 (échoue sans le code), `tests/v1-sports-e2e.mjs` 3/3 à 360 × 800, `tests/sports-never-e2e.mjs` 3/3 ; unitaires 111 fichiers verts. Sources : `docs/passation/SOURCES_ET_ANALYSE.md`.
+- 2026-12-10 — S-ORG1 : organisation de Recettes appliquée (barre, en-tête, Paramètres). Tests : unitaires 111 fichiers verts ; navigateur `experience-e2e` 17/17, `admin-clarity-e2e`, `app-icons-e2e`, `icon-creator-e2e`, `install-e2e` verts (tests adaptés : déconnexion dans Mon compte, 4 onglets, 7 rubriques ; `admin-clarity` comptait 19 lignes alors que `main` en a 20 depuis le mode maintenance : déjà rouge sur `main`).
+- 2026-12-10 — S-ORG2 : Administration en 5 groupes visibles (aucun bloc à dérouler). `admin-clarity-e2e` vert.
+- 2026-12-10 — S2 : « ⚡ Séance express » en haut de l'accueil (`express-core.js`, `views-express.js`, `expressSession` dans `views-climbplan.js`) : sport → « ▶ Commencer » = 2 touchers ; durée/lieu retenus par sport ; « Refaire ma dernière séance » ; séances types. Tests : `tests/express.test.mjs` 4/4, `tests/express-e2e.mjs` 4/4 à 360 × 800 ; unitaires 112 fichiers verts ; `tests/e2e.mjs` 83/83 (adapté : Paramètres en haut à droite, idée via « ? », déconnexion via Mon compte), `experience`, `free-session`, `simple-discovery` verts.
+- 2026-12-11 — Création allégée : étape 1 = sport, but du jour, temps, forme, lieu (« Sans matériel » ajouté), puis « ⚡ Proposer ma séance » ; le reste dans « Plus de réglages ». Test `tests/creator-step1-e2e.mjs` 5/5.
+- 2026-12-11 — S4 « Vérifier ma séance » (`public/checksession.js`, `views-check.js`) : 0 alerte sur les 513 séances du catalogue ; `tests/checksession.test.mjs` 8/8.
+- 2026-12-11 — Carte « Manger autour de la séance » (`public/fuel.js`) avant et après la séance, chiffres seulement si le poids est connu (ISSN 2017, ACSM 2016) ; `tests/fuel.test.mjs` 4/4.
+- 2026-12-11 — Objectifs : date visée et rythme (avance / dans les temps / retard) pour les objectifs en nombre de séances ou de voies (`public/goalpace.js`) ; `tests/goalpace.test.mjs` 4/4.
+- 2026-12-11 — Correction de l'en-tête qui débordait de 3 px à 390 px (cause des échecs de la vérification GitHub « test ») ; test qui échoue sans la correction (`tests/express-e2e.mjs`).
+- 2026-12-11 — Version 8.36.0 + Nouveautés. Grande analyse : `docs/passation/GRANDE_ANALYSE_2026-12-11.md`.
+- 2026-12-11 — Revue Opus complète (10 points : rythme des objectifs faux, décalage d'un jour, brouillon effacé par la séance express, « Sans matériel » ignoré, mémoire partagée entre comptes, alerte course sur d'autres sports, natation cachée après l'avoir choisie, masquage pour tous les membres, carte de l'assistant périmée, condition du sport écrit) : tous corrigés, unitaires 115/115.
+
+- 2026-12-11 — Test ajouté pour 3 corrections de la revue (brouillon gardé, mémoire par compte, « Sans matériel ») : il échoue sans chacune d'elles (`tests/express-e2e.mjs`, 8 étapes).
+- 2026-12-11 — Écran de maintenance : le bloc « Je suis administrateur » s'ouvrait tout seul avec le message en rouge (défaut déjà présent sur `main`, `tests/maintenance-e2e.mjs` rouge sur `main`) ; corrigé, test qui échoue sans la correction. `admin-search-e2e` adapté (déconnexion dans Mon compte).

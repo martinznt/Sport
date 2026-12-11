@@ -26,7 +26,7 @@ const login = async (name) => {
   await page.waitForSelector('nav.tabs'); await page.waitForFunction(async () => (await import('/state.js')).S.loaded);
 };
 const logout = async () => {
-  await page.evaluate(() => { location.hash = '#/settings/main'; }); await page.waitForSelector('[data-act=logout]');
+  await page.evaluate(() => { location.hash = '#/settings/account'; }); await page.waitForSelector('[data-act=logout]');
   await page.click('[data-act=logout]'); await page.click('#dialog.open [data-dlg="1"]'); await page.waitForSelector('form[data-submit=login]');
 };
 const synced = async () => {
