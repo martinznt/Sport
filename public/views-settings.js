@@ -137,8 +137,11 @@ function vUpdates() {
 /* ═════════ Affichage et mise en page ═════════ */
 function vDisplay() {
   const { st, a, segA, tog } = prefs();
-  return h`${hubRows('display')}<div class="card"><h3>Thème et langue</h3>
+  return h`${hubRows('display')}<div class="card"><h3>Thème, langue et unités</h3>
       <label>Thème</label>${segA('mode', [['dark', 'Sombre'], ['light', 'Clair'], ['auto', 'Automatique']])}
+      <label>Unités<select data-change="pref" name="units"><option value="metric" ${st.units !== 'imperial' ? 'selected' : ''}>Kilos et kilomètres (kg, km)</option><option value="imperial" ${st.units === 'imperial' ? 'selected' : ''}>Livres et miles (lb, mi)</option></select></label>
+      <label>Course : allure ou vitesse<select data-change="pref" name="pace"><option value="pace" ${st.pace !== 'speed' ? 'selected' : ''}>Allure (min/km ou min/mi)</option><option value="speed" ${st.pace === 'speed' ? 'selected' : ''}>Vitesse (km/h ou mph)</option></select></label>
+      <p class="tiny muted">Seul l’affichage change : tes séances restent enregistrées en kg et km, rien n’est perdu si tu changes d’avis.</p>
       <label>Langue<select data-change="pref" name="lang"><option value="fr" ${st.lang !== 'en' ? 'selected' : ''}>Français</option><option value="en" ${st.lang === 'en' ? 'selected' : ''}>English (beta)</option></select></label></div>
     <span class="kicker">🖼️ Icônes de l’app et des notifications</span>
     ${appIconsCard()}

@@ -1,0 +1,35 @@
+// units.js — S11 : unités d'affichage. Tout est ENREGISTRÉ en kg, km et secondes (rien ne change dans les données) ;
+// seul l'affichage suit le réglage de la personne : kg ou lb, km ou miles, allure en min/km (min/mile) ou vitesse en km/h (mph).
+// Sans DOM, testé (tests/units.test.mjs).
+export const LB_PER_KG = 2.20462262, KM_PER_MILE = 1.609344;
+const r1 = (n) => Math.round(n * 10) / 10;
+const fr = (n) => String(r1(n)).replace('.', ',');
+/** Réglages : { units: 'metric' | 'imperial', pace: 'pace' | 'speed' } (valeurs inconnues → métrique, allure). */
+export const unitsOf = (st = {}) => ({ imperial: st.units === 'imperial', speed: st.pace === 'speed' });
+/** Charge en kg → nombre affiché et unité. */
+export function loadOut(kg, st) { const n = Number(kg) || 0; return unitsOf(st).imperial ? { v: r1(n * LB_PER_KG), u: 'lb' } : { v: r1(n), u: 'kg' }; }
+export const fmtLoad = (kg, st) => { const o = loadOut(kg, st); return `${fr(o.v)} ${o.u}`; };
+/** Valeur saisie dans l'unité de la personne → kg enregistrés. */
+export const loadIn = (v, st) => { const n = Number(v) || 0; return unitsOf(st).imperial ? Math.round((n / LB_PER_KG) * 100) / 100 : n; };
+/** Pas du bouton +/− de la charge, en kg : 0,5 kg, ou 1 lb. */
+export const loadStepKg = (st) => (unitsOf(st).imperial ? 1 / LB_PER_KG : 0.5);
+/** Texte libre de charge (« 80 kg », « +10kg », « poids du corps ») : seuls les nombres en kg sont convertis. */
+export function fmtLoadText(text, st) {
+  const s = String(text ?? ''); if (!unitsOf(st).imperial) return s;
+  return s.replace(/([+-]?)\s*(\d+(?:[.,]\d+)?)\s*kg\b/gi, (_, sign, n) => `${sign}${fr(Number(n.replace(',', '.')) * LB_PER_KG)} lb`);
+}
+export function distOut(km, st) { const n = Number(km) || 0; return unitsOf(st).imperial ? { v: n / KM_PER_MILE, u: 'mi' } : { v: n, u: 'km' }; }
+export const fmtDist = (km, st) => { const o = distOut(km, st); return `${fr(o.v)} ${o.u}`; };
+const mmss = (min) => { const t = Math.round(min * 60); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+/** Allure donnée en minutes par km → « 5:30 min/km », « 8:51 min/mi », « 10,9 km/h » ou « 6,8 mph ». */
+export function fmtPaceMinKm(minPerKm, st) {
+  const m = Number(minPerKm); if (!(m > 0) || !Number.isFinite(m)) return '—';
+  const u = unitsOf(st);
+  if (u.speed) return u.imperial ? `${fr(60 / m / KM_PER_MILE)} mph` : `${fr(60 / m)} km/h`;
+  return u.imperial ? `${mmss(m * KM_PER_MILE)} min/mi` : `${mmss(m)} min/km`;
+}
+/** Texte de distance libre (« 5 km », « 400 m ») : km convertis en miles, mètres laissés (pistes). */
+export function fmtDistText(text, st) {
+  const s = String(text ?? ''); if (!unitsOf(st).imperial) return s;
+  return s.replace(/(\d+(?:[.,]\d+)?)\s*km\b/gi, (_, n) => `${fr(Number(n.replace(',', '.')) / KM_PER_MILE)} mi`);
+}

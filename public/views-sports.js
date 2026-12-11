@@ -189,7 +189,7 @@ CHG.plTotal = (el) => { S.pl.total = Math.max(0, Math.min(500, Number(String(el.
 CHG.plBar = (el) => { S.pl.bar = Number(el.value) || 20; ACT.platesOpen(); };
 ACT.paceOpen = () => {
   const c = ctx(), vmaP = c.perfs.find((p) => p.metricId === 'vma' && !p.unknown), q = S.pace ||= { vma: vmaP ? Number(vmaP.value) : 14, d: 10, t: 55 };
-  const v = vmaPaces(q.vma), pr = racePredictions(q.t * 60, q.d);
+  const v = vmaPaces(q.vma, S.settings), pr = racePredictions(q.t * 60, q.d, S.settings);
   openSheet(h`<div class="stack"><h2 style="margin:0">🏃 Allures et prévisions</h2>
     <label class="small">Ma VMA ${vmaP ? h`<span class="tiny muted">(dernière mesure : ${fr(vmaP.value)} km/h)</span>` : ''}<span class="unitbox"><input type="number" inputmode="decimal" step="0.5" min="6" max="30" value="${q.vma}" data-change="paceVma"><em>km/h</em></span></label>
     ${v ? h`<div class="setmenu">${v.map(([t, p, a, d]) => h`<div class="setrow"><span class="grow"><b>${t} · ${a}</b><small>${p} — ${d}</small></span></div>`)}</div>` : ''}

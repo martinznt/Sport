@@ -8,6 +8,7 @@
 //  · import d'une activité GPX ou TCX (montre, appli de course) ; lecture des mesures d'un dynamomètre Bluetooth.
 import { SENT } from './climb.js';
 import { normalizeEx, uid } from './shared.js';
+import { unitsOf, fmtPaceMinKm } from './units.js';
 
 const r1 = (x) => Math.round(x * 10) / 10, fr = (x) => String(r1(x)).replace('.', ',');
 const isSent = (r) => SENT.has(r) || r === 'onsight';
@@ -160,15 +161,15 @@ export function strengthBoard(history = [], now = Date.now()) {
 export const riegel = (t1Sec, d1Km, d2Km, k = 1.06) => t1Sec * Math.pow(d2Km / d1Km, k);
 export const RACES = [[5, '5 km'], [10, '10 km'], [21.0975, 'Semi-marathon'], [42.195, 'Marathon']];
 export const fmtTime = (sec) => { const s = Math.round(sec), hh = Math.floor(s / 3600), mm = Math.floor((s % 3600) / 60), ss = s % 60; return hh ? `${hh} h ${String(mm).padStart(2, '0')}` : `${mm} min ${String(ss).padStart(2, '0')}`; };
-export const fmtPace = (minPerKm) => { let m = Math.floor(minPerKm), s = Math.round((minPerKm - m) * 60); if (s === 60) { m++; s = 0; } return `${m}'${String(s).padStart(2, '0')} /km`; };
-export function racePredictions(t1Sec, d1Km) {
+export const fmtPace = (minPerKm, st) => { if (st && (unitsOf(st).imperial || unitsOf(st).speed)) return fmtPaceMinKm(minPerKm, st); let m = Math.floor(minPerKm), s = Math.round((minPerKm - m) * 60); if (s === 60) { m++; s = 0; } return `${m}'${String(s).padStart(2, '0')} /km`; };
+export function racePredictions(t1Sec, d1Km, st) {
   if (!(t1Sec > 0) || !(d1Km > 0)) return [];
-  return RACES.map(([d, label]) => { const t = riegel(t1Sec, d1Km, d); return { d, label, sec: t, time: fmtTime(t), pace: fmtPace(t / 60 / d) }; });
+  return RACES.map(([d, label]) => { const t = riegel(t1Sec, d1Km, d); return { d, label, sec: t, time: fmtTime(t), pace: fmtPace(t / 60 / d, st) }; });
 }
 /** Allures d'entraînement depuis la VMA (km/h) : endurance fondamentale, seuil, VMA (fractionné). */
-export function vmaPaces(vma) {
+export function vmaPaces(vma, st) {
   const v = Number(vma); if (!(v >= 6 && v <= 30)) return null;
-  const p = (pct) => fmtPace(60 / (v * pct));
+  const p = (pct) => fmtPace(60 / (v * pct), st);
   return [['🟢 Endurance fondamentale', '65–75 % VMA', `${p(0.75)} à ${p(0.65)}`, 'Tu peux parler en courant : la base de tout.'], ['🟠 Seuil', '85–90 % VMA', `${p(0.9)} à ${p(0.85)}`, 'Soutenu mais tenable 20 à 40 min.'], ['🔴 VMA', '95–105 % VMA', `${p(1.05)} à ${p(0.95)}`, 'Fractionné court : 30/30, 200 à 400 m.']];
 }
 
