@@ -1,10 +1,12 @@
 # État exact du site Sport (mis à jour à chaque tâche)
 
-Dernière mise à jour : 10 décembre 2026, 22 h 45 (Paris). Branche : `claude/project-thread-empmj1`.
+Dernière mise à jour : 11 décembre 2026, 1 h 30 (Paris). Version 8.36.0. Branche : `claude/project-thread-empmj1`.
 
 ## ✅ Fait et vérifié (V)
 - Dépendances installées (`npm ci`), `npm run check` : OK. Tests unitaires : 110 fichiers, tous verts après correction de `tests/planning-server.test.mjs` (dates figées en octobre → relatives).
 - Dossier de reprise créé (`REPRISE.md`, ce dossier).
+- Le 11/12 : tests unitaires 115 fichiers verts ; tests navigateur de chaque nouveauté verts (express, création allégée, sports v1, choix). Détail dans le journal de `REPRISE.md`.
+- Ces vérifications sont faites dans un navigateur automatique (Chromium), pas sur le téléphone de Martin.
 
 ## 🟡 Fait mais non vérifié
 - (rien pour l'instant)

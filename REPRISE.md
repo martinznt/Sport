@@ -74,7 +74,7 @@ Tu reprends un de mes sites web. Je ne suis pas développeur : réponds en fran�
 - [x] **S1 — Masquer natation et sports libres** (SPT-005, SPT-033) : rien supprimé, réversible dans Profil › Mes sports ; test des 4 sports et de la conservation de l'historique.
 - [x] **S2 — Séance express** (SPT-010, 011, 013, 014) : à l'accueil, 4 sports en un toucher → durée et lieu préremplis → « ▶ Commencer » ; séances types relançables en un geste ; test de gestes (≤ 4 touchers) à 360 × 800.
 - [ ] **S3 — Création par texte sans IA** : coller ou dicter « 4×8 tractions, repos 2 min » (existe : « ✍️ Écrire des exercices »). Méthode Recettes : 15 à 20 textes réels variés → script qui montre ce qui est compris → corriger → un test par défaut.
-- [ ] **S4 — « Vérifier ma séance »** sans IA : volume incohérent, repos manquant, même muscle trop sollicité ; réparation en un toucher.
+- [x] **S4 — « Vérifier ma séance »** sans IA (fait le 11/12 : échauffement, ordre, repos, volume, retour au calme, pic de course, avec sources). **Reste** : « même muscle trop sollicité » et la réparation en un toucher (pas faits).
 - [ ] **S5 — Pendant et après la séance** (SPT-020 à 023) : séries cochées, reprise après coupure, questionnaire de fin ≤ 30 s, récurrences (mardi/vendredi), phases « 2 h bloc, 30 min, 2 h voie », cotations de salle intactes.
 - [ ] **S6 — IA : bascule et diagnostic** (SPT-040) : modèle Gemini suivant puis Workers AI ; « Tester les IA » avec le message exact du service ; voie de secours sans IA partout.
 - [ ] **S7 — Sources et avertissement** (SPT-041 à 045) : sources croisées avec lien, « pratique de terrain, non prouvé, à vérifier » sinon, avertissement médical sur chaque écran de conseil.
@@ -88,7 +88,7 @@ Tu reprends un de mes sites web. Je ne suis pas développeur : réponds en fran�
 
 ## 5. Point d'arrêt
 
-(vide = rien en cours ; sinon : tâche, ce qui est fait, ce qui reste, prochaine commande exacte)
+11/12/2026 vers 1 h 30 (Paris) : version 8.36.0 sur la branche, revue Opus faite et corrigée (commit `17017b7`). Reste : faire passer toute la suite (`npm test` puis `npm run test:e2e`), puis la prochaine tâche non cochée (S-ORG3).
 
 ---
 
@@ -100,3 +100,12 @@ Tu reprends un de mes sites web. Je ne suis pas développeur : réponds en fran�
 - 2026-12-10 — S-ORG1 : organisation de Recettes appliquée (barre, en-tête, Paramètres). Tests : unitaires 111 fichiers verts ; navigateur `experience-e2e` 17/17, `admin-clarity-e2e`, `app-icons-e2e`, `icon-creator-e2e`, `install-e2e` verts (tests adaptés : déconnexion dans Mon compte, 4 onglets, 7 rubriques ; `admin-clarity` comptait 19 lignes alors que `main` en a 20 depuis le mode maintenance : déjà rouge sur `main`).
 - 2026-12-10 — S-ORG2 : Administration en 5 groupes visibles (aucun bloc à dérouler). `admin-clarity-e2e` vert.
 - 2026-12-10 — S2 : « ⚡ Séance express » en haut de l'accueil (`express-core.js`, `views-express.js`, `expressSession` dans `views-climbplan.js`) : sport → « ▶ Commencer » = 2 touchers ; durée/lieu retenus par sport ; « Refaire ma dernière séance » ; séances types. Tests : `tests/express.test.mjs` 4/4, `tests/express-e2e.mjs` 4/4 à 360 × 800 ; unitaires 112 fichiers verts ; `tests/e2e.mjs` 83/83 (adapté : Paramètres en haut à droite, idée via « ? », déconnexion via Mon compte), `experience`, `free-session`, `simple-discovery` verts.
+- 2026-12-11 — Création allégée : étape 1 = sport, but du jour, temps, forme, lieu (« Sans matériel » ajouté), puis « ⚡ Proposer ma séance » ; le reste dans « Plus de réglages ». Test `tests/creator-step1-e2e.mjs` 5/5.
+- 2026-12-11 — S4 « Vérifier ma séance » (`public/checksession.js`, `views-check.js`) : 0 alerte sur les 513 séances du catalogue ; `tests/checksession.test.mjs` 8/8.
+- 2026-12-11 — Carte « Manger autour de la séance » (`public/fuel.js`) avant et après la séance, chiffres seulement si le poids est connu (ISSN 2017, ACSM 2016) ; `tests/fuel.test.mjs` 4/4.
+- 2026-12-11 — Objectifs : date visée et rythme (avance / dans les temps / retard) pour les objectifs en nombre de séances ou de voies (`public/goalpace.js`) ; `tests/goalpace.test.mjs` 4/4.
+- 2026-12-11 — Correction de l'en-tête qui débordait de 3 px à 390 px (cause des échecs de la vérification GitHub « test ») ; test qui échoue sans la correction (`tests/express-e2e.mjs`).
+- 2026-12-11 — Version 8.36.0 + Nouveautés. Grande analyse : `docs/passation/GRANDE_ANALYSE_2026-12-11.md`.
+- 2026-12-11 — Revue Opus complète (10 points : rythme des objectifs faux, décalage d'un jour, brouillon effacé par la séance express, « Sans matériel » ignoré, mémoire partagée entre comptes, alerte course sur d'autres sports, natation cachée après l'avoir choisie, masquage pour tous les membres, carte de l'assistant périmée, condition du sport écrit) : tous corrigés, unitaires 115/115.
+
+- 2026-12-11 — Écran de maintenance : le bloc « Je suis administrateur » s'ouvrait tout seul avec le message en rouge (défaut déjà présent sur `main`, `tests/maintenance-e2e.mjs` rouge sur `main`) ; corrigé, test qui échoue sans la correction. `admin-search-e2e` adapté (déconnexion dans Mon compte).

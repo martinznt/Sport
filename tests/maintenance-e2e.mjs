@@ -17,6 +17,7 @@ await step('un visiteur voit l’écran de maintenance, sans le site', async () 
   assert.ok(await page.locator('text=Mise à jour en cours, retour vite.').count());
   assert.ok(await page.locator('text=Me prévenir quand le site est disponible').count());
   assert.equal(await page.locator('text=Créer mon compte gratuit').count(), 0);
+  assert.equal(await page.locator('details.how').evaluate((d) => d.open), false, 'le bloc administrateur reste fermé tant qu’on ne l’ouvre pas');
 });
 await step('mauvais mot de passe administrateur : refusé, message clair', async () => {
   await page.locator('summary:has-text("Je suis administrateur")').click();

@@ -14,7 +14,10 @@ function poll() {
 }
 /** Appelé par le réseau (réponse 503 « maintenance ») ou au démarrage : affiche l'écran. */
 export function showMaintenance(d) {
-  S.maint = { ...(S.maint || {}), ...d, blocked: true };
+  // La réponse 503 du serveur porte le message dans « error » : ce n'est pas une erreur de l'administrateur,
+  // sinon le bloc « Je suis administrateur » s'ouvrait tout seul avec le message en rouge.
+  const { error: _ignored, ...info } = d || {};
+  S.maint = { ...(S.maint || {}), ...info, blocked: true };
   poll(); render();
 }
 export async function checkMaintenance() {
