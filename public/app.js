@@ -2,6 +2,7 @@
 // Charge les vues, gère l'authentification, la navigation (onglets + adresse #/onglet/sous-vue/paramètre),
 // la délégation des événements et le démarrage. En cas d'erreur de démarrage, boot.js affiche un écran d'erreur.
 import { helpLevel } from './helplevel.js';
+import { canUpdateNow } from './update-gate.js';
 import { returnBar, hintsBar } from './nav.js';
 import './picker.js';
 import { linkPaths } from './pathlinks.js';
@@ -340,10 +341,25 @@ const UPD = { reg: null, boot: '', available: false, fresh: false, later: 0, sin
 const SEEN_KEY = 'sea:seen-build';
 const readSeen = () => { try { return JSON.parse(localStorage.getItem(SEEN_KEY) || 'null'); } catch { return null; } };
 const writeSeen = (build) => { try { localStorage.setItem(SEEN_KEY, JSON.stringify({ build, at: Date.now() })); } catch { /* stockage indisponible */ } };
-function showUpdate() { UPD.available = true; renderUpdateBar(); }
+// Mises à jour automatiques (comme le Livre de recettes) : la version prête s'installe seule au premier moment sûr.
+const screenState = () => ({ hash: location.hash, player: !!S.player || !!document.getElementById('player')?.classList.contains('open'), sheetOpen: !!document.querySelector('#sheet.open'),
+  dialogOpen: !!document.querySelector('#dialog.open'), touring: document.body.classList.contains('touring'), organizing: !!S.lay, sending: !!S.syncing });
+let autoTimer = 0;
+function watchAuto() {
+  if (autoTimer) return;
+  const tick = () => {
+    if (!UPD.available || UPD.applying || !canUpdateNow(screenState())) return;
+    // Deuxième vérification un instant plus tard : un écran qui vient de se libérer peut se remplir aussitôt.
+    UPD.applying = true;
+    setTimeout(() => { if (!canUpdateNow(screenState())) { UPD.applying = false; return; } clearInterval(autoTimer); autoTimer = 0; ACT.updNow({ auto: true }); }, 1200);
+  };
+  autoTimer = setInterval(tick, 3000); setTimeout(tick, 1500);
+}
+window.__seaUpdateState = () => ({ ...screenState(), available: UPD.available, applying: !!UPD.applying });
+function showUpdate() { UPD.available = true; watchAuto(); renderUpdateBar(); }
 function renderUpdateBar() {
   let bar = document.getElementById('updbar');
-  const hidden = !(UPD.available || UPD.fresh) || S.player || S.lay || document.getElementById('player')?.classList.contains('open') || Date.now() < UPD.later || document.body.classList.contains('touring');
+  const hidden = !UPD.fresh || S.player || S.lay || document.getElementById('player')?.classList.contains('open') || Date.now() < UPD.later || document.body.classList.contains('touring');
   if (hidden) { bar?.remove(); return; }
   if (!bar) { bar = document.createElement('div'); bar.id = 'updbar'; bar.setAttribute('role', 'status'); document.body.appendChild(bar); }
   const tour = pendingNews().length > 0, missed = missedNews().length;
@@ -389,15 +405,16 @@ ACT.updWhat = async () => {
 /* Demande de mise à jour : gardée 2 minutes (même après un rechargement), retirée quand la nouvelle version est active. */
 const UPD_KEY = 'sea:user-update', UPD_TTL = 2 * 60000;
 const updRequested = () => { const t = Number(sessionStorage.getItem(UPD_KEY)); return t > 1e12 && Date.now() - t < UPD_TTL; };
-ACT.updNow = async () => {
+ACT.updNow = async (el) => {
   if (S.player) { toast('Termine ta séance, puis mets à jour.'); return; }
+  const auto = el?.auto === true;
   writePending(); await persistNow();
   sessionStorage.setItem(UPD_KEY, String(Date.now()));
   const reg = UPD.reg;
   if (!reg) { location.reload(); return; }
   // La nouvelle version est d'abord téléchargée, puis activée ; la page se recharge quand elle est prête
   // (au plus tard 15 s : la demande reste valable après le rechargement et l'installation continue).
-  toast('Mise à jour en cours…', 15000);
+  toast(auto ? 'Nouvelle version : installation…' : 'Mise à jour en cours…', 15000);
   setTimeout(() => location.reload(), 15000);
   if (!reg.waiting && !reg.installing) { try { await reg.update(); } catch { /* hors ligne : le rechargement réessaiera */ } }
   if (reg.waiting) reg.waiting.postMessage('SKIP_WAITING');

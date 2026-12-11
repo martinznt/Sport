@@ -1,3 +1,4 @@
+import { aboutMe } from './aboutme.js';
 import { HELP_LEVELS, helpLevel } from './helplevel.js';
 import { vIntegrations } from './views-integrations.js';
 import { advancedUI } from './views-experience.js';
@@ -40,7 +41,7 @@ const MENU = [
   ['account', '👤', 'Mon compte', 'Nom, mot de passe, mon profil sportif, déconnexion, suppression'],
   ['notifs', '🔔', 'Notifications', 'Rappels de séance, mises à jour, appareils qui reçoivent'],
   ['display', '🎨', 'Affichage', 'Clair ou sombre, taille du texte, couleurs, icônes, puis pendant la séance (voix, sons, vibration)'],
-  ['data', '💾', 'Données', 'Sauvegarde, importer et exporter, synchronisation, applications connectées'],
+  ['data', '💾', 'Données', 'Ce que le site sait de moi, sauvegarde, importer et exporter, synchronisation, applications connectées'],
   ['news', '🆕', 'Nouveautés et aide', 'Mises à jour, aide et visite guidée, signaler un bug, proposer une idée'],
   ['shareapp', '📲', 'Partager le site', 'Lien et QR code à montrer ou envoyer à un proche', 'shareApp'],
   ['admin', '🛡️', 'Administration', 'Comptes et accès, contenu, apparence, IA du site, sauvegardes et diagnostic'],
@@ -248,9 +249,15 @@ ACT.delAccount = async () => { const token = accountToken(); if (!(await ask('Su
 SUBMIT.delacct = async (f) => { const token = accountToken(); try { const id = S.user.id, result = await api('POST', '/api/auth/delete', { password: new FormData(f).get('password') }); await clearLocal(id); if (!accountMatches(token)) return; ls.del('sea:user'); closeSheet(); S.user = null; S.authMode = 'register'; location.hash = ''; render(); toast(result.notice ? 'Compte supprimé. '+result.notice : 'Compte supprimé', result.notice ? 15000 : 3000); } catch (e) { if (accountMatches(token)) toast(e.offline ? 'Connexion requise.' : e.message, 4000, 'bad'); } };
 
 /* ═════════ Données : export / import JSON, import CSV ═════════ */
+function aboutMeCard() {
+  let coach = null; try { const k = Object.keys(localStorage).find((x) => x.startsWith('sea:coach-profile:' + S.user.id + ':')); if (k) coach = JSON.parse(localStorage.getItem(k)) === true; } catch { /* stockage indisponible */ }
+  const list = aboutMe(ctx(), { username: S.user.username, seances: (S.seances?.items || []).filter((x) => !x.archived).length, coachProfile: coach });
+  return h`<section class="card" id="about-me"><h3>🔎 Ce que le site sait de moi</h3><p class="small muted">Tout ce que ton compte a enregistré, en clair. Touche une rubrique pour la modifier.</p>
+    <div class="setmenu">${list.map((x) => h`<button class="setrow" data-act="allGo" data-to="${x.to}"><span class="grow"><b>${x.title}</b>${x.lines.map((l) => h`<small>${l}</small>`)}</span><span class="chev">›</span></button>`)}</div></section>`;
+}
 function vData() {
   const c = S.csv;
-  return h`${hubRows('data')}<div class="card"><h3>📦 Sauvegarde complète</h3><p class="small muted">Exporte toutes tes données (séances, historique, calendrier, profil, performances, objectifs, cotations, préférences…) dans un fichier JSON réimportable.</p>
+  return h`${hubRows('data')}${aboutMeCard()}<div class="card"><h3>📦 Sauvegarde complète</h3><p class="small muted">Exporte toutes tes données (séances, historique, calendrier, profil, performances, objectifs, cotations, préférences…) dans un fichier JSON réimportable.</p>
       <div class="row wrapf"><button class="btn pri" data-act="export">📥 Exporter</button><label class="btn">📤 Importer un JSON<input type="file" accept="application/json,.json" data-change="importJson" class="hidden"></label></div>
       <label class="chk"><input type="checkbox" data-change="backupWeekly" ${own.get('sea:backup-weekly', !!S.user?.guest, { legacy: 'keep' }) ? 'checked' : ''}> 🗓️ Me rappeler chaque semaine de faire une sauvegarde (une carte sur l’accueil)</label>
       ${own.get('sea:backup-last', 0, { legacy: 'keep' }) ? h`<p class="tiny muted">Dernière sauvegarde depuis cet appareil : ${fmtDay(own.get('sea:backup-last', 0, { legacy: 'keep' }))}</p>` : ''}</div>

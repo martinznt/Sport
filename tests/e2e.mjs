@@ -1293,13 +1293,15 @@ await step('invité → compte : les données locales sont transférées sur le 
   await poll(async () => (await g.api('GET', '/api/sync')).data.items.some((x) => x.name === 'Séance invitée'), 15000, 'séance invitée transférée');
   await poll(async () => (await g.api('GET', '/api/items?since=0')).data.items.some((x) => x.c === 'activity' && x.d.preset === 'running'), 15000, 'profil invité transféré');
 });
-await step('mise à jour : un nouveau déploiement est proposé (« Mettre à jour ») puis installé', async () => {
+await step('mise à jour automatique : un nouveau déploiement s’installe tout seul (sans bouton), au premier moment sûr', async () => {
   await G.waitForFunction(() => navigator.serviceWorker?.controller, null, { timeout: 15000 });
+  await G.evaluate(() => { location.hash = '#/home/dash'; }); await G.evaluate(async () => (await import('/ui.js')).closeSheet?.());
   await G.evaluate(() => window.__seaCheckUpdate());
   env.CF_VERSION_METADATA = { id: 'deploy-e2e-2' }; // simulation d'une modification poussée sur GitHub
+  const reloaded = G.waitForNavigation({ timeout: 30000 });
   await G.evaluate(() => window.__seaCheckUpdate());
-  await G.waitForSelector('#updbar [data-act=updNow]', { timeout: 20000 });
-  await Promise.all([G.waitForNavigation({ timeout: 20000 }), g.click('#updbar [data-act=updNow]')]);
+  assert.equal(await g.count('#updbar [data-act=updNow]'), 0, 'aucun bouton « Mettre à jour » à toucher');
+  await reloaded;
   await G.waitForSelector('nav.tabs');
   // Un cache est créé dès install : on attend que la nouvelle version soit active (son activation supprime l'ancien
   // cache), sans envoyer de messages en boucle à l'ancien contrôleur (ils le réveillent et retardent l'activation),
