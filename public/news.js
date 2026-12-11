@@ -12,7 +12,7 @@ export const NEWS = [
     ['progress', 'summary', 'h1', '📈 Tes progrès', 'Historique, records et régularité, calculés seulement à partir de ce que tu fais.'],
   ] },
   { v: '8.1.0', date: '2026-09-22', title: 'Prise en main pour tous', why: 'Un questionnaire pour que l’app s’adapte à toi, un mode invité sans compte, et l’installation comme une vraie application.', steps: [
-    ['settings', 'main', '[data-act=setupAgain]', '🧩 Ton profil sportif', 'Réponds à quelques questions (ou « plus tard ») : sports, niveau, temps, matériel.'],
+    ['settings', 'account', '[data-act=setupAgain]', '🧩 Ton profil sportif', 'Réponds à quelques questions (ou « plus tard ») : sports, niveau, temps, matériel.'],
     ['settings', 'main', '[data-act=installNow]', '📲 Installer l’app', 'Elle s’ouvre en plein écran, depuis l’écran d’accueil de ton téléphone.'],
   ] },
   { v: '8.2.0', date: '2026-09-24', title: 'Plus joli, et un assistant', why: 'Un nouveau look plus léger, et un assistant qui crée la fiche d’un exercice à partir de son nom.', steps: [
@@ -84,7 +84,7 @@ export const NEWS = [
   { v: '8.15.0', date: '2026-10-02', title: 'Séances multi-sports et fusion', why: 'Une séance peut mélanger plusieurs sports (renfo puis bloc…), deux séances se fusionnent en une nouvelle avec des conseils, et chacun peut demander une modification aux administrateurs.', steps: [
     ['library', 'generate', '.partrow .partact', '🧗 Un sport par partie', 'Dans le format de séance, choisis le sport de chaque partie : renfo, puis bloc, puis étirements…'],
     ['library', 'seances', '[data-act=mergeOpen]', '🔀 Fusionner des séances', 'Choisis 2 à 4 séances : l’app note le mélange, conseille l’ordre et crée une nouvelle séance. Tes séances d’origine ne changent pas.'],
-    ['settings', 'main', '[data-act=ideaNew]', '💡 Proposer une amélioration', 'Une idée ou une modification ? Envoie-la : les administrateurs l’acceptent ou non, et tu reçois la réponse.'],
+    ['settings', 'news', '[data-act=ideaNew]', '💡 Proposer une amélioration', 'Une idée ou une modification ? Envoie-la : les administrateurs l’acceptent ou non, et tu reçois la réponse.'],
   ] },
   { v: '8.16.0', date: '2026-10-03', title: 'Ranger ses séances', why: 'Chaque séance a ses sports (plusieurs), son lieu et ses catégories ; « Mes séances » se filtre et se trie comme tu veux, même selon ta forme du jour.', steps: [
     ['library', 'seances', '[data-act=sfOpen]', '⇅ Trier et filtrer', 'Lieu, un ou plusieurs sports, catégories, et 10 façons de trier : selon ta forme, pas faites depuis longtemps, les plus courtes…'],
@@ -106,7 +106,7 @@ export const NEWS = [
     ['library', 'climbplan', '.steps', '🎲 Surprends-moi', 'Nouveau pour toi (styles, structures, exercices jamais faits) ou pour progresser (tes styles faibles, ton objectif).'],
   ] },
   { v: '8.21.0', date: '2026-10-08', title: 'Idées avec l’endroit, mise en page plus claire', why: 'Quand tu proposes une idée, tu peux montrer l’endroit exact à changer ; l’administrateur y va en un clic et le modifie pour tout le monde. Le mode ✏️ de mise en page explique ce qu’il fait, a un aperçu et un bouton Quitter.', steps: [
-    ['settings', 'main', '[data-act=ideaNew]', '📍 Montre l’endroit', 'Écris ton idée, puis « Choisir l’endroit à changer » et touche l’élément concerné.'],
+    ['settings', 'news', '[data-act=ideaNew]', '📍 Montre l’endroit', 'Écris ton idée, puis « Choisir l’endroit à changer » et touche l’élément concerné.'],
     ['home', 'dash', '.topicons [data-act=layEdit]', '✏️ Personnaliser la page', 'Choisis ce qui s’affiche et dans quel ordre, regarde l’aperçu, puis enregistre ou quitte.'],
   ] },
   { v: '8.22.0', date: '2026-10-09', title: 'Choisis combien l’app t’aide', why: 'Trois façons de créer ta séance : l’app choisit tout (et tu ajustes le temps et les exercices de chaque partie), l’app te guide (plusieurs exercices expliqués et l’ordre conseillé), ou tu composes toi-même.', steps: [
@@ -223,6 +223,14 @@ export const NEWS = [
     ['profile','goals','[data-act=goalNew]','Des objectifs plus simples','« ＋ Ajouter un objectif » : dis ce que tu veux en un toucher, puis deux ou trois choix. La cible part de ta dernière valeur notée.'],
     ['library','exercises','','Des sources pour chaque conseil','« 📚 Sources » montre les études et les sites d’où viennent les conseils, avec leur icône. « 🎯 Voir le passage » ouvre la source à la phrase exacte.'],
     ['settings','main','','Une capture d’écran pour expliquer','En signalant un bug ou en proposant une amélioration, joins une capture d’écran : seuls les administrateurs la voient.'],
+  ] },
+  { v:'8.36.0', date:'2026-12-11', title:'Plus simple et mieux rangé', why:'Le site est rangé comme le Livre de recettes, une séance démarre en deux touchers, et l’app vérifie tes séances avec des repères publiés.', steps:[
+    ['home','dash','.express','⚡ Séance express','Touche ton sport puis « Commencer » : la séance démarre. Durée et lieu sont ceux de ta dernière fois ; « Refaire ma dernière séance » la relance.'],
+    ['','','','🧭 Tout est rangé autrement','En bas : Accueil, Séances, Progrès, Profil. En haut à droite, ⚙️ avec ton nom : les Paramètres et ton compte. En haut à gauche, « ? » : nouveautés et aide.'],
+    ['library','climbplan','','🎯 Le but du jour','En créant une séance, choisis d’abord le sport, le but du jour (force, endurance…), la durée et ta forme. Le reste est dans « Plus de réglages ».'],
+    ['','','','🔎 Vérifier ma séance','Sur chaque séance : l’app contrôle l’échauffement, l’ordre des exercices, les repos et les hausses de durée en course, avec la source de chaque conseil. Sans IA.'],
+    ['','','','🍽️ Manger et boire','Sur chaque séance et à la fin : des repères pour avant et après, calculés avec ton poids s’il est noté. Ce n’est pas un avis médical.'],
+    ['','','','🏃 Quatre sports','Escalade, course, renforcement et musculation. La natation et les sports libres sont masqués, rien n’est supprimé : Profil › Mes sports › « Afficher aussi ».'],
   ] },
 ];
 

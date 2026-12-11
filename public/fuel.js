@@ -1,5 +1,5 @@
 // fuel.js — « 🍽️ Avant / après ta séance » : repères généraux de nutrition sportive, calculés SANS IA à partir du poids
-// noté (Profil › Mon corps) et de la séance. Pas un régime ni un avis médical. Sources et niveau de preuve :
+// noté (Profil, page « Mon corps et mes préférences ») et de la séance. Pas un régime ni un avis médical. Sources et niveau de preuve :
 // docs/passation/GRANDE_ANALYSE_2026-12-11.md §5. Sans DOM, testé (tests/fuel.test.mjs).
 export const FUEL_SOURCES = [
   { id: 'issn-protein', label: 'ISSN 2017, protéines et exercice (prise de position)', url: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5477153/' },
