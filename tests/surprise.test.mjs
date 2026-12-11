@@ -50,4 +50,8 @@ ok('autre sport : des exercices jamais faits, marqués 🆕 et nommés dans le p
   const p = X.surprise({ activityId: 'conditioning', minutes: 40, aim: 'progress', seed: 2 }, ctx);
   assert.match(p.reasons[0], /axes de progrès|objectif/);
 });
+ok('8.39 : une surprise d’escalade de 20 ou 30 min tient sa durée (avant : 40 min au moins)', () => {
+  const c = ctxOf({ items: [act('climbing_boulder')] });
+  for (const minutes of [20, 30]) { const p = X.surpriseClimbParts({ kind: 'bloc', minutes, seed: 3 }, c); assert.equal(p.parts.reduce((t, x) => t + x.minutes, 0), minutes); assert.ok(p.parts[0].minutes >= 5, 'échauffement d’au moins 5 min'); }
+});
 console.log(`\n${n} tests de surprise OK`);

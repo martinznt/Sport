@@ -84,12 +84,13 @@ Tu reprends un de mes sites web. Je ne suis pas développeur : réponds en fran�
 - [x] **S11 — Unités** : kg/lb, km/miles, min/km et km/h partout. **Fait le 11/12** (`units.test.mjs`, `help-units-e2e.mjs`).
 - [x] **S12 — Vérification finale** : toute la suite de tests, captures 360 px, `/api/health` après la mise en ligne, guide d'essai de 10 minutes pour Martin sur son A05s (`docs/passation/GUIDE_ESSAI_A05S.md`). **Fait le 11/12** : suites complètes vertes (121 unitaires, 34 navigateur), revue Opus corrigée, CI verte, PR #31 fusionnée (2db4e97), Workers Builds production verte ; guide `docs/passation/GUIDE_ESSAI_A05S.md`. **Non fait par l'IA** : lecture de `/api/health` en ligne (adresse bloquée ici) et essai sur le téléphone → Martin.
 - [x] **S13 — Vrais essais du bouton « ⚡ Proposer ma séance »** (demande de Martin du 11/12 : « fais des vrais essais de création de séance ») : 450 séances créées dans le navigateur par le vrai parcours (6 sports × 5 buts × 5 durées × 3 lieux : tout le matériel, tapis seul, rien). Avant : 80 séances sur 150 fausses (muscu « endurance » 90 min → 24 min ; renfo 90 min avec 4 fois « Blocage bras à 90° » ; « voies modérés » ; 4×4 de 17 min pour 75 min ; séances de 20 min qui en durent 35). **Fait le 11/12 (8.38.0)** : partie « travail » remplie (exercices complémentaires, course ou nage facile), aucun exercice repris d'une phase à l'autre, structures réduites sur les parties courtes, volume de grimpe facile pour finir, accord « voies modérées/soutenues ». Tests : `tests/creation-ui-essais-e2e.mjs` (0 défaut sur 450), `climbplan.test.mjs`, `sportplan.test.mjs` (échouent sans la correction).
+- [x] **S14 — Essais suivants** : deux sports dans une séance (60), forme du jour (54), séance express et « 🎲 Surprise » (144). **Fait le 11/12 (8.39.0)** : muscu « épuisé » 120 min → 89 min corrigé (séries ajoutées aux exercices complémentaires) ; surprise d'escalade de 20-30 min qui durait 37-44 min corrigée (minimum 40 min retiré). `tests/creation-ui-essais-e2e.mjs` : 708 séances, 0 défaut ; `tests/surprise.test.mjs`.
 
 ---
 
 ## 5. Point d'arrêt
 
-11/12/2026 (Paris) : **toutes les tâches sont cochées** (S13 compris, Sport 8.38.0). Prochaine étape : l'essai de 10 minutes de Martin (`docs/passation/GUIDE_ESSAI_A05S.md`), puis corriger ce qu'il signale (nouvelle tâche à ajouter ici).
+11/12/2026 (Paris) : **toutes les tâches sont cochées** (S14 compris, Sport 8.39.0). Prochaine étape : l'essai de 10 minutes de Martin (`docs/passation/GUIDE_ESSAI_A05S.md`), puis corriger ce qu'il signale (nouvelle tâche à ajouter ici).
 
 ---
 
@@ -118,3 +119,4 @@ Tu reprends un de mes sites web. Je ne suis pas développeur : réponds en fran�
 - 2026-12-11 — S6, S8, S9 (teinte), S4 (réparations) ; version 8.37.0 + Nouveautés.
 - 2026-12-11 — S12 : PR #31 fusionnée (2db4e97) après revue Opus (mise à jour jamais pendant une saisie, session non prolongée par /api/global, « Tester l'IA » sans relais) et CI verte.
 - 2026-12-11 — S13 : 450 vraies créations par « ⚡ Proposer ma séance » ; 80/150 fausses avant, 0/450 après (8.38.0).
+- 2026-12-11 — S14 : 708 vraies créations (deux sports, forme, express, surprise), 10 défauts corrigés (8.39.0).
