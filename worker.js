@@ -38,7 +38,7 @@ import { searchAdmin } from './server/admin-search.js';
 import { cleanExternal, externalOf } from './public/external.js';
 import { stravaRoute } from './server/strava.js';
 
-const APP_VERSION = '8.37.0';
+const APP_VERSION = '8.38.0';
 const SESSION_DAYS = 365;           // on reste connecté 1 an (renouvelé à l'usage)
 const PBKDF2_ITERATIONS = 100000;   // maximum autorisé sur Workers
 const DAY = 86400000;

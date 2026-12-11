@@ -239,6 +239,11 @@ export const NEWS = [
     ['','','','⏱️ Séances qui tiennent leur durée','Une séance de 90 minutes dure vraiment 90 minutes, et aucun exercice n’est répété dans l’échauffement ou le retour au calme.'],
     ['settings','data','','🔎 Ce que le site sait de moi','Dans Paramètres › Données : un résumé clair de ce que le site garde sur toi, et où le changer.'],
   ] },
+  { v:'8.38.0', date:'2026-12-11', title:'« Proposer ma séance » tient vraiment ta durée', why:'450 vraies séances créées avec le bouton « ⚡ Proposer ma séance » : chacune tient maintenant la durée choisie, sans exercice répété.', steps:[
+    ['library','climbplan','','⏱️ La durée choisie est tenue','Muscu, renfo, course ou escalade, avec ou sans but : une séance de 90 minutes dure environ 90 minutes. Le mouvement principal garde ses séries ; le temps qui reste est rempli par des exercices complémentaires, de la course facile ou du volume de grimpe facile, et l’app te dit pourquoi.'],
+    ['','','','🔁 Plus d’exercice en double','Un exercice déjà fait plus tôt dans la séance n’est plus reproposé dans une autre phase.'],
+    ['','','','⏳ Séances courtes plus justes','Sur 20 minutes, les blocs au seuil, les 4×4 ou les voies dures sont raccourcis pour tenir dans le temps.'],
+  ] },
 ];
 
 const KEY = 'sea:news-toured';

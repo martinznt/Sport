@@ -130,4 +130,20 @@ ok('autre sport : le corps de séance suit le sport choisi, le matériel du lieu
   const noWall = C.buildFromParts([{ type: 'climb', kind: 'bloc', intensity: 'mod', minutes: 20 }], c, { envId: maison.id, envName: 'Maison' });
   assert.match(noWall.notes[0].text, /Maison n’a pas de mur/);
 });
+ok('8.38 : « voies modérées » (accord), pas deux étapes de suite au même nom, 4×4 et voies dures qui tiennent la partie', () => {
+  for (const intensity of ['easy', 'mod', 'hard', 'max']) for (const structure of ['pyramid', 'max', 'enchain', 'volume']) for (const minutes of [5, 10, 30, 75]) {
+    const r = C.buildClimbPart({ kind: 'voie', intensity, structure, minutes }, { levels: [], max: null });
+    const names = r.exercises.map((e) => e.name);
+    assert.ok(!names.some((x) => /mod[ée]rés|soutenus/.test(x)), names.join(' | '));
+    assert.ok(names.every((x, i) => i === 0 || x !== names[i - 1]), names.join(' | '));
+    const m = sessionMinutes(r), lim = Math.max(6, minutes * 0.2);
+    assert.ok(Math.abs(m - minutes) <= lim + 5, `voie ${intensity} ${structure} ${minutes} min → ${m} min`);
+  }
+  const b = C.buildClimbPart({ kind: 'bloc', intensity: 'mod', structure: 'fourx4', minutes: 75 }, { levels: [], max: null });
+  assert.ok(Math.abs(sessionMinutes(b) - 75) <= 15, `4×4 sur 75 min → ${sessionMinutes(b)} min`);
+  assert.match(b.exercises.at(-1).name, /volume pour finir/);
+  const s = C.buildClimbPart({ kind: 'bloc', intensity: 'mod', structure: 'fourx4', minutes: 10 }, { levels: [], max: null });
+  assert.equal(s.exercises[0].sets, 1, '4×4 sur 10 min : un seul tour');
+  assert.ok(C.buildClimbPart({ kind: 'bloc', intensity: 'mod', structure: 'fourx4', minutes: 20, attemptsMax: 2 }, { levels: [], max: null }).exercises.every((e) => !/volume pour finir/.test(e.name)), 'nombre d’essais imposé : rien ajouté');
+});
 console.log(`\n${n} tests d’escalade structurée OK`);

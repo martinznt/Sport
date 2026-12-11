@@ -132,7 +132,9 @@ export function buildClimbPart(p, { levels, max = null, styles = {}, load = null
   const s = p.structure || proposals(kind, p.intensity)[0].id, givenRange = partRange(p, levels, max), graded = givenRange[0] != null;
   // Sans maximum ni plage choisie, les étapes suivent le ressenti : aucun niveau de l'échelle n'est supposé.
   const relativeIntensity = ['volume', 'technique'].includes(s) ? 'easy' : ['limit', 'max'].includes(s) ? 'max' : p.intensity;
-  const relative = { easy: ['très faciles', 'faciles'], mod: ['faciles', 'modérés'], hard: ['modérés', 'soutenus', 'difficiles'], max: ['difficiles', 'proches de ta limite du jour'] }[relativeIntensity] || ['faciles', 'modérés'];
+  // Accord avec « blocs » (masculin) ou « voies » (féminin) : « voies modérées », « blocs modérés » (8.38).
+  const fem = kind === 'voie', mo = fem ? 'modérées' : 'modérés', so = fem ? 'soutenues' : 'soutenus';
+  const relative = { easy: ['très faciles', 'faciles'], mod: ['faciles', mo], hard: [mo, so, 'difficiles'], max: ['difficiles', 'proches de ta limite du jour'] }[relativeIntensity] || ['faciles', mo];
   const workLevels = graded ? levels : relative.map((label) => ({ label }));
   let st = (p.styles || []).filter((x) => !out0.includes(x)), [lo, hi] = graded ? givenRange : [0, workLevels.length - 1];
   if (!graded) notes.push(max == null ? `Maximum de ${kind} non renseigné : choisis les difficultés au ressenti, sans cotation automatique.` : 'Échelle de cotation indisponible : choisis les difficultés au ressenti.');
@@ -142,8 +144,9 @@ export function buildClimbPart(p, { levels, max = null, styles = {}, load = null
   const mk = (name, sets, rest, o = {}) => normalizeEx({ id: uid(), emoji: kind === 'voie' ? '🧗' : '🪨', mode: 'reps', unit, repsMin: 1, repsMax: 1, sets, rest, block: 'main', part: label, repSec: per * 60,
     intensity: o.intensity || (p.intensity === 'easy' ? 'low' : p.intensity === 'mod' ? 'mod' : 'high'), risk: st.some((s) => FINGER.has(s)) && p.intensity !== 'easy' ? 'finger' : '',
     caps: { technique_escalade: 0.6, ...(st.some((s) => FINGER.has(s)) ? { force_doigts: 0.7 } : {}), ...(st.some((s) => POWER.has(s)) ? { puissance_haut: 0.6 } : {}), ...(kind === 'voie' || o.endu ? { endurance_doigts: 0.6 } : {}) },
-    name, note: o.note || '', why: o.why || '', group: 'cp-' + s });
-  const T = p.minutes, fit = (rest) => Math.max(1, Math.floor((T * 60) / (per * 60 + rest))), out = [];
+    name, note: o.note || '', why: o.why || '', group: 'cp-' + s, ...(o.repSec ? { repSec: o.repSec } : {}) });
+  // Le dernier essai n'a pas de repos après lui : il compte pour son seul temps d'effort (8.38).
+  const T = p.minutes, fit = (rest) => Math.max(1, Math.floor((T * 60 + rest) / (per * 60 + rest))), out = [];
   const lvl = (i) => labelOf(workLevels, i), targetRange = (a, b) => graded ? range(workLevels, a, b) : a === b ? lvl(a) : `${lvl(a)} à ${lvl(b)}`;
   if (kind === 'bloc') {
     if (s === 'pyramid') {
@@ -157,7 +160,8 @@ export function buildClimbPart(p, { levels, max = null, styles = {}, load = null
       const each = Math.max(1, Math.round(fit(120) / list.length));
       for (const id of list) out.push(mk(`Blocs ${targetRange(lo, hi)} · ${styleNames([id], styles)[0]}`, each, 120));
     } else if (s === 'fourx4') {
-      out.push(mk(`4×4 : 4 blocs ${targetRange(lo, Math.max(lo, hi - 1))}${stTxt} enchaînés`, 4, 240, { endu: true, note: 'Enchaîne les 4 blocs sans repos, puis 4 min de repos. Arrête si les mouvements deviennent brouillons.' }));
+      // Un tour de 4×4 = 4 blocs enchaînés (≈ 4 min d'effort) : au plus 4 tours, moins si la partie est courte (8.38).
+      out.push(mk(`4×4 : 4 blocs ${targetRange(lo, Math.max(lo, hi - 1))}${stTxt} enchaînés`, Math.min(4, Math.max(1, Math.floor((T * 60 + 240) / 480))), 240, { endu: true, repSec: 240, note: 'Enchaîne les 4 blocs sans repos, puis 4 min de repos. Arrête si les mouvements deviennent brouillons.' }));
     } else if (s === 'technique') {
       const drills = ['pieds silencieux', 'hanches contre le mur', 'bras tendus', 'regarder chaque pied'];
       const list = (st.length ? st : ['st-dalle', 'st-vertical']).filter((x) => !out0.includes(x)), each = Math.max(2, Math.round(fit(60) / list.length));
@@ -166,10 +170,19 @@ export function buildClimbPart(p, { levels, max = null, styles = {}, load = null
       out.push(mk(`Blocs ${graded ? 'faciles ' : ''}${targetRange(lo, hi)}${stTxt}`, fit(60), 60, { intensity: 'low', note: 'Grimpe propre et fluide, sans te mettre dans le rouge.' }));
     }
   } else {
-    if (s === 'max') out.push(mk(`Voies ${targetRange(Math.max(lo, hi - 1), hi)}${stTxt}`, Math.max(2, fit(480)), 480, { note: 'Repos 8 min entre les voies. Lis la voie avant de partir.' }));
-    else if (s === 'pyramid') { const steps = [lo, Math.round((lo + hi) / 2), hi, Math.round((lo + hi) / 2)]; const n = Math.max(1, Math.round(fit(300) / steps.length)); steps.forEach((i) => out.push(mk(`${graded ? 'Voie' : 'Voies'} ${lvl(i)}${stTxt}`, n, 300))); }
+    if (s === 'max') out.push(mk(`Voies ${targetRange(Math.max(lo, hi - 1), hi)}${stTxt}`, T >= 15 ? Math.max(2, fit(480)) : fit(480), 480, { note: 'Repos 8 min entre les voies. Lis la voie avant de partir.' }));
+    else if (s === 'pyramid') { const k = fit(300), mid = Math.round((lo + hi) / 2), steps = k >= 4 ? [lo, mid, hi, mid] : k === 3 ? [lo, mid, hi] : k === 2 ? [mid, hi] : [hi]; const n = Math.max(1, Math.round(k / steps.length)); steps.forEach((i, k) => out.push(mk(`${graded ? 'Voie' : 'Voies'} ${lvl(i)}${stTxt}${k === 3 ? ' — redescente' : ''}`, n, 300))); }
     else if (s === 'enchain') out.push(mk(`2 voies ${targetRange(lo, Math.max(lo, hi - 1))}${stTxt} à la suite`, Math.max(1, fit(420)), 420, { endu: true, note: 'Redescends et repars aussitôt ; repos 7 min entre les séries.' }));
     else out.push(mk(`Voies ${graded ? 'faciles ' : ''}${targetRange(lo, hi)}${stTxt}`, fit(120), 120, { intensity: 'low', endu: true, note: 'Grimpe sans t’arrêter, en respirant.' }));
+  }
+  // 8.38 : deux étapes de suite au même niveau n'en font qu'une (séries additionnées), sans nom répété.
+  for (let k = out.length - 1; k > 0; k--) if (out[k].name === out[k - 1].name && out[k].rest === out[k - 1].rest) { out[k - 1].sets += out[k].sets; out.splice(k, 1); }
+  // 8.38 : une structure courte (4×4, voies au max…) ne laisse pas la partie à moitié vide : le temps qui reste devient
+  // du volume facile, comme à la fin des séances de grimpe (sauf nombre d'essais imposé).
+  const got = sessionMinutes({ exercises: out }), left = Math.round(T - got);
+  if (!p.attemptsMax && out.length && left >= Math.max(5, T * 0.15)) {
+    const rest = kind === 'voie' ? 120 : 60, n = Math.max(1, Math.floor((left * 60 + rest) / (per * 60 + rest)));
+    out.push(mk(`${kind === 'voie' ? 'Voies' : 'Blocs'} ${graded ? 'faciles ' + range(workLevels, Math.max(0, lo - 2), Math.max(0, lo)) : 'faciles'}${stTxt} — volume pour finir`, n, rest, { intensity: 'low', endu: true, note: 'Grimpe propre et fluide pour finir la partie, sans te mettre dans le rouge.' }));
   }
   // Nombre d'essais maximum choisi par l'utilisateur : jamais dépassé.
   if (p.attemptsMax) { let cut = false; for (const e of out) if (e.sets > p.attemptsMax) { e.sets = p.attemptsMax; cut = true; } if (cut) notes.push(`Au plus ${p.attemptsMax} essais, comme tu l’as choisi.`); }
@@ -178,6 +191,7 @@ export function buildClimbPart(p, { levels, max = null, styles = {}, load = null
 }
 
 /** Parties « corps » (échauffement, renfo, étirements…) : construites par le générateur habituel. */
+const exBase = (e) => String(e.name || '').toLowerCase().split(' — ')[0].trim();
 function bodyPart(p, ctx, act, label, seed, o = {}) {
   const type = { warmup: 'warmup', main: 'main', technique: 'technique', cardio: 'cardio', strength: 'strength', core: 'core', mobility: 'mobility', stretch: 'stretch', cool: 'cool' }[p.type] || 'stretch';
   try {
@@ -222,6 +236,43 @@ export function buildFromParts(parts, ctx, opts = {}) {
     buildOne(p, i, label);
     for (const e of out.slice(n0)) e.phase = p.id || ''; // chaque exercice sait de quelle phase il vient
   });
+  /** Exercices nouveaux pour remplir « left » minutes d'une phase : jamais un exercice déjà dans la séance (ni le
+   * mouvement principal de la partie), pas de récupération étirée pour boucher le temps, aucun exercice qui prend à lui
+   * seul presque toute la place. */
+  function freshPick(p, i, label, left, mainsOf = []) {
+    const used = new Set(out.flatMap((e) => [e.libId, exBase(e)].filter(Boolean))), mains = mainsOf.map(exBase).filter(Boolean);
+    const cap = Math.max(12, left * 0.45), add = [];
+    let t = 0;
+    // Deux essais avec les buts de la phase, puis un essai ouvert (exercices généraux du sport) si le temps n'est pas rempli.
+    const open = { ...p, aimLinks: [], aimKey: null, prepFor: null, priorities: [], subIntents: [] }, oOpen = { ...opts, intents: [], goalIds: [], aims: [] };
+    for (const [mult, q, o] of [[1, p, opts], [2, p, opts], [3, open, oOpen]]) {
+      for (const e of bodyPart({ ...q, type: 'main', minutes: Math.max(5, Math.round(left * mult)) }, ctx, p.activity, label, seed + i + 7 * mult, o)) {
+        const k = exBase(e), lib = e.libId ? byId(e.libId) : null, m = sessionMinutes({ exercises: [e] });
+        if ((e.libId && used.has(e.libId)) || used.has(k) || mains.some((x) => k.startsWith(x) || x.startsWith(k))) continue;
+        if (['recovery', 'mobility', 'stretch', 'warmup'].includes(lib?.kind) || m > cap || t + m > left + 3) continue;
+        add.push(e); used.add(k); if (e.libId) used.add(e.libId); t += m;
+      }
+      if (t >= left * 0.85) break;
+    }
+    return add;
+  }
+  /** 8.38 : une partie « travail » choisie par l'app tient sa durée. Le mouvement principal garde ses séries et ses repos ;
+   * le temps qui reste est rempli comme le font les programmes : course ou nage facile pour l'endurance, exercices
+   * complémentaires (autres mouvements, jamais un exercice déjà dans la séance) pour la muscu et le poids du corps. */
+  function fillWork(p, i, label, w0) {
+    const fam = sportFamily(p.activity), got = sessionMinutes({ exercises: out.slice(w0) }), left = Math.round((Number(p.minutes) || 0) - got);
+    if (!fam || left < Math.max(5, (p.minutes || 0) * 0.15)) return;
+    if (fam === 'run' || fam === 'swim') {
+      const sec = left * 60, run = fam === 'run';
+      out.push(normalizeEx({ id: uid(), name: run ? `Footing facile ${left} min` : `Nage souple ${left} min`, emoji: run ? '🏃' : '🏊', mode: 'time', sets: 1, secMin: sec, secMax: sec, rest: 0, block: 'main', part: label, intensity: 'low', acts: [p.activity], note: run ? 'Allure où tu peux parler : du volume facile après la partie de qualité.' : 'Souple, respiration régulière : du volume facile après la partie de qualité.', caps: { endurance_aerobie: 1 } }));
+      why.push(`« ${label} » : ${left} min de ${run ? 'course' : 'nage'} facile ajoutées pour tenir la durée prévue.`);
+      return;
+    }
+    const add = freshPick(p, i, label, left, out.slice(w0));
+    if (!add.length) return;
+    out.push(...add);
+    why.push(`« ${label} » : ${add.length} exercice${add.length > 1 ? 's' : ''} complémentaire${add.length > 1 ? 's' : ''} ajouté${add.length > 1 ? 's' : ''} pour tenir la durée prévue.`);
+  }
   function buildOne(p, i, label) {
     if (p.noEx && p.type !== 'pause') {
       // 8.35 : « pas d'exercices, juste une consigne » : un bloc chronométré de la durée de la phase, avec le texte.
@@ -239,7 +290,9 @@ export function buildFromParts(parts, ctx, opts = {}) {
       if (Array.isArray(p.pick) && !p.pick.length) return;
       const fam = sportFamily(p.activity), structs = p.pick?.length ? p.pick.filter((id) => SPORT_STRUCTS[fam]?.[id]) : [p.structure || null];
       const each = Math.max(5, Math.round(p.minutes / Math.max(1, structs.length)));
+      const w0 = out.length;
       structs.forEach((st, k) => { const r = buildWorkPart({ ...p, minutes: each, structure: st || undefined }, ctx, { label }); if (!k) why.push(...r.notes); out.push(...r.exercises); });
+      if (!p.pick?.length && !opts.free) fillWork(p, i, label, w0);
       return;
     }
     if (p.type === 'routine') {
@@ -255,7 +308,12 @@ export function buildFromParts(parts, ctx, opts = {}) {
       if (Array.isArray(p.pick)) { out.push(...buildPicked(p, p.pick, label)); return; } // choix de l'utilisateur, même vide
       if (opts.free) return; // mode libre : rien d'imposé, l'utilisateur choisit
       if (GUIDE_PARTS[p.type]) { const eq = availableEquipment(ctx, opts.envId), rec = partOptions(p, { eq, fingersTired: priorLoad(parts, i).fingers >= 40 }).filter((x) => x.recommended).map((x) => x.id); out.push(...buildPicked(p, rec, label)); return; }
-      out.push(...bodyPart(p, ctx, opts.sport || 'climbing_boulder', label, seed + i, opts)); return;
+      // 8.38 : un exercice déjà fait plus tôt dans la séance n'est pas reproposé ; le temps libéré est rempli autrement.
+      const seen = new Set(out.flatMap((e) => [e.libId, exBase(e)].filter(Boolean)));
+      const got = bodyPart(p, ctx, opts.sport || 'climbing_boulder', label, seed + i, opts), kept = got.filter((e) => !(e.libId && seen.has(e.libId)) && !seen.has(exBase(e)));
+      out.push(...kept);
+      if (kept.length < got.length && p.type === 'main') { const left = Math.round(p.minutes - sessionMinutes({ exercises: kept })); if (left >= 5) out.push(...freshPick({ ...p, activity: p.activity || opts.sport }, i, label, left)); }
+      return;
     }
     // Système de cotation : celui choisi pour la phase, sinon celui de la séance, sinon celui du lieu (aucune équivalence inventée).
     const sys = (p.systemId && ctx.systems?.[p.systemId]) || opts.systems?.[p.kind] || pickSystem(ctx, p.kind, opts.envId), levels = sortedLevels(sys);
