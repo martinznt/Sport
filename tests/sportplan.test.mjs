@@ -86,4 +86,11 @@ ok('8.38 : une partie « travail » choisie par l’app tient sa durée, sans ex
   const picked = buildFromParts([{ id: 'w', type: 'work', activity: 'strength', intensity: 'mod', pick: ['hypertrophie'], minutes: 75 }], c, { envId: E, sport: 'strength' });
   assert.equal(picked.exercises.length, 1);
 });
+ok('8.40 : un objectif de course (test de 12 min) choisi en renfo se prépare en courant, dans le temps donné', () => {
+  for (const sport of ['conditioning', 'calisthenics']) for (const minutes of [20, 45, 90]) {
+    const ph = targetParts({ sport, metricId: 'cooper_12', value: 2400, minutes });
+    assert.ok(ph.filter((p) => p.type === 'work').every((p) => p.activity === 'running'), sport);
+    assert.ok(Math.abs(ph.reduce((t, p) => t + p.minutes, 0) - minutes) <= Math.max(6, minutes * 0.2), `${sport} ${minutes}`);
+  }
+});
 console.log(`${n} tests des séances tous sports OK`);

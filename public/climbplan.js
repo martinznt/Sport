@@ -354,19 +354,20 @@ export function buildFromParts(parts, ctx, opts = {}) {
  */
 export function goalParts({ kind = 'bloc', target, levels, styles = [], minutes = 120, warm = null, stretch = 0 }) {
   if (!levels.length || !Number.isInteger(target) || target < 0 || target >= levels.length) return [];
-  const n = levels.length, T = clampI(target, n), step = n > 10 ? 2 : 1, M = Math.max(40, Math.min(300, minutes));
+  const n = levels.length, T = clampI(target, n), step = n > 10 ? 2 : 1, M = Math.max(20, Math.min(300, minutes)), short = M < 40; // 8.40 : 20 et 30 min tenus (avant : 40 min au moins)
   // Échauffement général et étirements : au choix (0 = sans), sinon automatiques pour l'échauffement.
-  const W = warm == null ? Math.min(15, Math.round(M * 0.12)) : Math.max(0, Math.min(45, warm)), X = Math.max(0, Math.min(45, stretch || 0));
-  const cool = Math.min(10, Math.max(5, Math.round(M * 0.07))), climb = Math.max(20, M - W - cool - X);
+  const W = warm == null ? Math.min(15, Math.max(5, Math.round(M * 0.12))) : Math.max(0, Math.min(45, warm)), X = Math.max(0, Math.min(45, stretch || 0));
+  const cool = Math.min(10, Math.max(5, Math.round(M * 0.07))), climb = Math.max(short ? 10 : 20, M - W - cool - X);
   const lvl = (d) => clampI(T - d * step, n);
   const plan = [
     ...(W ? [{ type: 'warmup', minutes: W }] : []),
-    { type: 'climb', kind, intensity: 'easy', minutes: Math.round(climb * 0.2), from: lvl(5), to: lvl(4), styles, structure: kind === 'voie' ? 'volume' : 'volume', label: `🔥 Échauffement en grimpant (${range(levels, lvl(5), lvl(4))})` },
-    { type: 'climb', kind, intensity: 'mod', minutes: Math.round(climb * 0.22), from: lvl(3), to: lvl(2), styles, structure: 'pyramid', label: `📈 Montée (${range(levels, lvl(3), lvl(2))})` },
+    { type: 'climb', kind, intensity: 'easy', minutes: Math.round(climb * (short ? 0.3 : 0.2)), from: lvl(5), to: lvl(4), styles, structure: kind === 'voie' ? 'volume' : 'volume', label: `🔥 Échauffement en grimpant (${range(levels, lvl(5), lvl(4))})` },
+    // Séance courte : pas de montée séparée, on passe de l'échauffement en grimpant aux essais.
+    ...(short ? [] : [{ type: 'climb', kind, intensity: 'mod', minutes: Math.round(climb * 0.22), from: lvl(3), to: lvl(2), styles, structure: 'pyramid', label: `📈 Montée (${range(levels, lvl(3), lvl(2))})` }]),
   ];
   if (M >= 75) plan.push({ type: 'climb', kind, intensity: 'hard', minutes: Math.round(climb * 0.2), from: lvl(1), to: lvl(1), styles, structure: kind === 'voie' ? 'max' : 'styles', label: `🎨 Spécifique (${labelOf(levels, lvl(1))})` });
   const used = plan.reduce((t, p) => t + p.minutes, 0);
-  plan.push({ type: 'climb', kind, intensity: 'max', minutes: Math.max(10, M - cool - X - used), from: T, to: T, styles, structure: kind === 'voie' ? 'max' : 'limit', label: `🎯 Objectif ${labelOf(levels, T)}` });
+  plan.push({ type: 'climb', kind, intensity: 'max', minutes: Math.max(short ? 5 : 10, M - cool - X - used), from: T, to: T, styles, structure: kind === 'voie' ? 'max' : 'limit', label: `🎯 Objectif ${labelOf(levels, T)}` });
   plan.push({ type: 'cool', minutes: cool });
   if (X) plan.push({ type: 'stretch', minutes: X });
   return plan;

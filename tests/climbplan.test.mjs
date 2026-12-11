@@ -146,4 +146,8 @@ ok('8.38 : « voies modérées » (accord), pas deux étapes de suite au même n
   assert.equal(s.exercises[0].sets, 1, '4×4 sur 10 min : un seul tour');
   assert.ok(C.buildClimbPart({ kind: 'bloc', intensity: 'mod', structure: 'fourx4', minutes: 20, attemptsMax: 2 }, { levels: [], max: null }).exercises.every((e) => !/volume pour finir/.test(e.name)), 'nombre d’essais imposé : rien ajouté');
 });
+ok('8.40 : objectif de cotation sur 20 ou 30 min : la séance tient le temps (avant : 40 min au moins)', () => {
+  for (const minutes of [20, 30]) { const ph = C.goalParts({ kind: 'bloc', target: 5, levels, minutes }); assert.equal(ph.reduce((t, p) => t + p.minutes, 0), minutes); assert.ok(ph.some((p) => /Objectif/.test(p.label || ''))); }
+  assert.equal(C.goalParts({ kind: 'bloc', target: 5, levels, minutes: 120 }).reduce((t, p) => t + p.minutes, 0), 120);
+});
 console.log(`\n${n} tests d’escalade structurée OK`);
