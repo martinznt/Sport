@@ -18,6 +18,8 @@ try {
     await page.evaluate(() => { location.hash = '#/settings/users'; });
     const box = page.locator(`#user-blocks input[data-id="${M}"][data-k=ai]`); await box.waitFor();
     assert.equal(await box.isChecked(), false); await box.check();
+    // Attendre la fin de l'enregistrement (message affiché) : la page est redessinée juste après.
+    await page.waitForFunction(async (id) => (await import('/global.js')).globalItems().some((g) => g.kind === 'block' && g.id === id && g.data?.ai), M);
     await page.waitForFunction((id) => document.querySelector(`#user-blocks input[data-id="${id}"][data-k=ai]`)?.checked, M);
     const r = await member.post('/api/ai/chat', { messages: [{ role: 'user', content: 'Bonjour' }] });
     assert.equal(r.status, 403); assert.match(r.data.error, /désactivé l’assistant/);
@@ -26,7 +28,7 @@ try {
   await step('Réglages des nouveaux comptes : enregistrés puis reçus par un compte créé ensuite', async () => {
     await page.selectOption('#new-account-defaults select[name=units]', 'imperial'); await page.fill('#new-account-defaults input[name=defaultMinutes]', '50');
     await page.click('#new-account-defaults button[type=submit]');
-    await page.waitForFunction(async () => (await import('/global.js')).globalItems().some((g) => g.kind === 'defaults'));
+    await page.waitForFunction(async () => (await import('/global.js')).globalItems().some((g) => g.kind === 'defaults' && g.data?.settings?.units === 'imperial'));
     const fresh = new Client(env); await fresh.register('NouveauS8');
     const s = (await fresh.get('/api/settings')).data.settings; assert.equal(s.units, 'imperial'); assert.equal(s.defaultMinutes, 50);
   });
