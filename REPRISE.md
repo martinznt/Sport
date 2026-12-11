@@ -86,12 +86,13 @@ Tu reprends un de mes sites web. Je ne suis pas développeur : réponds en fran�
 - [x] **S13 — Vrais essais du bouton « ⚡ Proposer ma séance »** (demande de Martin du 11/12 : « fais des vrais essais de création de séance ») : 450 séances créées dans le navigateur par le vrai parcours (6 sports × 5 buts × 5 durées × 3 lieux : tout le matériel, tapis seul, rien). Avant : 80 séances sur 150 fausses (muscu « endurance » 90 min → 24 min ; renfo 90 min avec 4 fois « Blocage bras à 90° » ; « voies modérés » ; 4×4 de 17 min pour 75 min ; séances de 20 min qui en durent 35). **Fait le 11/12 (8.38.0)** : partie « travail » remplie (exercices complémentaires, course ou nage facile), aucun exercice repris d'une phase à l'autre, structures réduites sur les parties courtes, volume de grimpe facile pour finir, accord « voies modérées/soutenues ». Tests : `tests/creation-ui-essais-e2e.mjs` (0 défaut sur 450), `climbplan.test.mjs`, `sportplan.test.mjs` (échouent sans la correction).
 - [x] **S14 — Essais suivants** : deux sports dans une séance (60), forme du jour (54), séance express et « 🎲 Surprise » (144). **Fait le 11/12 (8.39.0)** : muscu « épuisé » 120 min → 89 min corrigé (séries ajoutées aux exercices complémentaires) ; surprise d'escalade de 20-30 min qui durait 37-44 min corrigée (minimum 40 min retiré). `tests/creation-ui-essais-e2e.mjs` : 708 séances, 0 défaut ; `tests/surprise.test.mjs`.
 - [x] **S15 — Objectif chiffré et cotation** : toutes les mesures de chaque sport × 3 durées, et cotation d'escalade × 4 durées (501 séances). **Fait le 11/12 (8.40.0)** : test de 12 min choisi en renfo/poids du corps qui durait 66-110 min → préparé en courant ; objectif de cotation sur 20 min qui durait 40 min → séance courte sans montée séparée. `tests/creation-ui-essais-e2e.mjs` : 1 209 séances, 0 défaut ; `sportplan.test.mjs`, `climbplan.test.mjs`.
+- [x] **S16 — Aucun bouton « Plus »** (demande de Martin du 11/12) : vérification des 46 pages, dossiers ouverts. **Fait le 11/12 (8.41.0)** : « Plus précis › » → « 🎯 Objectifs détaillés › », « Voir plus » du journal → « Afficher la suite (N) ». Tests `navigation-coach-e2e.mjs` (toutes les pages) et `creator-step1-e2e.mjs`.
 
 ---
 
 ## 5. Point d'arrêt
 
-11/12/2026 (Paris) : **toutes les tâches sont cochées** (S15 compris, Sport 8.40.0). Prochaine étape : l'essai de 10 minutes de Martin (`docs/passation/GUIDE_ESSAI_A05S.md`), puis corriger ce qu'il signale (nouvelle tâche à ajouter ici).
+11/12/2026 (Paris) : **toutes les tâches sont cochées** (S16 compris, Sport 8.41.0). Prochaine étape : l'essai de 10 minutes de Martin (`docs/passation/GUIDE_ESSAI_A05S.md`), puis corriger ce qu'il signale (nouvelle tâche à ajouter ici).
 
 ---
 
@@ -122,3 +123,4 @@ Tu reprends un de mes sites web. Je ne suis pas développeur : réponds en fran�
 - 2026-12-11 — S13 : 450 vraies créations par « ⚡ Proposer ma séance » ; 80/150 fausses avant, 0/450 après (8.38.0).
 - 2026-12-11 — S14 : 708 vraies créations (deux sports, forme, express, surprise), 10 défauts corrigés (8.39.0).
 - 2026-12-11 — S15 : objectifs chiffrés et cotations, 11 défauts corrigés, 1 209 essais au total (8.40.0).
+- 2026-12-11 — S16 : plus aucun bouton « Plus », contrôlé sur toutes les pages (8.41.0).

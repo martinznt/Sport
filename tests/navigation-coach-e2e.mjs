@@ -46,6 +46,15 @@ try {
     saveSeance({ id: 'nav-session', name: 'Séance de vérification', exercises: [{ id: 'nav-push', name: 'Pompes', mode: 'reps', sets: 3, repsMin: 8, repsMax: 8, rest: 60 }] });
     S.setup = null; S.settings.showLayEdit = true; saveSettings(); closeSheet(); render(); // 11/12 : bouton « Organiser » en haut seulement si activé dans Affichage
   });
+  await step('8.41 : aucune page n’a de bouton ou de titre « Plus … » ni « Voir plus » (demande de Martin du 11/12)', async () => {
+    const found = [];
+    for (const [tab, subs] of Object.entries(routes)) for (const path of subs) {
+      await p.evaluate((h) => { location.hash = h; }, `#/${tab}/${path}`); await p.waitForTimeout(120);
+      const l = await p.evaluate(() => { document.querySelectorAll('#main details').forEach((d) => d.setAttribute('open', '')); return [...document.querySelectorAll('#main button, #main summary, #main a, #main h1, #main h2, #main h3')].map((e) => e.textContent.trim().replace(/\s+/g, ' ')).filter((t) => /^[^\wÀ-ÿ]*(Plus|Voir plus|En voir plus|Plus précis|Plus de (réglages|choix|contrôle|détails)|Plus d’(options|infos|informations))\s*[›▸»…]?$/i.test(t)); });
+      for (const t of l) found.push(`${tab}/${path} : ${t.slice(0, 60)}`);
+    }
+    assert.deepEqual(found, []);
+  });
   for (const mode of ['simple']) { // 8.35 : une seule interface
     await step(`Organiser sur les 46 pages et sous-pages en mode ${mode} : aperçu, continuer, quitter`, async () => {
       await p.evaluate(async (mode) => { const { S, render } = await import('/state.js'); S.settings.interfaceMode = mode; S.settings.showLayEdit = true; render(); }, mode);

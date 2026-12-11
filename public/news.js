@@ -252,6 +252,9 @@ export const NEWS = [
     ['','','','🎯 Cotation en 20 ou 30 minutes','« Réussir un bloc ou une voie » marche aussi sur une séance courte : échauffement, montée rapide, essais.'],
     ['','','','🏃 Test de 12 minutes depuis le renfo','Un objectif de course choisi en renfo ou au poids du corps se prépare en courant, dans le temps choisi.'],
   ] },
+  { v:'8.41.0', date:'2026-12-11', title:'Des boutons qui disent où ils mènent', why:'Plus aucun bouton fourre-tout : chaque bouton dit où il mène.', steps:[
+    ['library','climbplan','','🎯 Objectifs détaillés','En créant une séance, « 🎯 Objectifs détaillés › » ouvre le choix précis de tes objectifs.'],
+  ] },
 ];
 
 const KEY = 'sea:news-toured';
