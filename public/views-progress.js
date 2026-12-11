@@ -160,7 +160,7 @@ function vJournal() {
         if (e.kind === 'ascent' && e.ascId) return h`<button class="card pick journal ascent row" data-act="ascEdit" data-id="${e.ascId}">${inner}<span class="chev">›</span></button>`;
         return e.kind === 'session' && e.id ? h`<button class="card pick journal session row" data-act="histOpen" data-id="${e.id}">${inner}<span class="chev">›</span></button>` : h`<div class="card journal ${e.kind} row">${inner}</div>`; })
       : empty(f === 'all' ? 'Ton journal regroupera tes séances, blocs et voies, mesures, notes et étapes.' : 'Rien de ce type pour l’instant.', f === 'all' || f === 'session' ? h`<button class="btn pri" data-act="genOpen">▶ Faire la séance du jour</button> <button class="btn" data-act="cpResume">Créer une séance</button>` : '')}
-    ${list.length > max ? h`<button class="btn ghost" data-act="jMore">Voir plus (${list.length - max})</button>` : ''}`;
+    ${list.length > max ? h`<button class="btn ghost" data-act="jMore">Afficher la suite (${list.length - max})</button>` : ''}`;
 }
 ACT.jFilter = (el) => { S.jf = el.dataset.id; S.jMax = 60; render(); };
 ACT.jMore = () => { S.jMax = (S.jMax || 60) + 60; render(); };

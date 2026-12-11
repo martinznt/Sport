@@ -285,7 +285,7 @@ const otherAims = (c = CP()) => (c.aim || 'goals') !== 'goals' || (c.aims || [])
 function todayAims() {
   const c = CP(), x = ctx(), cat = aimCatalog(c.sport, x.activities, extraIntents()), has = (k) => (c.aims || []).some((a) => a.key === k);
   return h`<span class="kicker">🎯 Le but du jour <span class="tiny muted">(un ou plusieurs, ou rien : séance équilibrée)</span></span>
-    <div class="chips">${cat.families.map((a) => chip(has(a.key), `${a.emoji} ${FAM_TITLE[a.family] || a.label}`, `data-act="cpAimAdd" data-k="${a.key}" data-sp="${c.sport}"`))}<button type="button" class="chip add" data-act="cpStepTo" data-id="2">Plus précis ›</button></div>`;
+    <div class="chips">${cat.families.map((a) => chip(has(a.key), `${a.emoji} ${FAM_TITLE[a.family] || a.label}`, `data-act="cpAimAdd" data-k="${a.key}" data-sp="${c.sport}"`))}<button type="button" class="chip add" data-act="cpStepTo" data-id="2">🎯 Objectifs détaillés ›</button></div>`;
 }
 /** « Autres sports, lieux et horaires » : tout ce qui sert moins souvent, replié ; ouvert d'office si l'un d'eux est déjà utilisé. */
 const moreUsed = (c = CP()) => sportsOf(c).length > 1 || !!c.useWin || Object.values(chooseOf(c)).some(Boolean);

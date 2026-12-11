@@ -29,6 +29,9 @@ try {
     const order = await page.evaluate(() => { const b = document.querySelector('#main [data-act=cpQuick]'), m = document.querySelector('#cp-more'); return !!(b.compareDocumentPosition(m) & Node.DOCUMENT_POSITION_FOLLOWING); });
     assert.ok(order, '« Proposer ma séance » avant « Plus de réglages »');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'rien ne dépasse à 360 px');
+    // 8.41 : jamais de bouton ou de titre « Plus … » / « Voir plus » (demande de Martin du 11/12).
+    const plus = await page.evaluate(() => [...document.querySelectorAll('#main button, #main summary, #main a')].map((e) => e.textContent.trim()).filter((t) => /^(Plus\b|Voir plus)/.test(t)));
+    assert.deepEqual(plus, []);
   });
   await step('un toucher sur « Force » l’ajoute au but du jour, un second le retire', async () => {
     const force = page.locator('#main [data-act=cpAimAdd][data-k^="fam:force@"]');
