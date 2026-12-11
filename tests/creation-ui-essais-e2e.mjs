@@ -1,6 +1,6 @@
 // Vrais essais du bouton « ⚡ Proposer ma séance » (8.38) : 6 sports × 5 buts × 5 durées, avec tout le matériel,
 // avec un tapis seul et sans matériel ; en plus (8.39), deux sports dans une séance,
-// la forme du jour, la séance express de l'accueil et la surprise. Chaque séance tient sa durée (±20 %, au moins ±6 min), n'a aucun exercice
+// la forme du jour, la séance express de l'accueil et la surprise ; en plus (8.40), objectif chiffré et cotation. Chaque séance tient sa durée (±20 %, au moins ±6 min), n'a aucun exercice
 // répété dans une même phase, a un échauffement, et aucun nom « voies modérés ». Avant 8.38 : 80 séances sur 150 fausses
 // (ex. muscu endurance 90 min → 24 min, renfo 90 min avec 4× le même exercice).
 import assert from 'node:assert/strict';
@@ -59,10 +59,38 @@ if (EQ == null) for (const sport of ['strength','running','conditioning','climbi
   }, { sport, minutes, where, kind });
   out.push({ sport, minutes, more: where, forme: kind, ...r });
 }
+// Objectif chiffré (toutes les mesures de chaque sport) et objectif de cotation en escalade (8.40).
+const tg = EQ == null ? await page.evaluate(async () => { const { sportTargets } = await import('/sportplan.js'); const { ctx } = await import('/state.js'); return Object.fromEntries(['strength','running','conditioning','calisthenics'].map((sp) => [sp, sportTargets(sp, ctx()).map((t) => [t.id, t.unit])])); }) : {};
+const VAL = { kg: 80, min: 50, reps: 10, s: 60, m: 2000, km: 10 };
+for (const sport of Object.keys(tg)) for (const [metric, unit] of tg[sport]) for (const minutes of [20, 45, 90]) {
+  const r = await page.evaluate(async ({ sport, metric, value, minutes }) => {
+    const { S, ACT, CHG, go } = await import('/state.js'); const { sessionMinutes } = await import('/engine.js');
+    S.cp = null; go('library', 'climbplan'); await new Promise((r) => setTimeout(r, 60)); ACT.cpRestart(); await new Promise((r) => setTimeout(r, 30));
+    ACT.cpSport({ dataset: { id: sport } }); ACT.cpMin({ dataset: { id: String(minutes) } }); ACT.cpAim({ dataset: { id: 'target' } });
+    CHG.cpTMetric({ value: metric }); CHG.cpTValue({ value: String(value) });
+    try { ACT.cpQuick(); if (!S.cp.result) ACT.cpQuickGo(); } catch (e) { return { err: e.message }; } await new Promise((r) => setTimeout(r, 80)); const s = S.cp.result;
+    if (!s) return { err: 'pas de séance, étape ' + S.cp.step };
+    const ids = s.exercises.map((e) => (e.phase || '') + '|' + (e.libId || e.name)), dup = ids.filter((x, i) => ids.indexOf(x) !== i);
+    return { min: sessionMinutes(s), dup, warm: s.exercises.some((e) => e.block === 'warmup' || /chauff/i.test(e.name)), names: s.exercises.map((e) => e.name) };
+  }, { sport, metric, value: VAL[unit] ?? 10, minutes });
+  out.push({ sport, minutes, more: metric, forme: 'target', ...r });
+}
+if (EQ == null) for (const sport of ['climbing_boulder', 'climbing_route']) for (const t of [2, 5, 8]) for (const minutes of [20, 45, 90, 120]) {
+  const r = await page.evaluate(async ({ sport, t, minutes }) => {
+    const { S, ACT, go } = await import('/state.js'); const { sessionMinutes } = await import('/engine.js');
+    S.cp = null; go('library', 'climbplan'); await new Promise((r) => setTimeout(r, 60)); ACT.cpRestart(); await new Promise((r) => setTimeout(r, 30));
+    ACT.cpSport({ dataset: { id: sport } }); ACT.cpMin({ dataset: { id: String(minutes) } }); ACT.cpAim({ dataset: { id: 'grade' } }); ACT.cpTarget({ dataset: { id: String(t) } });
+    try { ACT.cpQuick(); if (!S.cp.result) ACT.cpQuickGo(); } catch (e) { return { err: e.message }; } await new Promise((r) => setTimeout(r, 80)); const s = S.cp.result;
+    if (!s) return { err: 'pas de séance, étape ' + S.cp.step };
+    const ids = s.exercises.map((e) => (e.phase || '') + '|' + (e.libId || e.name)), dup = ids.filter((x, i) => ids.indexOf(x) !== i);
+    return { min: sessionMinutes(s), dup, warm: s.exercises.some((e) => e.block === 'warmup' || /chauff/i.test(e.name)), names: s.exercises.map((e) => e.name) };
+  }, { sport, t, minutes });
+  out.push({ sport, minutes, more: 'cotation ' + t, forme: 'grade', ...r });
+}
 const bad = out.filter((r) => r.err || r.skip || (r.min != null && Math.abs(r.min - r.minutes) > Math.max(6, r.minutes * 0.2)) || r.dup?.length || (r.min != null && r.minutes >= 20 && !r.warm) || r.names?.some((n) => /voies? (modérés|soutenus)/i.test(n)));
 console.log(`matériel ${EQ == null ? 'complet' : EQ || 'aucun'} : ${out.length} séances, ${bad.length} à problème`);
 for (const b of bad.slice(0, 15)) console.log(JSON.stringify({ s: b.sport, f: b.fam, m: b.minutes, got: b.min, err: b.err || b.skip, dup: b.dup }));
-assert.equal(out.length, EQ == null ? 264 + 144 : 150);
+assert.equal(out.length, EQ == null ? 264 + 144 + 501 : 150);
 assert.deepEqual(bad.map((b) => `${b.sport}${b.more ? '+' + b.more : ''}/${b.fam || 'sans but'}/${b.forme || 'forme normale'}/${b.minutes} → ${b.min ?? b.err ?? b.skip}`), []);
 assert.deepEqual(errors, []);
 await browser.close(); await srv.close?.();

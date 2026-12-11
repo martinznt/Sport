@@ -248,6 +248,10 @@ export const NEWS = [
     ['','','','😴 Même fatigué','Une longue séance de muscu quand tu es épuisé tient sa durée : les exercices restent légers, avec une série de plus si besoin.'],
     ['','','','🎲 Surprise courte','La surprise d’escalade marche aussi sur 20 ou 30 minutes (avant, elle durait au moins 40 minutes).'],
   ] },
+  { v:'8.40.0', date:'2026-12-11', title:'Objectifs chiffrés et cotations : la durée est tenue', why:'1 209 séances créées et vérifiées : avec un objectif chiffré ou une cotation à réussir, la séance tient aussi la durée choisie.', steps:[
+    ['','','','🎯 Cotation en 20 ou 30 minutes','« Réussir un bloc ou une voie » marche aussi sur une séance courte : échauffement, montée rapide, essais.'],
+    ['','','','🏃 Test de 12 minutes depuis le renfo','Un objectif de course choisi en renfo ou au poids du corps se prépare en courant, dans le temps choisi.'],
+  ] },
 ];
 
 const KEY = 'sea:news-toured';

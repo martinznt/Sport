@@ -184,6 +184,9 @@ export function buildWorkPart(p, ctx = {}, { label = '' } = {}) {
  * Échauffement, montée, spécifique, partie « objectif », retour au calme — comme pour une cotation à réussir en escalade.
  */
 export function targetParts({ sport, metricId, value, minutes = 60 }) {
+  // 8.40 : un objectif de course (ex. test de 12 min) choisi depuis le renfo ou le poids du corps se prépare en courant.
+  const mt = METRICS[metricId], runLike = !['run', 'swim'].includes(sportFamily(sport)) && !['kg', 'reps', 's'].includes(mt?.unit) && (mt?.acts || [mt?.activity]).includes('running');
+  if (runLike) sport = 'running';
   const fam = sportFamily(sport), M = Math.max(20, Math.min(240, minutes)), W = Math.min(15, Math.max(5, Math.round(M * 0.15))), C = Math.min(10, Math.max(5, Math.round(M * 0.1))), R = Math.max(10, M - W - C);
   const target = { metricId, value }, w = (x) => Math.max(5, Math.round((R * x) / 5) * 5), P = (o) => ({ type: 'work', activity: sport, ...o });
   const tl = targetLabel(metricId, value);
