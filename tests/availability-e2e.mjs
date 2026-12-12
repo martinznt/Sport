@@ -19,8 +19,8 @@ let count = 0; const step = async (name, fn) => { await fn(); count++; console.l
 const slotsNow = () => page.evaluate(async () => { const { item } = await import('/state.js'); return JSON.parse(JSON.stringify(item('config', 'availability')?.slots || [])); });
 const noOverflow = async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 && [...document.querySelectorAll('#sheet .panel *')].every((el) => el.getBoundingClientRect().right <= innerWidth + 1)), 'rien ne dépasse à 320 px');
 const sheet = page.locator('#sheet.open');
-// En mode simple, les outils de planning sont repliés sous « Programmes, disponibilités et autres outils de planning ».
-const tool = async (act) => { const b = page.locator(`#main [data-act=${act}]`).first(); if (!(await b.isVisible())) await page.locator('#main details > summary').filter({ hasText: 'Programmes, disponibilités' }).first().click(); await b.click(); };
+// 11/12 soir : les outils de planning sont visibles (rubrique « Organiser ma semaine »), plus rien à déplier.
+const tool = async (act) => { const b = page.locator(`#main [data-act=${act}]`).first(); assert.ok(await b.isVisible(), `${act} visible sans rien déplier`); await b.click(); };
 // Un jour de la semaine qui n'est pas aujourd'hui (le créneau du jour peut déjà être passé selon l'heure du test).
 const other = await page.evaluate(() => ((new Date().getDay() + 6) % 7 + 2) % 7), dayName = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'][other];
 try {

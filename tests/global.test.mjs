@@ -165,4 +165,12 @@ await ok('idée avec l’endroit à changer : sélecteur et texte gardés ; sél
   assert.equal(p2.payload.sel, undefined); assert.equal(p2.payload.snippet, undefined);
 });
 
+await ok('11/12 soir : barre du bas pour tous — ordre complété, noms et icônes bornés, onglets inconnus refusés, aucun onglet retiré', () => {
+  const t = cleanGlobal('tabs', { order: ['profile', 'home', 'pirate', 'profile'], labels: { home: 'Mon accueil', library: 'x'.repeat(40), pirate: 'Non' }, icons: { home: '🏡' } });
+  assert.deepEqual(t.order, ['profile', 'home', 'library', 'progress']);
+  assert.equal(t.labels.home, 'Mon accueil'); assert.equal(t.labels.library.length, 16); assert.equal(t.labels.pirate, undefined);
+  assert.deepEqual(t.icons, { home: '🏡' });
+  assert.deepEqual(cleanGlobal('tabs', {}).order, ['home', 'library', 'progress', 'profile']);
+});
+
 done('tests du contenu global');

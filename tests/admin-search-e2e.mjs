@@ -60,17 +60,17 @@ try {
     assert.doesNotMatch(await page.locator('#admin-search-results').innerText(), /BrowserUnique/);
   });
 
-  await step('appui conservé : réception vraie des résultats sans déplacement, puis clic Assistant', async () => {
+  await step('appui conservé : réception vraie des résultats sans déplacement, puis clic sur la rubrique IA du site (11/12 soir : 6 rubriques)', async () => {
     await input().fill(''); await modelReady(); prepareHold(); await input().fill('BrowserUnique'); await ready;
-    const button = page.locator('[data-act=setSub][data-id=assistant]'); await button.scrollIntoViewIfNeeded();
+    const button = page.locator('main section[aria-label="Rubriques de l’administration"] [data-act=setSub][data-id=aAI]'); await button.scrollIntoViewIfNeeded();
     const before = await button.boundingBox(); assert.ok(before);
     await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2); await page.mouse.down();
     const response = page.waitForResponse((response) => response.url().includes('/api/admin/search?q=BrowserUnique'));
     await held.release(); await response; await modelReady();
     assert.ok(await page.evaluate(async () => { const { S } = await import('/state.js'); return S.admin.search.results.some((row) => row.kind === 'studio') && S.admin.search.pendingPaint; }));
     assert.deepEqual(await button.boundingBox(), before);
-    assert.equal(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('[data-act]')?.dataset.id, { x: before.x + before.width / 2, y: before.y + before.height / 2 }), 'assistant');
-    await page.mouse.up(); await page.waitForFunction(() => location.hash === '#/settings/assistant');
+    assert.equal(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('[data-act]')?.dataset.id, { x: before.x + before.width / 2, y: before.y + before.height / 2 }), 'aAI');
+    await page.mouse.up(); await page.waitForFunction(() => location.hash === '#/settings/aAI');
   });
 
   await step('réponse admin tardive après changement de compte : ni cache ni rendu chez le membre', async () => {

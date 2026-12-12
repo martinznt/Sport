@@ -4,7 +4,7 @@
 import { normalizeEx } from '../public/shared.js';
 import { cleanParts } from '../public/format.js';
 
-export const KINDS = ['exercise', 'catalog', 'intent', 'format', 'grading', 'style', 'text', 'announce', 'layout', 'faq', 'source', 'hint', 'appicon', 'defaults', 'block'];
+export const KINDS = ['exercise', 'catalog', 'intent', 'format', 'grading', 'style', 'text', 'announce', 'layout', 'faq', 'source', 'hint', 'appicon', 'defaults', 'block', 'tabs'];
 export const ID_OK = /^[\w-]{1,64}$/;
 const str = (v, n) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n);
 const strs = (a, n, len) => (Array.isArray(a) ? a.map((x) => str(x, len)).filter(Boolean).slice(0, n) : []);
@@ -62,6 +62,12 @@ export function cleanGlobal(kind, d) {
     if ('defaultMinutes' in s) out.defaultMinutes = int(s.defaultMinutes, 5, 300, 30);
     if ('defaultRest' in s) out.defaultRest = int(s.defaultRest, 0, 600, 60);
     return { settings: out };
+  }
+  if (kind === 'tabs') { // 11/12 soir : barre du bas pour tous (ordre, noms, icônes) ; les 4 onglets restent toujours présents
+    const IDS = ['home', 'library', 'progress', 'profile'], order = ids(d.order, 4).filter((x) => IDS.includes(x));
+    const labels = {}, icons = {};
+    for (const k of IDS) { const l = str(d.labels?.[k], 16); if (l) labels[k] = l; const ic = str(d.icons?.[k], 8); if (ic) icons[k] = ic; }
+    return { order: [...order, ...IDS.filter((x) => !order.includes(x))], labels, icons };
   }
   if (kind === 'block') return { ai: !!d.ai, share: !!d.share }; // S8 : fonctions coupées pour un compte (id = identifiant du compte)
   if (kind === 'appicon') return { appIcon: /^[a-z]{2,12}$/.test(String(d.appIcon || '')) ? String(d.appIcon) : 'gold' }; // icône de l'app pour tous (Administration)

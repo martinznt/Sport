@@ -2,6 +2,7 @@
 // minute. 1) un toucher sur le sport ; 2) « ▶ Commencer » (durée et lieu déjà choisis : ta dernière fois). Les détails
 // (durée, lieu) se changent d'un toucher, rien d'autre n'est demandé. « Refaire ma dernière séance » et tes séances
 // types se relancent aussi en un toucher.
+import { tip } from './tips.js';
 import { h, openSheet, closeSheet, toast, chip, relDate } from './ui.js';
 import { S, ACT, ctx, getSeance, own } from './state.js';
 import { ACTIVITIES } from './model.js';
@@ -19,8 +20,8 @@ const short = (id) => ({ climbing_boulder: 'Bloc', climbing_route: 'Voie', runni
 export function expressCard() {
   if (S.user?.guest === undefined && !S.user) return '';
   const sports = expressSports(ctx().activities);
-  return h`<section class="card express" aria-label="Séance express"><div class="row between"><h3 style="margin:0">⚡ Séance express</h3><span class="tiny muted">moins d’une minute</span></div>
-    <p class="tiny muted">Touche ton sport, puis « Commencer ». Durée et lieu : ceux de ta dernière fois.</p>
+  return h`<section class="card express" aria-label="Séance express"><div class="row between"><h3 style="margin:0">⚡ Séance express${tip('express', 'la séance express')}</h3></div>
+    <p class="tiny muted">Moins d’une minute : touche ton sport, puis « Commencer ». Durée et lieu : ceux de ta dernière fois.</p>
     <div class="xsports">${sports.map((id) => h`<button class="btn xsport" data-act="xpSport" data-id="${id}"><span class="xe" aria-hidden="true">${(ctx().activities[id] || ACTIVITIES[id])?.emoji || '🏅'}</span><span>${short(id)}</span></button>`)}</div></section>`;
 }
 function lastOf(sport) { const c = ctx(); return c.history.find((x) => entryActivity(x, c) === sport) || null; }

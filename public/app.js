@@ -34,7 +34,7 @@ import './find-ui.js';
 import './views-community.js';
 import { demoBar } from './demo.js';
 import { syncContent, loadGlobal } from './content.js';
-import { activeBanner } from './global.js';
+import { activeBanner, globalTabs } from './global.js';
 // Pour les signalements : les dernières pages visitées et les dernières erreurs techniques (messages seulement).
 window.__seaRoutes = []; window.__seaErrs = [];
 const keepRoute = () => { const r = (location.hash || '#/').split('?')[0].slice(0, 60); if (window.__seaRoutes.at(-1) !== r) window.__seaRoutes = [...window.__seaRoutes, r].slice(-10); };
@@ -46,6 +46,12 @@ import { setLang } from './i18n.js';
 import { advancedUI } from './views-experience.js';
 // Barre du bas à 4 onglets, Paramètres en haut à droite avec le compte, « ? » Nouveautés et aide en haut à gauche (comme le Livre de recettes).
 const TABS = [['home', '🏠', 'Accueil'], ['library', '📚', 'Séances'], ['progress', '📈', 'Progrès'], ['profile', '👤', 'Profil']];
+/** 11/12 soir : la barre du bas telle que réglée par les administrateurs (Administration › Modifier le site › Barre du bas). */
+export function tabsShown(cfg = globalTabs()) {
+  if (!cfg) return TABS.map(([id, ic, label]) => [id, ic, label, false]);
+  const by = Object.fromEntries(TABS.map((t) => [t[0], t]));
+  return (cfg.order || []).filter((id) => by[id]).concat(TABS.map((t) => t[0]).filter((id) => !(cfg.order || []).includes(id))).map((id) => [id, cfg.icons?.[id] || by[id][1], cfg.labels?.[id] || by[id][2], !!cfg.icons?.[id]]);
+}
 const VIEWS = { home: vHome, progress: vProgress, library: vLibrary, profile: vProfile, settings: vSettings };
 
 /* ═════════ Rendu ═════════ */
@@ -95,7 +101,7 @@ function doRender() {
   }
   app.innerHTML = h`<header class="top"><div class="wrap row between"><button class="ti help-top" data-act="setSub" data-id="news" aria-label="Nouveautés et aide" title="Nouveautés et aide">?</button><span class="brand"><img src="/icon-192.png" alt="" width="26" height="26"><span class="bt"> Séances <em>entraînement</em></span></span><span class="grow"></span>${topIcons(S.tab)}${syncBadge()}<nav class="acctnav" aria-label="Compte et paramètres"><button class="ti acct-top ${S.tab === 'settings' ? 'on' : ''}" data-act="tab" data-id="settings" aria-label="Paramètres" title="Paramètres et mon compte"><span class="acct-name" aria-hidden="true">${S.user?.guest ? 'Invité' : S.user?.username || ''}</span><span aria-hidden="true">⚙</span></button></nav></div></header>
     <main class="wrap" id="main">${demoBar()}<div id="site-banner">${bannerBar()}</div>${layoutEditing() ? '' : h`${returnBar()}${advancedUI() ? hintsBar() : ''}${S.tab === 'home' && S.sub.home === 'setup' ? '' : pageTourBar()}`}${layoutPreviewBar()}${body}</main>
-    <nav class="tabs" aria-label="Navigation principale">${TABS.map(([id, ic, label]) => h`<button data-act="tab" data-id="${id}" class="${S.tab === id ? 'on' : ''}" aria-current="${S.tab === id ? 'page' : 'false'}"><span class="ico">${icon(id, ic)}</span><span class="lbl">${label}</span></button>`)}</nav>`.s;
+    <nav class="tabs" aria-label="Navigation principale">${tabsShown().map(([id, ic, label, custom]) => h`<button data-act="tab" data-id="${id}" class="${S.tab === id ? 'on' : ''}" aria-current="${S.tab === id ? 'page' : 'false'}"><span class="ico">${custom ? h`<span aria-hidden="true">${ic}</span>` : icon(id, ic)}</span><span class="lbl">${label}</span></button>`)}</nav>`.s;
   linkPaths($('#main'));
   const moved = route && !same;
   lastRoute = route;

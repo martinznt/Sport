@@ -93,4 +93,6 @@ export const globalHints = () => GLOBAL.filter((x) => x.kind === 'hint' && !x.hi
 /** Mise en page de base pour tous (par page) et fonctions masquées pour tous. */
 /** Icône de l'app pour tout le monde, choisie dans Administration (11/12 : « Sommet doré » par défaut). */
 export const globalAppIcon = () => GLOBAL.find((x) => x.kind === 'appicon' && x.id === 'site' && !x.hidden)?.data?.appIcon || 'gold';
+/** 11/12 soir : barre du bas réglée par un administrateur (ordre, noms, icônes), ou null. */
+export const globalTabs = () => GLOBAL.find((x) => x.kind === 'tabs' && x.id === 'default' && !x.hidden)?.data || null;
 export const globalLayout = () => GLOBAL.find((x) => x.kind === 'layout' && x.id === 'default' && !x.hidden)?.data || { pages: {}, off: {} };

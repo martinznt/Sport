@@ -29,20 +29,23 @@ try {
   if (await p.locator('[data-act=setupSkip]').count()) await p.click('[data-act=setupSkip]');
   await p.click('nav [data-id=settings]');
   await p.click('[data-act=setSub][data-id=admin]');
-  await p.getByRole('region', { name: 'Comptes et accès', exact: true }).waitFor();
-  await step('cinq groupes clairs comme le Livre de recettes, tout visible, accès direct à l’assistant et aux notifications', async () => {
-    for (const title of ['Comptes et accès', 'Contenu de l’app', 'IA du site', 'Apparence du site', 'Sauvegardes et diagnostic']) {
-      assert.ok(await p.getByRole('region', { name: title, exact: true }).isVisible(), title);
-    }
-    assert.ok(await p.locator('[data-act=setSub][data-id=assistant]').isVisible());
-    assert.ok(await p.locator('[data-act=setSub][data-id=push]').isVisible());
-    assert.equal(await p.locator('#admin-advanced').count(), 0, 'rien à dérouler (Martin, 7 déc.)');
+  await p.getByRole('region', { name: 'Rubriques de l’administration', exact: true }).waitFor();
+  await step('11/12 soir : 6 grandes rubriques (comme les Paramètres), chaque outil dans une seule rubrique, rien à dérouler', async () => {
+    const hubs = await p.locator('main section[aria-label="Rubriques de l’administration"] .setrow').evaluateAll((rows) => rows.map((x) => `${x.dataset.act}/${x.dataset.id || ''}`));
+    assert.deepEqual(hubs, ['setSub/aPeople', 'setSub/aInbox', 'setSub/content', 'setSub/aEdit', 'setSub/aAI', 'setSub/aTech']);
     assert.equal(await p.locator('main details').count(), 0, 'aucune rubrique repliée');
-    assert.ok(await p.locator('[data-act=setSub][data-id=code]').isVisible(), 'outils techniques visibles directement');
-    const actions = await p.locator('main .setrow').evaluateAll((rows) => rows.map((x) => `${x.dataset.act}/${x.dataset.id || ''}`));
-    assert.equal(new Set(actions).size, actions.length, 'chaque destination présente une seule fois');
-    assert.equal(actions.length, 21, 'toutes les fonctions existantes sont conservées (19 + Mode maintenance après la 8.35 + Icône du site le 11/12/2026)');
-    assert.ok(actions.includes('setSub/icons'), 'icône du site réglée dans Administration');
+    const all = [];
+    const TITLES = { aPeople: 'Membres et accès', aInbox: 'Messages des membres', aEdit: 'Modifier le site', aAI: 'IA du site', aTech: 'Technique et sauvegardes' };
+    for (const hub of ['aPeople', 'aInbox', 'aEdit', 'aAI', 'aTech']) {
+      await p.click(`main [data-act=setSub][data-id=${hub}]`); await p.waitForFunction((t) => document.querySelector('main h1')?.textContent.includes(t), TITLES[hub]);
+      assert.equal(await p.locator('main details').count(), 0, `${hub} : rien à dérouler`);
+      all.push(...await p.locator('main .setrow').evaluateAll((rows) => rows.map((x) => `${x.dataset.act}/${x.dataset.id || ''}`)));
+      await p.click('main .subhead [data-act=setSub][data-id=admin]'); await p.waitForSelector('main section[aria-label="Rubriques de l’administration"]'); await p.waitForTimeout(100);
+    }
+    assert.equal(new Set(all).size, all.length, 'chaque outil présent dans une seule rubrique');
+    // Les 21 destinations d'avant (« Textes et apparence » est remplacé par ses 4 outils, posés directement dans « Modifier le site ») + « Barre du bas » (11/12 soir).
+    for (const d of ['setSub/users', 'setSub/maintMode', 'adminNewbie/', 'adminStatsOpen/', 'setSub/members', 'setSub/bugs', 'adminIdeasOpen/', 'libSub/common', 'textModeOn/', 'tabsEdit/', 'layEditAt/', 'hintNew/', 'announceNew/', 'setSub/icons', 'setSub/studio', 'setSub/changes', 'setSub/assistant', 'setSub/lab', 'setSub/health', 'adminGlobalExport/', 'setSub/audit', 'setSub/push', 'setSub/maint', 'setSub/code']) assert.ok(all.includes(d), d);
+    assert.equal(all.length, 24);
   });
   await step('administration lisible sur petit écran et bureau, outils accessibles à la demande', async () => {
     for (const [width, height] of [[320, 568], [390, 844], [1280, 900]]) {
@@ -52,7 +55,7 @@ try {
       await p.screenshot({ path: `/tmp/escalade-admin-${width}.png`, fullPage: true });
     }
     await p.setViewportSize({ width: 390, height: 844 });
-    await p.click('[data-act=setSub][data-id=health]');
+    await p.click('[data-act=setSub][data-id=aTech]'); await p.click('[data-act=setSub][data-id=health]');
     await p.waitForSelector('[data-act=healthReload]');
     assert.match(await p.locator('main').innerText(), /Aucun problème détecté/);
   });
@@ -81,8 +84,8 @@ try {
     const me = (await api('GET', '/api/auth/me')).user;
     await api('POST', `/api/admin/users/${me.id}/roles`, { roles: ['content'] });
     await p.reload(); await p.waitForSelector('nav.tabs'); await open('admin');
-    assert.ok(await p.locator('[data-act=setSub][data-id=studio]').isVisible());
-    for (const id of ['push', 'bugs', 'users', 'health', 'lab', 'maint', 'code']) assert.equal(await p.locator(`[data-act=setSub][data-id=${id}]`).count(), 0, id);
+    await open('aEdit'); assert.ok(await p.locator('[data-act=setSub][data-id=studio]').isVisible());
+    for (const hub of ['admin', 'aPeople', 'aInbox', 'aEdit', 'aAI', 'aTech']) { await open(hub); for (const id of ['push', 'bugs', 'users', 'health', 'lab', 'maint', 'code']) assert.equal(await p.locator(`[data-act=setSub][data-id=${id}]`).count(), 0, `${hub} : ${id}`); }
     await open('studio'); await p.waitForSelector('[data-act=studioNew]');
     assert.equal(await p.locator('[data-act=studioAi]').count(), 0, 'pas de formulaire IA qui serait refusé par le serveur');
     await open('users'); assert.match(await p.locator('main').innerText(), /Rôle « Utilisateurs » nécessaire/);

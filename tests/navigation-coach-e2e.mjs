@@ -119,7 +119,7 @@ try {
   await step('Organiser depuis toutes les rubriques administrateur : retour au bon outil dans les deux interfaces', async () => {
     assert.equal((await ctx.request.post(srv.base + '/api/admin/activate', { headers: { Origin: srv.base }, data: { password: 'secret-admin-de-test' } })).status(), 200);
     await p.evaluate(async () => { const { S, api } = await import('/state.js'); S.user = (await api('GET', '/api/auth/me')).user; });
-    const adminPages = ['admin', 'assistant', 'content', 'look', 'changes', 'members', 'bugs', 'users', 'push', 'studio', 'audit', 'lab', 'health', 'maint', 'code', 'icons'];
+    const adminPages = ['admin', 'assistant', 'content', 'look', 'changes', 'members', 'bugs', 'users', 'push', 'studio', 'audit', 'lab', 'health', 'maint', 'code', 'icons', 'aPeople', 'aInbox', 'aEdit', 'aAI', 'aTech'];
     for (const mode of ['simple']) { // 8.35 : une seule interface
       await p.evaluate(async (mode) => { const { S, render } = await import('/state.js'); S.settings.interfaceMode = mode; S.settings.showLayEdit = true; render(); }, mode);
       for (const sub of adminPages) {

@@ -6,7 +6,7 @@ import { shotField, shotsPayload, clearShots, shotsView } from './shots.js';
 import { S, ACT, SUBMIT, INPUT, api, ls, render, itemsOf, putItem, delItem, item, go } from './state.js';
 import { uid, normalizeEx } from './shared.js';
 import { parseFormats, PART_TYPES } from './format.js';
-import { applyLayers, isBuiltin, textOverrides, announcements } from './global.js';
+import { applyLayers, isBuiltin, textOverrides, announcements, globalTabs } from './global.js';
 import { setOverrides, originalText } from './i18n.js';
 import { FAQ } from './help.js';
 import { SOURCES } from './sources.js';
@@ -187,7 +187,7 @@ ACT.seanceToCatalog = (el) => { const s = S.seances.items.find((x) => x.id === e
 
 /* ───────── Intentions et formats (écran administrateur) ───────── */
 // Paramètres › Administration, groupe « Modifier l’app sans code » : trois pages claires (contenu, textes et apparence, ce qui a été modifié).
-const CHANGE_KIND = { exercise: '💪 Exercice', catalog: '🗂 Séance prête', intent: '🧭 Intention', format: '🧩 Format', grading: '🧗 Cotation', style: '🎨 Style', text: '✏️ Texte', announce: '📣 Annonce', hint: '💡 Raccourci', layout: '🧩 Mise en page', faq: '❓ Question', source: '📚 Source' };
+const CHANGE_KIND = { exercise: '💪 Exercice', catalog: '🗂 Séance prête', intent: '🧭 Intention', format: '🧩 Format', grading: '🧗 Cotation', style: '🎨 Style', text: '✏️ Texte', announce: '📣 Annonce', hint: '💡 Raccourci', layout: '🧩 Mise en page', tabs: '🧭 Barre du bas', faq: '❓ Question', source: '📚 Source' };
 export const globalChanges = () => GL.items.slice().sort((a, b) => b.updatedAt - a.updatedAt);
 /** Contenu de l'app : où modifier chaque type, et les intentions par sport. */
 export function vAdminContent() {
@@ -407,6 +407,25 @@ SUBMIT.textSave = async (f) => {
 ACT.textReset = async () => { const from = S.textDraft?.from; if (!from) return; try { await resetGlobal('text', textId(from)); closeSheet(); toast('Texte d’origine remis'); } catch (e) { toast(e.message, 4500, 'bad'); } };
 
 /* ───────── Annonces et notes de mise à jour ───────── */
+/* 11/12 soir (Martin : « les admins doivent pouvoir tout modifier ») : la barre du bas pour tout le monde — ordre, nom et
+   icône de chaque onglet. Les 4 onglets restent toujours là (sinon des pages deviendraient inaccessibles). Annulable. */
+const TAB_BASE = [['home', '🏠', 'Accueil'], ['library', '📚', 'Séances'], ['progress', '📈', 'Progrès'], ['profile', '👤', 'Profil']];
+ACT.tabsEdit = () => {
+  if (!isAdmin()) return;
+  const cfg = globalTabs() || {}, order = [...(cfg.order || []), ...TAB_BASE.map((t) => t[0]).filter((x) => !(cfg.order || []).includes(x))];
+  const by = Object.fromEntries(TAB_BASE.map((t) => [t[0], t]));
+  openSheet(h`<form data-submit="tabsSave" class="stack"><h2 style="margin:0">🧭 Barre du bas</h2><p class="small muted">Pour tout le monde. Change l’ordre, le nom ou l’icône (un emoji) de chaque onglet ; laisse vide pour garder l’original. Les 4 onglets restent toujours présents.</p>
+    ${order.map((id, i) => h`<fieldset class="card flat stack"><legend class="small"><b>${by[id][2]}</b> <span class="tiny muted">(à l’origine)</span></legend>
+      <div class="grid3"><label>Position<select name="pos-${id}">${[1, 2, 3, 4].map((n) => h`<option value="${n}" ${n === i + 1 ? 'selected' : ''}>${n}</option>`)}</select></label><label>Nom<input name="label-${id}" maxlength="16" value="${cfg.labels?.[id] || ''}" placeholder="${by[id][2]}"></label><label>Icône<input name="icon-${id}" maxlength="8" value="${cfg.icons?.[id] || ''}" placeholder="${by[id][1]}"></label></div></fieldset>`)}
+    <button class="btn pri big" type="submit">Enregistrer pour tout le monde</button>${globalTabs() ? h`<button class="btn" type="button" data-act="tabsReset">↺ Remettre la barre d’origine</button>` : ''}</form>`);
+};
+SUBMIT.tabsSave = async (f) => {
+  const d = Object.fromEntries(new FormData(f)), ids = TAB_BASE.map((t) => t[0]);
+  const order = ids.map((id, i) => ({ id, pos: Number(d[`pos-${id}`]) || i + 1, i })).sort((a, b) => a.pos - b.pos || a.i - b.i).map((x) => x.id);
+  const labels = {}, icons = {}; for (const id of ids) { const l = String(d[`label-${id}`] || '').trim(); if (l) labels[id] = l; const ic = String(d[`icon-${id}`] || '').trim(); if (ic) icons[id] = ic; }
+  try { await putGlobal('tabs', 'default', { data: { order, labels, icons } }); closeSheet(); toast('Barre du bas enregistrée pour tout le monde'); } catch (e) { toast(e.message, 4500, 'bad'); }
+};
+ACT.tabsReset = async () => { if (!(await ask('Remettre la barre du bas d’origine pour tout le monde ?', { ok: 'Oui, remettre' }))) return; try { await resetGlobal('tabs', 'default'); closeSheet(); toast('Barre du bas d’origine remise'); } catch (e) { toast(e.message, 4500, 'bad'); } };
 ACT.announceNew = () => {
   if (!isAdmin()) return;
   openSheet(h`<form data-submit="announceGo" class="stack"><h2 style="margin:0">📣 Écrire une annonce</h2>

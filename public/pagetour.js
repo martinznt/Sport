@@ -46,7 +46,12 @@ export const PAGE_INTRO = {
   'settings/sync': ['🔄 Synchronisation', 'L’état de l’envoi de tes données vers ton compte, et ce qui attend d’être envoyé.'],
   'settings/updates': ['🆕 Toutes les mises à jour', 'Chaque version de l’app : ce qui a changé et pourquoi, avec une visite de chaque nouveauté.'],
   'settings/bug': ['🐞 Signaler un bug', 'Décris ce qui ne marche pas : le message arrive directement aux administrateurs.'],
-  'settings/admin': ['🛡️ Admin', 'Les outils des administrateurs : assistant du site, contenu, brouillons et publication, propositions, signalements, comptes, notifications.'],
+  'settings/admin': ['🛡️ Administration', 'Les outils des administrateurs, rangés en 6 grandes rubriques : membres et accès, messages des membres, contenu, modifier le site, IA, technique et sauvegardes. La recherche en haut trouve n’importe quel outil.'],
+  'settings/aPeople': ['👥 Membres et accès', 'Les comptes et leurs rôles, le mode maintenance, ce que voit un nouveau membre et les statistiques anonymes.'],
+  'settings/aInbox': ['📬 Messages des membres', 'Ce que les membres envoient : propositions, signalements, idées à voter, et la bibliothèque commune à relire.'],
+  'settings/aEdit': ['✏️ Modifier le site', 'Tout se change directement sur le site, pour tout le monde : textes, mise en page, raccourcis, annonces, icône. Chaque changement reste annulable.'],
+  'settings/aAI': ['💬 IA du site', 'L’assistant du site et le laboratoire. Facultatifs : tout le site marche sans IA.'],
+  'settings/aTech': ['🛠️ Technique et sauvegardes', 'Santé des données, sauvegarde du contenu, journal des actions, notifications de mise à jour et propositions de correction.'],
   'settings/help': ['❓ Aide', 'Les questions fréquentes, la visite générale de l’app et les nouveautés.'],
 };
 const TAB_TEXT = 'En bas, les 4 onglets : 🏠 Accueil (aujourd’hui), 📚 Séances (tes séances et en créer), 📈 Progrès (ce que tu as fait), 👤 Profil (ce que l’app sait de toi). En haut : ⚙️ Paramètres à droite (avec ton nom), « ? » Nouveautés et aide à gauche.';
