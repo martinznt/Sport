@@ -492,13 +492,14 @@ function vAdminHub(hub) {
   const all = [...(quick.length ? [['tools', '🧰 Outils', menuList(quick)]] : []), ...secs];
   if (!all.length) return h`<p class="small muted">Aucun outil de cette rubrique pour tes rôles.</p>`;
   const toc = all.length > 1 ? h`<nav class="adm-toc" aria-label="Sommaire de la page">${all.map(([id, title]) => h`<button type="button" class="chip" data-act="${TOC_ROUTE.has(id) ? 'setSub' : 'admJump'}" data-id="${id}">${title}</button>`)}</nav>` : '';
-  return h`<p class="small muted pagehelp">${HUB_INTRO[hub]}</p>${toc}${all.map(([id, title, body]) => h`<section class="adm-sec" id="adm-${id}" aria-label="${title.replace(/^\S+\s/, '')}"><h2 class="adm-sec-t">${title}</h2>${body}</section>`)}`;
+  return h`<p class="small muted pagehelp">${HUB_INTRO[hub]}</p>${toc}${all.map(([id, title, body]) => h`<section class="adm-sec" id="adm-${id}" aria-label="${title.replace(/^\S+\s/, '')}"><div class="adm-sec-h"><h2 class="adm-sec-t">${title}</h2>${toc ? h`<button type="button" class="btn sm ghost" data-act="admTop">↑ Sommaire</button>` : ''}</div>${body}</section>`)}`;
 }
 /** Descend à la section demandée (une fois par adresse : un rechargement des données ne fait pas sauter la page). */
 function jumpTo(id) {
   const key = location.hash + '|' + id; if (jumped === key) return; jumped = key;
   setTimeout(() => { const el = document.getElementById('adm-' + id); if (el) el.scrollIntoView({ block: 'start' }); }, 0);
 }
+ACT.admTop = () => { const t = document.querySelector('nav.adm-toc'); if (t) t.scrollIntoView({ block: 'center' }); };
 ACT.admJump = (el) => { const sec = document.getElementById('adm-' + el.dataset.id); if (sec) sec.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
 let jumped = ''; // hors de S.admin : rien de l'administration ne survit à un changement de compte
 addEventListener('hashchange', () => { jumped = ''; });

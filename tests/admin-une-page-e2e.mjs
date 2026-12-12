@@ -47,9 +47,10 @@ try {
     assert.ok(await page.locator('#adm-members').count(), 'les demandes sont sur la même page');
     await page.waitForFunction(() => { const r = document.getElementById('adm-bugs').getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight / 2; }, null, { timeout: 5000 }).catch(async (e) => { console.log(await page.evaluate(() => ({ y: scrollY, top: document.getElementById('adm-bugs').getBoundingClientRect().top, h: document.body.scrollHeight, ih: innerHeight }))); throw e; });
     assert.match(await page.locator('#adm-bugs').innerText(), /Bouton qui ne répond pas/);
-    // Sommaire collant : un toucher descend à la section, sans changer de page.
+    // Sommaire : un toucher descend à la section, sans changer de page.
     await page.click('nav.adm-toc [data-id=members]'); await page.waitForFunction(() => document.getElementById('adm-members').getBoundingClientRect().top < innerHeight / 2);
-    assert.ok(await page.locator('nav.adm-toc').isVisible(), 'le sommaire reste visible en descendant');
+    // Sur téléphone le sommaire ne reste pas collé (il cacherait le haut des sections) : « ↑ Sommaire » y ramène.
+    await page.click('#adm-members [data-act=admTop]'); await page.waitForFunction(() => { const r = document.querySelector('nav.adm-toc').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; });
   });
 
   await step('Personnes et accès : une carte par compte avec rôle, fonctions coupées et actions', async () => {
