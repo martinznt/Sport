@@ -1011,9 +1011,10 @@ await step('Studio : brouillon invisible, vérifications, publication confirmée
     await poll(() => globalSnapshots.some((snapshot) => !snapshot.published), 12000, 'réponse globale annulée capturée');
     assert.ok(!(await b.api('GET', '/api/global')).data.items.some((x) => x.data?.q === 'Question E2E ?'), 'retour arrière');
     await C.route(studioListURL, delayedStudio, { times: 1 });
-    await c.click('.subhead [data-act=setSub]'); await C.waitForSelector('#studio-tools > summary');
-    if (!(await C.locator('#studio-tools').evaluate((el) => el.open))) await c.click('#studio-tools > summary');
-    const audit = C.locator('#studio-tools [data-act=setSub][data-id=audit]');
+    // 12/12 : les brouillons sont sur la page « Modifier le site » ; le bouton pressé est l'outil « Essais d'icônes »
+    // posé au-dessus des brouillons (même garantie : un chargement ne le remplace ni ne le déplace pendant l'appui).
+    await c.click('.subhead [data-act=setSub]'); await C.waitForSelector('#studio-rows');
+    const audit = C.locator('#adm-tools [data-act=setSub][data-id=icons]');
     await audit.evaluate((el) => {
       // À la limite de défilement, des lignes plus courtes peuvent déplacer même un bouton situé avant elles.
       window.scrollTo(0, document.documentElement.scrollHeight);
@@ -1030,7 +1031,7 @@ await step('Studio : brouillon invisible, vérifications, publication confirmée
     releaseRolledBackGlobal();
     await (await rollbackDelivery).finished();
     await C.waitForFunction((ver) => (JSON.parse(localStorage.getItem('sea:global'))?.ver ?? 0) === ver, globalSnapshots.find((snapshot) => !snapshot.published).ver);
-    assert.equal(await pressedAudit.evaluate((el) => el.isConnected && el === document.querySelector('#studio-tools [data-id=audit]')), true, 'la réponse globale du retour arrière conserve le bouton pressé');
+    assert.equal(await pressedAudit.evaluate((el) => el.isConnected && el === document.querySelector('#adm-tools [data-id=icons]')), true, 'la réponse globale du retour arrière conserve le bouton pressé');
     const publicationDelivery = C.waitForResponse(async (r) => new URL(r.url()).pathname === '/api/global' && (await r.json()).items.some((item) => item.data?.q === 'Question E2E ?'));
     releasePublishedGlobal();
     await (await publicationDelivery).finished();
@@ -1045,39 +1046,39 @@ await step('Studio : brouillon invisible, vérifications, publication confirmée
     assert.ok(!afterLatePublication.cache.items.some((item) => item.data?.q === 'Question E2E ?'), 'la publication annulée reste absente du cache');
     assert.ok(!afterLatePublication.globalItems.some((item) => item.data?.q === 'Question E2E ?'), 'la publication annulée reste absente de la couche globale');
     assert.ok(!afterLatePublication.faq.some((item) => item[0] === 'Question E2E ?'), 'la publication annulée reste absente des questions appliquées');
-    assert.equal(await pressedAudit.evaluate((el) => el.isConnected && el === document.querySelector('#studio-tools [data-id=audit]')), true, 'la réponse globale ancienne de publication conserve le bouton pressé');
+    assert.equal(await pressedAudit.evaluate((el) => el.isConnected && el === document.querySelector('#adm-tools [data-id=icons]')), true, 'la réponse globale ancienne de publication conserve le bouton pressé');
     const studioDelivery = C.waitForResponse((r) => new URL(r.url()).pathname === '/api/admin/studio');
     releaseStudio(); await (await studioDelivery).finished();
     await C.waitForFunction(async () => (await import('/state.js')).S.studio?.sets?.length === 0);
     assert.equal(await C.locator('#studio-rows').innerHTML(), rowsBeforePress, 'les nouvelles lignes attendent la fin de l’appui malgré le modèle reçu');
     assert.deepEqual(await audit.boundingBox(), box, 'le chargement conserve la position du bouton pressé');
     assert.equal(await pressedAudit.evaluate((el, [x, y]) => el.isConnected && document.elementFromPoint(x, y)?.closest('[data-act]') === el, auditPoint), true, 'le point de relâchement atteint toujours le même bouton Audit');
-    assert.equal(await C.locator('#studio-tools').evaluate((el) => el.open), true, 'le chargement conserve le menu ouvert et son bouton pressé');
-    await C.mouse.up(); await C.waitForSelector('main :text("Lot publié")');
+    await C.mouse.up(); await C.waitForFunction(() => location.hash === '#/settings/icons'); await C.waitForSelector('#app-icons');
   } finally {
     releaseStudio(); releasePublishedGlobal(); releaseRolledBackGlobal();
     await C.unroute(studioListURL, delayedStudio); await C.unroute(studioGlobalURL, delayedStudioGlobal);
   }
-  assert.match(await c.text('main'), /Retour arrière/); assert.ok(!(await c.text('main')).includes('secret-admin-de-test'));
+  await C.evaluate(() => { location.hash = '#/settings/audit'; }); await C.waitForSelector('#adm-audit .audit-row'); // 12/12 : le Journal est sur la page « Données et sauvegardes »
+  assert.match(await c.text('#adm-audit'), /Retour arrière/); assert.ok(!(await c.text('main')).includes('secret-admin-de-test'));
   let releaseBugs; const bugsGate = new Promise((resolve) => { releaseBugs = resolve; });
   const bugListURL = (url) => url.pathname === '/api/admin/bugs';
   const delayedBugs = async (route) => { await bugsGate; await route.continue(); };
   await C.evaluate(async () => { window.__priorAdminBugs = (await import('/state.js')).S.admin.bugs; });
   await C.route(bugListURL, delayedBugs, { times: 1 });
   try {
-    await c.click('.subhead [data-act=setSub]'); await c.click('.subhead [data-act=setSub][data-id=admin]'); await c.click('[data-act=setSub][data-id=aAI]'); await C.waitForSelector('main [data-act=setSub][data-id=lab]');
+    await c.click('.subhead [data-act=setSub][data-id=admin]'); await c.click('[data-act=setSub][data-id=aAI]'); await C.waitForSelector('main [data-act=setSub][data-id=lab]');
     const lab = C.locator('main [data-act=setSub][data-id=lab]'); await lab.scrollIntoViewIfNeeded();
     const box = await lab.boundingBox(); assert.ok(box); await C.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await C.mouse.down(); releaseBugs();
     await C.waitForFunction(async () => (await import('/state.js')).S.admin.bugs !== window.__priorAdminBugs);
     assert.ok(await C.locator('main [data-act=setSub][data-id=lab]').isVisible(), 'les nouveaux compteurs ne font pas disparaître les outils (plus rien de replié)');
     await C.mouse.up(); await C.waitForSelector('[data-act=labEx]');
   } finally { releaseBugs(); await C.unroute(bugListURL, delayedBugs); }
-  await c.click('[data-act=labEx][data-i="1"]'); await C.waitForSelector('main summary:has-text("échauffement")');
+  await c.click('[data-act=labEx][data-i="1"]'); await C.waitForSelector('main .item-col:has-text("échauffement")');
   assert.equal(await (await b.api('GET', '/api/admin/studio')).status, 403, 'un membre n’a pas accès au Studio');
   // V2 : santé des données, maintenance et propositions de code (lecture ; rien n'est appliqué).
-  await c.click('.subhead [data-act=setSub]'); await c.click('.subhead [data-act=setSub][data-id=admin]'); await c.click('[data-act=setSub][data-id=aTech]'); await c.click('[data-act=setSub][data-id=health]'); await C.waitForSelector('text=Santé des données');
+  await c.click('.subhead [data-act=setSub][data-id=admin]'); await c.click('[data-act=setSub][data-id=aTech]'); await c.click('[data-act=setSub][data-id=health]'); await C.waitForSelector('text=Santé des données');
   await C.waitForSelector('[data-act=healthReload]'); assert.match(await c.text('main'), /capacités/);
-  await c.click('.subhead [data-act=setSub]'); await c.click('[data-act=setSub][data-id=code]'); await C.waitForSelector('text=L’app ne fusionne et ne déploie jamais de code');
+  await c.click('nav.adm-toc [data-act=setSub][data-id=code]'); await C.waitForSelector('text=L’app ne fusionne et ne déploie jamais de code');
 });
 await step('l’admin modifie puis supprime la contribution ; pas d’accès aux données privées', async () => {
   const d = (await c.api('GET', '/api/shared/' + commonId)).data.item; assert.equal(d.canEdit, true);

@@ -1,4 +1,4 @@
-// Administration : fonctions courantes visibles, outils rares repliés et droits cohérents avec le serveur.
+// Administration : 6 réglages, une page chacun (12/12), rien de replié, droits cohérents avec le serveur.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { startServer } from './server.mjs';
@@ -30,22 +30,24 @@ try {
   await p.click('nav [data-id=settings]');
   await p.click('[data-act=setSub][data-id=admin]');
   await p.getByRole('region', { name: 'Rubriques de l’administration', exact: true }).waitFor();
-  await step('11/12 soir : 6 grandes rubriques (comme les Paramètres), chaque outil dans une seule rubrique, rien à dérouler', async () => {
+  await step('12/12 : 6 réglages, chacun UNE page avec sommaire ; chaque outil dans un seul réglage, rien à dérouler', async () => {
     const hubs = await p.locator('main section[aria-label="Rubriques de l’administration"] .setrow').evaluateAll((rows) => rows.map((x) => `${x.dataset.act}/${x.dataset.id || ''}`));
     assert.deepEqual(hubs, ['setSub/aPeople', 'setSub/aInbox', 'setSub/content', 'setSub/aEdit', 'setSub/aAI', 'setSub/aTech']);
     assert.equal(await p.locator('main details').count(), 0, 'aucune rubrique repliée');
     const all = [];
-    const TITLES = { aPeople: 'Membres et accès', aInbox: 'Messages des membres', aEdit: 'Modifier le site', aAI: 'IA du site', aTech: 'Technique et sauvegardes' };
+    const TITLES = { aPeople: 'Personnes et accès', aInbox: 'Signalements et demandes', aEdit: 'Modifier le site', aAI: 'IA du site', aTech: 'Données et sauvegardes' };
     for (const hub of ['aPeople', 'aInbox', 'aEdit', 'aAI', 'aTech']) {
       await p.click(`main [data-act=setSub][data-id=${hub}]`); await p.waitForFunction((t) => document.querySelector('main h1')?.textContent.includes(t), TITLES[hub]);
+      await p.waitForSelector('main nav.adm-toc');
       assert.equal(await p.locator('main details').count(), 0, `${hub} : rien à dérouler`);
-      all.push(...await p.locator('main .setrow').evaluateAll((rows) => rows.map((x) => `${x.dataset.act}/${x.dataset.id || ''}`)));
+      // Outils de tête (ils s'ouvrent ailleurs) + sections de la page (sommaire).
+      all.push(...await p.locator('#adm-tools > .setmenu > .setrow').evaluateAll((rows) => rows.map((x) => `${x.dataset.act}/${x.dataset.id || ''}`)));
+      all.push(...await p.locator('main nav.adm-toc .chip').evaluateAll((rows) => rows.filter((x) => x.dataset.id !== 'tools').map((x) => `${x.dataset.act === 'admJump' ? 'section' : x.dataset.act}/${x.dataset.id}`)));
       await p.click('main .subhead [data-act=setSub][data-id=admin]'); await p.waitForSelector('main section[aria-label="Rubriques de l’administration"]'); await p.waitForTimeout(100);
     }
-    assert.equal(new Set(all).size, all.length, 'chaque outil présent dans une seule rubrique');
-    // Les 21 destinations d'avant (« Textes et apparence » est remplacé par ses 4 outils, posés directement dans « Modifier le site ») + « Barre du bas » (11/12 soir).
-    for (const d of ['setSub/users', 'setSub/maintMode', 'adminNewbie/', 'adminStatsOpen/', 'setSub/members', 'setSub/bugs', 'adminIdeasOpen/', 'libSub/common', 'textModeOn/', 'tabsEdit/', 'layEditAt/', 'hintNew/', 'announceNew/', 'setSub/icons', 'setSub/studio', 'setSub/changes', 'setSub/assistant', 'setSub/lab', 'setSub/health', 'adminGlobalExport/', 'setSub/audit', 'setSub/push', 'setSub/maint', 'setSub/code']) assert.ok(all.includes(d), d);
-    assert.equal(all.length, 24);
+    assert.equal(new Set(all).size, all.length, 'chaque outil présent dans un seul réglage : ' + all.join(', '));
+    for (const d of ['setSub/users', 'setSub/maintMode', 'adminNewbie/', 'adminStatsOpen/', 'setSub/members', 'setSub/bugs', 'adminIdeasOpen/', 'libSub/common', 'textModeOn/', 'tabsEdit/', 'layEditAt/', 'hintNew/', 'announceNew/', 'setSub/icons', 'setSub/studio', 'setSub/changes', 'setSub/assistant', 'setSub/lab', 'setSub/health', 'adminGlobalExport/', 'setSub/audit', 'setSub/push', 'setSub/maint', 'setSub/code', 'section/roles', 'section/defaults', 'section/siteicon']) assert.ok(all.includes(d), d);
+    assert.equal(all.length, 27);
   });
   await step('administration lisible sur petit écran et bureau, outils accessibles à la demande', async () => {
     for (const [width, height] of [[320, 568], [390, 844], [1280, 900]]) {
@@ -59,12 +61,11 @@ try {
     await p.waitForSelector('[data-act=healthReload]');
     assert.match(await p.locator('main').innerText(), /Aucun problème détecté/);
   });
-  await step('brouillons : création évidente, outils repliés et retour clair', async () => {
+  await step('brouillons : création évidente sur la page « Modifier le site », sans rien à déplier, et retour clair', async () => {
     await open('studio'); await p.waitForSelector('[data-act=studioNew]');
     assert.ok(await p.locator('[data-act=studioNew]').isVisible());
-    assert.equal(await p.locator('[data-act=setSub][data-id=lab]').isVisible(), false);
-    await p.click('main details > summary');
-    assert.ok(await p.locator('[data-act=setSub][data-id=lab]').isVisible());
+    assert.equal(await p.locator('main details').count(), 0);
+    assert.match(await p.locator('main h1').innerText(), /Modifier le site/);
     await p.click('[data-act=studioNew]'); await p.waitForSelector('[data-submit=studioDraftGo]');
     await p.fill('#sheet input[name=title]', 'Aide lisible');
     await p.fill('#sheet input[name=q]', 'Comment publier ?');

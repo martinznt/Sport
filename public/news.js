@@ -261,6 +261,9 @@ export const NEWS = [
     ['profile','goals','[data-act=goalFinder]','🧭 Trouver mon objectif','3 étapes : ce que tu veux, ton point de départ, puis des objectifs calculés depuis tes valeurs.'],
     ['','','','❔ Les bulles « ? »','À côté de certains titres, un « ? » explique en une phrase à quoi ça sert. Niveau d’aide « Aucun » les retire.'],
   ] },
+  { v:'8.43.0', date:'2026-12-12', title:'Organiser une page en la touchant', why:'Pour réorganiser une page, tu vois maintenant ses vrais blocs et tu les fais glisser au doigt.', steps:[
+    ['','','','🧩 Organiser une page','Bouton ✏️ « Organiser » en haut d’une page : tu vois ses vrais blocs. Pose le doigt sur ⠿ et fais glisser un bloc à sa place ; choisis Grand, Petite icône ou Masqué, et sa couleur.'],
+  ] },
 ];
 
 const KEY = 'sea:news-toured';

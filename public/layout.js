@@ -108,6 +108,7 @@ export function topIcons(page) {
  * En mode édition, chaque élément reçoit ses commandes (ordre, forme, couleur), même masqué.
  */
 export function composePage(page, renderers) {
+  LAST[page] = renderers; // 12/12 : l'éditeur montre les vrais blocs de la page
   if (editing(page)) return editor(page);
   const feats = FEATURES[page], out = [], preview = S.lay?.page === page; let tiles = [], rows = [];
   // Tuiles consécutives → une grille ; lignes consécutives → une liste (comme dans les Paramètres).
@@ -122,19 +123,31 @@ export function composePage(page, renderers) {
   flush();
   return h`${out}`;
 }
-/** Éditeur compact : une ligne par fonction (ordre, forme, couleur). */
+/** Derniers « dessinateurs » de chaque page : l'éditeur s'en sert pour montrer les vrais blocs (aperçu). */
+const LAST = {};
+/** Vrai si la page a déjà été dessinée une fois (ses blocs peuvent être montrés dans l'éditeur). */
+export const layoutWarm = (page) => !!LAST[page];
+/** Aperçu non cliquable d'un bloc (inert : ni clic, ni focus) ; rien si la page n'a pas encore été affichée. */
+function blockPreview(page, e) {
+  if (e.as !== 'big' || !LAST[page]?.[e.id]) return '';
+  let content = ''; try { content = LAST[page][e.id]() || ''; } catch { content = ''; }
+  return content ? h`<div class="edprev" inert aria-hidden="true">${content}</div>` : '';
+}
+/** Éditeur sur la page (12/12, comme le Livre de recettes) : les vrais blocs, à toucher, glisser au doigt (poignée ⠿),
+ *  mettre en grand, en petite icône ou masquer, et colorer. Les flèches ↑ ↓ restent pour qui préfère. */
 function editor(page) {
   const list = S.lay.list, feats = FEATURES[page], n = list.length;
   const FORM = { big: 'Grand', icon: 'Icône', off: 'Masqué' };
   const name = { home: 'l’Accueil', progress: 'Progrès', library: 'Séances', profile: 'le Profil', settings: 'les Paramètres' }[page] || 'cette page';
   return h`<section class="card editbar"><h2>Personnaliser ${name}</h2><p class="small">${page === 'settings' ? 'Choisis les raccourcis de l’en-tête des paramètres.' : 'Choisis les rubriques de la page principale de cet onglet et les raccourcis de son en-tête.'}</p>
-    <ul class="clean tight small"><li><b>Grand</b> : un bloc sur la page</li><li><b>Icône</b> : un petit bouton en haut à droite</li><li><b>Masqué</b> : n’apparaît plus (tu peux le remettre ici)</li><li><b>↑ ↓</b> : l’ordre · <b>🎨</b> : la couleur</li></ul>
+    <ul class="clean tight small"><li><b>⠿ Glisser</b> : pose le doigt sur la poignée et fais glisser le bloc à sa nouvelle place (ou ↑ ↓)</li><li><b>Grand</b> : un bloc sur la page · <b>Icône</b> : un petit bouton en haut à droite · <b>Masqué</b> : n’apparaît plus (tu peux le remettre ici)</li><li><b>🎨</b> : la couleur</li></ul>
     <p class="tiny muted">Rien ne change tant que tu n’as pas enregistré. <b>👁 Aperçu</b> pour voir le résultat, <b>✕ Quitter</b> en haut pour sortir sans rien changer. <button class="linkish acc-t" data-act="layReset">Revenir à la mise en page de base</button></p></section>
-    <div class="edlist">${list.map((e, i) => { const f = feats[e.id]; return h`<div class="edrow ${e.as}" ${e.color ? raw(`style="--wc:${e.color}"`) : ''}>
-      <div class="row"><span class="edic">${f.ic || ICONS[e.id]?.[0] || (f.tile ? '▢' : '▭')}</span><b class="grow small">${f.l}${e.forced ? h` <span class="tag warn">🚫 masqué pour tous</span>` : ''}</b>
+    <div class="edlist" data-page="${page}">${list.map((e, i) => { const f = feats[e.id]; return h`<div class="edrow ${e.as}${S.lay.sel === e.id ? ' sel' : ''}" data-ed="${e.id}" data-act="laySel" data-id="${e.id}" ${e.color ? raw(`style="--wc:${e.color}"`) : ''}>
+      <div class="row"><button type="button" class="edhandle" data-drag="${e.id}" aria-label="Glisser « ${f.l} » à une autre place" title="Glisser">⠿</button><span class="edic">${f.ic || ICONS[e.id]?.[0] || (f.tile ? '▢' : '▭')}</span><b class="grow small">${f.l}${e.forced ? h` <span class="tag warn">🚫 masqué pour tous</span>` : ''}</b>
         <button class="btn sm ic" data-act="layMove" data-id="${e.id}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="Monter">↑</button><button class="btn sm ic" data-act="layMove" data-id="${e.id}" data-d="1" ${i === n - 1 ? 'disabled' : ''} aria-label="Descendre">↓</button></div>
       <div class="row wrapf"><div class="chips choice sm">${[...f.k, 'off'].map((k) => h`<button type="button" class="chip ${e.as === k ? 'on' : ''}" data-act="layAs" data-id="${e.id}" data-v="${k}">${FORM[k]}</button>`)}</div><span class="grow"></span>
         <button type="button" class="swc cur" data-act="layPick" data-id="${e.id}" aria-label="Couleur" ${raw(e.color ? `style="background:${e.color}"` : '')}>${e.color ? '' : '🎨'}</button></div>
+      ${blockPreview(page, e)}
       ${S.lay.pick === e.id ? h`<div class="swatches">${COLORS.map((c) => h`<button type="button" class="swc ${e.color === c ? 'on' : ''}" data-act="layColor" data-id="${e.id}" data-v="${c}" aria-label="${c ? 'Couleur ' + c : 'Sans couleur'}" ${raw(c ? `style="background:${c}"` : '')}>${c ? '' : '∅'}</button>`)}</div>` : ''}</div>`; })}</div>
     <div class="editdock"><button class="btn" data-act="layQuit">✕ Quitter</button><button class="btn" data-act="layPreview">👁 Aperçu</button><button class="btn pri" data-act="laySave">✓ Enregistrer</button></div>`;
 }
@@ -145,6 +158,36 @@ const findE = (id) => S.lay?.list.find((e) => e.id === id);
 ACT.layMove = (el) => { const L = S.lay.list, i = L.findIndex((e) => e.id === el.dataset.id), j = i + Number(el.dataset.d); if (i < 0 || j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; render(); };
 ACT.layAs = (el) => { const e = findE(el.dataset.id); if (e) { e.as = el.dataset.v; render(); } };
 ACT.layColor = (el) => { const e = findE(el.dataset.id); if (e) { e.color = el.dataset.v; S.lay.pick = ''; render(); } };
+ACT.laySel = (el) => { if (!S.lay || Date.now() - lastDrop < 400) return; S.lay.sel = S.lay.sel === el.dataset.id ? '' : el.dataset.id; render(); };
+/* Glisser au doigt (pointeurs : doigt, souris, stylet) : le bloc suit le doigt parmi les autres, l'ordre est enregistré
+ * dans le brouillon au lâcher (comme les flèches ; rien n'est publié sans « Enregistrer »). */
+let drag = null, lastDrop = 0;
+document.addEventListener('pointerdown', (ev) => {
+  const handle = ev.target.closest?.('[data-drag]'); if (!handle || !S.lay || ev.button > 0) return;
+  const row = handle.closest('.edrow'), box = row?.parentElement; if (!row || !box) return;
+  ev.preventDefault(); handle.setPointerCapture?.(ev.pointerId);
+  drag = { id: handle.dataset.drag, row, box, pointer: ev.pointerId, moved: false };
+  row.classList.add('dragging');
+});
+document.addEventListener('pointermove', (ev) => {
+  if (!drag || ev.pointerId !== drag.pointer) return;
+  ev.preventDefault();
+  if (ev.clientY < 90) window.scrollBy(0, -12); else if (ev.clientY > innerHeight - 140) window.scrollBy(0, 12);
+  const rows = [...drag.box.children].filter((r) => r !== drag.row && r.classList.contains('edrow'));
+  const after = rows.find((r) => { const b = r.getBoundingClientRect(); return ev.clientY < b.top + b.height / 2; });
+  if (after) { if (drag.row.nextElementSibling !== after) { drag.box.insertBefore(drag.row, after); drag.moved = true; } }
+  else if (drag.box.lastElementChild !== drag.row) { drag.box.appendChild(drag.row); drag.moved = true; }
+}, { passive: false });
+const dropDrag = (ev) => {
+  if (!drag || (ev && ev.pointerId !== drag.pointer)) return;
+  const d = drag; drag = null; d.row.classList.remove('dragging'); lastDrop = Date.now();
+  if (!d.moved || !S.lay) return;
+  const order = [...d.box.querySelectorAll(':scope > .edrow')].map((r) => r.dataset.ed);
+  const byId = new Map(S.lay.list.map((e) => [e.id, e]));
+  S.lay.list = order.map((id) => byId.get(id)).filter(Boolean).concat(S.lay.list.filter((e) => !order.includes(e.id)));
+  S.lay.sel = d.id; render();
+};
+document.addEventListener('pointerup', dropDrag); document.addEventListener('pointercancel', dropDrag);
 ACT.layPick = (el) => { S.lay.pick = S.lay.pick === el.dataset.id ? '' : el.dataset.id; render(); };
 ACT.layEditAt = (el) => { const [t, sub] = String(el.dataset.to).split('/'); go(t, sub); setTimeout(() => ACT.layEdit(), 150); };
 const leaveLayout = () => { const back = S.lay?.returnTo; S.lay = null; if (back) go(back.tab, back.sub, back.param); else render(); window.scrollTo(0, 0); };

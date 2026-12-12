@@ -7,6 +7,7 @@ import { S, accountToken, accountMatches, ACT, SUBMIT, INPUT, CHG, go, render, a
 import { aiEvidence, aiProposalReady } from './srcui.js';
 import { uid } from './shared.js';
 import { loadGlobal } from './content.js';
+import { adminShows } from './admin-pages.js';
 import { analyzeSession, REASON, phaseName } from './phaseplan.js';
 import { normalizePhases, activityLabel, ROLES } from './phase.js';
 
@@ -26,7 +27,7 @@ const FORMS = {
 };
 const val = (v) => (v == null ? '—' : typeof v === 'string' ? v : JSON.stringify(v)).slice(0, 240);
 
-const studioRowsElement = (st, owner) => S.user?.id === owner && S.studio === st && S.tab === 'settings' && S.sub.settings === 'studio' ? $('#studio-rows') : null;
+const studioRowsElement = (st, owner) => S.user?.id === owner && S.studio === st && adminShows('studio') ? $('#studio-rows') : null;
 let studioToolsPress = null;
 function paintStudioRows(st, owner) {
   const rows = studioRowsElement(st, owner); if (!rows) return;
@@ -48,7 +49,7 @@ function releaseStudioTools(e) {
 if (typeof document !== 'undefined') {
   // Un seul suivi pour le module : aucune accumulation de handlers à chaque chargement de liste.
   document.addEventListener('pointerdown', (e) => {
-    if (e.isPrimary === false || e.button !== 0 || !e.target.closest('#studio-tools [data-act]')) return;
+    if (e.isPrimary === false || e.button !== 0 || !e.target.closest('.adm-toc [data-act], #adm-tools [data-act]') /* 12/12 : boutons de la page « Modifier le site » posés au-dessus des brouillons */) return;
     const st = S.studio, owner = S.user?.id, rows = studioRowsElement(st, owner); if (!rows) return;
     studioToolsPress = { st, owner, rows, pointerId: e.pointerId, pending: studioToolsPress?.rows === rows && studioToolsPress.pending };
   }, true);
@@ -86,12 +87,7 @@ export function vStudio() {
         ['studioNew', '', '＋', 'Nouveau brouillon', 'Question fréquente, annonce, texte de l’app ou style'],
         ...(canRole('intelligence') ? [['studioAi', '', '💬', 'Brouillon avec l’assistant', 'Décris le texte ou l’annonce à préparer']] : []),
       ])}</div>
-    <details class="card" id="studio-tools" ${st.toolsOpen ? 'open' : ''}><summary data-act="studioTools">Autres outils de vérification</summary>${menuList([
-        ...(canRole('intelligence') ? [['setSub', 'lab', '🧠', 'Laboratoire', 'Analyser un problème, voir les règles sur des exemples']] : []),
-        ['setSub', 'audit', '📜', 'Journal des changements', 'Qui a fait quoi, quand, avant / après'],
-        ...(canRole('intelligence') ? [['setSub', 'health', '🩺', 'Santé des données', 'Doublons, relations incohérentes, anciennes structures']] : []),
-        ...(canRole('technical') ? [['setSub', 'maint', '🛠️', 'Maintenance', 'Signalements regroupés et pistes de l’assistant'], ['setSub', 'code', '💻', 'Propositions de code', 'Diff, impact, validation — jamais de déploiement automatique']] : []),
-      ])}</details>
+    <p class="tiny muted">Journal, santé des données et pistes de correction : Administration › Données et sauvegardes. Laboratoire : Administration › IA du site.</p>
     <div class="card"><div class="row between"><h3>Modifications</h3><button class="btn sm" data-act="studioReload" aria-label="Actualiser les modifications">↻</button></div>
       <form data-submit="studioFind" class="row"><label class="grow">Rechercher une modification<input name="query" maxlength="120" value="${st.query || ''}" placeholder="Titre, auteur ou origine"></label><button class="btn" type="submit">Rechercher</button></form>
       <div class="chips">${[['draft', 'Brouillons'], ['published', 'Publiés'], ['rolled_back', 'Annulés'], ['all', 'Tous']].map(([k, l]) => chip(st.filter === k, l, `data-act="studioFilter" data-id="${k}"`))}</div>
@@ -210,11 +206,18 @@ export function vAudit() {
   if (!S.user?.isAdmin) return notAdmin();
   const a = ST().audit; if (!a) setTimeout(loadAudit, 0);
   return h`<div class="card"><div class="row between"><h3>📜 Journal des changements</h3><button class="btn sm" data-act="auditReload" aria-label="Actualiser">↻</button></div><p class="tiny muted">Actions d’administration uniquement : contenu commun, rôles, signalements, propositions. Aucune donnée d’entraînement ni aucun secret n’y figure.</p>
-    ${!a ? skeleton(3) : a.error ? h`<p class="err small">${a.error}</p>` : a.length ? a.map((e) => h`<details class="how mini"><summary><b>${ACTION[e.action] || e.action}</b> · ${e.type ? (KIND[e.type] || e.type) + ' ' : ''}${e.target} <span class="tiny muted">· ${e.actor || '—'} · ${fmtDateTime(e.at)}</span></summary>
-      ${e.before !== undefined ? h`<p class="tiny"><b>Avant</b></p><pre class="txt">${JSON.stringify(e.before, null, 1)}</pre>` : ''}${e.after !== undefined ? h`<p class="tiny"><b>Après</b></p><pre class="txt">${JSON.stringify(e.after, null, 1)}</pre>` : ''}
-      ${e.checks ? h`<ul class="checks">${e.checks.map((k) => h`<li>${k.ok ? '✓' : '✗'} ${k.label}</li>`)}</ul>` : ''}${e.changeSet ? h`<button class="btn sm ghost" data-act="studioOpen" data-id="${e.changeSet}">Voir le lot</button>` : ''}</details>`) : h`<p class="small muted">Journal vide.</p>`}</div>`;
+    ${!a ? skeleton(3) : a.error ? h`<p class="err small">${a.error}</p>` : a.length ? a.map((e, k) => h`<div class="item audit-row"><div class="grow small"><b>${ACTION[e.action] || e.action}</b> · ${e.type ? (KIND[e.type] || e.type) + ' ' : ''}${e.target} <span class="tiny muted">· ${e.actor || '—'} · ${fmtDateTime(e.at)}</span></div>
+      ${e.before !== undefined || e.after !== undefined || e.checks || e.changeSet ? h`<button class="btn sm ghost" data-act="auditShow" data-i="${k}">Avant / après</button>` : ''}</div>`) : h`<p class="small muted">Journal vide.</p>`}</div>`;
 }
 ACT.auditReload = () => { ST().audit = null; loadAudit(); };
+// 12/12 : plus de ligne à déplier ; l'avant / après d'une action s'ouvre dans une fenêtre.
+ACT.auditShow = (el) => {
+  const e = (ST().audit || [])[Number(el.dataset.i)]; if (!e || e.error) return;
+  openSheet(h`<div class="stack"><h2 style="margin:0">📜 ${ACTION[e.action] || e.action}</h2><p class="tiny muted">${e.type ? (KIND[e.type] || e.type) + ' ' : ''}${e.target} · ${e.actor || '—'} · ${fmtDateTime(e.at)}</p>
+    ${e.before !== undefined ? h`<p class="tiny"><b>Avant</b></p><pre class="txt">${JSON.stringify(e.before, null, 1)}</pre>` : ''}${e.after !== undefined ? h`<p class="tiny"><b>Après</b></p><pre class="txt">${JSON.stringify(e.after, null, 1)}</pre>` : ''}
+    ${e.checks ? h`<ul class="checks">${e.checks.map((c) => h`<li>${c.ok ? '✓' : '✗'} ${c.label}</li>`)}</ul>` : ''}${e.changeSet ? h`<button class="btn sm ghost" data-act="studioOpen" data-id="${e.changeSet}">Voir le lot</button>` : ''}
+    <button class="btn" data-act="closeSheet">Fermer</button></div>`);
+};
 
 /* Laboratoire. */
 export const EXAMPLES = [
@@ -239,7 +242,7 @@ export function vLab() {
     <div class="card"><h3>🔬 Règles actuelles sur des exemples</h3><p class="tiny muted">Simulation : l’analyse de séance de l’app, appliquée telle quelle à des séances d’exemple. Rien n’est enregistré.</p>
       <div class="chips">${EXAMPLES.map(([l], i) => chip(L.ex === i, l, `data-act="labEx" data-i="${i}"`))}</div>
       <p class="small">${phases.map((p) => `${phaseName(p)} (${activityLabel(p.activity) === '—' ? ROLES[p.role][1] : activityLabel(p.activity)}, ${p.minutes} min)`).join(' → ')}</p>
-      ${sug.length ? sug.map((s) => h`<details class="how mini"><summary>${s.title}</summary><p class="small">${s.text}</p><ul>${s.why.map((w) => h`<li class="tiny">${REASON[w.cat]?.[0] || ''} ${REASON[w.cat]?.[1] || ''} : ${w.text}</li>`)}</ul></details>`) : h`<p class="small muted">Aucune règle ne se déclenche sur cet exemple.</p>`}</div>`;
+      ${sug.length ? sug.map((s) => h`<div class="item-col"><b class="small">${s.title}</b><p class="small">${s.text}</p><ul>${s.why.map((w) => h`<li class="tiny">${REASON[w.cat]?.[0] || ''} ${REASON[w.cat]?.[1] || ''} : ${w.text}</li>`)}</ul></div>`) : h`<p class="small muted">Aucune règle ne se déclenche sur cet exemple.</p>`}</div>`;
 }
 INPUT.labText = (el) => { const L = ST().lab, text = el.value.slice(0, 2000); if (text !== L.text) { L.res = null; L.error = ''; } L.text = text; };
 ACT.labEx = (el) => { ST().lab.ex = Number(el.dataset.i); render(); };

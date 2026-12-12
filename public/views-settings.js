@@ -6,6 +6,7 @@ import { appIconsCard, notificationIconsCard, siteIconCard } from './app-icons.j
 import { registerPaths } from './pathlinks.js';
 import { adminSearchCard } from './admin-search.js';
 import { vMaintMode } from './views-maintenance.js';
+import { TOOL_HUB, adminShows } from './admin-pages.js';
 // views-settings.js — Paramètres : séance, apparence, compte, données (export / import JSON, import CSV),
 // synchronisation et diagnostic, administration (EDIT_PASSWORD vérifié par le serveur), signalement de bug.
 import { h, raw, icon, $, toast, openSheet, closeSheet, ask, seg, chip, tag, empty, fmtDateTime, fmtDay, relDate, buzzOk, skeleton, subHead, menuList, whenReleased } from './ui.js';
@@ -79,21 +80,23 @@ const guestNeed = (what) => h`<div class="card acc-b"><h3>🔒 Compte nécessair
 /* Pages de l'administration : d'où l'on vient (retour) et leur titre. */
 // 11/12 soir (Martin : « Administration très mal rangée ») : 6 grandes rubriques, chacune avec ses outils ; le retour mène à la rubrique.
 const HUB_P = (k, l) => [k, l];
+// 12/12 : un outil d'une rubrique s'affiche sur la page de sa rubrique (TOOL_HUB) ; le retour mène à l'Administration.
+const HUB_TITLE = { aPeople: '👥 Personnes et accès', aInbox: '📬 Signalements et demandes', aEdit: '✏️ Modifier le site', aAI: '💬 IA du site', aTech: '🗄️ Données et sauvegardes' };
 const ADMIN_PARENT = { aPeople: ['admin', 'Administration'], aInbox: ['admin', 'Administration'], aEdit: ['admin', 'Administration'], aAI: ['admin', 'Administration'], aTech: ['admin', 'Administration'],
-  users: HUB_P('aPeople', 'Membres et accès'), maintMode: HUB_P('aPeople', 'Membres et accès'),
-  members: HUB_P('aInbox', 'Messages des membres'), bugs: HUB_P('aInbox', 'Messages des membres'),
-  content: ['admin', 'Administration'],
-  look: HUB_P('aEdit', 'Modifier le site'), icons: HUB_P('aEdit', 'Modifier le site'), studio: HUB_P('aEdit', 'Modifier le site'), changes: HUB_P('aEdit', 'Modifier le site'), studioSet: ['studio', 'Brouillons et publication'],
-  assistant: HUB_P('aAI', 'IA du site'), lab: HUB_P('aAI', 'IA du site'),
-  health: HUB_P('aTech', 'Technique et sauvegardes'), audit: HUB_P('aTech', 'Technique et sauvegardes'), push: HUB_P('aTech', 'Technique et sauvegardes'), maint: HUB_P('aTech', 'Technique et sauvegardes'), code: HUB_P('aTech', 'Technique et sauvegardes'), codeItem: ['code', 'Propositions de code'] };
-const ADMIN_TITLE = { aPeople: '👥 Membres et accès', aInbox: '📬 Messages des membres', aEdit: '✏️ Modifier le site', aAI: '💬 IA du site', aTech: '🛠️ Technique et sauvegardes', icons: '🖼️ Icône de l’appli', assistant: '💬 Assistant du site', content: '🧩 Contenu de l’app', look: '✏️ Textes et apparence', changes: '📝 Tout ce qui a été modifié', members: '📬 Propositions des membres', bugs: '🐞 Signalements', users: '👥 Comptes et rôles', push: '🔔 Notifications de mise à jour',
-  studio: '🧪 Brouillons et publication', studioSet: '📝 Brouillon et modifications', audit: '📜 Journal', lab: '🧠 Laboratoire', health: '🩺 Santé des données', maint: '🧰 Pistes de correction', code: '💻 Propositions de code', codeItem: '💻 Proposition' };
+  ...Object.fromEntries(Object.keys(TOOL_HUB).map((k) => [k, ['admin', 'Administration']])),
+  content: ['admin', 'Administration'], icons: HUB_P('aEdit', 'Modifier le site'),
+  studioSet: ['studio', 'Brouillons et publication'], codeItem: ['code', 'Propositions de code'] };
+const ADMIN_TITLE = { ...HUB_TITLE, icons: '🖼️ Essais d’icônes sur mon compte', content: '🧩 Séances, exercices et objectifs', studioSet: '📝 Brouillon et modifications', codeItem: '💻 Proposition' };
 const adminOnly = (fn, role) => () => (!S.user?.isAdmin ? h`<p class="small muted">Réservé aux administrateurs.</p>` : role && !canRole(role) ? h`<div class="card"><p class="small">Rôle « ${ROLE_L[role]} » nécessaire pour cette rubrique.</p></div>` : fn());
 export function vSettings() {
   const subs = S.user.guest ? SUBS.filter(([k]) => k !== 'sync' && !ADMIN_PARENT[k] && k !== 'admin') : SUBS;
   const sub = subs.some(([k]) => k === S.sub.settings) ? S.sub.settings : 'main';
   const views = { aPeople: () => vAdminHub('aPeople'), aInbox: () => vAdminHub('aInbox'), aEdit: () => vAdminHub('aEdit'), aAI: () => vAdminHub('aAI'), aTech: () => vAdminHub('aTech'), main: vMain, account: vAccount, news: vNews, display: vDisplay, session: vSession, updates: vUpdates, notifs: vNotifs, help: vHelp, data: vData, integrations: vIntegrations, sync: vSync, admin: vAdmin, studio: vStudio, studioSet: vStudioSet, audit: vAudit, lab: vLab, health: vHealth, maint: vMaint, maintMode: adminOnly(vMaintMode, 'technical'), code: vCode, codeItem: vCodeItem, assistant: adminOnly(vAssistant), content: adminOnly(vAdminContent, 'content'), look: adminOnly(vAdminLook, 'content'), changes: adminOnly(vAdminChanges, 'content'), members: adminOnly(vAdminProposals, 'content'), bugs: adminOnly(vAdminBugs, 'technical'), users: adminOnly(vAdminUsers, 'users'), push: adminOnly(vAdminPush, 'technical'), icons: adminOnly(vAdminIcons, 'content'), bug: () => (S.user.guest ? guestNeed('Envoyer un signalement') : vBug()) };
   if (sub === 'main') return h`<h1>Paramètres</h1><p class="tiny muted pagehelp">${S.user.guest ? 'Mode invité' : S.user.username}${S.user.isAdmin ? ' · administrateur' : ''}</p>${views.main()}`;
+  if (TOOL_HUB[sub]) {
+    const hub = TOOL_HUB[sub], need = TOOL_ROLE[sub], ok = !need || need.some((r) => canRole(r)); jumpTo(sub === 'look' ? 'tools' : sub);
+    return h`${subHead('setSub', 'admin', 'Administration', HUB_TITLE[hub])}${S.user?.isAdmin && !ok ? h`<div class="card"><p class="small">Rôle « ${ROLE_L[need[0]]} » nécessaire pour cette rubrique.</p></div>` : ''}${views[hub]()}`;
+  }
   if (ADMIN_PARENT[sub]) { const [pk, pl] = ADMIN_PARENT[sub]; return h`${subHead('setSub', pk, pl, ADMIN_TITLE[sub] || sub)}${views[sub]()}`; }
   if (HUB_OF[sub]) { const hub = HUB_OF[sub]; return h`${subHead('setSub', hub, SUBS.find(([k]) => k === hub)[1], subs.find(([k]) => k === sub)[1])}${views[sub]()}`; }
   return h`${subHead('setSub', 'main', 'Paramètres', subs.find(([k]) => k === sub)[1])}${views[sub]()}`;
@@ -404,17 +407,17 @@ async function loadBugs() {
   const owner = S.user?.id, admin = S.admin;
   try { const r = await api('GET', '/api/admin/bugs'); if (S.user?.id !== owner || S.admin !== admin) return; admin.bugs = r.reports; admin.error = ''; }
   catch (e) { if (S.user?.id !== owner || S.admin !== admin) return; admin.error = e.offline ? 'Connexion requise.' : e.message; }
-  if (!refreshAdminSummary() && S.tab === 'settings' && S.sub.settings === 'bugs') render();
+  if (!refreshAdminSummary() && adminShows('bugs')) render();
 }
 /** Suivi des notifications « nouvelle mise à jour » : quand la dernière est partie et vers combien d'appareils. */
 function pushStatusCard(open = false) {
   const p = S.admin.push; if (!p) return '';
   const l = p.last, when = l?.at ? new Date(l.at).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '';
-  return h`<details class="card how" ${open ? 'open' : ''}><summary>État des envois</summary>
+  return h`<div class="card"><h3>État des envois</h3>
     <p class="small">${l ? `Dernier envoi le ${when} : ${l.sent} appareil(s) joint(s) sur ${l.targeted} appareil(s) ciblé(s)${l.gone ? `, ${l.gone} abonnement(s) expiré(s) retiré(s)` : ''}${l.pending ? `, ${l.pending} en attente de reprise` : l.errors ? `, ${l.errors} en erreur` : ''}.` : 'Aucune notification envoyée pour l’instant.'}</p>
     ${cronLine(p)}
     <p class="tiny muted">${p.devices} appareil(s) abonné(s) en tout. Version en ligne : ${p.version || APP_VERSION}. Un appareil qui ne reçoit rien : Paramètres › Notifications › « 🩺 Vérifier cet appareil ».</p>
-    <details class="how mini"><summary>Identifiant du déploiement</summary><p class="tiny muted">${p.build}${p.lastBuild && p.lastBuild !== p.build ? ` · dernière version annoncée : ${p.lastBuild}` : ''}</p></details></details>`;
+    <p class="tiny muted">Identifiant du déploiement : ${p.build}${p.lastBuild && p.lastBuild !== p.build ? ` · dernière version annoncée : ${p.lastBuild}` : ''}</p></div>`;
 }
 /** La tâche planifiée (chaque minute) prévient d'une nouvelle version même si personne n'ouvre l'app : tourne-t-elle ? */
 function cronLine(p) {
@@ -427,25 +430,26 @@ function cronLine(p) {
 function adminGroups() {
   const openBugs = (S.admin.bugs || []).filter((b) => b.status === 'open').length, props = (S.admin.propF || 'open') === 'open' ? (S.admin.props || []).length : 0, changed = globalChanges().length;
   const row = (role, r) => (canRole(role) ? [r] : []);
+  // Chaque ligne est un outil ; « setSub » = une section de la page de sa rubrique (12/12 : une rubrique = une page).
   const people = [
-    ...row('users', ['setSub', 'users', '👥', 'Comptes et rôles', 'Dernières connexions, rôles par cases à cocher, couper une fonction, réglages des nouveaux comptes']),
+    ...row('users', ['setSub', 'users', '👥', 'Comptes', 'Une carte par personne : rôle, fonctions coupées, bloquer l’accès, nouveau mot de passe, renommer']),
     ...row('technical', ['setSub', 'maintMode', '🚧', 'Accès au site (mode maintenance)', 'Fermer le site aux membres pendant une mise à jour, prévenir à la réouverture']),
     ['adminNewbie', '', '🐣', 'Voir l’app comme un nouveau membre', 'Ce que découvre quelqu’un qui arrive'],
     ['adminStatsOpen', '', '📊', 'Statistiques anonymes', 'Totaux sur tous les comptes, sans aucune donnée personnelle'],
   ];
   const inbox = [
-    ...row('content', ['setSub', 'members', '📬', 'Propositions des membres', S.admin.propErr ? 'Chargement impossible · ouvrir pour réessayer' : !S.admin.props ? 'Chargement des propositions…' : props ? `${props} à traiter` : 'Idées, intentions, demandes de modification']),
     ...row('technical', ['setSub', 'bugs', '🐞', 'Signalements', S.admin.error ? 'Chargement impossible · ouvrir pour réessayer' : !S.admin.bugs ? 'Chargement des signalements…' : openBugs ? `${openBugs} ouvert${openBugs > 1 ? 's' : ''}` : 'Aucun signalement ouvert']),
+    ...row('content', ['setSub', 'members', '📬', 'Demandes des membres', S.admin.propErr ? 'Chargement impossible · ouvrir pour réessayer' : !S.admin.props ? 'Chargement des demandes…' : props ? `${props} à traiter` : 'Idées, intentions, demandes de modification']),
     ...row('content', ['adminIdeasOpen', '', '🗳️', 'Idées à voter', 'Publier une idée et suivre son avancement']),
     ['libSub', 'common', '🌍', 'Bibliothèque commune', 'Séances partagées par les membres : relire, masquer'],
   ];
   const edit = [
     ...row('content', ['textModeOn', '', '✏️', 'Modifier les textes', 'Touche n’importe quel texte de l’app et réécris-le pour tout le monde']),
-    ...row('content', ['layEditAt', '', '🧩', 'Mise en page pour tous', 'Sur chaque page, ✏️ en haut puis « Pour tout le monde » : ordre, taille, blocs masqués', 'home/dash']),
+    ...row('content', ['layEditAt', '', '🧩', 'Modifier une page en la touchant', 'Glisse les blocs au doigt, change leur taille, leur couleur, ou fais-en une petite icône', 'home/dash']),
     ...row('content', ['tabsEdit', '', '🧭', 'Barre du bas', 'Ordre, nom et icône des 4 onglets du bas, pour tout le monde']),
     ...row('content', ['hintNew', '', '💡', 'Ajouter un raccourci', 'Une indication cliquable sur une page, qui mène à une autre']),
     ...row('content', ['announceNew', '', '📣', 'Écrire une annonce', 'Un message à tous, envoyé en notification']),
-    ...row('content', ['setSub', 'icons', '🖼️', 'Icône de l’appli et des notifications', 'La même pour tous les comptes (Sommet doré par défaut)']),
+    ...row('content', ['setSub', 'icons', '🖼️', 'Essais d’icônes sur mon compte', 'Essayer une autre icône de l’app ou des notifications, pour toi seul']),
     ...row('content', ['setSub', 'studio', '🧪', 'Brouillons et publication', 'Vérifier et publier une modification, ou annuler une publication']),
     ...row('content', ['setSub', 'changes', '📝', 'Tout ce qui a été modifié', changed ? `${changed} élément${changed > 1 ? 's' : ''} différent${changed > 1 ? 's' : ''} de l’origine · annulable` : 'Aucune modification publiée pour l’instant']),
   ];
@@ -454,23 +458,56 @@ function adminGroups() {
     ...row('intelligence', ['setSub', 'lab', '🧠', 'Laboratoire', 'Tester les règles de séance et analyser un problème']),
   ];
   const tech = [
-    ...row('intelligence', ['setSub', 'health', '🩺', 'Santé des données', 'Vérifier les doublons et les liens entre exercices et objectifs']),
     ...row('content', ['adminGlobalExport', '', '📦', 'Sauvegarder le contenu commun', 'Télécharger une copie des contenus publiés']),
+    ...row('intelligence', ['setSub', 'health', '🩺', 'Santé des données', 'Vérifier les doublons et les liens entre exercices et objectifs']),
     ['setSub', 'audit', '📜', 'Journal', 'Retrouver les actions des administrateurs, avec leurs dates'],
     ...row('technical', ['setSub', 'push', '🔔', 'Notifications de mise à jour', 'Vérifier les envois et les appareils abonnés']),
     ...row('technical', ['setSub', 'maint', '🧰', 'Pistes de correction', 'Regrouper les signalements et préparer des pistes de correction']),
     ...row('technical', ['setSub', 'code', '💻', 'Propositions de code', 'Relire une correction et préparer une Pull Request GitHub']),
   ];
-  const content = row('content', ['setSub', 'content', '🧩', 'Contenu de l’app', 'Exercices, séances prêtes, intentions par sport, aide, cotations']);
+  const content = row('content', ['setSub', 'content', '🧩', 'Séances, exercices et objectifs', 'Exercices, séances prêtes, intentions par sport, aide, cotations']);
   return { people, inbox, content, edit, ai, tech, openBugs, props, changed };
 }
-const HUB_INTRO = { aPeople: 'Qui peut entrer, avec quels droits, et ce que voit un nouveau membre.', aInbox: 'Ce que les membres t’envoient : propositions, problèmes signalés, idées, séances partagées.', aEdit: 'Tout se modifie directement sur le site, pour tout le monde. Chaque changement reste annulable dans « Tout ce qui a été modifié ».', aAI: 'Facultative : tout le site marche sans elle.', aTech: 'Santé des données, copie de sauvegarde, journal et outils techniques.' };
+/* 12/12 (Martin, comme le Livre de recettes) : chaque rubrique = UN réglage = UNE page. Tous ses outils y sont des
+ * sections l'une sous l'autre, avec un sommaire collant ; les anciennes adresses descendent à leur section. */
+const HUB_INTRO = { aPeople: 'Qui peut entrer, avec quels droits : tout ce qui concerne une personne est sur sa carte.', aInbox: 'Ce que les membres t’envoient : problèmes signalés et demandes, au même endroit.', aEdit: 'Tout se modifie directement sur le site, pour tout le monde. Chaque changement reste annulable dans « Tout ce qui a été modifié ».', aAI: 'Facultative : tout le site marche sans elle.', aTech: 'Sauvegarde, santé des données, journal et outils techniques.' };
 const HUB_KEY = { aPeople: 'people', aInbox: 'inbox', aEdit: 'edit', aAI: 'ai', aTech: 'tech' };
+/** Sections de chaque page : [id, titre, vue] ; une vue qui renvoie '' (rôle manquant) n'est pas montrée. */
+const HUB_SECTIONS = {
+  aPeople: () => [['users', '👥 Comptes', () => (canRole('users') ? vAdminUsers() : '')], ['roles', '🛡️ Rôles d’administration', () => (canRole('users') ? rolesCard() : '')], ['maintMode', '🚧 Accès au site', () => (canRole('technical') ? vMaintMode() : '')], ['defaults', '🆕 Nouveaux comptes', () => (canRole('users') ? defaultsCard() : '')]],
+  aInbox: () => [['bugs', '🐞 Signalements', () => (canRole('technical') ? vAdminBugs() : '')], ['members', '📬 Demandes des membres', () => (canRole('content') ? vAdminProposals() : '')]],
+  aEdit: () => [['siteicon', '🖼️ Icône de l’appli', () => (canRole('content') ? siteIconCard() : '')], ['studio', '🧪 Brouillons et publication', () => (canRole('content') ? vStudio() : '')], ['changes', '📝 Tout ce qui a été modifié', () => (canRole('content') ? vAdminChanges() : '')]],
+  aAI: () => [['assistant', '💬 Assistant du site', () => (canRole('content') || canRole('intelligence') ? vAssistant() : '')], ['lab', '🧠 Laboratoire', () => (canRole('intelligence') ? vLab() : '')]],
+  aTech: () => [['health', '🩺 Santé des données', () => (canRole('intelligence') ? vHealth() : '')], ['audit', '📜 Journal', () => vAudit()], ['push', '🔔 Notifications de mise à jour', () => (canRole('technical') ? vAdminPush() : '')], ['maint', '🧰 Pistes de correction', () => (canRole('technical') ? vMaint() : '')], ['code', '💻 Propositions de code', () => (canRole('technical') ? vCode() : '')]],
+};
+const TOC_ROUTE = new Set(Object.keys(TOOL_HUB));
+/** Rôle(s) nécessaire(s) pour chaque outil (le serveur vérifie de toute façon). */
+const TOOL_ROLE = { users: ['users'], maintMode: ['technical'], bugs: ['technical'], members: ['content'], look: ['content'], studio: ['content'], changes: ['content'], assistant: ['content', 'intelligence'], lab: ['intelligence'], health: ['intelligence'], push: ['technical'], maint: ['technical'], code: ['technical'] };
 function vAdminHub(hub) {
   if (!S.user?.isAdmin) return h`<p class="small muted">Réservé aux administrateurs.</p>`;
   if (hub === 'aInbox') { if (!S.admin.bugs && !S.admin.error && canRole('technical')) setTimeout(loadBugs, 0); if (!S.admin.props && !S.admin.propErr && canRole('content')) setTimeout(loadProps, 0); }
-  const rows = adminGroups()[HUB_KEY[hub]];
-  return h`<p class="small muted pagehelp">${HUB_INTRO[hub]}</p>${rows.length ? menuList(rows) : h`<p class="small muted">Aucun outil de cette rubrique pour tes rôles.</p>`}`;
+  // Outils qui s'ouvrent ailleurs (sur la page à modifier, dans une fenêtre) : en tête de page.
+  const quick = adminGroups()[HUB_KEY[hub]].filter((r) => r[0] !== 'setSub' || !HUB_SECTIONS[hub]().some(([id]) => id === r[1]));
+  const secs = HUB_SECTIONS[hub]().map(([id, title, view]) => { let body = ''; try { body = view(); } catch (e) { console.error(e); body = h`<p class="small warn-t">« ${title} » n’a pas pu s’afficher : ${e.message}</p>`; } return [id, title, body]; }).filter(([, , body]) => body);
+  const all = [...(quick.length ? [['tools', '🧰 Outils', menuList(quick)]] : []), ...secs];
+  if (!all.length) return h`<p class="small muted">Aucun outil de cette rubrique pour tes rôles.</p>`;
+  const toc = all.length > 1 ? h`<nav class="adm-toc" aria-label="Sommaire de la page">${all.map(([id, title]) => h`<button type="button" class="chip" data-act="${TOC_ROUTE.has(id) ? 'setSub' : 'admJump'}" data-id="${id}">${title}</button>`)}</nav>` : '';
+  return h`<p class="small muted pagehelp">${HUB_INTRO[hub]}</p>${toc}${all.map(([id, title, body]) => h`<section class="adm-sec" id="adm-${id}" aria-label="${title.replace(/^\S+\s/, '')}"><h2 class="adm-sec-t">${title}</h2>${body}</section>`)}`;
+}
+/** Descend à la section demandée (une fois par adresse : un rechargement des données ne fait pas sauter la page). */
+function jumpTo(id) {
+  const key = location.hash + '|' + id; if (jumped === key) return; jumped = key;
+  setTimeout(() => { const el = document.getElementById('adm-' + id); if (el) el.scrollIntoView({ block: 'start' }); }, 0);
+}
+ACT.admJump = (el) => { const sec = document.getElementById('adm-' + el.dataset.id); if (sec) sec.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+let jumped = ''; // hors de S.admin : rien de l'administration ne survit à un changement de compte
+addEventListener('hashchange', () => { jumped = ''; });
+/** Les rôles d'administration, expliqués (le choix se fait sur la carte de chaque administrateur). */
+function rolesCard() {
+  const DESC = { content: 'Contenu commun (exercices, séances prêtes, textes, mise en page, annonces) et demandes des membres', intelligence: 'Assistant du site, laboratoire et santé des données', users: 'Comptes : rôles, fonctions coupées, accès, mot de passe, pseudo', technical: 'Signalements, mode maintenance, notifications de mise à jour, code', super: 'Tout, y compris nommer d’autres administrateurs' };
+  return h`<div class="card"><p class="small">Chaque administrateur a un ou plusieurs rôles. <b>Pour les changer</b> : sur sa carte, plus haut, bouton « Rôles ». Le serveur vérifie chaque action.</p>
+    <div class="setmenu">${Object.entries(ROLE_L).map(([k, l]) => h`<div class="setrow"><span class="sic">🛡️</span><span class="grow"><b>${l}</b><small>${DESC[k]}</small></span></div>`)}</div>
+    <p class="tiny muted">On devient administrateur avec le mot de passe administrateur (Paramètres › Administration) ou quand un super-administrateur te nomme.</p></div>`;
 }
 function vAdmin() {
   if (!S.user.isAdmin) return h`<form data-submit="adminOn" class="card" autocomplete="off"><h3>🛡️ Administration</h3><p class="small muted">Saisis le mot de passe administrateur pour activer les droits d’administration sur ton compte. Il est vérifié uniquement par le serveur.</p>
@@ -478,16 +515,16 @@ function vAdmin() {
   if (!S.admin.bugs && !S.admin.error && canRole('technical')) setTimeout(loadBugs, 0);
   if (!S.admin.props && !S.admin.propErr && canRole('content')) setTimeout(loadProps, 0);
   const g = adminGroups(), n = (list) => list.length;
-  // 11/12 soir (Martin) : comme les Paramètres (7 rubriques bien rangées) : 6 grandes rubriques, les outils sont dedans.
+  // 12/12 (Martin) : 6 réglages, un par partie ; chacun ouvre UNE page avec un sommaire (comme le Livre de recettes).
   // Sources : NN/G, « Progressive Disclosure » (peu d'options d'abord, le reste à un 2e niveau évident) ; rien n'est caché derrière un bloc à déplier.
-  const inboxNote = [g.props ? `${g.props} proposition${g.props > 1 ? 's' : ''} à traiter` : '', g.openBugs ? `${g.openBugs} signalement${g.openBugs > 1 ? 's' : ''} ouvert${g.openBugs > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ');
+  const inboxNote = [g.openBugs ? `${g.openBugs} signalement${g.openBugs > 1 ? 's' : ''} ouvert${g.openBugs > 1 ? 's' : ''}` : '', g.props ? `${g.props} demande${g.props > 1 ? 's' : ''} à traiter` : ''].filter(Boolean).join(' · ');
   const hubs = [
-    n(g.people) ? ['setSub', 'aPeople', '👥', 'Membres et accès', 'Comptes et rôles, mode maintenance, voir l’app comme un nouveau membre, statistiques'] : null,
-    n(g.inbox) ? ['setSub', 'aInbox', '📬', 'Messages des membres', inboxNote || 'Propositions, signalements, idées à voter, bibliothèque commune'] : null,
+    n(g.people) ? ['setSub', 'aPeople', '👥', 'Personnes et accès', 'Une carte par compte (rôle, fonctions coupées, accès, mot de passe), rôles, mode maintenance, nouveaux comptes'] : null,
+    n(g.inbox) ? ['setSub', 'aInbox', '📬', 'Signalements et demandes', inboxNote || 'Problèmes signalés, demandes des membres, idées à voter, bibliothèque commune'] : null,
     ...g.content,
-    n(g.edit) ? ['setSub', 'aEdit', '✏️', 'Modifier le site', 'Textes, barre du bas, mise en page, raccourcis, annonces, icône, brouillons et tout ce qui a été modifié'] : null,
+    n(g.edit) ? ['setSub', 'aEdit', '✏️', 'Modifier le site', 'Toucher une page pour la modifier, textes, barre du bas, annonces, icône, brouillons et tout ce qui a été modifié'] : null,
     n(g.ai) ? ['setSub', 'aAI', '💬', 'IA du site', 'Assistant du site et laboratoire (facultatifs)'] : null,
-    n(g.tech) ? ['setSub', 'aTech', '🛠️', 'Technique et sauvegardes', 'Santé des données, sauvegarde, journal, notifications de mise à jour, pistes de correction, code'] : null,
+    n(g.tech) ? ['setSub', 'aTech', '🗄️', 'Données et sauvegardes', 'Sauvegarde, santé des données, journal, notifications de mise à jour, pistes de correction, code'] : null,
   ].filter(Boolean);
   return h`<div class="card"><h3>Tu es administrateur</h3><p class="small muted">Tes rôles : ${(S.user.roles || ['super']).map((r) => ROLE_L[r] || r).join(', ')}. Les actions sont vérifiées par le serveur et conservées dans le Journal.</p><button class="btn sm ghost" data-act="adminOff">Quitter ce rôle</button></div>
     ${adminSearchCard([...g.people, ...g.inbox, ...g.content, ...g.edit, ...g.ai, ...g.tech])}
@@ -495,7 +532,8 @@ function vAdmin() {
 }
 /** Administration › Icône de l'appli : l'icône de tous, puis (essais) celle de mon compte d'administrateur. */
 function vAdminIcons() {
-  return h`${siteIconCard()}<span class="kicker">Mon compte d’administrateur seulement (essais)</span>${appIconsCard()}${notificationIconsCard()}`;
+  // 12/12 : l'icône de tout le monde est sur la page « Modifier le site » ; ici, seulement les essais sur mon compte.
+  return h`<p class="small muted pagehelp">Pour toi seul. L’icône de tout le monde se choisit dans Administration › Modifier le site.</p>${appIconsCard()}${notificationIconsCard()}`;
 }
 ACT.adminAdvanced = (el) => { S.admin.advancedOpen = !S.admin.advancedOpen; const panel = el.closest('details'); if (panel) panel.open = S.admin.advancedOpen; };
 function vAdminBugs() {
@@ -525,7 +563,7 @@ async function loadAdminPush() {
   const token = accountToken(), admin = S.admin;
   try { const r = await api('GET', '/api/admin/push-status'); if (!accountMatches(token) || S.admin !== admin) return; admin.push = r; admin.pushError = ''; }
   catch (e) { if (!accountMatches(token) || S.admin !== admin) return; admin.pushError = e.offline ? 'Connexion requise pour vérifier les envois.' : e.message; }
-  if (S.tab === 'settings' && S.sub.settings === 'push') render();
+  if (adminShows('push')) render();
 }
 ACT.adminPushReload = () => { S.admin.push = null; S.admin.pushError = ''; loadAdminPush(); };
 INPUT.pushBroadcastField = (el) => { S.admin.broadcast = { ...(S.admin.broadcast || {}), [el.name]: el.value }; };
@@ -561,9 +599,9 @@ function bugList() {
   const labels = { open: 'ouvert', in_progress: 'en cours', done: 'traité', ignored: 'ignoré / doublon' };
   return h`<p class="tiny muted">${list.length} signalement(s)${list.some((b) => b.recent) ? ` · ${list.filter((b) => b.recent).length} récent(s)` : ''}</p>${list.map((b) => h`<div class="card flat${b.recent && b.status === 'open' ? ' acc-b' : ''}"><div class="row between wrapf"><b class="brk grow">${b.title}</b><span>${b.recent ? tag('nouveau', 'acc') : ''}${tag(labels[b.status] || 'ouvert', b.status === 'done' ? 'ok' : 'warn')}</span></div>
     <p class="tiny muted">par ${b.author} · ${fmtDateTime(b.createdAt)}${b.page ? ' · page : ' + b.page : ''}</p>
-    ${b.description.length > 180 ? h`<details class="how mini"><summary>${b.description.slice(0, 140)}…</summary><p class="small pre">${b.description}</p></details>` : h`<p class="small pre">${b.description}</p>`}
+    <p class="small pre">${b.description}</p>
     ${shotsView(b.images, 'bug', b.id, `« ${b.title} » — ${b.description.split('\n— État de la page —')[0].slice(0, 400)}${b.page ? ` (page ${b.page})` : ''}`)}
-    ${b.appVersion || b.userAgent ? h`<details class="how mini"><summary>Détail technique</summary><p class="tiny muted">${b.appVersion ? 'Version ' + b.appVersion : ''}${b.userAgent ? ' · ' + b.userAgent.slice(0, 200) : ''}${b.updatedAt && b.updatedAt !== b.createdAt ? ' · statut changé ' + fmtDateTime(b.updatedAt) : ''}</p></details>` : ''}
+    ${b.appVersion || b.userAgent ? h`<p class="tiny muted">Détail technique : ${b.appVersion ? 'Version ' + b.appVersion : ''}${b.userAgent ? ' · ' + b.userAgent.slice(0, 200) : ''}${b.updatedAt && b.updatedAt !== b.createdAt ? ' · statut changé ' + fmtDateTime(b.updatedAt) : ''}</p>` : ''}
     <div class="row wrapf">${Object.entries(labels).filter(([status]) => status !== b.status).map(([status, label]) => h`<button class="btn sm" data-act="bugStatus" data-id="${b.id}" data-v="${status}">${status === 'open' ? 'Rouvrir' : status === 'done' ? 'Marquer traité' : status === 'in_progress' ? 'Prendre en cours' : 'Ignorer / doublon'}</button>`)}</div></div>`)}`;
 }
 INPUT.bugQ = (el) => { S.admin.bugQ = el.value.slice(0, 80); const box = $('#bugres'); if (box && S.admin.bugs) box.innerHTML = bugList().s; };
@@ -572,7 +610,7 @@ async function loadProps() {
   const owner = S.user?.id, admin = S.admin;
   try { const [p, ci] = await Promise.all([api('GET', '/api/admin/proposals?status=' + (admin.propF || 'open')), api('GET', '/api/community/intents')]); if (S.user?.id !== owner || S.admin !== admin) return; admin.props = p.proposals; admin.cintents = ci.intents; admin.propErr = ''; }
   catch (e) { if (S.user?.id !== owner || S.admin !== admin) return; admin.propErr = e.offline ? 'Connexion requise.' : e.message; }
-  if (!refreshAdminSummary() && S.tab === 'settings' && S.sub.settings === 'members') render();
+  if (!refreshAdminSummary() && adminShows('members')) render();
 }
 function vAdminProposals() {
   const p = S.admin.props; if (!p && !S.admin.propErr) setTimeout(loadProps, 0);
@@ -584,7 +622,7 @@ function vAdminProposals() {
         ${x.detail ? h`<p class="small">${x.detail}</p>` : ''}${Object.keys(x.payload?.caps || {}).length ? h`<div class="chips">${Object.keys(x.payload.caps).map((c) => h`<span class="chip static">${capL(c)}</span>`)}</div>` : ''}${x.status === 'done' ? h`<p class="tiny">${x.reply || 'Traitée.'}</p><p class="tiny muted">🕑 Traitée par ${x.reviewer || 'un administrateur'}${x.reviewed_at ? ' · ' + fmtDateTime(x.reviewed_at) : ''}</p>` : ''}
         ${x.status === 'open' ? h`<label class="small">Réponse à l’auteur (facultative)<textarea rows="2" maxlength="300" data-input="propReply" data-id="${x.id}" placeholder="Ex. merci, c’est ajouté pour tous">${S.admin.replies?.[x.id] || ''}</textarea></label>` : ''}</div>
       ${x.status === 'open' ? h`<div class="row tight"><button class="btn sm pri" data-act="propOpen" data-id="${x.id}">📍 Voir et décider</button><button class="btn sm pri" data-act="propDo" data-id="${x.id}" data-d="accept">${x.kind === 'intent' ? 'Ajouter pour tous' : 'Accepter'}</button><button class="btn sm ghost" data-act="propDo" data-id="${x.id}" data-d="refuse">Refuser</button></div>` : ''}</div>`) : h`<p class="small muted">Rien à traiter.</p>`}
-    ${S.admin.cintents?.length ? h`<details class="how mini"><summary>Intentions communes (${S.admin.cintents.length})</summary>${S.admin.cintents.map((x) => h`<div class="item"><div class="grow small">${x.emoji} ${x.label} <span class="tiny muted">${x.activityId ? ACTIVITIES[x.activityId]?.label || x.activityId : 'tous sports'}</span></div><button class="btn sm ghost danger" data-act="cintentDel" data-id="${x.id}" aria-label="Retirer">✕</button></div>`)}</details>` : ''}</div>`;
+    ${S.admin.cintents?.length ? h`<div class="openbox"><h4 class="box-t">Intentions communes (${S.admin.cintents.length})</h4>${S.admin.cintents.map((x) => h`<div class="item"><div class="grow small">${x.emoji} ${x.label} <span class="tiny muted">${x.activityId ? ACTIVITIES[x.activityId]?.label || x.activityId : 'tous sports'}</span></div><button class="btn sm ghost danger" data-act="cintentDel" data-id="${x.id}" aria-label="Retirer">✕</button></div>`)}</div>` : ''}</div>`;
 }
 INPUT.propReply = (el) => { S.admin.replies = { ...(S.admin.replies || {}), [el.dataset.id]: el.value.slice(0, 300) }; };
 ACT.propsReload = () => { S.admin.props = null; loadProps(); };
@@ -602,7 +640,7 @@ async function loadUsers() {
   const token = accountToken(), admin = S.admin;
   try { const r = await api('GET', '/api/admin/users'); if (!accountMatches(token) || S.admin !== admin) return; if (!Array.isArray(r?.users)) throw new Error('Liste des comptes indisponible, réessaie.'); admin.users = r; admin.usersErr = ''; }
   catch (e) { if (!accountMatches(token) || S.admin !== admin) return; admin.usersErr = e.offline ? 'Connexion requise.' : e.message; }
-  if (S.tab === 'settings' && S.sub.settings === 'users') render();
+  if (adminShows('users')) render();
 }
 function vAdminUsers() {
   const u = S.admin.users, q = (S.admin.userQ || '').toLowerCase();
@@ -610,32 +648,65 @@ function vAdminUsers() {
   const seen = (x) => x.lastSeen || x.lastLogin || 0, by = S.admin.userSort === 'created' ? (a, b) => (b.createdAt || 0) - (a.createdAt || 0) : (a, b) => seen(b) - seen(a);
   const list = u ? u.users.filter((x) => !q || x.username.toLowerCase().includes(q)).sort(by) : [];
   const since = (d) => (u ? u.users.filter((x) => seen(x) && Date.now() - seen(x) < d * 86400000).length : 0);
-  const recent = u ? u.users.filter(seen).sort((a, b) => seen(b) - seen(a)).slice(0, 10) : [];
-  return h`<div class="card"><div class="row between"><h3>👥 Comptes</h3><button class="btn sm" data-act="usersReload" aria-label="Actualiser">↻</button></div>
+  const blocked = u ? u.users.filter((x) => x.blocked).length : 0;
+  // 12/12 (Martin, comme le Livre de recettes) : UNE carte par personne avec, au même endroit, tout ce qui la concerne.
+  return h`<div class="card stack"><div class="row between"><h3>Tous les comptes</h3><button class="btn sm" data-act="usersReload" aria-label="Actualiser">↻</button></div>
     ${S.admin.usersErr ? h`<p class="err small">${S.admin.usersErr}</p>` : !u ? skeleton(2) : h`
-      <div class="kpis"><div class="kpi"><span>👥 Comptes</span><b>${u.total}</b></div><div class="kpi"><span>🟢 Aujourd’hui</span><b>${since(1)}</b></div><div class="kpi"><span>📅 7 jours</span><b>${since(7)}</b></div><div class="kpi"><span>🗓️ 30 jours</span><b>${since(30)}</b></div></div>
-      <span class="kicker">🕑 Dernières connexions</span>
-      ${recent.length ? h`<div class="setmenu">${recent.map((x) => h`<div class="setrow"><span class="sic">${x.username.slice(0, 1).toUpperCase()}</span><span class="grow"><b>${x.username}</b> ${x.isAdmin ? tag('admin', 'acc') : ''}<small>${fmtDateTime(seen(x))} · ${relDate(seen(x))}</small></span></div>`)}</div>` : h`<p class="small muted">Personne ne s’est encore connecté.</p>`}
-      <span class="kicker">Tous les comptes</span>
+      <div class="kpis"><div class="kpi"><span>👥 Comptes</span><b>${u.total}</b></div><div class="kpi"><span>🟢 Aujourd’hui</span><b>${since(1)}</b></div><div class="kpi"><span>📅 7 jours</span><b>${since(7)}</b></div><div class="kpi"><span>🚫 Bloqués</span><b>${blocked}</b></div></div>
       <div class="chips">${chip(S.admin.userSort !== 'created', 'Dernière visite d’abord', 'data-act="userSort" data-id="seen"')}${chip(S.admin.userSort === 'created', 'Inscription la plus récente', 'data-act="userSort" data-id="created"')}</div>
       <input type="search" data-input="userQ" value="${S.admin.userQ || ''}" placeholder="🔎 Chercher un pseudo" aria-label="Chercher un compte">
-      <div class="ulist">${list.slice(0, 200).map((x) => h`<div class="urow"><div class="uav">${x.username.slice(0, 1).toUpperCase()}</div><div class="grow"><b>${x.username}</b> ${x.isAdmin ? tag('admin', 'acc') : ''}
-        <div class="tiny muted">inscrit ${relDate(x.createdAt)}${x.email ? ' · ' + x.email : ''}</div></div>
-        <div class="ustat"><b>${x.sessionsDone}</b><span>séance${x.sessionsDone > 1 ? 's' : ''}</span></div>
-        <div class="ustat"><span title="${seen(x) ? fmtDateTime(seen(x)) : ''}">${seen(x) ? relDate(seen(x)) : 'jamais'}</span><span class="tiny muted">dernière visite</span>${canRole('super') ? h`<button class="btn sm ${x.isAdmin ? 'ghost' : ''}" data-act="userRole" data-id="${x.id}" data-v="${x.isAdmin ? '0' : '1'}">${x.isAdmin ? 'Retirer admin' : 'Nommer admin'}</button>${x.isAdmin ? h`<button class="btn sm" data-act="userRoles" data-id="${x.id}">Rôles</button>` : ''}` : ''}${x.isAdmin ? h`<span class="tiny muted">${(x.roles || []).map((r) => ROLE_L[r]).join(', ')}</span>` : ''}</div></div>`)}
-        ${list.length > 200 ? h`<p class="tiny muted">… ${list.length - 200} autre(s) : affine la recherche.</p>` : ''}${!list.length ? h`<p class="small muted">Aucun compte trouvé.</p>` : ''}</div>
-      <details class="how mini"><summary>Ce que tu vois ici</summary><p class="tiny">Pseudo, date d’inscription, e-mail masqué, nombre de séances réalisées et dernière visite (à 10 minutes près). Les séances, performances et profils des membres restent privés.</p></details>`}</div>
-    ${u ? blocksCard(list.filter((x) => !x.isAdmin)) : ''}${defaultsCard()}`;
+      <p class="tiny muted">Sur chaque carte : pseudo, inscription, e-mail masqué, séances réalisées et dernière visite (à 10 minutes près). Les séances, performances et profils restent privés.</p>
+      <div class="ulist" id="user-blocks">${list.slice(0, 100).map(personCard)}
+        ${list.length > 100 ? h`<p class="tiny muted">… ${list.length - 100} autre(s) : affine la recherche.</p>` : ''}${!list.length ? h`<p class="small muted">Aucun compte trouvé.</p>` : ''}</div>`}</div>`;
 }
+/** Carte d'une personne : rôle, fonctions coupées, accès, mot de passe, pseudo. Jamais ses données d'entraînement. */
+function personCard(x) {
+  const seen = x.lastSeen || x.lastLogin || 0, me = x.id === S.user?.id, b = blockOf(x.id), canEdit = !me && (!x.isAdmin || canRole('super'));
+  return h`<article class="urow person${x.blocked ? ' blocked' : ''}" data-user="${x.id}" aria-label="Compte ${x.username}">
+    <div class="row"><div class="uav">${x.username.slice(0, 1).toUpperCase()}</div><div class="grow"><b class="brk">${x.username}</b> ${me ? tag('toi') : ''}${x.isAdmin ? tag('admin', 'acc') : ''}${x.blocked ? tag('accès bloqué', 'warn') : ''}
+      <div class="tiny muted">inscrit ${relDate(x.createdAt)}${x.email ? ' · ' + x.email : ''} · ${x.sessionsDone} séance${x.sessionsDone > 1 ? 's' : ''} · dernière visite ${seen ? relDate(seen) : 'jamais'}</div></div></div>
+    <div class="person-line"><span class="tiny muted">Rôle</span><b class="small">${x.isAdmin ? (x.roles || []).map((r) => ROLE_L[r]).join(', ') || 'Administrateur' : 'Membre'}</b>
+      ${canRole('super') && !me ? h`<button class="btn sm ${x.isAdmin ? 'ghost' : ''}" data-act="userRole" data-id="${x.id}" data-v="${x.isAdmin ? '0' : '1'}">${x.isAdmin ? 'Retirer admin' : 'Nommer admin'}</button>${x.isAdmin ? h`<button class="btn sm" data-act="userRoles" data-id="${x.id}">Rôles</button>` : ''}` : ''}</div>
+    ${!x.isAdmin ? h`<div class="person-line"><span class="tiny muted">Fonctions coupées</span>
+      <label class="chk"><input type="checkbox" data-change="userBlock" data-id="${x.id}" data-k="ai" ${b.ai ? 'checked' : ''}> Assistant</label>
+      <label class="chk"><input type="checkbox" data-change="userBlock" data-id="${x.id}" data-k="share" ${b.share ? 'checked' : ''}> Partage et propositions</label></div>` : ''}
+    ${canEdit ? h`<div class="row wrapf">${x.isAdmin ? '' : h`<button class="btn sm ${x.blocked ? 'pri' : 'danger'}" data-act="userAccess" data-id="${x.id}" data-v="${x.blocked ? '0' : '1'}">${x.blocked ? '✅ Rendre l’accès' : '🚫 Bloquer l’accès'}</button>`}
+      <button class="btn sm" data-act="userPw" data-id="${x.id}">🔑 Nouveau mot de passe</button><button class="btn sm" data-act="userRename" data-id="${x.id}">✏️ Renommer</button></div>` : me ? h`<p class="tiny muted">Ton propre compte se règle dans Paramètres › Mon compte.</p>` : ''}
+  </article>`;
+}
+const userOf = (id) => S.admin.users?.users?.find((x) => x.id === id);
+ACT.userAccess = async (el) => {
+  const x = userOf(el.dataset.id), block = el.dataset.v === '1'; if (!x) return;
+  if (!(await ask(block ? `Bloquer l’accès de ${x.username} ?` : `Rendre l’accès à ${x.username} ?`, { ok: block ? 'Bloquer' : 'Rendre l’accès', danger: block, detail: block ? 'Il est déconnecté de tous ses appareils et ne peut plus se connecter. Ses données sont gardées ; tu pourras lui rendre l’accès.' : 'Il pourra de nouveau se connecter avec son mot de passe.' }))) return;
+  try { await api('POST', `/api/admin/users/${encodeURIComponent(x.id)}/access`, { blocked: block }); x.blocked = block; toast(block ? 'Accès bloqué' : 'Accès rendu'); render(); }
+  catch (e) { toast(e.offline ? 'Connexion requise.' : e.message, 4500, 'bad'); }
+};
+ACT.userPw = (el) => {
+  const x = userOf(el.dataset.id); if (!x) return;
+  openSheet(h`<form data-submit="userPwGo" class="stack" autocomplete="off"><input type="hidden" name="id" value="${x.id}"><h2 style="margin:0">🔑 Nouveau mot de passe pour ${x.username}</h2>
+    <p class="small muted">Pour quelqu’un qui a oublié le sien. Donne-le lui toi-même (de vive voix ou par message) : il pourra le changer ensuite dans Paramètres › Mon compte. Ses appareils devront se reconnecter.</p>
+    <label>Nouveau mot de passe (8 caractères minimum)<input type="text" name="password" minlength="8" maxlength="200" required autocomplete="new-password" spellcheck="false"></label>
+    <button class="btn pri" type="submit">Enregistrer le mot de passe</button><button class="btn ghost" type="button" data-act="closeSheet">Annuler</button></form>`);
+};
+SUBMIT.userPwGo = async (f) => {
+  const d = new FormData(f), id = d.get('id'), password = String(d.get('password') || ''); f.reset(); // le mot de passe ne reste pas dans la page
+  if (password.length < 8) { toast('8 caractères minimum.', 4000, 'bad'); return; }
+  try { await api('POST', `/api/admin/users/${encodeURIComponent(id)}/password`, { password }); closeSheet(); toast('Nouveau mot de passe enregistré'); }
+  catch (e) { toast(e.offline ? 'Connexion requise.' : e.message, 4500, 'bad'); }
+};
+ACT.userRename = (el) => {
+  const x = userOf(el.dataset.id); if (!x) return;
+  openSheet(h`<form data-submit="userRenameGo" class="stack"><input type="hidden" name="id" value="${x.id}"><h2 style="margin:0">✏️ Renommer ${x.username}</h2>
+    <label>Nouveau pseudo<input name="username" required minlength="3" maxlength="24" value="${x.username}" autocomplete="off"></label><p class="tiny muted">3 à 24 caractères : lettres, chiffres, _ . -</p>
+    <button class="btn pri" type="submit">Renommer</button><button class="btn ghost" type="button" data-act="closeSheet">Annuler</button></form>`);
+};
+SUBMIT.userRenameGo = async (f) => {
+  const d = new FormData(f), id = d.get('id'), username = String(d.get('username') || '').trim();
+  try { const r = await api('POST', `/api/admin/users/${encodeURIComponent(id)}/rename`, { username }); const x = userOf(id); if (x) x.username = r.username; closeSheet(); toast('Pseudo changé'); render(); }
+  catch (e) { toast(e.offline ? 'Connexion requise.' : e.message, 4500, 'bad'); }
+};
 /* ═════════ S8 (11/12) : couper une fonction pour un compte, réglages des nouveaux comptes — sans IA ni code ═════════ */
 const blockOf = (id) => globalItems().find((g) => g.kind === 'block' && g.id === id && !g.hidden)?.data || {};
-function blocksCard(members) {
-  return h`<div class="card" id="user-blocks"><h3>🚫 Couper une fonction pour un compte</h3>
-    <p class="tiny muted">Coché = coupé pour ce compte. Le serveur refuse alors la demande avec un message clair ; le reste de l’app marche normalement. Seuls toi et la personne concernée voyez ce réglage.</p>
-    ${members.length ? h`<div class="setmenu">${members.slice(0, 100).map((x) => { const b = blockOf(x.id); return h`<div class="setrow"><span class="grow"><b>${x.username}</b></span>
-      <label class="chk"><input type="checkbox" data-change="userBlock" data-id="${x.id}" data-k="ai" ${b.ai ? 'checked' : ''}> Assistant</label>
-      <label class="chk"><input type="checkbox" data-change="userBlock" data-id="${x.id}" data-k="share" ${b.share ? 'checked' : ''}> Partage et propositions</label></div>`; })}</div>` : h`<p class="small muted">Aucun compte membre.</p>`}</div>`;
-}
 CHG.userBlock = async (el) => {
   const id = el.dataset.id, next = { ai: !!blockOf(id).ai, share: !!blockOf(id).share, [el.dataset.k]: el.checked };
   try { await api('PUT', `/api/admin/global/block/${encodeURIComponent(id)}`, { data: next }); const { loadGlobal } = await import('./content.js'); await loadGlobal(); render(); toast(el.checked ? 'Fonction coupée pour ce compte' : 'Fonction rendue à ce compte'); }

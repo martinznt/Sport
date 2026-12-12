@@ -91,9 +91,12 @@ Tu reprends un de mes sites web. Je ne suis pas développeur : réponds en fran�
 
 ---
 
+- [x] **S18 — Administration comme le Livre de recettes** (demande de Martin du 12/12 : « je veux vraiment pareil dans sport ») : 6 réglages (Personnes et accès, Signalements et demandes, Séances exercices et objectifs, Modifier le site, IA du site, Données et sauvegardes), chacun UNE page avec sommaire collant ; anciennes adresses → page de la rubrique, descente à la section ; une carte par compte (rôle, fonctions coupées, bloquer / rendre l'accès, nouveau mot de passe, renommer) ; cases « Montrer » dans « Tout ce qui a été modifié » ; éditeur de page avec les vrais blocs et une poignée ⠿ à glisser au doigt. Serveur : colonne additive `users.blocked_at`, route `POST /api/admin/users/:id/(access|password|rename)` (rôle Utilisateurs ; jamais sur soi ; autre admin = super-admin seulement ; mot de passe jamais écrit dans le journal). **Fait le 12/12 (8.43.0)** : `tests/admin-une-page-e2e.mjs` (8 étapes, dont glisser au doigt en vrai tactile Chromium).
+  - Non fait, volontairement : « voir comme » une personne précise (Sport garde les données des membres privées ; « Voir l’app comme un nouveau membre » reste) ; rôles créés librement avec mot de passe propre (Sport a 5 rôles fixes cochés par personne) ; « couper en deux » un élément (demande floue).
+
 ## 5. Point d'arrêt
 
-11/12/2026 vers 23 h (Paris) : **S17 fait** (8.42.0), demande de fusion ouverte depuis `claude/project-thread-empmj1`. Si elle n'est pas fusionnée : vérifier la CI « test », puis fusionner et contrôler `/api/health` = 8.42.0. Ensuite : essai de 10 minutes de Martin (`docs/passation/GUIDE_ESSAI_A05S.md`).
+12/12/2026 après-midi (Paris) : **S18 fait** (8.43.0), demande de fusion depuis `claude/project-thread-empmj1`. Si elle n'est pas fusionnée : vérifier la CI « test », puis fusionner et contrôler `/api/health` = 8.43.0. Ensuite : essai de 10 minutes de Martin (`docs/passation/GUIDE_ESSAI_A05S.md`).
 
 ---
 
@@ -125,4 +128,5 @@ Tu reprends un de mes sites web. Je ne suis pas développeur : réponds en fran�
 - 2026-12-11 — S14 : 708 vraies créations (deux sports, forme, express, surprise), 10 défauts corrigés (8.39.0).
 - 2026-12-11 — S15 : objectifs chiffrés et cotations, 11 défauts corrigés, 1 209 essais au total (8.40.0).
 - 2026-12-11 — S16 : plus aucun bouton « Plus », contrôlé sur toutes les pages (8.41.0).
+- 2026-12-12 — S18 : Administration comme le Livre de recettes (6 réglages = 6 pages avec sommaire, carte par compte avec blocage d’accès, nouveau mot de passe et renommage, signalements et demandes ensemble, « Montrer », éditeur de page à glisser au doigt) (8.43.0).
 - 2026-12-11 — S17 : ergonomie complète (barre du bas pleine largeur, plus de blocs à dérouler, Administration en 6 rubriques, « Pour commencer », bulles « ? », « Trouver mon objectif », barre du bas réglable par les admins) ; analyse et sources : `docs/passation/ERGONOMIE_2026-12-11.md` (8.42.0).

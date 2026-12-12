@@ -64,7 +64,7 @@ function aiPanel() {
   const model = x?.models.find((m) => m.id === x.model), spec = budgetSpec(model), unit = x?.unit || spec.unit;
   const prefs = { answerStyle: 'direct', detail: 'standard', reasoning: 'low', creativity: 0.1, ...x?.preferences };
   const provider = x?.provider || model?.provider || (String(x?.model || '').startsWith('gemini-') ? 'gemini' : 'cloudflare');
-  return h`<details class="how mini" ${S.admin.aiPanelOpen ? 'open' : ''}><summary data-act="asAIPanel">Modèle et réserve gratuite</summary>
+  return h`<div class="how mini openbox"><h4 class="box-t">Modèle et réserve gratuite</h4>
     ${S.admin.aiErr ? h`<p class="small warn-t">${S.admin.aiErr}</p><button class="btn sm" data-act="asAIRefresh">Réessayer</button>` : !x ? h`<p class="small muted">Vérification de l’IA…</p>` : h`
       <p class="small">${x.available ? 'IA activée' : 'IA non activée sur ce serveur'} · ${x.label || model?.label || x.model}</p>
       <p class="tiny muted">${unit === 'requests' ? 'Demandes utilisées' : 'Réserve estimée utilisée'} : ${x.used.toLocaleString('fr-FR')} / ${x.budget.toLocaleString('fr-FR')} ${unit === 'requests' ? 'demandes' : 'neurones'}. Le compteur du site revient à zéro à minuit UTC.</p>
@@ -72,16 +72,16 @@ function aiPanel() {
       ${edit ? h`<form data-submit="asAIConfig" class="stack"><label class="small">Modèle<select name="model" data-change="asAIModel">${x.models.map((m) => h`<option value="${m.id}" ${m.id === x.model ? 'selected' : ''}>${m.label}${m.configured === false ? ' · à relier' : ''}</option>`)}</select></label>
         <label class="small"><span data-ai-budget-label>${budgetLabel(spec.unit)}</span><input type="number" name="budget" min="${spec.min}" max="${spec.max}" step="${spec.step}" value="${x.budget}" required></label>
         <p class="tiny muted" data-ai-budget-help>${budgetHelp(spec.unit)}</p><div data-ai-secret-guide ${model?.provider === 'gemini' && model.configured === false ? '' : 'hidden'}>${geminiGuide()}</div>
-        <details class="how mini"><summary>Style des réponses</summary><div class="stack">
+        <div class="openbox"><h4 class="box-t">Style des réponses</h4><div class="stack">
           <label class="small">Ton<select name="answerStyle"><option value="direct" ${prefs.answerStyle === 'direct' ? 'selected' : ''}>Direct</option><option value="pedagogical" ${prefs.answerStyle === 'pedagogical' ? 'selected' : ''}>Pédagogique</option></select></label>
           <label class="small">Longueur<select name="detail">${[['short','Courte'],['standard','Standard'],['detailed','Détaillée']].map(([v,l]) => h`<option value="${v}" ${prefs.detail === v ? 'selected' : ''}>${l}</option>`)}</select></label>
           <label class="small">Réflexion de Gemini<select name="reasoning"><option value="minimal" ${prefs.reasoning === 'minimal' ? 'selected' : ''}>Rapide</option><option value="low" ${prefs.reasoning === 'low' ? 'selected' : ''}>Approfondie</option></select></label>
           <label class="small">Créativité<select name="creativity">${[[0,'Discrète'],[0.1,'Faible'],[0.3,'Modérée']].map(([v,l]) => h`<option value="${v}" ${Number(prefs.creativity) === v ? 'selected' : ''}>${l}</option>`)}</select></label>
           <p class="tiny muted">S’il manque une information, l’assistant demande une précision. Il montre les sources consultées et garde tes modifications à relire avant publication. Ces règles restent actives avec tous les styles.</p>
-        </div></details><button class="btn sm">Enregistrer</button></form>` : h`<p class="tiny muted">Le rôle Intelligence permet de changer ce réglage.</p>`}
+        </div></div><button class="btn sm">Enregistrer</button></form>` : h`<p class="tiny muted">Le rôle Intelligence permet de changer ce réglage.</p>`}
       ${!edit && provider === 'gemini' && !x.available ? geminiGuide() : ''}
       <div class="row wrapf"><button class="btn sm ghost" data-act="asAIRefresh">Actualiser l’état</button>${edit ? h`<button class="btn sm" data-act="asAITest" ${S.admin.aiTesting ? 'disabled' : ''}>${S.admin.aiTesting ? 'Test en cours…' : 'Tester une réponse'}</button>` : ''}</div>
-      ${S.admin.aiTest ? h`<p class="tiny ${S.admin.aiTest.ok ? 'ok-t' : 'warn-t'}">${S.admin.aiTest.text}</p>` : ''}`}</details>`;
+      ${S.admin.aiTest ? h`<p class="tiny ${S.admin.aiTest.ok ? 'ok-t' : 'warn-t'}">${S.admin.aiTest.text}</p>` : ''}`}</div>`;
 }
 CHG.asAIModel = (el) => {
   const model = S.admin.ai?.models.find((m) => m.id === el.value); if (!model) return;
@@ -123,12 +123,12 @@ export function vAssistant() {
   const c = C(), busy = S.admin.chatBusy;
   if (!canRole('content')) return h`<div class="card stack"><p class="small">Choisis le modèle, le style des réponses et la limite d’utilisation de l’IA pour le site.</p>${aiPanel()}<p class="tiny muted">Le rôle Contenu est nécessaire pour préparer des modifications du site.</p></div>`;
   return h`<div class="card stack"><p class="small">Écris ce que tu veux changer, comme dans une conversation. L’assistant prépare les modifications ; <b>tu relis puis tu publies</b> dans le Studio.</p>${aiPanel()}
-      <details class="how mini"><summary>Ce qu’il sait faire, et ce qu’il ne fait pas</summary>
+      <div class="how mini openbox"><h4 class="box-t">Ce qu’il sait faire, et ce qu’il ne fait pas</h4>
         <p class="tiny"><b>Il peut</b> : créer ou modifier des exercices, des intentions de séance, des questions fréquentes, des annonces, des raccourcis, des styles, réécrire un texte de l’app (donne-lui le texte exact).</p>
         <p class="tiny"><b>Petites modifications du code de l’interface</b> (« 💻 Proposer dans le code ») : il prépare des remplacements exacts, le serveur les vérifie, tu relis le diff, tu valides, puis ça part en Pull Request sur GitHub où les tests tournent. Tu fusionnes toi-même : <b>rien n’est déployé seul</b>.</p>
         <p class="tiny"><b>Il ne peut pas</b> : toucher au serveur ou à la base de données, lire les données des membres, publier ou déployer à ta place.</p>
         <p class="tiny"><b>Il connaît l’app</b> : demande-lui à quoi sert un bouton ou où trouver une fonction.</p>
-        <p class="tiny muted">Le site utilise le modèle choisi par l’administrateur : Workers AI ou Gemini. Il peut se tromper : chaque proposition est vérifiée par le serveur et reste un brouillon.</p></details></div>
+        <p class="tiny muted">Le site utilise le modèle choisi par l’administrateur : Workers AI ou Gemini. Il peut se tromper : chaque proposition est vérifiée par le serveur et reste un brouillon.</p></div></div>
     <div class="chat"><div class="aslog" id="aslog">${c.messages.length ? c.messages.map(bubble) : h`<p class="small muted">Exemples :</p><div class="chips">${EXAMPLES.map((e, k) => chip(false, e, `data-act="asEx" data-i="${k}"`))}</div>`}
       ${busy ? h`<div class="msg assistant typing"><i></i><i></i><i></i></div>` : ''}</div>
       <form data-submit="asSend" class="stack">${(S.admin.asAttach || []).length ? h`<div class="card flat acc-b row" style="flex-wrap:nowrap"><span class="grow small">📎 ${S.admin.asAttach.length > 1 ? `${S.admin.asAttach.length} captures reçues` : 'Capture reçue'} jointe${S.admin.asAttach.length > 1 ? 's' : ''} à ton prochain message</span><button type="button" class="btn sm ic ghost" data-act="asAttachDrop" aria-label="Ne pas joindre">✕</button></div>` : ''}<textarea name="t" rows="3" maxlength="1500" data-input="asDraft" placeholder="Ex. « Ajoute un exercice de gainage pour les grimpeurs débutants »" aria-label="Ta demande" ${busy ? 'disabled' : ''}>${S.admin.chatDraft || ''}</textarea>
