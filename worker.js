@@ -38,7 +38,7 @@ import { searchAdmin } from './server/admin-search.js';
 import { cleanExternal, externalOf } from './public/external.js';
 import { stravaRoute } from './server/strava.js';
 
-const APP_VERSION = '8.42.0';
+const APP_VERSION = '8.43.0';
 const SESSION_DAYS = 365;           // on reste connecté 1 an (renouvelé à l'usage)
 const PBKDF2_ITERATIONS = 100000;   // maximum autorisé sur Workers
 const DAY = 86400000;
@@ -47,7 +47,7 @@ const MAX_ITEMS_PER_USER = 20000;
 
 // Seuls ces fichiers sont servis publiquement (worker.js, wrangler.json, README, tests… restent privés).
 // tests/assets.test.mjs vérifie que chaque module importé par le navigateur figure ici ET dans le précache du Service Worker.
-const PUBLIC_FILES = new Set(['/guidance.js', '/tips.js', '/start.js', '/views-goalfinder.js', '/external.js', '/pathlinks.js', '/sportprefs.js', '/v1.js', '/express-core.js', '/views-express.js', '/units.js', '/helplevel.js', '/update-gate.js', '/aboutme.js', '/checksession.js', '/views-check.js', '/fuel.js', '/goalpace.js', '/library-howto.js', '/choices.js', '/views-choices.js', '/backup.js', '/integrations.js', '/views-integrations.js', '/', '/index.html', '/style.css', '/boot.js', '/app.js', '/ui.js', '/state.js', '/views-home.js', '/views-progress.js', '/views-library.js', '/views-profile.js', '/views-settings.js', '/views-setup.js', '/install.js', '/questions.js', '/views-ai.js', '/tour.js', '/move.js', '/news.js', '/hr.js', '/fx.js', '/anim.js', '/timer.js', '/sound.js', '/climb.js', '/views-climb.js', '/motivation.js', '/views-motiv.js', '/program.js', '/views-program.js', '/views-coach.js', '/reminders.js', '/ics.js', '/layout.js', '/body.js', '/body-rules.js', '/intentions.js', '/views-gen.js', '/inbox.js', '/sources.js', '/srcui.js', '/catalog.js', '/views-catalog.js', '/qr.js', '/share.js', '/duo.js', '/scene.js', '/i18n.js', '/format.js', '/finder.js', '/find-ui.js', '/global.js', '/content.js', '/help.js', '/merge.js', '/sfilter.js', '/explain.js', '/climbplan.js', '/views-climbplan.js', '/surprise.js', '/guide.js', '/goaldone.js', '/nav.js', '/places.js', '/picker.js', '/hints.js', '/sportplan.js', '/catchup.js', '/phase.js', '/phaseplan.js', '/adminlist.js', '/sessionmeta.js', '/views-studio.js', '/intents.js', '/filters.js', '/budget.js', '/sessionchain.js', '/whatif.js', '/dna.js', '/strategy.js', '/knowledge.js', '/sessionedit.js', '/assess.js', '/views-assistant.js', '/loop.js', '/fit.js', '/aimplan.js', '/physique.js', '/pagetour.js', '/adapt.js', '/views-adapt.js', '/group.js', '/views-group.js', '/bodycomp.js', '/coachbrain.js', '/views-forme.js', '/agenda.js', '/experience.js', '/views-agenda.js', '/views-experience.js', '/planning.js', '/views-planning.js', '/live.js', '/sports.js', '/views-sports.js', '/story.js', '/views-story.js', '/views-community.js', '/demo.js', '/catgen.js', '/gym.js', '/routines.js', '/views-routines.js', '/views-maintenance.js', '/stretch.js', '/views-stretch.js', '/shots.js', '/views-goalwizard.js', '/views-gym.js', '/library-more.js', '/player.js',
+const PUBLIC_FILES = new Set(['/admin-pages.js', '/guidance.js', '/tips.js', '/start.js', '/views-goalfinder.js', '/external.js', '/pathlinks.js', '/sportprefs.js', '/v1.js', '/express-core.js', '/views-express.js', '/units.js', '/helplevel.js', '/update-gate.js', '/aboutme.js', '/checksession.js', '/views-check.js', '/fuel.js', '/goalpace.js', '/library-howto.js', '/choices.js', '/views-choices.js', '/backup.js', '/integrations.js', '/views-integrations.js', '/', '/index.html', '/style.css', '/boot.js', '/app.js', '/ui.js', '/state.js', '/views-home.js', '/views-progress.js', '/views-library.js', '/views-profile.js', '/views-settings.js', '/views-setup.js', '/install.js', '/questions.js', '/views-ai.js', '/tour.js', '/move.js', '/news.js', '/hr.js', '/fx.js', '/anim.js', '/timer.js', '/sound.js', '/climb.js', '/views-climb.js', '/motivation.js', '/views-motiv.js', '/program.js', '/views-program.js', '/views-coach.js', '/reminders.js', '/ics.js', '/layout.js', '/body.js', '/body-rules.js', '/intentions.js', '/views-gen.js', '/inbox.js', '/sources.js', '/srcui.js', '/catalog.js', '/views-catalog.js', '/qr.js', '/share.js', '/duo.js', '/scene.js', '/i18n.js', '/format.js', '/finder.js', '/find-ui.js', '/global.js', '/content.js', '/help.js', '/merge.js', '/sfilter.js', '/explain.js', '/climbplan.js', '/views-climbplan.js', '/surprise.js', '/guide.js', '/goaldone.js', '/nav.js', '/places.js', '/picker.js', '/hints.js', '/sportplan.js', '/catchup.js', '/phase.js', '/phaseplan.js', '/adminlist.js', '/sessionmeta.js', '/views-studio.js', '/intents.js', '/filters.js', '/budget.js', '/sessionchain.js', '/whatif.js', '/dna.js', '/strategy.js', '/knowledge.js', '/sessionedit.js', '/assess.js', '/views-assistant.js', '/loop.js', '/fit.js', '/aimplan.js', '/physique.js', '/pagetour.js', '/adapt.js', '/views-adapt.js', '/group.js', '/views-group.js', '/bodycomp.js', '/coachbrain.js', '/views-forme.js', '/agenda.js', '/experience.js', '/views-agenda.js', '/views-experience.js', '/planning.js', '/views-planning.js', '/live.js', '/sports.js', '/views-sports.js', '/story.js', '/views-story.js', '/views-community.js', '/demo.js', '/catgen.js', '/gym.js', '/routines.js', '/views-routines.js', '/views-maintenance.js', '/stretch.js', '/views-stretch.js', '/shots.js', '/views-goalwizard.js', '/views-gym.js', '/library-more.js', '/player.js',
   '/objectivelinks.js', '/engine.js', '/library.js', '/shared.js', '/items.js', '/model.js', '/grading.js', '/brain.js', '/estimate.js', '/generator.js', '/csv.js', '/search.js', '/anatomy.js', '/commands.js', '/outbox.js',
   '/sw.js', '/manifest.json', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/badge-96.png', '/robots.txt',
   '/app-icon-seances-v1-badge-96.png', '/app-icon-gold-v1-badge-96.png', '/app-icon-slate-v1-badge-96.png', '/app-icon-white-v1-badge-96.png', '/app-icon-forest-v1-badge-96.png', '/app-icon-ocean-v1-badge-96.png', '/app-icon-climb-v1-badge-96.png', '/app-icon-route-v1-badge-96.png', '/app-icon-rope-v1-badge-96.png', '/app-icon-mono-v1-badge-96.png', '/app-icon-terra-v1-badge-96.png', '/app-icons.js', '/app-icons.css', '/icon-art.js', '/admin-search.js', '/app-icon-seances-v1-180.png', '/app-icon-seances-v1-192.png', '/app-icon-seances-v1-512.png', '/app-icon-seances-v1-maskable-512.png', '/manifest-icons-seances-v1.json', '/app-icon-gold-v1-180.png', '/app-icon-gold-v1-192.png', '/app-icon-gold-v1-512.png', '/app-icon-gold-v1-maskable-512.png', '/manifest-icons-gold-v1.json', '/app-icon-slate-v1-180.png', '/app-icon-slate-v1-192.png', '/app-icon-slate-v1-512.png', '/app-icon-slate-v1-maskable-512.png', '/manifest-icons-slate-v1.json', '/app-icon-white-v1-180.png', '/app-icon-white-v1-192.png', '/app-icon-white-v1-512.png', '/app-icon-white-v1-maskable-512.png', '/manifest-icons-white-v1.json', '/app-icon-forest-v1-180.png', '/app-icon-forest-v1-192.png', '/app-icon-forest-v1-512.png', '/app-icon-forest-v1-maskable-512.png', '/manifest-icons-forest-v1.json', '/app-icon-ocean-v1-180.png', '/app-icon-ocean-v1-192.png', '/app-icon-ocean-v1-512.png', '/app-icon-ocean-v1-maskable-512.png', '/manifest-icons-ocean-v1.json', '/app-icon-climb-v1-180.png', '/app-icon-climb-v1-192.png', '/app-icon-climb-v1-512.png', '/app-icon-climb-v1-maskable-512.png', '/manifest-icons-climb-v1.json', '/app-icon-route-v1-180.png', '/app-icon-route-v1-192.png', '/app-icon-route-v1-512.png', '/app-icon-route-v1-maskable-512.png', '/manifest-icons-route-v1.json', '/app-icon-rope-v1-180.png', '/app-icon-rope-v1-192.png', '/app-icon-rope-v1-512.png', '/app-icon-rope-v1-maskable-512.png', '/manifest-icons-rope-v1.json', '/app-icon-mono-v1-180.png', '/app-icon-mono-v1-192.png', '/app-icon-mono-v1-512.png', '/app-icon-mono-v1-maskable-512.png', '/manifest-icons-mono-v1.json', '/app-icon-terra-v1-180.png', '/app-icon-terra-v1-192.png', '/app-icon-terra-v1-512.png', '/app-icon-terra-v1-maskable-512.png', '/manifest-icons-terra-v1.json']);
@@ -328,16 +328,16 @@ async function viewerOf(request, env) {
   const token = cookiesOf(request).session;
   if (!token) return null;
   try {
-    const row = await db(env, 'SELECT u.id,u.is_admin FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?', await sha(token), Date.now()).first();
-    return row ? { user: { id: row.id, isAdmin: !!row.is_admin } } : null;
+    const row = await db(env, 'SELECT u.id,u.is_admin,u.blocked_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?', await sha(token), Date.now()).first();
+    return row && !row.blocked_at ? { user: { id: row.id, isAdmin: !!row.is_admin } } : null;
   } catch { return null; }
 }
 async function authenticate(request, env) {
   const token = cookiesOf(request).session;
   if (!token) return null;
   const now = Date.now(), hash = await sha(token);
-  const row = await db(env, 'SELECT u.id,u.username,u.email,u.is_admin,u.admin_roles,u.last_seen,s.expires_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?', hash, now).first();
-  if (!row) return null;
+  const row = await db(env, 'SELECT u.id,u.username,u.email,u.is_admin,u.admin_roles,u.last_seen,u.blocked_at,s.expires_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?', hash, now).first();
+  if (!row || row.blocked_at) return null; // 12/12 : accès bloqué par un administrateur
   // Dernière visite : au plus une écriture toutes les 10 minutes par compte (pour la liste des comptes de l'admin).
   if (!row.last_seen || now - row.last_seen > SEEN_EVERY) {
     try { await db(env, 'UPDATE users SET last_seen=? WHERE id=?', now, row.id).run(); } catch (e) { console.error('last_seen', e); }
@@ -873,6 +873,8 @@ async function routeAuthed(request, env, url, auth, secure) {
       await env.DB.batch([db(env, 'UPDATE users SET is_admin=? WHERE id=?', make ? 1 : 0, x[1]), auditStmt(env, u, 'role', { type: 'user', id: x[1], after: { admin: make } })]);
       return json({ ok: true, admin: make });
     }
+    // 12/12 (Martin : tout sur la carte de la personne) : bloquer l'accès, nouveau mot de passe, renommer. Rôle « Utilisateurs ».
+    if ((x = p.match(/^\/api\/admin\/users\/([\w-]{1,64})\/(access|password|rename)$/)) && m === 'POST') return adminUserEdit(request, env, u, x[1], x[2]);
     if (p === '/api/admin/proposals' && m === 'GET') {
       const rows = (await db(env, `SELECT p.id,p.kind,p.activity,p.label,p.detail,p.payload_json,p.status,p.reply,p.created_at,p.reviewed_at,u.username,r.username AS reviewer FROM proposals p LEFT JOIN users u ON u.id=p.user_id LEFT JOIN users r ON r.id=p.reviewed_by WHERE p.status=? ORDER BY COALESCE(p.reviewed_at,p.created_at) DESC LIMIT 100`, url.searchParams.get('status') === 'done' ? 'done' : 'open').all()).results || [];
       const shots = await attachmentIds(env, 'proposal', rows.map((r) => r.id));
@@ -947,9 +949,10 @@ async function login(request, env, secure) {
   const username = str(b.username, 120), password = String(b.password ?? '').slice(0, 200);
   const rk = 'login:' + clientIp(request) + ':' + username.toLowerCase();
   if (await limited(env, rk, 10, 900000)) return fail('Trop d’essais. Réessaie dans quelques minutes.', 429);
-  const row = await db(env, 'SELECT id,username,email,is_admin,admin_roles,password_hash,password_salt FROM users WHERE lower(username)=lower(?) OR email=lower(?)', username, username).first();
+  const row = await db(env, 'SELECT id,username,email,is_admin,admin_roles,blocked_at,password_hash,password_salt FROM users WHERE lower(username)=lower(?) OR email=lower(?)', username, username).first();
   const computed = await passHash(password, row ? row.password_salt : DUMMY_SALT);
   if (!row || !safeEq(computed, row.password_hash)) return fail('Pseudo ou mot de passe incorrect.', 401);
+  if (row.blocked_at) return fail('L’administrateur a bloqué l’accès de ce compte. Contacte-le pour le retrouver.', 403);
   await rlReset(env, rk);
   await revokePresented(request, env);
   const token = await createSession(env, row.id);
@@ -1974,14 +1977,49 @@ async function adminActivate(request, env, u) {
 /** Liste des comptes pour l'administrateur : identité du compte et activité, JAMAIS les données d'entraînement
  * (séances, performances, profil) ; l'e-mail est masqué ; aucun mot de passe ni jeton. */
 async function adminUsers(env) {
-  const r = await db(env, `SELECT us.id,us.username,us.email,us.created_at,us.is_admin,us.admin_roles,us.last_seen,
+  const r = await db(env, `SELECT us.id,us.username,us.email,us.created_at,us.is_admin,us.admin_roles,us.last_seen,us.blocked_at,
       (SELECT MAX(s.created_at) FROM sessions s WHERE s.user_id=us.id) AS last_login,
       (SELECT COUNT(*) FROM history h WHERE h.user_id=us.id AND json_extract(h.data_json,'$.external') IS NULL AND h.id NOT LIKE 'csv-%') AS sessions_done,
       (SELECT MAX(h.started_at) FROM history h WHERE h.user_id=us.id AND json_extract(h.data_json,'$.external') IS NULL AND h.id NOT LIKE 'csv-%') AS last_session
     FROM users us ORDER BY us.created_at DESC LIMIT 2000`).all();
   const mask = (e) => { const [a, d] = String(e || '').split('@'); return d ? `${a.slice(0, 1)}•••@${d}` : ''; };
-  const users = r.results.map((x) => ({ id: x.id, username: x.username, email: mask(x.email), createdAt: x.created_at, isAdmin: !!x.is_admin, roles: rolesOf(x), lastLogin: x.last_login || null, lastSeen: Math.max(x.last_seen || 0, x.last_login || 0) || null, sessionsDone: x.sessions_done || 0, lastSession: x.last_session || null }));
+  const users = r.results.map((x) => ({ id: x.id, username: x.username, blocked: !!x.blocked_at, email: mask(x.email), createdAt: x.created_at, isAdmin: !!x.is_admin, roles: rolesOf(x), lastLogin: x.last_login || null, lastSeen: Math.max(x.last_seen || 0, x.last_login || 0) || null, sessionsDone: x.sessions_done || 0, lastSession: x.last_session || null }));
   return json({ ok: true, total: users.length, users });
+}
+/** Carte d'une personne (12/12) : bloquer ou rendre l'accès, nouveau mot de passe, renommer.
+ *  Jamais sur son propre compte ; sur un autre administrateur, seul un super-administrateur peut agir.
+ *  Le mot de passe n'est jamais écrit dans le journal. */
+async function adminUserEdit(request, env, u, id, what) {
+  const b = await readJson(request, 2000);
+  if (!b) return fail('Données invalides.');
+  if (id === u.id) return fail('Pour ton propre compte, passe par Paramètres › Mon compte.', 409);
+  const t = await db(env, 'SELECT id,username,is_admin FROM users WHERE id=?', id).first();
+  if (!t) return fail('Compte introuvable.', 404);
+  if (t.is_admin && !can(u, 'super')) return fail('Seul un super-administrateur peut modifier le compte d’un autre administrateur.', 403);
+  const now = Date.now();
+  if (what === 'access') {
+    const block = !!b.blocked;
+    if (block && t.is_admin) return fail('Retire d’abord ses droits d’administrateur.', 409);
+    await env.DB.batch([db(env, 'UPDATE users SET blocked_at=?,updated_at=? WHERE id=?', block ? now : null, now, id),
+      ...(block ? [db(env, 'DELETE FROM sessions WHERE user_id=?', id)] : []),
+      auditStmt(env, u, block ? 'user_block' : 'user_unblock', { type: 'user', id, after: { blocked: block } })]);
+    return json({ ok: true, blocked: block });
+  }
+  if (what === 'password') {
+    const np = String(b.password ?? '');
+    if (np.length < 8 || np.length > 200) return fail('Nouveau mot de passe : 8 caractères minimum.');
+    const { salt, hash } = await newPassword(np);
+    await env.DB.batch([db(env, 'UPDATE users SET password_hash=?,password_salt=?,updated_at=? WHERE id=?', hash, salt, now, id),
+      db(env, 'DELETE FROM sessions WHERE user_id=?', id), // ses appareils devront se reconnecter avec le nouveau mot de passe
+      auditStmt(env, u, 'user_password', { type: 'user', id })]);
+    return json({ ok: true });
+  }
+  const name = str(b.username, 40);
+  if (!/^[\p{L}\p{N}_.-]{3,24}$/u.test(name)) return fail('Pseudo : 3 à 24 caractères (lettres, chiffres, _ . -).');
+  const taken = await db(env, 'SELECT id FROM users WHERE lower(username)=lower(?) AND id<>?', name, id).first();
+  if (taken) return fail('Ce pseudo est déjà utilisé.', 409);
+  await env.DB.batch([db(env, 'UPDATE users SET username=?,updated_at=? WHERE id=?', name, now, id), auditStmt(env, u, 'user_rename', { type: 'user', id, before: { username: t.username }, after: { username: name } })]);
+  return json({ ok: true, username: name });
 }
 async function adminBugs(url, env) {
   const st = ['open', 'in_progress', 'done', 'ignored'].includes(url.searchParams.get('status')) ? url.searchParams.get('status') : null;

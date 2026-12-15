@@ -3,7 +3,7 @@
 // « pour moi » ou « pour tout le monde » (enregistré sur le serveur, appliqué à tous les comptes).
 import { h, raw, openSheet, closeSheet, toast, ask, menuList, relDate } from './ui.js';
 import { shotField, shotsPayload, clearShots, shotsView } from './shots.js';
-import { S, ACT, SUBMIT, INPUT, api, ls, render, itemsOf, putItem, delItem, item, go } from './state.js';
+import { S, ACT, SUBMIT, INPUT, CHG, api, ls, render, itemsOf, putItem, delItem, item, go } from './state.js';
 import { uid, normalizeEx } from './shared.js';
 import { parseFormats, PART_TYPES } from './format.js';
 import { applyLayers, isBuiltin, textOverrides, announcements, globalTabs } from './global.js';
@@ -215,12 +215,21 @@ export function vAdminLook() {
   ])}`;
 }
 /** Tout ce qui a été modifié pour tout le monde, avec « Annuler » ligne par ligne. */
+// 12/12 (comme le Livre de recettes) : cases « Montrer » pour trier ce qui a été modifié, gardées sur l'appareil.
+const SHOW_GROUPS = [['exercise', '💪 Exercices', ['exercise']], ['catalog', '🗂 Séances prêtes', ['catalog']], ['intent', '🧭 Intentions et formats', ['intent', 'format', 'grading']],
+  ['text', '✏️ Textes, aide et annonces', ['text', 'announce', 'hint', 'faq', 'source']], ['look', '🎨 Apparence', ['layout', 'tabs', 'style', 'appicon', 'defaults']], ['block', '🚫 Fonctions coupées', ['block']]];
+const groupOf = (kind) => SHOW_GROUPS.find(([, , kinds]) => kinds.includes(kind))?.[0] || 'text';
+const showKey = () => 'sea:admchg:' + (S.user?.id || '');
+const showSet = () => { const v = ls.get(showKey()); return Array.isArray(v) ? new Set(v) : new Set(SHOW_GROUPS.map(([k]) => k)); };
 export function vAdminChanges() {
-  const changes = globalChanges();
-  const title = (g) => g.hidden ? `Masqué : ${g.id}` : g.data?.name || g.data?.label || g.data?.title || g.data?.q || (g.data?.to ? `« ${g.data.from} » → « ${g.data.to} »` : '') || (g.kind === 'layout' ? 'Mise en page de base' : g.id);
-  return h`<p class="small muted">${changes.length} élément${changes.length > 1 ? 's' : ''} différent${changes.length > 1 ? 's' : ''} du contenu d’origine. « Annuler » remet l’élément comme à l’origine (versionné, visible dans le Journal).</p>
-    <div class="card">${changes.length ? changes.slice(0, 200).map((g) => h`<div class="item"><div class="grow"><b class="small">${title(g)}</b><div class="tiny muted">${CHANGE_KIND[g.kind] || g.kind} · ${new Date(g.updatedAt).toLocaleDateString('fr-FR')}${g.by ? ` · ${g.by}` : ''}</div></div><button class="btn sm ghost" data-act="glReset" data-k="${g.kind}" data-id="${g.id}">↺ Annuler</button></div>`) : h`<p class="small muted">Rien n’a encore été changé.</p>`}</div>`;
+  const all = globalChanges(), on = showSet(), changes = all.filter((g) => on.has(groupOf(g.kind)));
+  const title = (g) => g.hidden ? `Masqué : ${g.id}` : g.kind === 'block' ? 'Fonctions coupées pour un compte' : g.data?.name || g.data?.label || g.data?.title || g.data?.q || (g.data?.to ? `« ${g.data.from} » → « ${g.data.to} »` : '') || (g.kind === 'layout' ? 'Mise en page de base' : g.id);
+  const count = (k) => all.filter((g) => groupOf(g.kind) === k).length;
+  return h`<p class="small muted">${all.length} élément${all.length > 1 ? 's' : ''} différent${all.length > 1 ? 's' : ''} du contenu d’origine. « Annuler » remet l’élément comme à l’origine (versionné, visible dans le Journal).</p>
+    <fieldset class="show-filter"><legend class="small">Montrer</legend>${SHOW_GROUPS.map(([k, l]) => h`<label class="chk"><input type="checkbox" data-change="chgShow" data-id="${k}" ${on.has(k) ? 'checked' : ''}> ${l} (${count(k)})</label>`)}</fieldset>
+    <div class="card" id="changes-list">${changes.length ? changes.slice(0, 200).map((g) => h`<div class="item"><div class="grow"><b class="small">${title(g)}</b><div class="tiny muted">${CHANGE_KIND[g.kind] || g.kind} · ${new Date(g.updatedAt).toLocaleDateString('fr-FR')}${g.by ? ` · ${g.by}` : ''}</div></div><button class="btn sm ghost" data-act="glReset" data-k="${g.kind}" data-id="${g.id}">↺ Annuler</button></div>`) : h`<p class="small muted">${all.length ? 'Rien à montrer avec ces cases.' : 'Rien n’a encore été changé.'}</p>`}</div>`;
 }
+CHG.chgShow = (el) => { const on = showSet(); if (el.checked) on.add(el.dataset.id); else on.delete(el.dataset.id); ls.set(showKey(), [...on]); render(); };
 ACT.admAct = (el) => { S.admAct = el.dataset.v; render(); };
 /* Raccourcis ajoutés par un administrateur : sur une page, une indication qui mène à une autre (pour tout le monde). */
 const ROUTES = [['home/dash', 'Accueil'], ['progress/summary', 'Progrès'], ['library/home', 'Séances'], ['library/seances', 'Mes séances'], ['library/climbplan', 'Créer une séance'], ['library/exercises', 'Exercices'], ['library/catalog', 'Carnet de séances'], ['profile/home', 'Profil'], ['profile/goals', 'Objectifs'], ['profile/perfs', 'Mesures'], ['profile/climbing', 'Carnet'], ['profile/equipment', 'Mes lieux'], ['settings/main', 'Paramètres']];

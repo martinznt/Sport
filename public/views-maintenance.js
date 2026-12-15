@@ -2,6 +2,7 @@
 // et réglages pour les administrateurs. Le blocage réel est fait par le serveur (503) ; ceci n'est que l'affichage.
 import { h, toast, ask } from './ui.js';
 import { S, ACT, SUBMIT, api, render } from './state.js';
+import { adminShows } from './admin-pages.js';
 
 const unb64u = (s) => Uint8Array.from(atob(s.replaceAll('-', '+').replaceAll('_', '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
 let pollT = null;
@@ -69,7 +70,7 @@ const when = (t) => (t ? new Date(t).toLocaleString('fr-FR', { dateStyle: 'short
 async function load() {
   const a = S.admin;
   try { a.maint = await api('GET', '/api/admin/maintenance-mode'); a.maintErr = ''; } catch (e) { a.maintErr = e.offline ? 'Connexion requise.' : e.message; }
-  if (S.tab === 'settings' && S.sub.settings === 'maintMode') render();
+  if (adminShows('maintMode')) render();
 }
 async function act(body, okMsg) {
   try { const r = await api('POST', '/api/admin/maintenance-mode', body); S.admin.maint = r; S.admin.maintErr = ''; if (r.notified) toast(`${r.notified.sent} appareil(s) prévenu(s)${r.notified.errors ? `, ${r.notified.errors} en erreur` : ''}.`, 5000); else if (okMsg) toast(okMsg); render(); }

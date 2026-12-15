@@ -17,7 +17,7 @@ import { pageTourBar } from './pagetour.js';
 import './timer.js';
 import './views-coach.js';
 import { checkBadges } from './views-motiv.js';
-import { topIcons, layoutEditing, layoutEditor, layoutPreviewBar } from './layout.js';
+import { topIcons, layoutEditing, layoutEditor, layoutPreviewBar, layoutWarm } from './layout.js';
 import { refreshInbox, refreshAnnouncements } from './inbox.js';
 import { vHome } from './views-home.js';
 import { vMaintenance, showMaintenance, checkMaintenance } from './views-maintenance.js';
@@ -91,6 +91,9 @@ function doRender() {
   document.documentElement.dataset.interface = 'simple'; // 8.35 : interface unique
   document.documentElement.dataset.help = helpLevel(S.settings); // S9 : Niveau d'aide (complet, léger, aucun)
   let body;
+  // 12/12 : l'éditeur montre les vrais blocs ; si la page principale de l'onglet n'a pas encore été dessinée
+  // (accueil simple, sous-page), on la dessine une fois sans l'afficher pour connaître ses blocs.
+  if (layoutEditing() && !layoutWarm(S.tab) && VIEWS[S.tab]) { const keep = S.sub[S.tab]; S.sub[S.tab] = { home: 'dash', progress: 'summary', library: 'home', profile: 'home' }[S.tab] || keep; try { VIEWS[S.tab](); } catch { /* aperçu facultatif */ } S.sub[S.tab] = keep; }
   try { body = layoutEditing() ? layoutEditor() : pl ? vLanding(pl) : pub && safeDecode(pub[1]).toLowerCase() !== S.user.username.toLowerCase() ? vPublicVisitor(safeDecode(pub[1])) : VIEWS[S.tab](); }
   catch (e) {
     console.error(e);

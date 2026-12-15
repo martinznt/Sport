@@ -27,7 +27,7 @@ await ok('catalogue : onze choix, calendrier sobre par défaut et aucun chemin f
   for(const x of APP_ICONS)assert.match(x.manifest,new RegExp('^/manifest-icons-'+x.id+'-v1\\.json$'));
 });
 await ok('réglage facile à retrouver : icône et installation pointent sur la carte de choix',()=>{
-  for(const query of ['icône','installation android','icone application']){const entry=findIn(SETTINGS_INDEX,query)[0];assert.equal(entry.title,'Icône de l’application');assert.equal(entry.to,'settings/icons');assert.equal(entry.sel,'#site-icon');}
+  for(const query of ['icône','installation android','icone application']){const entry=findIn(SETTINGS_INDEX,query)[0];assert.equal(entry.title,'Icône de l’application');assert.equal(entry.to,'settings/aEdit'); /* 12/12 : l’icône de tous est sur la page « Modifier le site » */assert.equal(entry.sel,'#site-icon');}
 });
 await ok('manifestes : même identité et entrée, icônes versionnées et raccourcis du choix',()=>{
   const base=json('public/manifest.json');
