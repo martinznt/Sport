@@ -13,7 +13,7 @@ Consigne ajoutée à 21 h 42 par le fil « Vérifier le site Sport » (session s
     claude/verif-recettes-corr-creation, claude/verif-recettes-rangement, claude/verif-recettes-nouveautes ;
     s'il n'y en a aucune non relue : écrire « rien à relire à HH h MM » ici, commit, push, et s'arrêter.
   - après chaque relecture : rapport court (lien, P0/P1/P2, commandes et résultats) avec send_message
-    à session_015fMnwPBnjTVCmJEVzRbHvc.
+    à session_015fMnwPBnjTVCmJEVzRbHvc. ESSAI À 21 h 45 : refusé (« resource not found ») ; si ça échoue encore, le rapport reste seulement dans RELECTURE_NUIT.md.
   - les reprises sont déjà toutes programmées (vérifié à 21 h 25) : n'en créer aucune autre.
 Prochaine action exacte : 
   1. cd /home/user/Sport && git fetch origin && git ls-remote --heads origin 'claude/verif-sport-lot*'
