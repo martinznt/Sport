@@ -1,5 +1,6 @@
 // aboutme.js — S10 : « Ce que le site sait de moi » (Paramètres › Données). Tout ce que le compte a enregistré,
 // résumé en clair, avec où le modifier. Rien n'est calculé en cachette : on compte et on cite. Sans DOM, testé.
+import { fmtQty } from './units.js';
 const n = (k, one, many = one + 's') => `${k} ${k > 1 ? many : one}`;
 const day = (t) => (t ? new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
 /**
@@ -17,7 +18,7 @@ export function aboutMe(c = {}, extra = {}) {
     { id: 'sessions', title: '🏋️ Mes séances', to: 'library/seances', lines: [n(extra.seances || 0, 'séance enregistrée', 'séances enregistrées'), hist.length ? `${n(hist.length, 'séance faite', 'séances faites')} depuis le ${day(first)}` : 'Aucune séance faite notée.'] },
     { id: 'sports', title: '🧗 Mes sports et lieux', to: 'profile/activities', lines: [acts.length ? `Sports : ${acts.join(', ')}` : 'Aucun sport choisi.', (c.envs || []).length ? `Lieux : ${c.envs.map((e) => e.name).join(', ')}` : 'Aucun lieu décrit.'] },
     { id: 'body', title: '🩺 Mon corps et ma santé', to: 'profile/body', lines: [
-      weights.length ? `Poids : ${n(weights.length, 'mesure', 'mesures')}, la dernière ${String(weights.at(-1).value).replace('.', ',')} kg` : 'Poids : jamais noté.',
+      weights.length ? `Poids : ${n(weights.length, 'mesure', 'mesures')}, la dernière ${fmtQty(weights.at(-1).value, 'kg', c.settings)}` : 'Poids : jamais noté.',
       zones.length ? `Zones à ménager : ${n(zones.length, 'zone', 'zones')}` : 'Zones à ménager : aucune.',
       (c.pains || []).length ? `Douleurs notées : ${(c.pains || []).length}` : 'Douleurs notées : aucune.',
       Object.keys(body).length ? 'Profil corporel déclaré (forme, souffle, âge…) : oui' : 'Profil corporel déclaré : non.',

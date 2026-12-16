@@ -1,5 +1,6 @@
 // views-climb.js — le carnet d'escalade : ajout rapide d'un bloc / d'une voie, pyramide de cotations, projets
 // (essais, photo avec les prises dessinées au doigt, réussite fêtée), test de doigts mensuel, journal.
+import { fmtQty } from './units.js';
 import { h, raw, $, toast, openSheet, closeSheet, ask, seg, chip, fmtDay, relDate, buzzOk, mmss, ymd } from './ui.js';
 import { S, ACT, SUBMIT, CHG, INPUT, ctx, render, putItem, delItem, item, itemsOf, go } from './state.js';
 import { setReturn } from './nav.js';
@@ -74,7 +75,7 @@ export const doneProjects = () => itemsOf('project').filter((p) => p.status === 
 export function fingerCard() {
   const ft = fingerTest(ctx().perfs);
   return h`<section class="card"><h3>✋ Test de doigts</h3>
-      ${ft.last ? h`<p class="small">Dernier test ${relDate(ft.last.date)} : <b>${ft.last.metricId === 'suspension_lestee' ? `10 s avec ${ft.last.value} kg` : `${ft.last.value} s sur 20 mm`}</b>${trend(ft)}</p>` : h`<p class="small muted">Un petit test par mois pour voir tes doigts progresser. Poutre, réglette de 20 mm, bien échauffé.</p>`}
+      ${ft.last ? h`<p class="small">Dernier test ${relDate(ft.last.date)} : <b>${ft.last.metricId === 'suspension_lestee' ? `10 s avec ${fmtQty(ft.last.value, 'kg', S.settings)}` : `${ft.last.value} s sur 20 mm`}</b>${trend(ft)}</p>` : h`<p class="small muted">Un petit test par mois pour voir tes doigts progresser. Poutre, réglette de 20 mm, bien échauffé.</p>`}
       ${ft.due && ft.last ? h`<p class="small acc-t">C’est le moment de refaire le test.</p>` : ''}
       <div class="row wrapf"><button class="btn" data-act="fingerTime">⏱ Temps max sur 20 mm</button><button class="btn" data-act="fingerLoad">🏋️ 10 s avec lest</button></div></section>`;
 }

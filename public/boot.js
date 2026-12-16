@@ -6,6 +6,15 @@
   function load() {
     try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return Object.assign({}, DEFAULTS); }
   }
+  function lum(h) { var c = [1, 3, 5].map(function (i) { var v = parseInt(h.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
+  function readable(hex) {
+    var bg = lum('#e9e9e9'), out = hex.toLowerCase(), k = 1;
+    while ((bg + 0.05) / (lum(out) + 0.05) < 4.6 && k > 0) {
+      k -= 0.02;
+      out = '#' + [1, 3, 5].map(function (i) { var v = Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16); return v.length < 2 ? '0' + v : v; }).join('');
+    }
+    return out;
+  }
   function apply(a) {
     a = a || load();
     var root = document.documentElement;
@@ -19,7 +28,9 @@
     root.dataset.tint = /^(noir|marron|ardoise)$/.test(a.tint || '') ? a.tint : 'noir';
     root.dataset.vibe = /^(classique|chaleureux|muscu|nature|minimal|neon)$/.test(a.vibe || '') ? a.vibe : 'classique';
     // Couleur choisie à la main (par-dessus l'ambiance) : prioritaire sur la couleur de l'ambiance.
-    if (/^#[0-9a-f]{6}$/i.test(a.accent || '')) root.style.setProperty('--accent', a.accent); else root.style.removeProperty('--accent');
+    // En thème clair, une couleur choisie à la main est foncée juste assez pour rester lisible (4,5 pour 1 au moins,
+    // WCAG 1.4.3) sur le fond clair le plus foncé du site (#e9e9e9) et sous un texte blanc (constat C-02, 16/12/2026).
+    if (/^#[0-9a-f]{6}$/i.test(a.accent || '')) root.style.setProperty('--accent', dark ? a.accent : readable(a.accent)); else root.style.removeProperty('--accent');
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', dark ? ({ marron: '#140f0b', ardoise: '#0e1418' }[root.dataset.tint] || '#000000') : '#f5f5f7');
   }

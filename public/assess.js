@@ -3,6 +3,7 @@
 // un repère de niveau n'est affiché que si la métrique en a un (sinon : suivi de ta progression seulement).
 // Pur JavaScript, sans DOM. N'importe que le modèle et les cotations (aucune dépendance circulaire avec brain.js).
 
+import { fmtQty } from './units.js';
 import { METRICS, SKILLS } from './model.js';
 import { sortedLevels, gradeSnapshot, toReference, levelFromReference } from './grading.js';
 import { physiqueMeasures } from './physique.js';
@@ -95,7 +96,7 @@ const latest = (ctx, id) => (ctx.perfs || []).filter((p) => p.metricId === id).s
 const tierOf = (m, v) => { if (!m?.tiers || v == null) return null; const [a, b] = m.tiers; return m.dir === -1 ? (v > a ? 0 : v >= b ? 1 : 2) : v < a ? 0 : v <= b ? 1 : 2; };
 export const TIER_WORD = ['débutant', 'intermédiaire', 'avancé'];
 const SRC = { measured: 'mesuré', declared: 'déclaré', session: 'relevé en séance' };
-export const fmtVal = (m, p) => (p?.grade ? `${p.grade.label} (${p.grade.systemName})` : p?.value != null ? `${Math.round(p.value * 100) / 100} ${m.unit === 'reps' ? 'rép.' : m.unit}` : '');
+export const fmtVal = (m, p, st) => (p?.grade ? `${p.grade.label} (${p.grade.systemName})` : p?.value != null ? (m.unit === 'reps' ? `${String(Math.round(p.value * 100) / 100).replace('.', ',')} rép.` : fmtQty(p.value, m.unit, st)) : '');
 
 /** Envies et contexte lus dans le profil. */
 export function profileInputs(ctx) {
@@ -119,7 +120,7 @@ export function assessment(ctx, { maxAge = 90 } = {}) {
     // Cotation : repère via l'échelle de référence (seulement si une correspondance existe ; sinon aucun repère).
     const ref = p && !p.unknown && m.kind === 'grade' && p.grade ? toReference(p.grade, ctx.systems, m.gradeActivity || 'bloc') : null;
     const tier = p && !p.unknown ? (ref ? levelFromReference(ref.index, m.gradeActivity || 'bloc') : tierOf(m, p.value)) : null;
-    rows.push({ ...t, label: m.label, unit: m.unit, kind: m.kind, state, age, value: p && !p.unknown ? fmtVal(m, p) : '', source: p ? SRC[p.source] || 'déclaré' : '', tier, tierText: tier != null ? `repère indicatif : ${TIER_WORD[tier]}` : p && !p.unknown && m.kind !== 'grade' ? 'suivi de ta progression (pas de repère de niveau)' : '', test: m.test || PROTOCOL[t.metricId] || '' });
+    rows.push({ ...t, label: m.label, unit: m.unit, kind: m.kind, state, age, value: p && !p.unknown ? fmtVal(m, p, ctx.settings) : '', source: p ? SRC[p.source] || 'déclaré' : '', tier, tierText: tier != null ? `repère indicatif : ${TIER_WORD[tier]}` : p && !p.unknown && m.kind !== 'grade' ? 'suivi de ta progression (pas de repère de niveau)' : '', test: m.test || PROTOCOL[t.metricId] || '' });
   }
   const known = rows.filter((r) => r.state === 'known').length;
   const todo = rows.filter((r) => r.state !== 'known');

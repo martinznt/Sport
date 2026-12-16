@@ -6,6 +6,7 @@
 //  - une séance datée dans le futur n'est jamais traitée comme réalisée.
 // Pur JavaScript, sans DOM : testé avec Node (tests/brain.test.mjs).
 
+import { fmtQty } from './units.js';
 import { readiness } from './coachbrain.js';
 import { pauseState } from './planning.js';
 import { batteryFor, profileInputs, ENVIES, PROTOCOL } from './assess.js';
@@ -174,7 +175,7 @@ export function perfText(p, ctx) {
   const m = ctx.metrics[p.metricId];
   if (p.unknown) return 'je ne sais pas';
   if (p.grade) return `${p.grade.label} (${p.grade.systemName})`;
-  return `${p.value} ${p.unit || m?.unit || ''}`.trim();
+  return fmtQty(p.value, p.unit || m?.unit || '', ctx?.settings).trim(); // kg / km selon le réglage (C-04)
 }
 const SOURCE_WORD = { measured: 'mesuré', declared: 'déclaré', imported: 'importé', session: 'relevé en séance' };
 /** Niveau 0/1/2 indiqué par une performance selon les repères de la métrique (null si aucun repère). */

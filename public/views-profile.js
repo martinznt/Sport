@@ -1,6 +1,7 @@
 import { advancedUI, memoryView } from './views-experience.js';
 // views-profile.js — Profil : comprendre mon profil, carte d'entraînement et graphe, activités et catégories,
 // performances, escalade (cotations, styles, maxima, journal), objectifs complexes, matériel, préférences, profil public.
+import { fmtQty, qtyOut, loadIn } from './units.js';
 import { tip } from './tips.js';
 import { goalPace } from './goalpace.js';
 import { h, subHead, menuList, raw, $, toast, openSheet, closeSheet, ask, seg, chip, tag, empty, howBox, meter, fmtDay, relDate, numberField, buzzOk, lineChart, skeleton, SOURCE_TAG, ymd, goHint } from './ui.js';
@@ -395,8 +396,8 @@ function vBody() {
   const adj = bodyAdjust(b, goals);
   return h`<section class="card">${bodyFields(b, { act: 'bodySet', inp: 'bodyIn', onChange: true })}</section>
     <section class="card"><div class="row between"><h3>⚖️ Mon poids</h3><button class="btn sm pri" data-act="weighIn">＋ Pesée</button></div>
-      ${weights.length >= 2 ? lineChart(weights.slice(-30).map((p) => ({ v: p.value, t: p.date })), 'kg') : ''}
-      ${weights.length ? h`<p class="small">Dernière pesée : <b>${weights.at(-1).value} kg</b> (${fmtDay(weights.at(-1).date)})${weights.length >= 2 ? h` · ${(() => { const d = Math.round((weights.at(-1).value - weights[0].value) * 10) / 10; return d > 0 ? `+${d} kg` : `${d} kg`; })()} depuis le ${fmtDay(weights[0].date)}` : ''}</p>` : h`<p class="small muted">Note ton poids de temps en temps (même heure, même conditions) pour voir la tendance.</p>`}</section>
+      ${weights.length >= 2 ? lineChart(weights.slice(-30).map((p) => ({ v: qtyOut(p.value, 'kg', S.settings).v, t: p.date })), qtyOut(0, 'kg', S.settings).u) : ''}
+      ${weights.length ? h`<p class="small">Dernière pesée : <b>${fmtQty(weights.at(-1).value, 'kg', S.settings)}</b> (${fmtDay(weights.at(-1).date)})${weights.length >= 2 ? h` · ${(() => { const d = Math.round((weights.at(-1).value - weights[0].value) * 10) / 10; return d > 0 ? `+${fmtQty(d, 'kg', S.settings)}` : fmtQty(d, 'kg', S.settings); })()} depuis le ${fmtDay(weights[0].date)}` : ''}</p>` : h`<p class="small muted">Note ton poids de temps en temps (même heure, même conditions) pour voir la tendance.</p>`}</section>
     ${compositionCard()}
     ${silhouetteCard(b, goals)}
     ${painCard()}
@@ -406,7 +407,7 @@ function vBody() {
 function compositionCard() {
   const c = ctx(), num = (x) => String(Math.round(x * 10) / 10).replace('.', ',');
   const row = (id) => { const m = c.metrics[id], l = lastValue(c, id); if (!m) return ''; const e = evolution(c, id);
-    return h`<button class="setrow" data-act="mHistory" data-id="${id}"><span class="grow"><b>${m.label}</b><small>${l ? `${num(l.value)} ${m.unit}${l.date ? ` · ${fmtDay(l.date)}` : ' · profil'}${e?.delta ? ` · ${e.delta > 0 ? '+' : ''}${num(e.delta)} ${m.unit} depuis le ${fmtDay(e.since)}` : ''}` : 'pas encore mesuré'}</small></span><span class="chev">›</span></button>`; };
+    return h`<button class="setrow" data-act="mHistory" data-id="${id}"><span class="grow"><b>${m.label}</b><small>${l ? `${fmtQty(l.value, m.unit, S.settings)}${l.date ? ` · ${fmtDay(l.date)}` : ' · profil'}${e?.delta ? ` · ${e.delta > 0 ? '+' : ''}${fmtQty(e.delta, m.unit, S.settings)} depuis le ${fmtDay(e.since)}` : ''}` : 'pas encore mesuré'}</small></span><span class="chev">›</span></button>`; };
   const known = (l) => l.filter((id) => lastValue(c, id));
   const ix = indices(c);
   return h`<section class="card stack"><h3 style="margin:0">📊 Composition et mensurations</h3>
@@ -439,9 +440,9 @@ SUBMIT.bodySaveMany = (f) => {
 };
 ACT.mHistory = (el) => { const c = ctx(), id = el.dataset.id, m = c.metrics[id], e = evolution(c, id), l = lastValue(c, id); if (!m) return;
   const list = c.perfs.filter((p) => p.metricId === id && !p.unknown && Number.isFinite(Number(p.value))).sort((a, b) => b.date - a.date).slice(0, 20);
-  openSheet(h`<div class="stack"><h2 style="margin:0">${m.label}</h2>${e ? lineChart(e.points, m.unit) : ''}
-    ${l ? h`<p class="small">Dernière : <b>${String(l.value).replace('.', ',')} ${m.unit}</b>${e ? ` · ${e.delta > 0 ? '+' : ''}${String(e.delta).replace('.', ',')} ${m.unit} en ${e.n} mesures` : ''}</p>` : ''}
-    ${list.length ? h`<div class="setmenu">${list.map((p) => h`<button class="setrow" data-act="perfEdit" data-id="${p.id}"><span class="grow"><b>${String(p.value).replace('.', ',')} ${m.unit}</b><small>${fmtDay(p.date)}${p.note ? ' · ' + p.note : ''}</small></span><span class="chev">✏️</span></button>`)}</div>` : ''}
+  openSheet(h`<div class="stack"><h2 style="margin:0">${m.label}</h2>${e ? lineChart(e.points.map((p) => ({ ...p, v: qtyOut(p.v, m.unit, S.settings).v })), qtyOut(0, m.unit, S.settings).u) : ''}
+    ${l ? h`<p class="small">Dernière : <b>${fmtQty(l.value, m.unit, S.settings)}</b>${e ? ` · ${e.delta > 0 ? '+' : ''}${fmtQty(e.delta, m.unit, S.settings)} en ${e.n} mesures` : ''}</p>` : ''}
+    ${list.length ? h`<div class="setmenu">${list.map((p) => h`<button class="setrow" data-act="perfEdit" data-id="${p.id}"><span class="grow"><b>${fmtQty(p.value, m.unit, S.settings)}</b><small>${fmtDay(p.date)}${p.note ? ' · ' + p.note : ''}</small></span><span class="chev">✏️</span></button>`)}</div>` : ''}
     ${m.test ? h`<p class="tiny muted">Comment mesurer : ${m.test}</p>` : ''}<button class="btn pri" data-act="perfAdd" data-id="${id}">＋ Nouvelle mesure</button></div>`, { wide: true }); };
 /** Silhouette visée : ce que chaque choix veut dire, mensurations (avec évolution), séries de la semaine par muscle. */
 export function silhouetteCard(b = item('config', 'body') || {}, goals = item('config', 'main')?.goals || []) {
@@ -471,8 +472,8 @@ CHG.bodyIn = (el) => {
   if (el.dataset.k === 'weight' && cleanBody(b).weight) putItem('perf', 'bw-' + new Date().toISOString().slice(0, 10), { metricId: 'body_weight', value: cleanBody(b).weight, unit: 'kg', date: Date.now(), source: 'declared', note: 'Profil › Mon corps et mes préférences' });
   toast('Enregistré'); render();
 };
-ACT.weighIn = () => openSheet(h`<form data-submit="weighSave" class="stack"><h2 style="margin:0">⚖️ Pesée du jour</h2><label>Poids<span class="unitbox"><input type="number" name="kg" step="0.1" min="25" max="300" inputmode="decimal" required autofocus><em>kg</em></span></label><button class="btn pri" type="submit">Enregistrer</button></form>`);
-SUBMIT.weighSave = (f) => { const kg = cleanBody({ weight: new FormData(f).get('kg') }).weight; if (!kg) return toast('Poids invalide.'); putItem('perf', 'bw-' + new Date().toISOString().slice(0, 10), { metricId: 'body_weight', value: kg, unit: 'kg', date: Date.now(), source: 'declared', note: 'Pesée' }); putItem('config', 'body', { ...(item('config', 'body') || {}), weight: kg }); closeSheet(); toast('Pesée enregistrée'); render(); };
+ACT.weighIn = () => openSheet(h`<form data-submit="weighSave" class="stack"><h2 style="margin:0">⚖️ Pesée du jour</h2><label>Poids<span class="unitbox"><input type="number" name="kg" step="0.1" min="${qtyOut(25, 'kg', S.settings).v}" max="${qtyOut(300, 'kg', S.settings).v}" inputmode="decimal" required autofocus><em>${qtyOut(0, 'kg', S.settings).u}</em></span></label><button class="btn pri" type="submit">Enregistrer</button></form>`);
+SUBMIT.weighSave = (f) => { const typed = Number(String(new FormData(f).get('kg') ?? '').replace(',', '.')), kg = String(new FormData(f).get('kg') ?? '').trim() && Number.isFinite(typed) && typed > 0 ? cleanBody({ weight: loadIn(typed, S.settings) }).weight : undefined; if (!kg) return toast('Poids invalide.'); putItem('perf', 'bw-' + new Date().toISOString().slice(0, 10), { metricId: 'body_weight', value: kg, unit: 'kg', date: Date.now(), source: 'declared', note: 'Pesée' }); putItem('config', 'body', { ...(item('config', 'body') || {}), weight: kg }); closeSheet(); toast('Pesée enregistrée'); render(); };
 
 /* ═════════ Objectifs du moment (plusieurs) et objectif écrit, analysé par l'assistant ═════════ */
 function goalsPicker() {

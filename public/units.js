@@ -9,6 +9,16 @@ export const unitsOf = (st = {}) => ({ imperial: st.units === 'imperial', speed:
 /** Charge en kg → nombre affiché et unité. */
 export function loadOut(kg, st) { const n = Number(kg) || 0; return unitsOf(st).imperial ? { v: r1(n * LB_PER_KG), u: 'lb' } : { v: r1(n), u: 'kg' }; }
 export const fmtLoad = (kg, st) => { const o = loadOut(kg, st); return `${fr(o.v)} ${o.u}`; };
+/** Mesure quelconque (16/12/2026, constat C-04) : kg et km suivent le réglage « Livres et miles » ; les autres
+ * unités (s, cm, %, rép.…) restent telles quelles. Virgule décimale française partout. */
+export function qtyOut(v, unit, st) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return { v: n, u: unit || '' };
+  if (unit === 'kg') return loadOut(n, st);
+  if (unit === 'km') { const o = distOut(n, st); return { v: r1(o.v), u: o.u }; }
+  return { v: Math.round(n * 100) / 100, u: unit || '' };
+}
+export const fmtQty = (v, unit, st) => { const o = qtyOut(v, unit, st); return `${String(o.v).replace('.', ',')}${o.u ? ' ' + o.u : ''}`; };
 /** Valeur saisie dans l'unité de la personne → kg enregistrés. */
 export const loadIn = (v, st) => { const n = Number(v) || 0; return unitsOf(st).imperial ? Math.round((n / LB_PER_KG) * 100) / 100 : n; };
 /** Pas du bouton +/− de la charge, en kg : 0,5 kg, ou 1 lb. */
