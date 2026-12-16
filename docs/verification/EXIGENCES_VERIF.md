@@ -37,7 +37,7 @@ Source : `docs/passation/DECISIONS.md`, sections « Validées par Martin » et �
 | EX-011 | 4 sports en v1, au même niveau de qualité : escalade, course, renforcement, musculation | SPT-005 | Validée | Pour chacun des 4 : créer, remplir et terminer une séance marche (tests existants à relancer : `tests/v1-sports-e2e.mjs`, `tests/sports-never-e2e.mjs`) | V4, V8 |
 | EX-012 | Natation et sports libres masqués, rien supprimé, réversible dans Profil › Mes sports | SPT-005, décision 3 | Validée | Absents des listes par défaut ; réactivables ; une séance de natation ancienne se relit ; le chemin « Profil › Mes sports » existe (V : S-0036 « 🏅 Mes sports » dans l'inventaire) | V4 |
 | EX-013 | Objectif : créer une séance en moins d'une minute | SPT-010 | Validée | Automatique : ≤ 4 touchers de l'accueil à « Commencer » (test `tests/express-e2e.mjs`). Réel : ≤ 60 s chronométrées sur le Galaxy A05s : **seul Martin peut le faire** | V8, essai réel |
-| EX-014 | Pas de chat IA | décisions validées | Validée (mais voir question 4) | Aucun écran où l'on discute librement avec une IA. L'inventaire montre un bouton « Assistant » sur chaque page de Profil (action `coachOpen`, S-0148) : à classer en V4 | V3, V4 |
+| EX-014 | Pas de chat IA | décisions validées | Validée (mais voir question 4) | Aucun écran où l'on discute librement avec une IA. L'inventaire montre un bouton « Assistant » sur chaque page de Profil (action `coachOpen`, S-0152) : à classer en V4 | V3, V4 |
 | EX-015 | Le moins d'IA possible ; l'IA reste facultative | décisions validées, REPRISE §2.4 | Validée | Chaque fonction qui appelle `/api/ai/*` a une voie sans IA (formulaire) ; le serveur répond « Les formulaires restent disponibles » quand l'IA est coupée | V4 |
 | EX-016 | Tout gratuit, aucun paiement codé, aucun tarif affiché | SPT-003, SPT-004 | Validée | Recherche dans le code : aucun mot « abonnement », « payer », « prix », « tarif » dans les textes du site, aucun service de paiement | V4, V7 |
 | EX-017 | Fiabilité avant nombre de fonctions | décisions validées | Validée | Aucune nouvelle fonction n'est ajoutée pendant la vérification ; les corrections ne retirent aucune fonction sans accord de Martin | V7 |
@@ -101,7 +101,7 @@ Source : `DECISIONS.md`, sections « Prises sans Martin… » et « Choix faits 
 | EX-065 | Rythme d'un objectif (avance / dans les temps / retard) seulement pour les objectifs en nombre de séances ou de voies | À confirmer | `tests/goalpace.test.mjs` | V4 |
 | EX-066 | Bouton ✏️ « Organiser » caché par défaut, réactivé dans Affichage › Organiser mes écrans | À confirmer | Absent par défaut ; présent après réglage | V5 |
 | EX-067 | Pastille « synchronisé » cachée quand tout va bien | À confirmer | Visible seulement hors ligne, en attente ou en erreur | V5 |
-| EX-068 | Accueil simple : express, aujourd'hui, programme, créer ; le reste dans « Tout l'accueil » | À confirmer | L'inventaire de `#/home` montre ces blocs et le bouton « Tout l'accueil » (`homeDetails`, S-1487) | V3 |
+| EX-068 | Accueil simple : express, aujourd'hui, programme, créer ; le reste dans « Tout l'accueil » | À confirmer | L'inventaire de `#/home` montre ces blocs et le bouton « Tout l'accueil » (`homeDetails`, S-1491) | V3 |
 | EX-069 | Langue (Français / English bêta) repliée dans Affichage | À confirmer | Présente dans Affichage ; tous les textes du site restent en français par défaut | V5 |
 | EX-070 | IA de secours : 2e modèle Gemini puis Workers AI (gratuit), sans rien demander ; une capture d'écran n'est jamais envoyée à Workers AI | À confirmer | Tests `gemini.test.mjs`, `gemini-workflows.test.mjs` ; code lu : aucune image envoyée à Workers AI | V4 |
 
@@ -109,9 +109,9 @@ Source : `DECISIONS.md`, sections « Prises sans Martin… » et « Choix faits 
 
 | N° | Contradiction ou écart | Preuve | Conséquence si non tranché |
 |---|---|---|---|
-| C-1 | EX-010 « pour Martin seul » et EX-055 « partage public reporté en v2 » contre l'inventaire : profil public, bibliothèque commune, groupes, partage du site existent à l'écran | inventaire (S-0041 `#/profile/public`, S-0018 `#/library/common`, bouton « Partager le site » S-0463) | Impossible de dire si ces écrans sont des défauts ou des fonctions voulues |
+| C-1 | EX-010 « pour Martin seul » et EX-055 « partage public reporté en v2 » contre l'inventaire : profil public, bibliothèque commune, groupes, partage du site existent à l'écran | inventaire (S-0041 `#/profile/public`, S-0018 `#/library/common`, bouton « Partager le site » S-0467) | Impossible de dire si ces écrans sont des défauts ou des fonctions voulues |
 | C-2 | SPT-013 « bouton détails sur chaque écran » contre décision 10 / lot S17 « plus rien à dérouler » | `REGISTRE_EXIGENCES.md` ligne 26 ; `REPRISE.md` S17 | Deux règles opposées pour le rangement de chaque écran |
-| C-3 | EX-014 « pas de chat IA » contre le bouton « Assistant » sur chaque page de Profil et la page « Assistant du site » | inventaire (S-0148 `coachOpen`, S-0066 `#/settings/assistant`) | Le rangement de l'Assistant (demande n°1 de Martin) ne peut pas être décidé |
+| C-3 | EX-014 « pas de chat IA » contre le bouton « Assistant » sur chaque page de Profil et la page « Assistant du site » | inventaire (S-0152 `coachOpen`, S-0066 `#/settings/assistant`) | Le rangement de l'Assistant (demande n°1 de Martin) ne peut pas être décidé |
 | C-4 | `ETAT.md` et `REPRISE.md` citent la branche `claude/project-thread-empmj1` et « `main` = c485100, 8.35.0 » ; `main` vaut aujourd'hui `a9f9dd8` (fusion de la demande #39 du 15/12, version 8.43.0) et cette branche n'existe plus sur GitHub | V : `git branch -r`, `git log` | Les documents de reprise sont en retard ; une session pourrait vérifier la mauvaise base |
 | C-5 | SPT-061 « essai avec 2-3 proches » contre SPT-001 « Martin seul » | registre lignes 13 et 74 | Impossible de définir qui fait l'essai réel |
 
