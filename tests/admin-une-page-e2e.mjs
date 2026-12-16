@@ -129,13 +129,23 @@ try {
     const lay = await page.evaluate(async () => (await import('/state.js')).S.lay.list.map((e) => e.id));
     assert.equal(lay[0], moved, 'le brouillon suit le glisser'); assert.equal(lay.length, before.length, 'aucun bloc perdu');
     // Au doigt (vrais évènements tactiles de Chromium) : le 3e bloc glissé tout en haut.
+    // 16/12 (constat C-27) : avec la police du serveur de test de GitHub, les blocs sont plus hauts et la poignée
+    // tombait sous la barre du bas : le doigt touchait la barre, la page défilait, rien ne bougeait. Le doigt se pose
+    // donc sur une poignée vraiment touchable (vérifié au point touché), puis monte jusqu'en haut : la page défile
+    // seule près du bord haut, comme sur un téléphone, jusqu'à montrer le premier bloc.
     const finger = before[2], cdp = await ctx.newCDPSession(page);
-    await page.locator('.edlist > .edrow').first().evaluate((el) => { el.scrollIntoView({ block: 'start' }); scrollBy(0, -110); });
-    const fh = await page.locator(`.edrow[data-ed="${finger}"] .edhandle`).boundingBox(), ft = await page.locator('.edlist > .edrow').first().boundingBox();
-    assert.ok(fh.y + fh.height < 760, 'poignée visible à l’écran');
-    const at = (y) => [{ x: Math.round(fh.x + fh.width / 2), y: Math.round(y), id: 1 }];
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(fh.y + fh.height / 2) });
-    for (let k = 1; k <= 12; k++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(fh.y + fh.height / 2 + (ft.y + 4 - fh.y - fh.height / 2) * k / 12) });
+    const free = await page.evaluate(() => ({ top: document.querySelector('header.top')?.getBoundingClientRect().bottom || 0, bottom: document.querySelector('.editdock')?.getBoundingClientRect().top || innerHeight }));
+    await page.locator(`.edrow[data-ed="${finger}"] .edhandle`).evaluate((el, f) => { const b = el.getBoundingClientRect(); scrollBy(0, b.top - (f.top + f.bottom) / 2); }, free);
+    const fh = await page.locator(`.edrow[data-ed="${finger}"] .edhandle`).boundingBox();
+    const fx = Math.round(fh.x + fh.width / 2), fy = Math.round(fh.y + fh.height / 2);
+    assert.ok(await page.evaluate(([x, y, id]) => document.elementFromPoint(x, y)?.closest('[data-drag]')?.dataset.drag === id, [fx, fy, finger]), 'le doigt touche bien la poignée (pas une barre posée dessus)');
+    const at = (y) => [{ x: fx, y: Math.round(y), id: 1 }];
+    const firstTop = () => page.evaluate((id) => [...document.querySelectorAll('.edlist > .edrow')].find((r) => r.dataset.ed !== id).getBoundingClientRect().top, finger);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(fy) });
+    for (let k = 1; k <= 10; k++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(fy + (80 - fy) * k / 10) });
+    for (let k = 0; k < 400 && await page.evaluate(() => scrollY) > 0; k++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(80 - (k % 2)) });
+    assert.equal(await page.evaluate(() => scrollY), 0, 'la page a défilé seule jusqu’en haut pendant le glisser');
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(Math.max(95, (await firstTop()) + 4)) });
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await page.waitForFunction((id) => document.querySelector('.edlist > .edrow')?.dataset.ed === id, finger);
     assert.equal((await page.evaluate(async () => (await import('/state.js')).S.lay.list.map((e) => e.id)))[0], finger, 'glissé au doigt');
