@@ -34,14 +34,14 @@ Repères : **V** = vérifié (commande lancée ou code lu) ; **R** = rapporté (
 
 **Relu le 16/12 entre 21 h 53 et 22 h 02 (Paris).** Demande n° 43 (https://github.com/martinznt/Sport/pull/43),
 titre « ✅ À FUSIONNER — Lot 1 … (8.44.0) », branche `claude/verif-sport-lot1`, SHA relu
-`89fea967271c87260503b27b8b639cc632d36e5c`, comparé à `main` = `6b74935e08abe090d322784d216e8e2698a19afd`.
+`89fea967271c87260503b27b8b639cc632d36e5c`, comparé à son point de départ dans `main` (`4b2197cab57f7cc547bcf7ed7fd882a2ff22e276`, `git diff main...branche`).
 27 fichiers, 3 commits (006afa9, 0a41475, 89fea96). Tout le changement du site et des tests lu ligne par ligne (V).
 
 **Verdict : aucun P0, aucun P1. 4 détails (P2) ci-dessous.** Je n'ai rien fusionné (voir « Décisions »).
 
 ### Chaque correction : rouge avant, vert après
 
-« Avant » = `main` (6b74935) avec seulement le nouveau test copié dedans. « Après » = 89fea96.
+« Avant » = `main` = `2adfd96543b29d1f3da98d2bbd229631d7a499e3` (au moment du test ; il ne diffère de 6b74935 que par `docs/verification/SOURCES_TROUVEES.md`, aucun fichier du site) avec seulement le nouveau test copié dedans. « Après » = 89fea96.
 
 | Constat | Test | Avant | Après | Repère |
 |---|---|---|---|---|
