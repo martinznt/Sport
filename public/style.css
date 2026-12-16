@@ -77,6 +77,8 @@ button.item,.item.pick{appearance:none;background:transparent;border:0;border-to
 .chart{width:100%}.tbl{width:100%;border-collapse:collapse;font-size:.86rem}.tbl th,.tbl td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}.tbl th:first-child,.tbl td:first-child{text-align:left}.tbl th{color:var(--muted);font-weight:600}
 .how{background:var(--card2);border-radius:10px;padding:8px 10px;font-size:.88rem}.how summary{cursor:pointer;font-weight:600}.how.mini{background:transparent;padding:2px 0}.how.mini summary{font-size:.74rem;color:var(--muted);font-weight:500}.how-sec{margin-top:6px}
 details>summary{cursor:pointer}
+/* 8.47.0 (C-33 à C-35) : tout résumé dépliable fait au moins 24 px de haut (WCAG 2.2, 2.5.8 « taille de la cible »). */
+summary{min-height:24px;box-sizing:border-box}.how.mini>summary{padding:4px 0}
 pre.txt{white-space:pre-wrap;font-family:inherit;margin:4px 0;font-size:.88rem}
 .legend{display:flex;flex-wrap:wrap;gap:12px;color:var(--muted)}.lg{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:middle}.lg.p{background:var(--accent)}.lg.s{background:color-mix(in srgb,var(--accent) 45%,transparent)}.lg.done{background:var(--ok);border-radius:50%}.lg.plan{border:2px solid var(--accent);border-radius:50%}
 /* Anatomie */

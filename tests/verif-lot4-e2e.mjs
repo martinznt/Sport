@@ -12,6 +12,7 @@ const env = makeEnv({ EDIT_PASSWORD: 'secret-admin-de-test' }), member = new Cli
 await member.register('LotQuatre');
 const srv = await startServer(env), browser = await chromium.launch(process.env.PW_EXEC ? { executablePath: process.env.PW_EXEC } : {});
 const AXE = readFileSync(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
+const targets = async (page, sel = 'main') => { await page.evaluate(AXE); return page.evaluate(async (x) => (await axe.run(x, { runOnly: ['target-size'] })).violations.flatMap((v) => v.nodes.map((n) => `${n.target[0]} : ${n.any[0]?.message?.slice(0, 80)}`)), sel); };
 const contrast = async (page, sel = 'main') => { await page.evaluate(AXE); return page.evaluate(async (x) => (await axe.run(x, { runOnly: ['color-contrast'] })).violations.flatMap((v) => v.nodes.map((n) => `${n.target[0]} : ${n.any[0]?.message?.slice(0, 90)}`)), sel); };
 let count = 0; const step = async (name, fn) => { await fn(); count++; console.log('  ✓', name); };
 // Faux « écran allumé » : compte les demandes et les libérations ; faux état « page cachée / visible ».
@@ -111,6 +112,23 @@ try {
     const sheet = await o.page.locator('#sheet').innerText();
     assert.doesNotMatch(sheet, /\d\s?kg\b/, 'charges max : plus de kg'); assert.match(sheet, /220,5 lb/, '100 kg × 5 écrit 220,5 lb');
     assert.deepEqual(o.errors, []); await o.ctx.close();
+  });
+  await step('C-33, C-34, C-35 : « Voir les autres séances », les « Comment … » de l’Aide et des Icônes, et « Raconter ma séance » assez grands pour le doigt (24 px au moins)', async () => {
+    const o = await open('LotQuatre'), bad = [];
+    for (const r of ['#/library/catalog', '#/settings/help', '#/settings/icons']) {
+      await o.page.evaluate((x) => { location.hash = x; }, r); await o.page.waitForTimeout(400);
+      if (r === '#/library/catalog') await o.page.locator('main summary', { hasText: /autres séances/ }).first().waitFor({ timeout: 8000 });
+      if (r === '#/library/catalog') assert.equal(await o.page.locator('main summary', { hasText: /Voir les 1 autres/ }).count(), 0, 'accord : « Voir l’autre séance »');
+      if (r === '#/library/catalog') assert.ok(await o.page.locator('main summary', { hasText: /Voir les \d+ autres séances/ }).count(), 'le résumé « Voir les … autres séances » est bien là');
+      bad.push(...(await targets(o.page, 'main')).map((x) => `${r} ${x}`));
+      // Plus strict que l'outil (qui accepte une petite zone bien espacée) : la hauteur elle-même.
+      for (const sm of await o.page.locator('main summary').filter({ hasText: /^(Voir les \d+ autres séances|Voir l’autre séance|Comment .*)$/ }).all()) {
+        const b = await sm.boundingBox(); if (b && b.height < 24) bad.push(`${r} « ${(await sm.innerText()).slice(0, 40)} » : ${Math.round(b.height)} px de haut`);
+      }
+    }
+    await o.page.evaluate(async () => { const { ACT } = await import('/state.js'); ACT.quickLog({ dataset: {} }); }); await o.page.waitForSelector('#sheet summary');
+    bad.push(...(await targets(o.page, '#sheet')).map((x) => `Raconter ma séance ${x}`));
+    assert.deepEqual(bad, []); assert.deepEqual(o.errors, []); await o.ctx.close();
   });
   for (const mode of ['light', 'dark']) {
     await step(`C-28, C-29 thème ${mode === 'light' ? 'clair' : 'sombre'} : états (solide, en développement, à renforcer) et éditeur « Organiser » lisibles`, async () => {
