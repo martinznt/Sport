@@ -8,9 +8,9 @@ import { LIB_BY_ID } from './library.js';
 export const CHECK_SOURCES = {
   ramp: { label: 'Échauffement RAMP (Jeffreys), standard de l’UKSCA', url: 'https://www.scienceforsport.com/?p=2329', proof: 'pratique d’entraîneurs reconnue, peu d’essais' },
   order: { label: 'Force avant endurance : méta-analyse Eddens 2018 (Sports Med) ; « le plus exigeant d’abord » : entraîneurs d’escalade', url: 'https://pubmed.ncbi.nlm.nih.gov/28917030/', proof: 'méta-analyse (force) + pratique de terrain (escalade)' },
-  rest: { label: 'Repos selon le but : ACSM 2009 (position officielle) et manuels NSCA', url: 'https://pubmed.ncbi.nlm.nih.gov/19204579/', proof: 'position officielle' },
-  volume: { label: 'Séries par exercice : ACSM 2009 ; dose-réponse Schoenfeld 2017', url: 'https://pubmed.ncbi.nlm.nih.gov/19204579/', proof: 'position officielle + méta-analyse' },
-  spike: { label: 'Une sortie bien plus longue que d’habitude augmente le risque de blessure (Nielsen, 5 205 coureurs)', url: 'https://www.galaxus.ch/en/page/why-the-10-per-cent-rule-in-jogging-is-actually-wrong-40303', proof: 'étude de cohorte (résumé de presse, à relire)' },
+  rest: { label: 'Repos selon le but : ACSM 2009 (position officielle) et manuels NSCA ; la position ACSM 2026 qui la remplace ne fixe pas de durée de repos', url: 'https://pubmed.ncbi.nlm.nih.gov/19204579/', proof: 'position officielle (2009) ; non contredite par celle de 2026' },
+  volume: { label: 'Séries par exercice : position ACSM 2026 (2 à 3 séries pour la force ; 10 séries ou plus par semaine pour le muscle) ; dose-réponse Schoenfeld 2017', url: 'https://pubmed.ncbi.nlm.nih.gov/41843416/', proof: 'position officielle (revue de 137 revues) + méta-analyse' },
+  spike: { label: 'Une sortie plus longue de plus de 10 % que la plus longue des 30 derniers jours augmente le risque de blessure (Frandsen et coll., Br J Sports Med 2025, 5 205 coureurs)', url: 'https://pubmed.ncbi.nlm.nih.gov/40623829/', proof: 'étude de cohorte ; l’étude compte la distance, le site compare les minutes (adaptation)' },
   cool: { label: 'Retour au calme : pratique courante', url: '', proof: 'pratique de terrain, non prouvé' },
   muscle: { label: 'Répartir le volume d’un muscle sur la semaine (dose-réponse : Schoenfeld 2017)', url: 'https://pubmed.ncbi.nlm.nih.gov/27433992/', proof: 'méta-analyse pour la semaine ; le plafond par séance est une pratique de terrain, non prouvée' },
 };
@@ -80,7 +80,10 @@ export function checkSession(session = {}, ctx = {}) {
   if (!shortRest.length && !midRest.length && !longRest.length && main.some((r) => r.e.mode !== 'time' && Number(r.e.rest) > 0 && r.lib)) add('rest', 'ok', 'Repos cohérents', 'Les repos correspondent aux répétitions prévues.', 'rest');
 
   // 4. Séries par exercice
-  const many = main.filter((r) => Number(r.e.sets) >= 8);
+  // Des intervalles (course, nage, cardio, ou effort court avec 15 s de repos ou moins, comme le Tabata) ne sont pas des
+  // séries de musculation : la règle ACSM ne les concerne pas (C-40 de docs/verification/CONSTATS.md).
+  const intervals = (r) => ['run', 'swim', 'endurance'].includes(r.lib?.kind) || (Number(r.e.rest) > 0 && Number(r.e.rest) <= 15);
+  const many = main.filter((r) => Number(r.e.sets) >= 8 && !intervals(r));
   if (many.length) add('sets', 'info', 'Beaucoup de séries sur un exercice', `${many.slice(0, 3).map((r) => `« ${nm(r.e)} » (${r.e.sets} séries)`).join(', ')} : au-delà de 6 séries, l’effet supplémentaire est faible ; répartir sur plusieurs exercices ou séances est souvent plus efficace.`, 'volume');
 
   // 5. Retour au calme

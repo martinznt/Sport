@@ -22,6 +22,8 @@ const FAMILY = (cap) => {
   if (/^gainage|^stabilite|^controle_scapulaire|^equilibre/.test(cap)) return { goals: ['forme', 'sante', 'force'], sources: ['lauersen2014', 'acsm2009'], why: 'un tronc et des épaules solides, qui transmettent la force et protègent des blessures' };
   return { goals: ['force', 'muscle'], sources: ['acsm2009', 'schoenfeld2017'], why: 'de la force utile, construite avec des séries et des repos adaptés à ton niveau' };
 };
+const CARDIO_KINDS = new Set(['endurance', 'swim']);
+const HARD_KINDS = new Set(['power', 'plyo', 'speed', 'potentiate', 'finger', 'wallfinger', 'lock', 'pull', 'legs', 'antagonist']); // exigeant : à faire frais
 /** Un exercice propre au sport (peu d'activités) passe avant un exercice général qui travaille la même qualité. */
 const score = (x, cap) => (x.caps?.[cap] || 0) + ((x.acts || []).length <= 2 ? 0.3 : 0);
 const fits = (x, acts) => (x.acts || []).some((a) => acts.includes(a));
@@ -54,11 +56,14 @@ export function generateCatalog() {
           const coolId = groups.has('doigts') ? 'cd-forearm' : groups.has('jambes') ? 'cd-hips' : groups.has('tirer') || groups.has('pousser') || groups.has('epaules') ? 'cd-shoulders' : 'cd-breath';
           const c = D >= 40 ? byIdIn(cool, coolId) || byIdIn(cool, 'cd-breath') : null;
           const budget = D - (c ? minutesOf(c, 1, amountFor(c, level), 0) : 0);
+          const perMuscle = {}; // C-41 : pas plus de 12 séries pour le même muscle principal dans une séance (repère de « Vérifier ma séance »)
           for (const x of main) {
             if (used.has(x.id)) continue;
-            const sets = setsFor(x, level), amount = amountFor(x, level), rest = Math.max(30, x.rest || 60), m = minutesOf(x, sets, amount, rest);
+            const m0 = !CARDIO_KINDS.has(x.kind) && x.muscles?.[0], left = m0 ? 12 - (perMuscle[m0] || 0) : 99;
+            if (left < 1) continue;
+            const sets = Math.min(setsFor(x, level), left), amount = amountFor(x, level), rest = Math.max(30, x.rest || 60), m = minutesOf(x, sets, amount, rest);
             if (total + m > budget * 1.1 && ex.filter((y) => !y.block).length >= 2) break;
-            add(x, sets, amount, rest, '');
+            add(x, sets, amount, rest, ''); if (m0) perMuscle[m0] = (perMuscle[m0] || 0) + sets;
             if (total >= budget * 0.85) break;
           }
           // Trop long : on retire des séries à l'exercice le plus long (jamais sous 1), sinon la durée n'est pas tenue.
@@ -70,6 +75,13 @@ export function generateCatalog() {
           if (total > budget * 1.4 || total < D * 0.6) continue; // durée annoncée non tenable : pas de séance
           const mains = ex.filter((y) => !y.block);
           if (mains.length < 2) continue;
+          // C-38 : le travail le plus exigeant d'abord, l'endurance « cardio » ensuite (même règle que « Vérifier ma séance »).
+          const endu = (y) => { const l = LIBRARY.find((x) => x.id === y.libId); return CARDIO_KINDS.has(l?.kind) || (l?.kind === 'run' && l?.intensity === 'low'); };
+          const hard = (y) => HARD_KINDS.has(LIBRARY.find((x) => x.id === y.libId)?.kind);
+          if (mains.some((y, i) => hard(y) && mains.slice(0, i).some(endu))) { // seulement si un travail exigeant suit de l'endurance
+            const slots = ex.map((y, i) => (y.block ? -1 : i)).filter((i) => i >= 0), sorted = [...mains.filter((y) => !endu(y)), ...mains.filter(endu)];
+            slots.forEach((i, k) => { ex[i] = sorted[k]; });
+          }
           if (c) add(c, 1, amountFor(c, level), 0, 'cool');
           const minutes = Math.max(10, Math.round(total / 5) * 5);
           // Pas deux séances identiques pour deux durées différentes.
