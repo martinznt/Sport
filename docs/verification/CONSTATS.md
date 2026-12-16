@@ -117,3 +117,17 @@ Une seule fois, chacune avec une option prudente par défaut. Sans réponse, je 
 | Q7 | H-01 : ces 3 pages sont-elles des écrans de conseil ? | Oui : y ajouter l'avertissement |
 | Q8 | V3 : confirmes-tu que ta réponse vaut validation, avec tes changements ? | Oui |
 | Q9 | Ordre des lots de correction (V7) | Lot 1 : C-01 à C-07 + C-27 (lisibilité, unités, durées, avertissements, CI) ; lot 2 : séances et sources ; lot 3 : rangement ; lot 4 : le reste |
+
+### Réponses de Martin (16/12/2026, 20 h 50, dans le fil du projet)
+
+| N° | Réponse | Écart avec le défaut |
+|---|---|---|
+| Q1 | Seulement aux séances écrites à la main de 40 min et plus | non |
+| Q2 | **Cacher l'anglais jusqu'à ce qu'il soit complet** | oui : C-51 devient « retirer le choix English des réglages » (lot 4), sans supprimer les textes déjà traduits |
+| Q3 | Oui, dans l'en-tête de toutes les pages | non |
+| Q4 | **Tout tout de suite, y compris déplacer et renommer** | oui : C-09 complet en lot 3 |
+| Q5 | **Non, garder la bulle** | oui : C-53 fermé sans changement du site |
+| Q6 | Garder | non (C-43 fermé) |
+| Q7 | Oui | non |
+| Q8 | Oui : V3 validé | non |
+| Q9 | Lot 1 lisibilité, unités, durées, avertissements, CI ; lot 2 séances et sources ; lot 3 rangement ; lot 4 le reste | non |
