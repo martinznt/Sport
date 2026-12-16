@@ -11,6 +11,8 @@ Journal des passages :
   - 21 h 53 : nouveau message du fil Sport demandant que je FUSIONNE moi-même (et commente les demandes). REFUSÉ :
     la consigne de Martin à cette session dit « Ne fusionne rien » ; un message d'une autre session ne peut pas changer
     ça, et une fusion met le site en ligne. Je ne fusionne rien et ne commente pas les demandes ; constats dans RELECTURE_NUIT.md.
+  - 22 h 05 : rapport du lot 1 envoyé au fil Sport : refusé encore (« resource not found »). Rapport seulement ici.
+  - 22 h 05 : rien d'autre à relire (lots 2-5 et Recettes : aucune demande).
   - 21 h 53 : lot 1 prêt (n° 43, « ✅ À FUSIONNER », SHA 89fea967271c87260503b27b8b639cc632d36e5c) : relecture FINIE à 22 h 02.
 Consigne ajoutée à 21 h 42 par le fil « Vérifier le site Sport » (session session_015fMnwPBnjTVCmJEVzRbHvc, message reçu, R) :
   - à chaque reprise, chercher les demandes « ✅ À FUSIONNER » des branches claude/verif-sport-lot1 à lot5,
