@@ -137,9 +137,9 @@ Méthode et règles : [docs/verification/LISEZ-MOI.md](docs/verification/LISEZ-M
 Chaque étape est une conversation courte qui se termine par un fichier dans `docs/verification/`. Aucune correction avant V3 validée et V6 écrit.
 
 - [x] **V0 — Installer la méthode dans le dépôt** (cette demande de fusion).
-- [ ] **V1 — Inventaire complet** : `docs/verification/INVENTAIRE.md` (tous les fichiers, écrans, réglages, boutons, routes ; numéros S-001…).
-- [ ] **V2 — Exigences et questions groupées** : `docs/verification/EXIGENCES_VERIF.md` + un seul message de questions à Martin.
-- [ ] **V3 — Rangement (grosses entrées, doublons, fonctions mal placées)** : `docs/verification/RANGEMENT_AVANT_APRES.md`, à valider par Martin avant tout code.
+- [x] **V1 — Inventaire complet** (fait le 16/12, 2 789 éléments) : `docs/verification/INVENTAIRE.md` (tous les fichiers, écrans, réglages, boutons, routes ; numéros S-001…).
+- [ ] **V2 — Exigences et questions groupées** (écrit le 16/12 ; réponses de Martin attendues) : `docs/verification/EXIGENCES_VERIF.md` + un seul message de questions à Martin.
+- [ ] **V3 — Rangement (grosses entrées, doublons, fonctions mal placées)** (proposé le 16/12 ; validation de Martin attendue) : `docs/verification/RANGEMENT_AVANT_APRES.md`, à valider par Martin avant tout code.
 - [ ] **V4 — Contenu métier** (séances) : `docs/verification/CONTENU_METIER.md`.
 - [ ] **V5 — Affichage, aperçus et accessibilité** : `docs/verification/AFFICHAGE_ACCESSIBILITE.md`.
 - [ ] **V6 — Tableau des constats** : `docs/verification/CONSTATS.md`.

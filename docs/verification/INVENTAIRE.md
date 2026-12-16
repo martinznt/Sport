@@ -1,8 +1,8 @@
 # Inventaire complet du site Sport (étape V1)
 
-**2789 éléments listés (S-0001 à S-2789) ; 4 fichiers sur 507 lus en entier, 13 lus en partie, 155 analysés par script seulement, 335 non lus.**
+**2789 éléments listés (S-0001 à S-2789) ; 4 fichiers sur 507 lus en entier, 14 lus en partie, 154 analysés par script seulement, 335 non lus.**
 
-Fichiers de l'interface (dossier `public/`) : 237 ; lus en entier : 0 ; lus en partie : 8 ; analysés par script : 154 ; non lus : 75.
+Fichiers de l'interface (dossier `public/`) : 237 ; lus en entier : 0 ; lus en partie : 9 ; analysés par script : 153 ; non lus : 75.
 
 ## Épinglage
 - Dépôt : `martinznt/Sport`
@@ -3169,7 +3169,7 @@ Fichiers de l'interface (dossier `public/`) : 237 ; lus en entier : 0 ; lus en p
 | F-267 | public/views-choices.js | 8733 | analysé par script (motifs extraits, fichier non relu) |  |
 | F-268 | public/views-climb.js | 35903 | analysé par script (motifs extraits, fichier non relu) |  |
 | F-269 | public/views-climbplan.js | 182349 | analysé par script (motifs extraits, fichier non relu) |  |
-| F-270 | public/views-coach.js | 10662 | analysé par script (motifs extraits, fichier non relu) |  |
+| F-270 | public/views-coach.js | 10662 | lu en partie | lignes 1-30 |
 | F-271 | public/views-community.js | 10073 | analysé par script (motifs extraits, fichier non relu) |  |
 | F-272 | public/views-experience.js | 6050 | analysé par script (motifs extraits, fichier non relu) |  |
 | F-273 | public/views-express.js | 5118 | analysé par script (motifs extraits, fichier non relu) |  |

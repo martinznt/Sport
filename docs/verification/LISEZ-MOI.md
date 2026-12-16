@@ -15,10 +15,11 @@ Le plan complet est dans [PLAN.md](PLAN.md). Toute session qui ouvre ce dépôt 
 9. Aucune correction avant que le rangement (V3) soit validé par Martin et que le tableau des constats (V6) existe.
 
 ## Où en est la vérification
-- V0 (installation) : en cours, voir la demande de fusion « ✅ À FUSIONNER ».
-- V1 à V8 : pas commencées.
+- V0 installation : faite. V1 inventaire : fait (`INVENTAIRE.md`). V2 exigences : fait, **réponses de Martin attendues** (`EXIGENCES_VERIF.md`). V3 rangement : proposé, **validation de Martin attendue** (`RANGEMENT_AVANT_APRES.md`).
+- V4 à V8 : pas commencées. Aucune correction avant V3 validée et V6 écrit.
 - Point de départ : dépôt `martinznt/Sport`, branche `main`, SHA `a9f9dd8362536766e438648d3e26067c96e754c8`.
+- `outils/` : programmes de lecture seule qui ont produit l'inventaire et le rangement (relançables) ; `outils/donnees/` : ce que la visite de l'application a relevé.
 
 ## Fichiers à venir
-`INVENTAIRE.md` (V1), `EXIGENCES_VERIF.md` (V2), `RANGEMENT_AVANT_APRES.md` (V3), `CONTENU_METIER.md` (V4),
+`CONTENU_METIER.md` (V4),
 `AFFICHAGE_ACCESSIBILITE.md` (V5), `CONSTATS.md` (V6), `RECONTROLE.md` (V8), `LECONS_SPORT.md` (fin de Sport).
