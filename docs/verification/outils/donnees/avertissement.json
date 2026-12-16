@@ -1,0 +1,534 @@
+[
+ {
+  "route": "#/home",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/progress",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/library",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/profile",
+  "avertissement": false,
+  "motsConseil": [
+   "échauffement"
+  ],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/settings",
+  "avertissement": true,
+  "motsConseil": [],
+  "extraitAvert": "ement publiés (sources citées) ; elles ne remplacent pas un avis médical."
+ },
+ {
+  "route": "#/progress/summary",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/progress/history",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/progress/records",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/progress/timeline",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/progress/journal",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/progress/analyses",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/progress/lab",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/home/dash",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/home/cal",
+  "avertissement": false,
+  "motsConseil": [
+   "blessure"
+  ],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/home/setup",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/library/home",
+  "avertissement": false,
+  "motsConseil": [
+   "étirement",
+   "échauffement"
+  ],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/library/seances",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/library/common",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/library/common-detail",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/library/import",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/library/generate",
+  "avertissement": true,
+  "motsConseil": [
+   "étirement",
+   "échauffement",
+   "bless",
+   "douleur"
+  ],
+  "extraitAvert": "Pour cette séance seulement. Pas un avis médical : en cas de douleur, consulte un profes"
+ },
+ {
+  "route": "#/library/climbplan",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/library/stretch",
+  "avertissement": false,
+  "motsConseil": [
+   "étirement"
+  ],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/library/search",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/library/best",
+  "avertissement": false,
+  "motsConseil": [
+   "blessure",
+   "étirement"
+  ],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/library/catalog",
+  "avertissement": false,
+  "motsConseil": [
+   "échauffement",
+   "étirement",
+   "blessure",
+   "récupér"
+  ],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/library/moments",
+  "avertissement": false,
+  "motsConseil": [
+   "échauffement"
+  ],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/library/shared-edit",
+  "avertissement": false,
+  "motsConseil": [
+   "étirement",
+   "échauffement"
+  ],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/profile/phases",
+  "avertissement": false,
+  "motsConseil": [
+   "échauffement"
+  ],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/profile/memory",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/profile/bilan",
+  "avertissement": false,
+  "motsConseil": [
+   "échauffement",
+   "douleur"
+  ],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/profile/analyse",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/profile/body",
+  "avertissement": true,
+  "motsConseil": [
+   "douleur"
+  ],
+  "extraitAvert": "ances (intensité, repos, type d’exercices). Ce n’est pas un avis médical."
+ },
+ {
+  "route": "#/profile/understand",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/profile/map",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/profile/activities",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/profile/perfs",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/profile/climbing",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/profile/goals",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/profile/equipment",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/profile/public",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/profile/mine",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/profile/goal",
+  "avertissement": false,
+  "motsConseil": [
+   "échauffement"
+  ],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/settings/main",
+  "avertissement": true,
+  "motsConseil": [],
+  "extraitAvert": "ement publiés (sources citées) ; elles ne remplacent pas un avis médical."
+ },
+ {
+  "route": "#/settings/account",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/settings/news",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/settings/display",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/settings/session",
+  "avertissement": false,
+  "motsConseil": [
+   "échauffement"
+  ],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/settings/notifs",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/settings/help",
+  "avertissement": true,
+  "motsConseil": [
+   "sommeil",
+   "douleur",
+   "fatigue",
+   "récupér",
+   "bless",
+   "blessure",
+   "échauffement",
+   "nutrition"
+  ],
+  "extraitAvert": " quand ça va mieux. Douleur forte ou qui dure : consulte un professionnel de santé."
+ },
+ {
+  "route": "#/settings/data",
+  "avertissement": false,
+  "motsConseil": [
+   "douleur",
+   "repas"
+  ],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/settings/integrations",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/settings/sync",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/settings/updates",
+  "avertissement": true,
+  "motsConseil": [
+   "échauffement",
+   "manger",
+   "étirement",
+   "récupér",
+   "douleur",
+   "sommeil",
+   "bless"
+  ],
+  "extraitAvert": "rès, calculés avec ton poids s’il est noté. Ce n’est pas un avis médical."
+ },
+ {
+  "route": "#/settings/bug",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/settings/admin",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/settings/studio",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/settings/studioSet",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/settings/audit",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/settings/lab",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/settings/health",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/settings/maint",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/settings/maintMode",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/settings/code",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/settings/codeItem",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/settings/assistant",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/settings/content",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/settings/look",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/settings/changes",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/settings/members",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/settings/bugs",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/settings/users",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/settings/push",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/settings/icons",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/settings/aPeople",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/settings/aInbox",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/settings/aEdit",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/settings/aAI",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ },
+ {
+  "route": "#/settings/aTech",
+  "avertissement": false,
+  "motsConseil": [],
+  "extraitAvert": ""
+ }
+]

@@ -1,0 +1,241 @@
+[
+ {
+  "etape": "séance lancée (lecteur)",
+  "hash": "#/home/dash",
+  "titres": [
+   "🔥 Montée en température"
+  ],
+  "boutons": [
+   {
+    "act": "pQuit",
+    "id": "",
+    "txt": "✕ Terminer"
+   },
+   {
+    "act": "pSkip",
+    "id": "",
+    "txt": "Passer ⏭"
+   },
+   {
+    "act": "pVoice",
+    "id": "",
+    "txt": "🔇 Coach"
+   },
+   {
+    "act": "pBig",
+    "id": "",
+    "txt": "Aa Grand"
+   },
+   {
+    "act": "duoOpen",
+    "id": "",
+    "txt": "👥 À deux"
+   },
+   {
+    "act": "pTools",
+    "id": "",
+    "txt": "Outils de la séance : j’ai mal, il me reste peu de temps, note, mode nuit, comma"
+   },
+   {
+    "act": "pAdj",
+    "id": "",
+    "txt": "Moins"
+   },
+   {
+    "act": "pAdj",
+    "id": "",
+    "txt": "Plus"
+   },
+   {
+    "act": "pGo",
+    "id": "",
+    "txt": "▶ Démarrer (5:00)"
+   },
+   {
+    "act": "pPause",
+    "id": "",
+    "txt": "⏸ Pause"
+   }
+  ]
+ },
+ {
+  "etape": "état 1",
+  "hash": "#/home/dash",
+  "titres": [
+   "🔥 Montée en température"
+  ],
+  "boutons": [
+   {
+    "act": "pQuit",
+    "id": "",
+    "txt": "✕ Terminer"
+   },
+   {
+    "act": "pSkip",
+    "id": "",
+    "txt": "Passer ⏭"
+   },
+   {
+    "act": "pVoice",
+    "id": "",
+    "txt": "🔇 Coach"
+   },
+   {
+    "act": "pBig",
+    "id": "",
+    "txt": "Aa Grand"
+   },
+   {
+    "act": "duoOpen",
+    "id": "",
+    "txt": "👥 À deux"
+   },
+   {
+    "act": "pTools",
+    "id": "",
+    "txt": "Outils de la séance : j’ai mal, il me reste peu de temps, note, mode nuit, comma"
+   },
+   {
+    "act": "pAdj",
+    "id": "",
+    "txt": "Moins"
+   },
+   {
+    "act": "pAdj",
+    "id": "",
+    "txt": "Plus"
+   },
+   {
+    "act": "pGo",
+    "id": "",
+    "txt": "▶ Démarrer (5:00)"
+   },
+   {
+    "act": "pPause",
+    "id": "",
+    "txt": "⏸ Pause"
+   }
+  ]
+ },
+ {
+  "etape": "état 2",
+  "hash": "#/home/dash",
+  "titres": [
+   "🔥 Montée en température"
+  ],
+  "boutons": [
+   {
+    "act": "pQuit",
+    "id": "",
+    "txt": "✕ Terminer"
+   },
+   {
+    "act": "pSkip",
+    "id": "",
+    "txt": "Passer ⏭"
+   },
+   {
+    "act": "pVoice",
+    "id": "",
+    "txt": "🔇 Coach"
+   },
+   {
+    "act": "pBig",
+    "id": "",
+    "txt": "Aa Grand"
+   },
+   {
+    "act": "duoOpen",
+    "id": "",
+    "txt": "👥 À deux"
+   },
+   {
+    "act": "pTools",
+    "id": "",
+    "txt": "Outils de la séance : j’ai mal, il me reste peu de temps, note, mode nuit, comma"
+   },
+   {
+    "act": "pWorkDone",
+    "id": "",
+    "txt": "✓ Terminer la série"
+   },
+   {
+    "act": "pPause",
+    "id": "",
+    "txt": "⏸ Pause"
+   }
+  ]
+ },
+ {
+  "etape": "état 5",
+  "hash": "#/home/dash",
+  "titres": [],
+  "boutons": [
+   {
+    "act": "pQuit",
+    "id": "",
+    "txt": "✕ Terminer"
+   },
+   {
+    "act": "pSkip",
+    "id": "",
+    "txt": "Passer ⏭"
+   },
+   {
+    "act": "pVoice",
+    "id": "",
+    "txt": "🔇 Coach"
+   },
+   {
+    "act": "pBig",
+    "id": "",
+    "txt": "Aa Grand"
+   },
+   {
+    "act": "duoOpen",
+    "id": "",
+    "txt": "👥 À deux"
+   },
+   {
+    "act": "pTools",
+    "id": "",
+    "txt": "Outils de la séance : j’ai mal, il me reste peu de temps, note, mode nuit, comma"
+   },
+   {
+    "act": "pFeel",
+    "id": "",
+    "txt": "😌 Facile"
+   },
+   {
+    "act": "pFeel",
+    "id": "",
+    "txt": "🙂 Bien"
+   },
+   {
+    "act": "pFeel",
+    "id": "",
+    "txt": "😤 Dur"
+   },
+   {
+    "act": "pFeel",
+    "id": "",
+    "txt": "❌ Échec"
+   },
+   {
+    "act": "pRestAdd",
+    "id": "",
+    "txt": "+ 30 s"
+   },
+   {
+    "act": "pRestSkip",
+    "id": "",
+    "txt": "Passer le repos"
+   },
+   {
+    "act": "pPause",
+    "id": "",
+    "txt": "⏸ Pause"
+   }
+  ]
+ }
+]

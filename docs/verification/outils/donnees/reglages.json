@@ -1,0 +1,4153 @@
+{
+ "base": {
+  "accueil": {
+   "fond": "rgb(0, 0, 0)",
+   "texte": "rgb(244, 244, 245)",
+   "police": "16px",
+   "famille": "system-ui, -apple-system, \"Segoe UI\", Ro",
+   "interligne": "23.2px",
+   "bouton": 36,
+   "accent": "#d4a056",
+   "carte": "rgb(18, 18, 20)",
+   "bord": "rgb(38, 38, 43)",
+   "anim": "0s",
+   "attrs": {
+    "lang": "fr",
+    "data-mode": "dark",
+    "data-palette": "gres",
+    "data-shape": "squircle",
+    "data-radius": "soft",
+    "data-size": "m",
+    "data-density": "normal",
+    "data-motion": "on",
+    "data-easy": "off",
+    "data-cb": "off",
+    "data-big": "off",
+    "data-contrast": "off",
+    "data-tint": "noir",
+    "data-vibe": "classique",
+    "data-app-icon": "gold",
+    "data-install-icon": "gold",
+    "data-interface": "simple",
+    "data-help": "full"
+   }
+  },
+  "reglages": {
+   "fond": "rgb(0, 0, 0)",
+   "texte": "rgb(244, 244, 245)",
+   "police": "16px",
+   "famille": "system-ui, -apple-system, \"Segoe UI\", Ro",
+   "interligne": "23.2px",
+   "bouton": 36,
+   "accent": "#d4a056",
+   "carte": "rgb(18, 18, 20)",
+   "bord": "rgb(38, 38, 43)",
+   "anim": "0s",
+   "attrs": {
+    "lang": "fr",
+    "data-mode": "dark",
+    "data-palette": "gres",
+    "data-shape": "squircle",
+    "data-radius": "soft",
+    "data-size": "m",
+    "data-density": "normal",
+    "data-motion": "on",
+    "data-easy": "off",
+    "data-cb": "off",
+    "data-big": "off",
+    "data-contrast": "off",
+    "data-tint": "noir",
+    "data-vibe": "classique",
+    "data-app-icon": "gold",
+    "data-install-icon": "gold",
+    "data-interface": "simple",
+    "data-help": "full"
+   }
+  }
+ },
+ "res": [
+  {
+   "i": 0,
+   "act": "appear",
+   "k": "mode",
+   "v": "dark",
+   "txt": "Sombre",
+   "capture": "reglage-00-appear-mode-dark.jpg",
+   "change": [],
+   "avant": {
+    "fond": "rgb(0, 0, 0)",
+    "texte": "rgb(244, 244, 245)",
+    "police": "16px",
+    "famille": "system-ui, -apple-system, \"Segoe UI\", Ro",
+    "interligne": "23.2px",
+    "bouton": 36,
+    "accent": "#d4a056",
+    "carte": "rgb(18, 18, 20)",
+    "bord": "rgb(38, 38, 43)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "dark",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "m",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "off",
+     "data-cb": "off",
+     "data-big": "off",
+     "data-contrast": "off",
+     "data-tint": "noir",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresReglages": {
+    "fond": "rgb(0, 0, 0)",
+    "texte": "rgb(244, 244, 245)",
+    "police": "16px",
+    "famille": "system-ui, -apple-system, \"Segoe UI\", Ro",
+    "interligne": "23.2px",
+    "bouton": 36,
+    "accent": "#d4a056",
+    "carte": "rgb(18, 18, 20)",
+    "bord": "rgb(38, 38, 43)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "dark",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "m",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "off",
+     "data-cb": "off",
+     "data-big": "off",
+     "data-contrast": "off",
+     "data-tint": "noir",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresAccueil": {
+    "fond": "rgb(0, 0, 0)",
+    "texte": "rgb(244, 244, 245)",
+    "police": "16px",
+    "famille": "system-ui, -apple-system, \"Segoe UI\", Ro",
+    "interligne": "23.2px",
+    "bouton": 36,
+    "accent": "#d4a056",
+    "carte": "rgb(18, 18, 20)",
+    "bord": "rgb(38, 38, 43)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "dark",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "m",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "off",
+     "data-cb": "off",
+     "data-big": "off",
+     "data-contrast": "off",
+     "data-tint": "noir",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "contrasteAccueil": []
+  },
+  {
+   "i": 1,
+   "act": "appear",
+   "k": "mode",
+   "v": "light",
+   "txt": "Clair",
+   "capture": "reglage-01-appear-mode-light.jpg",
+   "change": [
+    "fond",
+    "texte",
+    "accent",
+    "carte",
+    "bord",
+    "attrs"
+   ],
+   "avant": {
+    "fond": "rgb(0, 0, 0)",
+    "texte": "rgb(244, 244, 245)",
+    "police": "16px",
+    "famille": "system-ui, -apple-system, \"Segoe UI\", Ro",
+    "interligne": "23.2px",
+    "bouton": 36,
+    "accent": "#d4a056",
+    "carte": "rgb(18, 18, 20)",
+    "bord": "rgb(38, 38, 43)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "dark",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "m",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "off",
+     "data-cb": "off",
+     "data-big": "off",
+     "data-contrast": "off",
+     "data-tint": "noir",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresReglages": {
+    "fond": "rgb(245, 245, 247)",
+    "texte": "rgb(24, 24, 27)",
+    "police": "16px",
+    "famille": "system-ui, -apple-system, \"Segoe UI\", Ro",
+    "interligne": "23.2px",
+    "bouton": 36,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(220, 220, 226)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "m",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "off",
+     "data-cb": "off",
+     "data-big": "off",
+     "data-contrast": "off",
+     "data-tint": "noir",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresAccueil": {
+    "fond": "rgb(245, 245, 247)",
+    "texte": "rgb(24, 24, 27)",
+    "police": "16px",
+    "famille": "system-ui, -apple-system, \"Segoe UI\", Ro",
+    "interligne": "23.2px",
+    "bouton": 36,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(220, 220, 226)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "m",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "off",
+     "data-cb": "off",
+     "data-big": "off",
+     "data-contrast": "off",
+     "data-tint": "noir",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "contrasteAccueil": [
+    {
+     "cible": "button[data-act=\"setupStart\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 10.3pt (13.76px), font wei"
+    },
+    {
+     "cible": ".big",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 13.2pt (17.6px), font weig"
+    },
+    {
+     "cible": "button[data-act=\"agendaPlan\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 12.0pt (16px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"installNow\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 12.0pt (16px), font weight"
+    },
+    {
+     "cible": ".on > .lbl",
+     "msg": "Element has insufficient color contrast of 3.57 (foreground color: #a86f2f, background color: #ececf0, font size: 8.2pt (10.88px), font weig"
+    }
+   ]
+  },
+  {
+   "i": 2,
+   "act": "appear",
+   "k": "mode",
+   "v": "auto",
+   "txt": "Automatique",
+   "capture": "reglage-02-appear-mode-auto.jpg",
+   "change": [],
+   "avant": {
+    "fond": "rgb(245, 245, 247)",
+    "texte": "rgb(24, 24, 27)",
+    "police": "16px",
+    "famille": "system-ui, -apple-system, \"Segoe UI\", Ro",
+    "interligne": "23.2px",
+    "bouton": 36,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(220, 220, 226)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "m",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "off",
+     "data-cb": "off",
+     "data-big": "off",
+     "data-contrast": "off",
+     "data-tint": "noir",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresReglages": {
+    "fond": "rgb(245, 245, 247)",
+    "texte": "rgb(24, 24, 27)",
+    "police": "16px",
+    "famille": "system-ui, -apple-system, \"Segoe UI\", Ro",
+    "interligne": "23.2px",
+    "bouton": 36,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(220, 220, 226)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "m",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "off",
+     "data-cb": "off",
+     "data-big": "off",
+     "data-contrast": "off",
+     "data-tint": "noir",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresAccueil": {
+    "fond": "rgb(245, 245, 247)",
+    "texte": "rgb(24, 24, 27)",
+    "police": "16px",
+    "famille": "system-ui, -apple-system, \"Segoe UI\", Ro",
+    "interligne": "23.2px",
+    "bouton": 36,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(220, 220, 226)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "m",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "off",
+     "data-cb": "off",
+     "data-big": "off",
+     "data-contrast": "off",
+     "data-tint": "noir",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "contrasteAccueil": [
+    {
+     "cible": "button[data-act=\"setupStart\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 10.3pt (13.76px), font wei"
+    },
+    {
+     "cible": ".big",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 13.2pt (17.6px), font weig"
+    },
+    {
+     "cible": "button[data-act=\"agendaPlan\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 12.0pt (16px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"installNow\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 12.0pt (16px), font weight"
+    },
+    {
+     "cible": ".on > .lbl",
+     "msg": "Element has insufficient color contrast of 3.57 (foreground color: #a86f2f, background color: #ececf0, font size: 8.2pt (10.88px), font weig"
+    }
+   ]
+  },
+  {
+   "i": 3,
+   "act": "appear",
+   "k": "tint",
+   "v": "noir",
+   "txt": "Noir",
+   "capture": "reglage-03-appear-tint-noir.jpg",
+   "change": [],
+   "avant": {
+    "fond": "rgb(245, 245, 247)",
+    "texte": "rgb(24, 24, 27)",
+    "police": "16px",
+    "famille": "system-ui, -apple-system, \"Segoe UI\", Ro",
+    "interligne": "23.2px",
+    "bouton": 36,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(220, 220, 226)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "m",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "off",
+     "data-cb": "off",
+     "data-big": "off",
+     "data-contrast": "off",
+     "data-tint": "noir",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresReglages": {
+    "fond": "rgb(245, 245, 247)",
+    "texte": "rgb(24, 24, 27)",
+    "police": "16px",
+    "famille": "system-ui, -apple-system, \"Segoe UI\", Ro",
+    "interligne": "23.2px",
+    "bouton": 36,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(220, 220, 226)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "m",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "off",
+     "data-cb": "off",
+     "data-big": "off",
+     "data-contrast": "off",
+     "data-tint": "noir",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresAccueil": {
+    "fond": "rgb(245, 245, 247)",
+    "texte": "rgb(24, 24, 27)",
+    "police": "16px",
+    "famille": "system-ui, -apple-system, \"Segoe UI\", Ro",
+    "interligne": "23.2px",
+    "bouton": 36,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(220, 220, 226)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "m",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "off",
+     "data-cb": "off",
+     "data-big": "off",
+     "data-contrast": "off",
+     "data-tint": "noir",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "contrasteAccueil": [
+    {
+     "cible": "button[data-act=\"setupStart\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 10.3pt (13.76px), font wei"
+    },
+    {
+     "cible": ".big",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 13.2pt (17.6px), font weig"
+    },
+    {
+     "cible": "button[data-act=\"agendaPlan\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 12.0pt (16px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"installNow\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 12.0pt (16px), font weight"
+    },
+    {
+     "cible": ".on > .lbl",
+     "msg": "Element has insufficient color contrast of 3.57 (foreground color: #a86f2f, background color: #ececf0, font size: 8.2pt (10.88px), font weig"
+    }
+   ]
+  },
+  {
+   "i": 4,
+   "act": "appear",
+   "k": "tint",
+   "v": "marron",
+   "txt": "Marron",
+   "capture": "reglage-04-appear-tint-marron.jpg",
+   "change": [
+    "attrs"
+   ],
+   "avant": {
+    "fond": "rgb(245, 245, 247)",
+    "texte": "rgb(24, 24, 27)",
+    "police": "16px",
+    "famille": "system-ui, -apple-system, \"Segoe UI\", Ro",
+    "interligne": "23.2px",
+    "bouton": 36,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(220, 220, 226)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "m",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "off",
+     "data-cb": "off",
+     "data-big": "off",
+     "data-contrast": "off",
+     "data-tint": "noir",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresReglages": {
+    "fond": "rgb(245, 245, 247)",
+    "texte": "rgb(24, 24, 27)",
+    "police": "16px",
+    "famille": "system-ui, -apple-system, \"Segoe UI\", Ro",
+    "interligne": "23.2px",
+    "bouton": 36,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(220, 220, 226)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "m",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "off",
+     "data-cb": "off",
+     "data-big": "off",
+     "data-contrast": "off",
+     "data-tint": "marron",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresAccueil": {
+    "fond": "rgb(245, 245, 247)",
+    "texte": "rgb(24, 24, 27)",
+    "police": "16px",
+    "famille": "system-ui, -apple-system, \"Segoe UI\", Ro",
+    "interligne": "23.2px",
+    "bouton": 36,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(220, 220, 226)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "m",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "off",
+     "data-cb": "off",
+     "data-big": "off",
+     "data-contrast": "off",
+     "data-tint": "marron",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "contrasteAccueil": [
+    {
+     "cible": "button[data-act=\"setupStart\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 10.3pt (13.76px), font wei"
+    },
+    {
+     "cible": ".big",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 13.2pt (17.6px), font weig"
+    },
+    {
+     "cible": "button[data-act=\"agendaPlan\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 12.0pt (16px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"installNow\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 12.0pt (16px), font weight"
+    },
+    {
+     "cible": ".on > .lbl",
+     "msg": "Element has insufficient color contrast of 3.57 (foreground color: #a86f2f, background color: #ececf0, font size: 8.2pt (10.88px), font weig"
+    }
+   ]
+  },
+  {
+   "i": 5,
+   "act": "appear",
+   "k": "tint",
+   "v": "ardoise",
+   "txt": "Ardoise",
+   "capture": "reglage-05-appear-tint-ardoise.jpg",
+   "change": [
+    "attrs"
+   ],
+   "avant": {
+    "fond": "rgb(245, 245, 247)",
+    "texte": "rgb(24, 24, 27)",
+    "police": "16px",
+    "famille": "system-ui, -apple-system, \"Segoe UI\", Ro",
+    "interligne": "23.2px",
+    "bouton": 36,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(220, 220, 226)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "m",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "off",
+     "data-cb": "off",
+     "data-big": "off",
+     "data-contrast": "off",
+     "data-tint": "marron",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresReglages": {
+    "fond": "rgb(245, 245, 247)",
+    "texte": "rgb(24, 24, 27)",
+    "police": "16px",
+    "famille": "system-ui, -apple-system, \"Segoe UI\", Ro",
+    "interligne": "23.2px",
+    "bouton": 36,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(220, 220, 226)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "m",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "off",
+     "data-cb": "off",
+     "data-big": "off",
+     "data-contrast": "off",
+     "data-tint": "ardoise",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresAccueil": {
+    "fond": "rgb(245, 245, 247)",
+    "texte": "rgb(24, 24, 27)",
+    "police": "16px",
+    "famille": "system-ui, -apple-system, \"Segoe UI\", Ro",
+    "interligne": "23.2px",
+    "bouton": 36,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(220, 220, 226)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "m",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "off",
+     "data-cb": "off",
+     "data-big": "off",
+     "data-contrast": "off",
+     "data-tint": "ardoise",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "contrasteAccueil": [
+    {
+     "cible": "button[data-act=\"setupStart\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 10.3pt (13.76px), font wei"
+    },
+    {
+     "cible": ".big",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 13.2pt (17.6px), font weig"
+    },
+    {
+     "cible": "button[data-act=\"agendaPlan\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 12.0pt (16px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"installNow\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 12.0pt (16px), font weight"
+    },
+    {
+     "cible": ".on > .lbl",
+     "msg": "Element has insufficient color contrast of 3.57 (foreground color: #a86f2f, background color: #ececf0, font size: 8.2pt (10.88px), font weig"
+    }
+   ]
+  },
+  {
+   "i": 6,
+   "act": "a11ySize",
+   "k": "",
+   "v": "s",
+   "txt": "Petit",
+   "capture": "reglage-06-a11ySize--s.jpg",
+   "change": [
+    "police",
+    "interligne",
+    "attrs"
+   ],
+   "avant": {
+    "fond": "rgb(245, 245, 247)",
+    "texte": "rgb(24, 24, 27)",
+    "police": "16px",
+    "famille": "system-ui, -apple-system, \"Segoe UI\", Ro",
+    "interligne": "23.2px",
+    "bouton": 36,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(220, 220, 226)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "m",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "off",
+     "data-cb": "off",
+     "data-big": "off",
+     "data-contrast": "off",
+     "data-tint": "ardoise",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresReglages": {
+    "fond": "rgb(245, 245, 247)",
+    "texte": "rgb(24, 24, 27)",
+    "police": "14.5px",
+    "famille": "system-ui, -apple-system, \"Segoe UI\", Ro",
+    "interligne": "21.025px",
+    "bouton": 36,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(220, 220, 226)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "s",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "off",
+     "data-cb": "off",
+     "data-big": "off",
+     "data-contrast": "off",
+     "data-tint": "ardoise",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresAccueil": {
+    "fond": "rgb(245, 245, 247)",
+    "texte": "rgb(24, 24, 27)",
+    "police": "14.5px",
+    "famille": "system-ui, -apple-system, \"Segoe UI\", Ro",
+    "interligne": "21.025px",
+    "bouton": 36,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(220, 220, 226)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "s",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "off",
+     "data-cb": "off",
+     "data-big": "off",
+     "data-contrast": "off",
+     "data-tint": "ardoise",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "contrasteAccueil": [
+    {
+     "cible": "button[data-act=\"setupStart\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 9.4pt (12.47px), font weig"
+    },
+    {
+     "cible": ".big",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 12.0pt (15.95px), font wei"
+    },
+    {
+     "cible": "button[data-act=\"agendaPlan\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 10.9pt (14.5px), font weig"
+    },
+    {
+     "cible": "button[data-act=\"installNow\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 10.9pt (14.5px), font weig"
+    },
+    {
+     "cible": ".on > .lbl",
+     "msg": "Element has insufficient color contrast of 3.57 (foreground color: #a86f2f, background color: #ececf0, font size: 7.4pt (9.86px), font weigh"
+    }
+   ]
+  },
+  {
+   "i": 7,
+   "act": "a11ySize",
+   "k": "",
+   "v": "m",
+   "txt": "Normal",
+   "capture": "reglage-07-a11ySize--m.jpg",
+   "change": [
+    "police",
+    "interligne",
+    "attrs"
+   ],
+   "avant": {
+    "fond": "rgb(245, 245, 247)",
+    "texte": "rgb(24, 24, 27)",
+    "police": "14.5px",
+    "famille": "system-ui, -apple-system, \"Segoe UI\", Ro",
+    "interligne": "21.025px",
+    "bouton": 36,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(220, 220, 226)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "s",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "off",
+     "data-cb": "off",
+     "data-big": "off",
+     "data-contrast": "off",
+     "data-tint": "ardoise",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresReglages": {
+    "fond": "rgb(245, 245, 247)",
+    "texte": "rgb(24, 24, 27)",
+    "police": "16px",
+    "famille": "system-ui, -apple-system, \"Segoe UI\", Ro",
+    "interligne": "23.2px",
+    "bouton": 36,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(220, 220, 226)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "m",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "off",
+     "data-cb": "off",
+     "data-big": "off",
+     "data-contrast": "off",
+     "data-tint": "ardoise",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresAccueil": {
+    "fond": "rgb(245, 245, 247)",
+    "texte": "rgb(24, 24, 27)",
+    "police": "16px",
+    "famille": "system-ui, -apple-system, \"Segoe UI\", Ro",
+    "interligne": "23.2px",
+    "bouton": 36,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(220, 220, 226)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "m",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "off",
+     "data-cb": "off",
+     "data-big": "off",
+     "data-contrast": "off",
+     "data-tint": "ardoise",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "contrasteAccueil": [
+    {
+     "cible": "button[data-act=\"setupStart\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 10.3pt (13.76px), font wei"
+    },
+    {
+     "cible": ".big",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 13.2pt (17.6px), font weig"
+    },
+    {
+     "cible": "button[data-act=\"agendaPlan\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 12.0pt (16px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"installNow\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 12.0pt (16px), font weight"
+    },
+    {
+     "cible": ".on > .lbl",
+     "msg": "Element has insufficient color contrast of 3.57 (foreground color: #a86f2f, background color: #ececf0, font size: 8.2pt (10.88px), font weig"
+    }
+   ]
+  },
+  {
+   "i": 8,
+   "act": "a11ySize",
+   "k": "",
+   "v": "l",
+   "txt": "Grand",
+   "capture": "reglage-08-a11ySize--l.jpg",
+   "change": [
+    "police",
+    "interligne",
+    "attrs"
+   ],
+   "avant": {
+    "fond": "rgb(245, 245, 247)",
+    "texte": "rgb(24, 24, 27)",
+    "police": "16px",
+    "famille": "system-ui, -apple-system, \"Segoe UI\", Ro",
+    "interligne": "23.2px",
+    "bouton": 36,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(220, 220, 226)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "m",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "off",
+     "data-cb": "off",
+     "data-big": "off",
+     "data-contrast": "off",
+     "data-tint": "ardoise",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresReglages": {
+    "fond": "rgb(245, 245, 247)",
+    "texte": "rgb(24, 24, 27)",
+    "police": "18px",
+    "famille": "system-ui, -apple-system, \"Segoe UI\", Ro",
+    "interligne": "26.1px",
+    "bouton": 36,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(220, 220, 226)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "l",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "off",
+     "data-cb": "off",
+     "data-big": "off",
+     "data-contrast": "off",
+     "data-tint": "ardoise",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresAccueil": {
+    "fond": "rgb(245, 245, 247)",
+    "texte": "rgb(24, 24, 27)",
+    "police": "18px",
+    "famille": "system-ui, -apple-system, \"Segoe UI\", Ro",
+    "interligne": "26.1px",
+    "bouton": 36,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(220, 220, 226)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "l",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "off",
+     "data-cb": "off",
+     "data-big": "off",
+     "data-contrast": "off",
+     "data-tint": "ardoise",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "contrasteAccueil": [
+    {
+     "cible": "button[data-act=\"setupStart\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 11.6pt (15.48px), font wei"
+    },
+    {
+     "cible": ".big",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 14.9pt (19.8px), font weig"
+    },
+    {
+     "cible": "button[data-act=\"agendaPlan\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 13.5pt (18px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"installNow\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 13.5pt (18px), font weight"
+    },
+    {
+     "cible": ".on > .lbl",
+     "msg": "Element has insufficient color contrast of 3.57 (foreground color: #a86f2f, background color: #ececf0, font size: 9.2pt (12.24px), font weig"
+    }
+   ]
+  },
+  {
+   "i": 9,
+   "act": "a11ySize",
+   "k": "",
+   "v": "xl",
+   "txt": "Très grand",
+   "capture": "reglage-09-a11ySize--xl.jpg",
+   "change": [
+    "police",
+    "interligne",
+    "attrs"
+   ],
+   "avant": {
+    "fond": "rgb(245, 245, 247)",
+    "texte": "rgb(24, 24, 27)",
+    "police": "18px",
+    "famille": "system-ui, -apple-system, \"Segoe UI\", Ro",
+    "interligne": "26.1px",
+    "bouton": 36,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(220, 220, 226)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "l",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "off",
+     "data-cb": "off",
+     "data-big": "off",
+     "data-contrast": "off",
+     "data-tint": "ardoise",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresReglages": {
+    "fond": "rgb(245, 245, 247)",
+    "texte": "rgb(24, 24, 27)",
+    "police": "20px",
+    "famille": "system-ui, -apple-system, \"Segoe UI\", Ro",
+    "interligne": "29px",
+    "bouton": 36,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(220, 220, 226)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "off",
+     "data-cb": "off",
+     "data-big": "off",
+     "data-contrast": "off",
+     "data-tint": "ardoise",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresAccueil": {
+    "fond": "rgb(245, 245, 247)",
+    "texte": "rgb(24, 24, 27)",
+    "police": "20px",
+    "famille": "system-ui, -apple-system, \"Segoe UI\", Ro",
+    "interligne": "29px",
+    "bouton": 36,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(220, 220, 226)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "off",
+     "data-cb": "off",
+     "data-big": "off",
+     "data-contrast": "off",
+     "data-tint": "ardoise",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "contrasteAccueil": [
+    {
+     "cible": "button[data-act=\"setupStart\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 12.9pt (17.2px), font weig"
+    },
+    {
+     "cible": ".big",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 16.5pt (22px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"agendaPlan\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"installNow\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": ".on > .lbl",
+     "msg": "Element has insufficient color contrast of 3.57 (foreground color: #a86f2f, background color: #ececf0, font size: 9.2pt (12.24px), font weig"
+    }
+   ]
+  },
+  {
+   "i": 10,
+   "act": "a11ySet",
+   "k": "easy",
+   "v": "",
+   "txt": "Lecture facile Police plus lisible, lign",
+   "capture": "reglage-10-a11ySet-easy-Lecture_facile_Polic.jpg",
+   "change": [
+    "famille",
+    "interligne",
+    "attrs"
+   ],
+   "avant": {
+    "fond": "rgb(245, 245, 247)",
+    "texte": "rgb(24, 24, 27)",
+    "police": "20px",
+    "famille": "system-ui, -apple-system, \"Segoe UI\", Ro",
+    "interligne": "29px",
+    "bouton": 36,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(220, 220, 226)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "off",
+     "data-cb": "off",
+     "data-big": "off",
+     "data-contrast": "off",
+     "data-tint": "ardoise",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresReglages": {
+    "fond": "rgb(245, 245, 247)",
+    "texte": "rgb(24, 24, 27)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 36,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(220, 220, 226)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "off",
+     "data-big": "off",
+     "data-contrast": "off",
+     "data-tint": "ardoise",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresAccueil": {
+    "fond": "rgb(245, 245, 247)",
+    "texte": "rgb(24, 24, 27)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 36,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(220, 220, 226)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "off",
+     "data-big": "off",
+     "data-contrast": "off",
+     "data-tint": "ardoise",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "contrasteAccueil": [
+    {
+     "cible": "button[data-act=\"setupStart\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 12.9pt (17.2px), font weig"
+    },
+    {
+     "cible": ".big",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 16.5pt (22px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"agendaPlan\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"installNow\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": ".on > .lbl",
+     "msg": "Element has insufficient color contrast of 3.57 (foreground color: #a86f2f, background color: #ececf0, font size: 9.2pt (12.24px), font weig"
+    }
+   ]
+  },
+  {
+   "i": 11,
+   "act": "a11ySet",
+   "k": "big",
+   "v": "",
+   "txt": "Gros boutons Boutons et cases plus grand",
+   "capture": "reglage-11-a11ySet-big-Gros_boutons_Boutons.jpg",
+   "change": [
+    "bouton",
+    "attrs"
+   ],
+   "avant": {
+    "fond": "rgb(245, 245, 247)",
+    "texte": "rgb(24, 24, 27)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 36,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(220, 220, 226)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "off",
+     "data-big": "off",
+     "data-contrast": "off",
+     "data-tint": "ardoise",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresReglages": {
+    "fond": "rgb(245, 245, 247)",
+    "texte": "rgb(24, 24, 27)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(220, 220, 226)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "off",
+     "data-big": "on",
+     "data-contrast": "off",
+     "data-tint": "ardoise",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresAccueil": {
+    "fond": "rgb(245, 245, 247)",
+    "texte": "rgb(24, 24, 27)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(220, 220, 226)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "off",
+     "data-big": "on",
+     "data-contrast": "off",
+     "data-tint": "ardoise",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "contrasteAccueil": [
+    {
+     "cible": "button[data-act=\"setupStart\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 12.9pt (17.2px), font weig"
+    },
+    {
+     "cible": ".big",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 16.5pt (22px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"agendaPlan\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"installNow\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": ".on > .lbl",
+     "msg": "Element has insufficient color contrast of 3.57 (foreground color: #a86f2f, background color: #ececf0, font size: 9.2pt (12.24px), font weig"
+    }
+   ]
+  },
+  {
+   "i": 12,
+   "act": "a11ySet",
+   "k": "contrast",
+   "v": "",
+   "txt": "Contraste renforcé Textes et bordures bi",
+   "capture": "reglage-12-a11ySet-contrast-Contraste_renforc_Te.jpg",
+   "change": [
+    "fond",
+    "texte",
+    "bord",
+    "attrs"
+   ],
+   "avant": {
+    "fond": "rgb(245, 245, 247)",
+    "texte": "rgb(24, 24, 27)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(220, 220, 226)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "off",
+     "data-big": "on",
+     "data-contrast": "off",
+     "data-tint": "ardoise",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresReglages": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "off",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresAccueil": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "off",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "contrasteAccueil": [
+    {
+     "cible": "button[data-act=\"setupStart\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 12.9pt (17.2px), font weig"
+    },
+    {
+     "cible": ".big",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 16.5pt (22px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"agendaPlan\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"installNow\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": ".on > .lbl",
+     "msg": "Element has insufficient color contrast of 3.7 (foreground color: #a86f2f, background color: #f0f0f0, font size: 9.2pt (12.24px), font weigh"
+    }
+   ]
+  },
+  {
+   "i": 13,
+   "act": "a11ySet",
+   "k": "cb",
+   "v": "",
+   "txt": "Couleurs pour daltonisme Bleu / orange a",
+   "capture": "reglage-13-a11ySet-cb-Couleurs_pour_dalton.jpg",
+   "change": [
+    "attrs"
+   ],
+   "avant": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "off",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresReglages": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresAccueil": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "contrasteAccueil": [
+    {
+     "cible": "button[data-act=\"setupStart\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 12.9pt (17.2px), font weig"
+    },
+    {
+     "cible": ".big",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 16.5pt (22px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"agendaPlan\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"installNow\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": ".on > .lbl",
+     "msg": "Element has insufficient color contrast of 3.7 (foreground color: #a86f2f, background color: #f0f0f0, font size: 9.2pt (12.24px), font weigh"
+    }
+   ]
+  },
+  {
+   "i": 14,
+   "act": "appear",
+   "k": "vibe",
+   "v": "classique",
+   "txt": "Classique Sobre et lisible",
+   "capture": "reglage-14-appear-vibe-classique.jpg",
+   "change": [],
+   "avant": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresReglages": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresAccueil": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "contrasteAccueil": [
+    {
+     "cible": "button[data-act=\"setupStart\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 12.9pt (17.2px), font weig"
+    },
+    {
+     "cible": ".big",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 16.5pt (22px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"agendaPlan\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"installNow\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": ".on > .lbl",
+     "msg": "Element has insufficient color contrast of 3.7 (foreground color: #a86f2f, background color: #f0f0f0, font size: 9.2pt (12.24px), font weigh"
+    }
+   ]
+  },
+  {
+   "i": 15,
+   "act": "appear",
+   "k": "vibe",
+   "v": "chaleureux",
+   "txt": "Chaleureux Tons chauds, tout en douceur",
+   "capture": "reglage-15-appear-vibe-chaleureux.jpg",
+   "change": [
+    "accent",
+    "bord",
+    "attrs"
+   ],
+   "avant": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#a86f2f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "classique",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresReglages": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#c0592f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "color(srgb 0.266353 0.217882 0.198118)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "chaleureux",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresAccueil": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#c0592f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "chaleureux",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "contrasteAccueil": [
+    {
+     "cible": "button[data-act=\"setupStart\"]",
+     "msg": "Element has insufficient color contrast of 4.45 (foreground color: #ffffff, background color: #c0592f, font size: 12.9pt (17.2px), font weig"
+    },
+    {
+     "cible": ".big",
+     "msg": "Element has insufficient color contrast of 4.45 (foreground color: #ffffff, background color: #c0592f, font size: 16.5pt (22px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"agendaPlan\"]",
+     "msg": "Element has insufficient color contrast of 4.45 (foreground color: #ffffff, background color: #c0592f, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"installNow\"]",
+     "msg": "Element has insufficient color contrast of 4.45 (foreground color: #ffffff, background color: #c0592f, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": ".on > .lbl",
+     "msg": "Element has insufficient color contrast of 3.91 (foreground color: #c0592f, background color: #f0f0f0, font size: 9.2pt (12.24px), font weig"
+    }
+   ]
+  },
+  {
+   "i": 16,
+   "act": "appear",
+   "k": "vibe",
+   "v": "muscu",
+   "txt": "Salle de muscu Noir, rouge, énergique",
+   "capture": "reglage-16-appear-vibe-muscu.jpg",
+   "change": [
+    "accent",
+    "bord",
+    "attrs"
+   ],
+   "avant": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#c0592f",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "color(srgb 0.266353 0.217882 0.198118)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "chaleureux",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresReglages": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#cf2419",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "color(srgb 0.628235 0.158824 0.128627) rgb(51, 51, 51) rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "muscu",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresAccueil": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#cf2419",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "muscu",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "contrasteAccueil": []
+  },
+  {
+   "i": 17,
+   "act": "appear",
+   "k": "vibe",
+   "v": "nature",
+   "txt": "Grand air Vert forêt, esprit falaise",
+   "capture": "reglage-17-appear-vibe-nature.jpg",
+   "change": [
+    "accent",
+    "bord",
+    "attrs"
+   ],
+   "avant": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#cf2419",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "color(srgb 0.628235 0.158824 0.128627) rgb(51, 51, 51) rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "muscu",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresReglages": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#3d7a37",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "nature",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresAccueil": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#3d7a37",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "nature",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "contrasteAccueil": []
+  },
+  {
+   "i": 18,
+   "act": "appear",
+   "k": "vibe",
+   "v": "minimal",
+   "txt": "Minimal Épuré, sans effets",
+   "capture": "reglage-18-appear-vibe-minimal.jpg",
+   "change": [
+    "accent",
+    "attrs"
+   ],
+   "avant": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#3d7a37",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "nature",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresReglages": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#111",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "minimal",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresAccueil": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#111",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "minimal",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "contrasteAccueil": []
+  },
+  {
+   "i": 19,
+   "act": "appear",
+   "k": "vibe",
+   "v": "neon",
+   "txt": "Néon Sombre et lumineux",
+   "capture": "reglage-19-appear-vibe-neon.jpg",
+   "change": [
+    "accent",
+    "attrs"
+   ],
+   "avant": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#111",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "minimal",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresReglages": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#6a1bff",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresAccueil": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#6a1bff",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "contrasteAccueil": []
+  },
+  {
+   "i": 20,
+   "act": "appearColor",
+   "k": "",
+   "v": "#d4a056",
+   "txt": "",
+   "capture": "reglage-20-appearColor--_d4a056.jpg",
+   "change": [
+    "accent",
+    "attrs"
+   ],
+   "avant": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#6a1bff",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full"
+    }
+   },
+   "apresReglages": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#d4a056",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full",
+     "style": "--accent: #d4a056;"
+    }
+   },
+   "apresAccueil": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#d4a056",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full",
+     "style": "--accent: #d4a056;"
+    }
+   },
+   "contrasteAccueil": [
+    {
+     "cible": "button[data-act=\"setupStart\"]",
+     "msg": "Element has insufficient color contrast of 2.34 (foreground color: #ffffff, background color: #d4a056, font size: 12.9pt (17.2px), font weig"
+    },
+    {
+     "cible": ".big",
+     "msg": "Element has insufficient color contrast of 2.34 (foreground color: #ffffff, background color: #d4a056, font size: 16.5pt (22px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"agendaPlan\"]",
+     "msg": "Element has insufficient color contrast of 2.34 (foreground color: #ffffff, background color: #d4a056, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"installNow\"]",
+     "msg": "Element has insufficient color contrast of 2.34 (foreground color: #ffffff, background color: #d4a056, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": ".on > .lbl",
+     "msg": "Element has insufficient color contrast of 2.05 (foreground color: #d4a056, background color: #f0f0f0, font size: 9.2pt (12.24px), font weig"
+    }
+   ]
+  },
+  {
+   "i": 21,
+   "act": "appearColor",
+   "k": "",
+   "v": "#5fa8d3",
+   "txt": "",
+   "capture": "reglage-21-appearColor--_5fa8d3.jpg",
+   "change": [
+    "accent",
+    "attrs"
+   ],
+   "avant": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#d4a056",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full",
+     "style": "--accent: #d4a056;"
+    }
+   },
+   "apresReglages": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#5fa8d3",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full",
+     "style": "--accent: #5fa8d3;"
+    }
+   },
+   "apresAccueil": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#5fa8d3",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full",
+     "style": "--accent: #5fa8d3;"
+    }
+   },
+   "contrasteAccueil": [
+    {
+     "cible": "button[data-act=\"setupStart\"]",
+     "msg": "Element has insufficient color contrast of 2.61 (foreground color: #ffffff, background color: #5fa8d3, font size: 12.9pt (17.2px), font weig"
+    },
+    {
+     "cible": ".big",
+     "msg": "Element has insufficient color contrast of 2.61 (foreground color: #ffffff, background color: #5fa8d3, font size: 16.5pt (22px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"agendaPlan\"]",
+     "msg": "Element has insufficient color contrast of 2.61 (foreground color: #ffffff, background color: #5fa8d3, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"installNow\"]",
+     "msg": "Element has insufficient color contrast of 2.61 (foreground color: #ffffff, background color: #5fa8d3, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": ".on > .lbl",
+     "msg": "Element has insufficient color contrast of 2.29 (foreground color: #5fa8d3, background color: #f0f0f0, font size: 9.2pt (12.24px), font weig"
+    }
+   ]
+  },
+  {
+   "i": 22,
+   "act": "appearColor",
+   "k": "",
+   "v": "#5cb87a",
+   "txt": "",
+   "capture": "reglage-22-appearColor--_5cb87a.jpg",
+   "change": [
+    "accent",
+    "attrs"
+   ],
+   "avant": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#5fa8d3",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full",
+     "style": "--accent: #5fa8d3;"
+    }
+   },
+   "apresReglages": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#5cb87a",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full",
+     "style": "--accent: #5cb87a;"
+    }
+   },
+   "apresAccueil": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#5cb87a",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full",
+     "style": "--accent: #5cb87a;"
+    }
+   },
+   "contrasteAccueil": [
+    {
+     "cible": "button[data-act=\"setupStart\"]",
+     "msg": "Element has insufficient color contrast of 2.44 (foreground color: #ffffff, background color: #5cb87a, font size: 12.9pt (17.2px), font weig"
+    },
+    {
+     "cible": ".big",
+     "msg": "Element has insufficient color contrast of 2.44 (foreground color: #ffffff, background color: #5cb87a, font size: 16.5pt (22px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"agendaPlan\"]",
+     "msg": "Element has insufficient color contrast of 2.44 (foreground color: #ffffff, background color: #5cb87a, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"installNow\"]",
+     "msg": "Element has insufficient color contrast of 2.44 (foreground color: #ffffff, background color: #5cb87a, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": ".on > .lbl",
+     "msg": "Element has insufficient color contrast of 2.14 (foreground color: #5cb87a, background color: #f0f0f0, font size: 9.2pt (12.24px), font weig"
+    }
+   ]
+  },
+  {
+   "i": 23,
+   "act": "appearColor",
+   "k": "",
+   "v": "#ef6f5e",
+   "txt": "",
+   "capture": "reglage-23-appearColor--_ef6f5e.jpg",
+   "change": [
+    "accent",
+    "attrs"
+   ],
+   "avant": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#5cb87a",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full",
+     "style": "--accent: #5cb87a;"
+    }
+   },
+   "apresReglages": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#ef6f5e",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full",
+     "style": "--accent: #ef6f5e;"
+    }
+   },
+   "apresAccueil": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#ef6f5e",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full",
+     "style": "--accent: #ef6f5e;"
+    }
+   },
+   "contrasteAccueil": [
+    {
+     "cible": "button[data-act=\"setupStart\"]",
+     "msg": "Element has insufficient color contrast of 2.95 (foreground color: #ffffff, background color: #ef6f5e, font size: 12.9pt (17.2px), font weig"
+    },
+    {
+     "cible": ".big",
+     "msg": "Element has insufficient color contrast of 2.95 (foreground color: #ffffff, background color: #ef6f5e, font size: 16.5pt (22px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"agendaPlan\"]",
+     "msg": "Element has insufficient color contrast of 2.95 (foreground color: #ffffff, background color: #ef6f5e, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"installNow\"]",
+     "msg": "Element has insufficient color contrast of 2.95 (foreground color: #ffffff, background color: #ef6f5e, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": ".on > .lbl",
+     "msg": "Element has insufficient color contrast of 2.59 (foreground color: #ef6f5e, background color: #f0f0f0, font size: 9.2pt (12.24px), font weig"
+    }
+   ]
+  },
+  {
+   "i": 24,
+   "act": "appearColor",
+   "k": "",
+   "v": "#a78bfa",
+   "txt": "",
+   "capture": "reglage-24-appearColor--_a78bfa.jpg",
+   "change": [
+    "accent",
+    "attrs"
+   ],
+   "avant": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#ef6f5e",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full",
+     "style": "--accent: #ef6f5e;"
+    }
+   },
+   "apresReglages": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#a78bfa",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full",
+     "style": "--accent: #a78bfa;"
+    }
+   },
+   "apresAccueil": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#a78bfa",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full",
+     "style": "--accent: #a78bfa;"
+    }
+   },
+   "contrasteAccueil": [
+    {
+     "cible": "button[data-act=\"setupStart\"]",
+     "msg": "Element has insufficient color contrast of 2.72 (foreground color: #ffffff, background color: #a78bfa, font size: 12.9pt (17.2px), font weig"
+    },
+    {
+     "cible": ".big",
+     "msg": "Element has insufficient color contrast of 2.72 (foreground color: #ffffff, background color: #a78bfa, font size: 16.5pt (22px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"agendaPlan\"]",
+     "msg": "Element has insufficient color contrast of 2.72 (foreground color: #ffffff, background color: #a78bfa, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"installNow\"]",
+     "msg": "Element has insufficient color contrast of 2.72 (foreground color: #ffffff, background color: #a78bfa, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": ".on > .lbl",
+     "msg": "Element has insufficient color contrast of 2.38 (foreground color: #a78bfa, background color: #f0f0f0, font size: 9.2pt (12.24px), font weig"
+    }
+   ]
+  },
+  {
+   "i": 25,
+   "act": "appearColor",
+   "k": "",
+   "v": "#f472b6",
+   "txt": "",
+   "capture": "reglage-25-appearColor--_f472b6.jpg",
+   "change": [
+    "accent",
+    "attrs"
+   ],
+   "avant": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#a78bfa",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full",
+     "style": "--accent: #a78bfa;"
+    }
+   },
+   "apresReglages": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#f472b6",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full",
+     "style": "--accent: #f472b6;"
+    }
+   },
+   "apresAccueil": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#f472b6",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full",
+     "style": "--accent: #f472b6;"
+    }
+   },
+   "contrasteAccueil": [
+    {
+     "cible": "button[data-act=\"setupStart\"]",
+     "msg": "Element has insufficient color contrast of 2.64 (foreground color: #ffffff, background color: #f472b6, font size: 12.9pt (17.2px), font weig"
+    },
+    {
+     "cible": ".big",
+     "msg": "Element has insufficient color contrast of 2.64 (foreground color: #ffffff, background color: #f472b6, font size: 16.5pt (22px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"agendaPlan\"]",
+     "msg": "Element has insufficient color contrast of 2.64 (foreground color: #ffffff, background color: #f472b6, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"installNow\"]",
+     "msg": "Element has insufficient color contrast of 2.64 (foreground color: #ffffff, background color: #f472b6, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": ".on > .lbl",
+     "msg": "Element has insufficient color contrast of 2.32 (foreground color: #f472b6, background color: #f0f0f0, font size: 9.2pt (12.24px), font weig"
+    }
+   ]
+  },
+  {
+   "i": 26,
+   "act": "appearColor",
+   "k": "",
+   "v": "#ffd60a",
+   "txt": "",
+   "capture": "reglage-26-appearColor--_ffd60a.jpg",
+   "change": [
+    "accent",
+    "attrs"
+   ],
+   "avant": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#f472b6",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full",
+     "style": "--accent: #f472b6;"
+    }
+   },
+   "apresReglages": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#ffd60a",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full",
+     "style": "--accent: #ffd60a;"
+    }
+   },
+   "apresAccueil": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#ffd60a",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full",
+     "style": "--accent: #ffd60a;"
+    }
+   },
+   "contrasteAccueil": [
+    {
+     "cible": "button[data-act=\"setupStart\"]",
+     "msg": "Element has insufficient color contrast of 1.41 (foreground color: #ffffff, background color: #ffd60a, font size: 12.9pt (17.2px), font weig"
+    },
+    {
+     "cible": ".big",
+     "msg": "Element has insufficient color contrast of 1.41 (foreground color: #ffffff, background color: #ffd60a, font size: 16.5pt (22px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"agendaPlan\"]",
+     "msg": "Element has insufficient color contrast of 1.41 (foreground color: #ffffff, background color: #ffd60a, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"installNow\"]",
+     "msg": "Element has insufficient color contrast of 1.41 (foreground color: #ffffff, background color: #ffd60a, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": ".on > .lbl",
+     "msg": "Element has insufficient color contrast of 1.23 (foreground color: #ffd60a, background color: #f0f0f0, font size: 9.2pt (12.24px), font weig"
+    }
+   ]
+  },
+  {
+   "i": 27,
+   "act": "appear",
+   "k": "density",
+   "v": "compact",
+   "txt": "Serré",
+   "capture": "reglage-27-appear-density-compact.jpg",
+   "change": [
+    "attrs"
+   ],
+   "avant": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#ffd60a",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full",
+     "style": "--accent: #ffd60a;"
+    }
+   },
+   "apresReglages": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#ffd60a",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "compact",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full",
+     "style": "--accent: #ffd60a;"
+    }
+   },
+   "apresAccueil": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#ffd60a",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "compact",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full",
+     "style": "--accent: #ffd60a;"
+    }
+   },
+   "contrasteAccueil": [
+    {
+     "cible": "button[data-act=\"setupStart\"]",
+     "msg": "Element has insufficient color contrast of 1.41 (foreground color: #ffffff, background color: #ffd60a, font size: 12.9pt (17.2px), font weig"
+    },
+    {
+     "cible": ".big",
+     "msg": "Element has insufficient color contrast of 1.41 (foreground color: #ffffff, background color: #ffd60a, font size: 16.5pt (22px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"agendaPlan\"]",
+     "msg": "Element has insufficient color contrast of 1.41 (foreground color: #ffffff, background color: #ffd60a, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"installNow\"]",
+     "msg": "Element has insufficient color contrast of 1.41 (foreground color: #ffffff, background color: #ffd60a, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": ".on > .lbl",
+     "msg": "Element has insufficient color contrast of 1.23 (foreground color: #ffd60a, background color: #f0f0f0, font size: 9.2pt (12.24px), font weig"
+    }
+   ]
+  },
+  {
+   "i": 28,
+   "act": "appear",
+   "k": "density",
+   "v": "normal",
+   "txt": "Normal",
+   "capture": "reglage-28-appear-density-normal.jpg",
+   "change": [
+    "attrs"
+   ],
+   "avant": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#ffd60a",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "compact",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full",
+     "style": "--accent: #ffd60a;"
+    }
+   },
+   "apresReglages": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#ffd60a",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full",
+     "style": "--accent: #ffd60a;"
+    }
+   },
+   "apresAccueil": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#ffd60a",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full",
+     "style": "--accent: #ffd60a;"
+    }
+   },
+   "contrasteAccueil": [
+    {
+     "cible": "button[data-act=\"setupStart\"]",
+     "msg": "Element has insufficient color contrast of 1.41 (foreground color: #ffffff, background color: #ffd60a, font size: 12.9pt (17.2px), font weig"
+    },
+    {
+     "cible": ".big",
+     "msg": "Element has insufficient color contrast of 1.41 (foreground color: #ffffff, background color: #ffd60a, font size: 16.5pt (22px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"agendaPlan\"]",
+     "msg": "Element has insufficient color contrast of 1.41 (foreground color: #ffffff, background color: #ffd60a, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"installNow\"]",
+     "msg": "Element has insufficient color contrast of 1.41 (foreground color: #ffffff, background color: #ffd60a, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": ".on > .lbl",
+     "msg": "Element has insufficient color contrast of 1.23 (foreground color: #ffd60a, background color: #f0f0f0, font size: 9.2pt (12.24px), font weig"
+    }
+   ]
+  },
+  {
+   "i": 29,
+   "act": "appear",
+   "k": "density",
+   "v": "airy",
+   "txt": "Aéré",
+   "capture": "reglage-29-appear-density-airy.jpg",
+   "change": [
+    "attrs"
+   ],
+   "avant": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#ffd60a",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "normal",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full",
+     "style": "--accent: #ffd60a;"
+    }
+   },
+   "apresReglages": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#ffd60a",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "airy",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full",
+     "style": "--accent: #ffd60a;"
+    }
+   },
+   "apresAccueil": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#ffd60a",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "airy",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full",
+     "style": "--accent: #ffd60a;"
+    }
+   },
+   "contrasteAccueil": [
+    {
+     "cible": "button[data-act=\"setupStart\"]",
+     "msg": "Element has insufficient color contrast of 1.41 (foreground color: #ffffff, background color: #ffd60a, font size: 12.9pt (17.2px), font weig"
+    },
+    {
+     "cible": ".big",
+     "msg": "Element has insufficient color contrast of 1.41 (foreground color: #ffffff, background color: #ffd60a, font size: 16.5pt (22px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"agendaPlan\"]",
+     "msg": "Element has insufficient color contrast of 1.41 (foreground color: #ffffff, background color: #ffd60a, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"installNow\"]",
+     "msg": "Element has insufficient color contrast of 1.41 (foreground color: #ffffff, background color: #ffd60a, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": ".on > .lbl",
+     "msg": "Element has insufficient color contrast of 1.23 (foreground color: #ffd60a, background color: #f0f0f0, font size: 9.2pt (12.24px), font weig"
+    }
+   ]
+  },
+  {
+   "i": 30,
+   "act": "appear",
+   "k": "motion",
+   "v": "on",
+   "txt": "Oui",
+   "capture": "reglage-30-appear-motion-on.jpg",
+   "change": [],
+   "avant": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#ffd60a",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "airy",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full",
+     "style": "--accent: #ffd60a;"
+    }
+   },
+   "apresReglages": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#ffd60a",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "airy",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full",
+     "style": "--accent: #ffd60a;"
+    }
+   },
+   "apresAccueil": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#ffd60a",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "airy",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full",
+     "style": "--accent: #ffd60a;"
+    }
+   },
+   "contrasteAccueil": [
+    {
+     "cible": "button[data-act=\"setupStart\"]",
+     "msg": "Element has insufficient color contrast of 1.41 (foreground color: #ffffff, background color: #ffd60a, font size: 12.9pt (17.2px), font weig"
+    },
+    {
+     "cible": ".big",
+     "msg": "Element has insufficient color contrast of 1.41 (foreground color: #ffffff, background color: #ffd60a, font size: 16.5pt (22px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"agendaPlan\"]",
+     "msg": "Element has insufficient color contrast of 1.41 (foreground color: #ffffff, background color: #ffd60a, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"installNow\"]",
+     "msg": "Element has insufficient color contrast of 1.41 (foreground color: #ffffff, background color: #ffd60a, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": ".on > .lbl",
+     "msg": "Element has insufficient color contrast of 1.23 (foreground color: #ffd60a, background color: #f0f0f0, font size: 9.2pt (12.24px), font weig"
+    }
+   ]
+  },
+  {
+   "i": 31,
+   "act": "appear",
+   "k": "motion",
+   "v": "off",
+   "txt": "Non",
+   "capture": "reglage-31-appear-motion-off.jpg",
+   "change": [
+    "attrs"
+   ],
+   "avant": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#ffd60a",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "airy",
+     "data-motion": "on",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full",
+     "style": "--accent: #ffd60a;"
+    }
+   },
+   "apresReglages": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#ffd60a",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "airy",
+     "data-motion": "off",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full",
+     "style": "--accent: #ffd60a;"
+    }
+   },
+   "apresAccueil": {
+    "fond": "rgb(255, 255, 255)",
+    "texte": "rgb(0, 0, 0)",
+    "police": "20px",
+    "famille": "Verdana, \"Atkinson Hyperlegible\", Tahoma",
+    "interligne": "33px",
+    "bouton": 52,
+    "accent": "#ffd60a",
+    "carte": "rgb(255, 255, 255)",
+    "bord": "rgb(51, 51, 51)",
+    "anim": "0s",
+    "attrs": {
+     "lang": "fr",
+     "data-mode": "light",
+     "data-palette": "gres",
+     "data-shape": "squircle",
+     "data-radius": "soft",
+     "data-size": "xl",
+     "data-density": "airy",
+     "data-motion": "off",
+     "data-easy": "on",
+     "data-cb": "on",
+     "data-big": "on",
+     "data-contrast": "on",
+     "data-tint": "ardoise",
+     "data-vibe": "neon",
+     "data-app-icon": "gold",
+     "data-install-icon": "gold",
+     "data-interface": "simple",
+     "data-help": "full",
+     "style": "--accent: #ffd60a;"
+    }
+   },
+   "contrasteAccueil": [
+    {
+     "cible": "button[data-act=\"setupStart\"]",
+     "msg": "Element has insufficient color contrast of 1.41 (foreground color: #ffffff, background color: #ffd60a, font size: 12.9pt (17.2px), font weig"
+    },
+    {
+     "cible": ".big",
+     "msg": "Element has insufficient color contrast of 1.41 (foreground color: #ffffff, background color: #ffd60a, font size: 16.5pt (22px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"agendaPlan\"]",
+     "msg": "Element has insufficient color contrast of 1.41 (foreground color: #ffffff, background color: #ffd60a, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": "button[data-act=\"installNow\"]",
+     "msg": "Element has insufficient color contrast of 1.41 (foreground color: #ffffff, background color: #ffd60a, font size: 15.0pt (20px), font weight"
+    },
+    {
+     "cible": ".on > .lbl",
+     "msg": "Element has insufficient color contrast of 1.23 (foreground color: #ffd60a, background color: #f0f0f0, font size: 9.2pt (12.24px), font weig"
+    }
+   ]
+  }
+ ],
+ "erreursPage": []
+}

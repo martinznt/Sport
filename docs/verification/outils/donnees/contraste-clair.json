@@ -1,0 +1,189 @@
+[
+ {
+  "couleurs": "#a86f2f sur #ececf0 = 3.57 (attendu 4.5:1)",
+  "pages": 42,
+  "listePages": [
+   "#/home",
+   "#/progress",
+   "#/library",
+   "#/profile",
+   "#/progress/summary",
+   "#/progress/history",
+   "#/progress/records",
+   "#/progress/timeline",
+   "#/progress/journal",
+   "#/progress/analyses",
+   "#/progress/lab",
+   "#/home/dash",
+   "#/home/cal",
+   "#/home/setup",
+   "#/library/home",
+   "#/library/seances",
+   "#/library/common",
+   "#/library/common-detail",
+   "#/library/import",
+   "#/library/generate",
+   "#/library/climbplan",
+   "#/library/stretch",
+   "#/library/search",
+   "#/library/best",
+   "#/library/catalog",
+   "#/library/moments",
+   "#/library/shared-edit",
+   "#/profile/phases",
+   "#/profile/memory",
+   "#/profile/bilan",
+   "#/profile/analyse",
+   "#/profile/body",
+   "#/profile/understand",
+   "#/profile/map",
+   "#/profile/activities",
+   "#/profile/perfs",
+   "#/profile/climbing",
+   "#/profile/goals",
+   "#/profile/equipment",
+   "#/profile/public",
+   "#/profile/mine",
+   "#/profile/goal"
+  ],
+  "exemples": [
+   "lbl « Accueil »",
+   "lbl « Progrès »",
+   "lbl « Séances »",
+   "lbl « Profil »"
+  ]
+ },
+ {
+  "couleurs": "#ffffff sur #a86f2f = 4.21 (attendu 4.5:1)",
+  "pages": 36,
+  "listePages": [
+   "#/home",
+   "#/progress",
+   "#/library",
+   "#/progress/summary",
+   "#/progress/history",
+   "#/progress/records",
+   "#/progress/timeline",
+   "#/progress/journal",
+   "#/progress/lab",
+   "#/home/dash",
+   "#/home/cal",
+   "#/library/home",
+   "#/library/seances",
+   "#/library/common",
+   "#/library/import",
+   "#/library/generate",
+   "#/library/climbplan",
+   "#/library/stretch",
+   "#/library/catalog",
+   "#/library/moments",
+   "#/library/shared-edit",
+   "#/profile/phases",
+   "#/profile/bilan",
+   "#/profile/body",
+   "#/profile/perfs",
+   "#/profile/climbing",
+   "#/profile/goals",
+   "#/profile/equipment",
+   "#/profile/public",
+   "#/settings/main",
+   "#/settings/help",
+   "#/settings/data",
+   "#/settings/sync",
+   "#/settings/updates",
+   "#/settings/bug",
+   "#/settings/admin"
+  ],
+  "exemples": [
+   "btn sm pri « Compléter »",
+   "btn pri big « Créer une séance »",
+   "btn pri « ＋ Planifier une activité »",
+   "btn pri « 📲 Installer »"
+  ]
+ },
+ {
+  "couleurs": "#a86f2f sur #f5f5f7 = 3.87 (attendu 4.5:1)",
+  "pages": 12,
+  "listePages": [
+   "#/progress",
+   "#/profile",
+   "#/progress/summary",
+   "#/progress/records",
+   "#/home/cal",
+   "#/library/home",
+   "#/library/shared-edit",
+   "#/profile/body",
+   "#/profile/activities",
+   "#/profile/perfs",
+   "#/profile/goals",
+   "#/profile/goal"
+  ],
+  "exemples": [
+   "kicker « JOURNAL ET ANALYSES »",
+   "kicker « MON ENTRAÎNEMENT »",
+   "kicker « MON CORPS ET MES RÉSULTATS »",
+   "kicker « MES RÉPONSES ET MON PARTAGE »"
+  ]
+ },
+ {
+  "couleurs": "#a86f2f sur #ffffff = 4.21 (attendu 4.5:1)",
+  "pages": 7,
+  "listePages": [
+   "#/library/generate",
+   "#/library/climbplan",
+   "#/library/catalog",
+   "#/profile/bilan",
+   "#/profile/mine",
+   "#/settings/help",
+   "#/settings/updates"
+  ],
+  "exemples": [
+   "kicker « JE ME SENS »",
+   "kicker « JE VEUX UNE SÉANCE »",
+   "kicker « 1 · QUEL SPORT ? »",
+   "kicker « 2 · COMBIEN DE TEMPS ? »"
+  ]
+ },
+ {
+  "couleurs": "#d4a94f sur #ffffff = 2.19 (attendu 4.5:1)",
+  "pages": 2,
+  "listePages": [
+   "#/profile/map",
+   "#/settings/notifs"
+  ],
+  "exemples": [
+   "tag warn « à renforcer »",
+   "small warn-t « Les notifications sont bloquées pour ce  »"
+  ]
+ },
+ {
+  "couleurs": "#7fae7a sur #ffffff = 2.54 (attendu 4.5:1)",
+  "pages": 1,
+  "listePages": [
+   "#/profile/map"
+  ],
+  "exemples": [
+   "tag ok « solide »"
+  ]
+ },
+ {
+  "couleurs": "#7ea3b8 sur #ffffff = 2.68 (attendu 4.5:1)",
+  "pages": 1,
+  "listePages": [
+   "#/profile/map"
+  ],
+  "exemples": [
+   "tag info « en développement »"
+  ]
+ },
+ {
+  "couleurs": "#a86f2f sur #f6f1ea = 3.75 (attendu 4.5:1)",
+  "pages": 1,
+  "listePages": [
+   "#/settings/notifs"
+  ],
+  "exemples": [
+   "b « Icône et image des notifications »"
+  ]
+ }
+]

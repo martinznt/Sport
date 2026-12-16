@@ -130,3 +130,18 @@ Tu reprends un de mes sites web. Je ne suis pas développeur : réponds en fran�
 - 2026-12-11 — S16 : plus aucun bouton « Plus », contrôlé sur toutes les pages (8.41.0).
 - 2026-12-12 — S18 : Administration comme le Livre de recettes (6 réglages = 6 pages avec sommaire, carte par compte avec blocage d’accès, nouveau mot de passe et renommage, signalements et demandes ensemble, « Montrer », éditeur de page à glisser au doigt) (8.43.0).
 - 2026-12-11 — S17 : ergonomie complète (barre du bas pleine largeur, plus de blocs à dérouler, Administration en 6 rubriques, « Pour commencer », bulles « ? », « Trouver mon objectif », barre du bas réglable par les admins) ; analyse et sources : `docs/passation/ERGONOMIE_2026-12-11.md` (8.42.0).
+
+## Vérification indépendante
+
+Méthode et règles : [docs/verification/LISEZ-MOI.md](docs/verification/LISEZ-MOI.md) ; plan complet : [docs/verification/PLAN.md](docs/verification/PLAN.md) ; point d'arrêt : [docs/verification/POINT_ARRET.md](docs/verification/POINT_ARRET.md).
+Chaque étape est une conversation courte qui se termine par un fichier dans `docs/verification/`. Aucune correction avant V3 validée et V6 écrit.
+
+- [x] **V0 — Installer la méthode dans le dépôt** (cette demande de fusion).
+- [x] **V1 — Inventaire complet** (fait le 16/12, 2 789 éléments) : `docs/verification/INVENTAIRE.md` (tous les fichiers, écrans, réglages, boutons, routes ; numéros S-001…).
+- [x] **V2 — Exigences et questions groupées** (16/12 ; réponses de Martin reçues le 16/12) : `docs/verification/EXIGENCES_VERIF.md` + un seul message de questions à Martin.
+- [x] **V3 — Rangement (grosses entrées, doublons, fonctions mal placées)** (16/12 ; validé par Martin avec ses changements, à confirmer en Q8 de CONSTATS.md) : `docs/verification/RANGEMENT_AVANT_APRES.md`, à valider par Martin avant tout code.
+- [x] **V4 — Contenu métier** (séances ; fait le 16/12, 513 séances contrôlées) : `docs/verification/CONTENU_METIER.md`.
+- [x] **V5 — Affichage, aperçus et accessibilité** (fait le 16/12, 2 thèmes, 360 px) : `docs/verification/AFFICHAGE_ACCESSIBILITE.md`.
+- [ ] **V6 — Tableau des constats** (écrit le 16/12 : 0 P0, 27 P1, 26 P2 ; décisions de Martin attendues) : `docs/verification/CONSTATS.md`.
+- [ ] **V7 — Corrections par petits lots** (une branche `claude/verif-sport-<lot>` et une demande « ✅ À FUSIONNER » par lot).
+- [ ] **V8 — Re-contrôle indépendant** : `docs/verification/RECONTROLE.md` (conversation neuve).
