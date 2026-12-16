@@ -1,0 +1,1307 @@
+[
+ {
+  "file": "worker.js",
+  "line": 414,
+  "path": "/api/version",
+  "kind": "exacte",
+  "method": "?",
+  "zone": "principal",
+  "txt": "if (p === '/api/version') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 425,
+  "path": "/api/changes",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "principal",
+  "txt": "if (p === '/api/changes' && m === 'GET') return changesRoute(env);"
+ },
+ {
+  "file": "worker.js",
+  "line": 426,
+  "path": "/api/move",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "principal",
+  "txt": "if (p === '/api/move' && m === 'GET') return json({ ok: true, to: moveTarget(env, url) });"
+ },
+ {
+  "file": "worker.js",
+  "line": 427,
+  "path": "/api/health",
+  "kind": "exacte",
+  "method": "?",
+  "zone": "principal",
+  "txt": "if (p === '/api/health') return json({ ok: true, db: !!env.DB, version: APP_VERSION, build: buildId(env), inviteRequired"
+ },
+ {
+  "file": "worker.js",
+  "line": 442,
+  "path": "/api/maintenance/status",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "principal",
+  "txt": "if (p === '/api/maintenance/status' && m === 'GET') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 446,
+  "path": "/api/maintenance/notify",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/maintenance/notify' && m === 'POST') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 453,
+  "path": "/api/maintenance/unlock",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/maintenance/unlock' && m === 'POST') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 464,
+  "path": "/api/global",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "principal",
+  "txt": "if (p === '/api/global' && m === 'GET') return globalList(env, await viewerOf(request, env));"
+ },
+ {
+  "file": "worker.js",
+  "line": 467,
+  "path": "/api/sources/passages",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "principal",
+  "txt": "if (p === '/api/sources/passages' && m === 'GET') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 483,
+  "path": "/api/auth/register",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/auth/register' && m === 'POST') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 487,
+  "path": "/api/auth/login",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/auth/login' && m === 'POST') { try { return await login(request, env, secure); } catch (e) { if (e?.stat"
+ },
+ {
+  "file": "worker.js",
+  "line": 488,
+  "path": "/api/auth/logout",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/auth/logout' && m === 'POST') return logout(request, env, secure);"
+ },
+ {
+  "file": "worker.js",
+  "line": 489,
+  "path": "/api/handoff",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/handoff' && m === 'POST') { try { return await handoffCreate(request, env); } catch (e) { if (e?.status "
+ },
+ {
+  "file": "worker.js",
+  "line": 490,
+  "path": "/api/handoff/peek",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/handoff/peek' && m === 'POST') return handoffPeek(request, env);"
+ },
+ {
+  "file": "worker.js",
+  "line": 491,
+  "path": "/api/handoff/claim",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/handoff/claim' && m === 'POST') return handoffClaim(request, env, secure);"
+ },
+ {
+  "file": "worker.js",
+  "line": 492,
+  "path": "/api/push/key",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "principal",
+  "txt": "if (p === '/api/push/key' && m === 'GET') return json({ ok: true, key: (await vapid(env)).pub });"
+ },
+ {
+  "file": "worker.js",
+  "line": 493,
+  "path": "/api/push/message",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "principal",
+  "txt": "if (p === '/api/push/message' && m === 'GET') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 499,
+  "path": "/api/public/…",
+  "kind": "préfixe",
+  "method": "GET",
+  "zone": "principal",
+  "txt": "if (p.startsWith('/api/public/') && m === 'GET') return publicRoute(env, url, await authenticate(request, env));"
+ },
+ {
+  "file": "worker.js",
+  "line": 548,
+  "path": "/api/auth/me",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "principal",
+  "txt": "if (p === '/api/auth/me' && m === 'GET') return json({ ok: true, user: u, version: APP_VERSION });"
+ },
+ {
+  "file": "worker.js",
+  "line": 549,
+  "path": "/api/auth/password",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/auth/password' && m === 'POST') return changePassword(request, env, auth);"
+ },
+ {
+  "file": "worker.js",
+  "line": 550,
+  "path": "/api/auth/delete",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/auth/delete' && m === 'POST') return deleteAccount(request, env, auth, secure);"
+ },
+ {
+  "file": "worker.js",
+  "line": 552,
+  "path": "/api/integrations/strava",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/integrations/strava' || p.startsWith('/api/integrations/strava/')) {"
+ },
+ {
+  "file": "worker.js",
+  "line": 552,
+  "path": "/api/integrations/strava/…",
+  "kind": "préfixe",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/integrations/strava' || p.startsWith('/api/integrations/strava/')) {"
+ },
+ {
+  "file": "worker.js",
+  "line": 566,
+  "path": "/api/app-icons/<id>/(icon192|icon512|apple180|maskable512|badge96)",
+  "kind": "motif",
+  "method": "?",
+  "zone": "principal",
+  "txt": "if((x=p.match(/^\\/api\\/app-icons\\/([A-Za-z0-9_-]{43})\\/(icon192|icon512|apple180|maskable512|badge96)$/)) && m==='PUT'){"
+ },
+ {
+  "file": "worker.js",
+  "line": 570,
+  "path": "/api/app-icons/<id>/complete",
+  "kind": "motif",
+  "method": "?",
+  "zone": "principal",
+  "txt": "if((x=p.match(/^\\/api\\/app-icons\\/([A-Za-z0-9_-]{43})\\/complete$/)) && m==='POST'){"
+ },
+ {
+  "file": "worker.js",
+  "line": 574,
+  "path": "/api/app-icons/uploads/<id>",
+  "kind": "motif",
+  "method": "?",
+  "zone": "principal",
+  "txt": "if((x=p.match(/^\\/api\\/app-icons\\/uploads\\/([A-Za-z0-9_-]{43})$/)) && m==='DELETE'){"
+ },
+ {
+  "file": "worker.js",
+  "line": 577,
+  "path": "/api/app-icons/<id>",
+  "kind": "motif",
+  "method": "?",
+  "zone": "principal",
+  "txt": "if((x=p.match(/^\\/api\\/app-icons\\/([A-Za-z0-9_-]{43})$/)) && m==='DELETE'){"
+ },
+ {
+  "file": "worker.js",
+  "line": 581,
+  "path": "/api/sync",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "principal",
+  "txt": "if (p === '/api/sync' && m === 'GET') return syncGet(env, u);"
+ },
+ {
+  "file": "worker.js",
+  "line": 582,
+  "path": "/api/sync",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/sync' && m === 'POST') return syncPost(request, env, u);"
+ },
+ {
+  "file": "worker.js",
+  "line": 583,
+  "path": "/api/settings",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "principal",
+  "txt": "if (p === '/api/settings' && m === 'GET') return settingsGet(env, u);"
+ },
+ {
+  "file": "worker.js",
+  "line": 584,
+  "path": "/api/settings",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/settings' && m === 'POST') return settingsPost(request, env, u);"
+ },
+ {
+  "file": "worker.js",
+  "line": 585,
+  "path": "/api/items",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "principal",
+  "txt": "if (p === '/api/items' && m === 'GET') return itemsGet(url, env, u);"
+ },
+ {
+  "file": "worker.js",
+  "line": 586,
+  "path": "/api/items",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/items' && m === 'POST') return itemsPost(request, env, u);"
+ },
+ {
+  "file": "worker.js",
+  "line": 588,
+  "path": "/api/calendar",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "principal",
+  "txt": "if (p === '/api/calendar' && m === 'GET') return calendarGet(url, env, u);"
+ },
+ {
+  "file": "worker.js",
+  "line": 589,
+  "path": "/api/calendar",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/calendar' && m === 'POST') return calendarPost(request, env, u);"
+ },
+ {
+  "file": "worker.js",
+  "line": 590,
+  "path": "/api/calendar/<id>",
+  "kind": "motif",
+  "method": "DELETE",
+  "zone": "principal",
+  "txt": "if ((x = p.match(/^\\/api\\/calendar\\/([\\w-]{1,64})$/)) && m === 'DELETE') { const r = await db(env, 'DELETE FROM calendar"
+ },
+ {
+  "file": "worker.js",
+  "line": 592,
+  "path": "/api/weather",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "principal",
+  "txt": "if (p === '/api/weather' && m === 'GET') return weatherGet(url, env, u);"
+ },
+ {
+  "file": "worker.js",
+  "line": 593,
+  "path": "/api/ical",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "principal",
+  "txt": "if (p === '/api/ical' && m === 'GET') { const r = await db(env, 'SELECT created_at FROM ical_feeds WHERE user_id=?', u.i"
+ },
+ {
+  "file": "worker.js",
+  "line": 594,
+  "path": "/api/ical",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/ical' && m === 'POST') return icalCreate(env, u, url);"
+ },
+ {
+  "file": "worker.js",
+  "line": 595,
+  "path": "/api/ical",
+  "kind": "exacte",
+  "method": "DELETE",
+  "zone": "principal",
+  "txt": "if (p === '/api/ical' && m === 'DELETE') { await db(env, 'DELETE FROM ical_feeds WHERE user_id=?', u.id).run(); return j"
+ },
+ {
+  "file": "worker.js",
+  "line": 597,
+  "path": "/api/history",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "principal",
+  "txt": "if (p === '/api/history' && m === 'GET') return historyGet(env, u);"
+ },
+ {
+  "file": "worker.js",
+  "line": 598,
+  "path": "/api/history",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/history' && m === 'POST') return historyPost(request, env, u);"
+ },
+ {
+  "file": "worker.js",
+  "line": 599,
+  "path": "/api/history/<id>",
+  "kind": "motif",
+  "method": "DELETE",
+  "zone": "principal",
+  "txt": "if ((x = p.match(/^\\/api\\/history\\/([\\w-]{1,64})$/)) && m === 'DELETE') { const r = await db(env, 'DELETE FROM history W"
+ },
+ {
+  "file": "worker.js",
+  "line": 601,
+  "path": "/api/exercises",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "principal",
+  "txt": "if (p === '/api/exercises' && m === 'GET') return exercisesGet(env, u);"
+ },
+ {
+  "file": "worker.js",
+  "line": 602,
+  "path": "/api/exercises/common",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/exercises/common' && m === 'POST') return commonExAdd(request, env, u);"
+ },
+ {
+  "file": "worker.js",
+  "line": 603,
+  "path": "/api/exercises/common/<id>",
+  "kind": "motif",
+  "method": "PUT/DELETE",
+  "zone": "principal",
+  "txt": "if ((x = p.match(/^\\/api\\/exercises\\/common\\/([\\w-]{1,64})$/))) {"
+ },
+ {
+  "file": "worker.js",
+  "line": 607,
+  "path": "/api/exercises/personal",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/exercises/personal' && m === 'POST') return personalAdd(request, env, u);"
+ },
+ {
+  "file": "worker.js",
+  "line": 608,
+  "path": "/api/exercises/personal/<id>",
+  "kind": "motif",
+  "method": "PUT/DELETE",
+  "zone": "principal",
+  "txt": "if ((x = p.match(/^\\/api\\/exercises\\/personal\\/([\\w-]{1,64})$/))) {"
+ },
+ {
+  "file": "worker.js",
+  "line": 614,
+  "path": "/api/shared",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (!u.isAdmin && ((p.startsWith('/api/ai/') && p !== '/api/ai/status') || (m === 'POST' && (p === '/api/shared' || p =="
+ },
+ {
+  "file": "worker.js",
+  "line": 614,
+  "path": "/api/proposals",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (!u.isAdmin && ((p.startsWith('/api/ai/') && p !== '/api/ai/status') || (m === 'POST' && (p === '/api/shared' || p =="
+ },
+ {
+  "file": "worker.js",
+  "line": 614,
+  "path": "/api/ai/…",
+  "kind": "préfixe",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (!u.isAdmin && ((p.startsWith('/api/ai/') && p !== '/api/ai/status') || (m === 'POST' && (p === '/api/shared' || p =="
+ },
+ {
+  "file": "worker.js",
+  "line": 617,
+  "path": "/api/ai/…",
+  "kind": "préfixe",
+  "method": "?",
+  "zone": "principal",
+  "txt": "if (b.ai && p.startsWith('/api/ai/')) return fail('L’administrateur a désactivé l’assistant pour ton compte. Les formula"
+ },
+ {
+  "file": "worker.js",
+  "line": 618,
+  "path": "/api/ai/…",
+  "kind": "préfixe",
+  "method": "?",
+  "zone": "principal",
+  "txt": "if (b.share && !p.startsWith('/api/ai/')) return fail('L’administrateur a désactivé le partage et les propositions pour "
+ },
+ {
+  "file": "worker.js",
+  "line": 621,
+  "path": "/api/shared",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "principal",
+  "txt": "if (p === '/api/shared' && m === 'GET') return sharedList(url, env, u);"
+ },
+ {
+  "file": "worker.js",
+  "line": 622,
+  "path": "/api/shared",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/shared' && m === 'POST') return sharedCreate(request, env, u);"
+ },
+ {
+  "file": "worker.js",
+  "line": 623,
+  "path": "/api/shared/<id>",
+  "kind": "motif",
+  "method": "GET/PUT",
+  "zone": "principal",
+  "txt": "if ((x = p.match(/^\\/api\\/shared\\/([\\w-]{1,64})$/))) {"
+ },
+ {
+  "file": "worker.js",
+  "line": 630,
+  "path": "/api/bugs",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/bugs' && m === 'POST') return bugCreate(request, env, u);"
+ },
+ {
+  "file": "worker.js",
+  "line": 631,
+  "path": "/api/ai/status",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "principal",
+  "txt": "if (p === '/api/ai/status' && m === 'GET') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 635,
+  "path": "/api/ai/agenda",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/ai/agenda' && m === 'POST') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 643,
+  "path": "/api/ai/draft",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/ai/draft' && m === 'POST') return aiDraftRoute(request, env, u);"
+ },
+ {
+  "file": "worker.js",
+  "line": 644,
+  "path": "/api/ai/chat",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/ai/chat' && m === 'POST') return aiChatRoute(request, env, u);"
+ },
+ {
+  "file": "worker.js",
+  "line": 645,
+  "path": "/api/ai/session-edit",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/ai/session-edit' && m === 'POST') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 662,
+  "path": "/api/ai/goal",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/ai/goal' && m === 'POST') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 674,
+  "path": "/api/push/subscribe",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/push/subscribe' && m === 'POST') return pushSubscribe(request, env, u);"
+ },
+ {
+  "file": "worker.js",
+  "line": 675,
+  "path": "/api/ai/intent",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/ai/intent' && m === 'POST') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 684,
+  "path": "/api/community/intents",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "principal",
+  "txt": "if (p === '/api/community/intents' && m === 'GET') return json({ ok: true, intents: ((await db(env, 'SELECT id,activity,"
+ },
+ {
+  "file": "worker.js",
+  "line": 686,
+  "path": "/api/group",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/group' && m === 'POST') return groupCreate(request, env, u);"
+ },
+ {
+  "file": "worker.js",
+  "line": 687,
+  "path": "/api/group/<id>(/join)?",
+  "kind": "motif",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if ((x = p.match(/^\\/api\\/group\\/([A-Za-z0-9]{6})(\\/join)?$/))) return groupRoom(request, env, u, normCode(x[1]), !!x[2]"
+ },
+ {
+  "file": "worker.js",
+  "line": 688,
+  "path": "/api/duo",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/duo' && m === 'POST') return duoCreate(request, env, u);"
+ },
+ {
+  "file": "worker.js",
+  "line": 689,
+  "path": "/api/duo/<id>(/join)?",
+  "kind": "motif",
+  "method": "POST/GET",
+  "zone": "principal",
+  "txt": "if ((x = p.match(/^\\/api\\/duo\\/([A-Za-z0-9]{6})(\\/join)?$/))) return duoRoom(request, env, u, normCode(x[1]), !!x[2], m)"
+ },
+ {
+  "file": "worker.js",
+  "line": 690,
+  "path": "/api/proposals",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/proposals' && m === 'POST') return proposalCreate(request, env, u);"
+ },
+ {
+  "file": "worker.js",
+  "line": 691,
+  "path": "/api/proposals/mine",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "principal",
+  "txt": "if (p === '/api/proposals/mine' && m === 'GET') return json({ ok: true, proposals: (await db(env, 'SELECT id,kind,activi"
+ },
+ {
+  "file": "worker.js",
+  "line": 692,
+  "path": "/api/push/subscribe",
+  "kind": "exacte",
+  "method": "DELETE",
+  "zone": "principal",
+  "txt": "if (p === '/api/push/subscribe' && m === 'DELETE') { const b = await readJson(request, 2000); await db(env, 'DELETE FROM"
+ },
+ {
+  "file": "worker.js",
+  "line": 694,
+  "path": "/api/push/status",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "principal",
+  "txt": "if (p === '/api/push/status' && m === 'GET') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 699,
+  "path": "/api/push/test",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/push/test' && m === 'POST') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 705,
+  "path": "/api/bugs/mine",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "principal",
+  "txt": "if (p === '/api/bugs/mine' && m === 'GET') return bugMine(env, u);"
+ },
+ {
+  "file": "worker.js",
+  "line": 708,
+  "path": "/api/admin/activate",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/admin/activate' && m === 'POST') return adminActivate(request, env, u);"
+ },
+ {
+  "file": "worker.js",
+  "line": 709,
+  "path": "/api/admin/deactivate",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/admin/deactivate' && m === 'POST') { await db(env, 'UPDATE users SET is_admin=0 WHERE id=?', u.id).run()"
+ },
+ {
+  "file": "worker.js",
+  "line": 710,
+  "path": "/api/admin/…",
+  "kind": "préfixe",
+  "method": "?",
+  "zone": "principal",
+  "txt": "if (p.startsWith('/api/admin/')) {"
+ },
+ {
+  "file": "worker.js",
+  "line": 714,
+  "path": "/api/admin/search",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "principal",
+  "txt": "if (p === '/api/admin/search' && m === 'GET') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 718,
+  "path": "/api/admin/ai",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "principal",
+  "txt": "if (p === '/api/admin/ai' && m === 'GET') return json({ ok: true, ...await aiStatus(env) });"
+ },
+ {
+  "file": "worker.js",
+  "line": 719,
+  "path": "/api/admin/ai",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/admin/ai' && m === 'POST') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 724,
+  "path": "/api/admin/ai/test",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/admin/ai/test' && m === 'POST') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 734,
+  "path": "/api/admin/push-broadcast",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/admin/push-broadcast' && m === 'POST') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 741,
+  "path": "/api/admin/users/<id>/roles",
+  "kind": "motif",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if ((x = p.match(/^\\/api\\/admin\\/users\\/([\\w-]{1,64})\\/roles$/)) && m === 'POST') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 750,
+  "path": "/api/admin/maintenance-mode",
+  "kind": "exacte",
+  "method": "?",
+  "zone": "principal",
+  "txt": "if (p === '/api/admin/maintenance-mode') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 771,
+  "path": "/api/admin/health",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "principal",
+  "txt": "if (p === '/api/admin/health' && m === 'GET') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 775,
+  "path": "/api/admin/maintenance",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/admin/maintenance' && m === 'POST') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 789,
+  "path": "/api/admin/code",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "principal",
+  "txt": "if (p === '/api/admin/code' && m === 'GET') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 793,
+  "path": "/api/admin/code",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/admin/code' && m === 'POST') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 809,
+  "path": "/api/admin/code/<id>(\\.patch)?",
+  "kind": "motif",
+  "method": "GET",
+  "zone": "principal",
+  "txt": "if ((x = p.match(/^\\/api\\/admin\\/code\\/([\\w-]{1,64})(\\.patch)?$/)) && m === 'GET') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 815,
+  "path": "/api/admin/code/<id>/review",
+  "kind": "motif",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if ((x = p.match(/^\\/api\\/admin\\/code\\/([\\w-]{1,64})\\/review$/)) && m === 'POST') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 831,
+  "path": "/api/admin/code/<id>/pr",
+  "kind": "motif",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if ((x = p.match(/^\\/api\\/admin\\/code\\/([\\w-]{1,64})\\/pr$/)) && m === 'POST') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 846,
+  "path": "/api/admin/assistant/code",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/admin/assistant/code' && m === 'POST') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 860,
+  "path": "/api/admin/bugs",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "principal",
+  "txt": "if (p === '/api/admin/bugs' && m === 'GET') return adminBugs(url, env);"
+ },
+ {
+  "file": "worker.js",
+  "line": 861,
+  "path": "/api/admin/push-status",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "principal",
+  "txt": "if (p === '/api/admin/push-status' && m === 'GET') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 867,
+  "path": "/api/admin/users",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "principal",
+  "txt": "if (p === '/api/admin/users' && m === 'GET') return adminUsers(env);"
+ },
+ {
+  "file": "worker.js",
+  "line": 868,
+  "path": "/api/admin/users/<id>/role",
+  "kind": "motif",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if ((x = p.match(/^\\/api\\/admin\\/users\\/([\\w-]{1,64})\\/role$/)) && m === 'POST') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 877,
+  "path": "/api/admin/users/<id>/(access|password|rename)",
+  "kind": "motif",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if ((x = p.match(/^\\/api\\/admin\\/users\\/([\\w-]{1,64})\\/(access|password|rename)$/)) && m === 'POST') return adminUserEdi"
+ },
+ {
+  "file": "worker.js",
+  "line": 878,
+  "path": "/api/admin/proposals",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "principal",
+  "txt": "if (p === '/api/admin/proposals' && m === 'GET') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 884,
+  "path": "/api/admin/attachments/…",
+  "kind": "préfixe",
+  "method": "GET",
+  "zone": "principal",
+  "txt": "if (p.startsWith('/api/admin/attachments/') && m === 'GET') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 888,
+  "path": "/api/admin/proposals/<id>",
+  "kind": "motif",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if ((x = p.match(/^\\/api\\/admin\\/proposals\\/([\\w-]{1,64})$/)) && m === 'POST') return proposalReview(request, env, u, x["
+ },
+ {
+  "file": "worker.js",
+  "line": 889,
+  "path": "/api/admin/audit",
+  "kind": "exacte",
+  "method": "?",
+  "zone": "principal",
+  "txt": "if (p.startsWith('/api/admin/studio') || p === '/api/admin/audit' || p === '/api/admin/lab' || p === '/api/admin/assista"
+ },
+ {
+  "file": "worker.js",
+  "line": 889,
+  "path": "/api/admin/lab",
+  "kind": "exacte",
+  "method": "?",
+  "zone": "principal",
+  "txt": "if (p.startsWith('/api/admin/studio') || p === '/api/admin/audit' || p === '/api/admin/lab' || p === '/api/admin/assista"
+ },
+ {
+  "file": "worker.js",
+  "line": 889,
+  "path": "/api/admin/assistant",
+  "kind": "exacte",
+  "method": "?",
+  "zone": "principal",
+  "txt": "if (p.startsWith('/api/admin/studio') || p === '/api/admin/audit' || p === '/api/admin/lab' || p === '/api/admin/assista"
+ },
+ {
+  "file": "worker.js",
+  "line": 889,
+  "path": "/api/admin/studio…",
+  "kind": "préfixe",
+  "method": "?",
+  "zone": "principal",
+  "txt": "if (p.startsWith('/api/admin/studio') || p === '/api/admin/audit' || p === '/api/admin/lab' || p === '/api/admin/assista"
+ },
+ {
+  "file": "worker.js",
+  "line": 889,
+  "path": "/api/admin/versions/…",
+  "kind": "préfixe",
+  "method": "?",
+  "zone": "principal",
+  "txt": "if (p.startsWith('/api/admin/studio') || p === '/api/admin/audit' || p === '/api/admin/lab' || p === '/api/admin/assista"
+ },
+ {
+  "file": "worker.js",
+  "line": 890,
+  "path": "/api/admin/global/(\\w{1,20})/<id>",
+  "kind": "motif",
+  "method": "PUT",
+  "zone": "principal",
+  "txt": "if ((x = p.match(/^\\/api\\/admin\\/global\\/(\\w{1,20})\\/([\\w-]{1,64})$/))) {"
+ },
+ {
+  "file": "worker.js",
+  "line": 900,
+  "path": "/api/admin/intents",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/admin/intents' && m === 'POST') { const b = await readJson(request, 4000); const r = await intentCreate("
+ },
+ {
+  "file": "worker.js",
+  "line": 901,
+  "path": "/api/admin/intents/<id>",
+  "kind": "motif",
+  "method": "DELETE",
+  "zone": "principal",
+  "txt": "if ((x = p.match(/^\\/api\\/admin\\/intents\\/([\\w-]{1,64})$/)) && m === 'DELETE') { const old = await db(env, 'SELECT label"
+ },
+ {
+  "file": "worker.js",
+  "line": 902,
+  "path": "/api/admin/bugs/<id>",
+  "kind": "motif",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if ((x = p.match(/^\\/api\\/admin\\/bugs\\/([\\w-]{1,64})$/)) && m === 'POST') return adminBugStatus(request, env, u, x[1]);"
+ },
+ {
+  "file": "worker.js",
+  "line": 903,
+  "path": "/api/admin/stats",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "principal",
+  "txt": "if (p === '/api/admin/stats' && m === 'GET') return adminStats(env);"
+ },
+ {
+  "file": "worker.js",
+  "line": 904,
+  "path": "/api/admin/ideas",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if (p === '/api/admin/ideas' && m === 'POST') return ideaSave(request, env, u);"
+ },
+ {
+  "file": "worker.js",
+  "line": 905,
+  "path": "/api/admin/ideas/<id>",
+  "kind": "motif",
+  "method": "DELETE",
+  "zone": "principal",
+  "txt": "if ((x = p.match(/^\\/api\\/admin\\/ideas\\/([\\w-]{1,64})$/)) && m === 'DELETE') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 913,
+  "path": "/api/ideas",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "principal",
+  "txt": "if (p === '/api/ideas' && m === 'GET') return ideasList(env, u);"
+ },
+ {
+  "file": "worker.js",
+  "line": 914,
+  "path": "/api/ideas/<id>/vote",
+  "kind": "motif",
+  "method": "POST",
+  "zone": "principal",
+  "txt": "if ((x = p.match(/^\\/api\\/ideas\\/([\\w-]{1,64})\\/vote$/)) && m === 'POST') return ideaVote(env, u, x[1]);"
+ },
+ {
+  "file": "worker.js",
+  "line": 915,
+  "path": "/api/social/…",
+  "kind": "préfixe",
+  "method": "?",
+  "zone": "principal",
+  "txt": "if (p.startsWith('/api/social/')) return social(request, env, url, u);"
+ },
+ {
+  "file": "worker.js",
+  "line": 1700,
+  "path": "/api/admin/studio",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "studio",
+  "txt": "if (p === '/api/admin/studio' && m === 'GET') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 1707,
+  "path": "/api/admin/studio",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "studio",
+  "txt": "if (p === '/api/admin/studio' && m === 'POST') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 1716,
+  "path": "/api/admin/audit",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "studio",
+  "txt": "if (p === '/api/admin/audit' && m === 'GET') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 1720,
+  "path": "/api/admin/versions/(\\w{1,20})/<id>",
+  "kind": "motif",
+  "method": "GET",
+  "zone": "studio",
+  "txt": "if ((x = p.match(/^\\/api\\/admin\\/versions\\/(\\w{1,20})\\/([\\w-]{1,64})$/)) && m === 'GET') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 1724,
+  "path": "/api/admin/versions/(\\w{1,20})/<id>/(diff|restore)",
+  "kind": "motif",
+  "method": "?",
+  "zone": "studio",
+  "txt": "if ((x = p.match(/^\\/api\\/admin\\/versions\\/(\\w{1,20})\\/([\\w-]{1,64})\\/(diff|restore)$/))) {"
+ },
+ {
+  "file": "worker.js",
+  "line": 1741,
+  "path": "/api/admin/studio/ai",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "studio",
+  "txt": "if (p === '/api/admin/studio/ai' && m === 'POST') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 1760,
+  "path": "/api/admin/assistant",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "studio",
+  "txt": "if (p === '/api/admin/assistant' && m === 'POST') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 1817,
+  "path": "/api/admin/lab",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "studio",
+  "txt": "if (p === '/api/admin/lab' && m === 'POST') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 2063,
+  "path": "/api/social/me",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "social",
+  "txt": "if (p === 'me' && m === 'GET') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 2070,
+  "path": "/api/social/profile",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "social",
+  "txt": "if (p === 'profile' && m === 'POST') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 2079,
+  "path": "/api/social/search",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "social",
+  "txt": "if (p === 'search' && m === 'GET') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 2088,
+  "path": "/api/social/follow",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "social",
+  "txt": "if (p === 'follow' && m === 'POST') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 2100,
+  "path": "/api/social/respond",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "social",
+  "txt": "if (p === 'respond' && m === 'POST') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 2107,
+  "path": "/api/social/unfollow",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "social",
+  "txt": "if ((p === 'unfollow' || p === 'remove-follower') && m === 'POST') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 2107,
+  "path": "/api/social/remove-follower",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "social",
+  "txt": "if ((p === 'unfollow' || p === 'remove-follower') && m === 'POST') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 2111,
+  "path": "/api/social/unfollow",
+  "kind": "exacte",
+  "method": "?",
+  "zone": "social",
+  "txt": "const r = p === 'unfollow' ? await db(env, 'DELETE FROM follows WHERE follower_id=? AND followee_id=?', u.id, other.id)."
+ },
+ {
+  "file": "worker.js",
+  "line": 2114,
+  "path": "/api/social/cheer",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "social",
+  "txt": "if (p === 'cheer' && m === 'POST') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 2123,
+  "path": "/api/social/cheers",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "social",
+  "txt": "if (p === 'cheers' && m === 'GET') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 2130,
+  "path": "/api/social/feed",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "social",
+  "txt": "if (p === 'feed' && m === 'GET') {"
+ },
+ {
+  "file": "worker.js",
+  "line": 2136,
+  "path": "/api/social/user/<id>",
+  "kind": "motif",
+  "method": "GET",
+  "zone": "social",
+  "txt": "const one = p.match(/^user\\/([^/]{1,40})$/);"
+ },
+ {
+  "file": "worker.js",
+  "line": 2234,
+  "path": "/api/public/u/<id>",
+  "kind": "motif",
+  "method": "?",
+  "zone": "public",
+  "txt": "if ((x = p.match(/^u\\/([^/]{1,40})$/))) {"
+ },
+ {
+  "file": "worker.js",
+  "line": 2239,
+  "path": "/api/public/s/<id>",
+  "kind": "motif",
+  "method": "?",
+  "zone": "public",
+  "txt": "if ((x = p.match(/^s\\/([\\w-]{1,64})$/))) {"
+ },
+ {
+  "file": "server/strava.js",
+  "line": 220,
+  "path": "/api/integrations/strava/status",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "strava",
+  "txt": "if (path === ROOT + '/status' && method === 'GET') return stravaStatus(env, auth, url);"
+ },
+ {
+  "file": "server/strava.js",
+  "line": 221,
+  "path": "/api/integrations/strava/start",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "strava",
+  "txt": "if (path === ROOT + '/start' && method === 'POST') return start(env, auth, url, body);"
+ },
+ {
+  "file": "server/strava.js",
+  "line": 222,
+  "path": "/api/integrations/strava/callback",
+  "kind": "exacte",
+  "method": "GET",
+  "zone": "strava",
+  "txt": "if (path === ROOT + '/callback' && method === 'GET') return callback(env, auth, url);"
+ },
+ {
+  "file": "server/strava.js",
+  "line": 223,
+  "path": "/api/integrations/strava/preview",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "strava",
+  "txt": "if (path === ROOT + '/preview' && method === 'POST') return preview(env, auth, url, body);"
+ },
+ {
+  "file": "server/strava.js",
+  "line": 224,
+  "path": "/api/integrations/strava/import",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "strava",
+  "txt": "if (path === ROOT + '/import' && method === 'POST') return importActivities(env, auth, body);"
+ },
+ {
+  "file": "server/strava.js",
+  "line": 225,
+  "path": "/api/integrations/strava/refresh",
+  "kind": "exacte",
+  "method": "POST",
+  "zone": "strava",
+  "txt": "if (path === ROOT + '/refresh' && method === 'POST') { const value = await refresh(env, auth, requireConfig(env, url), t"
+ }
+]
