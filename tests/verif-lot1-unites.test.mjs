@@ -28,6 +28,11 @@ test('C-04 : « Ce que le site sait de moi » donne le poids dans l’unité cho
   assert.match(lines, /157,6 lb/); assert.doesNotMatch(lines, /\bkg\b/);
 });
 
+test('« la dernière » pesée est bien la plus récente, même si les mesures arrivent de la plus récente à la plus ancienne', () => {
+  const perfs = [{ metricId: 'body_weight', value: 71.5, date: 2000 }, { metricId: 'body_weight', value: 70, date: 1000 }];
+  assert.match(aboutMe({ perfs, settings: {} }).find((x) => x.id === 'body').lines.join(' '), /la dernière 71,5 kg/);
+});
+
 test('C-04 : écarts et unités inconnues', () => {
   assert.equal(fmtQty(-1.5, 'kg', IMP), '-3,3 lb');
   assert.equal(fmtQty(12, '%', IMP), '12 %');

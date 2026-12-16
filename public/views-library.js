@@ -9,7 +9,7 @@ import { personalFit } from './fit.js';
 import { vGym } from './views-gym.js';
 import { myRoutines } from './views-routines.js';
 import { vStretch, seanceStretches } from './views-stretch.js';
-import { h, raw, esc, $, goHint, toast, openSheet, closeSheet, ask, seg, chip, menuList, menuRow, subHead, tag, empty, howBox, exLine, fmtDay, relDate, numberField, buzzOk, skeleton, whenReleased } from './ui.js';
+import { h, raw, esc, $, goHint, toast, openSheet, closeSheet, ask, seg, chip, menuList, menuRow, subHead, tag, empty, howBox, exLine, fmtDay, relDate, numberField, buzzOk, skeleton, whenReleased, medicalNote } from './ui.js';
 import { linkSheet } from './share.js';
 import './duo.js';
 import './views-ai.js';
@@ -79,9 +79,9 @@ export function vLibrary() {
   const cur = ['seances', 'climbplan', 'generate', 'gym', 'stretch', 'catalog', 'best', 'exercises', 'common', 'search'].includes(sub) ? sub : 'home';
   if (cur === 'home') return vLibHome();
   const views = { seances: vSeances, climbplan: vClimbPlan, generate: vGenerate, gym: vGym, stretch: vStretch, catalog: vCatalog, best: vBest, exercises: vExercises, common: vCommon, search: vSearch };
-  if (cur === 'best') return views.best(); // a son propre retour vers Exercices
+  if (cur === 'best') return h`${views.best()}${medicalNote()}`; // a son propre retour vers Exercices ; avertissement (Q7)
   const [ic, t] = LIB_INFO[cur];
-  return h`${subHead('libSub', 'home', 'Séances', `${ic} ${t}`)}${views[cur]()}`;
+  return h`${subHead('libSub', 'home', 'Séances', `${ic} ${t}`)}${views[cur]()}${cur === 'catalog' ? medicalNote() : ''}`;
 }
 const LIB_INFO = {
   generate: ['🎯', 'Séance sur mesure', () => ''],

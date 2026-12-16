@@ -1,6 +1,6 @@
 // views-coach.js — discuter avec le coach : questions libres sur l'entraînement.
 // Le coach ne voit qu'un court résumé affiché à l'écran (sports, niveau déclaré, objectif, dernières séances).
-import { h, $, openSheet, closeSheet, toast } from './ui.js';
+import { h, $, openSheet, closeSheet, toast, medicalNote } from './ui.js';
 import { S, ACT, SUBMIT, CHG, INPUT, ctx, api, ls, go } from './state.js';
 import { coachProfile } from './experience.js';
 import { parseCommand, cleanCoachActions } from './commands.js';
@@ -64,6 +64,7 @@ function body() {
   const msgs = S.chat || [];
   return h`<div class="chat"><div class="row between"><h2>Coach</h2>${msgs.length ? h`<button class="btn sm ghost" data-act="chatClear">Effacer</button>` : ''}</div>
     <p class="tiny muted" data-coach-model style="height:1.4em;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${modelLabel()}">${modelLabel()}</p>
+    ${medicalNote()}
     <div class="chat-log" id="chatlog">${msgs.length ? msgs.map((m, i) => h`<div class="msg ${m.role}"><span class="t">${m.content}</span>${m.role === 'assistant' && actionsFor(m).length ? h`<div class="stack" style="margin-top:10px">${actionsFor(m).map((a, k) => h`<button class="btn sm" data-act="chatAction" data-i="${i}" data-k="${k}">${a.label}</button><small class="muted">${a.summary}</small>`)}</div>` : ''}${m.role === 'assistant' ? evidence(m) : ''}</div>`) : h`<p class="small muted">Pose une question ou décris ton envie. Le coach peut proposer une séance et t’aider à utiliser l’app.</p><div class="chips">${IDEAS.map((q) => h`<button type="button" class="chip" data-act="chatIdea" data-q="${q}">${q}</button>`)}</div>`}
       ${S.chatBusy ? h`<div class="msg assistant typing"><i></i><i></i><i></i></div>` : ''}</div>
     <form data-submit="chatSend" class="row chat-in"><input name="q" maxlength="1200" data-input="chatDraft" class="grow" placeholder="Ta question ou ta demande…" autocomplete="off" aria-label="Ta question" ${S.chatBusy ? 'disabled' : ''}><button class="btn pri" type="submit" ${S.chatBusy ? 'disabled' : ''}>Envoyer</button></form>

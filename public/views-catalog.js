@@ -1,6 +1,6 @@
 // views-catalog.js — Séances › « Prêtes » (séances sourcées, filtres, tri pour toi), « Top exercices »
 // (classement par catégorie, adapté à ton profil) et la liste des sources scientifiques citées.
-import { h, raw, chip, openSheet, closeSheet, toast, fmtDur, subHead, seg, ask } from './ui.js';
+import { h, raw, chip, openSheet, closeSheet, toast, fmtDur, subHead, seg, ask, medicalNote } from './ui.js';
 import { LIBRARY } from './library.js';
 import { visibleEx, visibleSessions } from './sportprefs.js';
 import { S, ACT, ctx, render, saveSeance, item, putItem, go } from './state.js';
@@ -168,6 +168,7 @@ ACT.catOpen = (el) => {
     <b class="small">Ça travaille</b><div class="chips">${e.works.map((c) => h`<span class="chip static">${CAPACITIES[c]?.label || c}</span>`)}</div>
     ${focusText(e) ? h`<p class="tiny muted">🎯 Surtout : ${focusText(e)} (d’après ses exercices)</p>` : ''}
     ${e.tips?.length ? h`<b class="small">Conseils</b><ul class="small">${e.tips.map((t) => h`<li>${t}</li>`)}</ul>` : ''}
+    ${medicalNote()}
     <b class="small">Déroulé</b><ol class="small catex">${s.exercises.map((x, i) => h`<li><button class="linkish" data-act="catExInfo" data-id="${e.id}" data-i="${i}"><b>${x.emoji} ${x.name}</b> ⓘ</button> — ${x.sets > 1 ? `${x.sets} × ` : ''}${x.mode === 'time' ? fmtDur(x.secMax) : `${x.repsMax} rép.`}${x.rest ? ` · repos ${fmtDur(x.rest)}` : ''}</li>`)}</ol>
     ${miss.length ? h`<p class="small warn-t">Matériel à prévoir : ${miss.map((n) => EQUIPMENT[n] || n).join(', ')}</p>` : ''}
     <div class="grid2"><button class="btn pri big" data-act="catPlay" data-id="${e.id}">▶ Lancer</button><button class="btn big" data-act="catSave" data-id="${e.id}">💾 Garder</button></div><div class="grid2">${adaptButton(e.id, 'cat', 'btn')}${groupButton(e.id, 'cat', 'btn')}</div><button class="btn" data-act="catProgram" data-id="${e.id}">📆 En faire un programme</button><p class="tiny muted">🔁 Adapter : la même séance pour cette fois, avec ta durée, ton matériel, une zone à ménager ou une autre intensité. 📆 Programme : cette séance 2 à 3 fois par semaine pendant 4 à 8 semaines, les charges progressent toutes seules.</p>${catalogEditButtons(e)}</div>`, { wide: true });

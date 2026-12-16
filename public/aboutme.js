@@ -10,7 +10,7 @@ const day = (t) => (t ? new Date(t).toLocaleDateString('fr-FR', { day: 'numeric'
 export function aboutMe(c = {}, extra = {}) {
   const hist = c.history || [], first = hist.length ? Math.min(...hist.map((x) => x.startedAt || Infinity)) : 0;
   const acts = Object.values(c.activities || {}).map((a) => a.label).filter(Boolean);
-  const body = c.config?.body || {}, weights = (c.perfs || []).filter((p) => p.metricId === 'body_weight' && !p.unknown);
+  const body = c.config?.body || {}, weights = (c.perfs || []).filter((p) => p.metricId === 'body_weight' && !p.unknown).sort((a, b) => (a.date || 0) - (b.date || 0)); // la dernière = la plus récente, quel que soit l'ordre reçu
   const zones = Object.entries(c.config?.main?.avoid || c.settings?.avoid || {}).filter(([, v]) => v).map(([k]) => k);
   const goals = (c.goals || []).filter((g) => g.status !== 'done' && g.status !== 'archived');
   return [

@@ -12,3 +12,4 @@ Une ligne par étape finie, la plus récente en bas.
 2026-12-16 — V6 Sport : 53 constats (0 P0, 27 P1, 26 P2) + 12 hypothèses à part + 9 questions à Martin. CI de main rouge depuis le 15/12 (test du glisser au doigt) : C-27. Livrable : docs/verification/CONSTATS.md
 
 2026-12-16 — V7 lot 1 commencé (branche claude/verif-sport-lot1). C-27 : cause trouvée (police du serveur GitHub), test réécrit plus strict.
+2026-12-16 — V7 lot 1 corrigé (8.44.0) : C-01 à C-07, C-27, Q7 ; un défaut en plus trouvé (« dernière pesée » = la plus ancienne).

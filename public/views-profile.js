@@ -4,7 +4,7 @@ import { advancedUI, memoryView } from './views-experience.js';
 import { fmtQty, qtyOut, loadIn } from './units.js';
 import { tip } from './tips.js';
 import { goalPace } from './goalpace.js';
-import { h, subHead, menuList, raw, $, toast, openSheet, closeSheet, ask, seg, chip, tag, empty, howBox, meter, fmtDay, relDate, numberField, buzzOk, lineChart, skeleton, SOURCE_TAG, ymd, goHint } from './ui.js';
+import { h, subHead, menuList, raw, $, toast, openSheet, closeSheet, ask, seg, chip, tag, empty, howBox, meter, fmtDay, relDate, numberField, buzzOk, lineChart, skeleton, SOURCE_TAG, ymd, goHint, medicalNote } from './ui.js';
 import { openGoalWizard } from './views-goalwizard.js';
 import './views-goalfinder.js';
 import { sportState, setSportState, hiddenSports, showAllSports, setShowAllSports } from './sportprefs.js';
@@ -60,7 +60,7 @@ export function vProfile() {
   if (sub === 'map' || sub === 'understand') { const [ic, title] = TILES[sub]; return h`${subHead('profSub', 'analyse', 'Mon analyse', `${ic} ${title}`)}${(sub === 'map' ? vMap : vUnderstand)()}`; }
   const views = { analyse: vAnalyseHub, body: () => h`${vBody()}<span class="kicker">❤️ Mes préférences</span>${vPrefs()}`, understand: vUnderstand, map: vMap, bilan: vBilan, activities: vActivities, perfs: vPerfs, climbing: () => vCarnet(), goals: vGoals, phases: vRoutines, equipment: vEquipment, prefs: vPrefs, public: vPublic, mine: vMine };
   const [ic, title] = TILES[sub];
-  return h`${subHead('profSub', 'home', 'Profil', `${ic} ${title}`)}${views[sub]()}`;
+  return h`${subHead('profSub', 'home', 'Profil', `${ic} ${title}`)}${views[sub]()}${sub === 'bilan' ? medicalNote() : ''}`;
 }
 /* ═════════ Accueil du profil : l'essentiel en un coup d'œil, puis des tuiles ═════════ */
 /** Profil à compléter : ce qui rend les séances plus justes, chaque ligne mène à l'endroit où le faire. Disparaît une fois complet. */
