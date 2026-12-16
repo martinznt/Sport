@@ -1,3 +1,23 @@
+# Point d'arrêt — relecture de nuit (branche claude/verif-relecture-nuit)
+
+```
+Date et heure : 2026-12-16, 21 h 25 (Paris)
+Fait : 11 reprises programmées (23 h 13 ; 17/12 : 1 h 13, 1 h 53, 3 h 13, 5 h 13, 6 h 55, 7 h 13, 9 h 13, 11 h 13, 11 h 57, 13 h 13).
+       npm ci fait dans les deux dépôts. Aucun lot prêt (voir RELECTURE_NUIT.md, « État des lots »).
+Relu : rien encore.
+Prochaine action exacte : 
+  1. cd /home/user/Sport && git fetch origin && git ls-remote --heads origin 'claude/verif-sport-lot*'
+  2. gh api "repos/martinznt/Sport/pulls?state=open" --jq '.[]|"\(.number) \(.draft) \(.head.ref) \(.title)"'
+  3. gh api "repos/martinznt/livre-de-recettes/pulls?state=open" --jq '.[]|"\(.number) \(.draft) \(.head.ref) \(.title)"'
+  4. Pour chaque lot dont le titre commence par « ✅ À FUSIONNER » et pas encore relu : faire la méthode de RELECTURE_NUIT.md,
+     écrire sa section, commit, push.
+  5. Quand tous les lots existants sont relus : ouvrir UNE demande « ✅ À FUSIONNER — Relecture de nuit » (ne rien fusionner).
+Si le dossier /home/user/Sport n'existe plus (nouveau conteneur) : cloner martinznt/Sport et martinznt/livre-de-recettes,
+  git checkout claude/verif-relecture-nuit, npm ci dans les deux.
+```
+
+---
+
 # Point d'arrêt
 
 ```
