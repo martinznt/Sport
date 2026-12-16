@@ -8,6 +8,8 @@ import { execSync } from 'node:child_process';
 const [dir, SHA, outMd, outJson] = process.argv.slice(2);
 const J = (f) => JSON.parse(fs.readFileSync(`${dir}/${f}`, 'utf8'));
 const U = J('crawl-user.json').pages, A = J('crawl-admin.json').pages, routes = J('routes.json'), actions = J('actions.json');
+const OUV = fs.existsSync(`${dir}/ouvertures.json`) ? J('ouvertures.json').ouvertures.map((r) => ({ ...r, titres: (r.titres || []).map((t) => t.replace(/InventaireV1b/g, 'InventaireV1')) })) : [];
+const norm = (h) => h.replace(/\/seance\/[\w-]+/, '/seance/<id>');
 const esc = (s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
 const FILE_OF = { home: 'public/views-home.js', progress: 'public/views-progress.js', library: 'public/views-library.js', profile: 'public/views-profile.js', settings: 'public/views-settings.js' };
 const actDef = Object.fromEntries(actions.map((a) => [a.cle, a.defs[0] || '']));
@@ -27,9 +29,31 @@ for (const [k, vA] of realA) {
   const id = add('Écran', k, titre, `Page « ${titre} » (${vA.boutons.length} boutons, ${vA.champs.length} champs, ${vA.details.length} rubriques dépliables, dépliées pour compter)`, FILE_OF[tab] || '?', [...leads].slice(0, 8).join(' ; ') + (leads.size > 8 ? ` ; +${leads.size - 8}` : '') || 'aucun bouton trouvé par la visite', vU ? (sig(vU) === sig(vA) ? 'tout le monde' : vU.boutons.length + 8 < vA.boutons.length ? 'administrateur (un compte normal qui ouvre cette adresse voit seulement le titre et un bouton retour)' : 'tout le monde (contenu un peu différent pour un administrateur)') : 'administrateur', { observation: same ? `même titre et même nombre de boutons que ${same}` : '', titres: vA.titres, aide: vA.aide });
   if (!same) sigFirst[sig(vA)] = id; pageId[k] = id;
 }
+
+// ── 1 bis. Pages ouvertes par un bouton et absentes de la première visite
+const extra = {}; // clé de page -> contenu
+for (const r of OUV) if (r.resultat === 'page') { const key = norm(r.hash), known = A[key] && !A[key].alias; const t0 = (r.titres || [])[0] || '';
+  if (known && (A[key].titres || [])[0] === t0) continue;
+  const k2 = known ? `${key} (état « ${t0} »)` : key; if (extra[k2]) continue;
+  extra[k2] = { titres: r.titres || [], boutons: (r.boutons || []).map((b) => ({ ...b, zone: 'page' })), champs: r.champs || [], details: [], depuis: r.depuis, act: r.act };
+  add('Écran', k2, t0 || '(sans titre)', `Page « ${t0} » ouverte par le bouton « ${r.txt} » depuis ${r.depuis} (${(r.boutons || []).length} boutons, ${(r.champs || []).length} champs)`, FILE_OF[key.split('/')[1]] || '?', `bouton « ${r.txt} » (${r.act}) sur ${r.depuis}`, 'tout le monde (H : visite faite en administrateur)', { titres: r.titres, nouvelle: true });
+}
+// ── 1 ter. Fenêtres ouvertes par un bouton
+const grp = new Map();
+for (const r of OUV) if (r.resultat === 'fenêtre') { const k = r.depuis + '|' + r.act; const e = grp.get(k) || { rs: [], ids: new Set() }; e.rs.push(r); e.ids.add(r.id || r.txt); grp.set(k, e); }
+const winBtn = new Map();
+for (const e of grp.values()) {
+  const r0 = e.rs[0], collapse = e.ids.size > 8, items = collapse ? [r0] : e.rs;
+  for (const r of items) {
+    const t0 = (r.titres || [])[0] || r.txt;
+    add('Fenêtre ouverte par un bouton', r.depuis, collapse ? `${t0} (et ${e.ids.size - 1} autres du même genre)` : t0, `fenêtre ouverte par « ${r.txt} » (action ${r.act}${collapse ? `, ${e.ids.size} éléments de liste` : ''}) : ${(r.boutons || []).length} boutons, ${(r.champs || []).length} champs`, actDef['ACT.' + r.act] || '(gestionnaire non trouvé)', '', 'tout le monde (H)');
+    if (!(collapse && false)) for (const b of r.boutons || []) { const kk = b.act + '|' + b.txt.slice(0, 50); if (b.act === 'closeSheet' || winBtn.has(kk) || r.act === 'catOpen' || r.act === 'srcOpen') continue; winBtn.set(kk, { b, depuis: r.depuis + ' › ' + r.act }); }
+  }
+}
 // ── 2 et 3. Menus / boutons
 const btn = new Map();
 for (const [mode, P] of [['u', U], ['a', A]]) for (const [k, v] of Object.entries(P)) { if (v.alias) continue; for (const b of v.boutons) { const key = [b.act, b.id, b.to, b.href, b.txt, b.zone === 'barre' || b.zone === 'entete' ? b.zone : 'page'].join('¦'); const e = btn.get(key) || { b, zone: key.split('¦')[5], u: new Set(), a: new Set() }; e[mode].add(k); btn.set(key, e); } }
+for (const [k, v] of Object.entries(extra)) for (const b of v.boutons) { const key = [b.act, b.id, '', '', b.txt, 'page'].join('¦'); const e = btn.get(key) || { b: { ...b, to: '', href: '' }, zone: 'page', u: new Set(), a: new Set() }; e.a.add(k); btn.set(key, e); }
 const allPages = realA.length;
 const byZone = (z) => [...btn.values()].filter((e) => e.zone === z);
 for (const z of ['barre', 'entete', 'page']) for (const e of byZone(z).sort((x, y) => (x.b.txt || '').localeCompare(y.b.txt || '', 'fr'))) {
@@ -37,17 +61,19 @@ for (const z of ['barre', 'entete', 'page']) for (const e of byZone(z).sort((x, 
   const ou = where.length >= allPages * 0.8 ? 'presque toutes les pages' : where.length > 6 ? `${where.slice(0, 6).join(', ')} +${where.length - 6}` : where.join(', ');
   const key = b.act ? 'ACT.' + b.act : '';
   const type = z === 'barre' ? 'Menu (barre du bas)' : z === 'entete' ? 'Menu (en-tête)' : b.href ? 'Lien' : b.act ? 'Bouton' : 'Bouton sans action nommée';
-  add(type, where[0] || '', b.txt || '(sans texte)', b.act ? `action « ${b.act} »${b.id ? ` (cible « ${b.id} »)` : ''}${b.to ? ` vers ${b.to}` : ''}${b.href ? ` lien ${b.href}` : ''}` : 'aucune action nommée (résumé ou lien)', actDef[key] || '(gestionnaire non trouvé par le script)', ou + (where.length > 1 ? ` (${where.length} pages)` : ''), who, { act: b.act, id: b.id });
+  add(type, where[0] || '', b.txt || '(sans texte)', b.act ? `action « ${b.act} »${b.id ? ` (cible « ${b.id} »)` : ''}${b.to ? ` vers ${b.to}` : ''}${b.href ? ` lien ${b.href}` : ''}` : 'aucune action nommée (résumé ou lien)', actDef[key] || '(gestionnaire non trouvé par le script)', ou + (where.length > 1 ? ` (${where.length} pages)` : ''), who, { act: b.act, cible: b.id });
 }
+for (const { b, depuis } of winBtn.values()) add('Bouton (dans une fenêtre)', depuis, b.txt || '(sans texte)', b.act ? `action « ${b.act} »${b.id ? ` (cible « ${b.id} »)` : ''}` : 'aucune action nommée', actDef['ACT.' + b.act] || '', depuis, 'tout le monde (H)');
 // ── 4. Champs / réglages
 const ch = new Map();
 for (const [mode, P] of [['u', U], ['a', A]]) for (const [k, v] of Object.entries(P)) { if (v.alias) continue; for (const c of v.champs) { const key = [k, c.type, c.name, c.lab].join('¦'); const e = ch.get(key) || { k, c, u: false, a: false }; e[mode] = true; ch.set(key, e); } }
+for (const [k, v] of Object.entries(extra)) for (const c of v.champs) { const key = [k, c.type, c.name, c.lab].join('¦'); if (!ch.has(key)) ch.set(key, { k, c, u: false, a: true }); }
 for (const e of [...ch.values()].sort((x, y) => x.k.localeCompare(y.k))) add('Champ ou réglage', e.k, e.c.lab || e.c.name || '(sans nom)', `champ ${e.c.type}${e.c.name ? ` « ${e.c.name} »` : ''}`, FILE_OF[e.k.split('/')[1]] || '?', '', e.u ? 'tout le monde' : 'administrateur');
 // ── 5. Routes API
 const seenR = new Set();
 for (const r of routes) { const k = [r.zone, r.path, r.method].join('¦'); if (seenR.has(k)) continue; seenR.add(k); add('Route API', `${r.method} ${r.path}`, r.path, `route ${r.kind} (${r.zone})`, `${r.file}:${r.line}`, '', /\/api\/admin\//.test(r.path) ? 'administrateur' : /\/api\/(version|health|changes|move|maintenance|global|sources|auth\/(register|login)|handoff|push\/(key|message)|public)/.test(r.path) ? 'sans connexion' : 'compte connecté'); }
 // ── 6. Gestionnaires d'actions jamais vus à l'écran pendant la visite
-const seenActs = new Set([...btn.values()].map((e) => e.b.act));
+const seenActs = new Set([...btn.values()].map((e) => e.b.act).concat(OUV.map((r) => r.act), [...winBtn.values()].map((x) => x.b.act)));
 const unseen = actions.filter((a) => a.cle.startsWith('ACT.') && !seenActs.has(a.cle.slice(4)));
 for (const a of unseen) add('Action non vue à l\'écran', '(nécessite des données ou un état particulier)', a.cle, a.uses.length ? `utilisée dans les modèles : ${a.uses.slice(0, 2).map((u) => (!u.label || /[`{}]|=>|\)\s*$/.test(u.label) ? '(texte construit par le code)' : u.label)).join(' / ')}` : 'aucun modèle trouvé par le script (appelée autrement ?)', a.defs[0] || '(non définie)', a.uses.slice(0, 3).map((u) => u.at).join(', '), 'à voir');
 // ── 7. Textes importants (titres de page et aides)
@@ -73,7 +99,7 @@ md += `- **Ce qui n'est PAS fait** : aucun fichier n'a été relu en entier, sau
 md += `- La colonne « Ce qu'il fait » reprend le texte affiché et le nom de l'action, **sans** l'avoir lue ni testée (H : à vérifier en V4/V5). « Source » du bouton = ligne de définition du gestionnaire trouvée par le script ; « Source » d'un écran = fichier probable (H).\n- Les éléments sont numérotés S-xxxx dans l'ordre : écrans, menus, boutons et liens, champs, routes de l'API, actions non vues, textes, autres points d'entrée. Les fichiers ont leurs propres numéros F-xxx (liste en fin de document), car ce ne sont pas des éléments que l'utilisateur voit.\n- Outils utilisés (relançables) : \`docs/verification/outils/\`.\n\n`;
 md += `## Nombre d'éléments par type\n\n| Type | Nombre |\n|---|---|\n${Object.entries(types).map(([t, c]) => `| ${t} | ${c} |`).join('\n')}\n| **Total** | **${rows.length}** |\n\n`;
 const table = (title, list) => { if (!list.length) return ''; return `## ${title}\n\n| ID | Chemin actuel | Nom affiché | Ce qu'il fait | Source | Autres endroits qui y mènent / où il apparaît | Qui le voit | Capture |\n|---|---|---|---|---|---|---|---|\n${list.map((r) => `| ${r.id} | ${esc(r.chemin)} | ${esc(r.nom)}${r.observation ? ` *(${esc(r.observation)})*` : ''} | ${esc(r.fait)} | ${esc(r.source)} | ${esc(r.autres)} | ${esc(r.qui)} | ${r.capture} |`).join('\n')}\n\n`; };
-const PL = { 'Écran': 'Écrans', 'Menu (barre du bas)': 'Menu : barre du bas', 'Menu (en-tête)': 'Menu : en-tête', 'Bouton': 'Boutons', 'Bouton sans action nommée': 'Boutons sans action nommée (résumés de rubriques et autres)', 'Lien': 'Liens', 'Champ ou réglage': 'Champs et réglages', 'Route API': 'Routes de l’API', "Action non vue à l'écran": 'Actions non vues à l’écran (état ou données requis)', 'Texte important': 'Textes importants', "Autre point d'entrée": 'Autres points d’entrée' };
+const PL = { 'Écran': 'Écrans', 'Menu (barre du bas)': 'Menu : barre du bas', 'Menu (en-tête)': 'Menu : en-tête', 'Bouton': 'Boutons', 'Bouton sans action nommée': 'Boutons sans action nommée (résumés de rubriques et autres)', 'Lien': 'Liens', 'Champ ou réglage': 'Champs et réglages', 'Route API': 'Routes de l’API', "Action non vue à l'écran": 'Actions non vues à l’écran (état ou données requis)', 'Texte important': 'Textes importants', 'Fenêtre ouverte par un bouton': 'Fenêtres ouvertes par un bouton', 'Bouton (dans une fenêtre)': 'Boutons dans les fenêtres', "Autre point d'entrée": 'Autres points d’entrée' };
 for (const t of Object.keys(types)) md += table(PL[t] || t, rows.filter((r) => r.type === t));
 md += `## Fichiers (état de lecture)\n\n| ID | Fichier | Taille (octets) | État de lecture | Détail |\n|---|---|---|---|---|\n${files.map((f) => `| ${f.id} | ${esc(f.path)} | ${f.size} | ${f.etat} | ${esc(f.detail)} |`).join('\n')}\n`;
 fs.writeFileSync(outMd, md); fs.writeFileSync(outJson, JSON.stringify({ sha: SHA, elements: rows, fichiers: files }));
