@@ -47,7 +47,7 @@ export const NEWS = [
     ['library', 'seances', '[data-act=duoJoinAsk]', '👥 À deux', 'Pendant une séance, touche « À deux » : ton partenaire scanne le code et vos chronos avancent ensemble. Ici, tu rejoins la séance d’un ami.'],
     ['', '', '', '🔗 Partage par QR code', 'Sur une séance, « Partager » puis « Lien et QR code » : ton ami scanne et garde sa propre copie.'],
     ['home', 'dash', '.hero', '🌄 Accueil vivant', 'Le ciel suit l’heure de la journée. Dans Paramètres, tu peux ajouter un décor de saison.'],
-    ['settings', 'display', 'select[name=lang]', '🌍 English', 'L’app existe aussi en anglais (bêta). Sur ordinateur, le menu passe à gauche.'],
+    ['settings', 'display', '[data-lang-note]', '🌍 English', 'L’app existe aussi en anglais (bêta). Sur ordinateur, le menu passe à gauche.'],
   ] },
   { v: '8.8.0', date: '2026-09-29', title: 'Ton format de séance, jusqu’à 4 h', why: 'Choisis les parties de ta séance (échauffement, technique, renfo, étirements…), leur ordre et le temps de chacune, et garde tes formats.', steps: [
     ['library', 'generate', '[data-act=gDurOther]', '⏱ Durée libre', 'Des séances de 5 min à 4 h : touche « Autre durée » et écris le nombre de minutes.'],
@@ -260,6 +260,12 @@ export const NEWS = [
     ['library','home','[data-act=newChoose]','📚 Séances','« Créer une séance » en tête, puis trois rubriques visibles : tes séances, les séances prêtes, les exercices.'],
     ['profile','goals','[data-act=goalFinder]','🧭 Trouver mon objectif','3 étapes : ce que tu veux, ton point de départ, puis des objectifs calculés depuis tes valeurs.'],
     ['','','','❔ Les bulles « ? »','À côté de certains titres, un « ? » explique en une phrase à quoi ça sert. Niveau d’aide « Aucun » les retire.'],
+  ] },
+  { v:'8.47.0', date:'2026-12-17', title:'L’assistant partout, des réglages qui tiennent', why:'La vérification du site a trouvé des réglages oubliés et des petits défauts de lecture : c’est corrigé.', steps:[
+    ['home','dash','header.top [data-act=coachOpen]','💬 L’assistant en haut de chaque page','Le bouton 💬 Assistant est toujours au même endroit, en haut de l’écran.'],
+    ['settings','session','input[name=keepAwake]','💡 Écran allumé','Pendant une séance et pendant le chrono, l’écran reste allumé (réglage activé au départ ; tu peux le désactiver ici).'],
+    ['','','','⚖️ Livres et miles','Les records se notent en lb si tu as choisi « Livres et miles », et les exemples de l’aide donnent aussi les lb ou les miles.'],
+    ['','','','👆 Plus facile à toucher','Les « Voir les autres séances » et « Comment … » sont plus grands, et les couleurs d’état se lisent mieux en clair.'],
   ] },
   { v:'8.46.0', date:'2026-12-17', title:'Chaque chose à un seul endroit', why:'La vérification du site a trouvé des pages en double et des noms qui prêtaient à confusion : tout est rangé, et les anciennes adresses mènent au bon endroit.', steps:[
     ['progress','summary','#main h1','📈 Tous tes progrès dans Progrès','Records et mesures, Mon bilan physique et Mon analyse sont maintenant dans Progrès (avant : dans Profil).'],

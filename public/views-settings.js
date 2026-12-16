@@ -170,7 +170,9 @@ function vDisplay() {
       <p class="tiny muted">Seul l’affichage change : tes séances restent enregistrées en kg et km, rien n’est perdu si tu changes d’avis.</p></div>
     <details class="card"><summary>Espacement, animations et langue <small class="tiny muted">· boutons serrés ou aérés, mouvements, français ou anglais</small></summary>
       <label>Espacement</label>${segA('density', [['compact', 'Serré'], ['normal', 'Normal'], ['airy', 'Aéré']])}<label>Animations</label>${segA('motion', [['on', 'Oui'], ['off', 'Non']])}
-      <label>Langue<select data-change="pref" name="lang"><option value="fr" ${st.lang !== 'en' ? 'selected' : ''}>Français</option><option value="en" ${st.lang === 'en' ? 'selected' : ''}>English (bêta : traduction partielle)</option></select></label></details>
+      ${/* 8.47.0 (C-51, réponse de Martin) : le choix « English » est caché tant que la traduction n'est pas complète ;
+         qui l'avait déjà choisi garde la liste pour revenir au français. */ ''}<p class="small" data-lang-note>Langue : français. La version anglaise sera proposée quand sa traduction sera complète.</p>
+      ${st.lang === 'en' ? h`<label>Langue<select data-change="pref" name="lang"><option value="fr">Français</option><option value="en" selected>English (bêta : traduction partielle)</option></select></label>` : ''}</details>
     <details class="card" ${advancedUI() ? 'open' : ''}><summary>Organiser mes écrans <small class="tiny muted">· ordre et contenu de l’accueil, de Progrès, Séances et Profil</small></summary><p class="small muted">Choisis les rubriques et leur ordre. Tu peux aussi utiliser le bouton « Organiser » sur chaque page.</p>
       <div class="row wrapf"><button class="btn" data-act="layEditAt" data-to="home/dash">Accueil</button><button class="btn" data-act="layEditAt" data-to="progress/summary">Progrès</button><button class="btn" data-act="layEditAt" data-to="library/home">Séances</button><button class="btn" data-act="layEditAt" data-to="profile/home">Profil</button></div>
       ${tog(['showLayEdit', 'Afficher aussi le bouton ✏️ « Organiser » en haut des pages'])}

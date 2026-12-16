@@ -130,6 +130,28 @@ try {
     bad.push(...(await targets(o.page, '#sheet')).map((x) => `Raconter ma séance ${x}`));
     assert.deepEqual(bad, []); assert.deepEqual(o.errors, []); await o.ctx.close();
   });
+  await step('C-51 : le choix « English » est caché tant que la traduction n’est pas complète (sauf pour revenir au français)', async () => {
+    const o = await open('LotQuatre');
+    await o.page.evaluate(() => { location.hash = '#/settings/display'; }); await o.page.waitForSelector('main [data-lang-note]', { state: 'attached' });
+    assert.equal(await o.page.locator('main option[value=en]').count(), 0, 'pas de choix English');
+    assert.match(await o.page.locator('main [data-lang-note]').textContent(), /français/i);
+    await o.page.evaluate(async () => { const { S, render } = await import('/state.js'); S.settings.lang = 'en'; render(); }); await o.page.waitForTimeout(300);
+    assert.equal(await o.page.locator('main select[name=lang] option[value=fr]').count(), 1, 'qui l’avait choisi peut revenir au français');
+    await o.page.evaluate(async () => { const { S, render } = await import('/state.js'); S.settings.lang = 'fr'; render(); });
+    assert.deepEqual(o.errors, []); await o.ctx.close();
+  });
+  await step('H-13 : avec « Livres et miles », un record se saisit en lb et s’enregistre en kg', async () => {
+    const o = await open('LotQuatre');
+    await o.page.evaluate(async () => { const { S, saveSettings } = await import('/state.js'); S.settings.units = 'imperial'; saveSettings(); });
+    await o.page.evaluate(async () => { const { ACT } = await import('/state.js'); ACT.perfAdd({ dataset: { id: 'squat_1rm' } }); });
+    await o.page.waitForSelector('#sheet form[data-submit=perfSave] input[name=value]');
+    assert.equal(await o.page.locator('#sheet form[data-submit=perfSave] .unitbox em').first().innerText(), 'lb', 'le champ dit lb');
+    await o.page.fill('#sheet input[name=value]', '220.5'); await o.page.click('#sheet form[data-submit=perfSave] button[type=submit]'); await o.page.waitForTimeout(300);
+    const kg = await o.page.evaluate(async () => { const { itemsOf } = await import('/state.js'); return itemsOf('perf').filter((p) => p.metricId === 'squat_1rm').sort((a, b) => b.updatedAt - a.updatedAt || b.date - a.date)[0]; });
+    assert.equal(kg.unit, 'kg'); assert.ok(Math.abs(kg.value - 100) < 0.05, `220,5 lb enregistrées comme 100 kg (reçu ${kg.value})`);
+    await o.page.evaluate(async () => { const { ACT } = await import('/state.js'); ACT.perfAdd({ dataset: { id: 'squat_1rm' } }); }); await o.page.waitForSelector('#sheet input[name=value]');
+    assert.deepEqual(o.errors, []); await o.ctx.close();
+  });
   for (const mode of ['light', 'dark']) {
     await step(`C-28, C-29 thème ${mode === 'light' ? 'clair' : 'sombre'} : états (solide, en développement, à renforcer) et éditeur « Organiser » lisibles`, async () => {
       const o = await open('LotQuatre', { mode });

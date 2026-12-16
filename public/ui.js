@@ -34,7 +34,10 @@ const ICONS = {
 /** Icônes de navigation : dessin commun et libellé porté par le bouton. */
 export const icon = (name, fallback = '') => ICONS[name] ? h`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${ICONS[name]}"></path></svg>` : h`${fallback}`;
 /** Petit message en italique « Pour …, va dans [rubrique] › [page] » : le chemin est un lien qui y mène directement (8.35). */
-export const goHint = (text, path, to) => h`<p class="gohint"><em>${text} <button type="button" class="linkish acc-t" data-act="pathGo" data-to="${to}">${path}</button>.</em></p>`;
+/** 8.47.0 (C-32) : le texte des petits messages passe par ce crochet (l'appli y branche les deux unités). */
+let hintText = (t) => t;
+export const setHintText = (fn) => { hintText = typeof fn === 'function' ? fn : (t) => t; };
+export const goHint = (text, path, to) => h`<p class="gohint"><em>${hintText(text)} <button type="button" class="linkish acc-t" data-act="pathGo" data-to="${to}">${path}</button>.</em></p>`;
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 

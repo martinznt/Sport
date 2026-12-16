@@ -44,6 +44,14 @@ try {
     let saved = ''; for (let i = 0; i < 60 && saved !== 'imperial'; i++) { saved = (await account.get('/api/settings')).data.settings.units; if (saved !== 'imperial') await page.waitForTimeout(250); }
     assert.equal(saved, 'imperial', 'enregistré sur le compte');
   });
+  // V7 lot 4 (C-50) : l'étape d'avant appelle la fonction de calcul ; celle-ci lit vraiment l'écran du journal.
+  await step('Unités « Livres et miles » : l’écran du journal montre vraiment 220,5 lb, sans kg', async () => {
+    await page.evaluate(async () => { const { addHistory } = await import('/state.js'); addHistory({ id: 'h-lb', sessionName: 'Jambes lourdes', startedAt: Date.now() - 3600e3, durationSeconds: 1800, data: { rpe: 3, exercises: [{ name: 'Squats', sets: [{ reps: 5, load: 100, done: true }] }] } }); });
+    await go('#/progress/journal', 'main');
+    const entry = page.locator('main').getByText('Jambes lourdes').first(); await entry.waitFor(); await entry.click(); await page.waitForTimeout(400);
+    const t = await page.locator('#sheet.open, main').last().innerText() + '\n' + await page.locator('main').innerText();
+    assert.match(t, /220,5 lb/, 'la charge en lb à l’écran'); assert.doesNotMatch(t, /\b100 kg\b/, 'plus de 100 kg à l’écran');
+  });
   assert.deepEqual(errors, []); console.log(`\n${count} étapes Aide et unités E2E OK`);
 } finally { await browser.close(); await srv.close?.(); }
 process.exit(0);

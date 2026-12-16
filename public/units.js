@@ -62,3 +62,13 @@ export function bothUnits(text, st) {
     return `${m}, soit ${eq}${next && ![')', ',', '.', ';'].includes(next) ? ',' : ''}`;
   });
 }
+
+/** 8.47.0 (H-13) : valeur saisie dans l'unité affichée (lb, mi) → valeur enregistrée dans l'unité de la mesure (kg, km).
+ * Les autres unités ne changent pas. */
+export function qtyIn(v, unit, st) {
+  const n = Number(v);
+  if (!Number.isFinite(n) || !unitsOf(st).imperial) return n;
+  if (unit === 'kg') return Math.round((n / LB_PER_KG) * 100) / 100;
+  if (unit === 'km') return Math.round(n * KM_PER_MILE * 1000) / 1000;
+  return n;
+}

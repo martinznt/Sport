@@ -28,6 +28,9 @@ import { vSettings, APPEAR_KEYS } from './views-settings.js';
 import { syncAppIcon } from './app-icons.js';
 import { onVisible, bigTap, startPlayer } from './player.js';
 import { onTimerVisible } from './timer.js';
+import { setHintText } from './ui.js';
+import { bothUnits } from './units.js';
+setHintText((t) => bothUnits(t, S.settings)); // 8.47.0 (C-32) : exemples des petits messages en deux unités
 import { catchLink, pendingLink, clearPending } from './share.js';
 import './duo.js';
 import './views-group.js';
