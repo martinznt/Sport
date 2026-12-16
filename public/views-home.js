@@ -178,7 +178,7 @@ const BLOCK_VIEWS = {
       ${o.kind === 'event' ? eventActions(o) : o.kind === 'rest' ? h`<button class="btn sm" data-act="todayDo" data-id="${o.id}">Léger</button>` : h`<button class="btn pri sm" data-act="todayDo" data-id="${o.id}" aria-label="Préparer cette séance">Préparer ›</button>`}</div>`)}`);
   },
   command() {
-    return card('🗣️ Dis-le simplement', h`<button class="btn coachbtn" data-act="coachOpen">💬 Poser une question au coach</button><form data-submit="command" class="row"><input name="text" maxlength="200" class="grow" placeholder="« Séance de 20 min pour les jambes »" aria-label="Commande"><button class="btn pri" type="submit">OK</button></form>
+    return card('🗣️ Dis-le simplement', h`<button class="btn coachbtn" data-act="coachOpen">💬 Poser une question à l’assistant</button><form data-submit="command" class="row"><input name="text" maxlength="200" class="grow" placeholder="« Séance de 20 min pour les jambes »" aria-label="Commande"><button class="btn pri" type="submit">OK</button></form>
       <details class="how mini"><summary>Exemples</summary><p class="tiny">« Remplace les tractions » · « Ajoute 5 minutes de gainage » · « Je n’ai que 12 minutes » · « Montre mes records » · « Je n’ai pas de barre aujourd’hui ».</p></details>`);
   },
   next() {

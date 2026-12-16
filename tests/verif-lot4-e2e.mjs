@@ -6,10 +6,13 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { makeEnv, startServer } from './server.mjs';
 import { Client } from './helpers.mjs';
+import { readFileSync } from 'node:fs';
 
 const env = makeEnv({ EDIT_PASSWORD: 'secret-admin-de-test' }), member = new Client(env);
 await member.register('LotQuatre');
 const srv = await startServer(env), browser = await chromium.launch(process.env.PW_EXEC ? { executablePath: process.env.PW_EXEC } : {});
+const AXE = readFileSync(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
+const contrast = async (page, sel = 'main') => { await page.evaluate(AXE); return page.evaluate(async (x) => (await axe.run(x, { runOnly: ['color-contrast'] })).violations.flatMap((v) => v.nodes.map((n) => `${n.target[0]} : ${n.any[0]?.message?.slice(0, 90)}`)), sel); };
 let count = 0; const step = async (name, fn) => { await fn(); count++; console.log('  ✓', name); };
 // Faux « écran allumé » : compte les demandes et les libérations ; faux état « page cachée / visible ».
 const STUB = () => {
@@ -19,8 +22,9 @@ const STUB = () => {
   const wl = { request: async () => { window.__wl.req++; const s = { released: false, release: async () => { if (!s.released) { s.released = true; window.__wl.rel++; } }, addEventListener() {} }; return s; } };
   Object.defineProperty(Navigator.prototype, 'wakeLock', { configurable: true, get: () => wl });
 };
-async function open(name) {
-  const ctx = await browser.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block' }); await ctx.addInitScript(STUB);
+async function open(name, appearance = null) {
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block', bypassCSP: true }); await ctx.addInitScript(STUB);
+  if (appearance) await ctx.addInitScript((a) => { localStorage.setItem('sea:appearance', JSON.stringify(a)); }, appearance);
   const page = await ctx.newPage(), errors = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(srv.base); await page.click('[data-act=authPick][data-id=login]'); await page.fill('[name=username]', name); await page.fill('[name=password]', 'motdepasse1'); await page.click('form[data-submit=login] button[type=submit]');
   await page.waitForSelector('nav.tabs'); await page.waitForFunction(async () => { const { S } = await import('/state.js'); return S.loaded; });
@@ -62,6 +66,36 @@ try {
     await page.waitForTimeout(400); await hideShow(page);
     assert.equal((await wl(page)).req, 0, 'séance : pas d’écran allumé');
   });
+  await step('C-08, C-16, C-52 : un bouton « Assistant » au même endroit (en-tête) sur toutes les pages ; la fenêtre s’appelle aussi « Assistant »', async () => {
+    await page.evaluate(async () => { const p = await import('/player.js'); if ((await import('/state.js')).S.player) p.closePlayer(); });
+    for (const r of ['#/home/dash', '#/library/home', '#/library/catalog', '#/library/phases', '#/progress/summary', '#/progress/records', '#/progress/bilan', '#/profile/home', '#/profile/activities', '#/settings/main', '#/settings/display', '#/settings/data', '#/settings/news']) {
+      await page.evaluate((x) => { location.hash = x; }, r); await page.waitForTimeout(250);
+      const b = page.locator('header.top [data-act=coachOpen]'); assert.equal(await b.count(), 1, `${r} : un seul bouton Assistant dans l’en-tête`);
+      assert.ok(await b.isVisible(), `${r} : visible`); assert.equal(await b.getAttribute('aria-label'), 'Assistant');
+      const box = await b.boundingBox(); assert.ok(box.width >= 24 && box.height >= 24, `${r} : assez grand pour le doigt`);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${r} : rien ne dépasse`);
+    }
+    await page.click('header.top [data-act=coachOpen]'); await page.waitForSelector('.chat h2');
+    assert.equal(await page.locator('.chat h2').innerText(), 'Assistant');
+    const finder = await page.evaluate(async () => (await import('/finder.js')).FEATURE_INDEX.filter((e) => e.act === 'coachOpen').map((e) => e.title));
+    assert.ok(finder.length >= 1 && finder.every((t) => /^Assistant/.test(t)), 'la recherche l’appelle aussi « Assistant » : ' + finder);
+  });
   assert.deepEqual(errors, []); await ctx.close();
+  for (const mode of ['light', 'dark']) {
+    await step(`C-28, C-29 thème ${mode === 'light' ? 'clair' : 'sombre'} : états (solide, en développement, à renforcer) et éditeur « Organiser » lisibles`, async () => {
+      const o = await open('LotQuatre', { mode });
+      assert.equal(await o.page.evaluate(() => document.documentElement.dataset.mode), mode);
+      await o.page.evaluate(() => { location.hash = '#/profile/home'; }); await o.page.waitForTimeout(300);
+      await o.page.evaluate(() => { const d = document.createElement('div'); d.id = 'etats'; d.className = 'card'; d.innerHTML = '<div class="legend small"><span class="tag ok">solide</span><span class="tag info">en développement</span><span class="tag warn">à renforcer</span><span class="tag">non renseignée</span></div>'; document.querySelector('main').prepend(d); });
+      const bad = (await contrast(o.page, '#etats')).map((x) => `états ${x}`);
+      for (const to of ['library/home', 'profile/home']) {
+        await o.page.evaluate(async (t) => { const { ACT } = await import('/state.js'); ACT.layEditAt({ dataset: { to: t } }); }, to); await o.page.waitForSelector('[data-act=layQuit]');
+        bad.push(...(await contrast(o.page, 'main')).map((x) => `éditeur ${to} ${x}`));
+        await o.page.click('[data-act=layQuit]'); await o.page.waitForTimeout(200);
+        if (await o.page.locator('#dialog.open [data-dlg="1"]').count()) await o.page.click('#dialog.open [data-dlg="1"]');
+      }
+      assert.deepEqual(bad, []); assert.deepEqual(o.errors, []); await o.ctx.close();
+    });
+  }
 } finally { await browser.close(); await srv.close?.(); }
 console.log(`\n${count} étapes lot 4 (vérification) E2E OK`); process.exit(0);

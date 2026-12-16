@@ -42,13 +42,13 @@ export const FEATURES = {
     search: F('Recherche', ['icon']), newbtn: F('Bouton « ＋ Nouvelle séance »', ['big'], { ic: '＋' }), draft: F('Séance en cours de création', ['big'], { ic: '📝' }),
     'r-seances': F('Mes séances', ['big'], { row: 1, ic: '📋' }), 'r-gym': F('Ma salle de sport', ['big'], { row: 1, ic: '🏋️' }), 'r-stretch': F('Étirements', ['big'], { row: 1, ic: '🧘' }), 'r-catalog': F('Carnet de séances', ['big'], { row: 1, ic: '📖' }),
     'r-exercises': F('Exercices', ['big'], { row: 1, ic: '💪' }), 'r-common': F('Séances partagées', ['big'], { row: 1, ic: '🌍' }), 'r-phases': F('Mes phases', ['big'], { row: 1, ic: '🧩' }), 'r-search': F('Chercher une séance ou un exercice', ['big'], { row: 1, ic: '🔍' }),
-    gen: F('Séance du jour', ['icon']), timer: F('Chrono', ['icon']), notif: F('Notifications', ['icon']), all: F('Toutes les fonctions', ['icon']), coach: F('Coach', ['icon']),
+    gen: F('Séance du jour', ['icon']), timer: F('Chrono', ['icon']), notif: F('Notifications', ['icon']), all: F('Toutes les fonctions', ['icon']), coach: F('Assistant', ['icon']),
   },
   profile: {
     search: F('Recherche', ['icon']), hero: F('En-tête : nom, sports, chiffres', ['big'], { ic: '👤' }), sw: F('Points forts et à travailler', ['big'], { ic: '💪' }),
     bilan: F('Mon bilan physique (carte)', ['big'], { ic: '🩺' }), complete: F('Profil à compléter', ['big'], { ic: '🧩' }),
     'g-moi': F('Tuiles « Moi »', ['big'], { ic: '🙂' }), 'g-res': F('Tuiles « Mes résultats »', ['big'], { ic: '🏆' }), 'g-why': F('Tuiles « Comprendre mes conseils »', ['big'], { ic: '🔎' }), 'g-share': F('Tuiles « Partager »', ['big'], { ic: '🔗' }),
-    carnet: F('Carnet', ['icon']), coach: F('Coach', ['icon']), notif: F('Notifications', ['icon']), all: F('Toutes les fonctions', ['icon']), timer: F('Chrono', ['icon']),
+    carnet: F('Carnet', ['icon']), coach: F('Assistant', ['icon']), notif: F('Notifications', ['icon']), all: F('Toutes les fonctions', ['icon']), timer: F('Chrono', ['icon']),
   },
   settings: { search: F('Recherche', ['icon']), notif: F('Notifications', ['icon']), all: F('Toutes les fonctions', ['icon']) },
 };
@@ -111,9 +111,11 @@ export const layoutPreviewBar = () => S.lay?.preview ? h`<div class="editdock to
 export function topIcons(page) {
   if (editing(page)) return h`<button class="btn sm" data-act="layQuit">✕ Quitter</button>`;
   // 11/12 (Martin) : jamais de menu fourre-tout (« ☰ toutes les fonctions ») : chaque fonction a sa place claire.
-  const icons = shown(page).filter((e) => e.as === 'icon' && ICONS[e.id] && e.id !== 'all');
+  // 8.47.0 (C-08, C-16) : l'Assistant a un bouton fixe dans l'en-tête, au même endroit sur toutes les pages ;
+  // l'ancienne icône « coach » de certaines pages n'est plus ajoutée en double.
+  const icons = shown(page).filter((e) => e.as === 'icon' && ICONS[e.id] && e.id !== 'all' && e.id !== 'coach');
   const unread = S.notifUnread || 0;
-  return h`<nav class="topicons" aria-label="Raccourcis">${icons.map((e) => { const [ic, label, act] = ICONS[e.id]; const w = CLEAR.has(e.id) ? '' : SHORT[e.id] || label; const drawing = icon(e.id === 'notif' ? 'notifs' : e.id, ic); return h`<button class="ti ${w ? 'lbl' : ''}" data-act="${act}" data-id="${e.id}" aria-label="${label}" title="${label}" ${e.color ? raw(`style="--wc:${e.color}"`) : ''}>${w ? h`<span>${drawing}</span><small>${w}</small>` : drawing}${e.id === 'notif' && unread ? h`<i class="badge-dot">${unread > 9 ? '9+' : unread}</i>` : ''}</button>`; })}
+  return h`<nav class="topicons" aria-label="Raccourcis"><button class="ti asst-top" data-act="coachOpen" aria-label="Assistant" title="Assistant : pose une question"><span aria-hidden="true">${icon('coach', '💬')}</span></button>${icons.map((e) => { const [ic, label, act] = ICONS[e.id]; const w = CLEAR.has(e.id) ? '' : SHORT[e.id] || label; const drawing = icon(e.id === 'notif' ? 'notifs' : e.id, ic); return h`<button class="ti ${w ? 'lbl' : ''}" data-act="${act}" data-id="${e.id}" aria-label="${label}" title="${label}" ${e.color ? raw(`style="--wc:${e.color}"`) : ''}>${w ? h`<span>${drawing}</span><small>${w}</small>` : drawing}${e.id === 'notif' && unread ? h`<i class="badge-dot">${unread > 9 ? '9+' : unread}</i>` : ''}</button>`; })}
     ${FEATURES[page] && !S.lay && S.settings?.showLayEdit ? h`<button class="ti edit lbl" data-act="layEdit" aria-label="Organiser cette page : choisir ce qui s’affiche, l’ordre et les couleurs" title="Organiser cette page"><span>${icon('edit')}</span><small>Organiser</small></button>` : ''}</nav>`;
 }
 

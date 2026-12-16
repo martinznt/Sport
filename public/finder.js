@@ -67,7 +67,7 @@ export const FEATURE_INDEX = [
   E('feature', '⏱', 'Chrono', 'EMOM, AMRAP, Tabata, compte à rebours', '', 'minuteur chrono chronomètre tabata emom amrap for time pour le temps compte à rebours suspensions intervalles timer', { act: 'timerOpen' }),
   E('feature', '📆', 'Programme sur plusieurs semaines', 'Accueil', '', 'plan programme semaines calendrier', { act: 'topProgram' }),
   E('feature', '📅', 'Calendrier', 'Accueil', '', 'agenda planifier date prevoir', { act: 'topCal' }),
-  E('feature', '💬', 'Coach (discussion)', 'Outil', '', 'coach question conseil discuter chat assistant', { act: 'coachOpen' }),
+  E('feature', '💬', 'Assistant (discussion)', 'En haut de chaque page', '', 'coach question conseil discuter chat assistant', { act: 'coachOpen' }),
   E('feature', '🔔', 'Notifications', 'Accueil', '', 'nouveautes mises a jour messages', { act: 'notifOpen' }),
   E('feature', '📈', 'Résumé de mes progrès', 'Progrès', 'progress/summary', 'progression statistiques semaine resume', {}),
   E('feature', '📝', 'Journal', 'Progrès', 'progress/journal', 'seances faites passe historique journal notes ressenti frise timeline chronologie evenements', {}),
