@@ -2,10 +2,10 @@
 // Chaque fonction d'une page peut être : en grand (carte ou tuile), en petite icône en haut à droite, ou masquée ;
 // l'ordre et une couleur par élément se choisissent en « mode édition » (icône ✏️). Rien n'est enregistré sans deux
 // confirmations, et « Revenir à la mise en page de base » remet tout comme au départ (après confirmation aussi).
-import { h, raw, icon, openSheet, closeSheet, ask, toast } from './ui.js';
+import { h, raw, icon, openSheet, closeSheet, ask, toast, esc, askText } from './ui.js';
 import { S, ACT, item, putItem, render, go } from './state.js';
 import { globalLayout } from './global.js';
-import { chooseScope, saveLayoutGlobal, isAdmin as isAdminUser } from './content.js';
+import { chooseScope, saveLayoutGlobal, resetLayoutGlobal, isAdmin as isAdminUser } from './content.js';
 
 /** Icônes possibles en haut à droite : [emoji, nom, action]. */
 export const ICONS = {
@@ -41,7 +41,7 @@ export const FEATURES = {
   library: {
     search: F('Recherche', ['icon']), newbtn: F('Bouton « ＋ Nouvelle séance »', ['big'], { ic: '＋' }), draft: F('Séance en cours de création', ['big'], { ic: '📝' }),
     'r-seances': F('Mes séances', ['big'], { row: 1, ic: '📋' }), 'r-gym': F('Ma salle de sport', ['big'], { row: 1, ic: '🏋️' }), 'r-stretch': F('Étirements', ['big'], { row: 1, ic: '🧘' }), 'r-catalog': F('Carnet de séances', ['big'], { row: 1, ic: '📖' }),
-    'r-exercises': F('Exercices', ['big'], { row: 1, ic: '💪' }), 'r-common': F('Bibliothèque commune', ['big'], { row: 1, ic: '🌍' }), 'r-search': F('Rechercher', ['big'], { row: 1, ic: '🔍' }),
+    'r-exercises': F('Exercices', ['big'], { row: 1, ic: '💪' }), 'r-common': F('Séances partagées', ['big'], { row: 1, ic: '🌍' }), 'r-phases': F('Mes phases', ['big'], { row: 1, ic: '🧩' }), 'r-search': F('Chercher une séance ou un exercice', ['big'], { row: 1, ic: '🔍' }),
     gen: F('Séance du jour', ['icon']), timer: F('Chrono', ['icon']), notif: F('Notifications', ['icon']), all: F('Toutes les fonctions', ['icon']), coach: F('Coach', ['icon']),
   },
   profile: {
@@ -56,7 +56,7 @@ export const FEATURES = {
 export const DEFAULTS = {
   home: [['search', 'icon'], ['hero', 'big'], ['gen', 'big'], ['seances', 'big'], ['timer', 'big'], ['carnet', 'big'], ['program', 'big'], ['finger', 'big'], ['forme', 'big'], ['weekreview', 'big'], ['story', 'big'], ['today', 'big'], ['question', 'big'], ['cal', 'icon'], ['notif', 'icon'], ['all', 'icon']],
   progress: [['search', 'icon'], ['streak', 'big'], ['kpis', 'big'], ['wins', 'big'], ['goalsdone', 'big'], ['work', 'big'], ['learned', 'big'], ['regularity', 'big'], ['badges', 'big'], ['story', 'big'], ['muscles', 'big'], ['load', 'big'], ['weeksum', 'big'], ['notif', 'icon'], ['all', 'icon']],
-  library: [['search', 'icon'], ['newbtn', 'big'], ['draft', 'big'], ['r-seances', 'big'], ['r-gym', 'big'], ['r-stretch', 'big'], ['r-catalog', 'big'], ['r-exercises', 'big'], ['r-common', 'big'], ['r-search', 'big'], ['timer', 'icon'], ['notif', 'icon'], ['all', 'icon']],
+  library: [['search', 'icon'], ['newbtn', 'big'], ['draft', 'big'], ['r-seances', 'big'], ['r-phases', 'big'], ['r-gym', 'big'], ['r-stretch', 'big'], ['r-catalog', 'big'], ['r-exercises', 'big'], ['r-common', 'big'], ['r-search', 'big'], ['timer', 'icon'], ['notif', 'icon'], ['all', 'icon']],
   profile: [['search', 'icon'], ['hero', 'big'], ['sw', 'big'], ['bilan', 'big'], ['complete', 'big'], ['g-moi', 'big'], ['g-res', 'big'], ['g-why', 'big'], ['g-share', 'big'], ['coach', 'icon'], ['notif', 'icon'], ['all', 'icon']],
   settings: [['search', 'icon'], ['notif', 'icon'], ['all', 'icon']],
 };
@@ -77,12 +77,26 @@ export function layout(page, saved = savedLayouts()) {
   const seen = new Set(), out = [];
   for (const e of list) {
     const f = feats[e?.id]; if (!f || seen.has(e.id)) continue; seen.add(e.id);
-    out.push({ id: e.id, as: e.as === 'off' || f.k.includes(e.as) ? e.as : f.k[0], color: COLORS.includes(e.color) ? e.color : '' });
+    out.push({ id: e.id, as: e.as === 'off' || f.k.includes(e.as) ? e.as : f.k[0], color: COLORS.includes(e.color) ? e.color : '', name: cleanName(e.name) });
   }
   for (const [id] of Object.entries(feats)) if (!seen.has(id)) { const d = def.find((x) => x[0] === id); out.push({ id, as: d ? d[1] : 'off', color: '' }); }
+  // C-09 : un nom choisi par un administrateur pour tout le monde reste si la personne n'a pas renommé le bloc elle-même.
+  const gnames = Object.fromEntries((gl.pages?.[page] || []).filter((e) => e.name).map((e) => [e.id, e.name]));
+  for (const e of out) if (!e.name && gnames[e.id]) e.name = cleanName(gnames[e.id]);
   // Masqué pour tout le monde par un administrateur : jamais affiché (l'éditeur le montre, marqué).
   for (const e of out) if (forcedOff.has(e.id)) { e.as = 'off'; e.forced = true; }
   return out;
+}
+/** Nom d'un bloc (60 signes, texte simple). */
+const cleanName = (v) => String(v || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 60);
+/** C-09 : nom donné à un bloc (rien = son nom d'origine). */
+export const blockName = (page, id) => layout(page).find((e) => e.id === id)?.name || '';
+/** Applique un nouveau nom au premier titre du bloc (ligne ou tuile : <b> ; carte : <h3>). */
+export function renameBlock(content, name) {
+  if (!name || !content) return content;
+  const html = String(content), safe = esc(name);
+  const out = /<b>[^<]*<\/b>/.test(html) ? html.replace(/<b>[^<]*<\/b>/, `<b>${safe}</b>`) : html.replace(/(<h3[^>]*>)[^<]*/, `$1${safe}`);
+  return raw(out);
 }
 export function savedLayouts() { try { return JSON.parse(item('config', 'layout')?.lay || '{}') || {}; } catch { return {}; } }
 const store = (all) => putItem('config', 'layout', { lay: JSON.stringify(all).slice(0, 9000) });
@@ -117,6 +131,7 @@ export function composePage(page, renderers) {
     const f = feats[e.id]; if (!f || e.as !== 'big') continue;
     let content = ''; try { content = renderers[e.id]?.() || ''; } catch (err) { console.error(err); content = h`<section class="card"><p class="small warn-t">« ${f.l} » n’a pas pu s’afficher : ${err.message}</p></section>`; }
     if (!content) continue;
+    if (e.name) content = renameBlock(content, e.name);
     const node = e.color ? h`<div class="slot" style="--wc:${e.color}">${content}</div>` : content;
     if (f.tile) { if (rows.length) flush(); tiles.push(node); } else if (f.row) { if (tiles.length) flush(); rows.push(node); } else { flush(); out.push(node); }
   }
@@ -141,12 +156,12 @@ function editor(page) {
   const name = { home: 'l’Accueil', progress: 'Progrès', library: 'Séances', profile: 'le Profil', settings: 'les Paramètres' }[page] || 'cette page';
   return h`<section class="card editbar"><h2>Personnaliser ${name}</h2><p class="small">${page === 'settings' ? 'Choisis les raccourcis de l’en-tête des paramètres.' : 'Choisis les rubriques de la page principale de cet onglet et les raccourcis de son en-tête.'}</p>
     <ul class="clean tight small"><li><b>⠿ Glisser</b> : pose le doigt sur la poignée et fais glisser le bloc à sa nouvelle place (ou ↑ ↓)</li><li><b>Grand</b> : un bloc sur la page · <b>Icône</b> : un petit bouton en haut à droite · <b>Masqué</b> : n’apparaît plus (tu peux le remettre ici)</li><li><b>🎨</b> : la couleur</li></ul>
-    <p class="tiny muted">Rien ne change tant que tu n’as pas enregistré. <b>👁 Aperçu</b> pour voir le résultat, <b>✕ Quitter</b> en haut pour sortir sans rien changer. <button class="linkish acc-t" data-act="layReset">Revenir à la mise en page de base</button></p></section>
+    <p class="tiny muted">Rien ne change tant que tu n’as pas enregistré. <b>👁 Aperçu</b> pour voir le résultat, <b>✕ Quitter</b> en haut pour sortir sans rien changer. <button class="linkish acc-t" data-act="layReset">Revenir à la mise en page de base</button>${isAdminUser() ? h` · <button class="linkish acc-t" data-act="layResetAll">Remettre la mise en page d’origine pour tout le monde</button>` : ''}</p></section>
     <div class="edlist" data-page="${page}">${list.map((e, i) => { const f = feats[e.id]; return h`<div class="edrow ${e.as}${S.lay.sel === e.id ? ' sel' : ''}" data-ed="${e.id}" data-act="laySel" data-id="${e.id}" ${e.color ? raw(`style="--wc:${e.color}"`) : ''}>
-      <div class="row"><button type="button" class="edhandle" data-drag="${e.id}" aria-label="Glisser « ${f.l} » à une autre place" title="Glisser">⠿</button><span class="edic">${f.ic || ICONS[e.id]?.[0] || (f.tile ? '▢' : '▭')}</span><b class="grow small">${f.l}${e.forced ? h` <span class="tag warn">🚫 masqué pour tous</span>` : ''}</b>
+      <div class="row"><button type="button" class="edhandle" data-drag="${e.id}" aria-label="Glisser « ${f.l} » à une autre place" title="Glisser">⠿</button><span class="edic">${f.ic || ICONS[e.id]?.[0] || (f.tile ? '▢' : '▭')}</span><b class="grow small">${e.name || f.l}${e.name ? h` <span class="tiny muted">(${f.l})</span>` : ''}${e.forced ? h` <span class="tag warn">🚫 masqué pour tous</span>` : ''}</b>
         <button class="btn sm ic" data-act="layMove" data-id="${e.id}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="Monter">↑</button><button class="btn sm ic" data-act="layMove" data-id="${e.id}" data-d="1" ${i === n - 1 ? 'disabled' : ''} aria-label="Descendre">↓</button></div>
       <div class="row wrapf"><div class="chips choice sm">${[...f.k, 'off'].map((k) => h`<button type="button" class="chip ${e.as === k ? 'on' : ''}" data-act="layAs" data-id="${e.id}" data-v="${k}">${FORM[k]}</button>`)}</div><span class="grow"></span>
-        <button type="button" class="swc cur" data-act="layPick" data-id="${e.id}" aria-label="Couleur" ${raw(e.color ? `style="background:${e.color}"` : '')}>${e.color ? '' : '🎨'}</button></div>
+        <button type="button" class="btn sm" data-act="layName" data-id="${e.id}" aria-label="Renommer « ${f.l} »">✎ Nom</button><button type="button" class="swc cur" data-act="layPick" data-id="${e.id}" aria-label="Couleur" ${raw(e.color ? `style="background:${e.color}"` : '')}>${e.color ? '' : '🎨'}</button></div>
       ${blockPreview(page, e)}
       ${S.lay.pick === e.id ? h`<div class="swatches">${COLORS.map((c) => h`<button type="button" class="swc ${e.color === c ? 'on' : ''}" data-act="layColor" data-id="${e.id}" data-v="${c}" aria-label="${c ? 'Couleur ' + c : 'Sans couleur'}" ${raw(c ? `style="background:${c}"` : '')}>${c ? '' : '∅'}</button>`)}</div>` : ''}</div>`; })}</div>
     <div class="editdock"><button class="btn" data-act="layQuit">✕ Quitter</button><button class="btn" data-act="layPreview">👁 Aperçu</button><button class="btn pri" data-act="laySave">✓ Enregistrer</button></div>`;
@@ -157,6 +172,7 @@ ACT.layEdit = () => { const page = S.tab; if (!FEATURES[page]) return; S.lay = {
 const findE = (id) => S.lay?.list.find((e) => e.id === id);
 ACT.layMove = (el) => { const L = S.lay.list, i = L.findIndex((e) => e.id === el.dataset.id), j = i + Number(el.dataset.d); if (i < 0 || j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; render(); };
 ACT.layAs = (el) => { const e = findE(el.dataset.id); if (e) { e.as = el.dataset.v; render(); } };
+ACT.layName = async (el) => { const e = findE(el.dataset.id), f = FEATURES[S.lay?.page]?.[el.dataset.id]; if (!e || !f) return; const v = await askText('Nouveau nom', { value: e.name || f.l, max: 60, ok: 'Garder ce nom', detail: `Nom d’origine : « ${f.l} ». Laisse vide pour le remettre.` }); if (v == null) return; e.name = cleanName(v) === f.l ? '' : cleanName(v); render(); };
 ACT.layColor = (el) => { const e = findE(el.dataset.id); if (e) { e.color = el.dataset.v; S.lay.pick = ''; render(); } };
 ACT.laySel = (el) => { if (!S.lay || Date.now() - lastDrop < 400) return; S.lay.sel = S.lay.sel === el.dataset.id ? '' : el.dataset.id; render(); };
 /* Glisser au doigt (pointeurs : doigt, souris, stylet) : le bloc suit le doigt parmi les autres, l'ordre est enregistré
@@ -191,7 +207,7 @@ document.addEventListener('pointerup', dropDrag); document.addEventListener('poi
 ACT.layPick = (el) => { S.lay.pick = S.lay.pick === el.dataset.id ? '' : el.dataset.id; render(); };
 ACT.layEditAt = (el) => { const [t, sub] = String(el.dataset.to).split('/'); go(t, sub); setTimeout(() => ACT.layEdit(), 150); };
 const leaveLayout = () => { const back = S.lay?.returnTo; S.lay = null; if (back) go(back.tab, back.sub, back.param); else render(); window.scrollTo(0, 0); };
-const changed = () => S.lay && JSON.stringify(S.lay.list.map(({ id, as, color }) => [id, as, color || ''])) !== JSON.stringify(layout(S.lay.page).map(({ id, as, color }) => [id, as, color || '']));
+const changed = () => S.lay && JSON.stringify(S.lay.list.map(({ id, as, color, name }) => [id, as, color || '', name || ''])) !== JSON.stringify(layout(S.lay.page).map(({ id, as, color, name }) => [id, as, color || '', name || '']));
 ACT.layQuit = async () => {
   if (changed() && !(await ask('Quitter sans enregistrer ?', { ok: 'Quitter', detail: 'Tes changements de mise en page seront perdus.' }))) return;
   leaveLayout();
@@ -201,7 +217,7 @@ ACT.layBack = () => { if (!S.lay) return; S.lay.preview = false; const back = S.
 ACT.laySave = async () => {
   if (!S.lay) return;
   if (!isAdminUser() && !(await ask('Enregistrer cette mise en page ?', { ok: 'Oui, enregistrer', detail: 'Elle remplace la mise en page de cette page, sur tous tes appareils. Tu pourras revenir à la mise en page de base quand tu veux.' }))) return;
-  const list = S.lay.list.map(({ id, as, color }) => (color ? { id, as, color } : { id, as }));
+  const list = S.lay.list.map(({ id, as, color, name }) => ({ id, as, ...(color ? { color } : {}), ...(name ? { name } : {}) }));
   const scope = await chooseScope('Cette mise en page. Pour tout le monde : elle devient la mise en page de base, et ce que tu as masqué est masqué pour tous.');
   if (!scope) return;
   if (scope === 'all') {
@@ -225,11 +241,19 @@ ACT.layReset = async (el) => {
   toast('Mise en page de base remise');
 };
 
+/** C-30 : un administrateur remet la mise en page d'origine pour tout le monde (deux confirmations). */
+ACT.layResetAll = async () => {
+  if (!isAdminUser()) return;
+  if (!(await ask('Remettre la mise en page d’origine pour tout le monde ?', { ok: 'Oui, remettre', detail: 'L’ordre, les noms, les couleurs et les blocs masqués choisis pour tout le monde sont retirés. Les choix que chaque personne a faits pour elle-même restent.' }))) return;
+  if (!(await ask('Vraiment ?', { ok: 'Oui, pour tout le monde', danger: true, detail: 'Aucune donnée (séances, historique…) n’est touchée. Le Journal garde la trace.' }))) return;
+  try { await resetLayoutGlobal(); toast('Mise en page d’origine remise pour tout le monde ✓'); } catch (e) { toast(e.message, 4500, 'bad'); }
+};
+
 /* ───────── Toutes les fonctions, triées ───────── */
 const ALL = [
   ['S’entraîner', [['✨', 'Créer une séance', 'cpResume'], ['📚', 'Mes séances', 'goLib'], ['🔀', 'Fusionner des séances', 'mergeOpen'], ['📖', 'Carnet de séances', 'allGo', 'library/catalog'], ['⏱', 'Chrono (EMOM, AMRAP, Tabata…)', 'timerOpen'], ['👥', 'Séance à deux', 'duoJoinAsk'], ['💬', 'Assistant (questions, exercices avec tes mots)', 'coachOpen']]],
-  ['Escalade', [['🧗', 'Carnet (blocs, voies)', 'goCarnet'], ['📌', 'Projets (dans Objectifs)', 'goProjects'], ['✋', 'Test de doigts (Records et mesures)', 'allGo', 'profile/perfs']]],
-  ['Suivre mes progrès', [['📈', 'Résumé', 'goProgressTop'], ['📝', 'Journal (séances, blocs, notes)', 'allGo', 'progress/journal'], ['🏆', 'Records et mesures', 'allGo', 'profile/perfs'], ['🔎', 'Mon analyse', 'allGo', 'profile/analyse']]],
+  ['Escalade', [['🧗', 'Carnet (blocs, voies)', 'goCarnet'], ['📌', 'Projets (dans Objectifs)', 'goProjects'], ['✋', 'Test de doigts (Records et mesures)', 'allGo', 'progress/records']]],
+  ['Suivre mes progrès', [['📈', 'Résumé', 'goProgressTop'], ['📝', 'Journal (séances, blocs, notes)', 'allGo', 'progress/journal'], ['🏆', 'Records et mesures', 'allGo', 'progress/records'], ['🔎', 'Mon analyse', 'allGo', 'progress/analyse']]],
   ['Planifier', [['📅', 'Planning (calendrier, programme, rappels)', 'topCal'], ['🔔', 'Notifications', 'notifOpen']]],
   ['Profil', [['👤', 'Mon profil', 'allGo', 'profile/home'], ['🎯', 'Objectifs', 'allGo', 'profile/goals'], ['📍', 'Mes lieux (salles, matériel)', 'allGo', 'profile/equipment']]],
   ['Aider l’app', [['💡', 'Proposer une amélioration', 'ideaNew']]],

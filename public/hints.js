@@ -18,15 +18,15 @@ export const HINTS = [
   { id: 'catalog-new', where: 'library/catalog', icon: '✨', text: 'Rien ne te va ? Crée ta séance sur mesure', act: 'cpNew', when: () => true },
   { id: 'goals-train', where: 'profile/goals', icon: '✨', text: 'Crée une séance pour tes objectifs', act: 'cpNew', when: (e) => e.goals.length > 0 },
   { id: 'goals-done', where: 'profile/goals', icon: '🏆', text: 'Tes objectifs réussis sont aussi dans Progrès', go: 'progress/summary', back: 'Retour aux objectifs', when: (e) => e.done > 0 },
-  { id: 'perfs-carnet', where: 'profile/perfs', icon: '🧗', text: 'Tes blocs et tes voies se notent dans le Carnet', go: 'profile/climbing', back: 'Retour aux mesures', when: (e) => e.climber },
+  { id: 'perfs-carnet', where: 'progress/records', icon: '🧗', text: 'Tes blocs et tes voies se notent dans le Carnet', go: 'profile/climbing', back: 'Retour aux mesures', when: (e) => e.climber },
   { id: 'carnet-places', where: 'profile/climbing', icon: '📍', text: 'Ajoute tes salles et falaises (et leurs secteurs)', go: 'profile/equipment', back: 'Retour au carnet', when: (e) => e.climber && !e.climbPlaces },
   { id: 'places-train', where: 'profile/equipment', icon: '✨', text: 'Crée une séance adaptée à un de tes lieux', act: 'cpNew', when: (e) => e.places.length > 0 },
   { id: 'progress-goal', where: 'progress/', icon: '🎯', text: 'Fixe-toi un objectif : l’app oriente tes séances vers lui', go: 'profile/goals', back: 'Retour à Progrès', when: (e) => !e.goals.length && !e.envies.length },
   { id: 'home-draft', where: 'home/', icon: '📝', text: 'Reprendre ma séance en cours de création', act: 'cpResume', when: (e) => e.draft },
   { id: 'home-place', where: 'home/', icon: '📍', text: 'Ajoute ton lieu et ton matériel pour des séances qui tombent juste', go: 'profile/equipment', back: 'Retour à l’accueil', when: (e) => !e.places.length },
   { id: 'home-goal', where: 'home/', icon: '🎯', text: 'Fixe-toi un objectif', go: 'profile/goals', back: 'Retour à l’accueil', when: (e) => !e.goals.length && !e.envies.length },
-  { id: 'home-bilan', where: 'home/', icon: '🩺', text: 'Quelques tests simples : l’app saura quoi te proposer', go: 'profile/bilan', back: 'Retour à l’accueil', when: (e) => e.envies.length > 0 && e.coverage < 50 },
-  { id: 'home-max', where: 'home/', icon: '📏', text: 'Note ton niveau max : les cotations proposées seront justes', go: 'profile/perfs', back: 'Retour à l’accueil', when: (e) => e.climber && !e.hasMax },
+  { id: 'home-bilan', where: 'home/', icon: '🩺', text: 'Quelques tests simples : l’app saura quoi te proposer', go: 'progress/bilan', back: 'Retour à l’accueil', when: (e) => e.envies.length > 0 && e.coverage < 50 },
+  { id: 'home-max', where: 'home/', icon: '📏', text: 'Note ton niveau max : les cotations proposées seront justes', go: 'progress/records', back: 'Retour à l’accueil', when: (e) => e.climber && !e.hasMax },
 ];
 
 /** État utile aux conditions, à partir du contexte de l'app. */

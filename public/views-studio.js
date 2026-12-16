@@ -14,7 +14,7 @@ import { normalizePhases, activityLabel, ROLES } from './phase.js';
 const ST = () => (S.studio ||= { sets: null, err: '', filter: 'draft', cur: null, audit: null, lab: { text: '', res: null, busy: false, ex: 0 } });
 const ownsStudio = (token, st) => accountMatches(token) && S.studio === st;
 export const STATUS = { draft: ['📝', 'Brouillon', 'warn'], published: ['✅', 'Publié', 'ok'], rolled_back: ['↩️', 'Annulé', ''], discarded: ['🗑', 'Abandonné', ''] };
-export const SOURCE = { admin: 'Administrateur', direct: 'Modification directe', proposal: 'Proposition acceptée', ai: '🤖 Assistant', lab: '🧠 Laboratoire' };
+export const SOURCE = { admin: 'Administrateur', direct: 'Modification directe', proposal: 'Proposition acceptée', ai: '🤖 Assistant', lab: '🧠 Essais de l’assistant' };
 const KIND = { exercise: '💪 Exercice', catalog: '🗂 Séance prête', intent: '🧭 Intention', format: '🧩 Format', grading: '🧗 Cotation', style: '🎨 Style', text: '✏️ Texte', announce: '📣 Annonce', hint: '💡 Raccourci', layout: '🧩 Mise en page', faq: '❓ Question', source: '📚 Source' };
 const OP = { put: 'Créer / remplacer', hide: 'Masquer pour tous', delete: 'Revenir à l’origine' };
 const ACTION = { draft_create: 'Brouillon créé', draft_edit: 'Brouillon modifié', publish: 'Lot publié', publish_item: 'Élément publié', publish_refused: 'Publication refusée (vérifications)', discard: 'Brouillon abandonné', rollback: 'Retour arrière', rollback_item: 'Élément rétabli', role: 'Rôle modifié', bug_status: 'Statut d’un signalement', proposal_accept: 'Proposition acceptée', proposal_refuse: 'Proposition refusée', intent_create: 'Intention ajoutée', intent_delete: 'Intention retirée' };
@@ -87,7 +87,7 @@ export function vStudio() {
         ['studioNew', '', '＋', 'Nouveau brouillon', 'Question fréquente, annonce, texte de l’app ou style'],
         ...(canRole('intelligence') ? [['studioAi', '', '💬', 'Brouillon avec l’assistant', 'Décris le texte ou l’annonce à préparer']] : []),
       ])}</div>
-    <p class="tiny muted">Journal, santé des données et pistes de correction : Administration › Données et sauvegardes. Laboratoire : Administration › IA du site.</p>
+    <p class="tiny muted">Journal, santé des données et pistes de correction : Administration › Données et sauvegardes. Essais de l’assistant : Administration › IA du site.</p>
     <div class="card"><div class="row between"><h3>Modifications</h3><button class="btn sm" data-act="studioReload" aria-label="Actualiser les modifications">↻</button></div>
       <form data-submit="studioFind" class="row"><label class="grow">Rechercher une modification<input name="query" maxlength="120" value="${st.query || ''}" placeholder="Titre, auteur ou origine"></label><button class="btn" type="submit">Rechercher</button></form>
       <div class="chips">${[['draft', 'Brouillons'], ['published', 'Publiés'], ['rolled_back', 'Annulés'], ['all', 'Tous']].map(([k, l]) => chip(st.filter === k, l, `data-act="studioFilter" data-id="${k}"`))}</div>

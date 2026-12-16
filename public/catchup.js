@@ -6,8 +6,11 @@ export const vnum = (v) => String(v || '0').split('.').map((x) => Number(x) || 0
 
 /** Pages regroupées depuis : une ancienne étape mène à la page qui les remplace (avec son titre en repère). */
 export const MOVED = {
-  'progress/records': ['profile', 'perfs'], 'progress/history': ['progress', 'journal'], 'progress/timeline': ['progress', 'journal'],
+  'progress/history': ['progress', 'journal'], 'progress/timeline': ['progress', 'journal'],
   'profile/prefs': ['profile', 'body'], 'library/generate': ['library', 'climbplan'],
+  // 8.46.0 (vérification, lot 3) : Records, Bilan et Analyse sont dans Progrès ; Mes phases dans Séances.
+  'profile/perfs': ['progress', 'records'], 'profile/bilan': ['progress', 'bilan'], 'profile/analyse': ['progress', 'analyse'],
+  'profile/map': ['progress', 'map'], 'profile/understand': ['progress', 'understand'], 'profile/phases': ['library', 'phases'],
 };
 
 /** Versions ratées : plus récentes que la dernière visitée, jusqu'à la version actuelle (la plus ancienne d'abord). */

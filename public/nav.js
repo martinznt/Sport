@@ -39,7 +39,7 @@ ACT.hintGo = (el) => {
   if (x.go) { setReturn(x.back || 'Retour', cur); const [t, sub] = x.go.split('/'); go(t, sub); }
   else if (x.act) ACT[x.act]?.({ dataset: {} });
 };
-// Petits messages « … va dans Profil › Mes phases » : le chemin emmène directement, et « ‹ Retour » ramène ici.
+// Petits messages « … va dans Séances › Mes phases » : le chemin emmène directement, et « ‹ Retour » ramène ici.
 const PAGE_NAME = { home: 'l’accueil', progress: 'Progrès', library: 'Séances', profile: 'mon profil', settings: 'les Paramètres' };
 ACT.pathGo = (el) => {
   const to = String(el.dataset.to || ''); if (!to) return;

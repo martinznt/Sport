@@ -45,7 +45,7 @@ try {
       putItem('perf', 'bw-a', { metricId: 'body_weight', value: 70, unit: 'kg', date: Date.now() - 864e5 * 10, source: 'measured' });
       putItem('perf', 'bw-b', { metricId: 'body_weight', value: 71.5, unit: 'kg', date: Date.now() - 864e5, source: 'measured' });
       putItem('perf', 'sq-a', { metricId: 'squat_1rm', value: 107.5, unit: 'kg', date: Date.now() - 864e5, source: 'measured' }); });
-    for (const [r, want] of [['#/profile/body', /157,6 lb/], ['#/profile/perfs', /237 lb/], ['#/settings/data', /157,6 lb/]]) {
+    for (const [r, want] of [['#/profile/body', /157,6 lb/], ['#/progress/records', /237 lb/], ['#/settings/data', /157,6 lb/]]) {
       await hash(page, r); const t = await page.locator('main').innerText();
       assert.doesNotMatch(t, /\d\s?kg\b/, `${r} : plus de kg`); assert.match(t, want, `${r} : la valeur en lb`);
     }
@@ -59,7 +59,7 @@ try {
   await step('C-06, C-07 et Q7 : avertissement de santé visible (Coach, détail d’une séance prête, Carnet, Meilleures séances, Bilan)', async () => {
     const { ctx, page } = await open({ mode: 'dark' });
     const note = /pas un avis médical/i;
-    for (const r of ['#/library/catalog', '#/library/best', '#/profile/bilan']) { await hash(page, r); assert.ok(await page.locator('main .medical-note').isVisible(), `${r} : avertissement visible`); assert.match(await page.locator('main .medical-note').innerText(), note); }
+    for (const r of ['#/library/catalog', '#/library/best', '#/progress/bilan']) { await hash(page, r); assert.ok(await page.locator('main .medical-note').isVisible(), `${r} : avertissement visible`); assert.match(await page.locator('main .medical-note').innerText(), note); }
     await hash(page, '#/library/catalog'); await page.locator('[data-act=catOpen]').first().click(); await page.waitForSelector('#sheet.open .catd');
     assert.ok(await page.locator('#sheet.open .medical-note').isVisible(), 'détail d’une séance prête');
     await page.evaluate(async () => { const { closeSheet } = await import('/ui.js'); closeSheet(); (await import('/state.js')).ACT.coachOpen(); });

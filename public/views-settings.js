@@ -35,7 +35,7 @@ import { CAPACITIES, ACTIVITIES } from './model.js';
 export const APPEAR_KEYS = ['mode', 'palette', 'accent', 'shape', 'radius', 'size', 'density', 'motion', 'vibe', 'easy', 'cb', 'big', 'contrast', 'tint'];
 export const VIBES = [['classique', 'Classique', 'Sobre et lisible'], ['chaleureux', 'Chaleureux', 'Tons chauds, tout en douceur'], ['muscu', 'Salle de muscu', 'Noir, rouge, énergique'], ['nature', 'Grand air', 'Vert forêt, esprit falaise'], ['minimal', 'Minimal', 'Épuré, sans effets'], ['neon', 'Néon', 'Sombre et lumineux']];
 const PALETTES = [['gres', '#d4a056', 'Or'], ['granit', '#5fa8d3', 'Bleu'], ['foret', '#5cb87a', 'Vert'], ['corail', '#ef6f5e', 'Rouge'], ['encre', '#a78bfa', 'Violet'], ['rose', '#f472b6', 'Rose'], ['contraste', '#ffd60a', 'Contraste élevé (jaune)']];
-const SUBS = [['main', 'Paramètres'], ['account', 'Mon compte'], ['news', 'Nouveautés et aide'], ['display', 'Affichage'], ['session', 'Pendant la séance'], ['notifs', 'Notifications'], ['help', 'Aide'], ['data', 'Données'], ['integrations', 'Applications connectées'], ['sync', 'Synchronisation'], ['updates', 'Toutes les mises à jour'], ['bug', 'Signaler un bug'], ['admin', 'Administration'], ['studio', 'Studio'], ['studioSet', 'Lot'], ['audit', 'Journal'], ['lab', 'Laboratoire'], ['health', 'Santé des données'], ['maint', 'Maintenance'], ['maintMode', 'Mode maintenance'], ['code', 'Propositions de code'], ['codeItem', 'Proposition'], ['assistant', 'Assistant du site'], ['content', 'Contenu de l’app'], ['look', 'Textes et apparence'], ['changes', 'Tout ce qui a été modifié'], ['members', 'Propositions des membres'], ['bugs', 'Signalements'], ['users', 'Comptes et rôles'], ['push', 'Notifications de mise à jour'], ['icons', 'Icône de l’appli'], ['aPeople', 'Membres et accès'], ['aInbox', 'Messages des membres'], ['aEdit', 'Modifier le site'], ['aAI', 'IA du site'], ['aTech', 'Technique et sauvegardes']];
+const SUBS = [['main', 'Paramètres'], ['account', 'Mon compte'], ['news', 'Aide et nouveautés'], ['display', 'Affichage'], ['session', 'Pendant la séance'], ['notifs', 'Notifications'], ['help', 'Aide'], ['data', 'Données'], ['integrations', 'Applications connectées'], ['sync', 'Synchronisation'], ['updates', 'Toutes les mises à jour'], ['bug', 'Signaler un bug'], ['admin', 'Administration'], ['studio', 'Studio'], ['studioSet', 'Lot'], ['audit', 'Journal'], ['lab', 'Essais de l’assistant'], ['health', 'Santé des données'], ['maint', 'Maintenance'], ['maintMode', 'Suspendre ou ouvrir le site'], ['code', 'Propositions de code'], ['codeItem', 'Proposition'], ['assistant', 'Assistant du site'], ['content', 'Contenu de l’app'], ['look', 'Textes et apparence'], ['changes', 'Tout ce qui a été modifié'], ['members', 'Propositions des membres'], ['bugs', 'Signalements'], ['users', 'Comptes et rôles'], ['push', 'Annonces de mise à jour'], ['icons', 'Icône de l’appli'], ['aPeople', 'Membres et accès'], ['aInbox', 'Messages des membres'], ['aEdit', 'Modifier le site'], ['aAI', 'IA du site'], ['aTech', 'Technique et sauvegardes']];
 /** Rubriques des paramètres : une ligne claire par rubrique, comme les réglages d'un téléphone. */
 // Organisation reprise du Livre de recettes (Martin, 10 déc. 2026) : un titre simple et englobant, et en sous-titre ce
 // qu'il y a dedans, comme les réglages d'un téléphone. Rien à dérouler. Les autres pages sont rangées dans ces rubriques (HUB).
@@ -44,8 +44,8 @@ const MENU = [
   ['notifs', '🔔', 'Notifications', 'Rappels de séance, mises à jour, appareils qui reçoivent'],
   ['display', '🎨', 'Affichage', 'Clair ou sombre, taille du texte, couleurs, icônes, puis pendant la séance (voix, sons, vibration)'],
   ['data', '💾', 'Données', 'Ce que le site sait de moi, sauvegarde, importer et exporter, synchronisation, applications connectées'],
-  ['news', '🆕', 'Nouveautés et aide', 'Mises à jour, aide et visite guidée, signaler un bug, proposer une idée'],
-  ['shareapp', '📲', 'Partager le site', 'Lien et QR code à montrer ou envoyer à un proche', 'shareApp'],
+  ['news', '🆕', 'Aide et nouveautés', 'Mises à jour, aide et visite guidée, signaler un bug, proposer une idée'],
+  ['shareapp', '📲', 'Inviter quelqu’un', 'Lien et QR code du site à montrer ou envoyer à un proche', 'shareApp'],
   ['admin', '🛡️', 'Administration', 'Membres et accès, messages des membres, contenu, modifier le site, IA, technique et sauvegardes'],
 ];
 /** Pages rangées dans une rubrique : [id, icône, titre, sous-titre, action?] et leur rubrique (pour « ‹ Retour »). */
@@ -125,7 +125,7 @@ function vAccount() {
       <button class="btn ghost danger" data-act="delAccount">Supprimer mon compte</button></div>`;
   return account;
 }
-/* Nouveautés et aide : aussi ouvert par l'icône « ? » en haut à gauche. */
+/* Aide et nouveautés : aussi ouvert par l'icône « ? » en haut à gauche. */
 function vNews() { return h`<p class="small muted">Ce qui a changé, l’aide, et pour nous écrire.</p>${hubRows('news')}`; }
 function prefs() {
   const st = S.settings, a = window.__sea.load();
@@ -433,7 +433,7 @@ function adminGroups() {
   // Chaque ligne est un outil ; « setSub » = une section de la page de sa rubrique (12/12 : une rubrique = une page).
   const people = [
     ...row('users', ['setSub', 'users', '👥', 'Comptes', 'Une carte par personne : rôle, fonctions coupées, bloquer l’accès, nouveau mot de passe, renommer']),
-    ...row('technical', ['setSub', 'maintMode', '🚧', 'Accès au site (mode maintenance)', 'Fermer le site aux membres pendant une mise à jour, prévenir à la réouverture']),
+    ...row('technical', ['setSub', 'maintMode', '🚧', 'Suspendre ou ouvrir le site', 'Fermer le site aux membres pendant une mise à jour, prévenir à la réouverture']),
     ['adminNewbie', '', '🐣', 'Voir l’app comme un nouveau membre', 'Ce que découvre quelqu’un qui arrive'],
     ['adminStatsOpen', '', '📊', 'Statistiques anonymes', 'Totaux sur tous les comptes, sans aucune donnée personnelle'],
   ];
@@ -441,7 +441,7 @@ function adminGroups() {
     ...row('technical', ['setSub', 'bugs', '🐞', 'Signalements', S.admin.error ? 'Chargement impossible · ouvrir pour réessayer' : !S.admin.bugs ? 'Chargement des signalements…' : openBugs ? `${openBugs} ouvert${openBugs > 1 ? 's' : ''}` : 'Aucun signalement ouvert']),
     ...row('content', ['setSub', 'members', '📬', 'Demandes des membres', S.admin.propErr ? 'Chargement impossible · ouvrir pour réessayer' : !S.admin.props ? 'Chargement des demandes…' : props ? `${props} à traiter` : 'Idées, intentions, demandes de modification']),
     ...row('content', ['adminIdeasOpen', '', '🗳️', 'Idées à voter', 'Publier une idée et suivre son avancement']),
-    ['libSub', 'common', '🌍', 'Bibliothèque commune', 'Séances partagées par les membres : relire, masquer'],
+    ['libSub', 'common', '🌍', 'Séances partagées', 'Séances partagées par les membres : relire, masquer'],
   ];
   const edit = [
     ...row('content', ['textModeOn', '', '✏️', 'Modifier les textes', 'Touche n’importe quel texte de l’app et réécris-le pour tout le monde']),
@@ -455,13 +455,13 @@ function adminGroups() {
   ];
   const ai = [
     ...(canRole('content') || canRole('intelligence') ? [['setSub', 'assistant', '💬', 'Assistant du site', canRole('content') ? 'Décris la modification ; relis le brouillon proposé avant de publier. Modèle, test et limite de l’IA' : 'Modèle, style des réponses et limite quotidienne de l’IA']] : []),
-    ...row('intelligence', ['setSub', 'lab', '🧠', 'Laboratoire', 'Tester les règles de séance et analyser un problème']),
+    ...row('intelligence', ['setSub', 'lab', '🧠', 'Essais de l’assistant', 'Tester les règles de séance et analyser un problème']),
   ];
   const tech = [
     ...row('content', ['adminGlobalExport', '', '📦', 'Sauvegarder le contenu commun', 'Télécharger une copie des contenus publiés']),
     ...row('intelligence', ['setSub', 'health', '🩺', 'Santé des données', 'Vérifier les doublons et les liens entre exercices et objectifs']),
     ['setSub', 'audit', '📜', 'Journal', 'Retrouver les actions des administrateurs, avec leurs dates'],
-    ...row('technical', ['setSub', 'push', '🔔', 'Notifications de mise à jour', 'Vérifier les envois et les appareils abonnés']),
+    ...row('technical', ['setSub', 'push', '🔔', 'Annonces de mise à jour', 'Vérifier les envois aux téléphones et les appareils abonnés']),
     ...row('technical', ['setSub', 'maint', '🧰', 'Pistes de correction', 'Regrouper les signalements et préparer des pistes de correction']),
     ...row('technical', ['setSub', 'code', '💻', 'Propositions de code', 'Relire une correction et préparer une Pull Request GitHub']),
   ];
@@ -474,11 +474,11 @@ const HUB_INTRO = { aPeople: 'Qui peut entrer, avec quels droits : tout ce qui c
 const HUB_KEY = { aPeople: 'people', aInbox: 'inbox', aEdit: 'edit', aAI: 'ai', aTech: 'tech' };
 /** Sections de chaque page : [id, titre, vue] ; une vue qui renvoie '' (rôle manquant) n'est pas montrée. */
 const HUB_SECTIONS = {
-  aPeople: () => [['users', '👥 Comptes', () => (canRole('users') ? vAdminUsers() : '')], ['roles', '🛡️ Rôles d’administration', () => (canRole('users') ? rolesCard() : '')], ['maintMode', '🚧 Accès au site', () => (canRole('technical') ? vMaintMode() : '')], ['defaults', '🆕 Nouveaux comptes', () => (canRole('users') ? defaultsCard() : '')]],
+  aPeople: () => [['users', '👥 Comptes', () => (canRole('users') ? vAdminUsers() : '')], ['roles', '🛡️ Rôles d’administration', () => (canRole('users') ? rolesCard() : '')], ['maintMode', '🚧 Suspendre ou ouvrir le site', () => (canRole('technical') ? vMaintMode() : '')], ['defaults', '🆕 Nouveaux comptes', () => (canRole('users') ? defaultsCard() : '')]],
   aInbox: () => [['bugs', '🐞 Signalements', () => (canRole('technical') ? vAdminBugs() : '')], ['members', '📬 Demandes des membres', () => (canRole('content') ? vAdminProposals() : '')]],
   aEdit: () => [['siteicon', '🖼️ Icône de l’appli', () => (canRole('content') ? siteIconCard() : '')], ['studio', '🧪 Brouillons et publication', () => (canRole('content') ? vStudio() : '')], ['changes', '📝 Tout ce qui a été modifié', () => (canRole('content') ? vAdminChanges() : '')]],
-  aAI: () => [['assistant', '💬 Assistant du site', () => (canRole('content') || canRole('intelligence') ? vAssistant() : '')], ['lab', '🧠 Laboratoire', () => (canRole('intelligence') ? vLab() : '')]],
-  aTech: () => [['health', '🩺 Santé des données', () => (canRole('intelligence') ? vHealth() : '')], ['audit', '📜 Journal', () => vAudit()], ['push', '🔔 Notifications de mise à jour', () => (canRole('technical') ? vAdminPush() : '')], ['maint', '🧰 Pistes de correction', () => (canRole('technical') ? vMaint() : '')], ['code', '💻 Propositions de code', () => (canRole('technical') ? vCode() : '')]],
+  aAI: () => [['assistant', '💬 Assistant du site', () => (canRole('content') || canRole('intelligence') ? vAssistant() : '')], ['lab', '🧠 Essais de l’assistant', () => (canRole('intelligence') ? vLab() : '')]],
+  aTech: () => [['health', '🩺 Santé des données', () => (canRole('intelligence') ? vHealth() : '')], ['audit', '📜 Journal', () => vAudit()], ['push', '🔔 Annonces de mise à jour', () => (canRole('technical') ? vAdminPush() : '')], ['maint', '🧰 Pistes de correction', () => (canRole('technical') ? vMaint() : '')], ['code', '💻 Propositions de code', () => (canRole('technical') ? vCode() : '')]],
 };
 const TOC_ROUTE = new Set(Object.keys(TOOL_HUB));
 /** Rôle(s) nécessaire(s) pour chaque outil (le serveur vérifie de toute façon). */
@@ -505,7 +505,7 @@ let jumped = ''; // hors de S.admin : rien de l'administration ne survit à un c
 addEventListener('hashchange', () => { jumped = ''; });
 /** Les rôles d'administration, expliqués (le choix se fait sur la carte de chaque administrateur). */
 function rolesCard() {
-  const DESC = { content: 'Contenu commun (exercices, séances prêtes, textes, mise en page, annonces) et demandes des membres', intelligence: 'Assistant du site, laboratoire et santé des données', users: 'Comptes : rôles, fonctions coupées, accès, mot de passe, pseudo', technical: 'Signalements, mode maintenance, notifications de mise à jour, code', super: 'Tout, y compris nommer d’autres administrateurs' };
+  const DESC = { content: 'Contenu commun (exercices, séances prêtes, textes, mise en page, annonces) et demandes des membres', intelligence: 'Assistant du site, essais de l’assistant et santé des données', users: 'Comptes : rôles, fonctions coupées, accès, mot de passe, pseudo', technical: 'Signalements, mode maintenance, notifications de mise à jour, code', super: 'Tout, y compris nommer d’autres administrateurs' };
   return h`<div class="card"><p class="small">Chaque administrateur a un ou plusieurs rôles. <b>Pour les changer</b> : sur sa carte, plus haut, bouton « Rôles ». Le serveur vérifie chaque action.</p>
     <div class="setmenu">${Object.entries(ROLE_L).map(([k, l]) => h`<div class="setrow"><span class="sic">🛡️</span><span class="grow"><b>${l}</b><small>${DESC[k]}</small></span></div>`)}</div>
     <p class="tiny muted">On devient administrateur avec le mot de passe administrateur (Paramètres › Administration) ou quand un super-administrateur te nomme.</p></div>`;
@@ -520,12 +520,12 @@ function vAdmin() {
   // Sources : NN/G, « Progressive Disclosure » (peu d'options d'abord, le reste à un 2e niveau évident) ; rien n'est caché derrière un bloc à déplier.
   const inboxNote = [g.openBugs ? `${g.openBugs} signalement${g.openBugs > 1 ? 's' : ''} ouvert${g.openBugs > 1 ? 's' : ''}` : '', g.props ? `${g.props} demande${g.props > 1 ? 's' : ''} à traiter` : ''].filter(Boolean).join(' · ');
   const hubs = [
-    n(g.people) ? ['setSub', 'aPeople', '👥', 'Personnes et accès', 'Une carte par compte (rôle, fonctions coupées, accès, mot de passe), rôles, mode maintenance, nouveaux comptes'] : null,
+    n(g.people) ? ['setSub', 'aPeople', '👥', 'Personnes et accès', 'Une carte par compte (rôle, fonctions coupées, accès, mot de passe), rôles, suspendre ou ouvrir le site, nouveaux comptes'] : null,
     n(g.inbox) ? ['setSub', 'aInbox', '📬', 'Signalements et demandes', inboxNote || 'Problèmes signalés, demandes des membres, idées à voter, bibliothèque commune'] : null,
     ...g.content,
     n(g.edit) ? ['setSub', 'aEdit', '✏️', 'Modifier le site', 'Toucher une page pour la modifier, textes, barre du bas, annonces, icône, brouillons et tout ce qui a été modifié'] : null,
-    n(g.ai) ? ['setSub', 'aAI', '💬', 'IA du site', 'Assistant du site et laboratoire (facultatifs)'] : null,
-    n(g.tech) ? ['setSub', 'aTech', '🗄️', 'Données et sauvegardes', 'Sauvegarde, santé des données, journal, notifications de mise à jour, pistes de correction, code'] : null,
+    n(g.ai) ? ['setSub', 'aAI', '💬', 'IA du site', 'Assistant du site et essais de l’assistant (facultatifs)'] : null,
+    n(g.tech) ? ['setSub', 'aTech', '🗄️', 'Données et sauvegardes', 'Sauvegarde, santé des données, journal, annonces de mise à jour, pistes de correction, code'] : null,
   ].filter(Boolean);
   return h`<div class="card"><h3>Tu es administrateur</h3><p class="small muted">Tes rôles : ${(S.user.roles || ['super']).map((r) => ROLE_L[r] || r).join(', ')}. Les actions sont vérifiées par le serveur et conservées dans le Journal.</p><button class="btn sm ghost" data-act="adminOff">Quitter ce rôle</button></div>
     ${adminSearchCard([...g.people, ...g.inbox, ...g.content, ...g.edit, ...g.ai, ...g.tech])}

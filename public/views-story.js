@@ -152,7 +152,7 @@ ACT.baOpen = (el) => {
     <div class="chips">${[3, 6, 12].map((x) => chip(x === m, x === 12 ? '1 an' : `${x} mois`, `data-act="baOpen" data-id="${x}"`))}</div>
     ${rows.length ? h`<div class="setmenu">${rows.map((r) => h`<div class="setrow"><span class="sic">${r.good === true ? '📈' : r.good === false ? '📉' : '↕️'}</span><span class="grow"><b>${r.label}</b><small>${fr(r.before)} → ${fr(r.after)} ${r.unit} · ${r.diff ? `${signed(r.diff)} ${r.unit}${r.pct != null ? ` (${signed(r.pct)} %)` : ''}` : 'stable'} · ${fmtDay(r.beforeAt)} → ${fmtDay(r.afterAt)}</small></span></div>`)}</div>
       <p class="tiny muted">📈 / 📉 : mieux ou moins bien pour cette mesure ; ↕️ : ça dépend de ton objectif (poids, tours…). Mesure toujours avec le même appareil, au même moment de la journée : sinon l’écart peut venir de la mesure.</p>`
-      : h`<p class="small muted">Pas encore assez de mesures : il faut une valeur notée il y a environ ${m === 12 ? 'un an' : `${m} mois`} et une plus récente. Note tes mesures dans Profil › Records et mesures.</p>`}
+      : h`<p class="small muted">Pas encore assez de mesures : il faut une valeur notée il y a environ ${m === 12 ? 'un an' : `${m} mois`} et une plus récente. Note tes mesures dans Progrès › Records et mesures.</p>`}
     <button class="btn" data-act="photosOpen">📷 Comparer mes photos</button></div>`, { wide: true });
 };
 
