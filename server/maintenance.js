@@ -21,13 +21,16 @@ export async function isUnlocked(env, tokenHash) {
   return !!v && Date.now() - (v.t || 0) < UNLOCK_MS;
 }
 export const unlock = (env, tokenHash) => put(env, 'munlock:' + tokenHash, { t: Date.now() });
-/** Accès autorisé : administrateur déverrouillé, ou compte autorisé par un administrateur. */
+/**
+ * Accès autorisé : compte administrateur, ou compte autorisé par un administrateur.
+ * Décision de Martin (16/12, A1) : le rôle d'administrateur est attaché au compte (users.is_admin, relu en base à
+ * chaque demande) ; il vaut sur tous ses appareils, sans ressaisir le mot de passe administrateur. « /api/maintenance/unlock » reste pour
+ * un membre qui connaît ce mot de passe : il devient administrateur, donc il entre.
+ */
 export async function mayEnter(env, m, auth, adminConfigured) {
   if (!auth) return false;
   if (m.allow.includes(auth.user.id)) return true;
-  if (!auth.user.isAdmin) return false;
-  if (!adminConfigured) return true; // sans mot de passe administrateur configuré, jamais d'administrateur bloqué dehors
-  return isUnlocked(env, auth.hash);
+  return !!auth.user.isAdmin; // un ancien déverrouillage ne fait jamais entrer un compte qui n'est plus administrateur
 }
 export async function addWaiter(env, endpoint, cancel = false) {
   const key = 'mwait:' + await hex(endpoint);

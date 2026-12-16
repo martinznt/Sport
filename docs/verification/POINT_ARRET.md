@@ -12,7 +12,10 @@ Tests adaptés au nouvel endroit (mêmes contrôles) : simple-discovery-e2e (bil
 Contrôles lancés : npm run check OK ; node --test tests/*.test.mjs 169/169 OK ; navigateur liés OK (verif-lot3, verif-lot1,
   simple-discovery, experience, finder-targets, admin-clarity, audit-fixes, admin-une-page, navigation-coach, ergonomie,
   maintenance, s8-admin, goal-profile, objectives-phases, help-units, admin-search, sportplan)
-Prochaine action exacte : FONTCONFIG_FILE=/tmp/claude-0/s/905264759787/scratchpad/fc/fonts.conf npm run test:e2e (suite complète) ;
+Lot 4 EN COURS (branche claude/verif-sport-lot4, partie de lot3) : fait = rôle admin sur tous les appareils (A1, tests/verif-lot4.test.mjs,
+  maintenance.test et maintenance-e2e adaptés à la nouvelle règle), écran allumé (chrono : réglage respecté + redemandé au retour, tests/verif-lot4-e2e.mjs).
+  Reste lot 4 : C-08/C-16/C-52 (Assistant), C-28, C-29, C-31 à C-35, C-50, C-51, H-13, rmOpen kg ; version 8.47.0.
+Prochaine action exacte (lot 3) : FONTCONFIG_FILE=/tmp/claude-0/s/905264759787/scratchpad/fc/fonts.conf npm run test:e2e (suite complète) ;
   si vert : PR « ✅ À FUSIONNER — Lot 3 … » (après #43 puis #44), rapport ; puis lot 4 sur claude/verif-sport-lot4 partie de lot3.
   (Si la session a redémarré : la police DejaVu seule se refait avec un fonts.conf qui ne liste que /usr/share/fonts/truetype/dejavu.)
 Lots suivants : lot 4 le reste (C-08, C-16, C-28, C-29, C-31 à C-35, C-50, C-51, C-52, H-13, rôle admin sur tous les appareils, écran allumé ; aussi : rmOpen affiche « kg » sans suivre les unités), lot 5 chat d'aide (option A de CHAT_IA_ETUDE.md).

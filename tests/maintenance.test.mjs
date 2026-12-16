@@ -23,11 +23,12 @@ await ok('membres et visiteurs bloqués côté serveur (503), inscription compri
   }
   const s = (await U.get('/api/maintenance/status')).data; assert.equal(s.on, true); assert.equal(s.message, 'Mise à jour en cours'); assert.equal(s.allowed, false);
 });
-await ok('l’administrateur qui démarre reste dedans ; un autre administrateur doit saisir le mot de passe administrateur', async () => {
+// 8.47.0 (décision de Martin du 16/12, A1) : le rôle d'administrateur suit le compte ; un autre administrateur entre
+// directement, sans ressaisir le mot de passe administrateur (avant : 503 et needsAdminPassword). Voir tests/verif-lot4.test.mjs.
+await ok('l’administrateur qui démarre reste dedans ; un autre administrateur entre aussi, sans mot de passe administrateur', async () => {
   assert.notEqual((await A.get('/api/settings')).status, 503);
-  const r = await B.get('/api/settings'); assert.equal(r.status, 503); assert.equal(r.data.needsAdminPassword, true);
-  assert.equal((await B.post('/api/maintenance/unlock', { password: 'faux' })).status, 403);
-  assert.equal((await B.get('/api/settings')).status === 503, true, 'mauvais mot de passe : toujours bloqué');
+  assert.notEqual((await B.get('/api/settings')).status, 503);
+  assert.equal((await B.post('/api/maintenance/unlock', { password: 'faux' })).status, 403, 'mauvais mot de passe toujours refusé');
   assert.equal((await B.post('/api/maintenance/unlock', { password: 'Adm1n-Secret!' })).status, 200);
   assert.notEqual((await B.get('/api/settings')).status, 503);
 });
@@ -38,7 +39,7 @@ await ok('un membre connu du mot de passe administrateur entre ; sans lui, jamai
 });
 await ok('connexion toujours possible pendant la maintenance (un administrateur ne peut pas être bloqué dehors)', async () => {
   const C = new Client(env); const r = await C.post('/api/auth/login', { username: 'adm', password: 'motdepasse1' }); assert.equal(r.status, 200);
-  assert.equal((await C.get('/api/settings')).status, 503, 'nouvelle session : mot de passe administrateur à ressaisir');
+  assert.notEqual((await C.get('/api/settings')).status, 503, 'nouvelle session (autre appareil) : entre directement (A1)');
   assert.equal((await C.post('/api/maintenance/unlock', { password: 'Adm1n-Secret!' })).status, 200);
   assert.notEqual((await C.get('/api/settings')).status, 503);
 });

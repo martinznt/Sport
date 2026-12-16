@@ -37,9 +37,11 @@ export function vMaintenance() {
         : h`<p class="small muted">Coche cette option et on t’envoie une notification dès que le site revient.</p><button class="btn pri" data-act="maintNotify">Me prévenir quand le site est disponible</button>`}</div>
     <details class="card how" ${m.open || m.error ? 'open' : ''}><summary><b>Je suis administrateur</b></summary>
       <form data-submit="maintAdmin" class="stack" autocomplete="off">
-        ${m.signedIn ? h`<p class="small muted">Tu es connecté. Saisis le mot de passe administrateur pour entrer.</p>` : h`<label>Pseudo ou e-mail<input type="text" name="username" autocomplete="username" autocapitalize="none" required></label>
+        ${m.signedIn ? h`<p class="small muted">Tu es connecté, mais ce compte n’est pas administrateur. Si tu connais le mot de passe administrateur, saisis-le pour le devenir.</p>
+          <label>Mot de passe administrateur<input type="password" name="admin" autocomplete="off" required></label>`
+        : h`<p class="small muted">Connecte-toi avec ton compte administrateur : tu entres directement, sur tous tes appareils.</p>
+          <label>Pseudo ou e-mail<input type="text" name="username" autocomplete="username" autocapitalize="none" required value="${m.username || ''}"></label>
           <label>Mot de passe de ton compte<input type="password" name="password" autocomplete="current-password" required></label>`}
-        <label>Mot de passe administrateur<input type="password" name="admin" autocomplete="off" required></label>
         <div class="err" role="alert">${m.error || ''}</div><button class="btn pri" type="submit">Entrer</button></form></details></main>`;
 }
 ACT.maintNotify = async () => {
@@ -59,10 +61,14 @@ ACT.maintNotifyCancel = async () => {
 SUBMIT.maintAdmin = async (form) => {
   const f = new FormData(form), btn = form.querySelector('button[type=submit]'); btn.disabled = true; S.maint.error = '';
   try {
+    // 8.47.0 (A1) : le rôle d'administrateur suit le compte ; se connecter suffit. Le mot de passe administrateur
+    // n'est demandé qu'à un compte connecté qui n'est pas (encore) administrateur.
     if (!S.maint.signedIn) { await api('POST', '/api/auth/login', { username: f.get('username'), password: f.get('password') }, { quiet401: true, guestOk: true }); S.maint.signedIn = true; }
-    await api('POST', '/api/maintenance/unlock', { password: f.get('admin') }, { quiet401: true, guestOk: true });
-    location.reload();
-  } catch (e) { S.maint.error = e.offline ? 'Pas de connexion.' : e.message; S.maint.open = true; render(); }
+    else await api('POST', '/api/maintenance/unlock', { password: f.get('admin') }, { quiet401: true, guestOk: true });
+    const st = await api('GET', '/api/maintenance/status', undefined, { guestOk: true });
+    if (st.allowed) { location.reload(); return; }
+    S.maint.error = 'Ce compte n’est pas administrateur : le site rouvrira bientôt.'; S.maint.open = true; btn.disabled = false; render();
+  } catch (e) { S.maint.username = String(f.get('username') || S.maint.username || '').slice(0, 80); S.maint.error = e.offline ? 'Pas de connexion.' : e.message; S.maint.open = true; render(); }
 };
 
 /* ── Réglages (administrateurs, rôle Technique) ── */
