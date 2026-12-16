@@ -5,6 +5,16 @@ Date et heure : 2026-12-16, 21 h 25 (Paris)
 Fait : 11 reprises programmées (23 h 13 ; 17/12 : 1 h 13, 1 h 53, 3 h 13, 5 h 13, 6 h 55, 7 h 13, 9 h 13, 11 h 13, 11 h 57, 13 h 13).
        npm ci fait dans les deux dépôts. Aucun lot prêt (voir RELECTURE_NUIT.md, « État des lots »).
 Relu : rien encore.
+Relues (liste tenue à jour) : aucune.
+Journal des passages :
+  - rien à relire à 21 h 42 (seule demande trouvée : n° 43, lot 1, brouillon « en cours »)
+Consigne ajoutée à 21 h 42 par le fil « Vérifier le site Sport » (session session_015fMnwPBnjTVCmJEVzRbHvc, message reçu, R) :
+  - à chaque reprise, chercher les demandes « ✅ À FUSIONNER » des branches claude/verif-sport-lot1 à lot5,
+    claude/verif-recettes-corr-creation, claude/verif-recettes-rangement, claude/verif-recettes-nouveautes ;
+    s'il n'y en a aucune non relue : écrire « rien à relire à HH h MM » ici, commit, push, et s'arrêter.
+  - après chaque relecture : rapport court (lien, P0/P1/P2, commandes et résultats) avec send_message
+    à session_015fMnwPBnjTVCmJEVzRbHvc.
+  - les reprises sont déjà toutes programmées (vérifié à 21 h 25) : n'en créer aucune autre.
 Prochaine action exacte : 
   1. cd /home/user/Sport && git fetch origin && git ls-remote --heads origin 'claude/verif-sport-lot*'
   2. gh api "repos/martinznt/Sport/pulls?state=open" --jq '.[]|"\(.number) \(.draft) \(.head.ref) \(.title)"'

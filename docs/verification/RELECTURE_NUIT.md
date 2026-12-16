@@ -52,3 +52,8 @@ Pas encore relu.
 ## Recettes, corrections de la création
 
 Pas encore relu.
+
+## Recettes, rangement et nouveautés (branches ajoutées par le fil « Vérifier le site Sport », R)
+
+`claude/verif-recettes-rangement` et `claude/verif-recettes-nouveautes` : à relire de la même façon quand elles auront
+une demande « ✅ À FUSIONNER ». À 21 h 42 : aucune demande pour elles (V : API GitHub).
