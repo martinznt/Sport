@@ -1,7 +1,7 @@
 import { advancedUI, memoryView } from './views-experience.js';
 // views-profile.js — Profil : comprendre mon profil, carte d'entraînement et graphe, activités et catégories,
 // performances, escalade (cotations, styles, maxima, journal), objectifs complexes, matériel, préférences, profil public.
-import { fmtQty, qtyOut, loadIn } from './units.js';
+import { fmtQty, qtyOut, loadIn, bothUnits } from './units.js';
 import { tip } from './tips.js';
 import { goalPace } from './goalpace.js';
 import { h, subHead, menuList, raw, $, toast, openSheet, closeSheet, ask, seg, chip, tag, empty, howBox, meter, fmtDay, relDate, numberField, buzzOk, lineChart, skeleton, SOURCE_TAG, ymd, goHint, medicalNote } from './ui.js';
@@ -183,7 +183,7 @@ function vActivities() {
       ${!acts.some((a) => !a.preset && !a.archived) ? h`<p class="muted small">Basketball, cyclisme, tennis, ski… : crée ton activité avec ses propres catégories, mesures et exercices.</p>` : ''}</div>` : ''}
     ${Object.values(c.activities).map((a) => vActivityCard(a))}
     ${Object.keys(c.activities).some((a) => a.startsWith('climbing')) ? h`<span class="kicker">🧗 Escalade : cotations et styles</span>${climbSystemsStyles()}` : h`<details class="card how"><summary><b>🧗 Escalade : cotations et styles</b></summary>${climbSystemsStyles()}</details>`}
-    ${goHint('Pour suivre un chiffre à toi (détente, 40 km vélo…), crée une mesure dans', 'Progrès › Records et mesures', 'progress/records')}`;
+    ${goHint(bothUnits('Pour suivre un chiffre à toi (détente, 40 km vélo…), crée une mesure dans', S.settings), 'Progrès › Records et mesures', 'progress/records')}`;
 }
 function vActivityCard(a) {
   const c = ctx(), native = ACTIVITIES[a.id];
@@ -225,8 +225,8 @@ SUBMIT.catSave = (f) => { const fd = new FormData(f), d = Object.fromEntries(fd)
 ACT.catDel = async (el) => { const cat = item('category', el.dataset.id); if (!cat) return; const used = itemsOf('metric').some((m) => (m.caps || []).some((x) => x.id === cat.id)); if (!(await ask(`Supprimer la catégorie « ${cat.label} » ?`, { danger: true, ok: used ? 'Archiver' : 'Supprimer', detail: used ? 'Des métriques y sont reliées : elle sera archivée (masquée) pour ne rien casser.' : '' }))) return; if (used) putItem('category', cat.id, { ...cat, archived: true }); else delItem('category', cat.id); closeSheet(); render(); };
 function metricForm(m, pre = '') {
   const c = ctx(), caps = new Set((m?.caps || []).map((x) => x.id));
-  return h`<h2 style="margin:0">${m ? 'Modifier la mesure' : 'Nouvelle mesure'}</h2><p class="small muted">Une <b>mesure</b>, c’est un chiffre que tu veux suivre dans le temps : tractions max, temps sur 5 km, détente… Tu la crées une fois, puis tu y notes tes résultats quand tu veux : l’app trace ta courbe et s’en sert pour régler le niveau de tes séances.</p><form data-submit="metricSave" class="stack"><input type="hidden" name="id" value="${m?.id || ''}">
-    <label>Ce qui est mesuré<input name="label" required maxlength="80" value="${m?.label || pre}" placeholder="Ex. Détente au panier, 40 km vélo…"></label>
+  return h`<h2 style="margin:0">${m ? 'Modifier la mesure' : 'Nouvelle mesure'}</h2><p class="small muted">Une <b>mesure</b>, c’est un chiffre que tu veux suivre dans le temps : tractions max, temps sur ${bothUnits('5 km', S.settings)}, détente… Tu la crées une fois, puis tu y notes tes résultats quand tu veux : l’app trace ta courbe et s’en sert pour régler le niveau de tes séances.</p><form data-submit="metricSave" class="stack"><input type="hidden" name="id" value="${m?.id || ''}">
+    <label>Ce qui est mesuré<input name="label" required maxlength="80" value="${m?.label || pre}" placeholder="${bothUnits('Ex. Détente au panier, 40 km vélo…', S.settings)}"></label>
     <div class="grid2"><label>Unité<input name="unit" maxlength="20" value="${m?.unit || ''}" placeholder="reps, kg, s, km, cm…"></label><label>Qu’est-ce qui est mieux ?<select name="dir"><option value="1" ${m?.dir !== -1 ? 'selected' : ''}>Plus c’est haut, mieux c’est</option><option value="-1" ${m?.dir === -1 ? 'selected' : ''}>Plus c’est bas, mieux c’est (temps)</option></select></label></div>
     <label>Activité<select name="activityId"><option value="">Toutes</option>${Object.values(c.activities).map((a) => h`<option value="${a.id}" ${m?.activityId === a.id ? 'selected' : ''}>${a.label}</option>`)}</select></label>
     <b class="small">Ce que ce chiffre montre <span class="tiny muted">(facultatif)</span></b><p class="tiny muted"><em>Coche les qualités qu’il reflète : l’app s’en sert pour estimer ton niveau et choisir tes exercices. Sans rien cocher, la mesure sert juste à suivre ta progression.</em></p><div class="chips">${[...Object.entries(CAPACITIES), ...Object.values(c.categories).map((x) => [x.id, { label: x.label + ' (catégorie)' }])].map(([id, x]) => h`<label class="chip ${caps.has(id) ? 'on' : ''}"><input type="checkbox" class="hidden" name="caps" value="${id}" ${caps.has(id) ? 'checked' : ''} data-change="chipToggle">${x.label}</label>`)}</div>
@@ -262,7 +262,7 @@ function vPerfs() {
     ${groups.size ? [...groups.entries()].map(([mid, list]) => { const m = c.metrics[mid] || { label: mid, unit: '' }; const t = metricTrend(mid, c); const pts = list.filter((p) => !p.unknown && p.value != null).sort((a, b) => a.date - b.date).map((p) => ({ v: p.value })); return h`<div class="card"><div class="row between"><h3>${m.label}</h3><button class="btn sm" data-act="perfAdd" data-id="${mid}">＋</button></div>
       ${m.tiers ? h`<p class="tiny muted">${metricTierText(m)}</p>` : ''}${t ? h`<p class="small">${t.dir > 0 ? '📈' : t.dir < 0 ? '📉' : '➖'} ${t.text}</p>` : ''}${pts.length >= 2 ? lineChart(pts, m.unit) : ''}
       ${list.slice(0, 8).map((p) => h`<div class="item"><div class="grow"><b>${perfText(p, c)}</b> ${tag(({ measured: 'mesuré', declared: 'déclaré', imported: 'importé', session: 'relevé en séance' })[p.source] || p.source, SOURCE_TAG[({ measured: 'mesuré', declared: 'déclaré' })[p.source]] || '')}${p.styles?.length ? h`<div class="tiny muted">${p.styles.map((s) => c.styles[s]?.label || s).join(', ')}</div>` : ''}<div class="tiny muted">${fmtDay(p.date)}${p.note ? ' · ' + p.note : ''}</div></div><button class="btn sm ic" data-act="perfEdit" data-id="${p.id}" aria-label="Modifier">✎</button><button class="btn danger sm ic" data-act="perfDel" data-id="${p.id}" aria-label="Supprimer">✕</button></div>`)}</div>`; })
-      : empty('Aucun résultat noté pour l’instant. Touche « ＋ Noter un résultat » en haut (tractions max, 5 km, suspension…) ou fais les tests guidés de ton bilan physique.')}`;
+      : empty(`Aucun résultat noté pour l’instant. Touche « ＋ Noter un résultat » en haut (tractions max, ${bothUnits('5 km', S.settings)}, suspension…) ou fais les tests guidés de ton bilan physique.`)}`;
 }
 function perfForm(p, metricId) {
   const c = ctx(), mid = p?.metricId || metricId || '', m = c.metrics[mid];
@@ -498,7 +498,7 @@ ACT.goalWrite = (el) => { S.goalDraft = null; openGoalEntry(el?.dataset?.text ||
 function openGoalEntry(text = '', error = '', localAvailable = false) {
   openSheet(h`<form data-submit="goalAi" class="stack"><h2 style="margin:0">✍️ Mon objectif</h2>
   <p class="small muted">Écris-le comme tu le dirais à un coach. L’assistant en fait une fiche (capacités, mesure, étapes). Tu la relis et la modifies avant de l’enregistrer.</p>
-  <textarea name="text" maxlength="300" rows="3" required placeholder="Ex. « Enchaîner le 6c du dévers avant l’été » ou « Courir 10 km sans m’arrêter »">${text}</textarea>
+  <textarea name="text" maxlength="300" rows="3" required placeholder="${bothUnits('Ex. « Enchaîner le 6c du dévers avant l’été » ou « Courir 10 km sans m’arrêter »', S.settings)}">${text}</textarea>
   ${error ? h`<p class="small warn-t" role="status">${error}</p><p class="tiny muted">Aucun objectif n’a été préparé ni enregistré. Précise ta demande avant de réessayer.</p>` : ''}
   <label class="chk tiny"><input type="checkbox" name="profileConsent">Joindre le résumé de mon profil</label>
   <details class="how mini"><summary>Voir le résumé et son destinataire</summary><p class="tiny">${profileSummary()}</p><p class="tiny muted">Si tu coches cette option, ce résumé est joint à ta demande et transmis au service qui fait fonctionner l’assistant du site : Google ou Cloudflare, selon le réglage choisi par les administrateurs.</p></details>

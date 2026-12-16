@@ -81,6 +81,37 @@ try {
     assert.ok(finder.length >= 1 && finder.every((t) => /^Assistant/.test(t)), 'la recherche l’appelle aussi « Assistant » : ' + finder);
   });
   assert.deepEqual(errors, []); await ctx.close();
+  await step('C-31 : nombres à virgule (format français) dans Mon corps et Records', async () => {
+    const o = await open('LotQuatre');
+    await o.page.evaluate(async () => { const { S, putItem } = await import('/state.js'); S.settings.units = 'metric';
+      putItem('perf', 'bw-a', { metricId: 'body_weight', value: 70, unit: 'kg', date: Date.now() - 864e5 * 10, source: 'measured' });
+      putItem('perf', 'bw-b', { metricId: 'body_weight', value: 71.5, unit: 'kg', date: Date.now() - 864e5, source: 'measured' });
+      putItem('perf', 'sq-a', { metricId: 'squat_1rm', value: 107.5, unit: 'kg', date: Date.now() - 864e5, source: 'measured' }); });
+    for (const r of ['#/profile/body', '#/progress/records']) {
+      await o.page.evaluate((x) => { location.hash = x; }, r); await o.page.waitForTimeout(300);
+      const t = await o.page.locator('main').innerText();
+      assert.doesNotMatch(t, /\d\.\d+\s?(kg|lb|cm|%)/, `${r} : pas de point décimal`); assert.match(t, /71,5|107,5/, `${r} : la valeur avec une virgule`);
+    }
+    assert.deepEqual(o.errors, []); await o.ctx.close();
+  });
+  await step('C-32 : avec « Livres et miles », les exemples en kg ou km donnent aussi les lb ou les miles (Aide, Toutes les mises à jour, Mes sports)', async () => {
+    const o = await open('LotQuatre');
+    await o.page.evaluate(async () => { const { S, saveSettings } = await import('/state.js'); S.settings.units = 'imperial'; saveSettings(); });
+    for (const r of ['#/settings/help', '#/settings/updates', '#/profile/activities']) {
+      await o.page.evaluate((x) => { location.hash = x; }, r); await o.page.waitForTimeout(300);
+      await o.page.evaluate(() => document.querySelectorAll('main details').forEach((d) => { d.open = true; })); await o.page.waitForTimeout(150);
+      const t = await o.page.locator('main').innerText(), bad = [];
+      for (const m of t.matchAll(/\d+(?:,\d+)?(?:\s+à\s+\d+(?:,\d+)?)?\s(kg|km)\b(.{0,24})/g)) if (!/\b(lb|mi)\b/.test(m[2])) bad.push(m[0]);
+      assert.deepEqual(bad, [], `${r} : chaque exemple a aussi son équivalent`);
+    }
+    // Trouvé pendant le lot 3 : « Charges max estimées » écrivait des kg même en « Livres et miles ».
+    await o.page.evaluate(async () => { const { addHistory } = await import('/state.js'); addHistory({ id: 'h-rm', sessionName: 'Jambes', startedAt: Date.now() - 864e5, durationSeconds: 1800, data: { rpe: 3, exercises: [{ name: 'Squats', sets: [{ reps: 5, load: 100, done: true }] }] } }); });
+    await o.page.evaluate(async () => { const { ACT } = await import('/state.js'); ACT.rmOpen(); }); await o.page.waitForSelector('#sheet [data-act=rmPick]');
+    await o.page.click('#sheet [data-act=rmPick]'); await o.page.waitForTimeout(200);
+    const sheet = await o.page.locator('#sheet').innerText();
+    assert.doesNotMatch(sheet, /\d\s?kg\b/, 'charges max : plus de kg'); assert.match(sheet, /220,5 lb/, '100 kg × 5 écrit 220,5 lb');
+    assert.deepEqual(o.errors, []); await o.ctx.close();
+  });
   for (const mode of ['light', 'dark']) {
     await step(`C-28, C-29 thème ${mode === 'light' ? 'clair' : 'sombre'} : états (solide, en développement, à renforcer) et éditeur « Organiser » lisibles`, async () => {
       const o = await open('LotQuatre', { mode });

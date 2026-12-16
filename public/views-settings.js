@@ -25,6 +25,9 @@ import { NEWS, newsDates } from './news.js';
 import { filterBugs } from './adminlist.js';
 import { vStudio, vStudioSet, vAudit, vLab, vHealth, vMaint, vCode, vCodeItem, canRole, ROLE_L } from './views-studio.js';
 import { FAQ } from './help.js';
+import { bothUnits } from './units.js';
+/** 8.47.0 (C-32) : exemples écrits en dur avec l'équivalent en lb ou miles si « Livres et miles ». */
+const U2 = (t) => bothUnits(t, S.settings);
 import { faqAdminButtons, announcements, loadGlobal } from './content.js';
 import { vAdminContent, vAdminLook, vAdminChanges, globalChanges } from './content.js';
 import { globalItems } from './global.js';
@@ -140,9 +143,9 @@ function vUpdates() {
   return h`<p class="small muted">Chaque mise à jour a sa visite : elle montre, à l’écran, ce qui a changé. Idéal pour voir comment l’app a évolué.</p>
     ${notes.map((a) => h`<div class="card upd"><div class="row between"><span class="kicker">${a.emoji} Note de l’équipe</span><span class="tiny muted">${new Date(a.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</span></div><h3 style="margin:.2em 0">${a.title}</h3>${a.body ? h`<p class="small">${a.body}</p>` : ''}</div>`)}
     ${list.map((n, i) => h`<div class="card upd ${i === 0 ? 'acc-b' : ''}"><div class="row between"><span class="kicker">Version ${n.v}${i === 0 ? ' · la plus récente' : ''}</span><span class="tiny muted">${new Date(at[n.v]).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</span></div>
-      <h3 style="margin:.2em 0">${n.title}</h3><p class="small">${n.why}</p>
+      <h3 style="margin:.2em 0">${U2(n.title)}</h3><p class="small">${U2(n.why)}</p>
       <div class="row wrapf"><button class="btn sm ${i === 0 ? 'pri' : ''}" data-act="notifTour" data-v="${n.v}">🧭 Lancer la visite (${n.steps.length} étape${n.steps.length > 1 ? 's' : ''})</button></div>
-      <details class="how mini"><summary>Ce qui a changé</summary><ul class="small">${n.steps.map((st) => h`<li><b>${st[3]}</b> : ${st[4]}</li>`)}</ul></details></div>`)}`;
+      <details class="how mini"><summary>Ce qui a changé</summary><ul class="small">${n.steps.map((st) => h`<li><b>${U2(st[3])}</b> : ${U2(st[4])}</li>`)}</ul></details></div>`)}`;
 }
 /* ═════════ Affichage et mise en page ═════════ */
 function vDisplay() {
@@ -215,7 +218,7 @@ ACT.guestQuit = async () => {
 /* ═════════ Aide ═════════ */
 function vHelp() {
   return h`<div class="card"><h3>🧭 Visite guidée</h3><p class="small">Revois en 30 secondes à quoi sert chaque onglet.</p><div class="row wrapf"><button class="btn pri" data-act="helpTour">Lancer la visite</button><button class="btn" data-act="newsTour">🆕 Revoir les nouveautés</button></div></div>
-    <div class="card"><div class="row between"><h3>❓ Questions fréquentes</h3>${S.user?.isAdmin ? h`<button class="btn sm" data-act="faqEdit" data-id="">＋ Ajouter</button>` : ''}</div>${FAQ.map(([q, r, id]) => h`<div class="row faqrow"><details class="faq grow"><summary>${q}</summary><p class="small">${r}</p></details>${faqAdminButtons(id)}</div>`)}</div>${vSources()}`;
+    <div class="card"><div class="row between"><h3>❓ Questions fréquentes</h3>${S.user?.isAdmin ? h`<button class="btn sm" data-act="faqEdit" data-id="">＋ Ajouter</button>` : ''}</div>${FAQ.map(([q, r, id]) => h`<div class="row faqrow"><details class="faq grow"><summary>${U2(q)}</summary><p class="small">${U2(r)}</p></details>${faqAdminButtons(id)}</div>`)}</div>${vSources()}`;
 }
 ACT.helpTour = () => showTour(0);
 ACT.soundTest = () => { beep(660, 120); setTimeout(() => beep(1040, 300), 350); };
