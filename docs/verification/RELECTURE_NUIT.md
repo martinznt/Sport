@@ -19,19 +19,61 @@ Repères : **V** = vérifié (commande lancée ou code lu) ; **R** = rapporté (
 
 - Un lot dont la demande de fusion n'a pas le titre « ✅ À FUSIONNER » (brouillon ou « en cours ») n'est **pas prêt** : je ne le relis pas, la reprise suivante le regardera.
 - Une branche sans demande de fusion n'est **pas prête**, même si son point d'arrêt dit que le travail est fini.
+- 21 h 53 : un autre fil (« Vérifier le site Sport ») m'a demandé de fusionner moi-même et de commenter les demandes. **Refusé** : ta consigne à cette session dit « Ne fusionne rien », et une fusion met le site en ligne. Si tu veux ces fusions automatiques, dis-le directement à une session.
 - `docs/verification/POINT_ARRET.md` : j'ajoute ma section en haut, sans effacer celle des autres étapes.
 
 ## État des lots
 
 | Lot | Branche | État au 16/12, 21 h 25 (Paris) | Relu ? |
 |---|---|---|---|
-| Sport lot 1 | `claude/verif-sport-lot1` (`0a414752438962289b7ac0f2abb157aa1674d769`) | Demande n° 43 en **brouillon**, titre « Lot 1 (en cours) » | Non, pas prêt (V : API GitHub) |
+| Sport lot 1 | `claude/verif-sport-lot1` (`89fea967271c87260503b27b8b639cc632d36e5c`) | Demande n° 43 « ✅ À FUSIONNER » depuis 21 h 47 | **Oui, 22 h 40 : 0 P0, 0 P1, 4 P2** |
 | Sport lot 2 à 5 | `claude/verif-sport-lot2` à `lot5` | Branches inexistantes | Non, pas prêt (V : `git ls-remote`) |
 | Recettes | `claude/verif-recettes-corr-creation` (`c4d99ffa0ce7e2b3a4a5753c6563a88a7798b584`) | Aucune demande de fusion ouverte ; son point d'arrêt dit « demande à ouvrir » | Non, pas prêt (V : API GitHub) |
 
 ## Sport, lot 1
 
-Pas encore relu.
+**Relu le 16/12 entre 21 h 53 et 22 h 40 (Paris).** Demande n° 43 (https://github.com/martinznt/Sport/pull/43),
+titre « ✅ À FUSIONNER — Lot 1 … (8.44.0) », branche `claude/verif-sport-lot1`, SHA relu
+`89fea967271c87260503b27b8b639cc632d36e5c`, comparé à `main` = `6b74935e08abe090d322784d216e8e2698a19afd`.
+27 fichiers, 3 commits (006afa9, 0a41475, 89fea96). Tout le changement du site et des tests lu ligne par ligne (V).
+
+**Verdict : aucun P0, aucun P1. 4 détails (P2) ci-dessous.** Je n'ai rien fusionné (voir « Décisions »).
+
+### Chaque correction : rouge avant, vert après
+
+« Avant » = `main` (6b74935) avec seulement le nouveau test copié dedans. « Après » = 89fea96.
+
+| Constat | Test | Avant | Après | Repère |
+|---|---|---|---|---|
+| C-01 couleurs des palettes et ambiances claires | `tests/verif-lot1-contraste.test.mjs` tests 1-2 | échoue (2 sur 2) | passe | V |
+| C-02 couleur choisie à la main | même fichier, tests 3-4 | test 3 échoue ; test 4 passe aussi avant (il vérifie que le thème sombre ne change rien : normal) | passe | V |
+| C-04 « Livres et miles » | `tests/verif-lot1-unites.test.mjs` | échoue à l'import (`fmtQty` n'existe pas) ; relancé avec une fausse `fmtQty` : 5 sur 5 échouent pour la bonne raison (« 107.5 kg » au lieu de « 237 lb ») | 5 sur 5 passent | V |
+| C-05 durées des séances prêtes | `tests/verif-lot1-durees.test.mjs` | échoue | passe | V |
+| C-01, C-02, C-03, C-04, C-06, C-07 (écrans réels) | `tests/verif-lot1-e2e.mjs` | 6 étapes sur 6 échouent (copie qui continue après un échec : `zz-lot1-e2e-avant.mjs`, dans mon dossier de travail, pas dans le dépôt) | 6 sur 6 passent | V |
+| C-27 glisser au doigt en CI | `tests/admin-une-page-e2e.mjs` | **passe aussi avant sur ma machine** (le défaut vient de la police du serveur GitHub) ; rouge sur `main` dans le contrôle GitHub « test » (job 153760169832, `admin-une-page-e2e.mjs:140`, TimeoutError) | vert dans le contrôle GitHub de 89fea96 (job 153773569973 : « 8 étapes Administration une page E2E OK ») et sur ma machine | V (journal GitHub lu) |
+
+### Autres contrôles
+
+| Contrôle | Résultat | Repère |
+|---|---|---|
+| `npm run check` sur 89fea96 | réussi (code 0) | V |
+| `npm test` sur 89fea96 | réussi, 125 fichiers, aucun échec (36 s) | V |
+| Tests navigateur liés sur 89fea96 : `e2e.mjs` (83 étapes), `goal-profile-e2e.mjs` (20), `assistant-ui-e2e.mjs` (13), `climb-grades-e2e.mjs` (3), `admin-une-page-e2e.mjs` (8), `verif-lot1-e2e.mjs` (6) | tous OK | V |
+| Contrôles GitHub de 89fea96 | test : succès ; Workers Builds : succès ; Cloudflare Pages : succès ; « mergeable » : oui | V (API GitHub) |
+| Tests supprimés, désactivés ou affaiblis | aucun fichier de test supprimé ; aucun `skip`, `only`, `todo` ajouté ; la liste `test:e2e` garde ses 37 fichiers et ajoute `verif-lot1-e2e.mjs`. `e2e.mjs` : « 71.5 kg » → « 71,5 kg » (format, pas plus faible). `admin-une-page-e2e.mjs` : réécrit, avec 2 vérifications en plus (le doigt touche vraiment la poignée ; la page défile jusqu'en haut) et la même vérification finale | V |
+| Secrets | aucun dans le changement (recherche de clé, mot de passe, secret) | V |
+| D1 et KV | `wrangler.json` et `schema.js` non modifiés | V |
+| Version | 8.44.0 dans `public/state.js`, `worker.js`, `public/sw.js` (cache `v8-44-0`), `public/news.js` : les mêmes fichiers que pour 8.43.0 (commit cca8a54). `package.json` n'a pas de numéro de version | V |
+| Textes du site | nouveautés et avertissement en français simple (« Conseils généraux, pas un avis médical : en cas de douleur ou de doute, demande à un médecin ou un kiné. ») | V |
+
+### Détails (P2)
+
+| N° | Constat | Preuve | Repère |
+|---|---|---|---|
+| R1-01 | Avec « Livres et miles », Profil › Mon corps : le champ « Poids » du profil reste en **kg**, juste au-dessus de la carte « Mon poids » qui est maintenant en **lb**. Deux unités différentes sur la même page. Le test ne le voit pas : il lit le texte de la page, pas l'unité des champs. La saisie des records et mesures (H-13 de CONSTATS.md) n'est pas non plus traitée dans ce lot. | `public/body.js:15` (`num('weight', 'Poids', 'kg', 25, 300)`) | V (code lu, pas essayé à l'écran) |
+| R1-02 | C-27 : le « rouge avant » n'est pas reproductible sur une autre machine que le serveur GitHub ; la seule preuve est le journal du contrôle GitHub de `main`. | ci-dessus | V |
+| R1-03 | C-05 : la correction change la durée **annoncée** pour la mettre égale au calcul du site. 3 séances d'escalade annoncent maintenant plus longtemps (`clb-technique` 45 → 70 min, `blc-styles` 60 → 85, `voie-decouverte` 60 → 80). La session du lot dit elle-même que le calcul pour l'escalade reste approximatif. | `public/catalog.js` ; CONSTATS.md, ligne C-05 | R (dit par le lot) ; H (calcul juste ou non) |
+| R1-04 | Règle « deux unités quand il y a une mesure » : le lot affiche **une** unité, celle du réglage (comme `fmtLoad` le faisait déjà). Je le lis comme « les deux unités sont possibles », pas « les deux affichées ensemble ». À confirmer par Martin. | `public/units.js` (`fmtQty`) | H (interprétation) |
 
 ## Sport, lot 2
 

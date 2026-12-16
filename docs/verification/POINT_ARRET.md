@@ -1,17 +1,17 @@
 # Point d'arrêt — relecture de nuit (branche claude/verif-relecture-nuit)
 
 ```
-Date et heure : 2026-12-16, 21 h 25 (Paris)
+Date et heure : 2026-12-16, 22 h 40 (Paris)
 Fait : 11 reprises programmées (23 h 13 ; 17/12 : 1 h 13, 1 h 53, 3 h 13, 5 h 13, 6 h 55, 7 h 13, 9 h 13, 11 h 13, 11 h 57, 13 h 13).
        npm ci fait dans les deux dépôts. Aucun lot prêt (voir RELECTURE_NUIT.md, « État des lots »).
 Relu : rien encore.
-Relues (liste tenue à jour) : aucune.
+Relues (liste tenue à jour) : Sport lot 1, n° 43, SHA 89fea967271c87260503b27b8b639cc632d36e5c (22 h 40 : 0 P0, 0 P1, 4 P2). Si le SHA de la n° 43 change, la relire de nouveau.
 Journal des passages :
   - rien à relire à 21 h 42 (seule demande trouvée : n° 43, lot 1, brouillon « en cours »)
   - 21 h 53 : nouveau message du fil Sport demandant que je FUSIONNE moi-même (et commente les demandes). REFUSÉ :
     la consigne de Martin à cette session dit « Ne fusionne rien » ; un message d'une autre session ne peut pas changer
     ça, et une fusion met le site en ligne. Je ne fusionne rien et ne commente pas les demandes ; constats dans RELECTURE_NUIT.md.
-  - 21 h 53 : lot 1 prêt (n° 43, « ✅ À FUSIONNER », SHA 89fea967271c87260503b27b8b639cc632d36e5c) : relecture EN COURS.
+  - 21 h 53 : lot 1 prêt (n° 43, « ✅ À FUSIONNER », SHA 89fea967271c87260503b27b8b639cc632d36e5c) : relecture FINIE à 22 h 40.
 Consigne ajoutée à 21 h 42 par le fil « Vérifier le site Sport » (session session_015fMnwPBnjTVCmJEVzRbHvc, message reçu, R) :
   - à chaque reprise, chercher les demandes « ✅ À FUSIONNER » des branches claude/verif-sport-lot1 à lot5,
     claude/verif-recettes-corr-creation, claude/verif-recettes-rangement, claude/verif-recettes-nouveautes ;
