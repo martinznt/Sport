@@ -1,10 +1,10 @@
 # Point d'arrêt
 
 ```
-Date et heure : 2026-12-16, fin de V3 (proposition)
-Étape en cours : V3 terminée côté Claude, EN ATTENTE de la validation de Martin (rien n'est codé)
-Fait (avec le SHA regardé) : V0 installée ; V1 inventaire (2 789 éléments) ; V2 exigences ; V3 rangement proposé. SHA de main regardé : a9f9dd8362536766e438648d3e26067c96e754c8
-Reste à faire : réponses de Martin aux questions de V2 ; validation du rangement V3 (groupes A à G) ; puis V4 (contenu métier), V5 (affichage), V6 (constats), V7 (corrections), V8 (re-contrôle)
-Prochaine commande ou action exacte : après la réponse de Martin, écrire « Étape V4 » (ou refaire V3 avec ses modifications). Aucune correction avant que V3 soit validée et que CONSTATS.md (V6) existe
-Ce que Martin doit faire : répondre aux 13 questions (ou dire « options par défaut »), valider ou modifier le rangement groupe par groupe, fusionner la demande « ✅ À FUSIONNER » quand la CI est verte
+Date et heure : 2026-12-16, 20 h 15 (Paris), fin de V6 (tableau écrit)
+Étape en cours : V6 écrite, EN ATTENTE des décisions de Martin (Q1 à Q9 de CONSTATS.md §4 ; sans réponse : options par défaut)
+Fait (avec le SHA regardé) : V0 à V5 ; V6 écrit (53 constats). SHA de main regardé : a9f9dd8362536766e438648d3e26067c96e754c8 (aucun fichier du site modifié)
+Reste à faire : V7 corrections par lots (lot 1 = C-01 à C-07 + C-27 si Martin garde le défaut de Q9), puis V8 re-contrôle dans une session neuve, puis LECONS_SPORT.md
+Prochaine commande ou action exacte : créer la branche claude/verif-sport-lot1 depuis main à jour ; pour chaque constat du lot : écrire un test qui échoue, corriger, npm run check, npm test, tests de navigateur liés ; version et précache selon REPRISE.md / CLAUDE.md ; une demande « ✅ À FUSIONNER »
+Ce que Martin doit faire : répondre aux questions Q1 à Q9 (page « Mes étapes et mes réponses ») ; fusionner la demande n° 40 quand la CI est verte
 ```

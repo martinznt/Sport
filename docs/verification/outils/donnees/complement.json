@@ -1,0 +1,131 @@
+{
+ "res": [
+  {
+   "quoi": "#/library/exercises",
+   "theme": "light",
+   "viol": [
+    {
+     "id": "color-contrast",
+     "n": 1,
+     "msg": "Element has insufficient color contrast of 3.57 (foreground color: #a86f2f, background color: #ececf0, font si"
+    }
+   ],
+   "largeur": 360
+  },
+  {
+   "quoi": "#/library/gym",
+   "theme": "light",
+   "viol": [
+    {
+     "id": "color-contrast",
+     "n": 1,
+     "msg": "Element has insufficient color contrast of 3.57 (foreground color: #a86f2f, background color: #ececf0, font si"
+    }
+   ],
+   "largeur": 360
+  },
+  {
+   "quoi": "#/profile/home",
+   "theme": "light",
+   "viol": [
+    {
+     "id": "color-contrast",
+     "n": 4,
+     "msg": "Element has insufficient color contrast of 3.87 (foreground color: #a86f2f, background color: #f5f5f7, font si"
+    }
+   ],
+   "largeur": 360
+  },
+  {
+   "quoi": "#/home/dash",
+   "theme": "light",
+   "viol": [
+    {
+     "id": "color-contrast",
+     "n": 5,
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font si"
+    }
+   ],
+   "largeur": 360
+  },
+  {
+   "quoi": "Personnaliser l’Accueil (layEdit)",
+   "theme": "light",
+   "viol": [
+    {
+     "id": "color-contrast",
+     "n": 41,
+     "msg": "Element has insufficient color contrast of 4.07 (foreground color: #7b7b7e, background color: #fbfbfb, font si"
+    }
+   ],
+   "largeur": 360
+  },
+  {
+   "quoi": "timerOpen",
+   "theme": "light",
+   "viol": [
+    {
+     "id": "color-contrast",
+     "n": 2,
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #a86f2f, background color: #ffffff, font si"
+    }
+   ],
+   "largeur": 360
+  },
+  {
+   "quoi": "adaptOpen",
+   "theme": "light",
+   "ouvert": false,
+   "raison": "bouton absent"
+  },
+  {
+   "quoi": "#/library/exercises",
+   "theme": "dark",
+   "viol": [],
+   "largeur": 360
+  },
+  {
+   "quoi": "#/library/gym",
+   "theme": "dark",
+   "viol": [],
+   "largeur": 360
+  },
+  {
+   "quoi": "#/profile/home",
+   "theme": "dark",
+   "viol": [],
+   "largeur": 360
+  },
+  {
+   "quoi": "#/home/dash",
+   "theme": "dark",
+   "viol": [],
+   "largeur": 360
+  },
+  {
+   "quoi": "Personnaliser l’Accueil (layEdit)",
+   "theme": "dark",
+   "viol": [
+    {
+     "id": "color-contrast",
+     "n": 12,
+     "msg": "Element has insufficient color contrast of 4.43 (foreground color: #868687, background color: #262019, font si"
+    }
+   ],
+   "largeur": 360
+  },
+  {
+   "quoi": "timerOpen",
+   "theme": "dark",
+   "viol": [],
+   "largeur": 360
+  },
+  {
+   "quoi": "adaptOpen",
+   "theme": "dark",
+   "ouvert": false,
+   "raison": "bouton absent"
+  }
+ ],
+ "erreursPage": 0
+}

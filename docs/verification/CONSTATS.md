@@ -1,0 +1,119 @@
+# Tableau des constats : site Sport (étape V6)
+
+Dépôt `martinznt/Sport`, site contrôlé sur `main` au SHA `a9f9dd8362536766e438648d3e26067c96e754c8`. Fait le
+16 décembre 2026 par Claude (vérificateur indépendant). Ce tableau reprend V1 à V5 :
+`INVENTAIRE.md`, `EXIGENCES_VERIF.md`, `RANGEMENT_AVANT_APRES.md`, `CONTENU_METIER.md`, `AFFICHAGE_ACCESSIBILITE.md`.
+
+**Gravité** (plan §4) : **P0** bloquant (perte de données, secret, plantage) ; **P1** important (fonction qui ne
+marche pas, mauvais rangement, doublon, erreur dans une séance, texte illisible ou trompeur) ; **P2** détail.
+**Preuve** : V vérifié (script lancé, rendu, fichier et ligne, source ouverte) ; R rapporté ; H hypothèse (liste à part, §3).
+Trié par gravité, puis par écran. Rien n'est corrigé : les corrections viennent en V7, par petits lots, après ta décision.
+
+## 0. En bref
+
+- **0 P0** trouvé : aucun secret, aucun paiement, identifiants D1 et KV conformes, rien ne plante (0 erreur JavaScript
+  sur 79 pages × 2 comptes × 2 thèmes et 432 ouvertures de fenêtres). Limite : la perte de données n'a pas été testée
+  au-delà des tests existants du site (V7 la contrôlera à chaque correction).
+- **27 P1** : 10 de contenu et d'affichage, 16 de rangement (déjà validés en V3), 1 sur les tests.
+- **26 P2**.
+- **12 hypothèses** à part.
+
+## 1. P1 : importants
+
+| N° | ID inventaire | Où | Ce qui ne va pas | Preuve | Gravité | Correction proposée | Décision de Martin | État |
+|---|---|---|---|---|---|---|---|---|
+| C-01 | S-0148 à S-0151, S-0001… (voir `AFFICHAGE_PAR_ELEMENT.md`) | Tout le site, thème clair | Couleur « Or » trop pâle : texte blanc sur boutons principaux 4,21 pour 1, libellés de la barre du bas 3,57, petits titres 3,87 (il faut 4,5). 40 pages sur 79 (compte normal), 63 sur 79 (admin), fenêtres, lecteur. « Contraste renforcé » ne le corrige pas | V : axe-core, `donnees/contraste-clair.json` ; `public/style.css:9` | P1 | En clair, Or = `#8c5b25` (5,77 sur blanc, 4,90 sur la barre) ; test axe en thème clair sur les pages principales | | à faire |
+| C-02 | S-0047 (Affichage) | Paramètres › Affichage › Couleur principale, thème clair | Les 7 couleurs au choix gardent leur teinte du thème sombre : texte blanc sur Or 2,34, Bleu 2,61, Vert 2,44, Rouge 2,95, Violet 2,72, Rose 2,64, « Contraste élevé (jaune) » 1,41 pour 1 | V : `donnees/reglages.json` (essais 20 à 26), captures `captures/reglages/` | P1 | Une version foncée de chaque couleur en thème clair, calculée pour 4,5 pour 1 ; test | | à faire |
+| C-03 | S-0049, fenêtre `notifOpen` | Fenêtre Notifications, thème sombre (celui par défaut) | Résumés « Comment… » gris `#6b6b71` sur `#121214` : 3,53 pour 1 (147 éléments) | V : `donnees/fenetres.json` | P1 | Gris `#8a8a90` (5,45 pour 1) ; test axe | | à faire |
+| C-04 | S-0008, S-0037, S-0033… | Records et mesures (Progrès et Profil), Analyses, Mon corps, Comprendre, Carte, Profil public, Données | Réglage « Livres et miles » ignoré par les mesures : poids et charges restent en kg (« 107.5 kg », « Dernière pesée : 71.5 kg ») sur 8 pages | V : `controle-unites.mjs`, `donnees/unites.json` ; `public/views-profile.js:399`, `:409`, `:442`, `public/aboutme.js:20` | P1 | Passer ces valeurs par `fmtLoad` / `units.js` ; test de rendu en « Livres et miles » | | à faire |
+| C-05 | S-0026 | Séances › Carnet de séances (séances prêtes) | 24 séances annoncent une durée très différente de la somme de leurs étapes (ex. voie-perf 90 min annoncées, 61 calculées ; gym-pull 60 → 39). Liste : `CONTENU_METIER.md` §2.1 | V : `controler-catalogue.mjs` avec `sessionMinutes` du site | P1 | Durée annoncée = durée calculée par le site (sans toucher aux exercices) ; test « écart ≤ 25 % » sur les 513 séances | | à faire |
+| C-06 | S-0152 (fenêtre Coach) | Bouton « Assistant » › fenêtre Coach | Pas d'avertissement médical à l'ouverture, alors que le coach répond aux douleurs (« Je suis courbaturé… ») (SPT-044) | V : `controle-assistant.mjs`, capture `captures/S-0152-fenetre-coach-sombre.jpg` | P1 | Ligne « Pas un avis médical… » en haut de la fenêtre ; test | | à faire |
+| C-07 | fenêtre `catOpen` | Détail d'une séance prête | Conseils (récupération, fatigue) sans avertissement médical (SPT-044) | V : `donnees/fenetres.json` | P1 | Même ligne d'avertissement ; test | | à faire |
+| C-08 | S-0152 | En-tête | Chat IA voulu « joignable en 2 touches de partout » (EX-081) : le bouton « Assistant » n'est que sur 18 pages sur 79 (surtout Profil) | V : relevé V1 `donnees/crawl-user.json` | P1 | Bouton Assistant au même endroit sur toutes les pages (question Q3) ; étude CC-3 en cours | | à faire |
+| C-09 | S-0047, éditeur « Organiser » | Administration : retrier le site | Un admin peut réordonner et masquer les blocs de 4 pages pour tout le monde (V), mais pas déplacer une fonction vers une autre grosse entrée ni la renommer (EX-083) | V : `public/layout.js:67-92`, `:201-225` | P1 | Selon ta réponse Q4 | | à faire |
+| C-10 | S-0008, S-0037 | Progrès et Profil | D-1 : « Records et mesures » à deux endroits, même page | V (V3) | P1 | Un seul endroit : Progrès ; l'adresse de Profil y mène | V3 validé avec tes changements (H, à confirmer) | à faire |
+| C-11 | S-0027, S-0029 | Séances et Profil | D-2 : « Mes phases » à deux endroits | V (V3) | P1 | Un seul endroit : Séances › Mes phases | idem | à faire |
+| C-12 | S-0007, S-0009, S-0010 | Progrès | D-3 : Journal à trois adresses | V (V3) | P1 | Une adresse principale, les autres y mènent | idem | à faire |
+| C-13 | S-0031, S-0008 | Profil et Progrès | D-5 : « Faire les tests guidés » à deux endroits | V (V3) | P1 | Un seul endroit : Progrès › Records, mesures et tests | idem | à faire |
+| C-14 | S-0246, S-0428, S-0436, S-0641, S-0910, S-0190, S-0216 | Accueil, Séances, Progrès | D-6 : créer une séance par plusieurs entrées dispersées | V (V3) | P1 | Un seul bouton « Créer une séance » sur l'Accueil (ta réponse 11, EX-085), les autres deviennent des raccourcis | validé (ta réponse 11) | à faire |
+| C-15 | S-0015, S-0643 | Accueil et Profil | D-11 : questionnaire des sports à deux endroits | V (V3) | P1 | Un seul endroit : Profil › Mes sports | V3 (H) | à faire |
+| C-16 | S-0152, S-0428, S-0427, S-0066 | Plusieurs | D-13 : quatre portes vers l'IA aux noms différents | V (boutons) | P1 | Une seule entrée « Assistant » (lié à C-08) | V3 (H) | à faire |
+| C-17 | S-0012, S-0060 | Progrès et Administration | D-14 : « Lab » et « Laboratoire » : mêmes mots, sens différents | V (V3) | P1 | Renommer l'un des deux | V3 (H) | à faire |
+| C-18 | S-0024, S-0158 | Séances et en-tête | D-15 : deux recherches | V (V3) | P1 | Deux noms clairs ou une seule recherche | V3 (H) | à faire |
+| C-19 | S-0046, S-0050, S-0054 | En-tête et Paramètres | D-16 : six portes vers l'aide | V (V3) | P1 | Une entrée « Aide et nouveautés » | V3 (H) | à faire |
+| C-20 | S-0041, S-0018, S-0467 | Profil, Séances, Paramètres | D-17 : « Partage » a trois sens | V (V3) | P1 | « Mon profil public », « Séances partagées », « Inviter quelqu'un » | V3 (H) | à faire |
+| C-21 | S-0049, S-0154 | En-tête et Administration | D-18 : deux « Notifications » | V (V3) | P1 | Renommer la page admin | V3 (H) | à faire |
+| C-22 | S-0461, S-1023, S-1072 | Progrès, Profil, Paramètres | D-19 : « Importer une activité » à trois endroits | V (V3) | P1 | Paramètres › Données, raccourci depuis Records | V3 (H) | à faire |
+| C-23 | S-0037 | Profil | M-1 : Records et mesures devrait être dans Progrès | V (V3) | P1 | Déplacer vers Progrès | validé (ta réponse : profil → progrès) | à faire |
+| C-24 | S-0031 | Profil | M-2 : Bilan physique devrait être dans Progrès | V (V3) | P1 | Déplacer vers Progrès | validé (idem) | à faire |
+| C-25 | S-0032, S-0035 | Profil | M-5 : Mon analyse et Mes capacités : deux pages de Progrès reviennent vers Profil | V (V3) | P1 | Progrès › Analyse | validé (idem) | à faire |
+| C-26 | S-0074 | Paramètres | M-10 : l'icône de l'appli se règle dans « Essais d'icônes sur mon compte » | V (titre) | P1 | Administration › Modifier le site | V3 (H) | à faire |
+| C-27 | — | Tests (CI GitHub) | La CI « Tests » de `main` est rouge depuis le 15/12 (run 49513527386) : `tests/admin-une-page-e2e.mjs:140` (glisser un bloc au doigt) dépasse 30 s en CI (Node 24) ; même échec sur la demande n° 41 (16/12). Passe 3 fois sur 3 chez moi (Node 22). Une demande peut donc passer ou échouer au hasard | V : journaux des runs 49513527386 et 49874510520 ; 3 essais locaux | P1 | Trouver la cause (évènements tactiles en CI) et rendre le test fiable **sans l'affaiblir** ; sinon corriger le code | | à faire |
+
+Lignes de V3 **non reprises** : D-4 (anciennes adresses : pas un doublon visible) ; M-11 (remplacée par C-08, ta
+demande de chat IA) ; M-12 (reposait sur « Martin seul », remplacée par EX-080 « site pour tout le monde ») ;
+D-7 à D-10, D-12, M-3, M-4, M-6 à M-9 (preuve H : liste §3).
+
+## 2. P2 : détails
+
+| N° | ID inventaire | Où | Ce qui ne va pas | Preuve | Gravité | Correction proposée | Décision de Martin | État |
+|---|---|---|---|---|---|---|---|---|
+| C-28 | S-0031, S-0049… | Thème clair | Couleurs d'état pâles : « à renforcer » 2,19, « solide » 2,54, « en développement » 2,68 pour 1 | V : `donnees/contraste-clair.json` | P2 | `#7a5d12`, `#3f7a3a`, `#3d6b85` en clair | | à faire |
+| C-29 | éditeur « Organiser mes écrans » | Paramètres › Affichage › Organiser | Texte gris 3,26 à 4,07 pour 1 en clair (39 éléments), « Masqué » 4,43 en sombre | V : `controle-complement.mjs` | P2 | Gris plus foncé en clair, plus clair en sombre | | à faire |
+| C-30 | éditeur « Organiser » | Administration | Après « Pour tout le monde », aucun bouton ne remet la mise en page d'origine pour tous (« Revenir à la base » efface seulement la sienne) | V : `public/layout.js:201-225`, `public/content.js:264` seul écrivain | P2 | Bouton admin « Remettre la mise en page d'origine pour tout le monde », avec confirmation | | à faire |
+| C-31 | S-0033, S-0008, S-0037 | Mon corps, Records | Point décimal au lieu de la virgule : « 71.5 kg » à côté de « +1,5 kg » | V : rendu ; `public/views-profile.js:399` | P2 | Format français partout | | à faire |
+| C-32 | S-0050, S-0054, S-0036 | Aide, Toutes les mises à jour, Mes sports | Exemples des textes fixes en kg et km seulement (« +2,5 kg », « 10 km en 50 min ») même en « Livres et miles » | V : rendu | P2 | Exemples avec les deux unités | | à faire |
+| C-33 | S-0026 | Carnet de séances | « Voir les N autres séances » : zone de 17 px de haut (il faut 24) | V : axe `target-size` | P2 | Hauteur minimale 24 px (44 conseillé) | | à faire |
+| C-34 | S-0050, S-0074 | Paramètres › Aide et Icônes | Résumé « Comment … » trop petit | V : axe `target-size` | P2 | idem | | à faire |
+| C-35 | fenêtre `quickLog` | Raconter ma séance | Résumé de 298 × 17 px | V : axe `target-size` | P2 | idem | | à faire |
+| C-36 | S-0026 | Carnet de séances | 4 exercices d'échauffement (« Nage facile d'échauffement », footing, vélo, étirement) rangés « principal » : 16 séances affichent « Pas d'échauffement » | V : script + `checkSession` du site | P2 | Marquer ces étapes « échauffement » dans les séances concernées | | à faire |
+| C-37 | S-0026 | Carnet de séances | 184 séances sans retour au calme (153 générées de 15-25 min, 31 écrites à la main dont des séances de 60 min) ; la règle est « pratique de terrain » | V : script | P2 | Selon ta réponse Q1 | | à décider |
+| C-38 | S-0026 | Carnet de séances | 3 séances reçoivent « Ordre à revoir » du contrôle du site (voie-resistance, voie-perf, gen-…-endurance_doigts-2-60) | V : `checkSession` | P2 | Réordonner ou expliquer l'exception | | à faire |
+| C-39 | S-0026 | Carnet de séances | 50 séances reçoivent « Repos à allonger si c'est lourd » | V : `checkSession` | P2 | Revoir les repos ou la règle | | à faire |
+| C-40 | S-0026 | Carnet de séances | 2 séances reçoivent « Beaucoup de séries » (str-tabata, run-cotes) | V : `checkSession` | P2 | Vérifier ; Tabata est voulu (8 × 20 s) | | à faire |
+| C-41 | S-0026 | Carnet de séances | 1 séance reçoit « Même muscle très sollicité » (gen-climbing_route-force_doigts-2-40) | V : `checkSession` | P2 | Revoir la génération | | à faire |
+| C-42 | S-0026 | Carnet de séances | 6 exercices plus difficiles que le niveau annoncé (ex. dips dans « bras-maison » débutant) | V : script (`minLevel`) | P2 | Remplacer l'exercice ou monter le niveau | | à faire |
+| C-43 | S-0026 | Carnet de séances | swim-longue contient deux fois le même exercice (1 500 puis 600) | V : `public/catalog.js` | P2 | Garder (probablement voulu) : Q6 | | à décider |
+| C-44 | « Vérifier ma séance » | Règle « sortie plus longue » | Source = article de presse (galaxus.ch) attribué à « Nielsen » ; l'étude est Frandsen et coll., Br J Sports Med 2025, PMID 40623829 ; elle mesure la distance, le site des minutes | V : `public/checksession.js:13`, résumé PubMed lu | P2 | Lien PubMed, bon auteur, phrase « adapté aux minutes » | | à faire |
+| C-45 | sources | Règles de repos et de séries | ACSM 2009 citée ; remplacée par la position ACSM 2026 (Currier et coll., PMID 41843416) | V : résumé PubMed lu | P2 | Citer la position 2026, relire les règles de repos et de volume | | à faire |
+| C-46 | sources | `helgerud2007` | Lien vers un registre Cochrane au lieu de l'article | V | P2 | PubMed 17414804 | | à faire |
+| C-47 | sources | `tabata1996` | Lien Semantic Scholar | V | P2 | PubMed 8897392 | | à faire |
+| C-48 | sources | `donnelly2009` | Lien Semantic Scholar | V | P2 | PubMed 19127177 | | à faire |
+| C-49 | sources | `lopez2012` | Lien vers un blog en http | V | P2 | Lien de l'éditeur (Sports Technology) s'il existe, sinon le dire | | à faire |
+| C-50 | — | `tests/help-units-e2e.mjs:38-43` | L'étape s'appelle « le journal montre 220,5 lb » mais ne regarde pas le journal : elle appelle la fonction de calcul (c'est pour cela que C-04 n'a pas été vu) | V : lecture du test | P2 | Ajouter une étape qui lit vraiment l'écran (sans retirer l'existante) | | à faire |
+| C-51 | S-0047 | Affichage › Langue | « English (bêta) » donne des pages moitié anglais, moitié français | V : rendu | P2 | Q2 | | à décider |
+| C-52 | S-0152 | Assistant | Le bouton s'appelle « Assistant », la fenêtre « Coach » | V : rendu | P2 | Un seul nom | | à faire |
+| C-53 | S-0001 | Accueil | Le message qui guide pour créer une séance (EX-084) est caché derrière la bulle « Aide : créer ma séance » | V : relevé V1 | P2 | Q5 | | à décider |
+
+## 3. Hypothèses (H), à part : à prouver avant de corriger
+
+| N° | Où | Hypothèse | Ce qui manque pour conclure |
+|---|---|---|---|
+| H-01 | `#/library/catalog`, `#/library/best`, `#/profile/bilan` | Parlent de blessure ou de douleur sans avertissement : écrans de conseil ? | Ta lecture (Q7) |
+| H-02 | Alerte `#toast` | Contraste mesuré pendant l'animation d'apparition | Recontrôler après C-01 |
+| H-03 | Coach | « Le coach répond dès que la connexion est rétablie » s'affiche alors qu'on est connecté (serveur de test sans clé d'IA) | Essai sur le vrai site (CC-3) |
+| H-04 | `public/sources.js` | `lesuer1997` (J Strength Cond Res 1997) : non trouvé dans PubMed, lien non joignable ici | Ouvrir la revue |
+| H-05 | Inventaire | 32 noms d'action sans gestionnaire trouvé (la plupart gérés dans le lecteur) | Lecture de `public/player.js` |
+| H-06 | Inventaire | 213 gestionnaires jamais utilisés dans les modèles : code mort ? | Lecture ciblée |
+| H-07 | CI | `tests/account-device-e2e.mjs:128` a échoué une fois sur la demande n° 40 puis passé : instable ? | Plusieurs relances |
+| H-08 | Durées d'escalade (C-05) | L'estimateur du site (75 s par bloc) peut être la cause plutôt que l'annonce | Ton avis de grimpeur |
+| H-09 | Daltonisme | Toutes les couleurs vertes et rouges passent-elles par les 4 couleurs d'état ? | Recherche dans `style.css` |
+| H-10 | V3 | D-7 à D-10, D-12, M-3, M-4, M-6 à M-9 (preuve H en V3) | Lecture du comportement |
+| H-11 | `#/home/setup` | Seule page sans « Visite guidée de cette page » : voulu ? | Ta lecture |
+| H-12 | V3 | Ta réponse du 16/12 vaut validation de V3 avec tes changements | Ton « OK » (Q8) |
+
+## 4. Questions pour Martin (aussi dans la page « Mes étapes et mes réponses »)
+
+Une seule fois, chacune avec une option prudente par défaut. Sans réponse, je prends le défaut.
+
+| N° | Question | Défaut prudent |
+|---|---|---|
+| Q1 | Retour au calme (C-37) : en ajouter un aux séances prêtes qui n'en ont pas ? | Seulement aux séances écrites à la main de 40 min et plus (comme le fait déjà le générateur) |
+| Q2 | Anglais bêta (C-51) : le garder dans les réglages ? | Le garder tel quel, avec « bêta » (rien ne change) |
+| Q3 | Chat IA (C-08) : bouton « Assistant » sur toutes les pages, au même endroit ? | Oui, dans l'en-tête de toutes les pages |
+| Q4 | Retri admin (C-09) : jusqu'où ? | Pour ce lot : ordre et masquage (déjà là) + remise à l'origine pour tous (C-30) ; déplacer et renommer plus tard |
+| Q5 | Message guide de l'Accueil (C-53) : visible sans toucher la bulle ? | Oui, une phrase courte toujours visible au-dessus de « Créer une séance » |
+| Q6 | swim-longue (C-43) : garder les deux blocs de nage ? | Garder |
+| Q7 | H-01 : ces 3 pages sont-elles des écrans de conseil ? | Oui : y ajouter l'avertissement |
+| Q8 | V3 : confirmes-tu que ta réponse vaut validation, avec tes changements ? | Oui |
+| Q9 | Ordre des lots de correction (V7) | Lot 1 : C-01 à C-07 + C-27 (lisibilité, unités, durées, avertissements, CI) ; lot 2 : séances et sources ; lot 3 : rangement ; lot 4 : le reste |

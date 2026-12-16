@@ -1,0 +1,116 @@
+{
+ "res": [
+  {
+   "theme": "light",
+   "etat": 1,
+   "capture": "lecteur-etat1-light.jpg",
+   "titre": "🔥 Montée en température",
+   "viol": [
+    {
+     "id": "color-contrast",
+     "n": 2,
+     "ex": ".acc-t",
+     "msg": "Element has insufficient color contrast of 3.87 (foreground color: #a86f2f, background color: #f5f5f7, font size: 9.1pt "
+    }
+   ],
+   "largeur": 360,
+   "petits": [
+    {
+     "w": 298,
+     "h": 17,
+     "t": "🧐 C’est quoi ? À quoi ça sert"
+    }
+   ]
+  },
+  {
+   "theme": "light",
+   "etat": 2,
+   "capture": "lecteur-etat2-light.jpg",
+   "titre": "🔥 Montée en température",
+   "viol": [
+    {
+     "id": "color-contrast",
+     "n": 2,
+     "ex": ".acc-t",
+     "msg": "Element has insufficient color contrast of 3.87 (foreground color: #a86f2f, background color: #f5f5f7, font size: 9.1pt "
+    }
+   ],
+   "largeur": 360,
+   "petits": [
+    {
+     "w": 298,
+     "h": 17,
+     "t": "🧐 C’est quoi ? À quoi ça sert"
+    }
+   ]
+  },
+  {
+   "theme": "light",
+   "etat": 3,
+   "capture": "lecteur-etat3-light.jpg",
+   "titre": "",
+   "viol": [
+    {
+     "id": "color-contrast",
+     "n": 1,
+     "ex": "button[data-act=\"pRestSkip\"]",
+     "msg": "Element has insufficient color contrast of 4.21 (foreground color: #ffffff, background color: #a86f2f, font size: 13.2pt"
+    }
+   ],
+   "largeur": 360,
+   "petits": [
+    {
+     "w": 298,
+     "h": 17,
+     "t": "🧐 C’est quoi ? À quoi ça sert"
+    }
+   ]
+  },
+  {
+   "theme": "dark",
+   "etat": 1,
+   "capture": "lecteur-etat1-dark.jpg",
+   "titre": "🔥 Montée en température",
+   "viol": [],
+   "largeur": 360,
+   "petits": [
+    {
+     "w": 298,
+     "h": 17,
+     "t": "🧐 C’est quoi ? À quoi ça sert"
+    }
+   ]
+  },
+  {
+   "theme": "dark",
+   "etat": 2,
+   "capture": "lecteur-etat2-dark.jpg",
+   "titre": "🔥 Montée en température",
+   "viol": [],
+   "largeur": 360,
+   "petits": [
+    {
+     "w": 298,
+     "h": 17,
+     "t": "🧐 C’est quoi ? À quoi ça sert"
+    }
+   ]
+  },
+  {
+   "theme": "dark",
+   "etat": 3,
+   "capture": "lecteur-etat3-dark.jpg",
+   "titre": "",
+   "viol": [],
+   "largeur": 360,
+   "petits": [
+    {
+     "w": 298,
+     "h": 17,
+     "t": "🧐 C’est quoi ? À quoi ça sert"
+    }
+   ]
+  }
+ ],
+ "erreursPage": 0
+}

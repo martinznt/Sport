@@ -15,10 +15,12 @@ Le plan complet est dans [PLAN.md](PLAN.md). Toute session qui ouvre ce dépôt 
 9. Aucune correction avant que le rangement (V3) soit validé par Martin et que le tableau des constats (V6) existe.
 
 ## Où en est la vérification
-- V0 installation : faite. V1 inventaire : fait (`INVENTAIRE.md`). V2 exigences : fait, **réponses de Martin attendues** (`EXIGENCES_VERIF.md`). V3 rangement : proposé, **validation de Martin attendue** (`RANGEMENT_AVANT_APRES.md`).
-- V4 à V8 : pas commencées. Aucune correction avant V3 validée et V6 écrit.
+- V0 installation : faite. V1 inventaire : fait (`INVENTAIRE.md`). V2 exigences : faites, réponses de Martin reçues le 16/12 (`EXIGENCES_VERIF.md` §G). V3 rangement : validé avec ses changements (à confirmer, Q8 de `CONSTATS.md`).
+- V4 contenu : fait (`CONTENU_METIER.md`). V5 affichage : fait (`AFFICHAGE_ACCESSIBILITE.md`, `AFFICHAGE_PAR_ELEMENT.md`, `captures/`). V6 constats : écrit (`CONSTATS.md`, 53 constats), **décisions de Martin attendues** (Q1 à Q9).
+- V7 et V8 : pas commencées. Les corrections commencent après les réponses de Martin, par petits lots.
 - Point de départ : dépôt `martinznt/Sport`, branche `main`, SHA `a9f9dd8362536766e438648d3e26067c96e754c8`.
-- `outils/` : programmes de lecture seule qui ont produit l'inventaire et le rangement (relançables) ; `outils/donnees/` : ce que la visite de l'application a relevé.
+- `outils/` : programmes de lecture seule (relançables) qui ont produit l'inventaire, le rangement et les contrôles V4-V5 ; `outils/donnees/` : ce qu'ils ont relevé ; `captures/` : captures à 360 × 800 nommées par numéro d'inventaire.
+- Piège à retenir : le site est sombre par défaut (`public/boot.js:5`). Pour contrôler le thème clair, le choisir dans Paramètres › Affichage, pas seulement dans le navigateur.
 
 ## Fichiers à venir
 `CONTENU_METIER.md` (V4),

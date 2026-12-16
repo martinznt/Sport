@@ -1,0 +1,3465 @@
+{
+ "total": 513,
+ "faites_main": 82,
+ "generees": 431,
+ "ids_doubles": [],
+ "source_inconnue": [],
+ "exo_inconnu": [],
+ "sans_source": [],
+ "duree": [
+  {
+   "id": "gym-push",
+   "annonce": 60,
+   "calcule": 41,
+   "ecart": -19
+  },
+  {
+   "id": "gym-pull",
+   "annonce": 60,
+   "calcule": 39,
+   "ecart": -21
+  },
+  {
+   "id": "gym-legs",
+   "annonce": 60,
+   "calcule": 44,
+   "ecart": -16
+  },
+  {
+   "id": "gym-upper",
+   "annonce": 60,
+   "calcule": 42,
+   "ecart": -18
+  },
+  {
+   "id": "gym-lower",
+   "annonce": 60,
+   "calcule": 42,
+   "ecart": -18
+  },
+  {
+   "id": "str-avance-hyper",
+   "annonce": 75,
+   "calcule": 56,
+   "ecart": -19
+  },
+  {
+   "id": "clb-technique",
+   "annonce": 45,
+   "calcule": 70,
+   "ecart": 25
+  },
+  {
+   "id": "eq-seniors",
+   "annonce": 30,
+   "calcule": 21,
+   "ecart": -9
+  },
+  {
+   "id": "blc-styles",
+   "annonce": 60,
+   "calcule": 84,
+   "ecart": 24
+  },
+  {
+   "id": "blc-decouverte",
+   "annonce": 45,
+   "calcule": 57,
+   "ecart": 12
+  },
+  {
+   "id": "voie-decouverte",
+   "annonce": 60,
+   "calcule": 82,
+   "ecart": 22
+  },
+  {
+   "id": "voie-perf",
+   "annonce": 90,
+   "calcule": 61,
+   "ecart": -29
+  },
+  {
+   "id": "swim-technique",
+   "annonce": 40,
+   "calcule": 24,
+   "ecart": -16
+  },
+  {
+   "id": "swim-seuil",
+   "annonce": 55,
+   "calcule": 35,
+   "ecart": -20
+  },
+  {
+   "id": "pecs-salle",
+   "annonce": 55,
+   "calcule": 33,
+   "ecart": -22
+  },
+  {
+   "id": "pecs-avance",
+   "annonce": 45,
+   "calcule": 31,
+   "ecart": -14
+  },
+  {
+   "id": "bras-salle",
+   "annonce": 45,
+   "calcule": 33,
+   "ecart": -12
+  },
+  {
+   "id": "lombaires-salle",
+   "annonce": 50,
+   "calcule": 37,
+   "ecart": -13
+  },
+  {
+   "id": "lombaires-avance",
+   "annonce": 60,
+   "calcule": 42,
+   "ecart": -18
+  },
+  {
+   "id": "mob-hanches",
+   "annonce": 25,
+   "calcule": 18,
+   "ecart": -7
+  },
+  {
+   "id": "mob-epaules",
+   "annonce": 20,
+   "calcule": 14,
+   "ecart": -6
+  },
+  {
+   "id": "souplesse-complete",
+   "annonce": 35,
+   "calcule": 20,
+   "ecart": -15
+  },
+  {
+   "id": "gainage-grimpeur",
+   "annonce": 35,
+   "calcule": 23,
+   "ecart": -12
+  },
+  {
+   "id": "cal-figures-debut",
+   "annonce": 45,
+   "calcule": 29,
+   "ecart": -16
+  }
+ ],
+ "sans_echauffement": [
+  "run-easy (40 min)",
+  "gym-cardio (40 min)",
+  "swim-base (40 min)",
+  "run-long (75 min)",
+  "run-pyramide (55 min)",
+  "run-cotes (45 min)",
+  "swim-technique (40 min)",
+  "swim-mix (45 min)",
+  "swim-pyramide (45 min)",
+  "swim-longue (60 min)",
+  "swim-seuil (55 min)",
+  "abdos-express (15 min)",
+  "mob-hanches (25 min)",
+  "mob-epaules (20 min)",
+  "recup-active (25 min)",
+  "run-vitesse (40 min)"
+ ],
+ "sans_retour_calme": [
+  "run-easy (40 min)",
+  "run-start (25 min)",
+  "str-dos-pecs (45 min)",
+  "gym-push (60 min)",
+  "gym-pull (60 min)",
+  "gym-legs (60 min)",
+  "gym-upper (60 min)",
+  "gym-lower (60 min)",
+  "gym-vshape (55 min)",
+  "gym-abs (35 min)",
+  "gym-glutes (50 min)",
+  "str-avance-hyper (75 min)",
+  "clb-epaules (25 min)",
+  "mob-avant (15 min)",
+  "wu-complet (15 min)",
+  "swim-base (40 min)",
+  "run-long (75 min)",
+  "run-pyramide (55 min)",
+  "run-cotes (45 min)",
+  "swim-technique (40 min)",
+  "swim-mix (45 min)",
+  "swim-pyramide (45 min)",
+  "swim-longue (60 min)",
+  "swim-seuil (55 min)",
+  "bras-salle (45 min)",
+  "abdos-express (15 min)",
+  "mob-hanches (25 min)",
+  "souplesse-complete (35 min)",
+  "gainage-complet (30 min)",
+  "gainage-grimpeur (35 min)",
+  "run-vitesse (40 min)",
+  "gen-climbing_boulder-force_doigts-1-20 (25 min)",
+  "gen-climbing_boulder-technique_escalade-0-20 (20 min)",
+  "gen-climbing_boulder-technique_escalade-1-20 (25 min)",
+  "gen-climbing_boulder-technique_pieds-0-20 (20 min)",
+  "gen-climbing_boulder-tirage_vertical-0-20 (20 min)",
+  "gen-climbing_boulder-tirage_vertical-1-20 (20 min)",
+  "gen-climbing_boulder-tirage_vertical-2-20 (25 min)",
+  "gen-climbing_boulder-gainage_anterieur-0-20 (20 min)",
+  "gen-climbing_boulder-gainage_anterieur-1-20 (20 min)",
+  "gen-climbing_boulder-coordination-1-20 (20 min)",
+  "gen-climbing_boulder-coordination-2-20 (25 min)",
+  "gen-climbing_boulder-blocage-1-20 (20 min)",
+  "gen-climbing_boulder-blocage-2-20 (25 min)",
+  "gen-climbing_boulder-pince-1-20 (20 min)",
+  "gen-climbing_boulder-pince-2-20 (25 min)",
+  "gen-climbing_boulder-mobilite_hanches-0-20 (15 min)",
+  "gen-climbing_boulder-mobilite_hanches-1-20 (20 min)",
+  "gen-climbing_boulder-mobilite_hanches-2-20 (15 min)",
+  "gen-climbing_boulder-stabilite_epaules-0-20 (20 min)",
+  "gen-climbing_boulder-stabilite_epaules-1-20 (20 min)",
+  "gen-climbing_boulder-stabilite_epaules-2-20 (20 min)",
+  "gen-climbing_boulder-equilibre-0-20 (20 min)",
+  "gen-climbing_boulder-equilibre-1-20 (20 min)",
+  "gen-climbing_boulder-equilibre-2-20 (25 min)",
+  "gen-climbing_route-technique_escalade-0-20 (20 min)",
+  "gen-climbing_route-technique_escalade-1-20 (25 min)",
+  "gen-climbing_route-technique_pieds-0-20 (20 min)",
+  "gen-climbing_route-force_doigts-1-20 (20 min)",
+  "gen-climbing_route-tirage_vertical-1-20 (25 min)",
+  "gen-climbing_route-gainage_anterieur-0-20 (15 min)",
+  "gen-climbing_route-gainage_anterieur-1-20 (20 min)",
+  "gen-climbing_route-gainage_anterieur-2-20 (20 min)",
+  "gen-climbing_route-stabilite_epaules-0-20 (20 min)",
+  "gen-climbing_route-stabilite_epaules-1-20 (20 min)",
+  "gen-climbing_route-stabilite_epaules-2-20 (20 min)",
+  "gen-strength-force_jambes-0-20 (15 min)",
+  "gen-strength-force_jambes-1-20 (25 min)",
+  "gen-strength-tirage_vertical-0-20 (20 min)",
+  "gen-strength-tirage_vertical-1-20 (15 min)",
+  "gen-strength-tirage_vertical-2-20 (20 min)",
+  "gen-strength-tirage_horizontal-0-20 (20 min)",
+  "gen-strength-tirage_horizontal-1-20 (15 min)",
+  "gen-strength-poussee_horizontale-0-20 (20 min)",
+  "gen-strength-poussee_horizontale-1-20 (20 min)",
+  "gen-strength-chaine_posterieure-0-20 (20 min)",
+  "gen-strength-chaine_posterieure-1-20 (15 min)",
+  "gen-strength-chaine_posterieure-2-20 (25 min)",
+  "gen-strength-poussee_verticale-0-20 (20 min)",
+  "gen-strength-poussee_verticale-1-20 (20 min)",
+  "gen-strength-gainage_anterieur-0-20 (20 min)",
+  "gen-strength-gainage_anterieur-1-20 (20 min)",
+  "gen-strength-gainage_anterieur-2-20 (20 min)",
+  "gen-strength-stabilite_epaules-0-20 (20 min)",
+  "gen-strength-stabilite_epaules-1-20 (20 min)",
+  "gen-strength-stabilite_epaules-2-20 (20 min)",
+  "gen-conditioning-gainage_anterieur-0-20 (15 min)",
+  "gen-conditioning-gainage_anterieur-1-20 (20 min)",
+  "gen-conditioning-stabilite_epaules-0-20 (15 min)",
+  "gen-conditioning-stabilite_epaules-1-20 (15 min)",
+  "gen-conditioning-stabilite_epaules-2-20 (20 min)",
+  "gen-conditioning-gainage_lateral-0-20 (20 min)",
+  "gen-conditioning-gainage_lateral-1-20 (15 min)",
+  "gen-conditioning-controle_scapulaire-1-20 (15 min)",
+  "gen-conditioning-chaine_posterieure-0-20 (20 min)",
+  "gen-conditioning-chaine_posterieure-1-20 (15 min)",
+  "gen-conditioning-chaine_posterieure-2-20 (20 min)",
+  "gen-conditioning-force_jambes-0-20 (20 min)",
+  "gen-conditioning-force_jambes-1-20 (20 min)",
+  "gen-conditioning-equilibre-0-20 (15 min)",
+  "gen-conditioning-equilibre-1-20 (20 min)",
+  "gen-conditioning-equilibre-2-20 (20 min)",
+  "gen-conditioning-mobilite_hanches-0-20 (15 min)",
+  "gen-conditioning-mobilite_hanches-1-20 (20 min)",
+  "gen-conditioning-mobilite_hanches-2-20 (15 min)",
+  "gen-conditioning-mobilite_epaules-0-20 (15 min)",
+  "gen-conditioning-mobilite_epaules-1-20 (20 min)",
+  "gen-conditioning-mobilite_epaules-2-20 (15 min)",
+  "gen-conditioning-explosivite-0-20 (20 min)",
+  "gen-conditioning-explosivite-1-20 (20 min)",
+  "gen-conditioning-explosivite-2-20 (25 min)",
+  "gen-conditioning-poussee_horizontale-0-20 (15 min)",
+  "gen-conditioning-poussee_horizontale-1-20 (20 min)",
+  "gen-conditioning-poussee_horizontale-2-20 (20 min)",
+  "gen-conditioning-tirage_horizontal-0-20 (20 min)",
+  "gen-conditioning-tirage_horizontal-1-20 (20 min)",
+  "gen-conditioning-tirage_horizontal-2-20 (25 min)",
+  "gen-conditioning-tirage_vertical-0-20 (20 min)",
+  "gen-conditioning-tirage_vertical-1-20 (20 min)",
+  "gen-calisthenics-tirage_vertical-0-20 (15 min)",
+  "gen-calisthenics-tirage_vertical-1-20 (20 min)",
+  "gen-calisthenics-controle_scapulaire-1-20 (15 min)",
+  "gen-calisthenics-gainage_anterieur-0-20 (20 min)",
+  "gen-calisthenics-gainage_anterieur-1-20 (20 min)",
+  "gen-calisthenics-poussee_verticale-1-20 (15 min)",
+  "gen-calisthenics-poussee_verticale-2-20 (25 min)",
+  "gen-calisthenics-poussee_horizontale-0-20 (15 min)",
+  "gen-calisthenics-poussee_horizontale-1-20 (20 min)",
+  "gen-calisthenics-poussee_horizontale-2-20 (20 min)",
+  "gen-calisthenics-blocage-1-20 (20 min)",
+  "gen-calisthenics-puissance_haut-1-20 (25 min)",
+  "gen-calisthenics-stabilite_epaules-0-20 (15 min)",
+  "gen-calisthenics-stabilite_epaules-1-20 (15 min)",
+  "gen-calisthenics-stabilite_epaules-2-20 (20 min)",
+  "gen-calisthenics-equilibre-0-20 (15 min)",
+  "gen-calisthenics-equilibre-1-20 (20 min)",
+  "gen-calisthenics-equilibre-2-20 (20 min)",
+  "gen-calisthenics-mobilite_epaules-0-20 (15 min)",
+  "gen-calisthenics-mobilite_epaules-1-20 (20 min)",
+  "gen-calisthenics-mobilite_epaules-2-20 (15 min)",
+  "gen-calisthenics-mobilite_hanches-0-20 (15 min)",
+  "gen-calisthenics-mobilite_hanches-1-20 (20 min)",
+  "gen-calisthenics-mobilite_hanches-2-20 (15 min)",
+  "gen-calisthenics-force_jambes-0-20 (20 min)",
+  "gen-calisthenics-force_jambes-1-20 (20 min)",
+  "gen-calisthenics-force_jambes-2-20 (25 min)",
+  "gen-calisthenics-tirage_horizontal-0-20 (15 min)",
+  "gen-calisthenics-tirage_horizontal-1-20 (20 min)",
+  "gen-calisthenics-tirage_horizontal-2-20 (20 min)",
+  "gen-running-seuil-1-20 (25 min)",
+  "gen-running-seuil-2-20 (25 min)",
+  "gen-running-vitesse-0-20 (15 min)",
+  "gen-running-vitesse-1-20 (20 min)",
+  "gen-running-vitesse-2-20 (20 min)",
+  "gen-running-technique_course-0-20 (20 min)",
+  "gen-running-technique_course-1-20 (20 min)",
+  "gen-running-technique_course-2-20 (25 min)",
+  "gen-running-force_jambes-0-20 (20 min)",
+  "gen-running-force_jambes-1-20 (25 min)",
+  "gen-running-force_jambes-2-20 (25 min)",
+  "gen-running-explosivite-0-20 (15 min)",
+  "gen-running-explosivite-1-20 (20 min)",
+  "gen-running-explosivite-2-20 (25 min)",
+  "gen-running-mobilite_hanches-0-20 (20 min)",
+  "gen-running-mobilite_hanches-1-20 (15 min)",
+  "gen-running-mobilite_hanches-2-20 (20 min)",
+  "gen-running-gainage_anterieur-0-20 (15 min)",
+  "gen-running-gainage_anterieur-1-20 (15 min)",
+  "gen-running-gainage_anterieur-2-20 (15 min)",
+  "gen-swimming-technique_nage-0-20 (20 min)",
+  "gen-swimming-technique_nage-1-20 (15 min)",
+  "gen-swimming-technique_nage-2-20 (20 min)",
+  "gen-swimming-endurance_aerobie-0-20 (25 min)",
+  "gen-swimming-vitesse-1-20 (20 min)",
+  "gen-swimming-vitesse-2-20 (20 min)",
+  "gen-swimming-stabilite_epaules-0-20 (15 min)",
+  "gen-swimming-stabilite_epaules-1-20 (20 min)",
+  "gen-swimming-stabilite_epaules-2-20 (20 min)",
+  "gen-swimming-mobilite_epaules-0-20 (15 min)",
+  "gen-swimming-mobilite_epaules-1-20 (20 min)",
+  "gen-swimming-mobilite_epaules-2-20 (20 min)",
+  "gen-swimming-gainage_anterieur-0-20 (15 min)",
+  "gen-swimming-gainage_anterieur-1-20 (15 min)",
+  "gen-swimming-gainage_anterieur-2-20 (15 min)"
+ ],
+ "exo_double": [
+  "run-4x4 : run-easy",
+  "run-30-30 : run-easy",
+  "run-tempo : run-easy",
+  "run-pyramide : run-easy",
+  "run-cotes : run-easy",
+  "swim-longue : swim-endurance",
+  "run-vitesse : run-easy"
+ ],
+ "niveau_exo": [
+  "pecs-maison (niveau 0) : pseudo-planche-pushup demande le niveau 1",
+  "pecs-maison (niveau 0) : pushup-explosive demande le niveau 1",
+  "bras-maison (niveau 0) : dips demande le niveau 1",
+  "gainage-grimpeur (niveau 1) : front-lever-tuck demande le niveau 2",
+  "cal-figures-debut (niveau 1) : front-lever-tuck demande le niveau 2",
+  "cal-figures-debut (niveau 1) : flag-tuck demande le niveau 2"
+ ],
+ "series_hors": [],
+ "repos_court_force": [
+  "str-tabata : skater-jumps repos 10 s",
+  "mob-avant : mob-ankles repos 15 s",
+  "mob-hanches : hip-cars repos 15 s",
+  "mob-hanches : worlds-greatest-stretch repos 15 s",
+  "recup-active : hip-cars repos 15 s",
+  "recup-active : worlds-greatest-stretch repos 15 s"
+ ],
+ "tableau": [
+  {
+   "id": "run-4x4",
+   "annonce": 40,
+   "calcule": 42,
+   "ecart": 2
+  },
+  {
+   "id": "run-30-30",
+   "annonce": 30,
+   "calcule": 29,
+   "ecart": -1
+  },
+  {
+   "id": "run-easy",
+   "annonce": 40,
+   "calcule": 42,
+   "ecart": 2
+  },
+  {
+   "id": "run-tempo",
+   "annonce": 45,
+   "calcule": 39,
+   "ecart": -6
+  },
+  {
+   "id": "run-start",
+   "annonce": 25,
+   "calcule": 23,
+   "ecart": -2
+  },
+  {
+   "id": "str-maison",
+   "annonce": 30,
+   "calcule": 32,
+   "ecart": 2
+  },
+  {
+   "id": "str-circuit",
+   "annonce": 30,
+   "calcule": 24,
+   "ecart": -6
+  },
+  {
+   "id": "str-tabata",
+   "annonce": 20,
+   "calcule": 21,
+   "ecart": 1
+  },
+  {
+   "id": "str-force",
+   "annonce": 60,
+   "calcule": 57,
+   "ecart": -3
+  },
+  {
+   "id": "str-dos-pecs",
+   "annonce": 45,
+   "calcule": 34,
+   "ecart": -11
+  },
+  {
+   "id": "gym-full-machines",
+   "annonce": 50,
+   "calcule": 42,
+   "ecart": -8
+  },
+  {
+   "id": "gym-push",
+   "annonce": 60,
+   "calcule": 41,
+   "ecart": -19
+  },
+  {
+   "id": "gym-pull",
+   "annonce": 60,
+   "calcule": 39,
+   "ecart": -21
+  },
+  {
+   "id": "gym-legs",
+   "annonce": 60,
+   "calcule": 44,
+   "ecart": -16
+  },
+  {
+   "id": "gym-upper",
+   "annonce": 60,
+   "calcule": 42,
+   "ecart": -18
+  },
+  {
+   "id": "gym-lower",
+   "annonce": 60,
+   "calcule": 42,
+   "ecart": -18
+  },
+  {
+   "id": "gym-vshape",
+   "annonce": 55,
+   "calcule": 47,
+   "ecart": -8
+  },
+  {
+   "id": "gym-abs",
+   "annonce": 35,
+   "calcule": 31,
+   "ecart": -4
+  },
+  {
+   "id": "gym-glutes",
+   "annonce": 50,
+   "calcule": 41,
+   "ecart": -9
+  },
+  {
+   "id": "gym-cardio",
+   "annonce": 40,
+   "calcule": 43,
+   "ecart": 3
+  },
+  {
+   "id": "str-libres-debutant",
+   "annonce": 45,
+   "calcule": 35,
+   "ecart": -10
+  },
+  {
+   "id": "str-avance-hyper",
+   "annonce": 75,
+   "calcule": 56,
+   "ecart": -19
+  },
+  {
+   "id": "renfo-athlete",
+   "annonce": 45,
+   "calcule": 35,
+   "ecart": -10
+  },
+  {
+   "id": "renfo-explosif",
+   "annonce": 40,
+   "calcule": 40,
+   "ecart": 0
+  },
+  {
+   "id": "cal-bases",
+   "annonce": 40,
+   "calcule": 34,
+   "ecart": -6
+  },
+  {
+   "id": "cal-premiere-traction",
+   "annonce": 35,
+   "calcule": 27,
+   "ecart": -8
+  },
+  {
+   "id": "cal-push-pull",
+   "annonce": 50,
+   "calcule": 45,
+   "ecart": -5
+  },
+  {
+   "id": "cal-handstand",
+   "annonce": 35,
+   "calcule": 33,
+   "ecart": -2
+  },
+  {
+   "id": "cal-muscle-up",
+   "annonce": 50,
+   "calcule": 45,
+   "ecart": -5
+  },
+  {
+   "id": "cal-statique",
+   "annonce": 55,
+   "calcule": 42,
+   "ecart": -13
+  },
+  {
+   "id": "cal-un-bras",
+   "annonce": 45,
+   "calcule": 35,
+   "ecart": -10
+  },
+  {
+   "id": "clb-maxhangs",
+   "annonce": 40,
+   "calcule": 34,
+   "ecart": -6
+  },
+  {
+   "id": "clb-repeaters",
+   "annonce": 35,
+   "calcule": 33,
+   "ecart": -2
+  },
+  {
+   "id": "clb-technique",
+   "annonce": 45,
+   "calcule": 70,
+   "ecart": 25
+  },
+  {
+   "id": "clb-4x4",
+   "annonce": 45,
+   "calcule": 48,
+   "ecart": 3
+  },
+  {
+   "id": "clb-epaules",
+   "annonce": 25,
+   "calcule": 23,
+   "ecart": -2
+  },
+  {
+   "id": "mob-avant",
+   "annonce": 15,
+   "calcule": 13,
+   "ecart": -2
+  },
+  {
+   "id": "eq-seniors",
+   "annonce": 30,
+   "calcule": 21,
+   "ecart": -9
+  },
+  {
+   "id": "wu-complet",
+   "annonce": 15,
+   "calcule": 11,
+   "ecart": -4
+  },
+  {
+   "id": "swim-base",
+   "annonce": 40,
+   "calcule": 41,
+   "ecart": 1
+  },
+  {
+   "id": "blc-pyramide",
+   "annonce": 60,
+   "calcule": 67,
+   "ecart": 7
+  },
+  {
+   "id": "blc-styles",
+   "annonce": 60,
+   "calcule": 84,
+   "ecart": 24
+  },
+  {
+   "id": "blc-decouverte",
+   "annonce": 45,
+   "calcule": 57,
+   "ecart": 12
+  },
+  {
+   "id": "blc-limite",
+   "annonce": 75,
+   "calcule": 79,
+   "ecart": 4
+  },
+  {
+   "id": "voie-decouverte",
+   "annonce": 60,
+   "calcule": 82,
+   "ecart": 22
+  },
+  {
+   "id": "voie-continuite",
+   "annonce": 50,
+   "calcule": 55,
+   "ecart": 5
+  },
+  {
+   "id": "voie-tete",
+   "annonce": 70,
+   "calcule": 59,
+   "ecart": -11
+  },
+  {
+   "id": "voie-resistance",
+   "annonce": 70,
+   "calcule": 72,
+   "ecart": 2
+  },
+  {
+   "id": "voie-perf",
+   "annonce": 90,
+   "calcule": 61,
+   "ecart": -29
+  },
+  {
+   "id": "run-long",
+   "annonce": 75,
+   "calcule": 73,
+   "ecart": -2
+  },
+  {
+   "id": "run-pyramide",
+   "annonce": 55,
+   "calcule": 49,
+   "ecart": -6
+  },
+  {
+   "id": "run-cotes",
+   "annonce": 45,
+   "calcule": 44,
+   "ecart": -1
+  },
+  {
+   "id": "swim-technique",
+   "annonce": 40,
+   "calcule": 24,
+   "ecart": -16
+  },
+  {
+   "id": "swim-mix",
+   "annonce": 45,
+   "calcule": 42,
+   "ecart": -3
+  },
+  {
+   "id": "swim-pyramide",
+   "annonce": 45,
+   "calcule": 37,
+   "ecart": -8
+  },
+  {
+   "id": "swim-longue",
+   "annonce": 60,
+   "calcule": 54,
+   "ecart": -6
+  },
+  {
+   "id": "swim-seuil",
+   "annonce": 55,
+   "calcule": 35,
+   "ecart": -20
+  },
+  {
+   "id": "pecs-maison",
+   "annonce": 30,
+   "calcule": 23,
+   "ecart": -7
+  },
+  {
+   "id": "pecs-salle",
+   "annonce": 55,
+   "calcule": 33,
+   "ecart": -22
+  },
+  {
+   "id": "pecs-avance",
+   "annonce": 45,
+   "calcule": 31,
+   "ecart": -14
+  },
+  {
+   "id": "bras-salle",
+   "annonce": 45,
+   "calcule": 33,
+   "ecart": -12
+  },
+  {
+   "id": "bras-maison",
+   "annonce": 30,
+   "calcule": 28,
+   "ecart": -2
+  },
+  {
+   "id": "avantbras-prise",
+   "annonce": 30,
+   "calcule": 34,
+   "ecart": 4
+  },
+  {
+   "id": "epaules-maison",
+   "annonce": 35,
+   "calcule": 30,
+   "ecart": -5
+  },
+  {
+   "id": "lombaires-solides",
+   "annonce": 30,
+   "calcule": 29,
+   "ecart": -1
+  },
+  {
+   "id": "lombaires-salle",
+   "annonce": 50,
+   "calcule": 37,
+   "ecart": -13
+  },
+  {
+   "id": "lombaires-avance",
+   "annonce": 60,
+   "calcule": 42,
+   "ecart": -18
+  },
+  {
+   "id": "abdos-express",
+   "annonce": 15,
+   "calcule": 15,
+   "ecart": 0
+  },
+  {
+   "id": "fessiers-maison",
+   "annonce": 35,
+   "calcule": 33,
+   "ecart": -2
+  },
+  {
+   "id": "jambes-maison",
+   "annonce": 40,
+   "calcule": 40,
+   "ecart": 0
+  },
+  {
+   "id": "mob-hanches",
+   "annonce": 25,
+   "calcule": 18,
+   "ecart": -7
+  },
+  {
+   "id": "mob-epaules",
+   "annonce": 20,
+   "calcule": 14,
+   "ecart": -6
+  },
+  {
+   "id": "souplesse-complete",
+   "annonce": 35,
+   "calcule": 20,
+   "ecart": -15
+  },
+  {
+   "id": "recup-active",
+   "annonce": 25,
+   "calcule": 19,
+   "ecart": -6
+  },
+  {
+   "id": "gainage-complet",
+   "annonce": 30,
+   "calcule": 27,
+   "ecart": -3
+  },
+  {
+   "id": "gainage-grimpeur",
+   "annonce": 35,
+   "calcule": 23,
+   "ecart": -12
+  },
+  {
+   "id": "explosif-debutant",
+   "annonce": 30,
+   "calcule": 30,
+   "ecart": 0
+  },
+  {
+   "id": "blc-puissance",
+   "annonce": 60,
+   "calcule": 64,
+   "ecart": 4
+  },
+  {
+   "id": "run-vitesse",
+   "annonce": 40,
+   "calcule": 50,
+   "ecart": 10
+  },
+  {
+   "id": "cardio-maison",
+   "annonce": 25,
+   "calcule": 25,
+   "ecart": 0
+  },
+  {
+   "id": "cal-figures-debut",
+   "annonce": 45,
+   "calcule": 29,
+   "ecart": -16
+  },
+  {
+   "id": "equilibre-agilite",
+   "annonce": 30,
+   "calcule": 27,
+   "ecart": -3
+  },
+  {
+   "id": "gen-climbing_boulder-force_doigts-1-20",
+   "annonce": 25,
+   "calcule": 25,
+   "ecart": 0
+  },
+  {
+   "id": "gen-climbing_boulder-force_doigts-1-40",
+   "annonce": 35,
+   "calcule": 35,
+   "ecart": 0
+  },
+  {
+   "id": "gen-climbing_boulder-force_doigts-1-60",
+   "annonce": 60,
+   "calcule": 60,
+   "ecart": 0
+  },
+  {
+   "id": "gen-climbing_boulder-force_doigts-2-40",
+   "annonce": 45,
+   "calcule": 43,
+   "ecart": -2
+  },
+  {
+   "id": "gen-climbing_boulder-technique_escalade-0-20",
+   "annonce": 20,
+   "calcule": 18,
+   "ecart": -2
+  },
+  {
+   "id": "gen-climbing_boulder-technique_escalade-0-40",
+   "annonce": 35,
+   "calcule": 35,
+   "ecart": 0
+  },
+  {
+   "id": "gen-climbing_boulder-technique_escalade-0-60",
+   "annonce": 55,
+   "calcule": 55,
+   "ecart": 0
+  },
+  {
+   "id": "gen-climbing_boulder-technique_escalade-1-20",
+   "annonce": 25,
+   "calcule": 23,
+   "ecart": -2
+  },
+  {
+   "id": "gen-climbing_boulder-technique_escalade-1-40",
+   "annonce": 35,
+   "calcule": 33,
+   "ecart": -2
+  },
+  {
+   "id": "gen-climbing_boulder-technique_escalade-1-60",
+   "annonce": 55,
+   "calcule": 55,
+   "ecart": 0
+  },
+  {
+   "id": "gen-climbing_boulder-technique_escalade-2-40",
+   "annonce": 40,
+   "calcule": 40,
+   "ecart": 0
+  },
+  {
+   "id": "gen-climbing_boulder-technique_escalade-2-60",
+   "annonce": 60,
+   "calcule": 59,
+   "ecart": -1
+  },
+  {
+   "id": "gen-climbing_boulder-puissance_haut-1-40",
+   "annonce": 50,
+   "calcule": 50,
+   "ecart": 0
+  },
+  {
+   "id": "gen-climbing_boulder-puissance_haut-1-60",
+   "annonce": 55,
+   "calcule": 56,
+   "ecart": 1
+  },
+  {
+   "id": "gen-climbing_boulder-puissance_haut-2-60",
+   "annonce": 50,
+   "calcule": 52,
+   "ecart": 2
+  },
+  {
+   "id": "gen-climbing_boulder-technique_pieds-0-20",
+   "annonce": 20,
+   "calcule": 19,
+   "ecart": -1
+  },
+  {
+   "id": "gen-climbing_boulder-technique_pieds-0-40",
+   "annonce": 40,
+   "calcule": 39,
+   "ecart": -1
+  },
+  {
+   "id": "gen-climbing_boulder-technique_pieds-0-60",
+   "annonce": 45,
+   "calcule": 43,
+   "ecart": -2
+  },
+  {
+   "id": "gen-climbing_boulder-technique_pieds-1-40",
+   "annonce": 30,
+   "calcule": 30,
+   "ecart": 0
+  },
+  {
+   "id": "gen-climbing_boulder-technique_pieds-1-60",
+   "annonce": 50,
+   "calcule": 52,
+   "ecart": 2
+  },
+  {
+   "id": "gen-climbing_boulder-technique_pieds-2-40",
+   "annonce": 40,
+   "calcule": 40,
+   "ecart": 0
+  },
+  {
+   "id": "gen-climbing_boulder-technique_pieds-2-60",
+   "annonce": 65,
+   "calcule": 65,
+   "ecart": 0
+  },
+  {
+   "id": "gen-climbing_boulder-tirage_vertical-0-20",
+   "annonce": 20,
+   "calcule": 21,
+   "ecart": 1
+  },
+  {
+   "id": "gen-climbing_boulder-tirage_vertical-0-40",
+   "annonce": 25,
+   "calcule": 25,
+   "ecart": 0
+  },
+  {
+   "id": "gen-climbing_boulder-tirage_vertical-1-20",
+   "annonce": 20,
+   "calcule": 20,
+   "ecart": 0
+  },
+  {
+   "id": "gen-climbing_boulder-tirage_vertical-1-40",
+   "annonce": 40,
+   "calcule": 42,
+   "ecart": 2
+  },
+  {
+   "id": "gen-climbing_boulder-tirage_vertical-1-60",
+   "annonce": 55,
+   "calcule": 57,
+   "ecart": 2
+  },
+  {
+   "id": "gen-climbing_boulder-tirage_vertical-2-20",
+   "annonce": 25,
+   "calcule": 24,
+   "ecart": -1
+  },
+  {
+   "id": "gen-climbing_boulder-tirage_vertical-2-40",
+   "annonce": 45,
+   "calcule": 43,
+   "ecart": -2
+  },
+  {
+   "id": "gen-climbing_boulder-tirage_vertical-2-60",
+   "annonce": 50,
+   "calcule": 51,
+   "ecart": 1
+  },
+  {
+   "id": "gen-climbing_boulder-gainage_anterieur-0-20",
+   "annonce": 20,
+   "calcule": 19,
+   "ecart": -1
+  },
+  {
+   "id": "gen-climbing_boulder-gainage_anterieur-0-40",
+   "annonce": 30,
+   "calcule": 28,
+   "ecart": -2
+  },
+  {
+   "id": "gen-climbing_boulder-gainage_anterieur-1-20",
+   "annonce": 20,
+   "calcule": 20,
+   "ecart": 0
+  },
+  {
+   "id": "gen-climbing_boulder-gainage_anterieur-1-40",
+   "annonce": 35,
+   "calcule": 37,
+   "ecart": 2
+  },
+  {
+   "id": "gen-climbing_boulder-gainage_anterieur-1-60",
+   "annonce": 55,
+   "calcule": 57,
+   "ecart": 2
+  },
+  {
+   "id": "gen-climbing_boulder-gainage_anterieur-2-40",
+   "annonce": 35,
+   "calcule": 37,
+   "ecart": 2
+  },
+  {
+   "id": "gen-climbing_boulder-gainage_anterieur-2-60",
+   "annonce": 60,
+   "calcule": 60,
+   "ecart": 0
+  },
+  {
+   "id": "gen-climbing_boulder-coordination-1-20",
+   "annonce": 20,
+   "calcule": 22,
+   "ecart": 2
+  },
+  {
+   "id": "gen-climbing_boulder-coordination-1-40",
+   "annonce": 35,
+   "calcule": 33,
+   "ecart": -2
+  },
+  {
+   "id": "gen-climbing_boulder-coordination-2-20",
+   "annonce": 25,
+   "calcule": 25,
+   "ecart": 0
+  },
+  {
+   "id": "gen-climbing_boulder-coordination-2-40",
+   "annonce": 35,
+   "calcule": 35,
+   "ecart": 0
+  },
+  {
+   "id": "gen-climbing_boulder-coordination-2-60",
+   "annonce": 40,
+   "calcule": 42,
+   "ecart": 2
+  },
+  {
+   "id": "gen-climbing_boulder-blocage-1-20",
+   "annonce": 20,
+   "calcule": 19,
+   "ecart": -1
+  },
+  {
+   "id": "gen-climbing_boulder-blocage-2-20",
+   "annonce": 25,
+   "calcule": 24,
+   "ecart": -1
+  },
+  {
+   "id": "gen-climbing_boulder-blocage-2-40",
+   "annonce": 35,
+   "calcule": 34,
+   "ecart": -1
+  },
+  {
+   "id": "gen-climbing_boulder-pince-1-20",
+   "annonce": 20,
+   "calcule": 18,
+   "ecart": -2
+  },
+  {
+   "id": "gen-climbing_boulder-pince-2-20",
+   "annonce": 25,
+   "calcule": 23,
+   "ecart": -2
+  },
+  {
+   "id": "gen-climbing_boulder-mobilite_hanches-0-20",
+   "annonce": 15,
+   "calcule": 17,
+   "ecart": 2
+  },
+  {
+   "id": "gen-climbing_boulder-mobilite_hanches-0-40",
+   "annonce": 30,
+   "calcule": 31,
+   "ecart": 1
+  },
+  {
+   "id": "gen-climbing_boulder-mobilite_hanches-1-20",
+   "annonce": 20,
+   "calcule": 21,
+   "ecart": 1
+  },
+  {
+   "id": "gen-climbing_boulder-mobilite_hanches-1-40",
+   "annonce": 35,
+   "calcule": 35,
+   "ecart": 0
+  },
+  {
+   "id": "gen-climbing_boulder-mobilite_hanches-1-60",
+   "annonce": 55,
+   "calcule": 54,
+   "ecart": -1
+  },
+  {
+   "id": "gen-climbing_boulder-mobilite_hanches-2-20",
+   "annonce": 15,
+   "calcule": 17,
+   "ecart": 2
+  },
+  {
+   "id": "gen-climbing_boulder-mobilite_hanches-2-40",
+   "annonce": 40,
+   "calcule": 39,
+   "ecart": -1
+  },
+  {
+   "id": "gen-climbing_boulder-mobilite_hanches-2-60",
+   "annonce": 55,
+   "calcule": 53,
+   "ecart": -2
+  },
+  {
+   "id": "gen-climbing_boulder-stabilite_epaules-0-20",
+   "annonce": 20,
+   "calcule": 19,
+   "ecart": -1
+  },
+  {
+   "id": "gen-climbing_boulder-stabilite_epaules-0-40",
+   "annonce": 30,
+   "calcule": 30,
+   "ecart": 0
+  },
+  {
+   "id": "gen-climbing_boulder-stabilite_epaules-1-20",
+   "annonce": 20,
+   "calcule": 21,
+   "ecart": 1
+  },
+  {
+   "id": "gen-climbing_boulder-stabilite_epaules-1-40",
+   "annonce": 35,
+   "calcule": 37,
+   "ecart": 2
+  },
+  {
+   "id": "gen-climbing_boulder-stabilite_epaules-1-60",
+   "annonce": 55,
+   "calcule": 54,
+   "ecart": -1
+  },
+  {
+   "id": "gen-climbing_boulder-stabilite_epaules-2-20",
+   "annonce": 20,
+   "calcule": 20,
+   "ecart": 0
+  },
+  {
+   "id": "gen-climbing_boulder-stabilite_epaules-2-40",
+   "annonce": 35,
+   "calcule": 35,
+   "ecart": 0
+  },
+  {
+   "id": "gen-climbing_boulder-stabilite_epaules-2-60",
+   "annonce": 50,
+   "calcule": 52,
+   "ecart": 2
+  },
+  {
+   "id": "gen-climbing_boulder-equilibre-0-20",
+   "annonce": 20,
+   "calcule": 22,
+   "ecart": 2
+  },
+  {
+   "id": "gen-climbing_boulder-equilibre-0-40",
+   "annonce": 30,
+   "calcule": 30,
+   "ecart": 0
+  },
+  {
+   "id": "gen-climbing_boulder-equilibre-1-20",
+   "annonce": 20,
+   "calcule": 18,
+   "ecart": -2
+  },
+  {
+   "id": "gen-climbing_boulder-equilibre-1-40",
+   "annonce": 40,
+   "calcule": 38,
+   "ecart": -2
+  },
+  {
+   "id": "gen-climbing_boulder-equilibre-1-60",
+   "annonce": 45,
+   "calcule": 43,
+   "ecart": -2
+  },
+  {
+   "id": "gen-climbing_boulder-equilibre-2-20",
+   "annonce": 25,
+   "calcule": 24,
+   "ecart": -1
+  },
+  {
+   "id": "gen-climbing_boulder-equilibre-2-40",
+   "annonce": 35,
+   "calcule": 37,
+   "ecart": 2
+  },
+  {
+   "id": "gen-climbing_boulder-equilibre-2-60",
+   "annonce": 55,
+   "calcule": 57,
+   "ecart": 2
+  },
+  {
+   "id": "gen-climbing_route-endurance_doigts-0-40",
+   "annonce": 40,
+   "calcule": 42,
+   "ecart": 2
+  },
+  {
+   "id": "gen-climbing_route-endurance_doigts-0-60",
+   "annonce": 55,
+   "calcule": 55,
+   "ecart": 0
+  },
+  {
+   "id": "gen-climbing_route-endurance_doigts-1-40",
+   "annonce": 45,
+   "calcule": 43,
+   "ecart": -2
+  },
+  {
+   "id": "gen-climbing_route-endurance_doigts-1-60",
+   "annonce": 60,
+   "calcule": 61,
+   "ecart": 1
+  },
+  {
+   "id": "gen-climbing_route-endurance_doigts-2-60",
+   "annonce": 65,
+   "calcule": 63,
+   "ecart": -2
+  },
+  {
+   "id": "gen-climbing_route-technique_escalade-0-20",
+   "annonce": 20,
+   "calcule": 18,
+   "ecart": -2
+  },
+  {
+   "id": "gen-climbing_route-technique_escalade-0-40",
+   "annonce": 35,
+   "calcule": 35,
+   "ecart": 0
+  },
+  {
+   "id": "gen-climbing_route-technique_escalade-0-60",
+   "annonce": 55,
+   "calcule": 54,
+   "ecart": -1
+  },
+  {
+   "id": "gen-climbing_route-technique_escalade-1-20",
+   "annonce": 25,
+   "calcule": 23,
+   "ecart": -2
+  },
+  {
+   "id": "gen-climbing_route-technique_escalade-1-40",
+   "annonce": 30,
+   "calcule": 32,
+   "ecart": 2
+  },
+  {
+   "id": "gen-climbing_route-technique_escalade-1-60",
+   "annonce": 55,
+   "calcule": 54,
+   "ecart": -1
+  },
+  {
+   "id": "gen-climbing_route-technique_escalade-2-40",
+   "annonce": 40,
+   "calcule": 39,
+   "ecart": -1
+  },
+  {
+   "id": "gen-climbing_route-technique_escalade-2-60",
+   "annonce": 60,
+   "calcule": 59,
+   "ecart": -1
+  },
+  {
+   "id": "gen-climbing_route-technique_pieds-0-20",
+   "annonce": 20,
+   "calcule": 19,
+   "ecart": -1
+  },
+  {
+   "id": "gen-climbing_route-technique_pieds-0-40",
+   "annonce": 40,
+   "calcule": 39,
+   "ecart": -1
+  },
+  {
+   "id": "gen-climbing_route-technique_pieds-0-60",
+   "annonce": 45,
+   "calcule": 43,
+   "ecart": -2
+  },
+  {
+   "id": "gen-climbing_route-technique_pieds-1-40",
+   "annonce": 30,
+   "calcule": 30,
+   "ecart": 0
+  },
+  {
+   "id": "gen-climbing_route-technique_pieds-1-60",
+   "annonce": 50,
+   "calcule": 52,
+   "ecart": 2
+  },
+  {
+   "id": "gen-climbing_route-technique_pieds-2-40",
+   "annonce": 40,
+   "calcule": 40,
+   "ecart": 0
+  },
+  {
+   "id": "gen-climbing_route-technique_pieds-2-60",
+   "annonce": 65,
+   "calcule": 65,
+   "ecart": 0
+  },
+  {
+   "id": "gen-climbing_route-force_doigts-1-20",
+   "annonce": 20,
+   "calcule": 21,
+   "ecart": 1
+  },
+  {
+   "id": "gen-climbing_route-force_doigts-1-40",
+   "annonce": 30,
+   "calcule": 32,
+   "ecart": 2
+  },
+  {
+   "id": "gen-climbing_route-force_doigts-2-40",
+   "annonce": 45,
+   "calcule": 43,
+   "ecart": -2
+  },
+  {
+   "id": "gen-climbing_route-endurance_aerobie-0-40",
+   "annonce": 40,
+   "calcule": 41,
+   "ecart": 1
+  },
+  {
+   "id": "gen-climbing_route-endurance_aerobie-0-60",
+   "annonce": 50,
+   "calcule": 51,
+   "ecart": 1
+  },
+  {
+   "id": "gen-climbing_route-endurance_aerobie-1-60",
+   "annonce": 60,
+   "calcule": 60,
+   "ecart": 0
+  },
+  {
+   "id": "gen-climbing_route-tirage_vertical-1-20",
+   "annonce": 25,
+   "calcule": 24,
+   "ecart": -1
+  },
+  {
+   "id": "gen-climbing_route-tirage_vertical-1-40",
+   "annonce": 25,
+   "calcule": 25,
+   "ecart": 0
+  },
+  {
+   "id": "gen-climbing_route-tirage_vertical-2-40",
+   "annonce": 30,
+   "calcule": 32,
+   "ecart": 2
+  },
+  {
+   "id": "gen-climbing_route-gainage_anterieur-0-20",
+   "annonce": 15,
+   "calcule": 14,
+   "ecart": -1
+  },
+  {
+   "id": "gen-climbing_route-gainage_anterieur-1-20",
+   "annonce": 20,
+   "calcule": 18,
+   "ecart": -2
+  },
+  {
+   "id": "gen-climbing_route-gainage_anterieur-2-20",
+   "annonce": 20,
+   "calcule": 20,
+   "ecart": 0
+  },
+  {
+   "id": "gen-climbing_route-gainage_anterieur-2-40",
+   "annonce": 35,
+   "calcule": 36,
+   "ecart": 1
+  },
+  {
+   "id": "gen-climbing_route-stabilite_epaules-0-20",
+   "annonce": 20,
+   "calcule": 19,
+   "ecart": -1
+  },
+  {
+   "id": "gen-climbing_route-stabilite_epaules-1-20",
+   "annonce": 20,
+   "calcule": 21,
+   "ecart": 1
+  },
+  {
+   "id": "gen-climbing_route-stabilite_epaules-1-40",
+   "annonce": 35,
+   "calcule": 36,
+   "ecart": 1
+  },
+  {
+   "id": "gen-climbing_route-stabilite_epaules-2-20",
+   "annonce": 20,
+   "calcule": 20,
+   "ecart": 0
+  },
+  {
+   "id": "gen-climbing_route-stabilite_epaules-2-40",
+   "annonce": 35,
+   "calcule": 35,
+   "ecart": 0
+  },
+  {
+   "id": "gen-climbing_route-stabilite_epaules-2-60",
+   "annonce": 45,
+   "calcule": 43,
+   "ecart": -2
+  },
+  {
+   "id": "gen-strength-force_jambes-0-20",
+   "annonce": 15,
+   "calcule": 17,
+   "ecart": 2
+  },
+  {
+   "id": "gen-strength-force_jambes-0-40",
+   "annonce": 35,
+   "calcule": 35,
+   "ecart": 0
+  },
+  {
+   "id": "gen-strength-force_jambes-0-60",
+   "annonce": 55,
+   "calcule": 54,
+   "ecart": -1
+  },
+  {
+   "id": "gen-strength-force_jambes-1-20",
+   "annonce": 25,
+   "calcule": 24,
+   "ecart": -1
+  },
+  {
+   "id": "gen-strength-force_jambes-1-40",
+   "annonce": 35,
+   "calcule": 37,
+   "ecart": 2
+  },
+  {
+   "id": "gen-strength-force_jambes-1-60",
+   "annonce": 50,
+   "calcule": 52,
+   "ecart": 2
+  },
+  {
+   "id": "gen-strength-force_jambes-2-40",
+   "annonce": 35,
+   "calcule": 33,
+   "ecart": -2
+  },
+  {
+   "id": "gen-strength-force_jambes-2-60",
+   "annonce": 60,
+   "calcule": 61,
+   "ecart": 1
+  },
+  {
+   "id": "gen-strength-tirage_vertical-0-20",
+   "annonce": 20,
+   "calcule": 19,
+   "ecart": -1
+  },
+  {
+   "id": "gen-strength-tirage_vertical-0-40",
+   "annonce": 30,
+   "calcule": 31,
+   "ecart": 1
+  },
+  {
+   "id": "gen-strength-tirage_vertical-1-20",
+   "annonce": 15,
+   "calcule": 16,
+   "ecart": 1
+  },
+  {
+   "id": "gen-strength-tirage_vertical-1-40",
+   "annonce": 40,
+   "calcule": 39,
+   "ecart": -1
+  },
+  {
+   "id": "gen-strength-tirage_vertical-1-60",
+   "annonce": 55,
+   "calcule": 53,
+   "ecart": -2
+  },
+  {
+   "id": "gen-strength-tirage_vertical-2-20",
+   "annonce": 20,
+   "calcule": 22,
+   "ecart": 2
+  },
+  {
+   "id": "gen-strength-tirage_vertical-2-40",
+   "annonce": 35,
+   "calcule": 37,
+   "ecart": 2
+  },
+  {
+   "id": "gen-strength-tirage_vertical-2-60",
+   "annonce": 50,
+   "calcule": 52,
+   "ecart": 2
+  },
+  {
+   "id": "gen-strength-tirage_horizontal-0-20",
+   "annonce": 20,
+   "calcule": 18,
+   "ecart": -2
+  },
+  {
+   "id": "gen-strength-tirage_horizontal-0-40",
+   "annonce": 35,
+   "calcule": 34,
+   "ecart": -1
+  },
+  {
+   "id": "gen-strength-tirage_horizontal-1-20",
+   "annonce": 15,
+   "calcule": 17,
+   "ecart": 2
+  },
+  {
+   "id": "gen-strength-tirage_horizontal-1-40",
+   "annonce": 35,
+   "calcule": 36,
+   "ecart": 1
+  },
+  {
+   "id": "gen-strength-tirage_horizontal-1-60",
+   "annonce": 55,
+   "calcule": 54,
+   "ecart": -1
+  },
+  {
+   "id": "gen-strength-tirage_horizontal-2-40",
+   "annonce": 40,
+   "calcule": 38,
+   "ecart": -2
+  },
+  {
+   "id": "gen-strength-tirage_horizontal-2-60",
+   "annonce": 60,
+   "calcule": 59,
+   "ecart": -1
+  },
+  {
+   "id": "gen-strength-poussee_horizontale-0-20",
+   "annonce": 20,
+   "calcule": 20,
+   "ecart": 0
+  },
+  {
+   "id": "gen-strength-poussee_horizontale-0-40",
+   "annonce": 35,
+   "calcule": 36,
+   "ecart": 1
+  },
+  {
+   "id": "gen-strength-poussee_horizontale-0-60",
+   "annonce": 50,
+   "calcule": 49,
+   "ecart": -1
+  },
+  {
+   "id": "gen-strength-poussee_horizontale-1-20",
+   "annonce": 20,
+   "calcule": 20,
+   "ecart": 0
+  },
+  {
+   "id": "gen-strength-poussee_horizontale-1-40",
+   "annonce": 40,
+   "calcule": 38,
+   "ecart": -2
+  },
+  {
+   "id": "gen-strength-poussee_horizontale-1-60",
+   "annonce": 55,
+   "calcule": 53,
+   "ecart": -2
+  },
+  {
+   "id": "gen-strength-poussee_horizontale-2-40",
+   "annonce": 35,
+   "calcule": 37,
+   "ecart": 2
+  },
+  {
+   "id": "gen-strength-poussee_horizontale-2-60",
+   "annonce": 60,
+   "calcule": 59,
+   "ecart": -1
+  },
+  {
+   "id": "gen-strength-chaine_posterieure-0-20",
+   "annonce": 20,
+   "calcule": 20,
+   "ecart": 0
+  },
+  {
+   "id": "gen-strength-chaine_posterieure-0-40",
+   "annonce": 35,
+   "calcule": 36,
+   "ecart": 1
+  },
+  {
+   "id": "gen-strength-chaine_posterieure-0-60",
+   "annonce": 50,
+   "calcule": 51,
+   "ecart": 1
+  },
+  {
+   "id": "gen-strength-chaine_posterieure-1-20",
+   "annonce": 15,
+   "calcule": 17,
+   "ecart": 2
+  },
+  {
+   "id": "gen-strength-chaine_posterieure-1-40",
+   "annonce": 40,
+   "calcule": 40,
+   "ecart": 0
+  },
+  {
+   "id": "gen-strength-chaine_posterieure-1-60",
+   "annonce": 55,
+   "calcule": 53,
+   "ecart": -2
+  },
+  {
+   "id": "gen-strength-chaine_posterieure-2-20",
+   "annonce": 25,
+   "calcule": 24,
+   "ecart": -1
+  },
+  {
+   "id": "gen-strength-chaine_posterieure-2-40",
+   "annonce": 35,
+   "calcule": 35,
+   "ecart": 0
+  },
+  {
+   "id": "gen-strength-chaine_posterieure-2-60",
+   "annonce": 55,
+   "calcule": 54,
+   "ecart": -1
+  },
+  {
+   "id": "gen-strength-poussee_verticale-0-20",
+   "annonce": 20,
+   "calcule": 20,
+   "ecart": 0
+  },
+  {
+   "id": "gen-strength-poussee_verticale-0-40",
+   "annonce": 25,
+   "calcule": 27,
+   "ecart": 2
+  },
+  {
+   "id": "gen-strength-poussee_verticale-1-20",
+   "annonce": 20,
+   "calcule": 20,
+   "ecart": 0
+  },
+  {
+   "id": "gen-strength-poussee_verticale-1-40",
+   "annonce": 40,
+   "calcule": 38,
+   "ecart": -2
+  },
+  {
+   "id": "gen-strength-poussee_verticale-1-60",
+   "annonce": 45,
+   "calcule": 43,
+   "ecart": -2
+  },
+  {
+   "id": "gen-strength-poussee_verticale-2-40",
+   "annonce": 35,
+   "calcule": 37,
+   "ecart": 2
+  },
+  {
+   "id": "gen-strength-poussee_verticale-2-60",
+   "annonce": 50,
+   "calcule": 52,
+   "ecart": 2
+  },
+  {
+   "id": "gen-strength-gainage_anterieur-0-20",
+   "annonce": 20,
+   "calcule": 19,
+   "ecart": -1
+  },
+  {
+   "id": "gen-strength-gainage_anterieur-0-40",
+   "annonce": 35,
+   "calcule": 37,
+   "ecart": 2
+  },
+  {
+   "id": "gen-strength-gainage_anterieur-1-20",
+   "annonce": 20,
+   "calcule": 20,
+   "ecart": 0
+  },
+  {
+   "id": "gen-strength-gainage_anterieur-1-40",
+   "annonce": 40,
+   "calcule": 38,
+   "ecart": -2
+  },
+  {
+   "id": "gen-strength-gainage_anterieur-1-60",
+   "annonce": 55,
+   "calcule": 54,
+   "ecart": -1
+  },
+  {
+   "id": "gen-strength-gainage_anterieur-2-20",
+   "annonce": 20,
+   "calcule": 20,
+   "ecart": 0
+  },
+  {
+   "id": "gen-strength-gainage_anterieur-2-40",
+   "annonce": 40,
+   "calcule": 38,
+   "ecart": -2
+  },
+  {
+   "id": "gen-strength-gainage_anterieur-2-60",
+   "annonce": 55,
+   "calcule": 54,
+   "ecart": -1
+  },
+  {
+   "id": "gen-strength-stabilite_epaules-0-20",
+   "annonce": 20,
+   "calcule": 19,
+   "ecart": -1
+  },
+  {
+   "id": "gen-strength-stabilite_epaules-0-40",
+   "annonce": 30,
+   "calcule": 29,
+   "ecart": -1
+  },
+  {
+   "id": "gen-strength-stabilite_epaules-1-20",
+   "annonce": 20,
+   "calcule": 21,
+   "ecart": 1
+  },
+  {
+   "id": "gen-strength-stabilite_epaules-1-40",
+   "annonce": 35,
+   "calcule": 37,
+   "ecart": 2
+  },
+  {
+   "id": "gen-strength-stabilite_epaules-1-60",
+   "annonce": 50,
+   "calcule": 51,
+   "ecart": 1
+  },
+  {
+   "id": "gen-strength-stabilite_epaules-2-20",
+   "annonce": 20,
+   "calcule": 20,
+   "ecart": 0
+  },
+  {
+   "id": "gen-strength-stabilite_epaules-2-40",
+   "annonce": 35,
+   "calcule": 35,
+   "ecart": 0
+  },
+  {
+   "id": "gen-strength-stabilite_epaules-2-60",
+   "annonce": 55,
+   "calcule": 56,
+   "ecart": 1
+  },
+  {
+   "id": "gen-conditioning-gainage_anterieur-0-20",
+   "annonce": 15,
+   "calcule": 17,
+   "ecart": 2
+  },
+  {
+   "id": "gen-conditioning-gainage_anterieur-0-40",
+   "annonce": 35,
+   "calcule": 36,
+   "ecart": 1
+  },
+  {
+   "id": "gen-conditioning-gainage_anterieur-0-60",
+   "annonce": 45,
+   "calcule": 44,
+   "ecart": -1
+  },
+  {
+   "id": "gen-conditioning-gainage_anterieur-1-20",
+   "annonce": 20,
+   "calcule": 20,
+   "ecart": 0
+  },
+  {
+   "id": "gen-conditioning-gainage_anterieur-1-40",
+   "annonce": 40,
+   "calcule": 39,
+   "ecart": -1
+  },
+  {
+   "id": "gen-conditioning-gainage_anterieur-1-60",
+   "annonce": 55,
+   "calcule": 57,
+   "ecart": 2
+  },
+  {
+   "id": "gen-conditioning-gainage_anterieur-2-40",
+   "annonce": 35,
+   "calcule": 36,
+   "ecart": 1
+  },
+  {
+   "id": "gen-conditioning-gainage_anterieur-2-60",
+   "annonce": 55,
+   "calcule": 55,
+   "ecart": 0
+  },
+  {
+   "id": "gen-conditioning-stabilite_epaules-0-20",
+   "annonce": 15,
+   "calcule": 17,
+   "ecart": 2
+  },
+  {
+   "id": "gen-conditioning-stabilite_epaules-0-40",
+   "annonce": 30,
+   "calcule": 31,
+   "ecart": 1
+  },
+  {
+   "id": "gen-conditioning-stabilite_epaules-1-20",
+   "annonce": 15,
+   "calcule": 17,
+   "ecart": 2
+  },
+  {
+   "id": "gen-conditioning-stabilite_epaules-1-40",
+   "annonce": 40,
+   "calcule": 41,
+   "ecart": 1
+  },
+  {
+   "id": "gen-conditioning-stabilite_epaules-1-60",
+   "annonce": 55,
+   "calcule": 53,
+   "ecart": -2
+  },
+  {
+   "id": "gen-conditioning-stabilite_epaules-2-20",
+   "annonce": 20,
+   "calcule": 21,
+   "ecart": 1
+  },
+  {
+   "id": "gen-conditioning-stabilite_epaules-2-40",
+   "annonce": 35,
+   "calcule": 37,
+   "ecart": 2
+  },
+  {
+   "id": "gen-conditioning-stabilite_epaules-2-60",
+   "annonce": 55,
+   "calcule": 57,
+   "ecart": 2
+  },
+  {
+   "id": "gen-conditioning-gainage_lateral-0-20",
+   "annonce": 20,
+   "calcule": 20,
+   "ecart": 0
+  },
+  {
+   "id": "gen-conditioning-gainage_lateral-0-40",
+   "annonce": 35,
+   "calcule": 37,
+   "ecart": 2
+  },
+  {
+   "id": "gen-conditioning-gainage_lateral-1-20",
+   "annonce": 15,
+   "calcule": 17,
+   "ecart": 2
+  },
+  {
+   "id": "gen-conditioning-gainage_lateral-1-40",
+   "annonce": 35,
+   "calcule": 37,
+   "ecart": 2
+  },
+  {
+   "id": "gen-conditioning-gainage_lateral-1-60",
+   "annonce": 55,
+   "calcule": 54,
+   "ecart": -1
+  },
+  {
+   "id": "gen-conditioning-gainage_lateral-2-40",
+   "annonce": 45,
+   "calcule": 43,
+   "ecart": -2
+  },
+  {
+   "id": "gen-conditioning-gainage_lateral-2-60",
+   "annonce": 55,
+   "calcule": 54,
+   "ecart": -1
+  },
+  {
+   "id": "gen-conditioning-controle_scapulaire-1-20",
+   "annonce": 15,
+   "calcule": 17,
+   "ecart": 2
+  },
+  {
+   "id": "gen-conditioning-controle_scapulaire-1-40",
+   "annonce": 40,
+   "calcule": 38,
+   "ecart": -2
+  },
+  {
+   "id": "gen-conditioning-controle_scapulaire-1-60",
+   "annonce": 40,
+   "calcule": 42,
+   "ecart": 2
+  },
+  {
+   "id": "gen-conditioning-controle_scapulaire-2-40",
+   "annonce": 35,
+   "calcule": 36,
+   "ecart": 1
+  },
+  {
+   "id": "gen-conditioning-controle_scapulaire-2-60",
+   "annonce": 60,
+   "calcule": 58,
+   "ecart": -2
+  },
+  {
+   "id": "gen-conditioning-chaine_posterieure-0-20",
+   "annonce": 20,
+   "calcule": 18,
+   "ecart": -2
+  },
+  {
+   "id": "gen-conditioning-chaine_posterieure-0-40",
+   "annonce": 35,
+   "calcule": 37,
+   "ecart": 2
+  },
+  {
+   "id": "gen-conditioning-chaine_posterieure-1-20",
+   "annonce": 15,
+   "calcule": 17,
+   "ecart": 2
+  },
+  {
+   "id": "gen-conditioning-chaine_posterieure-1-40",
+   "annonce": 35,
+   "calcule": 37,
+   "ecart": 2
+  },
+  {
+   "id": "gen-conditioning-chaine_posterieure-1-60",
+   "annonce": 55,
+   "calcule": 53,
+   "ecart": -2
+  },
+  {
+   "id": "gen-conditioning-chaine_posterieure-2-20",
+   "annonce": 20,
+   "calcule": 22,
+   "ecart": 2
+  },
+  {
+   "id": "gen-conditioning-chaine_posterieure-2-40",
+   "annonce": 40,
+   "calcule": 42,
+   "ecart": 2
+  },
+  {
+   "id": "gen-conditioning-chaine_posterieure-2-60",
+   "annonce": 60,
+   "calcule": 60,
+   "ecart": 0
+  },
+  {
+   "id": "gen-conditioning-force_jambes-0-20",
+   "annonce": 20,
+   "calcule": 18,
+   "ecart": -2
+  },
+  {
+   "id": "gen-conditioning-force_jambes-0-40",
+   "annonce": 35,
+   "calcule": 36,
+   "ecart": 1
+  },
+  {
+   "id": "gen-conditioning-force_jambes-0-60",
+   "annonce": 50,
+   "calcule": 51,
+   "ecart": 1
+  },
+  {
+   "id": "gen-conditioning-force_jambes-1-20",
+   "annonce": 20,
+   "calcule": 20,
+   "ecart": 0
+  },
+  {
+   "id": "gen-conditioning-force_jambes-1-40",
+   "annonce": 35,
+   "calcule": 35,
+   "ecart": 0
+  },
+  {
+   "id": "gen-conditioning-force_jambes-1-60",
+   "annonce": 50,
+   "calcule": 52,
+   "ecart": 2
+  },
+  {
+   "id": "gen-conditioning-force_jambes-2-40",
+   "annonce": 35,
+   "calcule": 37,
+   "ecart": 2
+  },
+  {
+   "id": "gen-conditioning-force_jambes-2-60",
+   "annonce": 55,
+   "calcule": 56,
+   "ecart": 1
+  },
+  {
+   "id": "gen-conditioning-equilibre-0-20",
+   "annonce": 15,
+   "calcule": 15,
+   "ecart": 0
+  },
+  {
+   "id": "gen-conditioning-equilibre-1-20",
+   "annonce": 20,
+   "calcule": 18,
+   "ecart": -2
+  },
+  {
+   "id": "gen-conditioning-equilibre-1-40",
+   "annonce": 35,
+   "calcule": 35,
+   "ecart": 0
+  },
+  {
+   "id": "gen-conditioning-equilibre-1-60",
+   "annonce": 40,
+   "calcule": 40,
+   "ecart": 0
+  },
+  {
+   "id": "gen-conditioning-equilibre-2-20",
+   "annonce": 20,
+   "calcule": 22,
+   "ecart": 2
+  },
+  {
+   "id": "gen-conditioning-equilibre-2-40",
+   "annonce": 35,
+   "calcule": 35,
+   "ecart": 0
+  },
+  {
+   "id": "gen-conditioning-equilibre-2-60",
+   "annonce": 55,
+   "calcule": 57,
+   "ecart": 2
+  },
+  {
+   "id": "gen-conditioning-mobilite_hanches-0-20",
+   "annonce": 15,
+   "calcule": 17,
+   "ecart": 2
+  },
+  {
+   "id": "gen-conditioning-mobilite_hanches-0-40",
+   "annonce": 30,
+   "calcule": 31,
+   "ecart": 1
+  },
+  {
+   "id": "gen-conditioning-mobilite_hanches-1-20",
+   "annonce": 20,
+   "calcule": 21,
+   "ecart": 1
+  },
+  {
+   "id": "gen-conditioning-mobilite_hanches-1-40",
+   "annonce": 35,
+   "calcule": 35,
+   "ecart": 0
+  },
+  {
+   "id": "gen-conditioning-mobilite_hanches-1-60",
+   "annonce": 55,
+   "calcule": 54,
+   "ecart": -1
+  },
+  {
+   "id": "gen-conditioning-mobilite_hanches-2-20",
+   "annonce": 15,
+   "calcule": 17,
+   "ecart": 2
+  },
+  {
+   "id": "gen-conditioning-mobilite_hanches-2-40",
+   "annonce": 40,
+   "calcule": 39,
+   "ecart": -1
+  },
+  {
+   "id": "gen-conditioning-mobilite_hanches-2-60",
+   "annonce": 55,
+   "calcule": 53,
+   "ecart": -2
+  },
+  {
+   "id": "gen-conditioning-mobilite_epaules-0-20",
+   "annonce": 15,
+   "calcule": 15,
+   "ecart": 0
+  },
+  {
+   "id": "gen-conditioning-mobilite_epaules-1-20",
+   "annonce": 20,
+   "calcule": 20,
+   "ecart": 0
+  },
+  {
+   "id": "gen-conditioning-mobilite_epaules-1-40",
+   "annonce": 30,
+   "calcule": 29,
+   "ecart": -1
+  },
+  {
+   "id": "gen-conditioning-mobilite_epaules-2-20",
+   "annonce": 15,
+   "calcule": 15,
+   "ecart": 0
+  },
+  {
+   "id": "gen-conditioning-mobilite_epaules-2-40",
+   "annonce": 40,
+   "calcule": 38,
+   "ecart": -2
+  },
+  {
+   "id": "gen-conditioning-mobilite_epaules-2-60",
+   "annonce": 55,
+   "calcule": 53,
+   "ecart": -2
+  },
+  {
+   "id": "gen-conditioning-explosivite-0-20",
+   "annonce": 20,
+   "calcule": 19,
+   "ecart": -1
+  },
+  {
+   "id": "gen-conditioning-explosivite-0-40",
+   "annonce": 30,
+   "calcule": 32,
+   "ecart": 2
+  },
+  {
+   "id": "gen-conditioning-explosivite-1-20",
+   "annonce": 20,
+   "calcule": 19,
+   "ecart": -1
+  },
+  {
+   "id": "gen-conditioning-explosivite-1-40",
+   "annonce": 35,
+   "calcule": 36,
+   "ecart": 1
+  },
+  {
+   "id": "gen-conditioning-explosivite-1-60",
+   "annonce": 50,
+   "calcule": 52,
+   "ecart": 2
+  },
+  {
+   "id": "gen-conditioning-explosivite-2-20",
+   "annonce": 25,
+   "calcule": 24,
+   "ecart": -1
+  },
+  {
+   "id": "gen-conditioning-explosivite-2-40",
+   "annonce": 35,
+   "calcule": 37,
+   "ecart": 2
+  },
+  {
+   "id": "gen-conditioning-explosivite-2-60",
+   "annonce": 55,
+   "calcule": 53,
+   "ecart": -2
+  },
+  {
+   "id": "gen-conditioning-poussee_horizontale-0-20",
+   "annonce": 15,
+   "calcule": 17,
+   "ecart": 2
+  },
+  {
+   "id": "gen-conditioning-poussee_horizontale-1-20",
+   "annonce": 20,
+   "calcule": 21,
+   "ecart": 1
+  },
+  {
+   "id": "gen-conditioning-poussee_horizontale-1-40",
+   "annonce": 35,
+   "calcule": 37,
+   "ecart": 2
+  },
+  {
+   "id": "gen-conditioning-poussee_horizontale-1-60",
+   "annonce": 55,
+   "calcule": 56,
+   "ecart": 1
+  },
+  {
+   "id": "gen-conditioning-poussee_horizontale-2-20",
+   "annonce": 20,
+   "calcule": 22,
+   "ecart": 2
+  },
+  {
+   "id": "gen-conditioning-poussee_horizontale-2-40",
+   "annonce": 30,
+   "calcule": 32,
+   "ecart": 2
+  },
+  {
+   "id": "gen-conditioning-poussee_horizontale-2-60",
+   "annonce": 55,
+   "calcule": 53,
+   "ecart": -2
+  },
+  {
+   "id": "gen-conditioning-tirage_horizontal-0-20",
+   "annonce": 20,
+   "calcule": 19,
+   "ecart": -1
+  },
+  {
+   "id": "gen-conditioning-tirage_horizontal-1-20",
+   "annonce": 20,
+   "calcule": 22,
+   "ecart": 2
+  },
+  {
+   "id": "gen-conditioning-tirage_horizontal-1-40",
+   "annonce": 35,
+   "calcule": 35,
+   "ecart": 0
+  },
+  {
+   "id": "gen-conditioning-tirage_horizontal-1-60",
+   "annonce": 40,
+   "calcule": 40,
+   "ecart": 0
+  },
+  {
+   "id": "gen-conditioning-tirage_horizontal-2-20",
+   "annonce": 25,
+   "calcule": 23,
+   "ecart": -2
+  },
+  {
+   "id": "gen-conditioning-tirage_horizontal-2-40",
+   "annonce": 40,
+   "calcule": 41,
+   "ecart": 1
+  },
+  {
+   "id": "gen-conditioning-tirage_horizontal-2-60",
+   "annonce": 55,
+   "calcule": 57,
+   "ecart": 2
+  },
+  {
+   "id": "gen-conditioning-tirage_vertical-0-20",
+   "annonce": 20,
+   "calcule": 18,
+   "ecart": -2
+  },
+  {
+   "id": "gen-conditioning-tirage_vertical-1-20",
+   "annonce": 20,
+   "calcule": 20,
+   "ecart": 0
+  },
+  {
+   "id": "gen-conditioning-tirage_vertical-1-40",
+   "annonce": 35,
+   "calcule": 37,
+   "ecart": 2
+  },
+  {
+   "id": "gen-conditioning-tirage_vertical-1-60",
+   "annonce": 55,
+   "calcule": 55,
+   "ecart": 0
+  },
+  {
+   "id": "gen-conditioning-tirage_vertical-2-40",
+   "annonce": 35,
+   "calcule": 35,
+   "ecart": 0
+  },
+  {
+   "id": "gen-conditioning-tirage_vertical-2-60",
+   "annonce": 55,
+   "calcule": 54,
+   "ecart": -1
+  },
+  {
+   "id": "gen-calisthenics-tirage_vertical-0-20",
+   "annonce": 15,
+   "calcule": 15,
+   "ecart": 0
+  },
+  {
+   "id": "gen-calisthenics-tirage_vertical-1-20",
+   "annonce": 20,
+   "calcule": 21,
+   "ecart": 1
+  },
+  {
+   "id": "gen-calisthenics-tirage_vertical-1-40",
+   "annonce": 40,
+   "calcule": 41,
+   "ecart": 1
+  },
+  {
+   "id": "gen-calisthenics-tirage_vertical-1-60",
+   "annonce": 60,
+   "calcule": 61,
+   "ecart": 1
+  },
+  {
+   "id": "gen-calisthenics-tirage_vertical-2-40",
+   "annonce": 40,
+   "calcule": 41,
+   "ecart": 1
+  },
+  {
+   "id": "gen-calisthenics-tirage_vertical-2-60",
+   "annonce": 65,
+   "calcule": 63,
+   "ecart": -2
+  },
+  {
+   "id": "gen-calisthenics-controle_scapulaire-1-20",
+   "annonce": 15,
+   "calcule": 17,
+   "ecart": 2
+  },
+  {
+   "id": "gen-calisthenics-controle_scapulaire-1-40",
+   "annonce": 40,
+   "calcule": 38,
+   "ecart": -2
+  },
+  {
+   "id": "gen-calisthenics-controle_scapulaire-1-60",
+   "annonce": 40,
+   "calcule": 42,
+   "ecart": 2
+  },
+  {
+   "id": "gen-calisthenics-controle_scapulaire-2-40",
+   "annonce": 35,
+   "calcule": 36,
+   "ecart": 1
+  },
+  {
+   "id": "gen-calisthenics-controle_scapulaire-2-60",
+   "annonce": 60,
+   "calcule": 58,
+   "ecart": -2
+  },
+  {
+   "id": "gen-calisthenics-gainage_anterieur-0-20",
+   "annonce": 20,
+   "calcule": 18,
+   "ecart": -2
+  },
+  {
+   "id": "gen-calisthenics-gainage_anterieur-0-40",
+   "annonce": 35,
+   "calcule": 36,
+   "ecart": 1
+  },
+  {
+   "id": "gen-calisthenics-gainage_anterieur-0-60",
+   "annonce": 40,
+   "calcule": 38,
+   "ecart": -2
+  },
+  {
+   "id": "gen-calisthenics-gainage_anterieur-1-20",
+   "annonce": 20,
+   "calcule": 18,
+   "ecart": -2
+  },
+  {
+   "id": "gen-calisthenics-gainage_anterieur-1-40",
+   "annonce": 35,
+   "calcule": 35,
+   "ecart": 0
+  },
+  {
+   "id": "gen-calisthenics-gainage_anterieur-1-60",
+   "annonce": 55,
+   "calcule": 53,
+   "ecart": -2
+  },
+  {
+   "id": "gen-calisthenics-gainage_anterieur-2-40",
+   "annonce": 35,
+   "calcule": 36,
+   "ecart": 1
+  },
+  {
+   "id": "gen-calisthenics-gainage_anterieur-2-60",
+   "annonce": 60,
+   "calcule": 58,
+   "ecart": -2
+  },
+  {
+   "id": "gen-calisthenics-poussee_verticale-1-20",
+   "annonce": 15,
+   "calcule": 17,
+   "ecart": 2
+  },
+  {
+   "id": "gen-calisthenics-poussee_verticale-2-20",
+   "annonce": 25,
+   "calcule": 24,
+   "ecart": -1
+  },
+  {
+   "id": "gen-calisthenics-poussee_verticale-2-40",
+   "annonce": 35,
+   "calcule": 37,
+   "ecart": 2
+  },
+  {
+   "id": "gen-calisthenics-poussee_verticale-2-60",
+   "annonce": 55,
+   "calcule": 54,
+   "ecart": -1
+  },
+  {
+   "id": "gen-calisthenics-poussee_horizontale-0-20",
+   "annonce": 15,
+   "calcule": 14,
+   "ecart": -1
+  },
+  {
+   "id": "gen-calisthenics-poussee_horizontale-1-20",
+   "annonce": 20,
+   "calcule": 20,
+   "ecart": 0
+  },
+  {
+   "id": "gen-calisthenics-poussee_horizontale-1-40",
+   "annonce": 35,
+   "calcule": 37,
+   "ecart": 2
+  },
+  {
+   "id": "gen-calisthenics-poussee_horizontale-1-60",
+   "annonce": 55,
+   "calcule": 55,
+   "ecart": 0
+  },
+  {
+   "id": "gen-calisthenics-poussee_horizontale-2-20",
+   "annonce": 20,
+   "calcule": 22,
+   "ecart": 2
+  },
+  {
+   "id": "gen-calisthenics-poussee_horizontale-2-40",
+   "annonce": 30,
+   "calcule": 32,
+   "ecart": 2
+  },
+  {
+   "id": "gen-calisthenics-poussee_horizontale-2-60",
+   "annonce": 50,
+   "calcule": 52,
+   "ecart": 2
+  },
+  {
+   "id": "gen-calisthenics-blocage-1-20",
+   "annonce": 20,
+   "calcule": 19,
+   "ecart": -1
+  },
+  {
+   "id": "gen-calisthenics-blocage-2-40",
+   "annonce": 45,
+   "calcule": 45,
+   "ecart": 0
+  },
+  {
+   "id": "gen-calisthenics-blocage-2-60",
+   "annonce": 55,
+   "calcule": 55,
+   "ecart": 0
+  },
+  {
+   "id": "gen-calisthenics-tirage_unilateral-2-40",
+   "annonce": 45,
+   "calcule": 45,
+   "ecart": 0
+  },
+  {
+   "id": "gen-calisthenics-tirage_unilateral-2-60",
+   "annonce": 60,
+   "calcule": 60,
+   "ecart": 0
+  },
+  {
+   "id": "gen-calisthenics-puissance_haut-1-20",
+   "annonce": 25,
+   "calcule": 24,
+   "ecart": -1
+  },
+  {
+   "id": "gen-calisthenics-puissance_haut-1-40",
+   "annonce": 25,
+   "calcule": 25,
+   "ecart": 0
+  },
+  {
+   "id": "gen-calisthenics-puissance_haut-2-40",
+   "annonce": 30,
+   "calcule": 32,
+   "ecart": 2
+  },
+  {
+   "id": "gen-calisthenics-puissance_haut-2-60",
+   "annonce": 45,
+   "calcule": 45,
+   "ecart": 0
+  },
+  {
+   "id": "gen-calisthenics-stabilite_epaules-0-20",
+   "annonce": 15,
+   "calcule": 17,
+   "ecart": 2
+  },
+  {
+   "id": "gen-calisthenics-stabilite_epaules-0-40",
+   "annonce": 25,
+   "calcule": 26,
+   "ecart": 1
+  },
+  {
+   "id": "gen-calisthenics-stabilite_epaules-1-20",
+   "annonce": 15,
+   "calcule": 17,
+   "ecart": 2
+  },
+  {
+   "id": "gen-calisthenics-stabilite_epaules-1-40",
+   "annonce": 35,
+   "calcule": 36,
+   "ecart": 1
+  },
+  {
+   "id": "gen-calisthenics-stabilite_epaules-1-60",
+   "annonce": 50,
+   "calcule": 52,
+   "ecart": 2
+  },
+  {
+   "id": "gen-calisthenics-stabilite_epaules-2-20",
+   "annonce": 20,
+   "calcule": 21,
+   "ecart": 1
+  },
+  {
+   "id": "gen-calisthenics-stabilite_epaules-2-40",
+   "annonce": 40,
+   "calcule": 41,
+   "ecart": 1
+  },
+  {
+   "id": "gen-calisthenics-stabilite_epaules-2-60",
+   "annonce": 60,
+   "calcule": 61,
+   "ecart": 1
+  },
+  {
+   "id": "gen-calisthenics-equilibre-0-20",
+   "annonce": 15,
+   "calcule": 15,
+   "ecart": 0
+  },
+  {
+   "id": "gen-calisthenics-equilibre-1-20",
+   "annonce": 20,
+   "calcule": 18,
+   "ecart": -2
+  },
+  {
+   "id": "gen-calisthenics-equilibre-1-40",
+   "annonce": 35,
+   "calcule": 35,
+   "ecart": 0
+  },
+  {
+   "id": "gen-calisthenics-equilibre-1-60",
+   "annonce": 40,
+   "calcule": 40,
+   "ecart": 0
+  },
+  {
+   "id": "gen-calisthenics-equilibre-2-20",
+   "annonce": 20,
+   "calcule": 22,
+   "ecart": 2
+  },
+  {
+   "id": "gen-calisthenics-equilibre-2-40",
+   "annonce": 35,
+   "calcule": 35,
+   "ecart": 0
+  },
+  {
+   "id": "gen-calisthenics-equilibre-2-60",
+   "annonce": 55,
+   "calcule": 57,
+   "ecart": 2
+  },
+  {
+   "id": "gen-calisthenics-mobilite_epaules-0-20",
+   "annonce": 15,
+   "calcule": 15,
+   "ecart": 0
+  },
+  {
+   "id": "gen-calisthenics-mobilite_epaules-1-20",
+   "annonce": 20,
+   "calcule": 20,
+   "ecart": 0
+  },
+  {
+   "id": "gen-calisthenics-mobilite_epaules-1-40",
+   "annonce": 30,
+   "calcule": 29,
+   "ecart": -1
+  },
+  {
+   "id": "gen-calisthenics-mobilite_epaules-2-20",
+   "annonce": 15,
+   "calcule": 15,
+   "ecart": 0
+  },
+  {
+   "id": "gen-calisthenics-mobilite_epaules-2-40",
+   "annonce": 40,
+   "calcule": 38,
+   "ecart": -2
+  },
+  {
+   "id": "gen-calisthenics-mobilite_epaules-2-60",
+   "annonce": 55,
+   "calcule": 53,
+   "ecart": -2
+  },
+  {
+   "id": "gen-calisthenics-mobilite_hanches-0-20",
+   "annonce": 15,
+   "calcule": 17,
+   "ecart": 2
+  },
+  {
+   "id": "gen-calisthenics-mobilite_hanches-0-40",
+   "annonce": 30,
+   "calcule": 31,
+   "ecart": 1
+  },
+  {
+   "id": "gen-calisthenics-mobilite_hanches-1-20",
+   "annonce": 20,
+   "calcule": 21,
+   "ecart": 1
+  },
+  {
+   "id": "gen-calisthenics-mobilite_hanches-1-40",
+   "annonce": 35,
+   "calcule": 35,
+   "ecart": 0
+  },
+  {
+   "id": "gen-calisthenics-mobilite_hanches-1-60",
+   "annonce": 55,
+   "calcule": 54,
+   "ecart": -1
+  },
+  {
+   "id": "gen-calisthenics-mobilite_hanches-2-20",
+   "annonce": 15,
+   "calcule": 17,
+   "ecart": 2
+  },
+  {
+   "id": "gen-calisthenics-mobilite_hanches-2-40",
+   "annonce": 40,
+   "calcule": 39,
+   "ecart": -1
+  },
+  {
+   "id": "gen-calisthenics-mobilite_hanches-2-60",
+   "annonce": 55,
+   "calcule": 53,
+   "ecart": -2
+  },
+  {
+   "id": "gen-calisthenics-force_jambes-0-20",
+   "annonce": 20,
+   "calcule": 18,
+   "ecart": -2
+  },
+  {
+   "id": "gen-calisthenics-force_jambes-0-40",
+   "annonce": 35,
+   "calcule": 36,
+   "ecart": 1
+  },
+  {
+   "id": "gen-calisthenics-force_jambes-0-60",
+   "annonce": 45,
+   "calcule": 47,
+   "ecart": 2
+  },
+  {
+   "id": "gen-calisthenics-force_jambes-1-20",
+   "annonce": 20,
+   "calcule": 18,
+   "ecart": -2
+  },
+  {
+   "id": "gen-calisthenics-force_jambes-1-40",
+   "annonce": 40,
+   "calcule": 39,
+   "ecart": -1
+  },
+  {
+   "id": "gen-calisthenics-force_jambes-1-60",
+   "annonce": 50,
+   "calcule": 52,
+   "ecart": 2
+  },
+  {
+   "id": "gen-calisthenics-force_jambes-2-20",
+   "annonce": 25,
+   "calcule": 25,
+   "ecart": 0
+  },
+  {
+   "id": "gen-calisthenics-force_jambes-2-40",
+   "annonce": 35,
+   "calcule": 36,
+   "ecart": 1
+  },
+  {
+   "id": "gen-calisthenics-force_jambes-2-60",
+   "annonce": 55,
+   "calcule": 56,
+   "ecart": 1
+  },
+  {
+   "id": "gen-calisthenics-tirage_horizontal-0-20",
+   "annonce": 15,
+   "calcule": 15,
+   "ecart": 0
+  },
+  {
+   "id": "gen-calisthenics-tirage_horizontal-1-20",
+   "annonce": 20,
+   "calcule": 21,
+   "ecart": 1
+  },
+  {
+   "id": "gen-calisthenics-tirage_horizontal-1-40",
+   "annonce": 25,
+   "calcule": 27,
+   "ecart": 2
+  },
+  {
+   "id": "gen-calisthenics-tirage_horizontal-2-20",
+   "annonce": 20,
+   "calcule": 21,
+   "ecart": 1
+  },
+  {
+   "id": "gen-calisthenics-tirage_horizontal-2-40",
+   "annonce": 40,
+   "calcule": 38,
+   "ecart": -2
+  },
+  {
+   "id": "gen-running-endurance_aerobie-0-40",
+   "annonce": 50,
+   "calcule": 52,
+   "ecart": 2
+  },
+  {
+   "id": "gen-running-seuil-0-40",
+   "annonce": 45,
+   "calcule": 45,
+   "ecart": 0
+  },
+  {
+   "id": "gen-running-seuil-0-60",
+   "annonce": 55,
+   "calcule": 55,
+   "ecart": 0
+  },
+  {
+   "id": "gen-running-seuil-1-20",
+   "annonce": 25,
+   "calcule": 23,
+   "ecart": -2
+  },
+  {
+   "id": "gen-running-seuil-1-40",
+   "annonce": 40,
+   "calcule": 41,
+   "ecart": 1
+  },
+  {
+   "id": "gen-running-seuil-1-60",
+   "annonce": 60,
+   "calcule": 58,
+   "ecart": -2
+  },
+  {
+   "id": "gen-running-seuil-2-20",
+   "annonce": 25,
+   "calcule": 24,
+   "ecart": -1
+  },
+  {
+   "id": "gen-running-seuil-2-40",
+   "annonce": 45,
+   "calcule": 47,
+   "ecart": 2
+  },
+  {
+   "id": "gen-running-vitesse-0-20",
+   "annonce": 15,
+   "calcule": 17,
+   "ecart": 2
+  },
+  {
+   "id": "gen-running-vitesse-0-40",
+   "annonce": 25,
+   "calcule": 26,
+   "ecart": 1
+  },
+  {
+   "id": "gen-running-vitesse-1-20",
+   "annonce": 20,
+   "calcule": 20,
+   "ecart": 0
+  },
+  {
+   "id": "gen-running-vitesse-1-40",
+   "annonce": 30,
+   "calcule": 30,
+   "ecart": 0
+  },
+  {
+   "id": "gen-running-vitesse-1-60",
+   "annonce": 55,
+   "calcule": 53,
+   "ecart": -2
+  },
+  {
+   "id": "gen-running-vitesse-2-20",
+   "annonce": 20,
+   "calcule": 21,
+   "ecart": 1
+  },
+  {
+   "id": "gen-running-vitesse-2-40",
+   "annonce": 30,
+   "calcule": 30,
+   "ecart": 0
+  },
+  {
+   "id": "gen-running-vitesse-2-60",
+   "annonce": 55,
+   "calcule": 53,
+   "ecart": -2
+  },
+  {
+   "id": "gen-running-technique_course-0-20",
+   "annonce": 20,
+   "calcule": 18,
+   "ecart": -2
+  },
+  {
+   "id": "gen-running-technique_course-0-40",
+   "annonce": 35,
+   "calcule": 36,
+   "ecart": 1
+  },
+  {
+   "id": "gen-running-technique_course-1-20",
+   "annonce": 20,
+   "calcule": 22,
+   "ecart": 2
+  },
+  {
+   "id": "gen-running-technique_course-1-40",
+   "annonce": 35,
+   "calcule": 37,
+   "ecart": 2
+  },
+  {
+   "id": "gen-running-technique_course-1-60",
+   "annonce": 45,
+   "calcule": 46,
+   "ecart": 1
+  },
+  {
+   "id": "gen-running-technique_course-2-20",
+   "annonce": 25,
+   "calcule": 25,
+   "ecart": 0
+  },
+  {
+   "id": "gen-running-technique_course-2-40",
+   "annonce": 35,
+   "calcule": 35,
+   "ecart": 0
+  },
+  {
+   "id": "gen-running-technique_course-2-60",
+   "annonce": 55,
+   "calcule": 54,
+   "ecart": -1
+  },
+  {
+   "id": "gen-running-force_jambes-0-20",
+   "annonce": 20,
+   "calcule": 18,
+   "ecart": -2
+  },
+  {
+   "id": "gen-running-force_jambes-0-40",
+   "annonce": 35,
+   "calcule": 37,
+   "ecart": 2
+  },
+  {
+   "id": "gen-running-force_jambes-0-60",
+   "annonce": 50,
+   "calcule": 52,
+   "ecart": 2
+  },
+  {
+   "id": "gen-running-force_jambes-1-20",
+   "annonce": 25,
+   "calcule": 26,
+   "ecart": 1
+  },
+  {
+   "id": "gen-running-force_jambes-1-40",
+   "annonce": 35,
+   "calcule": 35,
+   "ecart": 0
+  },
+  {
+   "id": "gen-running-force_jambes-1-60",
+   "annonce": 55,
+   "calcule": 53,
+   "ecart": -2
+  },
+  {
+   "id": "gen-running-force_jambes-2-20",
+   "annonce": 25,
+   "calcule": 23,
+   "ecart": -2
+  },
+  {
+   "id": "gen-running-force_jambes-2-40",
+   "annonce": 35,
+   "calcule": 34,
+   "ecart": -1
+  },
+  {
+   "id": "gen-running-force_jambes-2-60",
+   "annonce": 50,
+   "calcule": 52,
+   "ecart": 2
+  },
+  {
+   "id": "gen-running-explosivite-0-20",
+   "annonce": 15,
+   "calcule": 17,
+   "ecart": 2
+  },
+  {
+   "id": "gen-running-explosivite-1-20",
+   "annonce": 20,
+   "calcule": 19,
+   "ecart": -1
+  },
+  {
+   "id": "gen-running-explosivite-1-40",
+   "annonce": 35,
+   "calcule": 34,
+   "ecart": -1
+  },
+  {
+   "id": "gen-running-explosivite-1-60",
+   "annonce": 45,
+   "calcule": 44,
+   "ecart": -1
+  },
+  {
+   "id": "gen-running-explosivite-2-20",
+   "annonce": 25,
+   "calcule": 24,
+   "ecart": -1
+  },
+  {
+   "id": "gen-running-explosivite-2-40",
+   "annonce": 35,
+   "calcule": 37,
+   "ecart": 2
+  },
+  {
+   "id": "gen-running-explosivite-2-60",
+   "annonce": 50,
+   "calcule": 52,
+   "ecart": 2
+  },
+  {
+   "id": "gen-running-mobilite_hanches-0-20",
+   "annonce": 20,
+   "calcule": 19,
+   "ecart": -1
+  },
+  {
+   "id": "gen-running-mobilite_hanches-0-40",
+   "annonce": 30,
+   "calcule": 29,
+   "ecart": -1
+  },
+  {
+   "id": "gen-running-mobilite_hanches-1-20",
+   "annonce": 15,
+   "calcule": 17,
+   "ecart": 2
+  },
+  {
+   "id": "gen-running-mobilite_hanches-1-40",
+   "annonce": 40,
+   "calcule": 38,
+   "ecart": -2
+  },
+  {
+   "id": "gen-running-mobilite_hanches-1-60",
+   "annonce": 45,
+   "calcule": 45,
+   "ecart": 0
+  },
+  {
+   "id": "gen-running-mobilite_hanches-2-20",
+   "annonce": 20,
+   "calcule": 18,
+   "ecart": -2
+  },
+  {
+   "id": "gen-running-mobilite_hanches-2-40",
+   "annonce": 35,
+   "calcule": 35,
+   "ecart": 0
+  },
+  {
+   "id": "gen-running-mobilite_hanches-2-60",
+   "annonce": 50,
+   "calcule": 51,
+   "ecart": 1
+  },
+  {
+   "id": "gen-running-gainage_anterieur-0-20",
+   "annonce": 15,
+   "calcule": 16,
+   "ecart": 1
+  },
+  {
+   "id": "gen-running-gainage_anterieur-1-20",
+   "annonce": 15,
+   "calcule": 17,
+   "ecart": 2
+  },
+  {
+   "id": "gen-running-gainage_anterieur-1-40",
+   "annonce": 30,
+   "calcule": 29,
+   "ecart": -1
+  },
+  {
+   "id": "gen-running-gainage_anterieur-2-20",
+   "annonce": 15,
+   "calcule": 17,
+   "ecart": 2
+  },
+  {
+   "id": "gen-running-gainage_anterieur-2-40",
+   "annonce": 40,
+   "calcule": 40,
+   "ecart": 0
+  },
+  {
+   "id": "gen-swimming-technique_nage-0-20",
+   "annonce": 20,
+   "calcule": 20,
+   "ecart": 0
+  },
+  {
+   "id": "gen-swimming-technique_nage-0-40",
+   "annonce": 40,
+   "calcule": 38,
+   "ecart": -2
+  },
+  {
+   "id": "gen-swimming-technique_nage-0-60",
+   "annonce": 45,
+   "calcule": 45,
+   "ecart": 0
+  },
+  {
+   "id": "gen-swimming-technique_nage-1-20",
+   "annonce": 15,
+   "calcule": 17,
+   "ecart": 2
+  },
+  {
+   "id": "gen-swimming-technique_nage-1-40",
+   "annonce": 35,
+   "calcule": 36,
+   "ecart": 1
+  },
+  {
+   "id": "gen-swimming-technique_nage-1-60",
+   "annonce": 50,
+   "calcule": 51,
+   "ecart": 1
+  },
+  {
+   "id": "gen-swimming-technique_nage-2-20",
+   "annonce": 20,
+   "calcule": 18,
+   "ecart": -2
+  },
+  {
+   "id": "gen-swimming-technique_nage-2-40",
+   "annonce": 35,
+   "calcule": 37,
+   "ecart": 2
+  },
+  {
+   "id": "gen-swimming-technique_nage-2-60",
+   "annonce": 50,
+   "calcule": 51,
+   "ecart": 1
+  },
+  {
+   "id": "gen-swimming-endurance_aerobie-0-20",
+   "annonce": 25,
+   "calcule": 26,
+   "ecart": 1
+  },
+  {
+   "id": "gen-swimming-endurance_aerobie-0-40",
+   "annonce": 35,
+   "calcule": 35,
+   "ecart": 0
+  },
+  {
+   "id": "gen-swimming-endurance_aerobie-0-60",
+   "annonce": 40,
+   "calcule": 38,
+   "ecart": -2
+  },
+  {
+   "id": "gen-swimming-endurance_aerobie-1-40",
+   "annonce": 40,
+   "calcule": 42,
+   "ecart": 2
+  },
+  {
+   "id": "gen-swimming-endurance_aerobie-1-60",
+   "annonce": 55,
+   "calcule": 57,
+   "ecart": 2
+  },
+  {
+   "id": "gen-swimming-endurance_aerobie-2-40",
+   "annonce": 50,
+   "calcule": 51,
+   "ecart": 1
+  },
+  {
+   "id": "gen-swimming-endurance_aerobie-2-60",
+   "annonce": 55,
+   "calcule": 57,
+   "ecart": 2
+  },
+  {
+   "id": "gen-swimming-vitesse-1-20",
+   "annonce": 20,
+   "calcule": 20,
+   "ecart": 0
+  },
+  {
+   "id": "gen-swimming-vitesse-2-20",
+   "annonce": 20,
+   "calcule": 20,
+   "ecart": 0
+  },
+  {
+   "id": "gen-swimming-stabilite_epaules-0-20",
+   "annonce": 15,
+   "calcule": 16,
+   "ecart": 1
+  },
+  {
+   "id": "gen-swimming-stabilite_epaules-1-20",
+   "annonce": 20,
+   "calcule": 21,
+   "ecart": 1
+  },
+  {
+   "id": "gen-swimming-stabilite_epaules-1-40",
+   "annonce": 30,
+   "calcule": 28,
+   "ecart": -2
+  },
+  {
+   "id": "gen-swimming-stabilite_epaules-2-20",
+   "annonce": 20,
+   "calcule": 20,
+   "ecart": 0
+  },
+  {
+   "id": "gen-swimming-stabilite_epaules-2-40",
+   "annonce": 35,
+   "calcule": 35,
+   "ecart": 0
+  },
+  {
+   "id": "gen-swimming-mobilite_epaules-0-20",
+   "annonce": 15,
+   "calcule": 13,
+   "ecart": -2
+  },
+  {
+   "id": "gen-swimming-mobilite_epaules-1-20",
+   "annonce": 20,
+   "calcule": 19,
+   "ecart": -1
+  },
+  {
+   "id": "gen-swimming-mobilite_epaules-2-20",
+   "annonce": 20,
+   "calcule": 18,
+   "ecart": -2
+  },
+  {
+   "id": "gen-swimming-gainage_anterieur-0-20",
+   "annonce": 15,
+   "calcule": 14,
+   "ecart": -1
+  },
+  {
+   "id": "gen-swimming-gainage_anterieur-1-20",
+   "annonce": 15,
+   "calcule": 17,
+   "ecart": 2
+  },
+  {
+   "id": "gen-swimming-gainage_anterieur-2-20",
+   "annonce": 15,
+   "calcule": 17,
+   "ecart": 2
+  },
+  {
+   "id": "gen-swimming-gainage_anterieur-2-40",
+   "annonce": 35,
+   "calcule": 33,
+   "ecart": -2
+  }
+ ]
+}

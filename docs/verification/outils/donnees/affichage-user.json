@@ -1,0 +1,3195 @@
+[
+ {
+  "route": "#/home",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 5,
+    "ex": "button[data-act=\"setupStart\"]"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/progress",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 3,
+    "ex": ".pri"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/library",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 3,
+    "ex": ".big"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/profile",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 4,
+    "ex": ".kicker:nth-child(5)"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [],
+  "largeur": 360,
+  "petits": [
+   {
+    "w": 15,
+    "h": 22,
+    "t": "season",
+    "act": ""
+   },
+   {
+    "w": 14,
+    "h": 22,
+    "t": "showLayEdit",
+    "act": ""
+   }
+  ]
+ },
+ {
+  "route": "#/progress/summary",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 3,
+    "ex": ".pri"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/progress/history",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 3,
+    "ex": "button[type=\"submit\"]"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/progress/records",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 4,
+    "ex": "button[data-act=\"perfAdd\"]"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/progress/timeline",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 2,
+    "ex": ".pri"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/progress/journal",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 2,
+    "ex": ".pri"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/progress/analyses",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 1,
+    "ex": ".on > .lbl"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/progress/lab",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 3,
+    "ex": ".pri"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/home/dash",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 5,
+    "ex": "button[data-act=\"setupStart\"]"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/home/cal",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 4,
+    "ex": ".kicker:nth-child(7)"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/home/setup",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 1,
+    "ex": ".on > .lbl"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/library/home",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 5,
+    "ex": ".pri"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/library/seances",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 3,
+    "ex": ".big"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/library/common",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 2,
+    "ex": ".pri"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/library/common-detail",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 1,
+    "ex": ".on > .lbl"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/library/import",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 2,
+    "ex": ".pri"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/library/generate",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 11,
+    "ex": ".formerow:nth-child(1) > .kicker"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/library/climbplan",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 10,
+    "ex": ".card.stack > .kicker:nth-child(1)"
+   }
+  ],
+  "largeur": 360,
+  "petits": [
+   {
+    "w": 22,
+    "h": 22,
+    "t": "Mes objectifs",
+    "act": ""
+   },
+   {
+    "w": 22,
+    "h": 22,
+    "t": "Les phases",
+    "act": ""
+   },
+   {
+    "w": 22,
+    "h": 22,
+    "t": "La durée des phases",
+    "act": ""
+   },
+   {
+    "w": 22,
+    "h": 22,
+    "t": "Les exercices",
+    "act": ""
+   },
+   {
+    "w": 22,
+    "h": 22,
+    "t": "Les améliorations",
+    "act": ""
+   }
+  ]
+ },
+ {
+  "route": "#/library/stretch",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 2,
+    "ex": ".wrapbtn"
+   }
+  ],
+  "largeur": 360,
+  "petits": [
+   {
+    "w": 22,
+    "h": 22,
+    "t": "",
+    "act": ""
+   }
+  ]
+ },
+ {
+  "route": "#/library/search",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 1,
+    "ex": ".on > .lbl"
+   }
+  ],
+  "largeur": 360,
+  "petits": [
+   {
+    "w": 14,
+    "h": 22,
+    "t": "",
+    "act": ""
+   }
+  ]
+ },
+ {
+  "route": "#/library/best",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 1,
+    "ex": "button[data-id=\"library\"] > .lbl"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/library/catalog",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 23,
+    "ex": ".catf > .kicker:nth-child(2)"
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 10,
+    "ex": "section:nth-child(8) > details:nth-child(4) > summary"
+   }
+  ],
+  "largeur": 360,
+  "petits": [
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Voir les 4 autres séances",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Voir les 6 autres séances",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Voir les 3 autres séances",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Voir les 3 autres séances",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Voir les 1 autres séances",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Voir les 7 autres séances",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Voir les 1 autres séances",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Voir les 4 autres séances",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Voir les 12 autres séances",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Voir les 9 autres séances",
+    "act": ""
+   }
+  ]
+ },
+ {
+  "route": "#/library/moments",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 2,
+    "ex": ".pri"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/library/shared-edit",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 5,
+    "ex": ".pri"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/profile/phases",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 2,
+    "ex": ".pri"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/profile/memory",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 1,
+    "ex": ".on > .lbl"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/profile/bilan",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 8,
+    "ex": "button[data-act=\"bilanRun\"]"
+   }
+  ],
+  "largeur": 360,
+  "petits": [
+   {
+    "w": 220,
+    "h": 17,
+    "t": "Comment faire le test ?",
+    "act": ""
+   },
+   {
+    "w": 220,
+    "h": 17,
+    "t": "Comment faire le test ?",
+    "act": ""
+   },
+   {
+    "w": 220,
+    "h": 17,
+    "t": "Comment faire le test ?",
+    "act": ""
+   },
+   {
+    "w": 220,
+    "h": 17,
+    "t": "Comment faire le test ?",
+    "act": ""
+   },
+   {
+    "w": 220,
+    "h": 17,
+    "t": "Comment faire le test ?",
+    "act": ""
+   }
+  ]
+ },
+ {
+  "route": "#/profile/analyse",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 1,
+    "ex": ".on > .lbl"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/profile/body",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 6,
+    "ex": "button[data-act=\"weighIn\"]"
+   }
+  ],
+  "largeur": 360,
+  "petits": [
+   {
+    "w": 22,
+    "h": 22,
+    "t": "fingers",
+    "act": ""
+   },
+   {
+    "w": 22,
+    "h": 22,
+    "t": "shoulders",
+    "act": ""
+   },
+   {
+    "w": 22,
+    "h": 22,
+    "t": "elbows",
+    "act": ""
+   },
+   {
+    "w": 22,
+    "h": 22,
+    "t": "wrists",
+    "act": ""
+   },
+   {
+    "w": 22,
+    "h": 22,
+    "t": "back",
+    "act": ""
+   },
+   {
+    "w": 22,
+    "h": 22,
+    "t": "knees",
+    "act": ""
+   },
+   {
+    "w": 22,
+    "h": 22,
+    "t": "ankles",
+    "act": ""
+   }
+  ]
+ },
+ {
+  "route": "#/profile/understand",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 1,
+    "ex": ".on > .lbl"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/profile/map",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 4,
+    "ex": ".ok"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/profile/activities",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 2,
+    "ex": ".kicker"
+   }
+  ],
+  "largeur": 360,
+  "petits": [
+   {
+    "w": 13,
+    "h": 22,
+    "t": "",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 20,
+    "t": "🧗 Escalade : cotations et styles",
+    "act": ""
+   }
+  ]
+ },
+ {
+  "route": "#/profile/perfs",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 4,
+    "ex": "button[data-act=\"perfAdd\"]"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/profile/climbing",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 2,
+    "ex": ".pri"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/profile/goals",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 3,
+    "ex": ".pri"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/profile/equipment",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 2,
+    "ex": ".pri"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/profile/public",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 2,
+    "ex": ".pri"
+   }
+  ],
+  "largeur": 360,
+  "petits": [
+   {
+    "w": 22,
+    "h": 22,
+    "t": "shareStats",
+    "act": ""
+   },
+   {
+    "w": 22,
+    "h": 22,
+    "t": "shareRecords",
+    "act": ""
+   },
+   {
+    "w": 22,
+    "h": 22,
+    "t": "shareSessions",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Activités partagées",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Objectifs partagés",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Performances partagées",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Capacités partagées",
+    "act": ""
+   }
+  ]
+ },
+ {
+  "route": "#/profile/mine",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 2,
+    "ex": ".pathlink"
+   }
+  ],
+  "largeur": 360,
+  "petits": [
+   {
+    "w": 111,
+    "h": 18,
+    "t": "Profil › Mes phases",
+    "act": "goPath"
+   }
+  ]
+ },
+ {
+  "route": "#/profile/goal",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 4,
+    "ex": ".kicker:nth-child(5)"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/main",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 1,
+    "ex": ".pri"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/account",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/news",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/display",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [],
+  "largeur": 360,
+  "petits": [
+   {
+    "w": 15,
+    "h": 22,
+    "t": "season",
+    "act": ""
+   },
+   {
+    "w": 14,
+    "h": 22,
+    "t": "showLayEdit",
+    "act": ""
+   }
+  ]
+ },
+ {
+  "route": "#/settings/session",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [],
+  "largeur": 360,
+  "petits": [
+   {
+    "w": 13,
+    "h": 22,
+    "t": "voice",
+    "act": ""
+   },
+   {
+    "w": 22,
+    "h": 22,
+    "t": "sound",
+    "act": ""
+   },
+   {
+    "w": 22,
+    "h": 22,
+    "t": "vibration",
+    "act": ""
+   },
+   {
+    "w": 22,
+    "h": 22,
+    "t": "keepAwake",
+    "act": ""
+   },
+   {
+    "w": 16,
+    "h": 22,
+    "t": "autoWarm",
+    "act": ""
+   },
+   {
+    "w": 17,
+    "h": 22,
+    "t": "bigMode",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Options avancées",
+    "act": ""
+   },
+   {
+    "w": 20,
+    "h": 22,
+    "t": "handsFree",
+    "act": ""
+   },
+   {
+    "w": 13,
+    "h": 22,
+    "t": "autoBase",
+    "act": ""
+   }
+  ]
+ },
+ {
+  "route": "#/settings/notifs",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 2,
+    "ex": ".warn-t"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/help",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 18,
+    "ex": ".pri"
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "ex": ".how > summary"
+   }
+  ],
+  "largeur": 360,
+  "petits": [
+   {
+    "w": 178,
+    "h": 20,
+    "t": "Profil › Records et mesures",
+    "act": "goPath"
+   },
+   {
+    "w": 114,
+    "h": 20,
+    "t": "Progrès › Journal",
+    "act": "goPath"
+   },
+   {
+    "w": 98,
+    "h": 20,
+    "t": "Profil › Partage",
+    "act": "goPath"
+   },
+   {
+    "w": 119,
+    "h": 20,
+    "t": "Profil › Mes ajouts",
+    "act": "goPath"
+   },
+   {
+    "w": 249,
+    "h": 20,
+    "t": "Profil › Mon corps et mes préférences",
+    "act": "goPath"
+   },
+   {
+    "w": 121,
+    "h": 20,
+    "t": "Profil › Mes sports",
+    "act": "goPath"
+   },
+   {
+    "w": 249,
+    "h": 20,
+    "t": "Profil › Mon corps et mes préférences",
+    "act": "goPath"
+   },
+   {
+    "w": 114,
+    "h": 20,
+    "t": "Progrès › Journal",
+    "act": "goPath"
+   },
+   {
+    "w": 178,
+    "h": 20,
+    "t": "Profil › Records et mesures",
+    "act": "goPath"
+   },
+   {
+    "w": 194,
+    "h": 20,
+    "t": "Séances › Carnet de séances",
+    "act": "goPath"
+   },
+   {
+    "w": 98,
+    "h": 20,
+    "t": "Profil › Partage",
+    "act": "goPath"
+   },
+   {
+    "w": 152,
+    "h": 20,
+    "t": "Paramètres › Affichage",
+    "act": "goPath"
+   },
+   {
+    "w": 147,
+    "h": 20,
+    "t": "Paramètres › Données",
+    "act": "goPath"
+   },
+   {
+    "w": 194,
+    "h": 20,
+    "t": "Séances › Carnet de séances",
+    "act": "goPath"
+   },
+   {
+    "w": 127,
+    "h": 20,
+    "t": "Profil › Mes phases",
+    "act": "goPath"
+   },
+   {
+    "w": 110,
+    "h": 20,
+    "t": "Profil › Mes lieux",
+    "act": "goPath"
+   },
+   {
+    "w": 127,
+    "h": 20,
+    "t": "Profil › Mes phases",
+    "act": "goPath"
+   },
+   {
+    "w": 274,
+    "h": 20,
+    "t": "Voir les 29 sources",
+    "act": ""
+   }
+  ]
+ },
+ {
+  "route": "#/settings/data",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 1,
+    "ex": ".pri"
+   }
+  ],
+  "largeur": 360,
+  "petits": [
+   {
+    "w": 13,
+    "h": 22,
+    "t": "",
+    "act": ""
+   }
+  ]
+ },
+ {
+  "route": "#/settings/integrations",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [],
+  "largeur": 360,
+  "petits": [
+   {
+    "w": 294,
+    "h": 23,
+    "t": "Applications d’escalade et de sport",
+    "act": ""
+   }
+  ]
+ },
+ {
+  "route": "#/settings/sync",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 1,
+    "ex": ".pri"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/updates",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 53,
+    "ex": ".acc-b > .between.row > .kicker"
+   }
+  ],
+  "largeur": 360,
+  "petits": [
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 147,
+    "h": 20,
+    "t": "Paramètres › Données",
+    "act": "goPath"
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 121,
+    "h": 20,
+    "t": "Profil › Mes sports",
+    "act": "goPath"
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   }
+  ]
+ },
+ {
+  "route": "#/settings/bug",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 1,
+    "ex": ".pri"
+   }
+  ],
+  "largeur": 360,
+  "petits": [
+   {
+    "w": 13,
+    "h": 22,
+    "t": "device",
+    "act": ""
+   },
+   {
+    "w": 13,
+    "h": 22,
+    "t": "state",
+    "act": ""
+   }
+  ]
+ },
+ {
+  "route": "#/settings/admin",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 1,
+    "ex": ".pri"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/studio",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/studioSet",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/audit",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/lab",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/health",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/maint",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/maintMode",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/code",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/codeItem",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/assistant",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/content",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/look",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/changes",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/members",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/bugs",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/users",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/push",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/icons",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/aPeople",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/aInbox",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/aEdit",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/aAI",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/aTech",
+  "theme": "light",
+  "modeReel": "light",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/home",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/progress",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/library",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/profile",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": [
+   {
+    "w": 15,
+    "h": 22,
+    "t": "season",
+    "act": ""
+   },
+   {
+    "w": 14,
+    "h": 22,
+    "t": "showLayEdit",
+    "act": ""
+   }
+  ]
+ },
+ {
+  "route": "#/progress/summary",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/progress/history",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/progress/records",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/progress/timeline",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/progress/journal",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/progress/analyses",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/progress/lab",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 1,
+    "ex": "#toast"
+   }
+  ],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/home/dash",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/home/cal",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/home/setup",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/library/home",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/library/seances",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/library/common",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/library/common-detail",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/library/import",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/library/generate",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/library/climbplan",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": [
+   {
+    "w": 22,
+    "h": 22,
+    "t": "Mes objectifs",
+    "act": ""
+   },
+   {
+    "w": 22,
+    "h": 22,
+    "t": "Les phases",
+    "act": ""
+   },
+   {
+    "w": 22,
+    "h": 22,
+    "t": "La durée des phases",
+    "act": ""
+   },
+   {
+    "w": 22,
+    "h": 22,
+    "t": "Les exercices",
+    "act": ""
+   },
+   {
+    "w": 22,
+    "h": 22,
+    "t": "Les améliorations",
+    "act": ""
+   }
+  ]
+ },
+ {
+  "route": "#/library/stretch",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": [
+   {
+    "w": 22,
+    "h": 22,
+    "t": "",
+    "act": ""
+   }
+  ]
+ },
+ {
+  "route": "#/library/search",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": [
+   {
+    "w": 14,
+    "h": 22,
+    "t": "",
+    "act": ""
+   }
+  ]
+ },
+ {
+  "route": "#/library/best",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/library/catalog",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 10,
+    "ex": "section:nth-child(8) > details:nth-child(4) > summary"
+   }
+  ],
+  "largeur": 360,
+  "petits": [
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Voir les 4 autres séances",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Voir les 6 autres séances",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Voir les 3 autres séances",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Voir les 3 autres séances",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Voir les 1 autres séances",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Voir les 7 autres séances",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Voir les 1 autres séances",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Voir les 4 autres séances",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Voir les 12 autres séances",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Voir les 9 autres séances",
+    "act": ""
+   }
+  ]
+ },
+ {
+  "route": "#/library/moments",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/library/shared-edit",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/profile/phases",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/profile/memory",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/profile/bilan",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": [
+   {
+    "w": 220,
+    "h": 17,
+    "t": "Comment faire le test ?",
+    "act": ""
+   },
+   {
+    "w": 220,
+    "h": 17,
+    "t": "Comment faire le test ?",
+    "act": ""
+   },
+   {
+    "w": 220,
+    "h": 17,
+    "t": "Comment faire le test ?",
+    "act": ""
+   },
+   {
+    "w": 220,
+    "h": 17,
+    "t": "Comment faire le test ?",
+    "act": ""
+   },
+   {
+    "w": 220,
+    "h": 17,
+    "t": "Comment faire le test ?",
+    "act": ""
+   }
+  ]
+ },
+ {
+  "route": "#/profile/analyse",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/profile/body",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": [
+   {
+    "w": 22,
+    "h": 22,
+    "t": "fingers",
+    "act": ""
+   },
+   {
+    "w": 22,
+    "h": 22,
+    "t": "shoulders",
+    "act": ""
+   },
+   {
+    "w": 22,
+    "h": 22,
+    "t": "elbows",
+    "act": ""
+   },
+   {
+    "w": 22,
+    "h": 22,
+    "t": "wrists",
+    "act": ""
+   },
+   {
+    "w": 22,
+    "h": 22,
+    "t": "back",
+    "act": ""
+   },
+   {
+    "w": 22,
+    "h": 22,
+    "t": "knees",
+    "act": ""
+   },
+   {
+    "w": 22,
+    "h": 22,
+    "t": "ankles",
+    "act": ""
+   }
+  ]
+ },
+ {
+  "route": "#/profile/understand",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/profile/map",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/profile/activities",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": [
+   {
+    "w": 13,
+    "h": 22,
+    "t": "",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 20,
+    "t": "🧗 Escalade : cotations et styles",
+    "act": ""
+   }
+  ]
+ },
+ {
+  "route": "#/profile/perfs",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/profile/climbing",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/profile/goals",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/profile/equipment",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/profile/public",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": [
+   {
+    "w": 22,
+    "h": 22,
+    "t": "shareStats",
+    "act": ""
+   },
+   {
+    "w": 22,
+    "h": 22,
+    "t": "shareRecords",
+    "act": ""
+   },
+   {
+    "w": 22,
+    "h": 22,
+    "t": "shareSessions",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Activités partagées",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Objectifs partagés",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Performances partagées",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Capacités partagées",
+    "act": ""
+   }
+  ]
+ },
+ {
+  "route": "#/profile/mine",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": [
+   {
+    "w": 111,
+    "h": 18,
+    "t": "Profil › Mes phases",
+    "act": "goPath"
+   }
+  ]
+ },
+ {
+  "route": "#/profile/goal",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/main",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/account",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/news",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/display",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": [
+   {
+    "w": 15,
+    "h": 22,
+    "t": "season",
+    "act": ""
+   },
+   {
+    "w": 14,
+    "h": 22,
+    "t": "showLayEdit",
+    "act": ""
+   }
+  ]
+ },
+ {
+  "route": "#/settings/session",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": [
+   {
+    "w": 13,
+    "h": 22,
+    "t": "voice",
+    "act": ""
+   },
+   {
+    "w": 22,
+    "h": 22,
+    "t": "sound",
+    "act": ""
+   },
+   {
+    "w": 22,
+    "h": 22,
+    "t": "vibration",
+    "act": ""
+   },
+   {
+    "w": 22,
+    "h": 22,
+    "t": "keepAwake",
+    "act": ""
+   },
+   {
+    "w": 16,
+    "h": 22,
+    "t": "autoWarm",
+    "act": ""
+   },
+   {
+    "w": 17,
+    "h": 22,
+    "t": "bigMode",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Options avancées",
+    "act": ""
+   },
+   {
+    "w": 20,
+    "h": 22,
+    "t": "handsFree",
+    "act": ""
+   },
+   {
+    "w": 13,
+    "h": 22,
+    "t": "autoBase",
+    "act": ""
+   }
+  ]
+ },
+ {
+  "route": "#/settings/notifs",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/help",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "ex": ".how > summary"
+   }
+  ],
+  "largeur": 360,
+  "petits": [
+   {
+    "w": 178,
+    "h": 20,
+    "t": "Profil › Records et mesures",
+    "act": "goPath"
+   },
+   {
+    "w": 114,
+    "h": 20,
+    "t": "Progrès › Journal",
+    "act": "goPath"
+   },
+   {
+    "w": 98,
+    "h": 20,
+    "t": "Profil › Partage",
+    "act": "goPath"
+   },
+   {
+    "w": 119,
+    "h": 20,
+    "t": "Profil › Mes ajouts",
+    "act": "goPath"
+   },
+   {
+    "w": 249,
+    "h": 20,
+    "t": "Profil › Mon corps et mes préférences",
+    "act": "goPath"
+   },
+   {
+    "w": 121,
+    "h": 20,
+    "t": "Profil › Mes sports",
+    "act": "goPath"
+   },
+   {
+    "w": 249,
+    "h": 20,
+    "t": "Profil › Mon corps et mes préférences",
+    "act": "goPath"
+   },
+   {
+    "w": 114,
+    "h": 20,
+    "t": "Progrès › Journal",
+    "act": "goPath"
+   },
+   {
+    "w": 178,
+    "h": 20,
+    "t": "Profil › Records et mesures",
+    "act": "goPath"
+   },
+   {
+    "w": 194,
+    "h": 20,
+    "t": "Séances › Carnet de séances",
+    "act": "goPath"
+   },
+   {
+    "w": 98,
+    "h": 20,
+    "t": "Profil › Partage",
+    "act": "goPath"
+   },
+   {
+    "w": 152,
+    "h": 20,
+    "t": "Paramètres › Affichage",
+    "act": "goPath"
+   },
+   {
+    "w": 147,
+    "h": 20,
+    "t": "Paramètres › Données",
+    "act": "goPath"
+   },
+   {
+    "w": 194,
+    "h": 20,
+    "t": "Séances › Carnet de séances",
+    "act": "goPath"
+   },
+   {
+    "w": 127,
+    "h": 20,
+    "t": "Profil › Mes phases",
+    "act": "goPath"
+   },
+   {
+    "w": 110,
+    "h": 20,
+    "t": "Profil › Mes lieux",
+    "act": "goPath"
+   },
+   {
+    "w": 127,
+    "h": 20,
+    "t": "Profil › Mes phases",
+    "act": "goPath"
+   },
+   {
+    "w": 274,
+    "h": 20,
+    "t": "Voir les 29 sources",
+    "act": ""
+   }
+  ]
+ },
+ {
+  "route": "#/settings/data",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": [
+   {
+    "w": 13,
+    "h": 22,
+    "t": "",
+    "act": ""
+   }
+  ]
+ },
+ {
+  "route": "#/settings/integrations",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": [
+   {
+    "w": 294,
+    "h": 23,
+    "t": "Applications d’escalade et de sport",
+    "act": ""
+   }
+  ]
+ },
+ {
+  "route": "#/settings/sync",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/updates",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": [
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 147,
+    "h": 20,
+    "t": "Paramètres › Données",
+    "act": "goPath"
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 121,
+    "h": 20,
+    "t": "Profil › Mes sports",
+    "act": "goPath"
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   },
+   {
+    "w": 294,
+    "h": 17,
+    "t": "Ce qui a changé",
+    "act": ""
+   }
+  ]
+ },
+ {
+  "route": "#/settings/bug",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": [
+   {
+    "w": 13,
+    "h": 22,
+    "t": "device",
+    "act": ""
+   },
+   {
+    "w": 13,
+    "h": 22,
+    "t": "state",
+    "act": ""
+   }
+  ]
+ },
+ {
+  "route": "#/settings/admin",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/studio",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/studioSet",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/audit",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/lab",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/health",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/maint",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/maintMode",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/code",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/codeItem",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/assistant",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/content",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/look",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/changes",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/members",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/bugs",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/users",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/push",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/icons",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/aPeople",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/aInbox",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/aEdit",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/aAI",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ },
+ {
+  "route": "#/settings/aTech",
+  "theme": "dark",
+  "modeReel": "dark",
+  "viol": [],
+  "largeur": 360,
+  "petits": []
+ }
+]

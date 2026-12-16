@@ -1,0 +1,119 @@
+{
+ "teinte-noir": {
+  "fond": "rgb(0, 0, 0)",
+  "carte": "rgb(18, 18, 20)",
+  "ecart": "6px",
+  "vert": "rgb(127, 174, 122)",
+  "rouge": "rgb(208, 106, 90)",
+  "transition": "0.12s, 0.15s",
+  "lang": "fr"
+ },
+ "teinte-marron": {
+  "fond": "rgb(20, 15, 11)",
+  "carte": "rgb(29, 22, 17)",
+  "ecart": "6px",
+  "vert": "rgb(127, 174, 122)",
+  "rouge": "rgb(208, 106, 90)",
+  "transition": "0.12s, 0.15s",
+  "lang": "fr"
+ },
+ "teinte-ardoise": {
+  "fond": "rgb(14, 20, 24)",
+  "carte": "rgb(21, 29, 35)",
+  "ecart": "6px",
+  "vert": "rgb(127, 174, 122)",
+  "rouge": "rgb(208, 106, 90)",
+  "transition": "0.12s, 0.15s",
+  "lang": "fr"
+ },
+ "tintesVisiblesEnClair": 0,
+ "espacement-compact": {
+  "fond": "rgb(14, 20, 24)",
+  "carte": "rgb(21, 29, 35)",
+  "ecart": "6px",
+  "vert": "rgb(127, 174, 122)",
+  "rouge": "rgb(208, 106, 90)",
+  "transition": "0.12s, 0.15s",
+  "lang": "fr"
+ },
+ "espacement-normal": {
+  "fond": "rgb(14, 20, 24)",
+  "carte": "rgb(21, 29, 35)",
+  "ecart": "6px",
+  "vert": "rgb(127, 174, 122)",
+  "rouge": "rgb(208, 106, 90)",
+  "transition": "0.12s, 0.15s",
+  "lang": "fr"
+ },
+ "espacement-airy": {
+  "fond": "rgb(14, 20, 24)",
+  "carte": "rgb(21, 29, 35)",
+  "ecart": "6px",
+  "vert": "rgb(127, 174, 122)",
+  "rouge": "rgb(208, 106, 90)",
+  "transition": "0.12s, 0.15s",
+  "lang": "fr"
+ },
+ "daltonismeAvant": {
+  "fond": "rgb(14, 20, 24)",
+  "carte": "rgb(21, 29, 35)",
+  "ecart": "6px",
+  "vert": "rgb(127, 174, 122)",
+  "rouge": "rgb(208, 106, 90)",
+  "transition": "0.12s, 0.15s",
+  "lang": "fr"
+ },
+ "daltonismeApres": {
+  "fond": "rgb(14, 20, 24)",
+  "carte": "rgb(21, 29, 35)",
+  "ecart": "6px",
+  "vert": "rgb(0, 114, 178)",
+  "rouge": "rgb(213, 94, 0)",
+  "transition": "0.12s, 0.15s",
+  "lang": "fr"
+ },
+ "animationsOff": {
+  "fond": "rgb(14, 20, 24)",
+  "carte": "rgb(21, 29, 35)",
+  "ecart": "6px",
+  "vert": "rgb(0, 114, 178)",
+  "rouge": "rgb(213, 94, 0)",
+  "transition": "0s",
+  "lang": "fr"
+ },
+ "animationsOn": {
+  "fond": "rgb(14, 20, 24)",
+  "carte": "rgb(21, 29, 35)",
+  "ecart": "6px",
+  "vert": "rgb(0, 114, 178)",
+  "rouge": "rgb(213, 94, 0)",
+  "transition": "0.12s, 0.15s",
+  "lang": "fr"
+ },
+ "langue": {
+  "#/home": {
+   "motsFr": 23,
+   "motsEn": 0
+  },
+  "#/library": {
+   "motsFr": 10,
+   "motsEn": 0
+  },
+  "#/progress": {
+   "motsFr": 23,
+   "motsEn": 0
+  },
+  "#/profile": {
+   "motsFr": 28,
+   "motsEn": 0
+  },
+  "#/settings": {
+   "motsFr": 12,
+   "motsEn": 0
+  },
+  "#/settings/display": {
+   "motsFr": 12,
+   "motsEn": 0
+  }
+ }
+}

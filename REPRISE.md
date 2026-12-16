@@ -138,10 +138,10 @@ Chaque étape est une conversation courte qui se termine par un fichier dans `do
 
 - [x] **V0 — Installer la méthode dans le dépôt** (cette demande de fusion).
 - [x] **V1 — Inventaire complet** (fait le 16/12, 2 789 éléments) : `docs/verification/INVENTAIRE.md` (tous les fichiers, écrans, réglages, boutons, routes ; numéros S-001…).
-- [ ] **V2 — Exigences et questions groupées** (écrit le 16/12 ; réponses de Martin attendues) : `docs/verification/EXIGENCES_VERIF.md` + un seul message de questions à Martin.
-- [ ] **V3 — Rangement (grosses entrées, doublons, fonctions mal placées)** (proposé le 16/12 ; validation de Martin attendue) : `docs/verification/RANGEMENT_AVANT_APRES.md`, à valider par Martin avant tout code.
-- [ ] **V4 — Contenu métier** (séances) : `docs/verification/CONTENU_METIER.md`.
-- [ ] **V5 — Affichage, aperçus et accessibilité** : `docs/verification/AFFICHAGE_ACCESSIBILITE.md`.
-- [ ] **V6 — Tableau des constats** : `docs/verification/CONSTATS.md`.
+- [x] **V2 — Exigences et questions groupées** (16/12 ; réponses de Martin reçues le 16/12) : `docs/verification/EXIGENCES_VERIF.md` + un seul message de questions à Martin.
+- [x] **V3 — Rangement (grosses entrées, doublons, fonctions mal placées)** (16/12 ; validé par Martin avec ses changements, à confirmer en Q8 de CONSTATS.md) : `docs/verification/RANGEMENT_AVANT_APRES.md`, à valider par Martin avant tout code.
+- [x] **V4 — Contenu métier** (séances ; fait le 16/12, 513 séances contrôlées) : `docs/verification/CONTENU_METIER.md`.
+- [x] **V5 — Affichage, aperçus et accessibilité** (fait le 16/12, 2 thèmes, 360 px) : `docs/verification/AFFICHAGE_ACCESSIBILITE.md`.
+- [ ] **V6 — Tableau des constats** (écrit le 16/12 : 0 P0, 27 P1, 26 P2 ; décisions de Martin attendues) : `docs/verification/CONSTATS.md`.
 - [ ] **V7 — Corrections par petits lots** (une branche `claude/verif-sport-<lot>` et une demande « ✅ À FUSIONNER » par lot).
 - [ ] **V8 — Re-contrôle indépendant** : `docs/verification/RECONTROLE.md` (conversation neuve).
