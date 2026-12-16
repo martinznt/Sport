@@ -26,13 +26,13 @@ Repères : **V** = vérifié (commande lancée ou code lu) ; **R** = rapporté (
 
 | Lot | Branche | État au 16/12, 21 h 25 (Paris) | Relu ? |
 |---|---|---|---|
-| Sport lot 1 | `claude/verif-sport-lot1` (`89fea967271c87260503b27b8b639cc632d36e5c`) | Demande n° 43 « ✅ À FUSIONNER » depuis 21 h 47 | **Oui, 22 h 40 : 0 P0, 0 P1, 4 P2** |
+| Sport lot 1 | `claude/verif-sport-lot1` (`89fea967271c87260503b27b8b639cc632d36e5c`) | Demande n° 43 « ✅ À FUSIONNER » depuis 21 h 47 | **Oui, 22 h 02 : 0 P0, 0 P1, 4 P2** |
 | Sport lot 2 à 5 | `claude/verif-sport-lot2` à `lot5` | Branches inexistantes | Non, pas prêt (V : `git ls-remote`) |
 | Recettes | `claude/verif-recettes-corr-creation` (`c4d99ffa0ce7e2b3a4a5753c6563a88a7798b584`) | Aucune demande de fusion ouverte ; son point d'arrêt dit « demande à ouvrir » | Non, pas prêt (V : API GitHub) |
 
 ## Sport, lot 1
 
-**Relu le 16/12 entre 21 h 53 et 22 h 40 (Paris).** Demande n° 43 (https://github.com/martinznt/Sport/pull/43),
+**Relu le 16/12 entre 21 h 53 et 22 h 02 (Paris).** Demande n° 43 (https://github.com/martinznt/Sport/pull/43),
 titre « ✅ À FUSIONNER — Lot 1 … (8.44.0) », branche `claude/verif-sport-lot1`, SHA relu
 `89fea967271c87260503b27b8b639cc632d36e5c`, comparé à `main` = `6b74935e08abe090d322784d216e8e2698a19afd`.
 27 fichiers, 3 commits (006afa9, 0a41475, 89fea96). Tout le changement du site et des tests lu ligne par ligne (V).
