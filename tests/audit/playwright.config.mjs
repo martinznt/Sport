@@ -19,6 +19,9 @@ export default defineConfig({
   reporter: [['line'], ['json', { outputFile: path.join(out, 'results.json') }], ['html', { outputFolder: path.join(out, 'html'), open: 'never' }]],
   use: { locale: 'fr-FR', timezoneId: 'Europe/Paris', serviceWorkers: 'block', trace: 'retain-on-failure', screenshot: 'only-on-failure', actionTimeout: 8000, acceptDownloads: true },
   projects: [
+    // Tailles de la mission d'audit utilisateur (17/12) : téléphone 360 × 800 (Galaxy A05s), tablette 800 × 1280.
+    chromium('chromium-a05s', { viewport: { width: 360, height: 800 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }),
+    chromium('chromium-tablet800', { viewport: { width: 800, height: 1280 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }),
     chromium('chromium-small320', { viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }),
     chromium('chromium-small360', { viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 }),
     chromium('chromium-phone390', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 }),

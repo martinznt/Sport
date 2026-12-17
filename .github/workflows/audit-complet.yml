@@ -1,0 +1,190 @@
+# audit-complet — le contrôle « comme une vraie personne » du site, SANS Claude, sur les serveurs gratuits de GitHub.
+# Déclenché à la main, chaque nuit à 3 h (heure de Paris) et sur chaque demande de fusion.
+# Contenu : (1) parcours de toutes les pages sur Chromium, Firefox et WebKit, 3 tailles d'écran, thèmes clair et sombre,
+# 3 rôles, avec axe-core (contraste, accessibilité) ; (2) tests e2e de l'audit (Playwright) sur les 3 moteurs ;
+# (3) Lighthouse (profil mobile) ; (4) k6 (50 puis 200 personnes) contre un serveur LOCAL démarré ici, jamais contre le vrai site.
+# Résultats : fichiers (artefacts) sur la page de l'exécution + résumé lisible en haut de chaque tâche.
+# Aucune tâche ne bloque une fusion : un défaut trouvé s'affiche en rouge dans le résumé, il ne casse pas les autres tâches.
+name: audit-complet
+on:
+  workflow_dispatch:
+  pull_request:
+  schedule:
+    # 3 h à Paris = 2 h UTC en hiver, 1 h UTC en été : les deux sont lancés, la tâche « porte » garde celui qui tombe à 3 h.
+    - cron: '0 1 * * *'
+    - cron: '0 2 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: audit-complet-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+  K6_NO_USAGE_REPORT: 'true'
+jobs:
+  porte:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.h.outputs.go }}
+    steps:
+      - id: h
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ] || [ "$(TZ=Europe/Paris date +%H)" = "03" ]; then echo "go=oui" >> "$GITHUB_OUTPUT"; else echo "go=non" >> "$GITHUB_OUTPUT"; fi
+
+  parcours:
+    needs: porte
+    if: needs.porte.outputs.go == 'oui'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        moteur: [chromium, firefox, webkit]
+        taille: [telephone, tablette, ordinateur]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --ignore-scripts
+      - name: Installer le navigateur (3 essais)
+        shell: bash
+        run: |
+          for i in 1 2 3; do
+            if timeout -k 15 400 npx --no-install playwright install --with-deps ${{ matrix.moteur }}; then exit 0; fi
+            echo "::warning::installation interrompue (essai $i/3)"; sleep 10
+          done
+          exit 1
+      - name: Parcours de toutes les pages
+        env:
+          AUDIT_MOTEUR: ${{ matrix.moteur }}
+          AUDIT_TAILLE: ${{ matrix.taille }}
+          AUDIT_SORTIE: resultats/${{ matrix.moteur }}-${{ matrix.taille }}
+          AUDIT_CAPTURES: echecs
+        run: node scripts/audit/audit-complet.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: parcours-${{ matrix.moteur }}-${{ matrix.taille }}
+          path: resultats/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  tests-navigateurs:
+    needs: porte
+    if: needs.porte.outputs.go == 'oui'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        projet: [chromium-a05s, chromium-tablet800, chromium-desktop, firefox-desktop, webkit-iphone]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --ignore-scripts
+      - name: Installer le navigateur (3 essais)
+        shell: bash
+        run: |
+          case "${{ matrix.projet }}" in firefox*) M=firefox;; webkit*) M=webkit;; *) M=chromium;; esac
+          for i in 1 2 3; do
+            if timeout -k 15 400 npx --no-install playwright install --with-deps $M; then exit 0; fi
+            echo "::warning::installation interrompue (essai $i/3)"; sleep 10
+          done
+          exit 1
+      - name: Tests e2e de l'audit
+        env:
+          AUDIT_OUT: ${{ github.workspace }}/resultats-e2e
+          AUDIT_WORKERS: '2'
+        run: npx playwright test -c tests/audit/playwright.config.mjs --project=${{ matrix.projet }} --reporter=line,json,html
+      - name: Résumé
+        if: always()
+        run: |
+          node -e "
+          const fs=require('fs');const f=process.env.AUDIT_OUT+'/results.json';
+          if(!fs.existsSync(f)){console.log('pas de résultat');process.exit(0)}
+          const r=JSON.parse(fs.readFileSync(f));const s=r.stats||{};
+          const t='### Tests e2e — ${{ matrix.projet }}\n\nréussis : '+s.expected+' — échoués : '+s.unexpected+' — instables : '+s.flaky+' — ignorés : '+s.skipped+'\n';
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,t)"
+        env:
+          AUDIT_OUT: ${{ github.workspace }}/resultats-e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-${{ matrix.projet }}
+          path: resultats-e2e/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  lighthouse:
+    needs: porte
+    if: needs.porte.outputs.go == 'oui'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --ignore-scripts
+      - name: Serveur local
+        run: |
+          PORT=8788 AUDIT_SESSIONS=$RUNNER_TEMP/sessions.json node scripts/audit/serveur-local.mjs > $RUNNER_TEMP/serveur.log 2>&1 &
+          for i in $(seq 1 30); do grep -q "prêt" $RUNNER_TEMP/serveur.log && break; sleep 1; done
+          cat $RUNNER_TEMP/serveur.log
+          node -e "const s=JSON.parse(require('fs').readFileSync(process.env.RUNNER_TEMP+'/sessions.json'));require('fs').writeFileSync(process.env.RUNNER_TEMP+'/entetes.json',JSON.stringify({Cookie:'session='+s.utilisateurs[0]}))"
+      - name: Lighthouse sur les pages principales (profil mobile)
+        run: |
+          mkdir -p lighthouse
+          export CHROME_PATH=$(which google-chrome || which chromium)
+          run() { npx --yes lighthouse@13.9.0 "$2" --only-categories=performance,accessibility,best-practices --chrome-flags="--headless=new --no-sandbox" --extra-headers="$3" --output=json --output-path="lighthouse/$1.report.json" --quiet || echo "::warning::Lighthouse a échoué sur $1"; }
+          echo '{}' > $RUNNER_TEMP/aucun.json
+          run connexion "http://localhost:8788/" "$RUNNER_TEMP/aucun.json"
+          for p in "accueil:home/dash" "seances:library/home" "progres:progress/summary" "profil:profile/home" "reglages-affichage:settings/display"; do
+            run "${p%%:*}" "http://localhost:8788/#/${p#*:}" "$RUNNER_TEMP/entetes.json"
+          done
+      - name: Résumé et seuils
+        run: node scripts/audit/lighthouse-resume.mjs lighthouse lighthouse/resume-lighthouse.md || echo "::warning::au moins un seuil Lighthouse n'est pas atteint (voir le résumé)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse
+          path: lighthouse/
+          retention-days: 14
+
+  charge-k6:
+    needs: porte
+    if: needs.porte.outputs.go == 'oui'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --ignore-scripts
+      - name: Installer k6 (open source)
+        run: |
+          curl -sSL https://github.com/grafana/k6/releases/download/v1.4.0/k6-v1.4.0-linux-amd64.tar.gz | tar xz
+          sudo mv k6-v1.4.0-linux-amd64/k6 /usr/local/bin/k6
+          k6 version
+      - name: Serveur LOCAL (jamais le vrai site)
+        run: |
+          PORT=8788 AUDIT_SESSIONS=$RUNNER_TEMP/sessions.json node scripts/audit/serveur-local.mjs > $RUNNER_TEMP/serveur.log 2>&1 &
+          for i in $(seq 1 30); do grep -q "prêt" $RUNNER_TEMP/serveur.log && break; sleep 1; done
+          cat $RUNNER_TEMP/serveur.log
+      - name: 50 puis 200 personnes en même temps
+        run: |
+          mkdir -p charge
+          for n in 50 200; do
+            k6 run -e NIVEAU=$n -e DUREE=60s -e BASE=http://localhost:8788 -e SESSIONS=$RUNNER_TEMP/sessions.json -e SORTIE=charge scripts/audit/charge.k6.js || echo "::warning::k6 $n : au moins un seuil manqué"
+            cat charge/k6-$n.md >> "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: charge-k6
+          path: charge/
+          retention-days: 14

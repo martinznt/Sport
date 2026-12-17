@@ -1,0 +1,62 @@
+# audit-navigateurs — les tests principaux de l'audit sur les 3 moteurs de navigateur : Chromium (Chrome, Edge, Android),
+# Firefox, et WebKit (le moteur de Safari / iPhone). Firefox et WebKit ne sont pas installables dans l'environnement de Claude :
+# ils tournent ici, sur les serveurs gratuits de GitHub. Déclenché à la main et sur chaque demande de fusion.
+# Les résultats (rapport HTML, traces des échecs) restent sur GitHub (artefacts de l'exécution). Ne bloque rien : continue-on-error.
+name: audit-navigateurs
+on:
+  workflow_dispatch:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: audit-navigateurs-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+jobs:
+  moteurs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { projet: chromium-desktop, moteur: chromium }
+          - { projet: firefox-desktop, moteur: firefox }
+          - { projet: webkit-iphone, moteur: webkit }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --ignore-scripts
+      - name: Installer ${{ matrix.moteur }} (3 essais)
+        shell: bash
+        run: |
+          for i in 1 2 3; do
+            if timeout -k 15 400 npx --no-install playwright install --with-deps ${{ matrix.moteur }}; then exit 0; fi
+            echo "::warning::installation interrompue (essai $i/3)"; sleep 10
+          done
+          exit 1
+      - name: Tests principaux (pages, boutons, compte, séances, accessibilité, formulaires)
+        env:
+          AUDIT_OUT: ${{ github.workspace }}/resultats
+          AUDIT_WORKERS: '2'
+        run: npx playwright test -c tests/audit/playwright.config.mjs --project=${{ matrix.projet }} pages boutons compte seances accessibilite formulaires --reporter=line,json,html
+      - name: Résumé
+        if: always()
+        env:
+          AUDIT_OUT: ${{ github.workspace }}/resultats
+        run: |
+          node -e "
+          const fs=require('fs');const f=process.env.AUDIT_OUT+'/results.json';
+          if(!fs.existsSync(f)){console.log('pas de résultat');process.exit(0)}
+          const s=(JSON.parse(fs.readFileSync(f)).stats)||{};
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,'### ${{ matrix.moteur }} (${{ matrix.projet }})\n\nréussis : '+s.expected+' — échoués : '+s.unexpected+' — instables : '+s.flaky+' — ignorés : '+s.skipped+'\n')"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: navigateur-${{ matrix.moteur }}
+          path: resultats/
+          if-no-files-found: ignore
+          retention-days: 14
