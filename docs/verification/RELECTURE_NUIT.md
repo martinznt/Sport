@@ -31,7 +31,9 @@ Repères : **V** = vérifié (commande lancée ou code lu) ; **R** = rapporté (
 | Sport lot 3 | `claude/verif-sport-lot3` (`d43a2518c7c200c7e9d8aaf3d375930a017ba1af`) | n° 45 « ✅ À FUSIONNER » | **Oui, 17/12 2 h 11 : 0 P0, 1 P1, 3 P2** |
 | Sport lot 4 | `claude/verif-sport-lot4` (`f87a0ff37a8cfc59a4dd0a7980cea2cff9352586`) | n° 46 « ✅ À FUSIONNER » | **Oui, 17/12 3 h 16 : 0 P0, 3 P1, 2 P2** |
 | Sport lot 5 | `claude/verif-sport-lot5` (`1e30ad34392860afc2ce727b65f2301bb3862917`) | n° 47 « ✅ À FUSIONNER » | **Oui, 17/12 3 h 46 : 0 P0, 0 P1 propre, 3 P2** (hérite des P1 des lots 3 et 4) |
-| Recettes | `claude/verif-recettes-corr-creation` (`120a575521e7d481facbc1287d084b8930d978d6`) | Demande n° 264 (dépôt livre-de-recettes) « ✅ À FUSIONNER », version 4.61.5 | **Oui, 17/12 7 h 10 : 0 P0, 0 P1, 6 P2** |
+| Recettes partie 1 | `claude/verif-recettes-corr-creation` (`5c233041…`, relu d'abord à `120a575`) | Demande n° 264 (livre-de-recettes), 4.61.5 | **Oui, 17/12 7 h 10, ajout relu 7 h 20 : 0 P0, 0 P1, 6 P2** |
+| Recettes partie 2 | `claude/verif-recettes-rangement` (`c8a7f29a…`) | Demande n° 265, 4.62.0 | **Oui, 17/12 7 h 30 : 0 P0, 2 P1, 2 P2** |
+| Recettes partie 3 | `claude/verif-recettes-nouveautes` (`9354ad7c…`) | Demande n° 266, 4.63.0 | **Oui, 17/12 7 h 30 : 0 P0, 1 P1 propre (+ 2 hérités), 3 P2** |
 
 ## Sport, lot 1
 
@@ -325,12 +327,93 @@ Nouveaux tests copiés sur `main` (f4432b5), puis lancés sur la branche (120a57
 - **R-REC-06 (P2, V)** — `meals.js` (P2) supprime le repas vide pendant l'affichage du planning (`queueMicrotask`) :
   seulement un repas créé dans cet onglet et jamais modifié ; acceptable, à garder en tête si la synchronisation change.
 
+### Ajout relu le 17/12 à 7 h 20 (commit `5c233041`)
+
+Seulement deux tests du navigateur changés (`zz-f2-cuisine-pages`, `zz-roles`) : ils **attendent** la fin d'un fondu ou
+la fermeture d'une fenêtre avant de mesurer. Aucune vérification retirée (V, diff lu). GitHub sur 5c23304 : `tests` et
+`browser` réussis (V : API). Verdict inchangé.
+
 ### Hors de ma mission (V : API GitHub, 6 h 56)
 
 Demandes ouvertes dans livre-de-recettes que je n'ai pas relues (pas dans la liste de Martin) : #263 `verif-recettes-affichage`,
 #262 `verif-recettes-contenu-suite` (contenue dans #264), #260 `verif-recettes-sources`, #259 `verif-recettes-creation`.
 
-## Recettes, rangement et nouveautés (branches ajoutées par le fil « Vérifier le site Sport », R)
+## Recettes, partie 2 : rangement V3 et deux unités (demande n° 265)
 
-`claude/verif-recettes-rangement` et `claude/verif-recettes-nouveautes` : à relire de la même façon quand elles auront
-une demande « ✅ À FUSIONNER ». À 21 h 42 et à 6 h 56 : aucune demande pour elles (V : API GitHub).
+Branche `claude/verif-recettes-rangement`, commit relu `c8a7f29a`, version 4.62.0. Contient la partie 1 et #260
+(`verif-recettes-sources`, documents). « Avant » = la partie 1 (`5c233041`). Relue le 17/12 de 7 h 14 à 7 h 30.
+
+**Verdict : 0 P0, 2 P1, 2 P2.**
+
+### Rouge avant, vert après (V)
+
+| Test | Sur la partie 1 | Sur la partie 2 |
+|---|---|---|
+| `tests/unit/zz-deux-unites` | rouge (`foodfacts.js` n'a pas `secondMeasure`) | vert |
+| `tests/e2e/zz-rangement-p2` (5 tests : « Autres actions », Mes collections, Paramètres 7 lignes, Ajouter, Q5) | 5 rouges sur 5 | vert |
+
+- `npm test` : 1192 réussis, 15 « à faire », 0 échec ; serveur 462/462 (V).
+- Tests du navigateur liés (le nouveau et les 11 modifiés) : **43/43** (V).
+- Tests modifiés : lus. Ils suivent le changement voulu (« Plus » → « Autres actions », deuxième unité « (≈ … oz) »
+  admise dans les quantités, Communauté rangée dans son onglet). Aucun supprimé ; `zz-f8-communaute` vérifie en plus que
+  la Boîte n'est plus dans « Mon livre ».
+- Version 4.62.0 aux 5 endroits ; `wrangler.json` inchangé ; aucun secret ; aucune clé KV changée (V). Nouveau champ
+  d'affichage `unit2` (« Automatique » par défaut ; `display.test` le vérifie).
+- Conversions lues dans `foodfacts.js` : 1 oz = 28,35 g, 1 lb = 453,6 g, 1 tasse américaine = 240 ml (valeurs justes) (V).
+
+### Constats
+
+- **R-REC2-01 (P1, V)** — Le test GitHub `browser` est **rouge** sur la partie 2 (job 154087306876) et sur la partie 3
+  (job 154088601613) : `tests/audit/a04-calculateurs.test.js:101`, `NaN !== 300`. Reproduit ici : rouge sur `c8a7f29`, vert
+  sur la partie 1. Cause (V, texte lu dans le test) : le mode cuisine affiche « 300 g (≈ 10,6 oz) beurre » et l'expression
+  du test `(\d+)g?beurre` ne le lit plus. Le site affiche la bonne quantité ; **c'est le test qui n'a pas suivi Q5**.
+  La demande dit « tout vert » ; ce test d'audit n'est pas dans `npm run test:e2e`.
+- **R-REC2-02 (P1, V)** — Un lien `node_modules` (vers `/home/user/livre-de-recettes/node_modules`) est enregistré dans le
+  dépôt (commit `6191eb54`) ; `.gitignore` a `node_modules/`, qui ne couvre pas un lien. Même défaut que R4-01 côté Sport.
+  Hérité par la partie 3.
+- **R-REC2-03 (P2, R)** — Le rangement V3 et Q5 sont dits « validés par Martin le 16/12 » : je ne trouve pas ses mots
+  dans le dépôt, seulement les comptes rendus des sessions.
+- **R-REC2-04 (P2, V)** — Question laissée à Martin dans la demande : Q2 (ouvrir l'inscription à tout le monde).
+
+## Recettes, partie 3 : voix, import .txt et PDF, communauté (demande n° 266)
+
+Branche `claude/verif-recettes-nouveautes`, commit relu `9354ad7c`, version 4.63.0. Contient les parties 1 et 2.
+« Avant » = la partie 2 (`c8a7f29a`). Relue le 17/12 de 7 h 14 à 7 h 30. Ce lot **ajoute** des fonctions (ce ne sont pas
+des corrections) : « J'aime », Membres, votes, idées, voix continue, import .txt et PDF.
+
+**Verdict : 0 P0, 1 P1 propre (R-REC3-01), plus R-REC2-01 et R-REC2-02 hérités ; 3 P2.**
+
+### Rouge avant, vert après (V)
+
+| Test | Sur la partie 2 | Sur la partie 3 |
+|---|---|---|
+| `tests/unit/zz-import-txt-pdf` | rouge | vert |
+| `tests/worker/zz-communaute-jaime` (2), `-membres` (2), `-votes` (3) | 7 rouges sur 7 | vert |
+| `tests/e2e/zz-communaute-jaime`, `-membres`, `-votes`, `zz-import-txt-pdf` (2) | 5 rouges sur 5 | vert |
+| `tests/e2e/zz-voix-continue` (3) | 1 rouge ; 2 verts avant (micro refusé ; mode cuisine sans Internet : défaut créé puis corrigé dans ce lot même) | vert |
+
+- `npm test` : 1197 réussis, 15 « à faire », 0 échec ; serveur **469/469** (V).
+- Tests du navigateur liés (5 nouveaux + `zz-f1-creation`, `zz-f4-voix`, `zz-integration-finale`) : **15/15** (V).
+- Version 4.63.0 aux 5 endroits ; `wrangler.json` inchangé ; aucun secret ; trois nouvelles clés KV (`likes:<id>`,
+  `polls:list`, `idees:list`), aucune clé existante touchée (V, code lu). Fichier PDF limité à 10 Mo, .txt à 2 Mo, lus sur
+  l'appareil (`DecompressionStream`), rien envoyé ; aucun `eval` (V, lu).
+- Serveur (`worker.js`, +128 lignes) lu ligne à ligne : « J'aime » vérifie `canRead` ; les noms ne vont qu'à l'auteur ;
+  les noms des votants ne sont jamais renvoyés ; visiteur, compte partagé et compte créé seul n'ont rien (V, lu et tests).
+
+### Constats
+
+- **R-REC3-01 (P1, V : essai lancé)** — En mode « voir comme » (administrateur qui regarde le livre comme Léa), le
+  serveur met `ctx.user` = Léa (`worker.js` l. 333). Les anciennes routes de la communauté refusent alors d'écrire
+  (`worker.js` l. 1817 : « propose et réponds depuis ton propre compte », 409). **Les nouvelles routes `/api/polls`,
+  `/api/ideas` et `/api/recipes/:id/like` ne le refusent pas.** Essai (test serveur temporaire, comptes de test, supprimé
+  ensuite) : l'administrateur en « voir comme Léa » vote → **200** ; crée une idée → **200** ; puis Léa voit ce vote comme
+  le sien (`myVote: "o1"`) et l'idée « proposée par Léa », `mine: true`. Aucune trace « (par admin) ». Contraire à la
+  règle écrite du dépôt (« chaque modification garde son nom », l. 327) et au vote secret. À corriger avant fusion (ajouter
+  le refus `ctx.viewAs` comme l. 1817, avec un test).
+- **R-REC3-02 (P2, H)** — Les votes, idées et « j'aime » relisent puis réécrivent une liste entière dans KV : deux
+  personnes en même temps peuvent effacer le vote de l'autre (KV n'a pas de verrou). Peu probable pour une famille.
+- **R-REC3-03 (P2, R)** — Décision prise sans Martin : les noms de ceux qui aiment ne sont visibles que par l'auteur ;
+  la demande pose la question à Martin. Études Q6 (IA) : documents seulement, rien changé.
+- **R-REC3-04 (P2, V)** — 73 captures d'écran de `docs/audit-captures/` sont remplacées (des fichiers binaires sans
+  effet sur le site, mais qui alourdissent le dépôt).
+
