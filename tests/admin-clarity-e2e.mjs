@@ -32,7 +32,7 @@ try {
   await p.getByRole('region', { name: 'Rubriques de l’administration', exact: true }).waitFor();
   await step('12/12 : 6 réglages, chacun UNE page avec sommaire ; chaque outil dans un seul réglage, rien à dérouler', async () => {
     const hubs = await p.locator('main section[aria-label="Rubriques de l’administration"] .setrow').evaluateAll((rows) => rows.map((x) => `${x.dataset.act}/${x.dataset.id || ''}`));
-    assert.deepEqual(hubs, ['setSub/aPeople', 'setSub/aInbox', 'setSub/content', 'setSub/aEdit', 'setSub/aAI', 'setSub/aTech']);
+    assert.deepEqual(hubs, /* lot 6 (S-2) : ordre du Livre de recettes */ ['setSub/content', 'setSub/aPeople', 'setSub/aAI', 'setSub/aEdit', 'setSub/aTech', 'setSub/aInbox']);
     assert.equal(await p.locator('main details').count(), 0, 'aucune rubrique repliée');
     const all = [];
     const TITLES = { aPeople: 'Personnes et accès', aInbox: 'Signalements et demandes', aEdit: 'Modifier le site', aAI: 'IA du site', aTech: 'Données et sauvegardes' };

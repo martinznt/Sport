@@ -5,9 +5,9 @@
 //    compteur de longueurs, import d'une activité GPX / TCX.
 import { fmtLoad, bothUnits } from './units.js';
 import { h, raw, openSheet, closeSheet, toast, chip, menuList, fmtDay, buzzOk } from './ui.js';
-import { S, ACT, CHG, ctx, render, putItem, item, itemsOf, addHistory, api, go, accountToken, accountMatches } from './state.js';
+import { S, ACT, CHG, ctx, render, putItem, item, itemsOf, addHistory, api, go, accountToken, accountMatches, saveSettings } from './state.js';
 import { uid } from './shared.js';
-import { styleStats, compScore, boardProblem, BOARD_LEVELS, FALL_WHY, fallTraining, cragConditions, plates, percentTable, strengthBoard, racePredictions, vmaPaces, fmtTime, laps, parseTrack, trackActivity, trackImportId, trackFingerprint, TINDEQ, parseTindeq, pullSummary, RESULT_FR } from './sports.js';
+import { styleStats, compScore, boardProblem, BOARD_LEVELS, FALL_WHY, fallTraining, cragConditions, plates, PLATES_LB, percentTable, strengthBoard, racePredictions, vmaPaces, fmtTime, laps, parseTrack, trackActivity, trackImportId, trackFingerprint, TINDEQ, parseTindeq, pullSummary, RESULT_FR } from './sports.js';
 import { compressPhoto } from './views-climb.js';
 import { openWizard } from './views-climbplan.js';
 import { startTimer } from './timer.js';
@@ -178,16 +178,24 @@ ACT.rmOpen = () => {
     ${sourcesLine(['lesuer1997'])}</div>`, { wide: true });
 };
 ACT.rmPick = (el) => { S.rmPick = Number(el.dataset.i); ACT.rmOpen(); };
+/* Lot 6 (S-3, Martin 17/12) : avec « Livres et miles », une case propose des disques en livres (45 à 2,5 lb, barre de 45 lb). */
+const plLb = () => S.settings?.units === 'imperial' && !!S.settings?.platesLb;
 ACT.platesOpen = () => {
-  const q = S.pl ||= { total: 60, bar: 20 }, r = plates(q.total, { bar: q.bar });
+  const lb = plLb(), u = lb ? 'lb' : 'kg';
+  if (!S.pl || S.pl.unit !== u) S.pl = lb ? { unit: 'lb', total: 135, bar: 45 } : { unit: 'kg', total: 60, bar: 20 };
+  const q = S.pl, r = plates(q.total, lb ? { bar: q.bar, available: PLATES_LB, unit: 'lb' } : { bar: q.bar });
+  const bars = lb ? [45, 35, 15] : [20, 15, 10, 7], list = lb ? '45, 35, 25, 10, 5 et 2,5 lb' : '25, 20, 15, 10, 5, 2,5 et 1,25 kg';
+  const missing = lb ? `Il manque ${fr(r.rest)} lb de chaque côté avec des disques de 45 à 2,5 lb.` : bothUnits(`Il manque ${fr(r.rest)} kg de chaque côté avec des disques de 25 à 1,25 kg.`, S.settings);
   openSheet(h`<div class="stack"><h2 style="margin:0">⚖️ Disques sur la barre</h2>
-    <div class="grid2"><label class="small">Charge totale<span class="unitbox"><input type="number" inputmode="decimal" step="0.5" min="0" max="500" value="${q.total}" data-change="plTotal"><em>kg</em></span></label>
-      <label class="small">Barre<select data-change="plBar">${[20, 15, 10, 7].map((b) => h`<option value="${b}" ${q.bar === b ? 'selected' : ''}>${b} kg</option>`)}</select></label></div>
-    <div class="card flat center"><b class="presc">${r.text}</b>${!r.ok && r.perSide.length ? h`<div class="tiny warn-t">${bothUnits(`Il manque ${fr(r.rest)} kg de chaque côté avec des disques de 25 à 1,25 kg.`, S.settings)}</div>` : ''}</div>
-    <p class="tiny muted">Disques de 25, 20, 15, 10, 5, 2,5 et 1,25 kg${S.settings?.units === 'imperial' ? ' (disques en kilos : 1 kg = 2,2 lb)' : ''}. Mets des colliers de serrage.</p></div>`);
+    ${S.settings?.units === 'imperial' ? h`<label class="chk small"><input type="checkbox" data-change="plLb" ${lb ? 'checked' : ''}> Disques en livres (45, 35, 25, 10, 5, 2,5 lb)</label>` : ''}
+    <div class="grid2"><label class="small">Charge totale<span class="unitbox"><input type="number" inputmode="decimal" step="0.5" min="0" max="${lb ? 1100 : 500}" value="${q.total}" data-change="plTotal"><em>${u}</em></span></label>
+      <label class="small">Barre<select data-change="plBar">${bars.map((b) => h`<option value="${b}" ${q.bar === b ? 'selected' : ''}>${b} ${u}</option>`)}</select></label></div>
+    <div class="card flat center"><b class="presc" data-plates-result>${r.text}</b>${!r.ok && r.perSide.length ? h`<div class="tiny warn-t">${missing}</div>` : ''}</div>
+    <p class="tiny muted">Disques de ${list}${S.settings?.units === 'imperial' && !lb ? ' (disques en kilos : 1 kg = 2,2 lb)' : ''}. Mets des colliers de serrage.</p></div>`);
 };
-CHG.plTotal = (el) => { S.pl.total = Math.max(0, Math.min(500, Number(String(el.value).replace(',', '.')) || 0)); ACT.platesOpen(); };
-CHG.plBar = (el) => { S.pl.bar = Number(el.value) || 20; ACT.platesOpen(); };
+CHG.plTotal = (el) => { S.pl.total = Math.max(0, Math.min(S.pl.unit === 'lb' ? 1100 : 500, Number(String(el.value).replace(',', '.')) || 0)); ACT.platesOpen(); };
+CHG.plBar = (el) => { S.pl.bar = Number(el.value) || (S.pl.unit === 'lb' ? 45 : 20); ACT.platesOpen(); };
+CHG.plLb = (el) => { S.settings.platesLb = !!el.checked; saveSettings(); S.pl = null; ACT.platesOpen(); };
 ACT.paceOpen = () => {
   const c = ctx(), vmaP = c.perfs.find((p) => p.metricId === 'vma' && !p.unknown), q = S.pace ||= { vma: vmaP ? Number(vmaP.value) : 14, d: 10, t: 55 };
   const v = vmaPaces(q.vma, S.settings), pr = racePredictions(q.t * 60, q.d, S.settings);

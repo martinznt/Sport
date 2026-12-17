@@ -524,13 +524,14 @@ function vAdmin() {
   // 12/12 (Martin) : 6 réglages, un par partie ; chacun ouvre UNE page avec un sommaire (comme le Livre de recettes).
   // Sources : NN/G, « Progressive Disclosure » (peu d'options d'abord, le reste à un 2e niveau évident) ; rien n'est caché derrière un bloc à déplier.
   const inboxNote = [g.openBugs ? `${g.openBugs} signalement${g.openBugs > 1 ? 's' : ''} ouvert${g.openBugs > 1 ? 's' : ''}` : '', g.props ? `${g.props} demande${g.props > 1 ? 's' : ''} à traiter` : ''].filter(Boolean).join(' · ');
+  // Lot 6 (S-2, Martin 17/12) : même ordre que le Livre de recettes (contenu, personnes, IA, modifier le site, données, demandes).
   const hubs = [
-    n(g.people) ? ['setSub', 'aPeople', '👥', 'Personnes et accès', 'Une carte par compte (rôle, fonctions coupées, accès, mot de passe), rôles, suspendre ou ouvrir le site, nouveaux comptes'] : null,
-    n(g.inbox) ? ['setSub', 'aInbox', '📬', 'Signalements et demandes', inboxNote || 'Problèmes signalés, demandes des membres, idées à voter, bibliothèque commune'] : null,
     ...g.content,
-    n(g.edit) ? ['setSub', 'aEdit', '✏️', 'Modifier le site', 'Toucher une page pour la modifier, textes, barre du bas, annonces, icône, brouillons et tout ce qui a été modifié'] : null,
+    n(g.people) ? ['setSub', 'aPeople', '👥', 'Personnes et accès', 'Une carte par compte (rôle, fonctions coupées, accès, mot de passe), rôles, suspendre ou ouvrir le site, nouveaux comptes'] : null,
     n(g.ai) ? ['setSub', 'aAI', '💬', 'IA du site', 'Assistant du site et essais de l’assistant (facultatifs)'] : null,
+    n(g.edit) ? ['setSub', 'aEdit', '✏️', 'Modifier le site', 'Toucher une page pour la modifier, textes, barre du bas, annonces, icône, brouillons et tout ce qui a été modifié'] : null,
     n(g.tech) ? ['setSub', 'aTech', '🗄️', 'Données et sauvegardes', 'Sauvegarde, santé des données, journal, annonces de mise à jour, pistes de correction, code'] : null,
+    n(g.inbox) ? ['setSub', 'aInbox', '📬', 'Signalements et demandes', inboxNote || 'Problèmes signalés, demandes des membres, idées à voter, bibliothèque commune'] : null,
   ].filter(Boolean);
   return h`<div class="card"><h3>Tu es administrateur</h3><p class="small muted">Tes rôles : ${(S.user.roles || ['super']).map((r) => ROLE_L[r] || r).join(', ')}. Les actions sont vérifiées par le serveur et conservées dans le Journal.</p><button class="btn sm ghost" data-act="adminOff">Quitter ce rôle</button></div>
     ${adminSearchCard([...g.people, ...g.inbox, ...g.content, ...g.edit, ...g.ai, ...g.tech])}
