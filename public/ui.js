@@ -34,7 +34,10 @@ const ICONS = {
 /** Icônes de navigation : dessin commun et libellé porté par le bouton. */
 export const icon = (name, fallback = '') => ICONS[name] ? h`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${ICONS[name]}"></path></svg>` : h`${fallback}`;
 /** Petit message en italique « Pour …, va dans [rubrique] › [page] » : le chemin est un lien qui y mène directement (8.35). */
-export const goHint = (text, path, to) => h`<p class="gohint"><em>${text} <button type="button" class="linkish acc-t" data-act="pathGo" data-to="${to}">${path}</button>.</em></p>`;
+/** 8.47.0 (C-32) : le texte des petits messages passe par ce crochet (l'appli y branche les deux unités). */
+let hintText = (t) => t;
+export const setHintText = (fn) => { hintText = typeof fn === 'function' ? fn : (t) => t; };
+export const goHint = (text, path, to) => h`<p class="gohint"><em>${hintText(text)} <button type="button" class="linkish acc-t" data-act="pathGo" data-to="${to}">${path}</button>.</em></p>`;
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
@@ -233,14 +236,15 @@ export function howBox(ex, { open = false, title = 'Comment le sais-tu ?' } = {}
 }
 export function bars(values, labels, { unit = '' } = {}) {
   const max = Math.max(1, ...values);
-  return h`<div class="bars" role="img" aria-label="${values.join(', ')}">${values.map((v) => h`<div style="height:${Math.round((v / max) * 100)}%" title="${v}${unit}"><span>${v || ''}</span></div>`)}</div><div class="row between"><span class="tiny muted">${labels[0]}</span><span class="tiny muted">${labels[1]}</span></div>`;
+  return h`<div class="bars" role="img" aria-label="${values.map(frNum).join(' ; ')}">${values.map((v) => h`<div style="height:${Math.round((v / max) * 100)}%" title="${frNum(v)}${unit}"><span>${v ? frNum(v) : ''}</span></div>`)}</div><div class="row between"><span class="tiny muted">${labels[0]}</span><span class="tiny muted">${labels[1]}</span></div>`;
 }
 export function lineChart(pts, unit = '') {
   if (pts.length < 2) return h`<p class="muted small">Il faut au moins 2 mesures pour tracer une courbe.</p>`;
   const W = 300, H = 110, min = Math.min(...pts.map((p) => p.v)), max = Math.max(...pts.map((p) => p.v)), span = Math.max(1e-9, max - min);
   const xy = pts.map((p, i) => [10 + (i / (pts.length - 1)) * (W - 20), H - 15 - ((p.v - min) / span) * (H - 30)]);
   const n = (x) => (Math.round(x * 10) / 10).toString();
-  return raw(`<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Évolution"><polyline fill="none" stroke="var(--accent)" stroke-width="2.5" points="${xy.map((p) => p.map(n).join(',')).join(' ')}"/>${xy.map((p) => `<circle cx="${n(p[0])}" cy="${n(p[1])}" r="3.2" fill="var(--accent)"/>`).join('')}<text x="6" y="12" font-size="10" fill="var(--muted)">${esc(n(max))} ${esc(unit)}</text><text x="6" y="${H - 2}" font-size="10" fill="var(--muted)">${esc(n(min))} ${esc(unit)}</text></svg>`);
+  const fr = (x) => n(x).replace('.', ','); // 8.47.0 (C-31) : virgule décimale dans le texte affiché
+  return raw(`<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Évolution"><polyline fill="none" stroke="var(--accent)" stroke-width="2.5" points="${xy.map((p) => p.map(n).join(',')).join(' ')}"/>${xy.map((p) => `<circle cx="${n(p[0])}" cy="${n(p[1])}" r="3.2" fill="var(--accent)"/>`).join('')}<text x="6" y="12" font-size="10" fill="var(--muted)">${esc(fr(max))} ${esc(unit)}</text><text x="6" y="${H - 2}" font-size="10" fill="var(--muted)">${esc(fr(min))} ${esc(unit)}</text></svg>`);
 }
 export const skeleton = (n = 3) => h`${Array.from({ length: n }, () => h`<div class="card skel"><div></div><div></div></div>`)}`;
 export function numberField(name, label, value, { unit = '', step = 'any', min = '', max = '', required = false, placeholder = '' } = {}) {

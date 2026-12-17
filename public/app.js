@@ -27,6 +27,10 @@ import { vProfile } from './views-profile.js';
 import { vSettings, APPEAR_KEYS } from './views-settings.js';
 import { syncAppIcon } from './app-icons.js';
 import { onVisible, bigTap, startPlayer } from './player.js';
+import { onTimerVisible } from './timer.js';
+import { setHintText } from './ui.js';
+import { bothUnits } from './units.js';
+setHintText((t) => bothUnits(t, S.settings)); // 8.47.0 (C-32) : exemples des petits messages en deux unités
 import { catchLink, pendingLink, clearPending } from './share.js';
 import './duo.js';
 import './views-group.js';
@@ -339,6 +343,7 @@ window.addEventListener('online', () => syncAll());
 window.addEventListener('offline', () => { S.sync = 'offline'; render(); });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') { writePending(); persistNow(); return; }
+  onTimerVisible();
   if (S.player) onVisible(); else if (S.user && Date.now() - (S.lastSync || 0) > 60000) syncAll();
 });
 window.addEventListener('pagehide', () => { writePending(); persistNow(); });

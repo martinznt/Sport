@@ -1,7 +1,7 @@
 import { advancedUI, memoryView } from './views-experience.js';
 // views-profile.js — Profil : comprendre mon profil, carte d'entraînement et graphe, activités et catégories,
 // performances, escalade (cotations, styles, maxima, journal), objectifs complexes, matériel, préférences, profil public.
-import { fmtQty, qtyOut, loadIn } from './units.js';
+import { fmtQty, qtyOut, qtyIn, loadIn, bothUnits } from './units.js';
 import { tip } from './tips.js';
 import { goalPace } from './goalpace.js';
 import { h, subHead, menuList, raw, $, toast, openSheet, closeSheet, ask, seg, chip, tag, empty, howBox, meter, fmtDay, relDate, numberField, buzzOk, lineChart, skeleton, SOURCE_TAG, ymd, goHint, medicalNote } from './ui.js';
@@ -225,8 +225,8 @@ SUBMIT.catSave = (f) => { const fd = new FormData(f), d = Object.fromEntries(fd)
 ACT.catDel = async (el) => { const cat = item('category', el.dataset.id); if (!cat) return; const used = itemsOf('metric').some((m) => (m.caps || []).some((x) => x.id === cat.id)); if (!(await ask(`Supprimer la catégorie « ${cat.label} » ?`, { danger: true, ok: used ? 'Archiver' : 'Supprimer', detail: used ? 'Des métriques y sont reliées : elle sera archivée (masquée) pour ne rien casser.' : '' }))) return; if (used) putItem('category', cat.id, { ...cat, archived: true }); else delItem('category', cat.id); closeSheet(); render(); };
 function metricForm(m, pre = '') {
   const c = ctx(), caps = new Set((m?.caps || []).map((x) => x.id));
-  return h`<h2 style="margin:0">${m ? 'Modifier la mesure' : 'Nouvelle mesure'}</h2><p class="small muted">Une <b>mesure</b>, c’est un chiffre que tu veux suivre dans le temps : tractions max, temps sur 5 km, détente… Tu la crées une fois, puis tu y notes tes résultats quand tu veux : l’app trace ta courbe et s’en sert pour régler le niveau de tes séances.</p><form data-submit="metricSave" class="stack"><input type="hidden" name="id" value="${m?.id || ''}">
-    <label>Ce qui est mesuré<input name="label" required maxlength="80" value="${m?.label || pre}" placeholder="Ex. Détente au panier, 40 km vélo…"></label>
+  return h`<h2 style="margin:0">${m ? 'Modifier la mesure' : 'Nouvelle mesure'}</h2><p class="small muted">Une <b>mesure</b>, c’est un chiffre que tu veux suivre dans le temps : tractions max, temps sur ${bothUnits('5 km', S.settings)}, détente… Tu la crées une fois, puis tu y notes tes résultats quand tu veux : l’app trace ta courbe et s’en sert pour régler le niveau de tes séances.</p><form data-submit="metricSave" class="stack"><input type="hidden" name="id" value="${m?.id || ''}">
+    <label>Ce qui est mesuré<input name="label" required maxlength="80" value="${m?.label || pre}" placeholder="${bothUnits('Ex. Détente au panier, 40 km vélo…', S.settings)}"></label>
     <div class="grid2"><label>Unité<input name="unit" maxlength="20" value="${m?.unit || ''}" placeholder="reps, kg, s, km, cm…"></label><label>Qu’est-ce qui est mieux ?<select name="dir"><option value="1" ${m?.dir !== -1 ? 'selected' : ''}>Plus c’est haut, mieux c’est</option><option value="-1" ${m?.dir === -1 ? 'selected' : ''}>Plus c’est bas, mieux c’est (temps)</option></select></label></div>
     <label>Activité<select name="activityId"><option value="">Toutes</option>${Object.values(c.activities).map((a) => h`<option value="${a.id}" ${m?.activityId === a.id ? 'selected' : ''}>${a.label}</option>`)}</select></label>
     <b class="small">Ce que ce chiffre montre <span class="tiny muted">(facultatif)</span></b><p class="tiny muted"><em>Coche les qualités qu’il reflète : l’app s’en sert pour estimer ton niveau et choisir tes exercices. Sans rien cocher, la mesure sert juste à suivre ta progression.</em></p><div class="chips">${[...Object.entries(CAPACITIES), ...Object.values(c.categories).map((x) => [x.id, { label: x.label + ' (catégorie)' }])].map(([id, x]) => h`<label class="chip ${caps.has(id) ? 'on' : ''}"><input type="checkbox" class="hidden" name="caps" value="${id}" ${caps.has(id) ? 'checked' : ''} data-change="chipToggle">${x.label}</label>`)}</div>
@@ -262,7 +262,7 @@ function vPerfs() {
     ${groups.size ? [...groups.entries()].map(([mid, list]) => { const m = c.metrics[mid] || { label: mid, unit: '' }; const t = metricTrend(mid, c); const pts = list.filter((p) => !p.unknown && p.value != null).sort((a, b) => a.date - b.date).map((p) => ({ v: p.value })); return h`<div class="card"><div class="row between"><h3>${m.label}</h3><button class="btn sm" data-act="perfAdd" data-id="${mid}">＋</button></div>
       ${m.tiers ? h`<p class="tiny muted">${metricTierText(m)}</p>` : ''}${t ? h`<p class="small">${t.dir > 0 ? '📈' : t.dir < 0 ? '📉' : '➖'} ${t.text}</p>` : ''}${pts.length >= 2 ? lineChart(pts, m.unit) : ''}
       ${list.slice(0, 8).map((p) => h`<div class="item"><div class="grow"><b>${perfText(p, c)}</b> ${tag(({ measured: 'mesuré', declared: 'déclaré', imported: 'importé', session: 'relevé en séance' })[p.source] || p.source, SOURCE_TAG[({ measured: 'mesuré', declared: 'déclaré' })[p.source]] || '')}${p.styles?.length ? h`<div class="tiny muted">${p.styles.map((s) => c.styles[s]?.label || s).join(', ')}</div>` : ''}<div class="tiny muted">${fmtDay(p.date)}${p.note ? ' · ' + p.note : ''}</div></div><button class="btn sm ic" data-act="perfEdit" data-id="${p.id}" aria-label="Modifier">✎</button><button class="btn danger sm ic" data-act="perfDel" data-id="${p.id}" aria-label="Supprimer">✕</button></div>`)}</div>`; })
-      : empty('Aucun résultat noté pour l’instant. Touche « ＋ Noter un résultat » en haut (tractions max, 5 km, suspension…) ou fais les tests guidés de ton bilan physique.')}`;
+      : empty(`Aucun résultat noté pour l’instant. Touche « ＋ Noter un résultat » en haut (tractions max, ${bothUnits('5 km', S.settings)}, suspension…) ou fais les tests guidés de ton bilan physique.`)}`;
 }
 function perfForm(p, metricId) {
   const c = ctx(), mid = p?.metricId || metricId || '', m = c.metrics[mid];
@@ -280,7 +280,7 @@ function perfForm(p, metricId) {
       <label>Styles (plusieurs possibles)</label><div class="chips">${styles.map((s) => h`<label class="chip ${(p?.styles || []).includes(s.id) ? 'on' : ''}"><input type="checkbox" class="hidden" name="styles" value="${s.id}" ${(p?.styles || []).includes(s.id) ? 'checked' : ''} data-change="chipToggle">${s.label}</label>`)}</div>
       <label>Où ?<select name="ctxEnv"><option value="">—</option>${[['salle', '🏢 Salles'], ['falaise', '🌄 Falaises']].map(([k, l]) => { const list = placesOf(ctx().envs, k); return list.length ? h`<optgroup label="${l}">${list.map((e) => h`<option value="${e.id}" ${p?.context?.env === e.id ? 'selected' : ''}>${e.name}</option>`)}</optgroup>` : ''; })}<option value="salle" ${!p?.context?.env && p?.context?.kind === 'salle' ? 'selected' : ''}>En salle (autre)</option><option value="falaise" ${!p?.context?.env && p?.context?.kind === 'falaise' ? 'selected' : ''}>En falaise (autre)</option></select></label>
       <label>Secteur <span class="tiny muted">(falaise, facultatif)</span><input name="ctxSector" maxlength="60" list="sectors-dl" value="${p?.context?.place || ''}"><datalist id="sectors-dl">${[...new Set(placesOf(ctx().envs, 'falaise').flatMap((e) => e.sectors || []))].map((x) => h`<option value="${x}">`)}</datalist></label>`
-      : m ? numberField('value', 'Valeur', p?.value ?? '', { unit: m.unit, step: 'any' }) : ''}
+      : m ? numberField('value', 'Valeur', p?.value == null ? '' : qtyOut(p.value, m.unit, S.settings).v, { unit: qtyOut(0, m.unit, S.settings).u, step: 'any' }) : ''}
     ${m ? h`<label class="chk"><input type="checkbox" name="unknown" ${p?.unknown ? 'checked' : ''}> Je ne sais pas (aucune valeur enregistrée, un test te sera proposé)</label>` : ''}
     <div class="grid2"><label>Date<input type="date" name="date" value="${d.toISOString().slice(0, 10)}" max="${new Date().toISOString().slice(0, 10)}"></label><label>Source<select name="source"><option value="measured" ${p?.source === 'measured' ? 'selected' : ''}>Mesuré (test fait)</option><option value="declared" ${!p || p.source === 'declared' ? 'selected' : ''}>Déclaré (de mémoire)</option></select></label></div>
     <label>Note<input name="note" maxlength="300" value="${p?.note || ''}"></label>
@@ -298,7 +298,7 @@ SUBMIT.perfSave = (f) => {
   const unknown = !!d.unknown;
   let grade = null, value = null;
   if (!unknown && m.kind === 'grade') { grade = gradeSnapshot(c.systems[d.systemId], d.levelId); if (!grade) { toast('Choisis un niveau.'); return; } }
-  if (!unknown && m.kind !== 'grade') { value = d.value === '' ? null : Number(d.value); if (value == null || !Number.isFinite(value)) { toast('Saisis une valeur numérique, ou coche « je ne sais pas ».'); return; } }
+  if (!unknown && m.kind !== 'grade') { value = d.value === '' ? null : qtyIn(String(d.value).replace(',', '.'), m.unit, S.settings); const was = d.id ? item('perf', d.id) : null; if (was && Number.isFinite(was.value) && String(qtyOut(was.value, m.unit, S.settings).v) === String(d.value).replace(',', '.')) value = was.value; /* valeur non touchée : pas d'arrondi ajouté par l'aller-retour lb → kg */ if (value == null || !Number.isFinite(value)) { toast('Saisis une valeur numérique, ou coche « je ne sais pas ».'); return; } }
   putItem('perf', d.id || 'p-' + uid().slice(0, 14), { metricId: d.metricId, value, unknown, unit: m.unit, date, source: d.source, grade, styles: fd.getAll('styles'), context: perfContext(d), note: d.note });
   closeSheet(); buzzOk(); toast(unknown ? 'Noté « je ne sais pas » : un test te sera proposé.' : 'Performance enregistrée'); render();
 };
@@ -498,7 +498,7 @@ ACT.goalWrite = (el) => { S.goalDraft = null; openGoalEntry(el?.dataset?.text ||
 function openGoalEntry(text = '', error = '', localAvailable = false) {
   openSheet(h`<form data-submit="goalAi" class="stack"><h2 style="margin:0">✍️ Mon objectif</h2>
   <p class="small muted">Écris-le comme tu le dirais à un coach. L’assistant en fait une fiche (capacités, mesure, étapes). Tu la relis et la modifies avant de l’enregistrer.</p>
-  <textarea name="text" maxlength="300" rows="3" required placeholder="Ex. « Enchaîner le 6c du dévers avant l’été » ou « Courir 10 km sans m’arrêter »">${text}</textarea>
+  <textarea name="text" maxlength="300" rows="3" required placeholder="${bothUnits('Ex. « Enchaîner le 6c du dévers avant l’été » ou « Courir 10 km sans m’arrêter »', S.settings)}">${text}</textarea>
   ${error ? h`<p class="small warn-t" role="status">${error}</p><p class="tiny muted">Aucun objectif n’a été préparé ni enregistré. Précise ta demande avant de réessayer.</p>` : ''}
   <label class="chk tiny"><input type="checkbox" name="profileConsent">Joindre le résumé de mon profil</label>
   <details class="how mini"><summary>Voir le résumé et son destinataire</summary><p class="tiny">${profileSummary()}</p><p class="tiny muted">Si tu coches cette option, ce résumé est joint à ta demande et transmis au service qui fait fonctionner l’assistant du site : Google ou Cloudflare, selon le réglage choisi par les administrateurs.</p></details>

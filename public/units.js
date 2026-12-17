@@ -43,3 +43,32 @@ export function fmtDistText(text, st) {
   const s = String(text ?? ''); if (!unitsOf(st).imperial) return s;
   return s.replace(/(\d+(?:[.,]\d+)?)\s*km\b/gi, (_, n) => `${fr(Number(n.replace(',', '.')) / KM_PER_MILE)} mi`);
 }
+
+/**
+ * 8.47.0 (C-32) : les exemples écrits en dur (« +2,5 kg », « 10 km en 50 min ») gardent leur unité d'origine et
+ * reçoivent l'équivalent en lb ou en miles quand la personne a choisi « Livres et miles ». En métrique : inchangés.
+ * Entre parenthèses, l'équivalent s'écrit « , soit … » pour ne pas ouvrir une parenthèse dans une autre.
+ */
+export function bothUnits(text, st) {
+  const t = String(text ?? '');
+  if (!unitsOf(st).imperial || !t) return t;
+  const num = (s) => Number(String(s).replace(',', '.'));
+  return t.replace(/(\d+(?:,\d+)?)(?:\s+à\s+(\d+(?:,\d+)?))?\s(kg|km)\b(?!\s*[(,]\s*(?:soit\s+)?\d+(?:,\d+)?(?:\s+à\s+\d+(?:,\d+)?)?\s*(?:lb|mi)\b)/g, (m, a, b, u, at, all) => {
+    const k = u === 'kg' ? LB_PER_KG : 1 / KM_PER_MILE, uo = u === 'kg' ? 'lb' : 'mi';
+    const eq = `${fr(num(a) * k)}${b ? ` à ${fr(num(b) * k)}` : ''} ${uo}`;
+    const before = all.slice(0, at), open = (before.match(/\(/g) || []).length - (before.match(/\)/g) || []).length;
+    if (open <= 0) return `${m} (${eq})`;
+    const next = all.slice(at + m.length).trimStart()[0];
+    return `${m}, soit ${eq}${next && ![')', ',', '.', ';'].includes(next) ? ',' : ''}`;
+  });
+}
+
+/** 8.47.0 (H-13) : valeur saisie dans l'unité affichée (lb, mi) → valeur enregistrée dans l'unité de la mesure (kg, km).
+ * Les autres unités ne changent pas. */
+export function qtyIn(v, unit, st) {
+  const n = Number(v);
+  if (!Number.isFinite(n) || !unitsOf(st).imperial) return n;
+  if (unit === 'kg') return Math.round((n / LB_PER_KG) * 100) / 100;
+  if (unit === 'km') return Math.round(n * KM_PER_MILE * 1000) / 1000;
+  return n;
+}

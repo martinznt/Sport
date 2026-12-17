@@ -1,4 +1,5 @@
 import { comparisonView, advancedUI } from './views-experience.js';
+import { bothUnits } from './units.js';
 import { tip } from './tips.js';
 import { checkCard } from './views-check.js';
 import { proposable } from './sportprefs.js';
@@ -360,7 +361,7 @@ function aimsSummary() {
 const SRC = { profile: 'tiré de ton profil', goal: 'objectif de ton profil', ai: 'écrit avec tes mots (compris par l’assistant)', words: 'écrit avec tes mots', auto: '' };
 function vWhy() {
   const c = CP(), x = ctx(), kind = kindOf(c.sport), climb = isClimb(c.sport);
-  const OTHER = [...(climb ? [['grade', '🧗', 'Réussir une cotation à la fin', 'Ex. un U8 en dévers : échauffement, montée, puis essais.']] : []), ...(sportFamily(c.sport) && sportTargets(c.sport, x).length ? [['target', '🎯', 'Atteindre une performance', TARGET_EX[sportFamily(c.sport)]]] : []), ['surprise', '🎲', 'Surprends-moi', 'Quelque chose de nouveau, ou qui te fait progresser.'], ['none', '🙂', 'Rien de particulier', 'Une séance équilibrée pour ton sport.']];
+  const OTHER = [...(climb ? [['grade', '🧗', 'Réussir une cotation à la fin', 'Ex. un U8 en dévers : échauffement, montée, puis essais.']] : []), ...(sportFamily(c.sport) && sportTargets(c.sport, x).length ? [['target', '🎯', 'Atteindre une performance', bothUnits(TARGET_EX[sportFamily(c.sport)], S.settings)]] : []), ['surprise', '🎲', 'Surprends-moi', 'Quelque chose de nouveau, ou qui te fait progresser.'], ['none', '🙂', 'Rien de particulier', 'Une séance équilibrée pour ton sport.']];
   const aim = OTHER.some(([k]) => k === c.aim) ? c.aim : 'goals';
   let detail = '';
   if (aim === 'grade') {

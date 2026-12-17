@@ -1,4 +1,7 @@
 import { advancedUI, comparisonView } from './views-experience.js';
+import { bothUnits } from './units.js';
+/** 8.47.0 (C-32) : consignes écrites en kg avec l'équivalent en lb si « Livres et miles ». */
+const U2 = (t) => bothUnits(t, S.settings);
 import { tip } from './tips.js';
 import { checkCard, fuelCard } from './views-check.js';
 import { visibleEx, exHidden } from './sportprefs.js';
@@ -682,9 +685,9 @@ export function exerciseSheet(ex, actions = '', session = null) {
     ${exerciseBrief({ ...ex, libId: ex.libId || (lib ? lib.id : '') }, session)}
     ${e.start ? h`<section class="card flat"><b class="small">🧍 Position de départ</b><p class="small" style="margin:.2em 0 0">${e.start}</p></section>` : ''}
     ${cues.length ? h`<section class="card flat"><b class="small ok-t">✅ Le mouvement</b><ul class="clean tight">${cues.map((c) => h`<li>${c}</li>`)}</ul></section>` : ''}
-    ${e.loadHow ? h`<section class="card flat"><b class="small">🏋️ La charge : où la mettre</b><p class="small" style="margin:.2em 0 0">${e.loadHow}</p></section>` : ''}
+    ${e.loadHow ? h`<section class="card flat"><b class="small">🏋️ La charge : où la mettre</b><p class="small" style="margin:.2em 0 0">${U2(e.loadHow)}</p></section>` : ''}
     ${e.bad?.length ? h`<details class="how mini"><summary>⚠️ Erreurs à éviter (${e.bad.length})</summary><ul class="small">${e.bad.map((c) => h`<li>${c}</li>`)}</ul></details>` : ''}
-    ${e.easier || e.harder ? h`<section class="card flat"><b class="small">🎚️ À ton niveau</b>${e.easier ? h`<p class="small" style="margin:.2em 0 0">↘️ <b>Plus facile :</b> ${e.easier}</p>` : ''}${e.harder ? h`<p class="small" style="margin:.2em 0 0">↗️ <b>Plus dur :</b> ${e.harder}</p>` : ''}</section>` : ''}
+    ${e.easier || e.harder ? h`<section class="card flat"><b class="small">🎚️ À ton niveau</b>${e.easier ? h`<p class="small" style="margin:.2em 0 0">↘️ <b>Plus facile :</b> ${U2(e.easier)}</p>` : ''}${e.harder ? h`<p class="small" style="margin:.2em 0 0">↗️ <b>Plus dur :</b> ${U2(e.harder)}</p>` : ''}</section>` : ''}
     <div class="chips">${e.needs?.length ? e.needs.map((k) => h`<span class="chip static">🧰 ${EQUIPMENT[k] || k}</span>`) : h`<span class="chip static">🙌 Sans matériel</span>`}${e.diff ? h`<span class="chip static">📶 ${'●'.repeat(e.diff)}${'○'.repeat(5 - e.diff)}</span>` : ''}${e.minLevel ? h`<span class="chip static">⭐ niveau ${['débutant', 'intermédiaire', 'avancé'][e.minLevel]}</span>` : ''}</div>
     ${raw(anatomySvg({ primary: e.prim || [], secondary: e.sec || [] }))}
     <div class="chips">${g.muscles.prim.map((m) => h`<span class="chip static"><i class="lg p"></i>${m}</span>`)}${g.muscles.sec.map((m) => h`<span class="chip static"><i class="lg s"></i>${m}</span>`)}</div>

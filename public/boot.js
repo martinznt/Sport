@@ -2,7 +2,8 @@
 // qu'une erreur de démarrage n'affiche jamais un écran blanc (écran d'erreur identifiable + réparation).
 (function () {
   var KEY = 'sea:appearance';
-  var DEFAULTS = { mode: 'dark', palette: 'gres', accent: '', shape: 'squircle', radius: 'soft', size: 'm', density: 'normal', motion: 'on', vibe: 'classique', easy: 'off', cb: 'off', big: 'off', contrast: 'off', tint: 'noir' };
+  // 8.47.0 (demande de Martin, 16/12) : sans choix enregistré, le thème suit celui du système (prefers-color-scheme), en direct.
+  var DEFAULTS = { mode: 'auto', palette: 'gres', accent: '', shape: 'squircle', radius: 'soft', size: 'm', density: 'normal', motion: 'on', vibe: 'classique', easy: 'off', cb: 'off', big: 'off', contrast: 'off', tint: 'noir' };
   function load() {
     try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return Object.assign({}, DEFAULTS); }
   }

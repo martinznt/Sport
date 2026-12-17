@@ -170,12 +170,22 @@ ACT.timerMine = (el) => { const x = item('chrono', el.dataset.id); if (!x) retur
 ACT.timerMineDel = async (el) => { const x = item('chrono', el.dataset.id); if (!x || !(await ask(`Retirer « ${x.name} » de tes chronos ?`, { ok: 'Retirer', danger: true }))) return; delItem('chrono', x.id); openSheet(setupBody()); };
 
 /* ───────── En cours ───────── */
+/**
+ * Écran allumé pendant le chrono, selon le réglage « Écran toujours allumé » (activé par défaut). Le navigateur le
+ * libère quand la page est cachée : on le redemande au retour (W3C, Screen Wake Lock API).
+ */
+function timerWake() {
+  if (!T.cfg || !(S.settings.keepAwake || S.settings.handsFree)) return;
+  try { T.wake?.release(); } catch { /* rien */ } T.wake = null;
+  try { navigator.wakeLock?.request('screen').then((w) => { if (T.cfg) T.wake = w; else w.release?.(); }).catch(() => {}); } catch { /* rien */ }
+}
+export function onTimerVisible() { if (T.cfg) timerWake(); }
 export function startTimer(cfg, { onDone } = {}) {
   T.cfg = cfg; T.onDone = onDone || null; T.phases = buildPlan(cfg); T.i = 0; T.paused = 0; T.startedAt = Date.now(); T.lastBeep = -1; T.rounds = 0; T.laps = []; T.capped = false; T.log = []; T.logged = -1;
   let root = $('#itimer');
   if (!root) { root = document.createElement('div'); root.id = 'itimer'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Chrono'); document.body.appendChild(root); }
   document.body.classList.add('noscroll');
-  try { navigator.wakeLock?.request('screen').then((w) => { T.wake = w; }).catch(() => {}); } catch { /* rien */ }
+  timerWake();
   enter(0);
   clearInterval(T.tickId); T.tickId = setInterval(tick, 200);
 }

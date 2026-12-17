@@ -62,7 +62,7 @@ CHG.chatProfile = (el) => { if (provider() !== 'unknown') ls.set(shareKey(), !!e
 INPUT.chatDraft = (el) => { S.chatDraft = el.value; };
 function body() {
   const msgs = S.chat || [];
-  return h`<div class="chat"><div class="row between"><h2>Coach</h2>${msgs.length ? h`<button class="btn sm ghost" data-act="chatClear">Effacer</button>` : ''}</div>
+  return h`<div class="chat"><div class="row between"><h2>Assistant</h2>${msgs.length ? h`<button class="btn sm ghost" data-act="chatClear">Effacer</button>` : ''}</div>
     <p class="tiny muted" data-coach-model style="height:1.4em;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${modelLabel()}">${modelLabel()}</p>
     ${medicalNote()}
     <div class="chat-log" id="chatlog">${msgs.length ? msgs.map((m, i) => h`<div class="msg ${m.role}"><span class="t">${m.content}</span>${m.role === 'assistant' && actionsFor(m).length ? h`<div class="stack" style="margin-top:10px">${actionsFor(m).map((a, k) => h`<button class="btn sm" data-act="chatAction" data-i="${i}" data-k="${k}">${a.label}</button><small class="muted">${a.summary}</small>`)}</div>` : ''}${m.role === 'assistant' ? evidence(m) : ''}</div>`) : h`<p class="small muted">Pose une question ou décris ton envie. Le coach peut proposer une séance et t’aider à utiliser l’app.</p><div class="chips">${IDEAS.map((q) => h`<button type="button" class="chip" data-act="chatIdea" data-q="${q}">${q}</button>`)}</div>`}

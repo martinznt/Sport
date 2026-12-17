@@ -38,7 +38,7 @@ import { searchAdmin } from './server/admin-search.js';
 import { cleanExternal, externalOf } from './public/external.js';
 import { stravaRoute } from './server/strava.js';
 
-const APP_VERSION = '8.46.0';
+const APP_VERSION = '8.47.0';
 const SESSION_DAYS = 365;           // on reste connecté 1 an (renouvelé à l'usage)
 const PBKDF2_ITERATIONS = 100000;   // maximum autorisé sur Workers
 const DAY = 86400000;
@@ -458,7 +458,7 @@ async function handleApi(request, env, url) {
   }
   if (maint.on && !['/api/auth/login', '/api/auth/logout', '/api/auth/me', '/api/push/key', '/api/push/message'].includes(p)) {
     const a = await authenticate(request, env);
-    if (!(await mayEnter(env, maint, a, !!env.EDIT_PASSWORD))) return json({ ok: false, error: maint.message, maintenance: true, message: maint.message, since: maint.since, signedIn: !!a, needsAdminPassword: !!a?.user.isAdmin && !!env.EDIT_PASSWORD }, 503, { 'Cache-Control': 'no-store' });
+    if (!(await mayEnter(env, maint, a, !!env.EDIT_PASSWORD))) return json({ ok: false, error: maint.message, maintenance: true, message: maint.message, since: maint.since, signedIn: !!a, needsAdminPassword: false }, 503, { 'Cache-Control': 'no-store' });
   }
   // Contenu modifié par les administrateurs pour tous les comptes : lisible par tout le monde (même sans compte).
   if (p === '/api/global' && m === 'GET') return globalList(env, await viewerOf(request, env));

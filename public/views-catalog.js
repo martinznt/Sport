@@ -118,7 +118,7 @@ const SPORT_ORDER = ['climbing_boulder', 'climbing_route', 'calisthenics', 'cond
 const catLine = (r) => h`<button class="setrow" data-act="catOpen" data-id="${r.entry.id}"><span class="sic">${r.entry.emoji}</span><span class="grow"><b>${r.entry.name}</b><small>${r.entry.gen ? `${['débutant', 'intermédiaire', 'avancé'][r.entry.level]} · ${r.entry.ex.filter((x) => !x.block).length} exercices ciblés` : `${r.entry.minutes} min · ${r.entry.why.split(/[.:]/)[0]}`}</small></span><span class="chev">›</span></button>`;
 function catRows(g) {
   const list = [...g.filter((r) => !r.entry.gen), ...g.filter((r) => r.entry.gen)], top = list.slice(0, 6), rest = list.slice(6);
-  return h`<div class="setmenu">${top.map(catLine)}</div>${rest.length ? h`<details class="how mini"><summary>Voir les ${rest.length} autres séances</summary><div class="setmenu">${rest.map(catLine)}</div></details>` : ''}`;
+  return h`<div class="setmenu">${top.map(catLine)}</div>${rest.length ? h`<details class="how mini"><summary>${rest.length > 1 ? `Voir les ${rest.length} autres séances` : 'Voir l’autre séance'}</summary><div class="setmenu">${rest.map(catLine)}</div></details>` : ''}`;
 }
 /** Carnet : sport → niveau → séances (lignes compactes). */
 function bookView(list) {
