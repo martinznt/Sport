@@ -13,13 +13,12 @@ non refait) ; **H** = hypothèse.
 
 - **Tests (V)** : `npm run check` OK ; `npm test` OK (133 fichiers, 1 093 lignes « ✓ », code de sortie 0) ; tests navigateur
   des lots 1, 3, 4 et 5 relancés à part : 6, 12, 13 et 10 étapes, tous verts. Suite navigateur complète
-  (`npm run test:e2e`, 41 fichiers) : résultat au §5.
+  (`npm run test:e2e`, 41 fichiers) : code 0 ; CI GitHub de `df88b71` : réussie (§5).
 - **Rendu à 360 × 800 (V)** : 84 adresses visitées avec un compte membre et un compte admin, sur l'ancien et le nouveau SHA :
   0 erreur JavaScript, 0 page qui déborde en largeur. Avec axe-core (contraste et taille des cibles), en thème clair
   puis sombre : **0 problème sur 84 pages × 2 thèmes**.
 - **Constats « corrigé »** : 48 dans `CONSTATS.md` (C-01 à C-52 et H-13, sans C-12, C-14, C-26, C-39, C-43 et C-53, qui sont
-  « vérifiés », « sans changement » ou « fermés »). Pour les 48, le test du dépôt a été relancé et il est vert ; pour C-50,
-  voir le §5. En plus, 33 ont été contrôlés à l'écran par moi (C-29 seulement en partie). 5 ont été vérifiés en lisant le
+  « vérifiés », « sans changement » ou « fermés »). Pour les 48, le test du dépôt a été relancé et il est vert. En plus, 33 ont été contrôlés à l'écran par moi (C-29 seulement en partie). 5 ont été vérifiés en lisant le
   code (sources C-44 à C-48). 10 ne sont confirmés que par le test (C-05, C-36 à C-38, C-40 à C-42, C-49, C-50, H-13) (§2).
 - **Nouveaux constats** : 5 détails (P2) et 2 hypothèses (§3). Aucun P0, aucun P1.
 - **Le vrai site en ligne n'a pas pu être ouvert** : le réseau de cette session refuse l'adresse
@@ -78,7 +77,7 @@ des lots (`recontrole/constats.mjs`, résultats dans `recontrole/constats-result
 | C-22 importer une activité | `verif-lot3-e2e` ✓ | Records : raccourci « Importer une activité… Dans Paramètres › Données » ; Données : « Applications connectées » | V |
 | C-24, C-25 bilan, analyse, capacités dans Progrès | `verif-lot3-e2e` ✓ | redirections vers `#/progress/bilan`, `/analyse`, `/map`, `/understand` | V. Remarque N-05 |
 | C-26 icône de l'appli dans l'administration | `verif-lot3-e2e` ✓ | « 🖼️ Icône de l'appli » dans Modifier le site (admin) | V. Reste un texte trompeur : N-05 |
-| C-27 CI rouge | relancée par GitHub | runs « Tests » réussis sur `0e329e1`, `a4fcfc9`, `fcd9526` (V, API GitHub). Run de `df88b71` : voir §5 | V |
+| C-27 CI rouge | `admin-une-page-e2e` ✓ dans la suite complète | runs « Tests » réussis sur `0e329e1`, `a4fcfc9`, `fcd9526` et `df88b71` (V, API GitHub) | V |
 | C-28, C-29 couleurs d'état et éditeur Organiser | `verif-lot4-e2e` ✓ | axe 0 sur les 84 pages ; l'éditeur Organiser n'a pas été passé à axe par moi | V par le test, V en partie à l'écran |
 | C-30 remise à l'origine pour tous | `verif-lot3-e2e` ✓ | bouton visible pour l'admin, absent pour un membre | V |
 | C-31 virgule | `verif-lot4-e2e` ✓ | « 132,3 lb », « 181,4 lb » | V |
@@ -87,7 +86,7 @@ des lots (`recontrole/constats.mjs`, résultats dans `recontrole/constats-result
 | C-36 à C-42 contenu des séances prêtes | `verif-lot2.test` ✓ | non refait à l'écran | V par le test seulement |
 | C-44 à C-48 sources | `verif-lot2.test` ✓ | dans le code : PMID 40623829 (`checksession.js`), 41843416, 17414804, 8897392, 19127177 (`sources.js`) ; plus de « galaxus » ; 0 lien en http | V (code lu) |
 | C-49 lien DOI | `verif-lot2.test` ✓ | DOI présent dans `sources.js` ; lien non ouvert (doi.org non autorisé ici) | H pour le lien lui-même |
-| C-50 test du journal en lb | dans `npm run test:e2e` (`help-units-e2e`) | — | voir §5 |
+| C-50 test du journal en lb | `help-units-e2e` ✓ (les deux étapes) | — (c'est un test) | V |
 | C-51 anglais caché | `verif-lot4-e2e` ✓ | aucune option « English » dans Affichage | V |
 | C-52 un seul nom « Assistant » | `verif-lot4-e2e` ✓ | la fenêtre s'appelle « Assistant » | V, mais pas partout : N-03 |
 | H-13 saisie d'un record en lb | `verif-lot4-e2e` ✓, `verif-lot4-units.test` ✓ | non refait à l'écran | V par le test seulement |
@@ -127,7 +126,9 @@ Hypothèses (à prouver) :
 
 ## 5. Suite navigateur complète et CI
 
-<!-- RESULTAT_E2E -->
+- `npm run test:e2e` (41 fichiers enchaînés, relancé ici sur `df88b71`, Chromium, 360 px dans les tests) : **code de sortie 0**, 356 lignes « ✓ », aucune erreur (V). Le test « glisser un bloc au doigt » (C-27) passe.
+- C-50 : l'étape ajoutée « l'écran du journal montre vraiment 220,5 lb, sans kg » passe ; l'ancienne étape est gardée et passe aussi (V).
+- CI GitHub « Tests » sur `df88b71` (run 50035944256) : **réussie** (V, API GitHub).
 
 ## 6. Non vérifié (et pourquoi)
 
