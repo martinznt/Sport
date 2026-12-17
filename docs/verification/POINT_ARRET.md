@@ -59,9 +59,10 @@ LOT 6 : branche claude/verif-sport-lot6. UNE seule demande de fusion (règle de 
     « Disallow: / ». Tests : verif-lot6-s4.test.mjs (8), verif-lot6-captcha-e2e.mjs (3). Doc : COMPTES_ET_ROBOTS.md.
     Les comptes de test sont vérifiés par défaut (tests/helpers.mjs, tests/server.mjs), sauf makeEnv({ noAutoVerify: true }).
   - Version 8.49.0 (4 endroits) + nouveautés. npm run check et npm test : code 0 (V).
-Prochaine action exacte : attendre la fin de `npm run test:e2e` (sortie : scratchpad/e2e6.txt) ; si code 0 : ouvrir
-  UNE demande « ✅ À FUSIONNER — Lot 6 … » (base main) avec gh api REST, attendre les contrôles GitHub verts, rapport au fil.
-  Si un test échoue : le corriger (sans affaiblir), relancer ce test puis la suite.
+Suite complète npm run test:e2e : code 0 (16 min, V). Demande ouverte : https://github.com/martinznt/Sport/pull/50
+  « ✅ À FUSIONNER — Lot 6 … », contrôles GitHub test, Workers Builds, Cloudflare Pages : verts sur 3d90244 (V).
+Prochaine action exacte : RIEN, sauf si Martin ou le fil demandent une correction : l'ajouter à la n° 50 (même branche),
+  refaire npm test, les tests navigateur liés et la suite complète, puis vérifier les contrôles GitHub.
 
 À FAIRE PAR MARTIN (détails : docs/verification/COMPTES_ET_ROBOTS.md, partie 3)
   1. Turnstile (gratuit) : dash.cloudflare.com → Turnstile → Add widget (domaine du site, mode Managed) → noter Site Key et
