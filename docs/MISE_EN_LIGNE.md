@@ -24,13 +24,41 @@ will default to the default branch of your git repository, but this can be chang
 
 Tant que ce réglage n'est pas fait, chaque fusion dans `main` continue de mettre le site en ligne (comme avant).
 
-## Approuver une mise en ligne (Martin)
+## Approuver une mise en ligne (Martin, dans le site)
 
-1. Ouvrir la demande « 🚀 Mettre en ligne » que Claude prépare (elle résume la grosse mise à jour).
-2. Si besoin, essayer d'abord l'adresse d'essai de `main` donnée dans la demande.
-3. Appuyer sur **Merge pull request**, puis **Confirm merge**. Le vrai site change quelques minutes après.
+Décision de Martin (17/12/2026, 19 h) : « quand une PR est fusionnée, le site ne se met pas directement à jour ; l'admin
+le reçoit dans ses réglages avec une notification, pour mettre en ligne ou annuler une mise à jour qui a un problème ».
 
-Revenir en arrière : fusionner une demande qui remet `en-ligne` à la version d'avant (Claude la prépare sur demande).
+1. Quand `main` a une version nouvelle **et** que ses tests GitHub sont réussis, chaque administrateur reçoit (au plus
+   10 minutes après) la notification « 🚀 Nouvelle version prête », une seule fois par version.
+2. Elle ouvre **Paramètres › Administration › Données et sauvegardes › 🚀 Mises en ligne** : version en ligne, version
+   prête, état des tests et liste des changements.
+3. **Mettre en ligne** (avec confirmation) avance `en-ligne` jusqu'à cette version. Refusé si les tests ne sont pas
+   réussis ou si `main` a changé entre-temps. Cloudflare met le vrai site à jour quelques minutes après.
+4. **Annuler la dernière mise en ligne** (avec confirmation) remet `en-ligne` à la version d'avant. L'historique permet
+   aussi de revenir à une version plus ancienne déjà mise en ligne depuis cette page.
+
+Code : `server/release.js`, `public/views-release.js`, routes `/api/admin/release*` (rôle administrateur « technique »).
+Tests : `tests/release.test.mjs`, `tests/release-e2e.mjs`.
+
+### Clé à créer une fois (Martin)
+
+Le site parle à GitHub avec une clé secrète `RELEASE_TOKEN`, rangée chez Cloudflare (jamais dans le code ni envoyée
+aux téléphones). Tant qu'elle manque, la page affiche ces étapes et rien ne peut être mis en ligne depuis le site.
+
+1. GitHub › Settings › Developer settings › Personal access tokens › **Fine-grained tokens** › Generate new token.
+2. Repository access : **Only select repositories** › `martinznt/Sport`.
+3. Permissions : **Contents : Read and write** (lire les branches, avancer `en-ligne`) et **Actions : Read-only**
+   (lire le résultat des tests). Mettre une date d'expiration.
+4. Cloudflare › Workers & Pages › seances-entrainement › Settings › Variables and Secrets › Add : type **Secret**, nom
+   `RELEASE_TOKEN`, valeur = la clé.
+
+Source des droits : liste officielle des routes permises aux clés fine-grained, dépôt github/docs,
+`src/github-apps/data/fpt-2022-11-28/fine-grained-pat-permissions.json` (lu le 17/12/2026) : `PATCH /git/refs/{ref}` et
+`GET /branches/{branch}` = Contents ; `GET /actions/runs` = Actions (lecture). La route « check-runs » n'y figure pas,
+d'où l'usage de `actions/runs`.
+
+Sans clé, une mise en ligne reste possible à la main sur GitHub : demande « 🚀 Mettre en ligne » de `main` vers `en-ligne`.
 
 ## À savoir (hypothèse à vérifier)
 

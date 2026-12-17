@@ -139,7 +139,7 @@ export async function notifyType(env, type, { userIds = null, fetchFn = fetch, l
   let targeted = 0;
   for (const s of rows) {
     // Une annonce de l'administrateur va aux appareils qui veulent les nouveautés.
-    if (!wants(s, type === 'announce' ? 'update' : type) || (userIds && !userIds.includes(s.user_id))) continue;
+    if (!wants(s, type === 'announce' ? 'update' : type === 'release' ? 'admin' : type) || (userIds && !userIds.includes(s.user_id))) continue;
     targeted++;
     await q(env, 'INSERT INTO push_updates(notice_id,endpoint,user_id,pending,created_at,updated_at) VALUES(?,?,?,?,?,?)', notice, s.endpoint, s.user_id, type, now, now).run();
   }
@@ -309,6 +309,7 @@ async function notificationMessage(env, endpoint, userId, tz, now = Date.now()) 
     return { title: `${d.emoji || '📣'} ${d.title || 'Annonce'}`, body: String(d.body || '').slice(0, 180), url: '/?news=1#/home/dash', silent };
   }
   if (pending === 'update') return { title: 'Mes séances : nouvelle mise à jour', body: 'Ouvre l’app pour voir les nouveautés. Tu peux passer la visite.', url: '/?news=1#/home/dash', silent };
+  if (pending === 'release') return { title: '🚀 Nouvelle version prête', body: 'Elle a passé les tests. À toi de la mettre en ligne : Paramètres › Administration › Mises en ligne.', url: '/#/settings/release', silent };
   if (pending === 'admin') return { title: 'Nouvelle proposition 📬', body: 'Quelqu’un propose une idée pour l’app. À valider dans Paramètres › Administration.', url: '/?news=1#/home/dash', silent }; // la boîte 🔔 : une notification par idée, qui mène à l'endroit concerné
   if (pending === 'reply' && userId) {
     const r = await q(env, "SELECT label,reply FROM proposals WHERE user_id=? AND status='done' ORDER BY reviewed_at DESC LIMIT 1", userId).first();
