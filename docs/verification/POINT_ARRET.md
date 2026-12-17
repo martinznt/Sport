@@ -19,7 +19,15 @@ Lot 5 : branche claude/verif-sport-lot5 (partie de lot4, lot 4 fusionné dedans)
   tests/verif-lot5-e2e.mjs (10 étapes). Chacun a échoué avant la correction, puis passé.
   tests/gemini-workflows.test.mjs adapté : le chat ne passe plus par Gemini (choix de Martin, option A) ; les essais Gemini
   (budget, réserve, changement de modèle) passent par /api/ai/goal, toujours vérifiés.
-Prochaine action exacte : quand la suite complète du lot 4 est verte → PR lot 4 ; puis dans /home/user/sport-lot5 :
+  Tests navigateur adaptés à la règle du lot 5 (rien d'affaibli) : navigation-coach-e2e (texte « indisponible pour le moment »
+  aligné dans l'app, test inchangé) ; assistant-ui-e2e : les 2 étapes « Gemini coach » vérifient maintenant que le chat passe par
+  Cloudflare et jamais par Google, avec les mêmes contrôles (destinataire nommé, profil joint seulement si la case est cochée,
+  raisonnement du modèle jamais affiché, choix de A jamais imposé à B). Seul contrôle disparu : « profil décoché par défaut
+  pour Gemini » (Gemini n'est plus utilisé pour le chat ; pour Cloudflare la case est cochée par défaut, comme déjà dans main).
+  Aide sans IA rendue plus exigeante : une réponse écrite n'est reprise que si elle couvre 2 mots utiles sur 3 ; les mots
+  courants (passer, changer, ajouter, donner…) sont ignorés (tests ajoutés, échouaient avant).
+Lot 4 : FINI, PR https://github.com/martinznt/Sport/pull/46 (suite complète du lot 4 : code 0).
+Prochaine action exacte : dans /home/user/sport-lot5 :
   npm run check ; npm test ; FONTCONFIG_FILE=…/fc/fonts.conf npm run test:e2e ; si vert → PR lot 5 ; rapports.
   (Si la session a redémarré : la police DejaVu seule se refait avec un fonts.conf qui ne liste que /usr/share/fonts/truetype/dejavu.)
 Rapports au fil session_015fMnwPBnjTVCmJEVzRbHvc : ÉCHEC d'envoi (« session introuvable ») ; tout est dans les PR et ce fichier.
@@ -60,3 +68,4 @@ Reprises programmées (heure de Paris) : 16/12 23 h 13 ; 17/12 1 h 13, 1 h 53, 3
 - (lot 3) Veux-tu l'ordre des groupes de l'Administration comme dans le Livre de recettes ? (laissé comme avant)
 - (lot 4) Calcul des disques : veux-tu aussi des disques en livres (45, 35, 25, 10, 5, 2,5 lb) quand « Livres et miles » est choisi ?
 - (lot 5) Les limites 20 questions / 10 min et 80 / jour te conviennent-elles ? Et l'assistant ouvert aux invités pour l'aide sans IA ?
+- (lot 5) Pour l'assistant IA de Cloudflare, la case « Envoyer au coach le résumé de mon profil » est cochée par défaut (déjà le cas dans main). La veux-tu décochée par défaut ?
