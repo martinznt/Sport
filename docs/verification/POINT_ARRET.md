@@ -9,6 +9,7 @@ Lot 4 : branche claude/verif-sport-lot4 (partie de lot3) ; version 8.47.0
 Fait lot 4 : rôle admin attaché au compte (A1 : entre pendant la mise à jour sur tous ses appareils, sans mot de passe administrateur ;
   seul autre endroit qui le redemandait : l'écran de mise à jour — corrigé ; l'activation du rôle reste une seule fois par compte) ;
   écran allumé (déjà activé par défaut ; le chrono respecte maintenant le réglage et le redemande au retour sur l'appli) ;
+  thème par défaut = celui du système (demande de Martin reçue par le fil « Vérifier le site Sport », 16/12 21 h 50) ;
   C-08, C-16, C-52 (Assistant), C-28, C-29, C-31, C-32, C-33, C-34, C-35, C-50, C-51, H-13 ; « Charges max estimées » en lb.
 Tests ajoutés : tests/verif-lot4.test.mjs (serveur), tests/verif-lot4-e2e.mjs (12 étapes), tests/verif-lot4-units.test.mjs ;
   étape ajoutée dans tests/help-units-e2e.mjs (C-50).
