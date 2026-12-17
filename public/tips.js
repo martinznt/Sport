@@ -9,7 +9,7 @@ import { ACT } from './state.js';
 
 export const TIPS = {
   express: 'La séance la plus rapide : touche ton sport, puis « Commencer ». Durée et lieu : ceux de ta dernière séance de ce sport.',
-  create: '« Créer une séance » remplit tout d’après ton profil (sport, lieu, durée, zones à ménager) : tu choisis seulement le but du jour. Tu peux tout changer ensuite.',
+  create: '« ＋ Créer une séance » ouvre toujours le même choix : vite (express, séance du jour), avec l’app (pas à pas, sur mesure, avec tes mots), à partir d’une séance, ou toi-même. L’app remplit d’après ton profil ; tu peux tout changer ensuite.',
   'goal-finder': 'Un objectif précis (un niveau, un chiffre, une figure, une régularité) permet à l’app d’orienter tes séances et de suivre ta progression. Le guide le calcule depuis tes propres valeurs.',
   envies: 'Tes envies générales (progresser, être plus fort, plus d’endurance…) orientent les séances proposées. Un objectif précis, lui, a une cible et une date.',
   'cp-aim': 'Le but de la séance d’aujourd’hui. Sans choix, la séance est équilibrée d’après tes objectifs.',

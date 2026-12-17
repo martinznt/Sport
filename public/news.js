@@ -261,6 +261,11 @@ export const NEWS = [
     ['profile','goals','[data-act=goalFinder]','🧭 Trouver mon objectif','3 étapes : ce que tu veux, ton point de départ, puis des objectifs calculés depuis tes valeurs.'],
     ['','','','❔ Les bulles « ? »','À côté de certains titres, un « ? » explique en une phrase à quoi ça sert. Niveau d’aide « Aucun » les retire.'],
   ] },
+  { v:'8.52.0', date:'2026-12-17', title:'Un seul bouton pour créer une séance, un accueil plus court', why:'Créer une séance avait six noms différents et pas le même choix selon la page. Maintenant : un bouton, le même choix partout, rangé en 4 groupes.', steps:[
+    ['home','dash','[data-home-block=create] [data-act=newChoose]','＋ Créer une séance','Le même bouton sur l’Accueil, dans Séances et dans le Journal. Il ouvre toujours le même choix : Vite, Avec l’app, Partir d’une séance, Moi-même.'],
+    ['','','','⚡ Séance express','Elle est dans « ＋ Créer une séance » › Vite, avec la séance du jour.'],
+    ['home','dash','[data-home-block=shortcuts]','🏠 Un accueil plus court','Au plus 7 blocs : ta prochaine séance, créer une séance, tes raccourcis. Le reste est dans « Tout l’accueil ».'],
+  ] },
   { v:'8.50.0', date:'2026-12-17', title:'Ton corps en livres et en pouces, un assistant bien nommé', why:'Les petits détails trouvés au contrôle final sont corrigés.', steps:[
     ['profile','body','','⚖️ Poids et taille dans ton unité','Avec « Livres et miles », Mon corps se remplit en livres et en pouces ; l’autre unité est rappelée juste dessous.'],
     ['','','header.top [data-act=coachOpen]','💬 « Assistant » écrit en haut','Le bouton 💬 en haut de chaque page porte maintenant son nom : Assistant.'],

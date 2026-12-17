@@ -54,7 +54,7 @@ export function vHome() {
   if (S.sub.home === 'setup') return vSetup();
   const sub = S.sub.home === 'cal' ? 'cal' : 'dash';
   if (sub === 'cal') return h`${subHead('homeSub', 'dash', 'Accueil', '📅 Planning')}<p class="tiny muted pagehelp">Touche un jour pour planifier une séance (avec son heure) ou un événement important. En dessous : ta semaine proposée automatiquement, un objectif daté, tes disponibilités, une pause, l’abonnement agenda.</p>${vCalendar()}`;
-  return h`${reinstallCard()}${vDash()}`;
+  return vDash();
 }
 /** Après « Enregistrer » : ce que la séance change pour la suite (15 min), sur l'accueil. */
 function loopCard() {
@@ -63,10 +63,30 @@ function loopCard() {
 }
 function simpleHome() {
   const date = ymd(new Date());
-  // S-ORG3 (11/12) : l'accueil simple garde l'essentiel, sans doublons : séance express (remplace « Que faire
-  // aujourd'hui ? » et « Express 10 minutes »), ce qui est prévu aujourd'hui, UNE carte pour créer, planifier ou
-  // raconter. Le reste (conseils, progression, commandes) est derrière « Tout l'accueil : conseils, progression, commandes ».
-  return h`${hero()}${loopCard()}${resumeCard()}${expressCard()}${setupCard() || startCard(setupDone())}${agendaDayCards(date)}${activeProgram() ? programCard() : ''}${creationChoices()}${agendaActions(date)}${questionCard()}${installCard()}<button class="btn ghost" data-act="homeDetails">Tout l’accueil : conseils, progression, commandes</button>`;
+  // Rangement n° 2 (§3.2, plan validé par Martin le 17/12) : au plus 7 blocs. Bonjour · ce qui est en cours · Ma prochaine
+  // séance · ＋ Créer une séance · Pour commencer (une seule carte : bienvenue, petite question ou premiers pas) · Installer
+  // l'application (tant qu'elle ne l'est pas) · Mes raccourcis, avec « Tout l’accueil ». Rien n'est supprimé : la séance express est dans « ＋ Créer une séance » › Vite,
+  // les autres cartes dans « Tout l’accueil » et le Planning.
+  const B = (id, body) => (body ? h`<div class="home-block" data-home-block="${id}">${body}</div>` : '');
+  const now = h`${loopCard()}${resumeCard()}${reinstallCard()}`;
+  // Une seule carte à la fois : la bienvenue, sinon la petite question (elle complète le profil d'un toucher), sinon le
+  // rappel « profil incomplet », puis les premiers pas. Les autres restent dans « Tout l’accueil ».
+  const welcome = item('config', 'main')?.setupLater ? '' : setupCard();
+  const begin = welcome || questionCard() || setupCard() || startCard(setupDone());
+  return h`${B('hero', hero())}${B('now', String(now).trim() ? now : '')}${B('next', nextCard(date))}${creationChoices()}${B('begin', begin)}${B('install', installCard())}${B('shortcuts', shortcutsCard())}`;
+}
+/** « Ma prochaine séance » : la première chose prévue aujourd'hui (ou le programme), le reste est dans le Planning. */
+function nextCard(date) {
+  const cards = agendaDayCards(date), prog = activeProgram() ? programCard() : '';
+  const more = cards.length > 1 ? h`<button class="btn sm ghost" data-act="topCal">📅 Planning (${cards.length - 1} de plus aujourd’hui)</button>` : '';
+  if (cards.length) return h`<section class="card stack"><h3 style="margin:0">📅 Ma prochaine séance</h3>${cards[0]}${more}</section>`;
+  if (prog) return prog;
+  return h`<section class="card stack"><h3 style="margin:0">📅 Ma prochaine séance</h3><p class="small muted">Rien de prévu aujourd’hui.</p>${agendaActions(date)}</section>`;
+}
+/** « Mes raccourcis » : les pages qu'on ouvre le plus, un toucher chacune (4 choix), et « Tout l’accueil » (le reste). */
+function shortcutsCard() {
+  const b = (act, ic, t, id = '') => h`<button class="btn" data-act="${act}" ${id ? raw(`data-id="${id}"`) : ''}><span aria-hidden="true">${ic}</span> ${t}</button>`;
+  return h`<section class="card stack"><h3 style="margin:0">Mes raccourcis</h3><div class="grid2">${b('goLib', '📚', 'Mes séances')}${b('topCal', '📅', 'Planning')}${b('goProgressTop', '📈', 'Progrès')}${b('timerOpen', '⏱', 'Chrono')}</div><button class="btn ghost" data-act="homeDetails">Tout l’accueil : conseils, progression, commandes</button></section>`;
 }
 ACT.homeSimple = () => { S.homeDetails = false; render(); };
 ACT.homeDetails = () => { S.homeDetails = true; render(); };
@@ -97,7 +117,7 @@ function vDash() {
     ? h`<button class="qa pri" data-act="${act}" ${id ? raw(`data-id="${id}"`) : ''}><span class="qi">${ic}</span><span class="qt"><b>${title}</b><small>${sub}</small></span><span class="qgo" aria-hidden="true">▶</span></button>`
     : h`<button class="qa" data-act="${act}" ${id ? raw(`data-id="${id}"`) : ''}><span class="qi">${ic}</span><b>${title}</b><small>${sub}</small></button>`);
   const safe = (b) => () => BLOCK_VIEWS[b]();
-  return h`${!advancedUI() && S.homeDetails ? h`<button class="btn ghost" data-act="homeSimple">‹ Revenir à l’accueil simple</button>` : ''}${resumeCard()}${setupCard()}${installCard()}
+  return h`${!advancedUI() && S.homeDetails ? h`<button class="btn ghost" data-act="homeSimple">‹ Revenir à l’accueil simple</button>` : ''}${reinstallCard()}${resumeCard()}${setupCard()}${installCard()}
     ${loopCard()}
     ${impactCard()}
     <div class="${S.lay?.page === 'home' ? '' : 'home-grid'}">${composePage('home', {

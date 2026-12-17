@@ -51,8 +51,8 @@ export const SETTINGS_INDEX = [
 /** Fonctions de l'app (onglets, rubriques, outils). act = action à lancer ; to = page/sous-page. */
 export const FEATURE_INDEX = [
   E('feature', '🎯', 'Séance du jour', 'Accueil', '', 'generer seance aujourd hui proposer creer', { act: 'genOpen' }),
-  E('feature', '✨', 'Créer une séance', 'Séances', '', 'creer generer sur mesure format parties echauffement etirements duree objectif guide composer structurer escalade', { act: 'cpResume' }),
-  E('feature', '＋', 'Nouvelle séance', 'Séances', '', 'creer ajouter seance main coller', { act: 'newChoose', to: 'library/home' }),
+  // Rangement n° 2 : un seul nom, « Créer une séance », qui ouvre le même choix partout (anciens mots gardés pour la recherche).
+  E('feature', '＋', 'Créer une séance', 'Séances', '', 'creer generer nouvelle seance ajouter main coller sur mesure format parties echauffement etirements duree objectif guide composer structurer escalade express', { act: 'newChoose', to: 'library/home' }),
   E('feature', '📋', 'Mes séances', 'Séances', 'library/seances', 'seances enregistrees liste modeles archives', {}),
   E('feature', '🧩', 'Mes phases', 'Séances', 'library/phases', 'phases moments echauffement spray wall no foot elastiques routine', {}),
   E('feature', '⇅', 'Trier et filtrer mes séances', 'Séances', 'library/seances', 'trier filtrer lieu salle sport style categorie forme duree intense douce ranger classer', { sel: '[data-act=sfOpen]' }),
