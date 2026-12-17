@@ -14,3 +14,7 @@ Reprises programmées (heure de Paris) : 17/12 19 h 13, 21 h 13, 23 h 13 ; 18/12
 1. Lancer l'audit complet local sur Chromium (3 tailles × 2 thèmes × 3 rôles) : `AUDIT_MOTEUR=chromium AUDIT_TAILLE=telephone node scripts/audit/audit-complet.mjs`.
 2. Contrôle croisé réglages personne / défauts admin (Recettes d'abord), puis styles × thèmes (Livre / Fiche / Papier).
 3. Écrire `docs/verification/AUDIT_UTILISATEUR.md`, corriger les défauts prouvés (test qui échoue d'abord), ouvrir UNE demande « ✅ À FUSIONNER » par dépôt.
+
+## Mise à jour 17/12 22 h 30 (Paris) — tout est fait côté code
+- V : correctifs de contraste poussés ; main fusionné ; `npm test` vert ; rapport `AUDIT_UTILISATEUR.md` et `QUESTIONS_MARTIN.md` écrits.
+- Prochaine action : vérifier GitHub vert ; ouvrir la demande « ✅ À FUSIONNER » (gh sans jeton valide). Ne rien fusionner.
