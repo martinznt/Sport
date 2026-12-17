@@ -28,7 +28,16 @@ Lot 5 : branche claude/verif-sport-lot5 (partie de lot4, lot 4 fusionné dedans)
   courants (passer, changer, ajouter, donner…) sont ignorés (tests ajoutés, échouaient avant).
 Lot 4 : FINI, PR https://github.com/martinznt/Sport/pull/46 (suite complète du lot 4 : code 0).
 Lot 5 : FINI, PR https://github.com/martinznt/Sport/pull/47 (suite complète du lot 5, 41 fichiers : code 0 ; check et npm test OK).
-TOUT EST FINI (lots 2 à 5). Ordre de fusion : #43, #44, #45, #46, #47. Prochaine action : rien (attendre la relecture).
+Relecture de nuit (docs/verification/RELECTURE_NUIT.md, demande #48) : P1 à corriger avant de fusionner les lots 3 à 5
+  (message du fil « Vérifier le site Sport », 17/12 7 h 45 ; #43 et #44 fusionnés dans main à 6 h 41 UTC, V).
+  Fait : main fusionnée dans lot 3 ; R3-01 plan de l'assistant (server/assistant.js APP_MAP) au nouveau rangement +
+  tests/verif-lot3-appmap.test.mjs (échouait avant, V) ; R3-02 recherche : Records, Mon analyse, Mon bilan, Mes mesures
+  affichent « Progrès » ; R3-03 description du rôle technique ; « Mes phases » ajoutée à la recherche ;
+  R4-01 lien node_modules retiré du dépôt (git rm --cached) et .gitignore « node_modules » sans barre ;
+  R4-03 décision A1 de Martin citée dans CONSTATS.md. Lot 4 et lot 5 ont suivi (fusion de la branche d'avant).
+  R3-04 (groupe vide « Comprendre mes conseils ») : laissé (lié aux mises en page enregistrées ; rien ne s'affiche) — P2.
+Prochaine action exacte : suites complètes npm run test:e2e des lots 3, 4, 5 (l'une après l'autre), contrôles GitHub verts,
+  mise à jour des demandes #45, #46, #47, rapport au fil.
 Rapports au fil session_015fMnwPBnjTVCmJEVzRbHvc : ÉCHEC d'envoi (« session introuvable ») ; tout est dans les PR et ce fichier.
 Reprises programmées (heure de Paris) : 16/12 23 h 13 ; 17/12 1 h 13, 1 h 53, 3 h 13, 5 h 13, 6 h 55, 7 h 13, 9 h 13, 11 h 13, 11 h 57, 13 h 13.
 ```
