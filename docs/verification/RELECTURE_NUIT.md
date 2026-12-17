@@ -28,7 +28,7 @@ Repères : **V** = vérifié (commande lancée ou code lu) ; **R** = rapporté (
 |---|---|---|---|
 | Sport lot 1 | `claude/verif-sport-lot1` (`89fea967271c87260503b27b8b639cc632d36e5c`) | Demande n° 43 « ✅ À FUSIONNER » depuis 21 h 47 | **Oui, 22 h 02 : 0 P0, 0 P1, 4 P2** |
 | Sport lot 2 | `claude/verif-sport-lot2` (`c8883063e23fbaae513b37ba1ee3df21da51f310`) | n° 44 « ✅ À FUSIONNER » | **Oui, 17/12 2 h 00 : 0 P0, 0 P1, 4 P2** |
-| Sport lot 3 | `claude/verif-sport-lot3` (`d43a2518c7c200c7e9d8aaf3d375930a017ba1af`) | n° 45 « ✅ À FUSIONNER » | **Oui, 17/12 2 h 15 : 0 P0, 1 P1, 3 P2** |
+| Sport lot 3 | `claude/verif-sport-lot3` (`d43a2518c7c200c7e9d8aaf3d375930a017ba1af`) | n° 45 « ✅ À FUSIONNER » | **Oui, 17/12 2 h 11 : 0 P0, 1 P1, 3 P2** |
 | Sport lot 4 et 5 | — | branches inexistantes à 1 h 53 | Non, pas prêt |
 | Recettes | `claude/verif-recettes-corr-creation` (`c4d99ffa0ce7e2b3a4a5753c6563a88a7798b584`) | Aucune demande de fusion ouverte ; son point d'arrêt dit « demande à ouvrir » | Non, pas prêt (V : API GitHub) |
 
@@ -130,7 +130,7 @@ changement du site, du serveur et du test lu ligne par ligne (V). Elle contient 
 
 ## Sport, lot 3
 
-**Relu le 17/12 entre 2 h 00 et 2 h 15 (Paris).** Demande n° 45 (https://github.com/martinznt/Sport/pull/45),
+**Relu le 17/12 entre 2 h 00 et 2 h 11 (Paris).** Demande n° 45 (https://github.com/martinznt/Sport/pull/45),
 « ✅ À FUSIONNER — Lot 3 : rangement du site (après #43 et #44) », branche `claude/verif-sport-lot3`, SHA relu
 `d43a2518c7c200c7e9d8aaf3d375930a017ba1af`. Un seul commit par-dessus le lot 2 (c888306) : 40 fichiers. Tout le
 changement du site, du serveur et des tests lu ligne par ligne (V). Contient les lots 1 et 2.
