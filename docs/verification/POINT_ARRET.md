@@ -27,9 +27,8 @@ Lot 5 : branche claude/verif-sport-lot5 (partie de lot4, lot 4 fusionné dedans)
   Aide sans IA rendue plus exigeante : une réponse écrite n'est reprise que si elle couvre 2 mots utiles sur 3 ; les mots
   courants (passer, changer, ajouter, donner…) sont ignorés (tests ajoutés, échouaient avant).
 Lot 4 : FINI, PR https://github.com/martinznt/Sport/pull/46 (suite complète du lot 4 : code 0).
-Prochaine action exacte : dans /home/user/sport-lot5 :
-  npm run check ; npm test ; FONTCONFIG_FILE=…/fc/fonts.conf npm run test:e2e ; si vert → PR lot 5 ; rapports.
-  (Si la session a redémarré : la police DejaVu seule se refait avec un fonts.conf qui ne liste que /usr/share/fonts/truetype/dejavu.)
+Lot 5 : FINI, PR https://github.com/martinznt/Sport/pull/47 (suite complète du lot 5, 41 fichiers : code 0 ; check et npm test OK).
+TOUT EST FINI (lots 2 à 5). Ordre de fusion : #43, #44, #45, #46, #47. Prochaine action : rien (attendre la relecture).
 Rapports au fil session_015fMnwPBnjTVCmJEVzRbHvc : ÉCHEC d'envoi (« session introuvable ») ; tout est dans les PR et ce fichier.
 Reprises programmées (heure de Paris) : 16/12 23 h 13 ; 17/12 1 h 13, 1 h 53, 3 h 13, 5 h 13, 6 h 55, 7 h 13, 9 h 13, 11 h 13, 11 h 57, 13 h 13.
 ```
