@@ -30,7 +30,7 @@ Repères : **V** = vérifié (commande lancée ou code lu) ; **R** = rapporté (
 | Sport lot 2 | `claude/verif-sport-lot2` (`c8883063e23fbaae513b37ba1ee3df21da51f310`) | n° 44 « ✅ À FUSIONNER » | **Oui, 17/12 2 h 00 : 0 P0, 0 P1, 4 P2** |
 | Sport lot 3 | `claude/verif-sport-lot3` (`d43a2518c7c200c7e9d8aaf3d375930a017ba1af`) | n° 45 « ✅ À FUSIONNER » | **Oui, 17/12 2 h 11 : 0 P0, 1 P1, 3 P2** |
 | Sport lot 4 | `claude/verif-sport-lot4` (`f87a0ff37a8cfc59a4dd0a7980cea2cff9352586`) | n° 46 « ✅ À FUSIONNER » | **Oui, 17/12 3 h 16 : 0 P0, 3 P1, 2 P2** |
-| Sport lot 5 | `claude/verif-sport-lot5` (b6472dd) | branche sans demande à 3 h 13 | Non, pas prêt |
+| Sport lot 5 | `claude/verif-sport-lot5` (`1e30ad34392860afc2ce727b65f2301bb3862917`) | n° 47 « ✅ À FUSIONNER » | **Oui, 17/12 3 h 46 : 0 P0, 0 P1 propre, 3 P2** (hérite des P1 des lots 3 et 4) |
 | Recettes | `claude/verif-recettes-corr-creation` (`c4d99ffa0ce7e2b3a4a5753c6563a88a7798b584`) | Aucune demande de fusion ouverte ; son point d'arrêt dit « demande à ouvrir » | Non, pas prêt (V : API GitHub) |
 
 ## Sport, lot 1
@@ -210,14 +210,53 @@ du site, du serveur et des tests lu ligne par ligne (V). Contient les lots 1, 2 
 | N° | Gravité | Constat | Preuve | Repère |
 |---|---|---|---|---|
 | R4-01 | **P1** | Un fichier `node_modules` est ajouté au dépôt : c'est un **raccourci** vers `/home/user/sport/node_modules`, un dossier de la machine de la session qui a fait le lot. Il n'existe nulle part ailleurs. `.gitignore` contient `node_modules/` (avec la barre), qui ignore un dossier mais pas un raccourci. Sur GitHub, `npm ci` l'a retiré tout seul (« Removing non-directory … node_modules ») ; chez Martin ou sur une autre machine, il peut gêner l'installation. | `git ls-tree f87a0ff node_modules` : `120000 … node_modules` → `/home/user/sport/node_modules` ; ajouté par le commit 85eb0a4 | V |
-| R4-02 | **P1** | Le contrôle GitHub « test » est **rouge** sur le dernier commit, alors que la demande dit la suite complète verte. Je ne le reproduis pas ici (2 essais sur 2 verts) : peut-être un test instable, peut-être lié au lot. Cause non trouvée. Selon les règles du dépôt, on ne fusionne pas avec un contrôle rouge. | job 153962770311, `account-device-e2e.mjs:128` | V (échec) ; H (cause) |
+| R4-02 | **P1** | Le contrôle GitHub « test » est **rouge** sur le dernier commit, alors que la demande dit la suite complète verte. Je ne le reproduis pas ici (2 essais sur 2 verts, et suite complète verte). Mise à jour 3 h 46 : le lot 5, qui contient tout le code du lot 4, est **vert** sur GitHub, `account-device-e2e` compris : c'est probablement un test instable (H). Il faut quand même relancer le contrôle du lot 4 (ou fusionner directement le lot 5, qui le contient) : on ne fusionne pas avec un contrôle rouge. | job 153962770311, `account-device-e2e.mjs:128` | V (échec) ; H (cause) |
 | R4-03 | **P1** | **Sécurité assouplie** (A1) : pendant une maintenance, un compte administrateur entre sans le mot de passe administrateur, sur tout appareil. La demande dit que c'est la décision de Martin du 16/12, mais je ne trouve ses mots **nulle part dans le dépôt** (CONSTATS, POINT_ARRET, JOURNAL ne font que citer « A1 »). Le code lui-même est propre : le rôle est relu en base à chaque demande, un administrateur retiré n'entre plus, le mauvais mot de passe reste refusé. À confirmer par Martin avant de fusionner. | `server/maintenance.js` (`mayEnter`), `worker.js` ligne 461 | V (code) ; R (décision) |
 | R4-04 | P2 | « Écran allumé pendant une séance, activé par défaut » : les 2 étapes du test passaient déjà avant le lot ; seul le chrono était vraiment à corriger. | ci-dessus | V |
 | R4-05 | P2 | Le thème par défaut devient « celui du téléphone » (demande de Martin du 16/12 selon le lot, R). Une personne qui n'avait jamais choisi de thème mais avait enregistré un autre réglage d'affichage passe aussi en « automatique ». | `public/boot.js` (`DEFAULTS.mode = 'auto'`) | V (code lu) |
 
 ## Sport, lot 5
 
-Pas encore relu.
+**Relu le 17/12 entre 3 h 34 et 3 h 46 (Paris).** Demande n° 47 (https://github.com/martinznt/Sport/pull/47),
+« ✅ À FUSIONNER — Lot 5 : chat d'aide… (8.48.0) », branche `claude/verif-sport-lot5`, SHA relu
+`1e30ad34392860afc2ce727b65f2301bb3862917`. 9 commits par-dessus le lot 4 (f87a0ff), dont une fusion du lot 4 :
+16 fichiers. Tout le changement lu ligne par ligne (V). Contient les lots 1 à 4, donc aussi R3-01 et R4-01
+(le raccourci `node_modules` est toujours là : `git ls-tree 1e30ad3 node_modules` → `120000`).
+
+**Verdict pour ce qui est propre au lot 5 : aucun P0, aucun P1, 3 P2.** Mais comme il contient les lots 3 et 4,
+il hérite de leurs P1 (R3-01, R4-01, R4-03) : pas prête à fusionner tant qu'ils ne sont pas réglés. Rien fusionné.
+
+### Rouge avant, vert après
+
+« Avant » = lot 4 (f87a0ff) avec seulement les nouveaux tests copiés (versions qui continuent après un échec,
+dans mon dossier de travail) ; « après » = 1e30ad3.
+
+| Test | Avant | Après | Repère |
+|---|---|---|---|
+| `tests/verif-lot5.test.mjs` (serveur, 6) | 5 échecs ; « réservé aux comptes » passe déjà (déjà le cas avant) | 6 sur 6 | V |
+| `tests/verif-lot5-help.test.mjs` (aide sans IA, 8) | échoue (`public/helpchat.js` n'existe pas) | 8 sur 8 | V |
+| `tests/verif-lot5-e2e.mjs` (navigateur, 10) | 8 échecs ; 2 passent déjà : « lisible et facile à toucher » et « les messages de l'aide locale ne sont pas envoyés à l'IA » | 10 sur 10 | V |
+
+### Autres contrôles
+
+| Contrôle | Résultat | Repère |
+|---|---|---|
+| `npm run check` | réussi | V |
+| `npm test` | réussi, 131 fichiers, aucun échec | V |
+| Tests navigateur liés : `assistant-ui-e2e` (13), `navigation-coach-e2e` (9 parcours), `e2e.mjs` (83), `verif-lot5-e2e` (10) | tous OK | V |
+| Contrôles GitHub de 1e30ad3 | test, Workers Builds, Cloudflare Pages : **succès** | V |
+| Tests modifiés | `gemini-workflows.test.mjs` : le chat ne passe plus par Gemini, donc les contrôles « profil envoyé à Google avec accord », « actions proposées », « liens piégés `evil.test` », « aucune séance créée » ne peuvent plus tourner sur ce chemin ; remplacés par « aucun appel à Google, 503, aucune réserve Gemini ». Ces mêmes protections restent vérifiées sur le chemin Workers AI dans `tests/ai-workflows.test.mjs` (actions `settings/admin`, `https://evil…`, historique inchangé) et `tests/coach-context.test.mjs`. `assistant-ui-e2e.mjs` : mêmes contrôles (destinataire nommé, profil joint seulement case cochée, raisonnement caché, choix de A non imposé à B) avec Cloudflare. Rien d'affaibli à mon avis | V |
+| Fichier ajouté `public/helpchat.js` | présent dans `PUBLIC_FILES` (worker.js) et le précache (`sw.js`) ; `tests/assets.test.mjs` passe | V |
+| Secrets, D1, KV | rien ; `wrangler.json`, `schema.js` non modifiés | V |
+| Version 8.48.0 | `state.js`, `worker.js`, `sw.js`, `news.js` | V |
+
+### Constats (propres au lot 5)
+
+| N° | Gravité | Constat | Preuve | Repère |
+|---|---|---|---|---|
+| R5-01 | P2 | L'étape « les messages de l'aide locale ne sont pas envoyés à l'IA » passe aussi avant le lot (avant, il n'y avait pas de messages locaux) : elle ne prouve rien sur l'ancien code. Les autres étapes, si. | ci-dessus | V |
+| R5-02 | P2 | Le résumé du profil part à Cloudflare **par défaut** tant que la personne n'a rien refusé (`profileConsent == null`), comme dans `main` avant. La session du lot pose la question à Martin. | `worker.js`, `aiChatRoute` | V (code) |
+| R5-03 | P2 | Limites 20 questions / 10 min et 80 / jour : choix de la session, question posée à Martin. | `worker.js` | R |
 
 ## Recettes, corrections de la création
 

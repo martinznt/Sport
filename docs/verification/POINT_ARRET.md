@@ -5,9 +5,9 @@ Date et heure : 2026-12-16, 22 h 02 (Paris)
 Fait : 11 reprises programmées (23 h 13 ; 17/12 : 1 h 13, 1 h 53, 3 h 13, 5 h 13, 6 h 55, 7 h 13, 9 h 13, 11 h 13, 11 h 57, 13 h 13).
        npm ci fait dans les deux dépôts. Aucun lot prêt (voir RELECTURE_NUIT.md, « État des lots »).
 Relu : rien encore.
-Relues (liste tenue à jour) : Sport lot 1, n° 43, SHA 89fea967271c87260503b27b8b639cc632d36e5c (22 h 02 : 0 P0, 0 P1, 4 P2) ; Sport lot 2, n° 44, SHA c8883063e23fbaae513b37ba1ee3df21da51f310 (17/12 2 h 00 : 0 P0, 0 P1, 4 P2) ; Sport lot 3, n° 45, SHA d43a2518c7c200c7e9d8aaf3d375930a017ba1af (17/12 2 h 11 : 0 P0, 1 P1, 3 P2 — R3-01 à relire quand le SHA change) ; Sport lot 4, n° 46, SHA f87a0ff37a8cfc59a4dd0a7980cea2cff9352586 (3 h 16 : 0 P0, 3 P1, 2 P2 ; suite navigateur complète verte ici, rouge sur GitHub). Si le SHA de la n° 43 change, la relire de nouveau.
+Relues (liste tenue à jour) : Sport lot 1, n° 43, SHA 89fea967271c87260503b27b8b639cc632d36e5c (22 h 02 : 0 P0, 0 P1, 4 P2) ; Sport lot 2, n° 44, SHA c8883063e23fbaae513b37ba1ee3df21da51f310 (17/12 2 h 00 : 0 P0, 0 P1, 4 P2) ; Sport lot 3, n° 45, SHA d43a2518c7c200c7e9d8aaf3d375930a017ba1af (17/12 2 h 11 : 0 P0, 1 P1, 3 P2 — R3-01 à relire quand le SHA change) ; Sport lot 4, n° 46, SHA f87a0ff37a8cfc59a4dd0a7980cea2cff9352586 (3 h 16 : 0 P0, 3 P1, 2 P2 ; suite navigateur complète verte ici, rouge sur GitHub). Sport lot 5, n° 47, SHA 1e30ad34392860afc2ce727b65f2301bb3862917 (3 h 46 : 0 P1 propre, 3 P2). Si le SHA de la n° 43 change, la relire de nouveau.
 Journal des passages :
-  - 17/12, 3 h 34 : lot 4 relu (3 P1). Lot 5 (n° 47, 1e30ad34) prêt : relecture EN COURS.
+  - 17/12, 3 h 34 : lot 4 relu (3 P1). Lot 5 (n° 47, 1e30ad34) relu à 3 h 46. Les 5 lots Sport sont relus. Reste : Recettes (aucune demande), et relire 3 et 4 s'ils changent.
   - 17/12, 3 h 13 : lots 1-3 inchangés ; lot 4 (n° 46, f87a0ff) prêt : relecture EN COURS. Lot 5 : branche sans demande.
   - 17/12, 2 h 11 : lots 1, 2, 3 relus ; rien d'autre à relire (lots 4, 5 et Recettes : aucune demande).
   - 17/12, 1 h 53 : reprises de 23 h 13, 1 h 13 et 1 h 53 arrivées ensemble. Lot 1 inchangé (89fea96). Lot 2 (n° 44, c8883063) et lot 3 (n° 45, d43a2518) prêts : lot 2 relu à 2 h 00 ; lot 3 relu à 2 h 11 (1 P1). Ensuite : rien d'autre de prêt (lots 4, 5, Recettes) à vérifier.
