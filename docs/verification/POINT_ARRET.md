@@ -126,3 +126,14 @@ Reprises programmées (heure de Paris) : 16/12 23 h 13 ; 17/12 1 h 13, 1 h 53, 3
 - (lot 4) Calcul des disques : veux-tu aussi des disques en livres (45, 35, 25, 10, 5, 2,5 lb) quand « Livres et miles » est choisi ?
 - (lot 5) Les limites 20 questions / 10 min et 80 / jour te conviennent-elles ? Et l'assistant ouvert aux invités pour l'aide sans IA ?
 - (lot 5) Pour l'assistant IA de Cloudflare, la case « Envoyer au coach le résumé de mon profil » est cochée par défaut (déjà le cas dans main). La veux-tu décochée par défaut ?
+
+---
+
+## V8 — Recontrôle (session claude/verif-recontrole)
+
+Note : cette section est AJOUTÉE à la fin du fichier ; je n'ai ni lu ni modifié le texte au-dessus (consigne : ne lire que INVENTAIRE, RANGEMENT_AVANT_APRES, CONSTATS). Choix prudent : ajout plutôt que remplacement, facile à annuler.
+
+- 17/12 11 h 57 (Paris) : les 5 lots (#43 à #47) sont fusionnés (V, gh api).
+- SHA de main épinglé : df88b71843979896f2d4a6d7599b636992678302 (V).
+- Branche claude/verif-recontrole créée.
+- Prochaine action : lire CONSTATS.md, INVENTAIRE.md, RANGEMENT_AVANT_APRES.md, puis refaire l'inventaire.
