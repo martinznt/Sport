@@ -61,7 +61,7 @@ function loadChat() {
 const provider = () => isGuest() ? 'unknown' : ['cloudflare', 'gemini'].includes(S.coachStatus?.chatProvider || S.coachStatus?.provider) ? (S.coachStatus.chatProvider || S.coachStatus.provider) : 'unknown';
 const shareKey = () => 'sea:coach-profile:' + S.user.id + ':' + provider();
 const profileShared = () => provider() !== 'unknown' && ls.get(shareKey(), provider() === 'cloudflare') === true;
-const modelLabel = () => isGuest() ? 'Aide de l’app, sans IA. L’assistant IA est réservé aux comptes (gratuits).' : S.coachStatus?.chatAvailable === false ? 'L’assistant IA n’est pas disponible pour l’instant : l’aide de l’app répond.' : S.coachStatus === undefined ? 'Connexion au coach…' : S.coachStatus?.available === false || S.coachStatus === null ? 'Le coach répond dès que la connexion est rétablie.' : 'Pose ta question, le coach répond en quelques secondes.';
+const modelLabel = () => isGuest() ? 'Aide de l’app, sans IA. L’assistant IA est réservé aux comptes (gratuits).' : S.coachStatus?.chatAvailable === false ? 'L’assistant IA est indisponible pour le moment : l’aide de l’app répond.' : S.coachStatus === undefined ? 'Connexion au coach…' : S.coachStatus?.available === false || S.coachStatus === null ? 'Le coach répond dès que la connexion est rétablie.' : 'Pose ta question, le coach répond en quelques secondes.';
 // Transparence : le destinataire réel est nommé ici (un toucher), sans apparaître ailleurs dans l'app.
 const recipient = () => provider() === 'gemini' ? 'Tes messages (et le résumé de ton profil si tu le coches) sont transmis à Google, qui fait fonctionner l’assistant de ce site. Rien n’est envoyé tant que tu n’écris pas.' : provider() === 'cloudflare' ? 'Tes messages (et le résumé de ton profil si tu le coches) sont traités par Cloudflare, l’hébergeur du site, qui fait fonctionner l’assistant. Rien n’est envoyé tant que tu n’écris pas.' : 'Le service qui fait fonctionner l’assistant n’est pas encore connu (connexion en cours).';
 const shareNote = 'Ta demande et les derniers messages sont transmis au service externe qui fait fonctionner le coach. Le résumé ci-dessous est ajouté si tu coches cette option.';
@@ -126,7 +126,7 @@ function send(q) {
   loadChat();
   const local = localMessage(q);
   if (local || aiOff()) {
-    S.chat = [...(S.chat || []), { role: 'user', content: q.slice(0, 1200) }, local || { role: 'assistant', local: true, content: isGuest() ? 'Je n’ai rien trouvé dans l’aide de l’app pour cette question. L’assistant IA est réservé aux comptes (gratuits).' : 'Je n’ai rien trouvé dans l’aide de l’app, et l’assistant IA n’est pas disponible pour l’instant.', faqQ: '', links: cleanLinks(EXTRA), ask: '' }].slice(-20);
+    S.chat = [...(S.chat || []), { role: 'user', content: q.slice(0, 1200) }, local || { role: 'assistant', local: true, content: isGuest() ? 'Je n’ai rien trouvé dans l’aide de l’app pour cette question. L’assistant IA est réservé aux comptes (gratuits).' : 'Je n’ai rien trouvé dans l’aide de l’app, et l’assistant IA est indisponible pour le moment.', faqQ: '', links: cleanLinks(EXTRA), ask: '' }].slice(-20);
     saveChat(); draw(); return;
   }
   sendAI(q, { already: false });
