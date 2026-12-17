@@ -60,7 +60,8 @@ try {
     assert.equal(blocks.filter((b) => b === 'create').length, 1);
     assert.equal(await page.locator('#main .express').count(), 0, 'la séance express est dans le choix, plus une 2e carte');
     for (const n of (await visibleChoices(page, '#main [data-home-block]'))) assert.ok(n <= 7, `${n} choix dans un bloc`);
-    assert.ok(blocks.includes('shortcuts') && blocks.includes('next') && blocks.includes('more'), String(blocks));
+    assert.ok(blocks.includes('shortcuts') && blocks.includes('next'), String(blocks));
+    assert.equal(await page.locator('#main [data-home-block=shortcuts] [data-act=homeDetails]').count(), 1, '« Tout l’accueil » dans les raccourcis');
   });
   await step('Vite › « Séance express » : les gros boutons de sport (≥ 44 px), puis « Commencer »', async () => {
     await openChoice(); await page.click('#sheet [data-create-choice][data-act=xpChoose]');
@@ -70,7 +71,7 @@ try {
   });
   await step('les anciennes adresses mènent toujours au bon écran ; « Tout l’accueil » garde le reste', async () => {
     await goTo('#/library/climbplan', '#main .steps');
-    await goTo('#/home/dash', '#main [data-home-block=more]'); await page.click('#main [data-home-block=more]');
+    await goTo('#/home/dash', '#main [data-act=homeDetails]'); await page.click('#main [data-act=homeDetails]');
     await page.waitForSelector('#main [data-act=homeSimple]');
     await page.click('#main [data-act=homeSimple]'); await page.waitForSelector('#main [data-home-block=create]');
   });
