@@ -1,0 +1,107 @@
+// V7 lot 3 (17/12/2026) — rangement validé par Martin (V3, Q4 « tout tout de suite »). Constats de
+// docs/verification/CONSTATS.md : C-10 à C-13, C-15, C-17 à C-21, C-22 à C-25, C-26, C-09, C-30.
+// Vrais écrans, vrai serveur, téléphone 360 px. Chaque étape échoue sur la branche du lot 2.
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import { makeEnv, startServer } from './server.mjs';
+import { Client } from './helpers.mjs';
+
+const env = makeEnv({ EDIT_PASSWORD: 'secret-admin-de-test' }), member = new Client(env), admin = new Client(env);
+await member.register('LotTrois');
+await admin.register('ChefTrois'); assert.equal((await admin.post('/api/admin/activate', { password: 'secret-admin-de-test' })).status, 200);
+const srv = await startServer(env), browser = await chromium.launch(process.env.PW_EXEC ? { executablePath: process.env.PW_EXEC } : {});
+let count = 0; const step = async (name, fn) => { await fn(); count++; console.log('  ✓', name); };
+async function open(name, isAdmin = false) {
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block' });
+  const page = await ctx.newPage(), errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(srv.base); await page.click('[data-act=authPick][data-id=login]'); await page.fill('[name=username]', name); await page.fill('[name=password]', 'motdepasse1'); await page.click('form[data-submit=login] button[type=submit]');
+  await page.waitForSelector('nav.tabs'); await page.waitForFunction(async (a) => { const { S } = await import('/state.js'); return S.loaded && (!a || (S.sync === 'ok' && S.user?.isAdmin)); }, isAdmin);
+  await page.evaluate(async () => { const { S, putItem } = await import('/state.js'); putItem('config', 'main', { tourDone: true, asked: ['acts', 'place', 'minutes', 'perWeek', 'goal', 'avoid'] }); S.settings.onboarded = true; });
+  return { ctx, page, errors };
+}
+/** Va à une adresse et attend l'adresse finale (une ancienne adresse mène à la nouvelle). */
+const goTo = async (page, from, to = from) => { await page.evaluate((x) => { location.hash = x; }, from); await page.waitForFunction((x) => location.hash === x, to, { timeout: 5000 }); await page.waitForTimeout(250); };
+const text = (page) => page.locator('main').innerText();
+const rows = (page) => page.locator('main .setrow b, main .tile b').allInnerTexts();
+
+try {
+  const { ctx, page, errors } = await open('LotTrois');
+  await step('C-10, C-23 : « Records et mesures » est dans Progrès ; l’ancienne adresse du Profil y mène', async () => {
+    await goTo(page, '#/progress/summary'); assert.ok((await rows(page)).some((x) => /Records et mesures/.test(x)), 'entrée dans Progrès');
+    await page.click('main [data-act=progSub][data-id=records]'); await page.waitForFunction(() => location.hash === '#/progress/records'); await page.waitForTimeout(250);
+    assert.match(await page.locator('main h1').innerText(), /Records et mesures/);
+    await goTo(page, '#/profile/perfs', '#/progress/records');
+    await goTo(page, '#/profile/home'); assert.ok(!(await rows(page)).some((x) => /Records/.test(x)), 'plus dans Profil');
+  });
+  await step('C-24, C-13 : le bilan physique et ses tests guidés sont dans Progrès, à un seul endroit', async () => {
+    await goTo(page, '#/profile/bilan', '#/progress/bilan'); await page.waitForSelector('main [data-act=bilanRun]');
+    assert.ok(await page.locator('main .medical-note').isVisible(), 'avertissement de santé');
+    await goTo(page, '#/progress/records'); assert.doesNotMatch(await text(page), /Faire les tests guidés|tests simples pour connaître ton niveau/, 'pas de 2e bouton de tests dans Records');
+    assert.equal(await page.locator('main [data-act=progSub][data-id=bilan]').count(), 1, 'un lien vers le bilan depuis Records');
+    await goTo(page, '#/profile/home'); assert.ok(!(await rows(page)).some((x) => /bilan physique/i.test(x)), 'plus dans Profil');
+  });
+  await step('C-25 : « Mon analyse », « Mes capacités » et « Pourquoi ces conseils » sont dans Progrès', async () => {
+    await goTo(page, '#/profile/analyse', '#/progress/analyse'); await goTo(page, '#/profile/map', '#/progress/map'); await goTo(page, '#/profile/understand', '#/progress/understand');
+    await goTo(page, '#/progress/analyses'); assert.equal(await page.locator('main .subhead [data-act=progSub][data-id=analyse]').count(), 1, 'Tendances revient vers Progrès › Mon analyse');
+    await goTo(page, '#/profile/home'); assert.ok(!(await rows(page)).some((x) => /Mon analyse/.test(x)), 'plus dans Profil');
+  });
+  await step('C-11 : « Mes phases » est seulement dans Séances', async () => {
+    await goTo(page, '#/profile/phases', '#/library/phases'); assert.match(await page.locator('main h1').innerText(), /Mes phases/);
+    await goTo(page, '#/library/moments', '#/library/phases');
+    await goTo(page, '#/library/home'); assert.ok((await rows(page)).some((x) => /Mes phases/.test(x)), 'entrée dans Séances'); assert.doesNotMatch(await text(page), /Profil › Mes phases/);
+    await goTo(page, '#/profile/home'); assert.ok(!(await rows(page)).some((x) => /Mes phases/.test(x)), 'plus dans Profil');
+  });
+  await step('C-12 : le Journal a une seule adresse (historique et frise y mènent)', async () => {
+    await goTo(page, '#/progress/history', '#/progress/journal'); await goTo(page, '#/progress/timeline', '#/progress/journal');
+  });
+  await step('C-15 : « Mettre à jour mon profil sportif » est dans Profil › Mes sports, plus sur l’accueil du Profil', async () => {
+    await goTo(page, '#/profile/home'); assert.equal(await page.locator('main [data-act=setupAgain]').count(), 0);
+    await goTo(page, '#/profile/activities'); assert.equal(await page.locator('main [data-act=setupAgain]').count(), 1);
+  });
+  await step('C-19, C-20 : noms clairs dans les Paramètres, le Profil et Séances (C-18)', async () => {
+    await goTo(page, '#/settings/main'); const s = await rows(page);
+    assert.ok(s.includes('Aide et nouveautés'), s.join(' | ')); assert.ok(s.includes('Inviter quelqu’un'), s.join(' | '));
+    await goTo(page, '#/profile/home'); assert.ok((await rows(page)).includes('Mon profil public'));
+    await goTo(page, '#/library/home'); const l = await rows(page);
+    assert.ok(l.includes('Séances partagées'), l.join(' | ')); assert.ok(l.includes('Chercher une séance ou un exercice'), l.join(' | '));
+  });
+  await step('C-22 : « Importer une activité » se fait dans Paramètres › Données ; Records n’a qu’un raccourci', async () => {
+    await goTo(page, '#/progress/records'); assert.equal(await page.locator('main [data-act=importOpen]').count(), 0, 'pas de 2e fenêtre d’import');
+    await page.click('main [data-act=allGo][data-to="settings/integrations"]'); await page.waitForFunction(() => location.hash === '#/settings/integrations');
+  });
+  assert.deepEqual(errors, []); await ctx.close();
+
+  const A = await open('ChefTrois', true);
+  await step('C-17, C-21 et « Suspendre ou ouvrir le site » : noms sans doublon dans l’Administration', async () => {
+    await goTo(A.page, '#/settings/aAI'); const ai = await A.page.locator('main nav.adm-toc .chip').allInnerTexts();
+    assert.ok(ai.some((x) => /Essais de l’assistant/.test(x)) && !ai.some((x) => /Laboratoire/.test(x)), ai.join(' | '));
+    await goTo(A.page, '#/settings/aTech'); const t = await A.page.locator('main nav.adm-toc .chip').allInnerTexts();
+    assert.ok(t.some((x) => /Annonces de mise à jour/.test(x)) && !t.some((x) => /Notifications de mise à jour/.test(x)), t.join(' | '));
+    await goTo(A.page, '#/settings/aPeople'); assert.ok((await A.page.locator('main nav.adm-toc .chip').allInnerTexts()).some((x) => /Suspendre ou ouvrir le site/.test(x)));
+  });
+  await step('C-26 : l’icône de l’appli se règle dans Administration › Modifier le site', async () => {
+    await goTo(A.page, '#/settings/aEdit'); assert.equal(await A.page.locator('main section#adm-siteicon').count(), 1);
+    await goTo(A.page, '#/settings/display'); assert.doesNotMatch(await text(A.page), /icône de l’appli/i);
+  });
+  await step('C-09 : un administrateur renomme un bloc d’une page pour tout le monde', async () => {
+    await goTo(A.page, '#/library/home'); await A.page.evaluate(async () => { const { ACT } = await import('/state.js'); ACT.layEditAt({ dataset: { to: 'library/home' } }); });
+    await A.page.waitForSelector('[data-act=layName][data-id=r-catalog]');
+    await A.page.click('[data-act=layName][data-id=r-catalog]'); await A.page.fill('#dialog.open #dlg-in', 'Séances toutes prêtes'); await A.page.click('#dialog.open [data-dlg="1"]');
+    await A.page.click('[data-act=layPreview]'); await A.page.click('[data-act=laySave]');
+    await A.page.click('[data-act=scopePick][data-id=all]');
+    await A.page.waitForFunction(async () => { const { globalLayout } = await import('/global.js'); return globalLayout().pages?.library?.some((e) => e.id === 'r-catalog' && e.name === 'Séances toutes prêtes'); }, null, { timeout: 8000 });
+    const m = await open('LotTrois'); await goTo(m.page, '#/library/home');
+    assert.ok((await rows(m.page)).includes('Séances toutes prêtes'), 'le membre voit le nouveau nom'); await m.ctx.close();
+  });
+  await step('C-30 : « Remettre la mise en page d’origine pour tout le monde », avec confirmation', async () => {
+    await goTo(A.page, '#/library/home'); await A.page.evaluate(async () => { const { ACT } = await import('/state.js'); ACT.layEditAt({ dataset: { to: 'library/home' } }); });
+    await A.page.click('[data-act=layResetAll]');
+    await A.page.click('#dialog.open [data-dlg="1"]'); await A.page.click('#dialog.open [data-dlg="1"]');
+    await A.page.waitForFunction(async () => { const { globalLayout } = await import('/global.js'); return !Object.keys(globalLayout().pages || {}).length; }, null, { timeout: 8000 });
+    const m = await open('LotTrois'); await goTo(m.page, '#/library/home');
+    assert.ok(!(await rows(m.page)).includes('Séances toutes prêtes'), 'nom d’origine revenu'); await m.ctx.close();
+  });
+  assert.deepEqual(A.errors, []); await A.ctx.close();
+  console.log(`\n${count} étapes rangement (lot 3) E2E OK`);
+} finally { await browser.close(); await srv.close?.(); }
+process.exit(0);

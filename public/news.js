@@ -12,7 +12,7 @@ export const NEWS = [
     ['progress', 'summary', 'h1', '📈 Tes progrès', 'Historique, records et régularité, calculés seulement à partir de ce que tu fais.'],
   ] },
   { v: '8.1.0', date: '2026-09-22', title: 'Prise en main pour tous', why: 'Un questionnaire pour que l’app s’adapte à toi, un mode invité sans compte, et l’installation comme une vraie application.', steps: [
-    ['profile', 'home', '[data-act=setupAgain]', '🧩 Ton profil sportif', 'Réponds à quelques questions (ou « plus tard ») : sports, niveau, temps, matériel.'],
+    ['profile', 'activities', '[data-act=setupAgain]', '🧩 Ton profil sportif', 'Réponds à quelques questions (ou « plus tard ») : sports, niveau, temps, matériel.'],
     ['settings', 'main', '[data-act=installNow]', '📲 Installer l’app', 'Elle s’ouvre en plein écran, depuis l’écran d’accueil de ton téléphone.'],
   ] },
   { v: '8.2.0', date: '2026-09-24', title: 'Plus joli, et un assistant', why: 'Un nouveau look plus léger, et un assistant qui crée la fiche d’un exercice à partir de son nom.', steps: [
@@ -135,7 +135,7 @@ export const NEWS = [
     ['library', 'climbplan', '.steps', '🧱 Ta structure', 'Choisis le niveau de détail (libre → très précis), découpe la séance en phases (bloc, pause, voie…) et verrouille 🔒 ce que tu imposes.'],
     ['', '', '', '💡 Pourquoi ?', 'Chaque proposition dit d’où elle vient : donnée connue, règle, déduction, ou information manquante. Les améliorations ne s’appliquent que si tu les choisis, et s’annulent.'],
     ['profile', 'goals', '#main h1', '🎯 Objectif écrit avec tes mots', 'Une fiche à relire et corriger avant d’enregistrer. Aucune cible n’est inventée ; « Comment le sais-tu ? » explique chaque point.'],
-    ['library', 'common', '#main h1', '🌍 Bibliothèque commune', 'Les séances des membres sont classées automatiquement, avec « Classée ainsi parce que… ». Le catalogue officiel reste dans 🗂 Séances prêtes.'],
+    ['library', 'common', '#main h1', '🌍 Séances partagées', 'Les séances des membres sont classées automatiquement, avec « Classée ainsi parce que… ». Le catalogue officiel reste dans 🗂 Séances prêtes.'],
   ] },
   { v: '8.27.0', date: '2026-09-30', title: 'Construire ta séance, réglage par réglage', why: 'Choisis l’objectif de ta séance et le moment où il arrive, puis règle chaque phase dans l’ordre : type, objectif, précisément, réglages du type, intensité, lieu, ce que tu ne veux pas. Tout le reste, l’app le décide et l’explique.', steps: [
     ['library', 'climbplan', '.steps', '🎯 Objectif à n’importe quel moment', 'Dans « Pour quoi ? » : quoi, précisément, et quand (début, milieu, fin, toute la séance). Tu peux ensuite le poser sur une phase précise.'],
@@ -260,6 +260,12 @@ export const NEWS = [
     ['library','home','[data-act=newChoose]','📚 Séances','« Créer une séance » en tête, puis trois rubriques visibles : tes séances, les séances prêtes, les exercices.'],
     ['profile','goals','[data-act=goalFinder]','🧭 Trouver mon objectif','3 étapes : ce que tu veux, ton point de départ, puis des objectifs calculés depuis tes valeurs.'],
     ['','','','❔ Les bulles « ? »','À côté de certains titres, un « ? » explique en une phrase à quoi ça sert. Niveau d’aide « Aucun » les retire.'],
+  ] },
+  { v:'8.46.0', date:'2026-12-17', title:'Chaque chose à un seul endroit', why:'La vérification du site a trouvé des pages en double et des noms qui prêtaient à confusion : tout est rangé, et les anciennes adresses mènent au bon endroit.', steps:[
+    ['progress','summary','#main h1','📈 Tous tes progrès dans Progrès','Records et mesures, Mon bilan physique et Mon analyse sont maintenant dans Progrès (avant : dans Profil).'],
+    ['library','phases','#main h1','🧩 Mes phases dans Séances','Tes phases de séance sont rangées avec tes séances.'],
+    ['profile','activities','[data-act=setupAgain]','🏅 Mes sports','Le questionnaire de ton profil sportif est en haut de Mes sports.'],
+    ['','','','🏷️ Des noms plus clairs','« Aide et nouveautés », « Séances partagées », « Mon profil public », « Inviter quelqu’un » : un nom par chose.'],
   ] },
   { v:'8.45.0', date:'2026-12-17', title:'Des séances prêtes plus justes, des sources plus sûres', why:'La vérification du site a relu les séances prêtes et leurs sources : échauffement, retour au calme, ordre et niveau sont corrigés.', steps:[
     ['','','','🔥 Échauffement et retour au calme','Les séances de course et de nage comptent leur mise en route comme un échauffement, et les séances écrites de 40 min et plus finissent par un retour au calme.'],

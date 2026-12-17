@@ -4,7 +4,8 @@ import { fmtLoad, loadOut } from './units.js';
 import { advancedUI } from './views-experience.js';
 // views-progress.js — Progrès : comparaisons personnelles, résumés, régularité, charge, historique, records,
 // timeline, journal, analyses descriptives et mode Lab. Toujours par rapport à soi-même, jamais aux autres.
-import { doneList } from './views-profile.js';
+import { doneList, profilePart } from './views-profile.js';
+import { medicalNote } from './ui.js';
 import { h, goHint, raw, $, toast, openSheet, closeSheet, ask, askText, seg, chip, menuList, subHead, tag, empty, howBox, meter, bars, lineChart, fmtDay, fmtDate, fmtDateTime, relDate, numberField, buzzOk, fmtDur } from './ui.js';
 import { S, ACT, SUBMIT, CHG, ctx, go, render, deleteHistory, updateHistory, putItem, delItem, item, itemsOf, getSeance } from './state.js';
 import { uid, exKey } from './shared.js';
@@ -19,29 +20,37 @@ import { startPlayer } from './player.js';
 import { learnedCard } from './views-forme.js';
 import { storyCard } from './views-story.js';
 
-const SUBS = [['summary', '📊 Résumé'], ['history', '📋 Historique'], ['records', '🏆 Records'], ['timeline', '🕰️ Timeline'], ['journal', '📝 Journal'], ['analyses', '🔍 Analyses'], ['lab', '🧪 Lab']];
+const SUBS = [['summary', '📊 Résumé'], ['history', '📋 Historique'], ['records', '🏆 Records'], ['timeline', '🕰️ Timeline'], ['journal', '📝 Journal'], ['analyses', '🔍 Analyses'], ['lab', '🧪 Lab'], ['bilan', '📋 Bilan'], ['analyse', '🔎 Analyse'], ['map', '🗺️ Capacités'], ['understand', '🔎 Pourquoi']];
+// Lot 3 de la vérification (17/12, rangement validé par Martin, C-10 C-13 C-23 C-24 C-25) : records, bilan physique et
+// analyse sont rangés dans Progrès (avant : Profil). Les anciennes adresses du Profil mènent ici.
 const SUB_INFO = {
   journal: ['📝', 'Journal', (c) => (c.history.length ? `${c.history.length} séance${c.history.length > 1 ? 's' : ''}, blocs et voies, mesures, notes, étapes` : 'Séances, blocs et voies, mesures, notes, étapes')],
-  records: ['🏆', 'Records et mesures', () => 'Records, tests, maxima (dans ton profil)'], analyse: ['🔎', 'Mon analyse', () => 'Capacités, tendances, pourquoi ces conseils, lab'],
+  records: ['🏆', 'Records et mesures', () => 'Records, maxima, cotations, mesures, avec le lien vers le bilan physique'],
+  bilan: ['📋', 'Mon bilan physique', () => 'Mes repères et les tests guidés'],
+  analyse: ['🔎', 'Mon analyse', () => 'Capacités, tendances, pourquoi ces conseils, lab'],
+  map: ['🗺️', 'Mes capacités', () => 'Forces et points à travailler'],
+  understand: ['🔎', 'Pourquoi ces conseils', () => 'Ce que l’app sait de toi, et ce qui manque'],
 };
-registerPaths('Progrès', 'progress', Object.entries(SUB_INFO).filter(([id]) => !['records', 'analyse'].includes(id)).map(([id, [, label]]) => [label, id]));
+registerPaths('Progrès', 'progress', Object.entries(SUB_INFO).map(([id, [, label]]) => [label, id]));
 /** Progrès : le résumé d'abord (l'essentiel), puis la liste des rubriques ; chaque rubrique a sa page. */
 export function vProgress() {
   const sub = SUBS.some(([k]) => k === S.sub.progress) ? S.sub.progress : 'summary';
-  // Les records ont rejoint « Records et mesures » (Profil) : l'ancienne adresse y mène.
-  if (sub === 'records') { setTimeout(() => go('profile', 'perfs'), 0); return ''; }
   // Historique et frise ont rejoint le Journal (le détail d'une séance garde son adresse).
   if ((sub === 'history' && !S.param) || sub === 'timeline') { S.jf = sub === 'history' ? 'session' : 'step'; setTimeout(() => go('progress', 'journal'), 0); return ''; }
   if (sub === 'history') return h`${subHead('progSub', 'journal', 'Journal', '📋 Séance')}${vHistory()}`;
   const views = { summary: vSummary, history: vHistory, journal: vJournal, analyses: vAnalyses, lab: vLab };
-  if (sub === 'summary') { const c = ctx(); return h`<h1>Progrès</h1><p class="tiny muted pagehelp">Ce que tes séances ont changé : régularité, volume, records et ce qui progresse (ou pas).</p>${vSummary()}<span class="kicker">Journal et analyses</span>${menuList([['progSub', 'journal', ...SUB_INFO.journal.slice(0, 2), SUB_INFO.journal[2](c)]])}
-    ${goHint('🏆 Tes records, tests et maxima sont dans', 'Profil › Records et mesures', 'profile/perfs')}${goHint('🔎 Pour comprendre tes capacités et tes conseils, va dans', 'Profil › Mon analyse', 'profile/analyse')}`; }
-  // Tendances et Lab font partie de « Mon analyse » (profil).
-  if (sub === 'analyses' || sub === 'lab') return h`${subHead('profSub', 'analyse', 'Mon analyse', sub === 'lab' ? '🧪 Lab' : '🔍 Tendances et diagnostics')}${views[sub]()}`;
+  if (sub === 'summary') { const c = ctx(), rows = ['journal', 'records', 'bilan', 'analyse'].map((k) => ['progSub', k, ...SUB_INFO[k].slice(0, 2), SUB_INFO[k][2](c)]);
+    return h`<h1>Progrès</h1><p class="tiny muted pagehelp">Ce que tes séances ont changé : régularité, volume, records et ce qui progresse (ou pas).</p>${vSummary()}<span class="kicker">Journal, records et analyse</span>${menuList(rows)}`; }
+  // Tendances et Lab font partie de « Mon analyse ».
+  if (sub === 'analyses' || sub === 'lab') return h`${subHead('progSub', 'analyse', 'Mon analyse', sub === 'lab' ? '🧪 Lab' : '🔍 Tendances et diagnostics')}${views[sub]()}`;
   const [ic, t] = SUB_INFO[sub];
+  if (['records', 'bilan', 'analyse', 'map', 'understand'].includes(sub)) {
+    const back = sub === 'map' || sub === 'understand' ? ['analyse', 'Mon analyse'] : ['summary', 'Progrès'];
+    return h`${subHead('progSub', back[0], back[1], `${ic} ${t}`)}${profilePart(sub)}${sub === 'bilan' ? medicalNote() : ''}`;
+  }
   return h`${subHead('progSub', 'summary', 'Progrès', `${ic} ${t}`)}${views[sub]()}`;
 }
-ACT.progSub = (el) => { if (el.dataset.id === 'journal' && !el.dataset.keep) S.jf = S.jf || 'all'; return el.dataset.id === 'records' ? go('profile', 'perfs') : el.dataset.id === 'analyse' ? go('profile', 'analyse') : go('progress', el.dataset.id); };
+ACT.progSub = (el) => { if (el.dataset.id === 'journal' && !el.dataset.keep) S.jf = S.jf || 'all'; return go('progress', el.dataset.id); };
 const pct = (x) => (x == null ? '—' : `${x > 0 ? '+' : ''}${x} %`);
 
 function vSummary() {
@@ -129,7 +138,7 @@ SUBMIT.histSave = (f) => { const d = Object.fromEntries(new FormData(f)), e = S.
 ACT.histDel = async (el) => { if (!(await ask('Supprimer cette séance de l’historique ?', { ok: 'Supprimer', danger: true }))) return; deleteHistory(el.dataset.id); go('progress', 'history'); };
 
 /* ═════════ Records ═════════ */
-/** Records des séances (dans Profil › Records et mesures). */
+/** Records des séances (dans Progrès › Records et mesures). */
 export function recordsCards() {
   const c = ctx(), r = records(c);
   const names = new Map(); for (const hh of c.history) for (const e of hh.data?.exercises || []) names.set(exKey(e.name), e.name);

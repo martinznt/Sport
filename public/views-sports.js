@@ -166,7 +166,7 @@ export function sportTools() {
     ['platesOpen', '', '⚖️', 'Disques sur la barre', 'Quels disques mettre de chaque côté'],
     ['paceOpen', '', '🏃', 'Allures et prévisions de course', 'Depuis ta VMA ou un temps de course'],
     ['lapsOpen', '', '🏊', 'Compteur de longueurs', 'Natation : distance et temps aux 100 m'],
-    ['importOpen', '', '📥', 'Importer une activité (GPX, TCX)', 'Depuis ta montre ou ton appli de course'],
+    ['allGo', '', '📥', 'Importer une activité (GPX, TCX)', 'Dans Paramètres › Données › Applications connectées', 'settings/integrations'],
   ])}`;
 }
 ACT.rmOpen = () => {

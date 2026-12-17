@@ -232,11 +232,11 @@ export function vAdminChanges() {
 CHG.chgShow = (el) => { const on = showSet(); if (el.checked) on.add(el.dataset.id); else on.delete(el.dataset.id); ls.set(showKey(), [...on]); render(); };
 ACT.admAct = (el) => { S.admAct = el.dataset.v; render(); };
 /* Raccourcis ajoutés par un administrateur : sur une page, une indication qui mène à une autre (pour tout le monde). */
-const ROUTES = [['home/dash', 'Accueil'], ['progress/summary', 'Progrès'], ['library/home', 'Séances'], ['library/seances', 'Mes séances'], ['library/climbplan', 'Créer une séance'], ['library/exercises', 'Exercices'], ['library/catalog', 'Carnet de séances'], ['profile/home', 'Profil'], ['profile/goals', 'Objectifs'], ['profile/perfs', 'Mesures'], ['profile/climbing', 'Carnet'], ['profile/equipment', 'Mes lieux'], ['settings/main', 'Paramètres']];
+const ROUTES = [['home/dash', 'Accueil'], ['progress/summary', 'Progrès'], ['library/home', 'Séances'], ['library/seances', 'Mes séances'], ['library/climbplan', 'Créer une séance'], ['library/exercises', 'Exercices'], ['library/catalog', 'Carnet de séances'], ['profile/home', 'Profil'], ['profile/goals', 'Objectifs'], ['progress/records', 'Mesures'], ['profile/climbing', 'Carnet'], ['profile/equipment', 'Mes lieux'], ['settings/main', 'Paramètres']];
 ACT.hintNew = () => { if (!isAdmin()) return; const opt = (sel) => ROUTES.map(([k, l]) => h`<option value="${k}" ${k === sel ? 'selected' : ''}>${l}</option>`);
   openSheet(h`<form data-submit="hintGo" class="stack"><h2 style="margin:0">💡 Nouveau raccourci</h2><p class="small muted">Il s’affiche en haut de la page choisie, pour tout le monde ; chacun peut le masquer.</p>
     <label>Sur la page<select name="where">${opt('home/dash')}</select></label><label>Texte<input name="text" required maxlength="120" placeholder="Ex. Note ton max en bloc ici"></label>
-    <div class="grid2"><label>Mène à<select name="go">${opt('profile/perfs')}</select></label><label>Icône<input name="icon" maxlength="4" value="💡"></label></div>
+    <div class="grid2"><label>Mène à<select name="go">${opt('progress/records')}</select></label><label>Icône<input name="icon" maxlength="4" value="💡"></label></div>
     <button class="btn pri big">Ajouter pour tout le monde</button></form>`); };
 SUBMIT.hintGo = async (f) => { const d = Object.fromEntries(new FormData(f)); try { await putGlobal('hint', 'h-' + uid().slice(0, 10), { data: { where: d.where, go: d.go, text: d.text, icon: d.icon, back: 'Retour' } }); closeSheet(); toast('Raccourci ajouté pour tout le monde'); } catch (e) { toast(e.message, 4500, 'bad'); } };
 ACT.intEdit = (el) => {
@@ -262,6 +262,8 @@ ACT.intHide = async (el) => {
 ACT.glReset = async (el) => { if (!(await ask('Annuler ce changement pour tout le monde ?', { ok: 'Oui, annuler' }))) return; try { await resetGlobal(el.dataset.k, el.dataset.id); toast('Changement annulé'); } catch (e) { toast(e.message, 4500, 'bad'); } };
 /** Formats : un administrateur peut garder un format pour tout le monde (nouveau ou à la place d'un format tout prêt). */
 export async function saveLayoutGlobal(data) { await putGlobal('layout', 'default', { data }); }
+/** C-30 : remet la mise en page d'origine pour tout le monde (la mise en page commune est retirée). */
+export async function resetLayoutGlobal() { await resetGlobal('layout', 'default'); }
 export async function saveFormatGlobal(id, name, parts) { await putGlobal('format', id, { data: { name, parts } }); }
 export { isAdmin };
 

@@ -30,7 +30,7 @@ export const EXAMPLES = [
   'Ajoute une question fréquente : « Que faire si j’ai mal aux doigts ? »',
   'Mets 4 séries de 6 à 8 répétitions aux tractions strictes',
   'Écris une annonce pour présenter le bilan physique',
-  'Ajoute un raccourci sur l’accueil vers Profil › Mon bilan physique',
+  'Ajoute un raccourci sur l’accueil vers Progrès › Mon bilan physique',
   'Je veux un nouvel écran pour comparer deux séances',
 ];
 const C = () => {

@@ -58,7 +58,7 @@ const STEPS = [
   { id: 'skill', q: 'Quelle figure veux-tu réussir ?', when: (a) => (a.goals || []).includes('figure'), opts: () => Object.entries(SKILLS).map(([id, s]) => [id, `${s.emoji} ${s.label}`]) },
   { id: 'avoid', multi: true, other: 'zone', q: 'Y a-t-il une zone à ménager ?', help: 'L’app évitera les exercices qui la sollicitent fortement. Ce n’est pas un avis médical : en cas de douleur, consulte un professionnel.', opts: () => AVOID() },
   { id: 'body', q: 'Parle-nous un peu de toi', help: 'Facultatif : ça aide à doser l’intensité, les repos et le type d’exercices.' },
-  { id: 'marks', q: 'Quelques repères pour tes objectifs (facultatif)', help: 'Choisis selon tes objectifs. Si tu ne sais pas, touche « Je ne sais pas » ou passe : rien ne sera inventé. Tu pourras faire les tests guidés plus tard (Profil › Mon bilan physique).' },
+  { id: 'marks', q: 'Quelques repères pour tes objectifs (facultatif)', help: 'Choisis selon tes objectifs. Si tu ne sais pas, touche « Je ne sais pas » ou passe : rien ne sera inventé. Tu pourras faire les tests guidés plus tard (Progrès › Mon bilan physique).' },
 ];
 const visibleSteps = (a) => STEPS.filter((s) => !s.when || s.when(a));
 
@@ -182,7 +182,7 @@ ACT.setupFinish = () => {
     <button class="btn pri" data-act="setupThanks">Découvrir l’app</button><button class="btn" data-act="setupBilan">🩺 Voir ce que l’app sait de ma condition</button>`), 120);
 };
 ACT.setupThanks = () => { closeSheet(); maybeTour(true); };
-ACT.setupBilan = () => { closeSheet(); go('profile', 'bilan'); };
+ACT.setupBilan = () => { closeSheet(); go('progress', 'bilan'); };
 
 function summaryLines(a) {
   const out = [];

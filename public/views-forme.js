@@ -174,7 +174,7 @@ ACT.coachPlateaus = () => {
     ${pl.length ? pl.map((p) => h`<div class="card flat stack tight"><b>${p.label}</b><span class="tiny muted">Meilleur récent : ${num(p.value)} ${p.unit || ''} · pas mieux depuis le ${fmtDay(p.since)}</span>
       <ul class="clean tight small">${p.ideas.map((x, i) => h`<li>${i + 1}. ${x}</li>`)}</ul>
       <button class="btn sm" data-act="coachFocus" data-id="${p.metricId}">✨ Créer une séance pour ça</button></div>`)
-      : h`<p class="small">Aucun plateau : ${c.perfs.length ? 'tes mesures progressent, ou pas encore assez de recul (6 semaines).' : 'note des mesures (Profil › Records et mesures) pour que l’app les suive.'}</p>`}</div>`, { wide: true });
+      : h`<p class="small">Aucun plateau : ${c.perfs.length ? 'tes mesures progressent, ou pas encore assez de recul (6 semaines).' : 'note des mesures (Progrès › Records et mesures) pour que l’app les suive.'}</p>`}</div>`, { wide: true });
 };
 ACT.coachFocus = (el) => { const m = ctx().metrics[el.dataset.id]; if (!m?.caps || !Object.keys(m.caps).length) return; closeSheet(); openWizard({ focus: { label: m.label, caps: m.caps } }); };
 const PUSH_CAPS = { poussee_horizontale: 1, poussee_verticale: 0.7 }, PULL_CAPS = { tirage_horizontal: 1, tirage_vertical: 0.7 };

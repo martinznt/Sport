@@ -7,7 +7,7 @@ import { registerPaths } from './pathlinks.js';
 // exercices (anatomie, capacités), bibliothèque commune (contributions, copies indépendantes), recherche.
 import { personalFit } from './fit.js';
 import { vGym } from './views-gym.js';
-import { myRoutines } from './views-routines.js';
+import { myRoutines, vRoutines } from './views-routines.js';
 import { vStretch, seanceStretches } from './views-stretch.js';
 import { h, raw, esc, $, goHint, toast, openSheet, closeSheet, ask, seg, chip, menuList, menuRow, subHead, tag, empty, howBox, exLine, fmtDay, relDate, numberField, buzzOk, skeleton, whenReleased, medicalNote } from './ui.js';
 import { linkSheet } from './share.js';
@@ -17,7 +17,7 @@ import { S, ACT, SUBMIT, CHG, INPUT, ctx, go, render, getSeance, saveSeance, del
 import { cleanParts } from './format.js';
 import { vClimbPlan } from './views-climbplan.js';
 import { setReturn } from './nav.js';
-import { composePage, savedLayouts } from './layout.js';
+import { blockName, composePage, savedLayouts } from './layout.js';
 import { adaptButton } from './views-adapt.js';
 import { groupButton } from './views-group.js';
 import { mergeAdvice, bestMerges, mergeSessions, orderForMerge } from './merge.js';
@@ -74,11 +74,11 @@ export function vLibrary() {
   if (sub === 'shared-edit' && S.sharedDraft) return vEditor(S.sharedDraft.session, 'shared');
   if (sub === 'common-detail') return vCommonDetail();
   if (sub === 'import') return vImport();
-  // 8.35 : « Mes moments » devient « Mes phases », dans le Profil (les anciens liens y mènent).
-  if (sub === 'moments') { setTimeout(() => go('profile', 'phases'), 0); return ''; }
-  const cur = ['seances', 'climbplan', 'generate', 'gym', 'stretch', 'catalog', 'best', 'exercises', 'common', 'search'].includes(sub) ? sub : 'home';
+  // « Mes moments » devient « Mes phases » ; lot 3 (17/12, C-11) : rangée dans Séances seulement (les anciens liens y mènent).
+  if (sub === 'moments') { setTimeout(() => go('library', 'phases'), 0); return ''; }
+  const cur = ['seances', 'climbplan', 'generate', 'gym', 'stretch', 'catalog', 'best', 'exercises', 'common', 'search', 'phases'].includes(sub) ? sub : 'home';
   if (cur === 'home') return vLibHome();
-  const views = { seances: vSeances, climbplan: vClimbPlan, generate: vGenerate, gym: vGym, stretch: vStretch, catalog: vCatalog, best: vBest, exercises: vExercises, common: vCommon, search: vSearch };
+  const views = { seances: vSeances, climbplan: vClimbPlan, generate: vGenerate, gym: vGym, stretch: vStretch, catalog: vCatalog, best: vBest, exercises: vExercises, common: vCommon, search: vSearch, phases: vRoutines };
   if (cur === 'best') return h`${views.best()}${medicalNote()}`; // a son propre retour vers Exercices ; avertissement (Q7)
   const [ic, t] = LIB_INFO[cur];
   return h`${subHead('libSub', 'home', 'Séances', `${ic} ${t}`)}${views[cur]()}${cur === 'catalog' ? medicalNote() : ''}`;
@@ -91,25 +91,26 @@ const LIB_INFO = {
   stretch: ['🧘', 'Étirements', () => 'Une séance d’étirement adaptée à ta séance : muscles, lieu, délai, durée'],
   catalog: ['📖', 'Carnet de séances', () => `${CATALOG.length} séances prêtes, de débutant à avancé, pour chaque sport`],
   exercises: ['💪', 'Exercices', () => `${LIBRARY.filter((x) => x.role === 'main').length} exercices, et le top pour toi`],
-  common: ['🌍', 'Bibliothèque commune', () => 'Séances partagées par les membres (non vérifiées)'],
-  search: ['🔍', 'Rechercher', () => 'Une séance, un exercice, une capacité…'],
+  common: ['🌍', 'Séances partagées', () => 'Séances partagées par les membres (non vérifiées)'],
+  search: ['🔍', 'Chercher une séance ou un exercice', () => 'Une séance, un exercice, une capacité…'],
+  phases: ['🧩', 'Mes phases', () => 'Échauffement, spray wall, no foot… proposées quand tu crées une séance'],
 };
 registerPaths('Séances', 'library', Object.entries(LIB_INFO).map(([id, [, label]]) => [label, id]));
 /** Bibliothèque : créer une séance, puis la liste des rubriques (même format que les paramètres). */
 function vLibHome() {
   // Interface simple : les mêmes rubriques et les mêmes noms qu'en avancé (LIB_INFO), juste moins nombreuses.
-  const libRows = (ids) => menuList(ids.map((k) => { const [ic, t, d] = LIB_INFO[k]; return ['libSub', k, ic, t, d()]; }));
+  const libRows = (ids) => menuList(ids.map((k) => { const [ic, t, d] = LIB_INFO[k]; return ['libSub', k, ic, blockName('library', 'r-' + k) || t, d()]; }));
   // 11/12 soir (Martin) : plus aucun bloc « à dérouler » (« Programmes et outils spécialisés » cachait la salle et la recherche).
   // De grandes rubriques visibles, chacune avec ses petites fonctions ; « Créer une séance » en tête (avant, elle n'était que sur l'Accueil).
   if (!advancedUI() && !S.lay && !savedLayouts().library) return h`<h1>Séances</h1><p class="small muted pagehelp">Créer une séance, retrouver les tiennes, ou en prendre une toute prête.</p>${draftBanner()}<button class="btn pri big" data-act="newChoose">＋ Créer une séance</button>
-    <span class="kicker">Mes séances${tip('lib-mine', 'mes séances')}</span>${libRows(['seances', 'gym'])}
+    <span class="kicker">Mes séances${tip('lib-mine', 'mes séances')}</span>${libRows(['seances', 'phases', 'gym'])}
     <span class="kicker">Séances prêtes à lancer${tip('lib-ready', 'les séances prêtes')}</span>${libRows(['catalog', 'stretch', 'common'])}
-    <span class="kicker">Exercices et recherche</span>${libRows(['exercises', 'search'])}${goHint('Tes phases perso (échauffement, spray wall…) sont dans', 'Profil › Mes phases', 'profile/phases')}`;
+    <span class="kicker">Exercices et recherche</span>${libRows(['exercises', 'search'])}`;
   // Chaque élément se déplace, se masque ou se colore avec ✏️ « Organiser » (mise en page de la Bibliothèque).
   const row = (k) => () => { const [ic, t, d] = LIB_INFO[k]; return menuRow(['libSub', k, ic, t, d()]); };
-  return h`<h1>Séances</h1><p class="tiny muted pagehelp">Tes séances, et tout pour en créer : par l’app, guidée, prête à l’emploi ou à la main.</p>${goHint('Tes phases perso (échauffement, spray wall…) sont dans', 'Profil › Mes phases', 'profile/phases')}${composePage('library', {
+  return h`<h1>Séances</h1><p class="tiny muted pagehelp">Tes séances, et tout pour en créer : par l’app, guidée, prête à l’emploi ou à la main.</p>${composePage('library', {
     newbtn: () => h`<button class="btn pri big" data-act="newChoose">＋ Nouvelle séance</button>`, draft: () => draftBanner(),
-    'r-seances': row('seances'), 'r-gym': row('gym'), 'r-stretch': row('stretch'), 'r-catalog': row('catalog'), 'r-exercises': row('exercises'), 'r-common': row('common'), 'r-search': row('search'),
+    'r-seances': row('seances'), 'r-phases': row('phases'), 'r-gym': row('gym'), 'r-stretch': row('stretch'), 'r-catalog': row('catalog'), 'r-exercises': row('exercises'), 'r-common': row('common'), 'r-search': row('search'),
   })}`;
 }
 ACT.libSub = (el) => { closeSheet(); S.sel = null; go('library', el.dataset.id); if (el.dataset.id === 'common') loadCommon(); };
@@ -555,7 +556,7 @@ ACT.sPublish = (el) => {
     <p class="small">Ce qui sera publié : le titre, l’activité, les exercices et leurs prescriptions, les intentions, le matériel et la durée.</p>
     <p class="small muted">Retiré automatiquement : tes notes de progression personnelles (${notes}), les charges chiffrées issues de tes performances (${loads}), les explications liées à ton profil, ton lieu et ton objectif. Aucun historique ni performance n’est partagé.</p>
     <p class="small">Niveau estimé : ${levelTag(lv)}</p>${levelDetails(lv, s)}
-    <div class="row wrapf"><button class="btn pri" data-act="sPublishDo" data-id="${s.id}" data-scope="common">📚 Bibliothèque commune</button><button class="btn" data-act="sPublishDo" data-id="${s.id}" data-scope="link">🔗 Lien et QR code</button><button class="btn" data-act="sPublishDo" data-id="${s.id}" data-scope="public">🌍 Mon profil public</button><button class="btn" data-act="closeSheet">Annuler</button></div>`, { wide: true });
+    <div class="row wrapf"><button class="btn pri" data-act="sPublishDo" data-id="${s.id}" data-scope="common">📚 Séances partagées</button><button class="btn" data-act="sPublishDo" data-id="${s.id}" data-scope="link">🔗 Lien et QR code</button><button class="btn" data-act="sPublishDo" data-id="${s.id}" data-scope="public">🌍 Mon profil public</button><button class="btn" data-act="closeSheet">Annuler</button></div>`, { wide: true });
 };
 ACT.sPublishDo = async (el) => {
   const s = getSeance(el.dataset.id); if (!s) return;
@@ -715,7 +716,7 @@ ACT.cexKeep = (el) => { const x = S.commonEx.find((y) => y.id === el.dataset.id)
 ACT.cexEdit = (el) => { const x = S.commonEx.find((y) => y.id === el.dataset.id); if (x) openSheet(exForm(normalizeEx({ ...x.data, name: x.name }), { kind: 'commonEx', id: x.id, eid: 'x' }), { wide: true }); };
 ACT.cexDel = async (el) => { const x = S.commonEx.find((y) => y.id === el.dataset.id); if (!x || !(await ask(`Supprimer « ${x.name} » des exercices communs ?`, { ok: 'Supprimer', danger: true }))) return; try { await api('DELETE', `/api/exercises/common/${encodeURIComponent(x.id)}`); S.commonEx = S.commonEx.filter((y) => y.id !== x.id); closeSheet(); toast('Supprimé'); render(); } catch (e) { toast(e.offline ? 'Connexion requise.' : e.message, 4000, 'bad'); } };
 
-/* ═════════ Bibliothèque commune ═════════ */
+/* ═════════ Séances partagées ═════════ */
 export async function loadCommon() {
   const sh = S.shared; sh.loading = true; sh.error = ''; render();
   try { const r = await api('GET', '/api/shared?scope=common'); sh.common = r.items; }

@@ -4,7 +4,7 @@ import { catchUpSteps, missedVersions, MOVED } from '../public/catchup.js';
 let n = 0; const ok = (name, fn) => { fn(); n++; console.log('  ✓', name); };
 const NEWS = [
   { v: '8.1.0', title: 'Un', why: '', steps: [['home', 'dash', '.a', 'A', 'a']] },
-  { v: '8.2.0', title: 'Deux', why: '', steps: [['progress', 'records', '.r', 'Records', 'r'], ['home', 'dash', '.b', 'B', 'b']] },
+  { v: '8.2.0', title: 'Deux', why: '', steps: [['profile', 'perfs', '.r', 'Records', 'r'], ['home', 'dash', '.b', 'B', 'b']] },
   { v: '8.3.0', title: 'Trois', why: '', steps: [['home', 'dash', '.b', 'B2', 'b nouveau'], ['library', 'x', '.c', 'C', 'c']] },
   { v: '9.0.0', title: 'Futur', why: '', steps: [['home', 'dash', '.z', 'Z', 'z']] },
 ];
@@ -20,7 +20,8 @@ ok('plusieurs versions ratées : un résumé d’abord, puis toutes les étapes,
 });
 ok('pages regroupées depuis : l’étape mène à la nouvelle page', () => {
   const s = catchUpSteps(NEWS, '8.1.0', '8.2.0'), r = s.find((x) => x[3] === 'Records');
-  assert.deepEqual(r.slice(0, 3), [...MOVED['progress/records'], '#main h1']);
+  // 8.46.0 : Records est passé de Profil à Progrès (l'ancienne adresse progress/records est redevenue la vraie page).
+  assert.deepEqual(r.slice(0, 3), [...MOVED['profile/perfs'], '#main h1']); assert.deepEqual(MOVED['profile/perfs'], ['progress', 'records']);
 });
 ok('une seule version ratée : pas de résumé, juste ses étapes ; rien de raté : rien', () => {
   const s = catchUpSteps(NEWS, '8.2.0', '8.3.0'); assert.equal(s.length, 2); assert.equal(s[0][3], 'B2');
