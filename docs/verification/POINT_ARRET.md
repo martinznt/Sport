@@ -157,8 +157,10 @@ Fait : choix en 4 groupes (views-library.js CREATE_GROUPS, ACT.newChoose) ; expr
 Tests navigateur adaptés (sans rien affaiblir : chaque test vérifie toujours la même chose par le nouveau chemin) :
   express-e2e, ergonomie-e2e, experience-e2e, e2e.mjs (l. 443, 468, 1185, 1195, 1271) ; visite guidée (tour.js) ;
   version 8.51.0 (4 endroits) + nouveauté ; rangement2-creer-e2e ajouté à test:e2e. check et npm test : code 0 (V).
-Prochaine action exacte : fin de `npm run test:e2e` (sortie : scratchpad/e2e-r2.txt) ; si code 0 : fusionner origin/main,
-  ouvrir UNE demande « ✅ À FUSIONNER — Rangement n° 2, étape 1 » (gh api REST), attendre CI verte, rapport dans la demande.
+FINI : main (n° 53) fusionnée, version 8.52.0 ; suite complète npm run test:e2e : code 0 (17 min, V) ; demande
+  https://github.com/martinznt/Sport/pull/54 « ✅ À FUSIONNER », contrôles GitHub verts sur 32c5972 (V).
+Prochaine action exacte : RIEN. Le fil fusionne. Si une correction est demandée : l'ajouter à la n° 54, refaire
+  npm test, les tests navigateur liés et la suite complète. Questions : docs/verification/QUESTIONS_MARTIN.md.
 Choix prudents : « 📂 Une de mes séances » ajouté au groupe « Partir d'une séance » (il était dans l'ancien choix : rien
   supprimé) ; carte « Pour commencer » : une seule à la fois (bienvenue > premiers pas > installer > petite question), les
   autres restent dans « Tout l'accueil » ; « Mes raccourcis » = Mes séances, Planning, Progrès, Chrono.
