@@ -154,9 +154,11 @@ Fait : choix en 4 groupes (views-library.js CREATE_GROUPS, ACT.newChoose) ; expr
   bouton dans Séances, Mes séances, Journal ; accueil simple en 7 blocs (views-home.js simpleHome) ; anciens noms remplacés
   (assistant, menu, recherche, aide, premiers pas). Test tests/rangement2-creer-e2e.mjs : rouge sur l'ancien code, vert (V).
   npm run check et tous les *.test.mjs : code 0 (V).
-Prochaine action exacte : mettre à jour les tests navigateur qui visaient l'ancienne carte express / « Créer ma séance »
-  (express-e2e, ergonomie-e2e, e2e.mjs l. 443, 468, 1185, 1195, agenda-view-e2e, experience-e2e) sans les affaiblir ;
-  version 8.51.0 (4 endroits) + news ; ajouter rangement2-creer-e2e à test:e2e ; suite complète ; demande de fusion.
+Tests navigateur adaptés (sans rien affaiblir : chaque test vérifie toujours la même chose par le nouveau chemin) :
+  express-e2e, ergonomie-e2e, experience-e2e, e2e.mjs (l. 443, 468, 1185, 1195, 1271) ; visite guidée (tour.js) ;
+  version 8.51.0 (4 endroits) + nouveauté ; rangement2-creer-e2e ajouté à test:e2e. check et npm test : code 0 (V).
+Prochaine action exacte : fin de `npm run test:e2e` (sortie : scratchpad/e2e-r2.txt) ; si code 0 : fusionner origin/main,
+  ouvrir UNE demande « ✅ À FUSIONNER — Rangement n° 2, étape 1 » (gh api REST), attendre CI verte, rapport dans la demande.
 Choix prudents : « 📂 Une de mes séances » ajouté au groupe « Partir d'une séance » (il était dans l'ancien choix : rien
   supprimé) ; carte « Pour commencer » : une seule à la fois (bienvenue > premiers pas > installer > petite question), les
   autres restent dans « Tout l'accueil » ; « Mes raccourcis » = Mes séances, Planning, Progrès, Chrono.
