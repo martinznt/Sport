@@ -261,6 +261,10 @@ export const NEWS = [
     ['profile','goals','[data-act=goalFinder]','🧭 Trouver mon objectif','3 étapes : ce que tu veux, ton point de départ, puis des objectifs calculés depuis tes valeurs.'],
     ['','','','❔ Les bulles « ? »','À côté de certains titres, un « ? » explique en une phrase à quoi ça sert. Niveau d’aide « Aucun » les retire.'],
   ] },
+  { v:'8.48.0', date:'2026-12-17', title:'L’assistant répond d’abord avec l’aide de l’app', why:'Pour les questions sur l’app, une réponse sûre et immédiate vaut mieux qu’une IA : l’aide répond d’abord, sans IA et même sans internet.', steps:[
+    ['home','dash','header.top [data-act=coachOpen]','📖 L’aide de l’app d’abord','Pose ta question à l’assistant : il cherche d’abord dans l’aide de l’app, cite la question d’où vient la réponse et te propose le bouton pour y aller. Ça marche aussi sans compte et sans internet.'],
+    ['','','','🤖 L’IA ensuite, si tu veux','Avec un compte, « Demander quand même à l’assistant IA » pose la question à l’IA de Cloudflare (gratuite). Si l’IA est indisponible ou si tu as posé beaucoup de questions, l’app te dit combien de temps attendre et l’aide reste là.'],
+  ] },
   { v:'8.47.0', date:'2026-12-17', title:'L’assistant partout, des réglages qui tiennent', why:'La vérification du site a trouvé des réglages oubliés et des petits défauts de lecture : c’est corrigé.', steps:[
     ['home','dash','header.top [data-act=coachOpen]','💬 L’assistant en haut de chaque page','Le bouton 💬 Assistant est toujours au même endroit, en haut de l’écran.'],
     ['settings','session','input[name=keepAwake]','💡 Écran allumé','Pendant une séance et pendant le chrono, l’écran reste allumé (réglage activé au départ ; tu peux le désactiver ici).'],

@@ -17,6 +17,7 @@ export const SETTINGS_INDEX = [
   E('setting', '🔲', 'Contraste renforcé', 'Accessibilité', 'settings/display', 'accessibilite contraste bordures lisible', { sel: '[data-act=a11ySet][data-k=contrast]' }),
   E('setting', '🎨', 'Couleurs pour daltonisme', 'Accessibilité', 'settings/display', 'accessibilite daltonien daltonisme couleurs', { sel: '[data-act=a11ySet][data-k=cb]' }),
   E('setting', '🍂', 'Décor de saison', 'Affichage', 'settings/display', 'saison neige hiver automne feuilles fleurs printemps ete accueil', { sel: 'input[name=season]' }),
+  E('setting', '⚖️', 'Unités (kg ou lb, km ou miles)', 'Affichage', 'settings/display', 'unites kilos livres miles poids distance imperial metrique', { sel: 'select[name=units]' }),
   E('setting', '🌍', 'Langue', 'Affichage', 'settings/display', 'anglais english francais langue traduction', { sel: '[data-lang-note]' }),
   E('setting', '↔️', 'Espacement et animations', 'Affichage', 'settings/display', 'serre aere animation mouvement densite', { sel: '[data-k=density]' }),
   E('setting', '✏️', 'Mise en page', 'Affichage', 'settings/display', 'disposition ordre icones reorganiser personnaliser base reinitialiser', { sel: '[data-act=layReset]' }),

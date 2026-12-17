@@ -133,7 +133,7 @@ export function cleanReply(resp) {
   const t = responseText(resp);
   return String(t || '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/<[^>]*>/g, '').trim().slice(0, 2000);
 }
-export async function aiChat(env, { messages, profile, expectedProvider, appMap = '', evidenceOptions } = {}) {
+export async function aiChat(env, { messages, profile, expectedProvider, appMap = '', evidenceOptions, cloudflareOnly = false } = {}) {
   if (!hasAI(env)) { const e = new Error('Coach non activé sur ce serveur.'); e.status = 503; throw e; }
   const last = [...(Array.isArray(messages) ? messages : [])].reverse().find((m) => m?.role === 'user');
   const question = str(last?.content, 1500);
@@ -143,7 +143,7 @@ export async function aiChat(env, { messages, profile, expectedProvider, appMap 
   const sources = [...localChatSources({ profile, appMap }), { id: 'request', label: 'Ta demande et notre échange', kind: 'request', excerpt: question }, ...research.sources];
   const msgs = buildChat(messages, profile, { sources, preferences });
   if (msgs.length < 2 || msgs.at(-1).role !== 'user') { const e = new Error('Écris ta question.'); e.status = 400; e.aiSafe = true; throw e; }
-  const raw = await runAI(env, { messages: msgs, max_tokens: preferences.detail === 'detailed' ? 1400 : 900, temperature: 0.2 }, { json: true, expectedProvider, allowClarification: true });
+  const raw = await runAI(env, { messages: msgs, max_tokens: preferences.detail === 'detailed' ? 1400 : 900, temperature: 0.2 }, { json: true, expectedProvider, allowClarification: true, cloudflareOnly });
   const structured = extractJson(raw);
   const reply = typeof structured?.reply === 'string' ? cleanReply(structured.reply).replace(/https?:\/\/[^\s<>]+/gi, '[voir les sources]') : '';
   if (!reply) { const e = new Error('Le coach n’a pas su répondre. Reformule ta question.'); e.status = 502; e.aiSafe = true; throw e; }
