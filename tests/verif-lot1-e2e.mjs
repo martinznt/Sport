@@ -53,7 +53,9 @@ try {
     assert.equal(await page.locator('#sheet form[data-submit=weighSave] em').innerText(), 'lb', 'la pesée se tape en lb');
     await page.fill('#sheet input[name=kg]', '165'); await page.click('#sheet form[data-submit=weighSave] button[type=submit]');
     const kg = await page.evaluate(async () => { const { itemsOf } = await import('/state.js'); return itemsOf('perf').filter((p) => p.metricId === 'body_weight').sort((a, b) => b.date - a.date)[0].value; });
-    assert.equal(kg, 74.8, '165 lb enregistrées comme 74,8 kg');
+    // 8.50.0 (N-02) : le poids garde 0,01 kg (avant 0,1 kg : 74,8 kg se relisait 164,9 lb). La conversion reste exigée exacte.
+    assert.equal(kg, 74.84, '165 lb enregistrées comme 74,84 kg');
+    assert.equal(Math.round(kg * 2.20462262 * 10) / 10, 165, '74,84 kg se relisent 165 lb, comme tapé');
     await ctx.close();
   });
   await step('C-06, C-07 et Q7 : avertissement de santé visible (Coach, détail d’une séance prête, Carnet, Meilleures séances, Bilan)', async () => {

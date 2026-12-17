@@ -268,7 +268,7 @@ ACT.mergeBest = () => {
   openSheet(h`<div class="stack"><div class="row"><button class="btn sm" data-act="mergeBack" aria-label="Retour">‹</button><h2 style="margin:0">💡 Quelles séances fusionner ?</h2></div>
     ${best.length ? h`<div class="card flat" style="padding:0">${best.map((b) => h`<button class="setrow" data-act="mergeOpen" data-ids="${b.ids.join(',')}"><span class="sic">${b.score}</span><span class="grow"><b>${b.names.join(' + ')}</b><small>${b.pros[0] || b.cons[0] || ''}</small></span><span class="chev">›</span></button>`)}</div>
       <p class="tiny muted">Note sur 100 : complémentaires, durée raisonnable, doigts ménagés, bon ordre. Touche une paire pour voir le détail.</p>` : empty('Il faut au moins deux séances avec des exercices.')}
-    <button class="btn" data-act="mergeCoach">💬 Demander au coach</button></div>`);
+    <button class="btn" data-act="mergeCoach">💬 Demander à l’assistant</button></div>`);
 };
 ACT.mergeBack = () => mergeSheet();
 ACT.mergeCoach = () => {

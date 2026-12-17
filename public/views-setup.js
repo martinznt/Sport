@@ -15,6 +15,7 @@ import { BUILTIN_SYSTEMS, gradeSnapshot } from './grading.js';
 import { nextQuestion, pendingQuestions, bucketValue } from './questions.js';
 import { startTour } from './tour.js';
 import { bodyFields, bodyToggle, cleanBody } from './body.js';
+import { bodyIn } from './units.js';
 import { batteryFor } from './assess.js';
 import { METRICS as ALL_METRICS } from './model.js';
 import { canPrompt, isIOS, isInstalled, shouldOffer, dismissInstall, promptInstall, onInstallChange, deviceInfo, installSteps } from './install.js';
@@ -82,7 +83,7 @@ function markFields(a) {
 }
 function stepBody(st, a) {
   if (st.id === 'marks') return markFields(a);
-  if (st.id === 'body') return bodyFields(a.body || {}, { act: 'setBody', inp: 'setBodyIn' });
+  if (st.id === 'body') return bodyFields(a.body || {}, { act: 'setBody', inp: 'setBodyIn', st: S.settings });
   const cur = a[st.id];
   const on = (v) => (String(v).startsWith('own:') || (st.multi ? (cur || []).includes(v) : cur === v));
   return h`<div class="choices">${st.opts(a).map(([v, l]) => h`<button type="button" class="choice ${on(v) ? 'on' : ''}" aria-pressed="${on(v)}" data-act="setPick" data-q="${st.id}" data-v="${v}" ${String(v).startsWith('own:') ? h`aria-label="${l} (écrit par toi : touche pour retirer)"` : ''}>${l}</button>`)}
@@ -159,7 +160,7 @@ ACT.setNsp = (el) => { const m = (S.setup.a.marks ||= {}), k = el.dataset.k; m[k
 ACT.setBloc = (el) => { const m = (S.setup.a.marks ||= {}); m.bloc = m.bloc === el.dataset.v ? undefined : el.dataset.v; render(); };
 onChoice('setBody', { apply: (key, el) => { const k = el.dataset.list, b = S.setup?.a?.body || {}; if (!(b[k] || []).includes(key)) S.setup.a.body = bodyToggle(b, k, key); render(); } });
 ACT.setBody = (el) => { S.setup.a.body = bodyToggle(S.setup.a.body || {}, el.dataset.k, el.dataset.v); render(); };
-INPUT.setBodyIn = (el) => { (S.setup.a.body ||= {})[el.dataset.k] = el.value; };
+INPUT.setBodyIn = (el) => { const k = el.dataset.k; (S.setup.a.body ||= {})[k] = k === 'weight' || k === 'height' ? bodyIn(k, el.value, S.settings) : el.value; }; // N-02
 ACT.setupNext = () => { const steps = visibleSteps(S.setup.a); S.setup.i = Math.min(steps.length - 1, (S.setup.i || 0) + 1); render(); window.scrollTo(0, 0); };
 ACT.setupPrev = () => { S.setup.i = Math.max(0, (S.setup.i || 0) - 1); render(); window.scrollTo(0, 0); };
 ACT.setupLater = () => {
