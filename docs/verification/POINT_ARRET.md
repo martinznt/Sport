@@ -45,19 +45,33 @@ Si le dossier /home/user/Sport n'existe plus (nouveau conteneur) : cloner martin
 # Point d'arrêt
 
 ```
-Date et heure : 2026-12-17, matin (Paris) — session CC-S
-Lots 1 à 4 : fusionnés dans main (V). Lot 5 : #47 « ✅ À FUSIONNER », verte, pas encore fusionnée au départ du lot 6.
-LOT 6 : branche claude/verif-sport-lot6 (partie de lot 5 ; fusionner main dès que #47 l'est). UNE seule demande de fusion
-  (règle de Martin du 17/12). Réponses de Martin du 17/12 (10 h 39, 10 h 41), transmises par le fil « Vérifier le site Sport » :
+Date et heure : 2026-12-17, vers midi (Paris) — session CC-S
+Lots 1 à 5 : fusionnés dans main (V : #47 fusionnée ; main fusionnée dans le lot 6, sans conflit).
+LOT 6 : branche claude/verif-sport-lot6. UNE seule demande de fusion (règle de Martin du 17/12). Réponses de Martin du
+  17/12 (10 h 39, 10 h 41), transmises par le fil « Vérifier le site Sport » :
   - S-5 FAIT : résumé du profil décoché par défaut (client et serveur), choix fait gardé. Tests : verif-lot6.test.mjs, verif-lot6-e2e.
   - S-3 FAIT : disques en livres (45, 35, 25, 10, 5, 2,5 lb ; barre 45/35/15 lb) par une case quand « Livres et miles ».
-  - S-2 FAIT : groupes de l'Administration dans l'ordre du Livre de recettes (commit 11eb4fb de livre-de-recettes, V) :
-    Séances, exercices et objectifs → Personnes et accès → IA du site → Modifier le site → Données et sauvegardes → Signalements.
-  - S-1 EN COURS : docs/verification/SEANCES_SOURCES.md (règle et source par famille de séances, écarts, corrections testées).
-  - S-4 À FAIRE : docs/verification/COMPTES_ET_ROBOTS.md ; colonne email_verified (migration additive) ; IA refusée sans
-    vérification ; Turnstile branché mais éteint sans secret (clé de test officielle) ; robots.txt ; « À faire par Martin ».
-Prochaine action exacte : S-1 (lire l'ACSM 2026 par eutils/PMC, inventaire du catalogue par famille), puis S-4,
-  version 8.49.0, news, suite complète, PR « ✅ À FUSIONNER — Lot 6 ».
+  - S-2 FAIT : groupes de l'Administration dans l'ordre du Livre de recettes (commit 11eb4fb de livre-de-recettes, V).
+  - S-1 FAIT : docs/verification/SEANCES_SOURCES.md ; ACSM 2009 → ACSM 2026 (313 séances + écrans), « Force : charges
+    lourdes » réécrite ; test verif-lot6-sources.test.mjs. Figures « avancé » : aucune source ne justifie le niveau (dit).
+  - S-4 FAIT (code) : colonne email_verified (ajout, 0 pour les comptes existants) ; IA refusée sans e-mail vérifié
+    (administrateurs exemptés : choix prudent, à confirmer) ; Turnstile branché, éteint sans TURNSTILE_SECRET ; robots.txt
+    « Disallow: / ». Tests : verif-lot6-s4.test.mjs (8), verif-lot6-captcha-e2e.mjs (3). Doc : COMPTES_ET_ROBOTS.md.
+    Les comptes de test sont vérifiés par défaut (tests/helpers.mjs, tests/server.mjs), sauf makeEnv({ noAutoVerify: true }).
+  - Version 8.49.0 (4 endroits) + nouveautés. npm run check et npm test : code 0 (V).
+Prochaine action exacte : attendre la fin de `npm run test:e2e` (sortie : scratchpad/e2e6.txt) ; si code 0 : ouvrir
+  UNE demande « ✅ À FUSIONNER — Lot 6 … » (base main) avec gh api REST, attendre les contrôles GitHub verts, rapport au fil.
+  Si un test échoue : le corriger (sans affaiblir), relancer ce test puis la suite.
+
+À FAIRE PAR MARTIN (détails : docs/verification/COMPTES_ET_ROBOTS.md, partie 3)
+  1. Turnstile (gratuit) : dash.cloudflare.com → Turnstile → Add widget (domaine du site, mode Managed) → noter Site Key et
+     Secret Key → Workers & Pages → seances-entrainement → Settings → Variables and Secrets → Add : TURNSTILE_SITEKEY (Text)
+     et TURNSTILE_SECRET (Secret) → Deploy. Pour annuler : supprimer TURNSTILE_SECRET.
+  2. E-mail de vérification : à décider (A domaine + Workers Paid payant ; B service extérieur + domaine ; C bouton
+     « vérifié » à la main par l'administrateur). Gratuit et sans domaine : aucune solution trouvée dans les sources lues.
+  3. Attention : dès la fusion, les membres non administrateurs n'ont plus l'IA (aucun e-mail ne peut encore être vérifié).
+     Si tu préfères attendre, dis-le avant de fusionner.
+  4. Figures « avancé » (gainage-grimpeur, cal-figures-debut) : aucune source ne fixe leur niveau ; garder ou changer ?
 Reprises programmées (heure de Paris) : 17/12 11 h 57, 13 h 13.
 ```
 
