@@ -1355,7 +1355,7 @@ await step('chrono, format intervalles : préréglage, préparation puis effort,
 });
 await step('séance : grand affichage (toucher l’écran valide), coach vocal activable', async () => {
   // 8.35 : la tuile « Séance du jour » appartenait à l'accueil avancé ; depuis l'accueil simple : « Créer une séance » puis « ⚡ Proposer ma séance ».
-  await g.tab('home'); await g.click('[data-act=cpResume]'); await G.waitForSelector('.steps'); if (await g.count('[data-act=cpRestart]')) await g.click('[data-act=cpRestart]');
+  await g.tab('home'); await g.click('[data-home-block=create] [data-act=newChoose]'); await g.click('#sheet [data-act=cpNew]'); await G.waitForSelector('.steps'); if (await g.count('[data-act=cpRestart]')) await g.click('[data-act=cpRestart]');
   await g.click('[data-act=cpQuick]'); await G.waitForSelector('#cpresult [data-act=cpPlay]', { timeout: 8000 });
   await g.click('#cpresult [data-act=cpPlay]'); await G.waitForSelector('#player.open');
   await g.click('#player [data-act=pVoice]'); await G.waitForSelector('#player [data-act=pVoice][aria-pressed=true]');

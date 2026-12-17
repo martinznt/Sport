@@ -64,12 +64,15 @@ function loopCard() {
 function simpleHome() {
   const date = ymd(new Date());
   // Rangement n° 2 (§3.2, plan validé par Martin le 17/12) : au plus 7 blocs. Bonjour · ce qui est en cours · Ma prochaine
-  // séance · ＋ Créer une séance · Pour commencer (une seule carte : bienvenue, premiers pas, installer ou petite question)
+  // séance · ＋ Créer une séance · Pour commencer (une seule carte : bienvenue, petite question, premiers pas ou installer)
   // · Mes raccourcis · « Tout l’accueil ». Rien n'est supprimé : la séance express est dans « ＋ Créer une séance » › Vite,
   // les autres cartes dans « Tout l’accueil » et le Planning.
   const B = (id, body) => (body ? h`<div class="home-block" data-home-block="${id}">${body}</div>` : '');
   const now = h`${loopCard()}${resumeCard()}${reinstallCard()}`;
-  const begin = setupCard() || startCard(setupDone()) || installCard() || questionCard();
+  // Une seule carte à la fois : la bienvenue, sinon la petite question (elle complète le profil d'un toucher), sinon le
+  // rappel « profil incomplet », les premiers pas, puis l'installation. Les autres restent dans « Tout l’accueil ».
+  const welcome = item('config', 'main')?.setupLater ? '' : setupCard();
+  const begin = welcome || questionCard() || setupCard() || startCard(setupDone()) || installCard();
   return h`${B('hero', hero())}${B('now', String(now).trim() ? now : '')}${B('next', nextCard(date))}${creationChoices()}${B('begin', begin)}${B('shortcuts', shortcutsCard())}<button class="btn ghost" data-home-block="more" data-act="homeDetails">Tout l’accueil : conseils, progression, commandes</button>`;
 }
 /** « Ma prochaine séance » : la première chose prévue aujourd'hui (ou le programme), le reste est dans le Planning. */
