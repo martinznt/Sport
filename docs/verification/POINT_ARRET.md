@@ -1,3 +1,19 @@
+# Point d'arrêt — rangement n° 2, étape 2 (session CC-S, branche claude/verif-sport-rangement2-etape2)
+
+```
+Date : 18/12, vers 0 h 30 (Paris)
+Fait (V, lancé) : Affichage en 6 rubriques, Mon corps en 5 rubriques, version 8.53.0. Nouveau test
+  tests/rangement2-etape2-e2e.mjs (rouge sur main, vert ici : 8 étapes). npm run check et npm test : OK.
+  Tests navigateur liés verts : admin-clarity, audit-fixes, choices, ergonomie, experience, help-units, icon-creator,
+  navigation-coach, s8-admin, tint, verif-lot1, verif-lot3, verif-lot4.
+  experience-e2e échouait aussi sur main le vendredi (heure de Paris) : corrigé dans le test (V).
+Questions et choix par défaut : docs/verification/QUESTIONS_MARTIN.md (partie « Étape 2 »).
+Prochaine action exacte : fusionner origin/main dans la branche, lancer toute la suite (npm run test:e2e),
+  ouvrir UNE demande « ✅ À FUSIONNER — Rangement n° 2, étape 2 (8.53.0) », attendre la CI verte.
+```
+
+---
+
 # Point d'arrêt — relecture de nuit (branche claude/verif-relecture-nuit)
 
 ```
