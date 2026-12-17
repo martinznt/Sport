@@ -31,7 +31,9 @@ Prochaine action exacte :
   3. gh api "repos/martinznt/livre-de-recettes/pulls?state=open" --jq '.[]|"\(.number) \(.draft) \(.head.ref) \(.title)"'
   4. Pour chaque lot dont le titre commence par « ✅ À FUSIONNER » et pas encore relu : faire la méthode de RELECTURE_NUIT.md,
      écrire sa section, commit, push.
-  5. Quand tous les lots existants sont relus : ouvrir UNE demande « ✅ À FUSIONNER — Relecture de nuit » (ne rien fusionner).
+  5. Ouvrir UNE demande « ✅ À FUSIONNER — Relecture de nuit » (ne rien fusionner) : à la reprise de 6 h 55 si aucune relecture
+     n'est en cours (pour que Martin la voie au réveil), sinon dès la fin de la relecture en cours. Ensuite, seulement des commits
+     sur la même branche (la demande se met à jour seule) : jamais une 2e demande.
 Si le dossier /home/user/Sport n'existe plus (nouveau conteneur) : cloner martinznt/Sport et martinznt/livre-de-recettes,
   git checkout claude/verif-relecture-nuit, npm ci dans les deux.
 ```
