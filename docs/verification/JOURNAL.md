@@ -13,3 +13,4 @@ Une ligne par étape finie, la plus récente en bas.
 
 2026-12-16 — V7 lot 1 commencé (branche claude/verif-sport-lot1). C-27 : cause trouvée (police du serveur GitHub), test réécrit plus strict.
 2026-12-16 — V7 lot 1 corrigé (8.44.0) : C-01 à C-07, C-27, Q7 ; un défaut en plus trouvé (« dernière pesée » = la plus ancienne).
+2026-12-16 — V7 lot 2 (8.45.0, branche claude/verif-sport-lot2) : C-36 à C-49 (C-39 expliqué, C-43 fermé) ; test tests/verif-lot2.test.mjs (10 échecs avant, 10 réussites après) ; effet de bord sur l'assistant corrigé (server/ai-evidence.js).

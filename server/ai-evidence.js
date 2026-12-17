@@ -26,6 +26,8 @@ const CATALOG = Object.entries(SOURCES).flatMap(([id, source]) => {
   } catch { return []; }
 });
 
+// Une source n'est relue que si au moins deux mots de la question la concernent, ou un thème reconnu (sinon une source
+// sans rapport, qui partage un seul mot, serait lue en plus : vu au lot 2 de la vérification, C-48).
 function candidates(question) {
   const text = normalize(String(question || '').slice(0, 5000)), tokens = [...new Set(words(text))];
   return CATALOG.map((entry, index) => {
@@ -36,7 +38,7 @@ function candidates(question) {
       if (rank >= 0) score += 10 - rank;
     }
     return { ...entry, score, index };
-  }).filter((entry) => entry.score > 0).sort((a, b) => b.score - a.score || a.index - b.index).slice(0, 2);
+  }).filter((entry) => entry.score >= 2).sort((a, b) => b.score - a.score || a.index - b.index).slice(0, 2);
 }
 
 function plainXml(value) {

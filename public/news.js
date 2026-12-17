@@ -261,6 +261,12 @@ export const NEWS = [
     ['profile','goals','[data-act=goalFinder]','🧭 Trouver mon objectif','3 étapes : ce que tu veux, ton point de départ, puis des objectifs calculés depuis tes valeurs.'],
     ['','','','❔ Les bulles « ? »','À côté de certains titres, un « ? » explique en une phrase à quoi ça sert. Niveau d’aide « Aucun » les retire.'],
   ] },
+  { v:'8.45.0', date:'2026-12-17', title:'Des séances prêtes plus justes, des sources plus sûres', why:'La vérification du site a relu les séances prêtes et leurs sources : échauffement, retour au calme, ordre et niveau sont corrigés.', steps:[
+    ['','','','🔥 Échauffement et retour au calme','Les séances de course et de nage comptent leur mise en route comme un échauffement, et les séances écrites de 40 min et plus finissent par un retour au calme.'],
+    ['','','','🧗 Le plus dur d’abord','Dans les séances prêtes, le travail des doigts passe avant l’endurance, et une séance ne demande jamais plus de 12 séries au même muscle.'],
+    ['','','','🎚️ Niveau juste','Aucune séance prête ne contient un exercice plus difficile que son niveau annoncé.'],
+    ['','','','📚 Sources','Les études citées renvoient à PubMed ou à l’éditeur ; la règle des séries cite la position ACSM 2026, qui remplace celle de 2009.'],
+  ] },
   { v:'8.44.0', date:'2026-12-17', title:'Plus lisible, et tes unités partout', why:'Une vérification complète du site a trouvé des textes trop pâles, des poids restés en kg et des durées fausses : c’est corrigé.', steps:[
     ['','','','🎨 Thème clair plus lisible','La couleur Or et les couleurs que tu choisis sont un peu plus foncées en thème clair : les textes se lisent bien partout.'],
     ['','','','⚖️ Livres et miles','Si tu as choisi « Livres et miles », ton poids, tes records et ta pesée sont maintenant en lb.'],
