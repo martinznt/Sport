@@ -265,6 +265,7 @@ export const NEWS = [
     ['home','dash','header.top [data-act=coachOpen]','💬 L’assistant en haut de chaque page','Le bouton 💬 Assistant est toujours au même endroit, en haut de l’écran.'],
     ['settings','session','input[name=keepAwake]','💡 Écran allumé','Pendant une séance et pendant le chrono, l’écran reste allumé (réglage activé au départ ; tu peux le désactiver ici).'],
     ['','','','⚖️ Livres et miles','Les records se notent en lb si tu as choisi « Livres et miles », et les exemples de l’aide donnent aussi les lb ou les miles.'],
+    ['settings','display','','🌗 Le thème de ton téléphone','Si tu n’as pas choisi de thème, l’app prend celui de ton téléphone (clair ou sombre) et le suit. Un thème déjà choisi est gardé.'],
     ['','','','👆 Plus facile à toucher','Les « Voir les autres séances » et « Comment … » sont plus grands, et les couleurs d’état se lisent mieux en clair.'],
   ] },
   { v:'8.46.0', date:'2026-12-17', title:'Chaque chose à un seul endroit', why:'La vérification du site a trouvé des pages en double et des noms qui prêtaient à confusion : tout est rangé, et les anciennes adresses mènent au bon endroit.', steps:[

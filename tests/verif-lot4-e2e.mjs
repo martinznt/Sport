@@ -152,6 +152,20 @@ try {
     await o.page.evaluate(async () => { const { ACT } = await import('/state.js'); ACT.perfAdd({ dataset: { id: 'squat_1rm' } }); }); await o.page.waitForSelector('#sheet input[name=value]');
     assert.deepEqual(o.errors, []); await o.ctx.close();
   });
+  await step('Thème par défaut = celui du système (demande de Martin du 16/12) ; il suit le système en direct ; un choix déjà fait est gardé', async () => {
+    for (const scheme of ['light', 'dark']) {
+      const c = await browser.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block', colorScheme: scheme }), p = await c.newPage();
+      await p.goto(srv.base); await p.waitForFunction(() => document.documentElement.dataset.mode);
+      assert.equal(await p.evaluate(() => document.documentElement.dataset.mode), scheme, `système ${scheme}, rien de choisi`);
+      const other = scheme === 'light' ? 'dark' : 'light'; await p.emulateMedia({ colorScheme: other }); await p.waitForTimeout(200);
+      assert.equal(await p.evaluate(() => document.documentElement.dataset.mode), other, 'suit le système en direct');
+      await c.close();
+    }
+    const c = await browser.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block', colorScheme: 'light' });
+    await c.addInitScript(() => { if (!localStorage.getItem('sea:appearance')) localStorage.setItem('sea:appearance', JSON.stringify({ mode: 'dark' })); });
+    const p = await c.newPage(); await p.goto(srv.base); await p.waitForFunction(() => document.documentElement.dataset.mode);
+    assert.equal(await p.evaluate(() => document.documentElement.dataset.mode), 'dark', 'un thème déjà choisi est gardé'); await c.close();
+  });
   for (const mode of ['light', 'dark']) {
     await step(`C-28, C-29 thème ${mode === 'light' ? 'clair' : 'sombre'} : états (solide, en développement, à renforcer) et éditeur « Organiser » lisibles`, async () => {
       const o = await open('LotQuatre', { mode });

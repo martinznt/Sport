@@ -34,7 +34,7 @@ const watch = (page, who) => {
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(`[${who}] console: ${m.text()}`); });
 };
 const newCtx = async ({ ask = false } = {}) => {
-  const c = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, serviceWorkers: 'allow', acceptDownloads: true });
+  const c = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, colorScheme: 'dark' /* lot 4 : thème par défaut = système ; ici système sombre */, serviceWorkers: 'allow', acceptDownloads: true });
   // Les « petites questions » sont testées à part : ailleurs, on les met en pause pour ne pas masquer l'écran.
   if (!ask) await c.addInitScript(() => { if (!localStorage.getItem('sea:q-snooze')) localStorage.setItem('sea:q-snooze', JSON.stringify(Object.fromEntries(['acts', 'climbPerWeek', 'place', 'minutes', 'perWeek', 'bloc', 'tractions', 'pompes', 'goal', 'avoid'].map((k) => [k, 9e15])))); });
   return c;
@@ -1373,7 +1373,7 @@ console.log('Nouvelle adresse');
 const OLDO = 'https://seances-entrainement.martin-zannet22.workers.dev', NEWO = 'https://seances-sport.pages.dev';
 /** Navigateur où les deux adresses publiques sont servies par le vrai worker.js (sans réseau). */
 async function twoSites() {
-  const c = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  const c = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', colorScheme: 'dark' });
   await c.addInitScript(() => { try { if (!localStorage.getItem('sea:q-snooze')) localStorage.setItem('sea:q-snooze', JSON.stringify(Object.fromEntries(['acts', 'climbPerWeek', 'place', 'minutes', 'perWeek', 'bloc', 'goal', 'level', 'avoid', 'equipment'].map((k) => [k, Date.now() + 864e5]))));} catch { /* about:blank */ } });
   await c.route(/^https:\/\/(seances-entrainement\.martin-zannet22\.workers\.dev|seances-sport\.pages\.dev)\//, async (route) => {
     const q = route.request(), headers = await q.allHeaders();
