@@ -6,6 +6,7 @@
 //  - une séance datée dans le futur n'est jamais traitée comme réalisée.
 // Pur JavaScript, sans DOM : testé avec Node (tests/brain.test.mjs).
 
+import { fmtQty } from './units.js';
 import { readiness } from './coachbrain.js';
 import { pauseState } from './planning.js';
 import { batteryFor, profileInputs, ENVIES, PROTOCOL } from './assess.js';
@@ -174,7 +175,7 @@ export function perfText(p, ctx) {
   const m = ctx.metrics[p.metricId];
   if (p.unknown) return 'je ne sais pas';
   if (p.grade) return `${p.grade.label} (${p.grade.systemName})`;
-  return `${p.value} ${p.unit || m?.unit || ''}`.trim();
+  return fmtQty(p.value, p.unit || m?.unit || '', ctx?.settings).trim(); // kg / km selon le réglage (C-04)
 }
 const SOURCE_WORD = { measured: 'mesuré', declared: 'déclaré', imported: 'importé', session: 'relevé en séance' };
 /** Niveau 0/1/2 indiqué par une performance selon les repères de la métrique (null si aucun repère). */
@@ -289,7 +290,7 @@ export function goalProgress(g, ctx) {
     if (!m) return { pct: null, text: 'Métrique introuvable.' };
     if (!p) return { pct: null, current: null, text: `Pas encore de performance pour « ${m.label} ».` };
     const pct = g.target ? (m.dir === -1 ? Math.min(100, Math.round((g.target / p.value) * 100)) : Math.min(100, Math.round((p.value / g.target) * 100))) : null;
-    return { pct, current: p.value, text: `Meilleure valeur : ${perfText(p, ctx)} · cible ${g.target} ${m.unit}` };
+    return { pct, current: p.value, text: `Meilleure valeur : ${perfText(p, ctx)} · cible ${fmtQty(g.target, m.unit, ctx.settings)}` };
   }
   if (g.type === 'grade') {
     const m = ctx.metrics[g.metricId] || METRICS.max_bloc, act = m.gradeActivity || 'bloc';
@@ -335,7 +336,7 @@ export function mastery(skillId, ctx) {
     if (best && m) ratio = m.dir === -1 ? st.criterion.target / best.value : best.value / st.criterion.target;
     const state = ratio != null && ratio >= 1 ? 'maitrise' : ratio != null && ratio >= 0.5 ? 'developpement' : (doneEx.has(st.exercise) || best) ? 'decouvert' : 'non';
     return { ...st, exerciseName: lib?.name || st.exercise, metricLabel: m?.label || st.criterion.metric, best, ratio: ratio == null ? null : round(ratio, 2), state,
-      how: best ? `${m.label} : ${perfText(best, ctx)} pour un repère de ${st.criterion.target} ${m.unit}` : doneEx.has(st.exercise) ? 'Exercice déjà réalisé, pas encore de mesure.' : 'Pas encore travaillé ni mesuré.' };
+      how: best ? `${m.label} : ${perfText(best, ctx)} pour un repère de ${fmtQty(st.criterion.target, m.unit, ctx.settings)}` : doneEx.has(st.exercise) ? 'Exercice déjà réalisé, pas encore de mesure.' : 'Pas encore travaillé ni mesuré.' };
   });
   return { skillId, label: s.label, steps, current: steps.find((x) => x.state !== 'maitrise') || null };
 }

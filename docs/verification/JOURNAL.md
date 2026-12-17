@@ -11,4 +11,5 @@ Une ligne par étape finie, la plus récente en bas.
 2026-12-16 — V5 Sport : 79 pages × 2 comptes × 2 thèmes, 432 ouvertures de fenêtres, lecteur, 32 réglages d'affichage, axe-core WCAG 2.2 AA à 360 × 800 ; 0 débordement ; contraste insuffisant en thème clair. Piège corrigé : thème sombre par défaut. Livrables : AFFICHAGE_ACCESSIBILITE.md, AFFICHAGE_PAR_ELEMENT.md (2 789 lignes), captures/
 2026-12-16 — V6 Sport : 53 constats (0 P0, 27 P1, 26 P2) + 12 hypothèses à part + 9 questions à Martin. CI de main rouge depuis le 15/12 (test du glisser au doigt) : C-27. Livrable : docs/verification/CONSTATS.md
 
-- 16/12 20 h 50 : réponses de Martin à Q1-Q9 notées dans CONSTATS.md §4. V6 complet. C-27 : cause trouvée (police du serveur GitHub), réparation sur la branche claude/verif-sport-lot1.
+2026-12-16 — V7 lot 1 commencé (branche claude/verif-sport-lot1). C-27 : cause trouvée (police du serveur GitHub), test réécrit plus strict.
+2026-12-16 — V7 lot 1 corrigé (8.44.0) : C-01 à C-07, C-27, Q7 ; un défaut en plus trouvé (« dernière pesée » = la plus ancienne).

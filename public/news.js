@@ -261,6 +261,12 @@ export const NEWS = [
     ['profile','goals','[data-act=goalFinder]','🧭 Trouver mon objectif','3 étapes : ce que tu veux, ton point de départ, puis des objectifs calculés depuis tes valeurs.'],
     ['','','','❔ Les bulles « ? »','À côté de certains titres, un « ? » explique en une phrase à quoi ça sert. Niveau d’aide « Aucun » les retire.'],
   ] },
+  { v:'8.44.0', date:'2026-12-17', title:'Plus lisible, et tes unités partout', why:'Une vérification complète du site a trouvé des textes trop pâles, des poids restés en kg et des durées fausses : c’est corrigé.', steps:[
+    ['','','','🎨 Thème clair plus lisible','La couleur Or et les couleurs que tu choisis sont un peu plus foncées en thème clair : les textes se lisent bien partout.'],
+    ['','','','⚖️ Livres et miles','Si tu as choisi « Livres et miles », ton poids, tes records et ta pesée sont maintenant en lb.'],
+    ['','','','⏱️ Durées justes','31 séances prêtes annonçaient une durée trop différente de leur déroulé : la durée affichée est maintenant la vraie.'],
+    ['','','','⚕️ Avertissement visible','Le Coach, le Carnet de séances, les Meilleures séances et ton Bilan rappellent que ce sont des conseils généraux, pas un avis médical.'],
+  ] },
   { v:'8.43.0', date:'2026-12-12', title:'Organiser une page en la touchant', why:'Pour réorganiser une page, tu vois maintenant ses vrais blocs et tu les fais glisser au doigt.', steps:[
     ['','','','🧩 Organiser une page','Bouton ✏️ « Organiser » en haut d’une page : tu vois ses vrais blocs. Pose le doigt sur ⠿ et fais glisser un bloc à sa place ; choisis Grand, Petite icône ou Masqué, et sa couleur.'],
   ] },

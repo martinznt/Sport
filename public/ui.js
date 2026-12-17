@@ -246,3 +246,6 @@ export const skeleton = (n = 3) => h`${Array.from({ length: n }, () => h`<div cl
 export function numberField(name, label, value, { unit = '', step = 'any', min = '', max = '', required = false, placeholder = '' } = {}) {
   return h`<label>${label}<span class="unitbox"><input type="number" inputmode="decimal" name="${name}" value="${value ?? ''}" step="${step}" ${min !== '' ? raw(`min="${esc(min)}"`) : ''} ${max !== '' ? raw(`max="${esc(max)}"`) : ''} ${required ? 'required' : ''} placeholder="${placeholder}">${unit ? h`<em>${unit}</em>` : ''}</span></label>`;
 }
+/** Avertissement de santé (SPT-044 ; constats C-06, C-07 et réponse Q7 de Martin, 16/12/2026) : visible, jamais replié. */
+export const MEDICAL_NOTE = 'Conseils généraux, pas un avis médical : en cas de douleur ou de doute, demande à un médecin ou un kiné.';
+export const medicalNote = () => h`<p class="tiny muted medical-note" role="note">⚕️ ${MEDICAL_NOTE}</p>`;
