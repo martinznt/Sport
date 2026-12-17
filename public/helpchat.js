@@ -6,7 +6,7 @@
 import { norm } from './finder.js';
 
 const STOP = new Set(('a au aux avec c ca ce ces cette comment d dans de des du elle en est et faire faut fais fait il ils j je l la le les leur lui m ma me mes mon n ne on ou par pas peut peux plus pour pourquoi qu quand que quel quelle quels quelles qui quoi s sa se ses si son sont sur t ta te tes toi ton tu un une veux vais y est-ce '
-  + 'aller avoir etre ai as avez avons es suis sommes etes bien tout tous toute toutes moi nous vous svp merci bonjour salut stp').split(' '));
+  + 'passer mettre trouver trouve voir utiliser marche aller avoir etre ai as avez avons es suis sommes etes bien tout tous toute toutes moi nous vous svp merci bonjour salut stp').split(' '));
 /** Mots utiles d'une phrase (sans accents ni mots-outils), réduits à leur début pour tolérer pluriels et conjugaisons. */
 export const words = (s) => norm(s).split(' ').filter((w) => w.length > 1 && !STOP.has(w)).map((w) => w.slice(0, 6));
 const has = (bag, w) => bag.some((x) => x.startsWith(w) || w.startsWith(x));
@@ -26,12 +26,12 @@ function score(doc, q) {
 }
 /**
  * Réponse sans IA : la meilleure question fréquente si elle couvre bien la question (au moins la moitié des mots
- * utiles et un mot du titre), et jusqu'à 3 fonctions de l'app où aller. null si rien ne convient : l'IA peut prendre le relais.
+ * utiles et un mot du titre), et jusqu'à 3 fonctions (une fonction est aussi gardée si tous les mots de la question sont dans ses mots-clés) de l'app où aller. null si rien ne convient : l'IA peut prendre le relais.
  */
 export function localAnswer(question, index) {
   const q = [...new Set(words(question))];
   if (!q.length) return null;
-  const ranked = index.map((d) => ({ d, ...score(d, q) })).filter((r) => r.s >= 3 && r.cover >= 0.5).sort((a, b) => b.s - a.s || b.cover - a.cover || a.d.title.length - b.d.title.length);
+  const ranked = index.map((d) => ({ d, ...score(d, q) })).filter((r) => r.cover >= 0.5 && (r.s >= 3 || (r.d.kind === 'feature' && r.cover === 1))).sort((a, b) => b.s - a.s || b.cover - a.cover || a.d.title.length - b.d.title.length);
   const faq = ranked.find((r) => r.d.kind === 'faq');
   const links = ranked.filter((r) => r.d.kind === 'feature').slice(0, 3).map((r) => ({ title: r.d.title, sub: r.d.sub, to: r.d.to, act: r.d.act }));
   if (!faq && !links.length) return null;

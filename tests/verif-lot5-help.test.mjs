@@ -14,6 +14,7 @@ ok('une question de l’aide, posée autrement, retrouve sa réponse écrite (sa
 ok('« ça marche sans internet » → la réponse de l’aide sur le hors connexion', () => assert.match(localAnswer('est-ce que ça marche sans internet', idx).faq.q, /sans internet/));
 ok('une fonction de l’app → un lien pour y aller', () => { const r = localAnswer('chrono tabata', idx); assert.ok(r.links.some((l) => /Chrono/.test(l.title))); });
 ok('les unités → le réglage', () => { const r = localAnswer('changer les unités en livres', idx); assert.ok(r.links.some((l) => /Unités/i.test(l.title) || /units|display/.test(l.to)), JSON.stringify(r)); });
+ok('« passer en livres » ne mène pas au mot de passe (mot courant « passer » ignoré)', () => { const r = localAnswer('Comment passer en livres ?', idx); assert.ok(r && /Unités/.test(r.links[0]?.title), JSON.stringify(r)); assert.ok(!r.links.some((l) => /mot de passe/i.test(l.title))); });
 ok('rien de proche : pas de réponse inventée (l’IA ou « je ne sais pas » prennent le relais)', () => {
   assert.equal(localAnswer('quelle est la capitale du Pérou', idx), null); assert.equal(localAnswer('', idx), null); assert.equal(localAnswer('bonjour', idx), null);
 });
