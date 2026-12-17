@@ -53,7 +53,7 @@ function wizard() {
     <label>4 · Combien de temps par séance ?</label><div class="chips">${[20, 30, 45, 60, 90].map((n) => h`<button type="button" class="chip ${w.minutes === n ? 'on' : ''}" data-act="pwSet" data-k="minutes" data-v="${n}">${n} min</button>`)}</div>
     <div class="card flat pwsum"><b>${plan.sessions.length} séances</b>${end ? h` · jusqu’au ${fmtDay(new Date(end + 'T12:00').getTime())}` : ''}
       ${deloads.length ? h`<div class="small muted">Semaine${deloads.length > 1 ? 's' : ''} ${deloads.join(' et ')} plus légère${deloads.length > 1 ? 's' : ''} pour récupérer. ${w.weeks >= 4 ? 'Dernière semaine : bilan.' : ''}</div>` : ''}
-      <div class="small muted">Chaque séance est préparée le jour même, d’après tes dernières séances.</div>${sourcesLine(['acsm2009', 'grgic2018', 'who2020'])}</div>
+      <div class="small muted">Chaque séance est préparée le jour même, d’après tes dernières séances.</div>${sourcesLine(['acsm2026', 'grgic2018', 'who2020'])}</div>
     <button class="btn pri big" data-act="pwSave" ${w.goal === 'goal' && !w.goalId ? 'disabled' : ''}>Créer le programme</button></div>`;
 }
 ACT.progNew = () => {

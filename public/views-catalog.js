@@ -212,7 +212,7 @@ export function vBest() {
     <div class="chips">${EX_CATEGORIES.map(([k, l]) => chip(cat === k, l, `data-act="bestCat" data-v="${k}"`))}</div>
     ${r.length ? r.map((x, i) => h`<button class="card pick bestrow" data-act="libInfo" data-id="${x.lib.id}"><span class="rank">${i + 1}</span><div class="grow"><b>${x.lib.emoji} ${x.lib.name}</b>
       <div class="tiny muted">${x.hits.length ? `Pour toi : ${x.hits.join(', ')}` : Object.entries(x.lib.caps || {}).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([c]) => CAPACITIES[c]?.label).join(', ')}${x.missing.length ? ` · matériel : ${x.missing.map((n) => EQUIPMENT[n] || n).join(', ')}` : ''}${x.tooHard ? ' · niveau plus avancé' : ''}</div></div></button>`) : h`<p class="small muted">Aucun exercice pour cette catégorie avec tes sports.</p>`}
-    <div class="card flat"><b class="small">Pourquoi le renforcement compte</b><p class="small">${SOURCES.lauersen2014.key}</p>${sourcesLine(['lauersen2014', 'acsm2009'])}</div>`;
+    <div class="card flat"><b class="small">Pourquoi le renforcement compte</b><p class="small">${SOURCES.lauersen2014.key}</p>${sourcesLine(['lauersen2014', 'acsm2026'])}</div>`;
 }
 ACT.bestCat = (el) => { S.bestCat = el.dataset.v; render(); };
 

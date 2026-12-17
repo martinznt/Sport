@@ -42,8 +42,8 @@ export function mergeAdvice(list) {
   else cons.push(`Assez longue (environ ${minutes} min) : prévois de quoi boire et une petite pause.`);
   if (ss.filter(fingerHeavy).length >= 2) { score -= 25; cons.push('Les doigts travaillent fort dans les deux : risque de surcharge des poulies. Garde une seule partie intense pour les doigts.'); sources.add('schoffl2006'); }
   const order = orderForMerge(ss);
-  if (order.some((s, i) => s.id !== ss[i].id)) { cons.push(`Ordre conseillé : ${order.map((s) => `« ${s.name} »`).join(' puis ')} (le plus technique et le plus intense d’abord, quand tu es frais).`); sources.add('acsm2009'); }
-  else { pros.push('Bon ordre : le plus technique et le plus intense d’abord.'); sources.add('acsm2009'); }
+  if (order.some((s, i) => s.id !== ss[i].id)) { cons.push(`Ordre conseillé : ${order.map((s) => `« ${s.name} »`).join(' puis ')} (le plus technique et le plus intense d’abord, quand tu es frais).`); sources.add('acsm2026'); }
+  else { pros.push('Bon ordre : le plus technique et le plus intense d’abord.'); sources.add('acsm2026'); }
   return { score: Math.max(0, Math.min(100, score)), pros, cons, order, minutes, sources: [...sources] };
 }
 /** Les meilleures paires à fusionner parmi ses séances. */

@@ -32,7 +32,7 @@ export function bodyAdjust(body = {}, goals = []) {
   else if (body.breath === 'escaliers' || body.fitness === 2) { r.levelCap = 1; r.restFactor = 1.2; r.reasons.push('Forme moyenne en ce moment : intensité modérée et repos un peu plus longs.'); }
   if (body.age >= 60) { r.sources.push('sherrington2019'); r.noPlyo = true; r.extraIntents.push('mobilite'); r.reasons.push('À partir de 60 ans, on ajoute de l’équilibre et de la mobilité, et on évite les sauts intenses.'); }
   if (goals.includes('poids')) {
-    r.sources.push('donnelly2009', 'acsm2009');
+    r.sources.push('donnelly2009', 'acsm2026');
     r.extraIntents.push('endurance'); r.circuit = true; r.reasons.push('Objectif perte de poids : plus de mouvement continu, en circuit, avec des pauses courtes.');
     if (body.shape === 'rond') { r.noPlyo = true; r.reasons.push('Pour ménager les articulations, pas de sauts : on privilégie les mouvements sans impact.'); }
   }

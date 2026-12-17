@@ -19,8 +19,8 @@ const FAMILY = (cap) => {
   if (/^endurance_aerobie|^seuil|^vitesse/.test(cap)) return { goals: ['endurance', 'forme'], sources: ['seiler2010', 'milanovic2015'], why: 'le moteur : tenir plus longtemps ou plus vite, avec des intensités bien dosées' };
   if (/^technique_course|^technique_nage/.test(cap)) return { goals: ['endurance', 'forme'], sources: ['seiler2010'], why: 'un geste plus efficace, donc moins d’énergie dépensée pour la même vitesse' };
   if (/^mobilite/.test(cap)) return { goals: ['mobilite', 'sante'], sources: ['behm2016'], why: 'plus d’amplitude pour mieux te placer, sans perte de force si c’est fait avec contrôle' };
-  if (/^gainage|^stabilite|^controle_scapulaire|^equilibre/.test(cap)) return { goals: ['forme', 'sante', 'force'], sources: ['lauersen2014', 'acsm2009'], why: 'un tronc et des épaules solides, qui transmettent la force et protègent des blessures' };
-  return { goals: ['force', 'muscle'], sources: ['acsm2009', 'schoenfeld2017'], why: 'de la force utile, construite avec des séries et des repos adaptés à ton niveau' };
+  if (/^gainage|^stabilite|^controle_scapulaire|^equilibre/.test(cap)) return { goals: ['forme', 'sante', 'force'], sources: ['lauersen2014', 'acsm2026'], why: 'un tronc et des épaules solides, qui transmettent la force et protègent des blessures' };
+  return { goals: ['force', 'muscle'], sources: ['acsm2026', 'schoenfeld2017'], why: 'de la force utile, construite avec des séries et des repos adaptés à ton niveau' };
 };
 const CARDIO_KINDS = new Set(['endurance', 'swim']);
 const HARD_KINDS = new Set(['power', 'plyo', 'speed', 'potentiate', 'finger', 'wallfinger', 'lock', 'pull', 'legs', 'antagonist']); // exigeant : à faire frais
