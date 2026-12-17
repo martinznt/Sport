@@ -182,12 +182,15 @@ function migrateV7Local(owner) {
 }
 /** Efface de cet appareil tout ce qui appartient à un compte : données, opérations en attente, photos de progrès et
  * réglages locaux (« …:<id> »). Utilisé à la suppression du compte, à la fin d'une démo et après le passage invité → compte. */
+/** Toutes les clés du stockage local, lues d'abord : l'ordre de localStorage.key(i) peut changer quand on ajoute ou
+ *  retire une clé (norme HTML, Web storage), donc on ne modifie jamais le stockage pendant qu'on le parcourt. */
+const lsKeys = () => { const out = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k != null) out.push(k); } return out; };
 export async function clearLocal(userId) {
   const id = String(userId || ''); if (!id) return;
   try { for (const k of await idb.keys()) if (k === `data:${id}` || k === `photos:${id}` || k.startsWith(`photos:${id}:`)) await idb.del(k); }
   catch { try { await idb.del(`data:${id}`); } catch { /* rien */ } }
   ls.del(`sea:pending:${id}`); ls.del('sea:data:' + id);
-  try { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k?.startsWith('sea:') && k.endsWith(':' + id)) localStorage.removeItem(k); } } catch { /* rien */ }
+  try { for (const k of lsKeys()) if (k.startsWith('sea:') && k.endsWith(':' + id)) localStorage.removeItem(k); } catch { /* rien */ }
 }
 /** Invité qui crée son compte : ses photos de progrès et ses réglages locaux (gardés seulement sur cet appareil) le
  * suivent. Les données et les opérations en attente passent par transferGuest (app.js). */
@@ -198,9 +201,8 @@ export async function moveLocal(from, to) {
     for (const k of keys) { const v = await idb.get(k); if (v != null) await idb.set(`photos:${to}${k.slice(`photos:${from}`.length)}`, v); }
   } catch { /* stockage indisponible : les photos restent sous l'invité */ }
   try {
-    for (let i = localStorage.length - 1; i >= 0; i--) {
-      const k = localStorage.key(i);
-      if (!k?.startsWith('sea:') || !k.endsWith(':' + from) || /^sea:(data|pending):/.test(k)) continue;
+    for (const k of lsKeys()) {
+      if (!k.startsWith('sea:') || !k.endsWith(':' + from) || /^sea:(data|pending):/.test(k)) continue;
       const nk = k.slice(0, -from.length) + to; if (localStorage.getItem(nk) == null) localStorage.setItem(nk, localStorage.getItem(k));
     }
   } catch { /* rien */ }
