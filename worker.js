@@ -630,7 +630,7 @@ async function routeAuthed(request, env, url, auth, secure) {
   if (p === '/api/bugs' && m === 'POST') return bugCreate(request, env, u);
   if (p === '/api/ai/status' && m === 'GET') {
     const state = await aiStatus(env);
-    return json({ available: state.available, provider: state.provider, label: state.label });
+    return json({ available: state.available, provider: state.provider, label: state.label, chatProvider: state.chatProvider, chatAvailable: state.chatAvailable, chatLabel: state.chatLabel });
   }
   if (p === '/api/ai/agenda' && m === 'POST') {
     const b = await readJson(request, 3000), message = str(b?.text, 600);
@@ -1927,12 +1927,21 @@ async function proposalReview(request, env, u, id) {
 async function aiChatRoute(request, env, u) {
   const b = await readJson(request, 30000);
   if (!b || !Array.isArray(b.messages)) return fail('Données invalides.');
-  if (!hasAI(env)) return json({ error: 'Coach non activé sur ce serveur.', unavailable: true }, 503);
-  if (await limited(env, 'ai-c:' + u.id, 20, 600000) || await limited(env, 'ai-cd:' + u.id, 80, DAY)) return fail('Beaucoup de questions d’un coup : réessaie un peu plus tard.', 429);
+  // V7 lot 5 (option A choisie par Martin, docs/verification/CHAT_IA_ETUDE.md) : le chat n'utilise que Workers AI
+  // (gratuit ; Cloudflare n'entraîne pas ses modèles sur les messages), jamais Gemini, même configuré.
+  if (!env.AI?.run) return json({ error: 'L’assistant IA n’est pas activé sur ce serveur. L’aide sans IA reste disponible.', unavailable: true }, 503);
+  for (const [key, max, win] of [['ai-c:' + u.id, 20, 600000], ['ai-cd:' + u.id, 80, DAY]]) {
+    if (await limited(env, key, max, win)) {
+      // RFC 6585, section 4 : un « 429 » peut dire combien de temps attendre (en-tête Retry-After, en secondes).
+      const st = await rlState(env, key), wait = Math.max(60, Math.ceil((win - (Date.now() - Number(st?.t || Date.now()))) / 1000));
+      const said = wait < 3600 ? `${Math.ceil(wait / 60)} minute${Math.ceil(wait / 60) > 1 ? 's' : ''}` : `${Math.ceil(wait / 3600)} heure${Math.ceil(wait / 3600) > 1 ? 's' : ''}`;
+      return json({ ok: false, error: `Beaucoup de questions d’un coup : réessaie dans ${said}. En attendant, l’aide sans IA répond toujours.`, retryAfter: wait }, 429, { 'Retry-After': String(wait) });
+    }
+  }
   try {
-    const state = await aiStatus(env);
-    const shared = (state.provider === 'cloudflare' && b.profileConsent == null) || (b.profileConsent === true && b.profileProvider === state.provider);
-    return json({ ok: true, ...await aiChat(env, { messages: b.messages, profile: shared ? str(b.profile, 3000) : '', expectedProvider: state.provider, appMap: APP_MAP }) });
+    // Profil joint seulement si la personne n'a rien refusé et n'a pas donné son accord pour un AUTRE destinataire.
+    const shared = b.profileConsent == null || (b.profileConsent === true && b.profileProvider === 'cloudflare');
+    return json({ ok: true, ...await aiChat(env, { messages: b.messages, profile: shared ? str(b.profile, 3000) : '', cloudflareOnly: true, appMap: APP_MAP }) });
   }
   catch (e) { console.error('ai-chat', e?.message); const err = aiError(e, 'Le coach n’a pas pu répondre. Réessaie dans un instant.'); return json({ error: err.error, quota: err.quota }, err.status); }
 }

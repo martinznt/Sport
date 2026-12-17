@@ -82,7 +82,7 @@ export async function aiStatus(env) {
   const c = await config(env), day = new Date().toISOString().slice(0, 10);
   const meta = AI_MODELS[c.model], prefix = meta.provider === 'gemini' ? 'ai:gemini:' : 'ai:budget:';
   const row = env.DB?.prepare ? await query(env, 'SELECT value FROM system_state WHERE key=?', prefix + day).first() : null;
-  return { available: configured(env, meta.provider), model: c.model, provider: meta.provider, label: meta.label, unit: meta.unit,preferences:c.preferences,
+  return { chatProvider: 'cloudflare', chatAvailable: configured(env, 'cloudflare'), chatLabel: meta.provider === 'cloudflare' ? meta.label : AI_MODELS[DEFAULT_MODEL].label, available: configured(env, meta.provider), model: c.model, provider: meta.provider, label: meta.label, unit: meta.unit,preferences:c.preferences,
     models: Object.entries(AI_MODELS).map(([id, m]) => ({ id, label: m.label, provider: m.provider, configured: configured(env, m.provider), unit: m.unit, minBudget: m.minBudget, maxBudget: m.maxBudget, defaultBudget: m.defaultBudget })),
     used: Math.max(0, Number(row?.value) || 0), budget: c.budget, resetAt: new Date(Date.parse(day) + 86400000).toISOString(), estimated: meta.provider === 'cloudflare' };
 }
@@ -132,10 +132,15 @@ async function reserveGemini(env, input, budget) {
   await query(env, 'DELETE FROM system_state WHERE (key LIKE ? AND key<?) OR (key LIKE ? AND key<?)', 'ai:gemini-minute:%', 'ai:gemini-minute:' + cutoff, 'ai:gemini-input:%', 'ai:gemini-input:' + cutoff).run();
 }
 /** Appel borné ; les réservations restent comptées même en cas de panne ou de délai dépassé. */
-export async function runAI(env, options, { json = true, timeoutMs = 30000, fetchFn, expectedProvider,allowClarification = false, noFallback = false } = {}) {
+export async function runAI(env, options, { json = true, timeoutMs = 30000, fetchFn, expectedProvider,allowClarification = false, noFallback = false, cloudflareOnly = false } = {}) {
   const c = await config(env), max = Number(options.max_tokens),requestedTemperature=Number(options.temperature);
+  // V7 lot 5 : le chat d'aide n'utilise que Workers AI (le modèle Cloudflare choisi, sinon Qwen 3 par défaut).
+  if (cloudflareOnly && AI_MODELS[c.model].provider !== 'cloudflare') {
+    const n = Number(env.AI_DAILY_BUDGET), meta = AI_MODELS[DEFAULT_MODEL];
+    Object.assign(c, { model: DEFAULT_MODEL, budget: Number.isFinite(n) ? Math.max(meta.minBudget, Math.min(meta.maxBudget, Math.round(n))) : meta.defaultBudget });
+  }
   const provider = AI_MODELS[c.model].provider;
-  if (expectedProvider && expectedProvider !== provider) throw safeError('Le modèle de l’assistant a changé. Renvoie ton message pour utiliser le nouveau modèle.', 409, 'AI_CONFIG');
+  if (!cloudflareOnly && expectedProvider && expectedProvider !== provider) throw safeError('Le modèle de l’assistant a changé. Renvoie ton message pour utiliser le nouveau modèle.', 409, 'AI_CONFIG');
   if (!configured(env, provider)) throw safeError(provider === 'gemini' ? 'L’assistant n’est pas activé sur ce serveur (secret GEMINI_API_KEY absent sur Cloudflare).' : 'Assistant non activé sur ce serveur (Workers AI).', 503, 'AI_UNAVAILABLE');
   const input = { ...options, max_tokens: Number.isFinite(max) ? Math.max(100, Math.min(2400, Math.round(max))) : 900,
     temperature:Number.isFinite(requestedTemperature) ? Math.min(c.preferences.creativity,Math.max(0,requestedTemperature)) : c.preferences.creativity,messages:withResponseInstructions(options,c.preferences) };

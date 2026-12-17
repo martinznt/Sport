@@ -96,24 +96,24 @@ try {
     const { env, client } = await setup(), anonymous = new Client(env), before = requests.length;
     assert.equal((await anonymous.get('/api/ai/status')).status, 401);
     const state = await client.get('/api/ai/status'); assert.equal(state.status, 200);
-    assert.deepEqual(Object.keys(state.data).sort(), ['available','label','provider']);
+    // V7 lot 5 : le statut dit aussi où part le chat (Cloudflare seulement), toujours sans clé ni budget.
+    assert.deepEqual(Object.keys(state.data).sort(), ['available','chatAvailable','chatLabel','chatProvider','label','provider']);
+    assert.equal(state.data.chatProvider, 'cloudflare'); assert.equal(state.data.chatAvailable, false, 'pas de Workers AI dans ces parcours');
     assert.equal(state.data.available, true); assert.equal(state.data.provider, 'gemini'); assert.match(state.data.label, /Gemini/);
     assertNoSecret(state.data); assert.equal(requests.length, before);
   });
 
-  await ok('coach Gemini : profil envoyé uniquement avec consentement explicite pour ce fournisseur', async () => {
+  // V7 lot 5 (option A choisie par Martin) : le chat n'envoie plus rien à Google, quel que soit le consentement ;
+  // sans Workers AI, il répond 503 et l'aide sans IA prend le relais. (Avant : Gemini avec consentement explicite.)
+  await ok('coach : rien n’est envoyé à Google (ni la question ni le profil), même avec consentement pour Gemini', async () => {
     const { env, client } = await setup();
     for (const consent of [{}, { profileConsent: false, profileProvider: 'gemini' }, { profileConsent: true, profileProvider: 'cloudflare' }, { profileConsent: 'true', profileProvider: 'gemini' }, { profileConsent: true, profileProvider: 'gemini' }]) {
       await nextMinute(env);
       const before = requests.length, response = await client.post('/api/ai/chat', chatBody({ profile: PRIVATE_PROFILE, ...consent }));
-      assert.equal(response.status, 200, JSON.stringify(response.data)); assert.equal(requests.length, before + 1);
-      const shouldShare = consent.profileConsent === true && consent.profileProvider === 'gemini';
-      assert.equal(JSON.stringify(requests.at(-1).body).includes(PRIVATE_PROFILE), shouldShare);
-      assert.equal(response.data.actions.length, 1); assert.match(response.data.actions[0].summary, /20 min/);
-      assertNoSecret(response.data); assert.doesNotMatch(JSON.stringify(response.data), /evil\.test|settings\/admin/);
+      assert.equal(response.status, 503, JSON.stringify(response.data)); assert.equal(response.data.unavailable, true); assert.equal(requests.length, before, 'aucun appel à Google');
+      assertNoSecret(response.data); assert.doesNotMatch(JSON.stringify(response.data), new RegExp(PRIVATE_PROFILE));
     }
-    assert.equal((await client.get('/api/history')).data.history.length, 0);
-    assert.equal((await client.get('/api/calendar')).data.events.length, 0);
+    assert.equal((await env.DB.prepare("SELECT COUNT(*) n FROM system_state WHERE key LIKE 'ai:gemini:%'").first()).n, 0, 'aucune réserve Gemini comptée');
   });
 
   await ok('objectif Gemini : résumé du profil exclu sans consentement explicite pour Gemini', async () => {
@@ -211,9 +211,9 @@ try {
     for (const table of ['change_sets','code_proposals','global_content']) assert.equal((await env.DB.prepare(`SELECT COUNT(*) n FROM ${table}`).first()).n, 0, table);
   });
 
-  await ok('fournisseur changé pendant le message : coach et objectif refusent avant envoi du profil ou réservation', async () => {
+  await ok('fournisseur changé pendant le message : l’objectif refuse avant envoi du profil ou réservation (le coach n’utilise plus Gemini)', async () => {
+    // V7 lot 5 : le chat n'utilise plus Gemini (voir plus haut) ; la règle reste vérifiée sur l'objectif.
     for (const [path, body] of [
-      ['/api/ai/chat', chatBody({ profile: PRIVATE_PROFILE, profileConsent: true, profileProvider: 'gemini' })],
       ['/api/ai/goal', { text: 'Faire 12 tractions', profile: PRIVATE_PROFILE, profileConsent: true, profileProvider: 'gemini' }],
     ]) {
     const { env, client } = await setup(), prepare = env.DB.prepare, before = requests.length;
@@ -242,13 +242,14 @@ try {
     }
   });
 
+  // V7 lot 5 : passé par l'objectif (toujours sur Gemini) au lieu du chat (désormais Workers AI seulement).
   await ok('quota Google et erreurs fournisseur : l’autre modèle Gemini prend le relais une fois (S6), messages sûrs, aucune clé renvoyée', async () => {
     const bad = (status) => Response.json({ error: { message: 'DÉTAIL_FOURNISSEUR '+KEY } }, { status });
     for (const status of [429,401,403,404,500]) {
       // Les deux modèles refusent : une tentative par modèle (une seule si la clé est refusée), erreur claire.
       const { env, client } = await setup(), before = requests.length, both = ![401,403].includes(status);
       nextResponses = both ? [bad(status), bad(status)] : [bad(status)];
-      const response = await client.post('/api/ai/chat', chatBody());
+      const response = await client.post('/api/ai/goal', { text: 'Faire 12 tractions' });
       assert.equal(response.status, status === 429 ? 429 : 503); assert.equal(!!response.data.quota, status === 429); assertNoSecret(response.data);
       assert.equal(requests.length, before + (both ? 2 : 1)); assert.equal((await aiStatus(env)).used, 1, 'la réserve du site n’est comptée qu’une fois');
       assert.equal(nextResponses.length, 0);
@@ -257,18 +258,18 @@ try {
       // Seul le premier modèle refuse : la réponse arrive par le second, sans rien demander à la personne.
       const { env, client } = await setup(), before = requests.length;
       nextResponses = [bad(status)];
-      const response = await client.post('/api/ai/chat', chatBody());
+      const response = await client.post('/api/ai/goal', { text: 'Faire 12 tractions' });
       assert.equal(response.status, 200, `bascule après ${status}`); assert.equal(requests.length, before + 2);
       assert.match(requests.at(-2).url, /gemini-3\.8-flash/); assert.match(requests.at(-1).url, /gemini-flash-latest/); assertNoSecret(response.data);
       assert.equal((await aiStatus(env)).used, 1);
     }
     const { client } = await setup(); nextFailure = new Error('DÉTAIL_FOURNISSEUR '+KEY);
-    const response = await client.post('/api/ai/chat', chatBody()); assert.equal(response.status, 200, 'coupure réseau sur le premier modèle : le second répond'); assertNoSecret(response.data);
+    const response = await client.post('/api/ai/goal', { text: 'Faire 12 tractions' }); assert.equal(response.status, 200, 'coupure réseau sur le premier modèle : le second répond'); assertNoSecret(response.data);
   });
 
   await ok('réserve Gemini quotidienne commune : autre fonction bloquée avant Google, formulaire et historique intacts', async () => {
     const { env, client } = await setup({ extra: { GEMINI_DAILY_BUDGET: 1 } });
-    assert.equal((await client.post('/api/ai/chat', chatBody())).status, 200);
+    assert.equal((await client.post('/api/ai/goal', { text: 'Faire 12 tractions' })).status, 200); // lot 5 : l'objectif à la place du chat (Gemini)
     const before = requests.length, response = await client.post('/api/ai/agenda', { text: 'Voie mardi soir' });
     assert.equal(response.status, 429, JSON.stringify(response.data)); assert.equal(response.data.quota, true); assert.match(response.data.error, /formulaires/);
     assert.equal(requests.length, before); assert.equal((await aiStatus(env)).used, 1);
