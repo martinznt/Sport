@@ -29,7 +29,8 @@ Repères : **V** = vérifié (commande lancée ou code lu) ; **R** = rapporté (
 | Sport lot 1 | `claude/verif-sport-lot1` (`89fea967271c87260503b27b8b639cc632d36e5c`) | Demande n° 43 « ✅ À FUSIONNER » depuis 21 h 47 | **Oui, 22 h 02 : 0 P0, 0 P1, 4 P2** |
 | Sport lot 2 | `claude/verif-sport-lot2` (`c8883063e23fbaae513b37ba1ee3df21da51f310`) | n° 44 « ✅ À FUSIONNER » | **Oui, 17/12 2 h 00 : 0 P0, 0 P1, 4 P2** |
 | Sport lot 3 | `claude/verif-sport-lot3` (`d43a2518c7c200c7e9d8aaf3d375930a017ba1af`) | n° 45 « ✅ À FUSIONNER » | **Oui, 17/12 2 h 11 : 0 P0, 1 P1, 3 P2** |
-| Sport lot 4 et 5 | — | branches inexistantes à 1 h 53 | Non, pas prêt |
+| Sport lot 4 | `claude/verif-sport-lot4` (`f87a0ff37a8cfc59a4dd0a7980cea2cff9352586`) | n° 46 « ✅ À FUSIONNER » | **Oui, 17/12 3 h 30 : 0 P0, 3 P1, 2 P2** (suite navigateur complète en cours) |
+| Sport lot 5 | `claude/verif-sport-lot5` (b6472dd) | branche sans demande à 3 h 13 | Non, pas prêt |
 | Recettes | `claude/verif-recettes-corr-creation` (`c4d99ffa0ce7e2b3a4a5753c6563a88a7798b584`) | Aucune demande de fusion ouverte ; son point d'arrêt dit « demande à ouvrir » | Non, pas prêt (V : API GitHub) |
 
 ## Sport, lot 1
@@ -174,7 +175,43 @@ copie qui continue après un échec (dans mon dossier de travail, pas dans le d�
 
 ## Sport, lot 4
 
-Pas encore relu.
+**Relu le 17/12 à partir de 3 h 13 (Paris).** Demande n° 46 (https://github.com/martinznt/Sport/pull/46),
+« ✅ À FUSIONNER — Lot 4 : administrateur sans mot de passe, … (8.47.0) », branche `claude/verif-sport-lot4`, SHA relu
+`f87a0ff37a8cfc59a4dd0a7980cea2cff9352586`. 7 commits par-dessus le lot 3 (d43a251) : 35 fichiers. Tout le changement
+du site, du serveur et des tests lu ligne par ligne (V). Contient les lots 1, 2 et 3 (donc aussi R3-01, pas corrigé).
+
+**Verdict : aucun P0, 3 P1, 2 P2. À mon avis pas prête à fusionner.** Rien fusionné, aucun commentaire posté.
+
+### Rouge avant, vert après
+
+« Avant » = lot 3 (d43a251) avec seulement les nouveaux tests copiés ; « après » = f87a0ff.
+
+| Test | Avant | Après | Repère |
+|---|---|---|---|
+| `tests/verif-lot4.test.mjs` (A1, serveur, 4 contrôles) | échoue au 1er contrôle (« pas bloqué » : 503) | 4 sur 4 | V |
+| `tests/verif-lot4-units.test.mjs` (C-32, H-13) | échoue (`bothUnits` n'existe pas) | 12 contrôles OK | V |
+| `tests/verif-lot4-e2e.mjs` (13 étapes) | 11 échecs ; 2 passent déjà (« écran allumé : réglage activé par défaut » et « séance : écran allumé… ») | 13 sur 13 | V |
+
+### Autres contrôles
+
+| Contrôle | Résultat | Repère |
+|---|---|---|
+| Contrôles GitHub de f87a0ff | **test : ÉCHEC** (job 153962770311 : `tests/account-device-e2e.mjs:128`, « The input did not match /INVITÉ-EXERCICE/ », brouillon du chrono absent après création du compte) ; Workers Builds et Cloudflare Pages : succès ; mergeable_state : « unstable » | V (journal GitHub lu) |
+| Le même test ici | passe 2 fois sur 2 sur le lot 4, et 2 fois sur 2 sur le lot 3 | V |
+| Tests modifiés | `maintenance.test.mjs` et `maintenance-e2e.mjs` : contrôles **inversés** pour suivre A1 (avant : un autre administrateur bloqué sans mot de passe administrateur ; après : il entre). Le mauvais mot de passe reste refusé ; une étape « autre appareil » est ajoutée. `e2e.mjs`, `tint-e2e.mjs` : téléphone réglé en sombre. `help-units-e2e.mjs` : une étape ajoutée qui lit vraiment l'écran (C-50). Aucune suppression | V |
+| Secrets, D1, KV | rien ; `wrangler.json`, `schema.js` non modifiés | V |
+| Version 8.47.0 | `state.js`, `worker.js`, `sw.js`, `news.js` | V |
+| `npm run check`, `npm test`, suite navigateur complète | **en cours** (voir plus bas) | — |
+
+### Constats
+
+| N° | Gravité | Constat | Preuve | Repère |
+|---|---|---|---|---|
+| R4-01 | **P1** | Un fichier `node_modules` est ajouté au dépôt : c'est un **raccourci** vers `/home/user/sport/node_modules`, un dossier de la machine de la session qui a fait le lot. Il n'existe nulle part ailleurs. `.gitignore` contient `node_modules/` (avec la barre), qui ignore un dossier mais pas un raccourci. Sur GitHub, `npm ci` l'a retiré tout seul (« Removing non-directory … node_modules ») ; chez Martin ou sur une autre machine, il peut gêner l'installation. | `git ls-tree f87a0ff node_modules` : `120000 … node_modules` → `/home/user/sport/node_modules` ; ajouté par le commit 85eb0a4 | V |
+| R4-02 | **P1** | Le contrôle GitHub « test » est **rouge** sur le dernier commit, alors que la demande dit la suite complète verte. Je ne le reproduis pas ici (2 essais sur 2 verts) : peut-être un test instable, peut-être lié au lot. Cause non trouvée. Selon les règles du dépôt, on ne fusionne pas avec un contrôle rouge. | job 153962770311, `account-device-e2e.mjs:128` | V (échec) ; H (cause) |
+| R4-03 | **P1** | **Sécurité assouplie** (A1) : pendant une maintenance, un compte administrateur entre sans le mot de passe administrateur, sur tout appareil. La demande dit que c'est la décision de Martin du 16/12, mais je ne trouve ses mots **nulle part dans le dépôt** (CONSTATS, POINT_ARRET, JOURNAL ne font que citer « A1 »). Le code lui-même est propre : le rôle est relu en base à chaque demande, un administrateur retiré n'entre plus, le mauvais mot de passe reste refusé. À confirmer par Martin avant de fusionner. | `server/maintenance.js` (`mayEnter`), `worker.js` ligne 461 | V (code) ; R (décision) |
+| R4-04 | P2 | « Écran allumé pendant une séance, activé par défaut » : les 2 étapes du test passaient déjà avant le lot ; seul le chrono était vraiment à corriger. | ci-dessus | V |
+| R4-05 | P2 | Le thème par défaut devient « celui du téléphone » (demande de Martin du 16/12 selon le lot, R). Une personne qui n'avait jamais choisi de thème mais avait enregistré un autre réglage d'affichage passe aussi en « automatique ». | `public/boot.js` (`DEFAULTS.mode = 'auto'`) | V (code lu) |
 
 ## Sport, lot 5
 
