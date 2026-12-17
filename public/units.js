@@ -72,3 +72,31 @@ export function qtyIn(v, unit, st) {
   if (unit === 'km') return Math.round(n * KM_PER_MILE * 1000) / 1000;
   return n;
 }
+
+/**
+ * 8.50.0 (constat N-02, recontrôle V8) : Profil › Mon corps et mes préférences. Le poids et la taille sont ENREGISTRÉS en kg et en cm ;
+ * avec « Livres et miles », on les saisit et on les lit en lb et en pouces, et l'autre unité est rappelée dessous.
+ */
+export const CM_PER_IN = 2.54;
+/** Valeur enregistrée (kg ou cm) → { v: valeur affichée dans le champ, u: unité, other: rappel dans l'autre unité }. */
+export function bodyOut(k, v, st) {
+  const n = Number(v), has = v !== '' && v != null && Number.isFinite(n), imp = unitsOf(st).imperial;
+  if (k === 'weight') {
+    const lb = has ? r1(n * LB_PER_KG) : '';
+    return imp ? { v: lb, u: 'lb', other: has ? `soit ${fr(n)} kg` : '' } : { v: has ? r1(n) : '', u: 'kg', other: has ? `soit ${fr(lb)} lb` : '' };
+  }
+  if (k === 'height') {
+    const inch = has ? Math.round(n / CM_PER_IN) : '', ftin = has ? `${Math.floor(inch / 12)} pieds ${inch % 12} pouces` : '';
+    return imp ? { v: inch, u: 'po', other: has ? `soit ${ftin}, ${Math.round(n)} cm` : '' } : { v: has ? Math.round(n) : '', u: 'cm', other: has ? `soit ${ftin}` : '' };
+  }
+  return { v: has ? n : '', u: '', other: '' };
+}
+/** Valeur saisie dans l'unité de la personne → kg ou cm enregistrés (texte vide → vide). Virgule acceptée. */
+export function bodyIn(k, v, st) {
+  const s = String(v ?? '').trim().replace(',', '.'); if (s === '') return '';
+  const n = Number(s); if (!Number.isFinite(n)) return '';
+  if (!unitsOf(st).imperial) return n;
+  if (k === 'weight') return Math.round((n / LB_PER_KG) * 100) / 100;
+  if (k === 'height') return Math.round(n * CM_PER_IN * 10) / 10;
+  return n;
+}

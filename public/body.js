@@ -5,11 +5,17 @@ import { addField } from './views-choices.js';
 
 import { SHAPES, ZONES, FITNESS, BREATH, DAILY, SEXES } from './body-rules.js';
 import { PHYSIQUE } from './physique.js';
+import { bodyOut } from './units.js';
 export { SHAPES, ZONES, FITNESS, BREATH, DAILY, SEXES, cleanBody, bodyAdjust } from './body-rules.js';
 
 /** Formulaire (questionnaire de départ et Profil › Mon corps et mes préférences). act/inp : actions à brancher. */
-export function bodyFields(b = {}, { act = 'bodyPick', inp = 'bodyInput', onChange = false } = {}) {
-  const num = (k, label, unit, min, max) => h`<label class="bnum">${label}<span class="unitbox"><input type="number" inputmode="decimal" min="${min}" max="${max}" step="${k === 'weight' ? '0.1' : '1'}" value="${b[k] ?? ''}" ${raw(onChange ? `data-change="${inp}"` : `data-input="${inp}"`)} data-k="${k}"><em>${unit}</em></span></label>`;
+export function bodyFields(b = {}, { act = 'bodyPick', inp = 'bodyInput', onChange = false, st = {} } = {}) {
+  // 8.50.0 (N-02) : poids et taille dans l'unité choisie (kg/cm ou lb/pouces), l'autre unité rappelée dessous.
+  const num = (k, label, unit, min, max) => {
+    const o = k === 'weight' || k === 'height' ? bodyOut(k, b[k], st) : { v: b[k] ?? '', u: unit, other: '' };
+    const lo = k === 'weight' || k === 'height' ? bodyOut(k, min, st).v : min, hi = k === 'weight' || k === 'height' ? bodyOut(k, max, st).v : max;
+    return h`<label class="bnum">${label}<span class="unitbox"><input type="number" inputmode="decimal" min="${lo}" max="${hi}" step="${k === 'weight' ? '0.1' : '1'}" value="${o.v}" ${raw(onChange ? `data-change="${inp}"` : `data-input="${inp}"`)} data-k="${k}"><em>${o.u}</em></span>${o.other ? h`<span class="tiny muted" data-other="${k}">${o.other}</span>` : ''}</label>`;
+  };
   const one = (k, list) => h`<div class="chips">${list.map(([v, l]) => chip(String(b[k]) === String(v), l, `data-act="${act}" data-k="${k}" data-v="${v}"`))}</div>`;
   return h`<div class="bodyf">
     <div class="grid3">${num('age', 'Âge', 'ans', 8, 100)}${num('height', 'Taille', 'cm', 100, 230)}${num('weight', 'Poids', 'kg', 25, 300)}</div>

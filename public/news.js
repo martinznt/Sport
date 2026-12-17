@@ -261,10 +261,15 @@ export const NEWS = [
     ['profile','goals','[data-act=goalFinder]','🧭 Trouver mon objectif','3 étapes : ce que tu veux, ton point de départ, puis des objectifs calculés depuis tes valeurs.'],
     ['','','','❔ Les bulles « ? »','À côté de certains titres, un « ? » explique en une phrase à quoi ça sert. Niveau d’aide « Aucun » les retire.'],
   ] },
+  { v:'8.50.0', date:'2026-12-17', title:'Ton corps en livres et en pouces, un assistant bien nommé', why:'Les petits détails trouvés au contrôle final sont corrigés.', steps:[
+    ['profile','body','','⚖️ Poids et taille dans ton unité','Avec « Livres et miles », Mon corps se remplit en livres et en pouces ; l’autre unité est rappelée juste dessous.'],
+    ['','','header.top [data-act=coachOpen]','💬 « Assistant » écrit en haut','Le bouton 💬 en haut de chaque page porte maintenant son nom : Assistant.'],
+    ['','','','🗣️ Un seul nom','La fenêtre d’aide s’appelle partout « l’assistant » (le « coach vocal » des séances garde son nom).'],
+  ] },
   { v:'8.49.0', date:'2026-12-17', title:'Des séances mieux sourcées, l’IA pour les comptes vérifiés', why:'Les séances prêtes suivent la recommandation la plus récente de l’ACSM (2026), et le site se protège mieux des robots.', steps:[
     ['','','','📚 Séances mises à jour','Les séances de musculation et de renforcement citent maintenant la recommandation ACSM de 2026 (elle remplace celle de 2009) : charges lourdes en début de séance, 2 à 3 séries par exercice suffisent déjà.'],
     ['','','','🏋️ Disques en livres','Avec « Livres et miles », le calcul des disques peut utiliser des disques de 45, 35, 25, 10, 5 et 2,5 lb (case à cocher).'],
-    ['','','','🔒 Ton profil reste chez toi','La case « Envoyer au coach le résumé de mon profil » est décochée au départ ; un choix déjà fait est gardé.'],
+    ['','','','🔒 Ton profil reste chez toi','La case « Envoyer à l’assistant le résumé de mon profil » est décochée au départ ; un choix déjà fait est gardé.'],
     ['','','','✉️ L’IA pour les comptes vérifiés','L’assistant IA est réservé aux comptes dont l’adresse e-mail est vérifiée. La vérification par e-mail n’est pas encore en service : l’aide de l’app et les formulaires restent disponibles.'],
   ] },
   { v:'8.48.0', date:'2026-12-17', title:'L’assistant répond d’abord avec l’aide de l’app', why:'Pour les questions sur l’app, une réponse sûre et immédiate vaut mieux qu’une IA : l’aide répond d’abord, sans IA et même sans internet.', steps:[

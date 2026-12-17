@@ -9,10 +9,11 @@ export const SEXES = [['f', 'Femme'], ['h', 'Homme'], ['x', 'Autre / je préfèr
 
 /** Nettoie les réponses (bornes raisonnables ; vide = non renseigné). */
 export function cleanBody(b = {}) {
-  const n = (v, a, z) => { const x = Number(v); return v === '' || v == null || !Number.isFinite(x) ? undefined : Math.min(z, Math.max(a, Math.round(x * 10) / 10)); };
+  // 8.50.0 (N-02) : le poids garde 2 décimales (0,01 kg) pour qu'une saisie en lb se relise à l'identique.
+  const n = (v, a, z, d = 10) => { const x = Number(v); return v === '' || v == null || !Number.isFinite(x) ? undefined : Math.min(z, Math.max(a, Math.round(x * d) / d)); };
   const pick = (v, list) => (list.some(([k]) => String(k) === String(v)) ? v : undefined);
   return {
-    age: n(b.age, 8, 100), height: n(b.height, 100, 230), weight: n(b.weight, 25, 300), sex: pick(b.sex, SEXES), shape: pick(b.shape, SHAPES),
+    age: n(b.age, 8, 100), height: n(b.height, 100, 230), weight: n(b.weight, 25, 300, 100), sex: pick(b.sex, SEXES), shape: pick(b.shape, SHAPES),
     muscled: (Array.isArray(b.muscled) ? b.muscled : []).filter((z) => ZONES.some(([k]) => k === z)), fitness: pick(Number(b.fitness), FITNESS) ? Number(b.fitness) : undefined,
     breath: pick(b.breath, BREATH), daily: pick(b.daily, DAILY), physique: cleanPhysique(b.physique).length ? cleanPhysique(b.physique) : undefined,
   };

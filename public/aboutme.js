@@ -25,8 +25,8 @@ export function aboutMe(c = {}, extra = {}) {
     ] },
     { id: 'goals', title: '🎯 Mes objectifs et performances', to: 'profile/goals', lines: [goals.length ? `${n(goals.length, 'objectif en cours', 'objectifs en cours')}` : 'Aucun objectif en cours.', `${n((c.perfs || []).length, 'performance notée', 'performances notées')}`, `${n((c.ascents || []).length, 'bloc ou voie noté', 'blocs ou voies notés')}`] },
     { id: 'ai', title: '🤖 Ce qui part vers une IA', to: 'settings/data', lines: [
-      'Rien n’est envoyé à une IA sans que tu le demandes (bouton de l’assistant ou du coach).',
-      extra.coachProfile === true ? 'Le résumé de ton profil est joint quand tu écris au coach (case cochée dans le coach).' : extra.coachProfile === false ? 'Le résumé de ton profil n’est PAS joint quand tu écris au coach.' : 'Résumé du profil joint au coach : réglé dans la fenêtre du coach.',
+      'Rien n’est envoyé à une IA sans que tu le demandes (bouton de l’assistant).',
+      extra.coachProfile === true ? 'Le résumé de ton profil est joint quand tu écris à l’assistant (case cochée dans l’assistant).' : extra.coachProfile === false ? 'Le résumé de ton profil n’est PAS joint quand tu écris à l’assistant.' : 'Résumé du profil joint à l’assistant : réglé dans la fenêtre de l’assistant.',
       'Séance express, vérification de séance, repas et unités : calculés sur ton téléphone, sans IA.',
     ] },
     { id: 'where', title: '📍 Où sont mes données', to: 'settings/data', lines: ['Sur ton téléphone (pour marcher hors connexion) et sur le serveur du site (Cloudflare) pour les retrouver sur un autre appareil.', '« 📥 Exporter » ci-dessus télécharge tout dans un fichier que tu gardes.'] },

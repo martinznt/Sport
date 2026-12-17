@@ -1,7 +1,7 @@
 import { advancedUI, memoryView } from './views-experience.js';
 // views-profile.js — Profil : comprendre mon profil, carte d'entraînement et graphe, activités et catégories,
 // performances, escalade (cotations, styles, maxima, journal), objectifs complexes, matériel, préférences, profil public.
-import { fmtQty, qtyOut, qtyIn, loadIn, bothUnits } from './units.js';
+import { fmtQty, qtyOut, qtyIn, loadIn, bothUnits, bodyIn } from './units.js';
 import { tip } from './tips.js';
 import { goalPace } from './goalpace.js';
 import { h, subHead, menuList, raw, $, toast, openSheet, closeSheet, ask, seg, chip, tag, empty, howBox, meter, fmtDay, relDate, numberField, buzzOk, lineChart, skeleton, SOURCE_TAG, ymd, goHint, medicalNote } from './ui.js';
@@ -401,7 +401,7 @@ function vBody() {
   const b = item('config', 'body') || {}, c = ctx(), goals = item('config', 'main')?.goals || [];
   const weights = c.perfs.filter((p) => p.metricId === 'body_weight' && Number.isFinite(p.value)).sort((x, y) => x.date - y.date);
   const adj = bodyAdjust(b, goals);
-  return h`<section class="card">${bodyFields(b, { act: 'bodySet', inp: 'bodyIn', onChange: true })}</section>
+  return h`<section class="card">${bodyFields(b, { act: 'bodySet', inp: 'bodyIn', onChange: true, st: S.settings })}</section>
     <section class="card"><div class="row between"><h3>⚖️ Mon poids</h3><button class="btn sm pri" data-act="weighIn">＋ Pesée</button></div>
       ${weights.length >= 2 ? lineChart(weights.slice(-30).map((p) => ({ v: qtyOut(p.value, 'kg', S.settings).v, t: p.date })), qtyOut(0, 'kg', S.settings).u) : ''}
       ${weights.length ? h`<p class="small">Dernière pesée : <b>${fmtQty(weights.at(-1).value, 'kg', S.settings)}</b> (${fmtDay(weights.at(-1).date)})${weights.length >= 2 ? h` · ${(() => { const d = Math.round((weights.at(-1).value - weights[0].value) * 10) / 10; return d > 0 ? `+${fmtQty(d, 'kg', S.settings)}` : fmtQty(d, 'kg', S.settings); })()} depuis le ${fmtDay(weights[0].date)}` : ''}</p>` : h`<p class="small muted">Note ton poids de temps en temps (même heure, même conditions) pour voir la tendance.</p>`}</section>
@@ -475,7 +475,8 @@ onChoice('envEq', { apply: (key, el, r) => insertCheckChip(el, el.dataset.i || '
 onChoice('bodySet', { apply: (key, el) => { const k = el.dataset.list, b = item('config', 'body') || {}; if (!(b[k] || []).includes(key)) saveBody(bodyToggle(b, k, key)); render(); } });
 ACT.bodySet = (el) => { saveBody(bodyToggle(item('config', 'body') || {}, el.dataset.k, el.dataset.v)); render(); };
 CHG.bodyIn = (el) => {
-  const b = { ...(item('config', 'body') || {}), [el.dataset.k]: el.value }; saveBody(b);
+  const v = el.dataset.k === 'weight' || el.dataset.k === 'height' ? bodyIn(el.dataset.k, el.value, S.settings) : el.value; // N-02 : lb/pouces → kg/cm
+  const b = { ...(item('config', 'body') || {}), [el.dataset.k]: v }; saveBody(b);
   if (el.dataset.k === 'weight' && cleanBody(b).weight) putItem('perf', 'bw-' + new Date().toISOString().slice(0, 10), { metricId: 'body_weight', value: cleanBody(b).weight, unit: 'kg', date: Date.now(), source: 'declared', note: 'Profil › Mon corps et mes préférences' });
   toast('Enregistré'); render();
 };

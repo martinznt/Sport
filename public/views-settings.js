@@ -45,7 +45,7 @@ const SUBS = [['main', 'Paramètres'], ['account', 'Mon compte'], ['news', 'Aide
 const MENU = [
   ['account', '👤', 'Mon compte', 'Nom, mot de passe, déconnexion, suppression'],
   ['notifs', '🔔', 'Notifications', 'Rappels de séance, mises à jour, appareils qui reçoivent'],
-  ['display', '🎨', 'Affichage', 'Clair ou sombre, taille du texte, couleurs, icônes, puis pendant la séance (voix, sons, vibration)'],
+  ['display', '🎨', 'Affichage', 'Clair ou sombre, taille du texte, couleurs, puis pendant la séance (voix, sons, vibration)'],
   ['data', '💾', 'Données', 'Ce que le site sait de moi, sauvegarde, importer et exporter, synchronisation, applications connectées'],
   ['news', '🆕', 'Aide et nouveautés', 'Mises à jour, aide et visite guidée, signaler un bug, proposer une idée'],
   ['shareapp', '📲', 'Inviter quelqu’un', 'Lien et QR code du site à montrer ou envoyer à un proche', 'shareApp'],
