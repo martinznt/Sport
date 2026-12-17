@@ -440,7 +440,7 @@ await step('commande naturelle : « je n’ai que 12 minutes » reconstruit la s
 await step('« Que faire aujourd’hui ? » et tableau de bord personnalisé', async () => {
   // 11/12 : l'accueil simple montre la séance express ; « Que faire aujourd’hui ? » est dans « Tout l’accueil ».
   // Le bouton ✏️ « Organiser » en haut s'active dans Paramètres › Affichage › Organiser mes écrans.
-  await a.tab('home'); assert.equal(await a.count('[data-act=nothingPlanned]'), 0); assert.equal(await a.count('.express [data-act=xpSport]') > 0, true, 'séance express sur l’accueil simple');
+  await a.tab('home'); assert.equal(await a.count('[data-act=nothingPlanned]'), 0); assert.equal(await a.count('[data-home-block=create] [data-act=newChoose]'), 1, 'rangement n° 2 : une seule carte pour créer (la séance express est dans son choix)');
   await A.evaluate(async () => { const { S, saveSettings, render } = await import('/state.js'); S.settings.showLayEdit = true; saveSettings(); S.homeDetails = true; render(); });
   await A.waitForSelector('[data-act=nothingPlanned]');
   assert.match(await a.text('main'), /Que faire aujourd’hui/);
@@ -465,7 +465,7 @@ await step('« Que faire aujourd’hui ? » et tableau de bord personnalisé', a
   // Retour à la base (deux validations)
   await a.tab('settings'); await a.sub('setSub', 'display'); await a.click('[data-act=layReset][data-scope=all]'); await confirm2(A);
   // 8.35 : la mise en page de base est l'accueil simple.
-  await a.tab('home'); await A.evaluate(async () => { const { S, render } = await import('/state.js'); S.homeDetails = false; render(); }); await A.waitForSelector('.express'); assert.equal(await a.count('h3:has-text("Records")'), 0);
+  await a.tab('home'); await A.evaluate(async () => { const { S, render } = await import('/state.js'); S.homeDetails = false; render(); }); await A.waitForSelector('[data-home-block=create]'); assert.equal(await a.count('h3:has-text("Records")'), 0);
   assert.equal(await a.count('.topicons [data-act=timerOpen]'), 0, 'le minuteur n’est plus en icône après le retour à la base');
 });
 await step('recherche intelligente et classique', async () => {
@@ -1181,8 +1181,8 @@ await step('Admin organisé en 6 rubriques ; assistant du site : on lui écrit, 
 });
 await step('admin sans code : réécrire un texte et envoyer une annonce ; l’autre compte les voit ; tout s’annule', async () => {
   cur = C; await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('[data-act=textModeOn]'); await C.waitForSelector('#textbar');
-  // 8.35 : l'accueil est l'accueil simple ; on réécrit son titre « Créer ma séance ».
-  await C.locator('#main h3', { hasText: 'Créer ma séance' }).first().click(); await C.waitForSelector('#sheet textarea[name=to]');
+  // 8.35 : l'accueil est l'accueil simple ; on réécrit son titre (rangement n° 2 : « Créer une séance »).
+  await C.locator('#main h3', { hasText: 'Créer une séance' }).first().click(); await C.waitForSelector('#sheet textarea[name=to]');
   await C.fill('#sheet textarea[name=to]', 'Ma séance du jour'); await c.click('#sheet form[data-submit=textSave] button.pri'); await C.waitForSelector('#toast.show:has-text("tout le monde")');
   await c.click('#textbar [data-act=textModeOff]');
   await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('[data-act=announceNew]');
@@ -1192,7 +1192,7 @@ await step('admin sans code : réécrire un texte et envoyer une annonce ; l’a
   await b.click('.topicons [data-act=notifOpen]'); await B.waitForSelector('#sheet :text("Salle Bloc Club ajoutée")', { timeout: 10000 }); await B.keyboard.press('Escape');
   cur = C; await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('[data-act=setSub][data-id=changes]');
   for (let k = 0; k < 2; k++) { await C.locator('[data-act=glReset]').first().click(); await c.confirm(); await C.waitForTimeout(400); }
-  cur = B; await B.reload(); await B.waitForSelector('nav.tabs'); await b.tab('home'); await B.waitForSelector('#main :text-is("Créer ma séance")', { timeout: 10000 });
+  cur = B; await B.reload(); await B.waitForSelector('nav.tabs'); await b.tab('home'); await B.waitForSelector('#main h3:text-is("Créer une séance")', { timeout: 10000 });
 });
 // Réouverture hors ligne : l'app doit afficher sa navigation. Au-delà de 5 s (0,4 s en local), le journal décrit l'état
 // de la page (écran, données locales chargées, connexion, Service Worker) pour comprendre une lenteur de la CI.
@@ -1268,7 +1268,7 @@ await step('mode invité : questionnaire en QCM, « finir plus tard », aucune d
   await G.goto(BASE); await G.waitForSelector('[data-act=guestStart]'); await g.click('[data-act=guestStart]');
   await G.waitForSelector('.setup'); await g.click('[data-act=setPick][data-q=acts][data-v=running]'); await g.click('[data-act=setupNext]:not([disabled])');
   await g.click('[data-act=setPick][data-q=level][data-v=nsp]'); await G.waitForSelector('text=séances par semaine');
-  await g.click('[data-act=setupLater]'); await G.waitForSelector('[data-act=expressOpen]');
+  await g.click('[data-act=setupLater]'); await G.waitForSelector('[data-home-block=create] [data-act=newChoose]'); // rangement n° 2 : un seul bouton pour créer
   await G.waitForSelector('#tour .tour-bubble'); await g.click('#tour .tour-x'); await G.waitForSelector('#tour', { state: 'detached' });
   assert.equal(await g.count('.syncbadge.guest'), 1);
   assert.match(await g.text('main'), /profil n’est pas encore complet/);

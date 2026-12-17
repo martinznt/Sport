@@ -22,7 +22,7 @@ try {
   await step('nouveau compte : interface simple par défaut',async()=>{
     await p.goto(srv.base);await p.click('[data-act=authPick][data-id=register]');await p.fill('input[name=username]','SimpleAgendaMobileCompte');await p.fill('input[name=password]','motdepasse1');await p.click('button[type=submit]');await p.waitForSelector('nav.tabs');
     await p.evaluate(async()=>{const m=await import('/state.js');m.putItem('config','main',{tourDone:true,asked:['acts','place','minutes','perWeek','goal','avoid']});});
-    await p.click('[data-act=setupSkip]');await p.waitForSelector('[data-act=expressOpen]');assert.equal(await p.locator('html').getAttribute('data-interface'),'simple');
+    await p.click('[data-act=setupSkip]');await p.waitForSelector('[data-home-block=create] [data-act=newChoose]');/* rangement n° 2 : « Décrire mon envie » est dans ce choix */await p.click('[data-home-block=create] [data-act=newChoose]');await p.waitForSelector('#sheet [data-act=expressOpen]');await p.evaluate(async()=>(await import('/ui.js')).closeSheet());assert.equal(await p.locator('html').getAttribute('data-interface'),'simple');
   });
   await step('paramètres en un toucher : six rubriques et plus aucun choix d’interface (8.35)',async()=>{
     await p.getByRole('button',{name:'Paramètres',exact:true}).click();
@@ -124,7 +124,7 @@ try {
     await p.click(`[data-act=memorySet][data-k="${key}"][data-v=evite]`);await poll(()=>p.evaluate(async key=>(await import('/state.js')).ctx().prefs[key]?.value==='evite',key));assert.match(await p.locator('main').innerText(),/Ton choix : à éviter/);
   });
   await step('Express utilise le créateur existant et conserve l’accès aux détails',async()=>{
-    await p.click('nav [data-id=home]');await p.click('[data-act=expressOpen]');await p.fill('[data-submit=expressCreate] [name=text]','20 min gainage');await p.click('[data-submit=expressCreate] button[type=submit]');await p.waitForSelector('[data-act=cpGenerate]');assert.ok(await p.locator('[data-act=cpStepTo]').count());
+    await p.click('nav [data-id=home]');await p.click('[data-home-block=create] [data-act=newChoose]');await p.click('#sheet [data-act=expressOpen]');await p.fill('[data-submit=expressCreate] [name=text]','20 min gainage');await p.click('[data-submit=expressCreate] button[type=submit]');await p.waitForSelector('[data-act=cpGenerate]');assert.ok(await p.locator('[data-act=cpStepTo]').count());
     assert.equal(await p.evaluate(async()=>(await import('/state.js')).S.cp.minutes),20);
   });
   await step('séance Express : générer, exécuter et répondre au questionnaire court',async()=>{
@@ -136,7 +136,7 @@ try {
   });
   // 11/12 soir : « Sport et durée » (doublon de « Créer une séance ») est retiré ; sport, lieu et durée sont maintenant visibles dans « Décrire mon envie ».
   await step('création guidée : sport et durée choisis sans rien déplier, puis le même créateur',async()=>{
-    await p.click('nav [data-id=home]');assert.equal(await p.locator('[data-act=guidedOpen]').count(),0,'plus de doublon « Sport et durée »');await p.click('[data-act=expressOpen]');assert.ok(await p.locator('[data-submit=expressCreate] [name=sport]').isVisible(),'sport visible sans déplier');await p.selectOption('[data-submit=expressCreate] [name=sport]','conditioning');await p.fill('[data-submit=expressCreate] [name=minutes]','12');await p.click('[data-submit=expressCreate] button[type=submit]');await p.waitForSelector('[data-act=cpGenerate]');assert.equal(await p.evaluate(async()=>(await import('/state.js')).S.cp.minutes),12);
+    await p.click('nav [data-id=home]');assert.equal(await p.locator('[data-act=guidedOpen]').count(),0,'plus de doublon « Sport et durée »');await p.click('[data-home-block=create] [data-act=newChoose]');await p.click('#sheet [data-act=expressOpen]');assert.ok(await p.locator('[data-submit=expressCreate] [name=sport]').isVisible(),'sport visible sans déplier');await p.selectOption('[data-submit=expressCreate] [name=sport]','conditioning');await p.fill('[data-submit=expressCreate] [name=minutes]','12');await p.click('[data-submit=expressCreate] button[type=submit]');await p.waitForSelector('[data-act=cpGenerate]');assert.equal(await p.evaluate(async()=>(await import('/state.js')).S.cp.minutes),12);
   });
   await step('activité libre : associer une séance générée à une seule occurrence',async()=>{
     await p.click('[data-act=cpGenerate]');await p.waitForSelector('[data-act=cpSave]');await p.click('[data-act=cpSave]');await p.waitForSelector('input[data-change=sName]');const sessionId=await p.evaluate(async()=>(await import('/state.js')).S.seances.items[0].id);
