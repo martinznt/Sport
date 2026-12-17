@@ -142,10 +142,10 @@ ACT.painHealed = (el) => { const z = el.dataset.id; if (!ZONES_ALL.includes(z)) 
 export function painCard() {
   const c = ctx(), tr = painTrend(c.pains, c.now), active = tr.filter((t) => !t.healed && t.last > 0);
   const marks = Object.fromEntries(active.map((t) => [t.zone, { level: t.last, side: t.side }]));
-  return h`<section class="card stack"><div class="row between wrapf"><h3 style="margin:0">🩹 Douleurs</h3><button class="btn sm pri" data-act="painNew">＋ Noter</button></div>
+  return h`<section class="card stack"><div class="row between wrapf" data-choice-group="pain-new"><h3 style="margin:0">🩹 Douleurs</h3><button class="btn sm pri" data-act="painNew">＋ Noter</button></div>
     <p class="tiny muted">Touche une zone du bonhomme pour noter une douleur ou voir son suivi. Une zone à 3/10 ou plus est ménagée d’office dans les séances proposées.</p>
     <div class="painwrap">${raw(painMapSvg(marks, ZONE_LABEL))}</div>
-    ${active.length ? h`<div class="setmenu">${active.map((t) => h`<button class="setrow" data-act="painZone" data-id="${t.zone}"><span class="sic">${ZONE_EMOJI[t.zone] || '📍'}</span><span class="grow"><b>${zoneName(t.zone).replace(/^\S+\s/, '')} · ${t.last}/10</b><small>${relDate(t.date)} · étape ${t.step + 1}/4 : ${RETURN_STEPS[t.step].title.toLowerCase()}</small></span><span class="chev">›</span></button>`)}</div>`
+    ${active.length ? h`<div class="setmenu" data-choice-group="pain-list">${active.map((t) => h`<button class="setrow" data-act="painZone" data-id="${t.zone}"><span class="sic">${ZONE_EMOJI[t.zone] || '📍'}</span><span class="grow"><b>${zoneName(t.zone).replace(/^\S+\s/, '')} · ${t.last}/10</b><small>${relDate(t.date)} · étape ${t.step + 1}/4 : ${RETURN_STEPS[t.step].title.toLowerCase()}</small></span><span class="chev">›</span></button>`)}</div>`
       : h`<p class="small muted">Aucune douleur en cours 👍</p>`}</section>`;
 }
 
@@ -163,7 +163,7 @@ export function learnedCard() {
       ['coachZones', '', '🦴', 'Charge par zone', zl.length ? `⚠️ ${zl.map((z) => ZONE_LABEL[z.zone]).join(', ')} en forte hausse` : 'Rien d’inhabituel cette semaine'],
       ['coachForecast', '', '🔮', 'Prévisions de tes objectifs', fc ? `${fc} objectif${fc > 1 ? 's' : ''} chiffré${fc > 1 ? 's' : ''}` : 'Avec un objectif chiffré'],
       ['coachRecovery', '', '😴', 'Récupération', 'Sommeil, eau, protéines : tes repères'],
-      ['allGo', '', '🩹', 'Douleurs', pains.length ? `${pains.map((p) => p.label).join(', ')} : ménagé${pains.length > 1 ? 's' : ''}` : 'Aucune en cours', 'profile/body'],
+      ['allGo', '', '🩹', 'Douleurs', pains.length ? `${pains.map((p) => p.label).join(', ')} : ménagé${pains.length > 1 ? 's' : ''}` : 'Aucune en cours', 'profile/bPain'],
     ])}</section>`;
 }
 const metricGoals = (c) => activeGoals(c).filter((g) => g.metricId && Number.isFinite(Number(g.target)) && c.metrics[g.metricId]?.kind !== 'grade');

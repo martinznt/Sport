@@ -39,7 +39,7 @@ export const NEWS = [
     ['settings', 'display', '.vibes', '🎨 Ambiances', 'Chaleureux, salle de muscu, grand air, minimal, néon… L’app change complètement d’allure.'],
     ['home', 'dash', '.topicons', '✏️ À ta façon', 'Les petites icônes en haut ouvrent les fonctions. Le crayon te laisse tout déplacer, agrandir ou colorer.'],
     ['library', 'generate', '.gsecs', '🎯 Séance sur mesure', 'Choisis tes objectifs, intentions, forces, faiblesses, muscles et zones à ménager. Tu peux même écrire les tiens.'],
-    ['profile', 'body', '.bodyf', '🫀 Mon corps', 'Âge, poids, forme, souffle… Les séances s’adaptent (intensité, repos, pas de sauts si besoin).'],
+    ['profile', 'bMeasures', '.bodyf', '🫀 Mon corps', 'Âge, poids, forme, souffle… Les séances s’adaptent (intensité, repos, pas de sauts si besoin).'],
     ['profile', 'equipment', '[data-act=envNewGym]', '🧗 Ta salle', 'Décris ta salle : sa cotation (U1 → U8+…), ses espaces et son matériel.'],
     ['home', 'dash', '[data-act=notifOpen]', '🔔 Notifications', 'Toutes les mises à jour et leur utilité sont ici. Choisis tes notifications dans Paramètres.'],
   ] },
@@ -154,11 +154,11 @@ export const NEWS = [
     ['library', 'climbplan', '.steps', '🎯 Objectifs classés, structure adaptée', 'Ajoute plusieurs objectifs, classe-les (ou « ⚖️ Sans hiérarchie »), dis à quel moment faire chacun : toute la séance s’organise autour de ton n°1, et chaque choix est expliqué.'],
     ['', '', '', '🕒 Tes horaires réels', 'Salle de voie de 18:00 à 19:30, puis salle de bloc de 20:00 à 21:00 : le temps entre les deux devient le trajet, le renfo va là où il y a le matériel, et la structure finale affiche les vraies heures.'],
     ['home', 'cal', '#main h1', '📅 Heure et « Pas faite »', 'Donne une heure à chaque séance planifiée (elle part dans l’agenda du téléphone), et retire après coup une séance enregistrée par erreur.'],
-    ['profile', 'body', '#main h1', '🪞 Ma silhouette', 'Forme en V, abdos visibles, bras, jambes… : les bons muscles en priorité, les mensurations à prendre, et tes séries par muscle dans la semaine. Rien n’est promis : l’app dit aussi ce qui ne dépend pas de l’entraînement.'],
+    ['profile', 'bChange', '#main h1', '🪞 Ma silhouette', 'Forme en V, abdos visibles, bras, jambes… : les bons muscles en priorité, les mensurations à prendre, et tes séries par muscle dans la semaine. Rien n’est promis : l’app dit aussi ce qui ne dépend pas de l’entraînement.'],
     ['library', 'catalog', '#main h1', '🏢 La salle de sport dans l’app', 'Plus de 100 exercices en plus, chaque machine de salle, et des séances prêtes : full body machines, push / pull / jambes, haut / bas, forme en V, abdos, fessiers, cardio.'],
   ] },
   { v: '8.30.0', date: '2026-10-02', title: 'Un vrai coach, du début à la fin', why: 'Des mesures précises (masse musculaire, masse grasse, mensurations…), une forme du jour qui adapte la séance, des douleurs ménagées d’office, un planning qui s’organise tout seul autour de tes créneaux et de tes objectifs datés, des outils pour chaque sport, ton parcours (saison, lettre à toi-même, année en sport, avant / après) et une app plus accessible.', steps: [
-    ['profile', 'body', '#main h1', '📏 Mesures précises', 'Masse musculaire, masse grasse, eau, mensurations complètes… avec les calculs utiles (IMC, masse maigre, rapports) et comment bien mesurer. Toujours toi par rapport à toi.'],
+    ['profile', 'bMeasures', '#main h1', '📏 Mesures précises', 'Masse musculaire, masse grasse, eau, mensurations complètes… avec les calculs utiles (IMC, masse maigre, rapports) et comment bien mesurer. Toujours toi par rapport à toi.'],
     ['home', 'dash', '#main', '🔋 Forme du jour', 'Un check-in de 10 secondes le matin (sommeil, énergie, courbatures, stress) : la séance du jour s’adapte, et une douleur notée est ménagée d’office.'],
     ['home', 'cal', '#main h1', '🤖 Ta semaine automatique', 'D’après tes créneaux, les horaires de tes lieux et tes événements. Un objectif daté (course, compétition) se construit à rebours, et les conflits se corrigent en un toucher.'],
     ['', '', '', '▶️ Pendant la séance', 'Dis si la série était facile ou dure : la suivante s’ajuste. « ⋯ Outils » : j’ai mal, il me reste peu de temps, note, mode nuit, remplacer un exercice. Une séance interrompue se reprend.'],
@@ -177,7 +177,7 @@ export const NEWS = [
     ['profile','memory','#main h2','Ce que l’app a compris','Retrouve les observations, leur origine et leur confiance. Confirme ou corrige ce qui est faux.'],
   ] },
   { v:'8.32.1', date:'2026-10-04', title:'Des réglages plus faciles à trouver', why:'Une présentation plus sobre, les réglages essentiels à portée de main et des visites que tu peux passer.', steps:[
-    ['settings','display','[data-act=a11ySize]','Lire plus confortablement','La taille du texte se règle à un seul endroit, avec les options d’accessibilité.'],
+    ['settings','dTheme','[data-act=a11ySize]','Lire plus confortablement','La taille du texte se règle à un seul endroit, avec les options d’accessibilité.'],
     ['settings','help','[data-act=helpTour]','Les visites restent facultatives','Passe une visite à n’importe quelle étape. Tu peux la relancer dans Aide.'],
   ] },
   { v:'8.32.2', date:'2026-10-05', title:'Un calendrier plus fiable et un coach mieux informé', why:'Retrouve tes activités libres, corrige un bilan sans doublon et poursuis la conversation avec le coach. Les rubriques d’administration sont plus claires.', steps:[
@@ -213,7 +213,7 @@ export const NEWS = [
   ] },
   { v:'8.34.2', date:'2026-10-10', title:'Plus simple au quotidien', why:'Après un audit complet du site, des boutons qui disent ce qu’ils font, la virgule acceptée dans les nombres et une série de petites gênes en moins.', steps:[
     ['home','dash','','Des boutons plus clairs','Une suggestion se « Prépare › » ; une séance générée se lance tout de suite avec « ▶ Lancer maintenant », en haut. Les raccourcis s’appellent « Décrire mon envie » et « Sport et durée ».'],
-    ['profile','body','','La virgule est comprise','« 72,5 » kg ou « 32,5 » cm sont bien enregistrés : avant, la virgule était effacée sans prévenir.'],
+    ['profile','bMeasures','','La virgule est comprise','« 72,5 » kg ou « 32,5 » cm sont bien enregistrés : avant, la virgule était effacée sans prévenir.'],
     ['home','dash','','Moins de petites gênes','Le menu se ferme quand on touche la page où l’on est, un message ne s’efface plus aussitôt, un ressenti non donné ne compte plus comme « 1 », et l’icône du calendrier n’affiche plus « 17 juillet ».'],
   ] },
   { v:'8.35.0', date:'2026-10-10', title:'Tes phases, tes étirements, des sources', why:'Tes propres phases dans le profil, une séance d’étirement préparée pour toi, des objectifs en deux temps, des sources citées partout et une seule interface, plus simple.', steps:[
@@ -267,7 +267,7 @@ export const NEWS = [
     ['home','dash','[data-home-block=shortcuts]','🏠 Un accueil plus court','Au plus 7 blocs : ta prochaine séance, créer une séance, tes raccourcis. Le reste est dans « Tout l’accueil ».'],
   ] },
   { v:'8.50.0', date:'2026-12-17', title:'Ton corps en livres et en pouces, un assistant bien nommé', why:'Les petits détails trouvés au contrôle final sont corrigés.', steps:[
-    ['profile','body','','⚖️ Poids et taille dans ton unité','Avec « Livres et miles », Mon corps se remplit en livres et en pouces ; l’autre unité est rappelée juste dessous.'],
+    ['profile','bMeasures','','⚖️ Poids et taille dans ton unité','Avec « Livres et miles », Mon corps se remplit en livres et en pouces ; l’autre unité est rappelée juste dessous.'],
     ['','','header.top [data-act=coachOpen]','💬 « Assistant » écrit en haut','Le bouton 💬 en haut de chaque page porte maintenant son nom : Assistant.'],
     ['','','','🗣️ Un seul nom','La fenêtre d’aide s’appelle partout « l’assistant » (le « coach vocal » des séances garde son nom).'],
   ] },
@@ -285,7 +285,7 @@ export const NEWS = [
     ['home','dash','header.top [data-act=coachOpen]','💬 L’assistant en haut de chaque page','Le bouton 💬 Assistant est toujours au même endroit, en haut de l’écran.'],
     ['settings','session','input[name=keepAwake]','💡 Écran allumé','Pendant une séance et pendant le chrono, l’écran reste allumé (réglage activé au départ ; tu peux le désactiver ici).'],
     ['','','','⚖️ Livres et miles','Les records se notent en lb si tu as choisi « Livres et miles », et les exemples de l’aide donnent aussi les lb ou les miles.'],
-    ['settings','display','','🌗 Le thème de ton téléphone','Si tu n’as pas choisi de thème, l’app prend celui de ton téléphone (clair ou sombre) et le suit. Un thème déjà choisi est gardé.'],
+    ['settings','dTheme','','🌗 Le thème de ton téléphone','Si tu n’as pas choisi de thème, l’app prend celui de ton téléphone (clair ou sombre) et le suit. Un thème déjà choisi est gardé.'],
     ['','','','👆 Plus facile à toucher','Les « Voir les autres séances » et « Comment … » sont plus grands, et les couleurs d’état se lisent mieux en clair.'],
   ] },
   { v:'8.46.0', date:'2026-12-17', title:'Chaque chose à un seul endroit', why:'La vérification du site a trouvé des pages en double et des noms qui prêtaient à confusion : tout est rangé, et les anciennes adresses mènent au bon endroit.', steps:[
