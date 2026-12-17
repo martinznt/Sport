@@ -3,24 +3,26 @@
 ```
 Date et heure : 2026-12-17, nuit (Paris) — session CC-S (lots 2 à 5, seule session qui modifie Sport cette nuit)
 Lot 2 : FINI, PR https://github.com/martinznt/Sport/pull/44 (après #43). Lot 3 : FINI, PR https://github.com/martinznt/Sport/pull/45 (après #43 puis #44).
-  Suites navigateur complètes des lots 2 et 3 : code 0. Rapports au fil session_015fMnwPBnjTVCmJEVzRbHvc : ÉCHEC d'envoi deux fois
-  (« session introuvable ») ; à réessayer à la fin du lot 4 ; sinon tout est dans les PR et ce fichier.
-Lot 4 : branche claude/verif-sport-lot4 (partie de lot3) ; version 8.47.0
-Fait lot 4 : rôle admin attaché au compte (A1 : entre pendant la mise à jour sur tous ses appareils, sans mot de passe administrateur ;
-  seul autre endroit qui le redemandait : l'écran de mise à jour — corrigé ; l'activation du rôle reste une seule fois par compte) ;
-  écran allumé (déjà activé par défaut ; le chrono respecte maintenant le réglage et le redemande au retour sur l'appli) ;
-  thème par défaut = celui du système (demande de Martin reçue par le fil « Vérifier le site Sport », 16/12 21 h 50) ;
-  C-08, C-16, C-52 (Assistant), C-28, C-29, C-31, C-32, C-33, C-34, C-35, C-50, C-51, H-13 ; « Charges max estimées » en lb.
-Tests ajoutés : tests/verif-lot4.test.mjs (serveur), tests/verif-lot4-e2e.mjs (12 étapes), tests/verif-lot4-units.test.mjs ;
-  étape ajoutée dans tests/help-units-e2e.mjs (C-50).
-Tests adaptés à la décision A1 (l'ancienne règle demandait le mot de passe administrateur) : tests/maintenance.test.mjs (2 contrôles),
-  tests/maintenance-e2e.mjs (connexion par le compte, plus une étape « autre appareil »). Le mauvais mot de passe reste refusé.
-Contrôles lancés : npm run check OK ; node --test tests/*.test.mjs 171/171 OK ; navigateur liés OK (verif-lot4, maintenance,
-  assistant-ui, ergonomie, navigation-coach, verif-lot1, help-units).
-Prochaine action exacte : FONTCONFIG_FILE=/tmp/claude-0/s/905264759787/scratchpad/fc/fonts.conf npm run test:e2e (suite complète, lot 4) ;
-  si vert : PR « ✅ À FUSIONNER — Lot 4 … » (après #43, #44, #45), rapport ; puis lot 5 sur claude/verif-sport-lot5 partie de lot4.
+Lot 4 : branche claude/verif-sport-lot4, version 8.47.0. Tout le travail est fait (détail plus bas). Changement du thème par défaut
+  (système) : 2 tests navigateur supposaient « sombre par défaut » (tests/e2e.mjs, tests/tint-e2e.mjs) ; ils émulent maintenant un
+  téléphone réglé en sombre (colorScheme 'dark') : ils vérifient toujours le noir pur et les teintes, rien d'affaibli.
+  Le cas « téléphone en clair → app en clair » est vérifié dans tests/verif-lot4-e2e.mjs.
+  Les 40 fichiers navigateur lancés un par un : 38 OK, 2 en échec (ces deux-là), corrigés puis relancés : OK (e2e.mjs 83 étapes, tint 1).
+  npm run check OK ; npm test OK. Suite complète npm run test:e2e du lot 4 : en cours au moment de ce point.
+Lot 5 : branche claude/verif-sport-lot5 (partie de lot4, lot 4 fusionné dedans), version 8.48.0.
+  Fait : chat sur Workers AI de Cloudflare seulement (jamais Gemini pour le chat), 503 clair si l'IA n'est pas activée,
+  limites 20 questions / 10 min et 80 / jour avec 429 + Retry-After + délai en minutes/heures ; aide SANS IA d'abord dans le
+  téléphone (public/helpchat.js : questions fréquentes de l'aide et fonctions de l'app, source citée, liens qui existent seulement),
+  ouverte aussi sans compte et sans internet ; « Demander quand même à l'assistant IA » pour les comptes ; repli sur l'aide en cas
+  de panne ou de quota ; les messages de l'aide locale ne sont pas envoyés à l'IA.
+  Tests : tests/verif-lot5.test.mjs (serveur, 6), tests/verif-lot5-help.test.mjs (7, dont « passer en livres » ≠ mot de passe),
+  tests/verif-lot5-e2e.mjs (10 étapes). Chacun a échoué avant la correction, puis passé.
+  tests/gemini-workflows.test.mjs adapté : le chat ne passe plus par Gemini (choix de Martin, option A) ; les essais Gemini
+  (budget, réserve, changement de modèle) passent par /api/ai/goal, toujours vérifiés.
+Prochaine action exacte : quand la suite complète du lot 4 est verte → PR lot 4 ; puis dans /home/user/sport-lot5 :
+  npm run check ; npm test ; FONTCONFIG_FILE=…/fc/fonts.conf npm run test:e2e ; si vert → PR lot 5 ; rapports.
   (Si la session a redémarré : la police DejaVu seule se refait avec un fonts.conf qui ne liste que /usr/share/fonts/truetype/dejavu.)
-Lot suivant : lot 5 chat d'aide (option A de docs/verification/CHAT_IA_ETUDE.md, sur origin/main).
+Rapports au fil session_015fMnwPBnjTVCmJEVzRbHvc : ÉCHEC d'envoi (« session introuvable ») ; tout est dans les PR et ce fichier.
 Reprises programmées (heure de Paris) : 16/12 23 h 13 ; 17/12 1 h 13, 1 h 53, 3 h 13, 5 h 13, 6 h 55, 7 h 13, 9 h 13, 11 h 13, 11 h 57, 13 h 13.
 ```
 
@@ -45,8 +47,16 @@ Reprises programmées (heure de Paris) : 16/12 23 h 13 ; 17/12 1 h 13, 1 h 53, 3
 - Calcul des disques : disques en kilos (matériel réel) avec l'équivalence en lb, pas de disques en livres.
 - Les outils d'administration de l'IA (« Essais de l'assistant », brouillon avec l'assistant) gardent leur nom d'outil ; une seule entrée « Assistant » pour discuter.
 
+## Choix prudents pris sans Martin (lot 5)
+
+- Sans compte, l'assistant s'ouvre quand même, mais seulement pour l'aide sans IA (rien n'est envoyé à un service externe) ; l'IA reste réservée aux comptes.
+- Le chat n'utilise jamais Gemini, même s'il est configuré (conditions de l'offre gratuite de Google pour des membres en Europe : voir l'étude) ; Gemini reste utilisé ailleurs comme avant.
+- L'aide sans IA ne reprend que des réponses déjà écrites dans l'aide (citées) et des liens vers des écrans qui existent ; elle n'invente aucun conseil.
+- Limites de questions à l'IA : 20 par 10 minutes et 80 par jour et par compte (faciles à changer dans worker.js).
+
 ## Questions pour Martin
 
 - (lot 2) Aucune bloquante. À confirmer quand tu peux : les deux séances de figures en niveau « avancé » te vont-elles ?
 - (lot 3) Veux-tu l'ordre des groupes de l'Administration comme dans le Livre de recettes ? (laissé comme avant)
 - (lot 4) Calcul des disques : veux-tu aussi des disques en livres (45, 35, 25, 10, 5, 2,5 lb) quand « Livres et miles » est choisi ?
+- (lot 5) Les limites 20 questions / 10 min et 80 / jour te conviennent-elles ? Et l'assistant ouvert aux invités pour l'aide sans IA ?
