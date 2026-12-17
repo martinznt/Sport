@@ -22,7 +22,7 @@ try {
   await page.waitForSelector('nav.tabs'); await page.waitForFunction(async () => { const { S } = await import('/state.js'); return S.loaded && S.sync === 'ok'; });
 
   await step('Niveau d’aide « Aucun » : plus de suggestions ni d’explications de page, le « ? » reste', async () => {
-    await go('#/settings/display', 'select[name=helpLevel]');
+    await go('#/settings/dHelp', 'select[name=helpLevel]');
     assert.equal(await page.inputValue('select[name=helpLevel]'), 'full', 'complet par défaut');
     await page.selectOption('select[name=helpLevel]', 'none');
     await page.waitForFunction(() => document.documentElement.dataset.help === 'none');
@@ -36,7 +36,7 @@ try {
   });
 
   await step('Unités « Livres et miles » : le journal montre 220,5 lb au lieu de 100 kg, et c’est retenu', async () => {
-    await go('#/settings/display', 'select[name=units]');
+    await go('#/settings/dHelp', 'select[name=units]');
     await page.selectOption('select[name=units]', 'imperial');
     await page.waitForFunction(async () => (await import('/state.js')).S.settings.units === 'imperial');
     const t = await page.evaluate(async () => (await import('/units.js')).fmtLoad(100, (await import('/state.js')).S.settings));

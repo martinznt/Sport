@@ -88,7 +88,7 @@ try {
       putItem('perf', 'bw-a', { metricId: 'body_weight', value: 70, unit: 'kg', date: Date.now() - 864e5 * 10, source: 'measured' });
       putItem('perf', 'bw-b', { metricId: 'body_weight', value: 71.5, unit: 'kg', date: Date.now() - 864e5, source: 'measured' });
       putItem('perf', 'sq-a', { metricId: 'squat_1rm', value: 107.5, unit: 'kg', date: Date.now() - 864e5, source: 'measured' }); });
-    for (const r of ['#/profile/body', '#/progress/records']) {
+    for (const r of ['#/profile/bMeasures', '#/progress/records']) {
       await o.page.evaluate((x) => { location.hash = x; }, r); await o.page.waitForTimeout(300);
       const t = await o.page.locator('main').innerText();
       assert.doesNotMatch(t, /\d\.\d+\s?(kg|lb|cm|%)/, `${r} : pas de point décimal`); assert.match(t, /71,5|107,5/, `${r} : la valeur avec une virgule`);
@@ -132,7 +132,7 @@ try {
   });
   await step('C-51 : le choix « English » est caché tant que la traduction n’est pas complète (sauf pour revenir au français)', async () => {
     const o = await open('LotQuatre');
-    await o.page.evaluate(() => { location.hash = '#/settings/display'; }); await o.page.waitForSelector('main [data-lang-note]', { state: 'attached' });
+    await o.page.evaluate(() => { location.hash = '#/settings/dHelp'; }); await o.page.waitForSelector('main [data-lang-note]', { state: 'attached' });
     assert.equal(await o.page.locator('main option[value=en]').count(), 0, 'pas de choix English');
     assert.match(await o.page.locator('main [data-lang-note]').textContent(), /français/i);
     await o.page.evaluate(async () => { const { S, render } = await import('/state.js'); S.settings.lang = 'en'; render(); }); await o.page.waitForTimeout(300);
