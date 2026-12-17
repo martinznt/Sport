@@ -24,6 +24,13 @@ export function expressCard() {
     <p class="tiny muted">Moins d’une minute : touche ton sport, puis « Commencer ». Durée et lieu : ceux de ta dernière fois.</p>
     <div class="xsports">${sports.map((id) => h`<button class="btn xsport" data-act="xpSport" data-id="${id}"><span class="xe" aria-hidden="true">${(ctx().activities[id] || ACTIVITIES[id])?.emoji || '🏅'}</span><span>${short(id)}</span></button>`)}</div></section>`;
 }
+/** Rangement n° 2 : « ⚡ Séance express » est dans « ＋ Créer une séance » › Vite : les mêmes gros boutons de sport. */
+ACT.xpChoose = () => {
+  const sports = expressSports(ctx().activities);
+  openSheet(h`<div class="stack express" aria-label="Séance express"><div class="row"><button class="btn sm" data-act="newChoose" aria-label="Retour">‹</button><h2 style="margin:0">⚡ Séance express${tip('express', 'la séance express')}</h2></div>
+    <p class="tiny muted">Moins d’une minute : touche ton sport, puis « Commencer ». Durée et lieu : ceux de ta dernière fois.</p>
+    <div class="xsports">${sports.map((id) => h`<button class="btn xsport" data-act="xpSport" data-id="${id}"><span class="xe" aria-hidden="true">${(ctx().activities[id] || ACTIVITIES[id])?.emoji || '🏅'}</span><span>${short(id)}</span></button>`)}</div></div>`);
+};
 function lastOf(sport) { const c = ctx(); return c.history.find((x) => entryActivity(x, c) === sport) || null; }
 function sheet() {
   const q = S.xp, c = ctx(), envs = c.envs.filter((e) => !e.archived).slice(0, 6), last = lastOf(q.sport);

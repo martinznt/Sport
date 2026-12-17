@@ -7,7 +7,7 @@ export function startSteps({ setupDone = false, goals = 0, seances = 0, history 
   return [
     { key: 'profil', label: 'Dire à l’app qui je suis (2 min)', done: !!setupDone, act: 'setupStart', id: 'quiz' },
     { key: 'objectif', label: 'Trouver mon objectif', done: goals > 0, act: 'goalFinder' },
-    { key: 'seance', label: 'Créer ma première séance', done: seances > 0 || history > 0, act: 'cpResume' },
+    { key: 'seance', label: 'Créer ma première séance', done: seances > 0 || history > 0, act: 'newChoose' },
     { key: 'faire', label: 'La faire et la noter', done: history > 0, act: 'libSub', id: 'seances' },
   ];
 }

@@ -139,3 +139,25 @@ Note : cette section est AJOUTÉE à la fin du fichier ; je n'ai ni lu ni modifi
 - Questions pour Martin : 1) trois portes vers l'aide (N-01), est-ce que ça va ? 2) écrire « Assistant » à côté de 💬 (N-04) ? 3) autoriser l'hôte du site dans l'environnement, pour un contrôle en ligne ?
 
 ### MISSION V8 TERMINÉE (17/12, vers 12 h 20). Reprise suivante : ne rien faire.
+
+---
+
+# Point d'arrêt — Rangement n° 2, étape 1 (session CC-S)
+
+```
+Date et heure : 2026-12-17, vers 18 h 30 (Paris)
+Mission (fil « Vérifier le site Sport », 17/12 18 h 10, plan RANGEMENT_2.md validé par Martin : « oui c bien ») :
+  étape 1 seulement : §3.1 UN bouton « ＋ Créer une séance » (Accueil, Séances, Journal), même choix en 4 groupes ;
+  §3.2 Accueil ≤ 7 blocs ; doublons du §4 sur ces écrans ; tests §5. NE PAS toucher au §3.7. UNE demande « ✅ À FUSIONNER ».
+Branche : claude/verif-sport-rangement2 (worktree /home/user/sport-r2), main incluse.
+Fait : choix en 4 groupes (views-library.js CREATE_GROUPS, ACT.newChoose) ; express dans Vite (ACT.xpChoose) ;
+  bouton dans Séances, Mes séances, Journal ; accueil simple en 7 blocs (views-home.js simpleHome) ; anciens noms remplacés
+  (assistant, menu, recherche, aide, premiers pas). Test tests/rangement2-creer-e2e.mjs : rouge sur l'ancien code, vert (V).
+  npm run check et tous les *.test.mjs : code 0 (V).
+Prochaine action exacte : mettre à jour les tests navigateur qui visaient l'ancienne carte express / « Créer ma séance »
+  (express-e2e, ergonomie-e2e, e2e.mjs l. 443, 468, 1185, 1195, agenda-view-e2e, experience-e2e) sans les affaiblir ;
+  version 8.51.0 (4 endroits) + news ; ajouter rangement2-creer-e2e à test:e2e ; suite complète ; demande de fusion.
+Choix prudents : « 📂 Une de mes séances » ajouté au groupe « Partir d'une séance » (il était dans l'ancien choix : rien
+  supprimé) ; carte « Pour commencer » : une seule à la fois (bienvenue > premiers pas > installer > petite question), les
+  autres restent dans « Tout l'accueil » ; « Mes raccourcis » = Mes séances, Planning, Progrès, Chrono.
+```

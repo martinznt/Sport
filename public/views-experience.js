@@ -14,11 +14,9 @@ export function interfaceChoice() { return ''; }
 ACT.interfaceSet = () => { S.homeDetails = false; if (S.settings.interfaceMode) { delete S.settings.interfaceMode; saveSettings(); } render(); toast('L’app n’a plus qu’une interface, simple : tout y est, rangé dans des rubriques à déplier.', 5000); };
 export function applyInterfaceRequest(text) { if (!parseInterfaceRequest(text)) return false; ACT.interfaceSet(); return true; }
 export function creationChoices() {
-  // 11/12 soir (Martin : « trop bordélique ») : une seule façon principale, puis les autres VISIBLES (rien à dérouler).
-  // « Sport et durée » faisait la même chose que « Créer une séance » (étape 1 déjà pré-remplie) : retiré.
-  return h`<section class="card stack create-card"><h3>Créer ma séance${tip('create', 'créer ma séance')}</h3><button class="btn pri big" data-act="cpResume">Créer une séance</button><p class="tiny muted">L’app prépare la séance : sport, lieu et durée sont déjà remplis d’après ton profil, choisis seulement le but du jour. Ton brouillon est conservé.</p>
-    <div class="grid2"><button class="btn" data-act="libSub" data-id="catalog">📖 Séance prête</button><button class="btn" data-act="newSeance">✍️ Je l’écris moi-même</button></div>
-    <div class="chips"><button type="button" class="chip" data-act="expressOpen">💬 Décrire mon envie</button><button type="button" class="chip" data-act="openImport">📋 Coller un texte</button><button type="button" class="chip" data-act="advancedCreate">🧩 Je règle chaque étape</button></div></section>`;
+  // Rangement n° 2 (§3.2, plan validé par Martin le 17/12) : une seule carte pour créer, un seul bouton. Toutes les façons
+  // (express, séance du jour, pas à pas, séance prête, page blanche…) sont dans le même choix qu'ailleurs.
+  return h`<section class="card stack create-card" data-home-block="create"><h3>Créer une séance${tip('create', 'créer une séance')}</h3><button class="btn pri big" data-act="newChoose">＋ Créer une séance</button><p class="tiny muted">Vite, avec l’app, à partir d’une séance prête, ou toi-même : tout est dans ce choix.</p></section>`;
 }
 ACT.advancedCreate = () => openWizard({ auto: false });
 ACT.expressOpen = () => {
