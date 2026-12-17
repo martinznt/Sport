@@ -6,7 +6,7 @@ import { Client } from './helpers.mjs';
 
 const env = makeEnv(), account = new Client(env); await account.register('Teinte');
 const srv = await startServer(env), browser = await chromium.launch(process.env.PW_EXEC ? { executablePath: process.env.PW_EXEC } : {});
-const page = await (await browser.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block' })).newPage(), errors = [];
+const page = await (await browser.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block', colorScheme: 'dark' /* lot 4 : thème par défaut = système */ })).newPage(), errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 const bg = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--bg').trim().toLowerCase());
 try {
