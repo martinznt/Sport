@@ -35,6 +35,10 @@ Relecture de nuit (docs/verification/RELECTURE_NUIT.md, demande #48) : P1 à cor
   affichent « Progrès » ; R3-03 description du rôle technique ; « Mes phases » ajoutée à la recherche ;
   R4-01 lien node_modules retiré du dépôt (git rm --cached) et .gitignore « node_modules » sans barre ;
   R4-03 décision A1 de Martin citée dans CONSTATS.md. Lot 4 et lot 5 ont suivi (fusion de la branche d'avant).
+  R4-02 (test instable account-device-e2e) : cause trouvée et corrigée (V) : moveLocal/clearLocal (public/state.js)
+  modifiaient localStorage pendant qu'ils le parcouraient ; l'ordre des clés pouvant changer, un réglage de l'invité
+  (ici le brouillon du chrono) pouvait être perdu en créant son compte. Test tests/verif-lot4-movelocal.test.mjs
+  (échouait avant, V) ; account-device-e2e 3 fois sur 3 après.
   R3-04 (groupe vide « Comprendre mes conseils ») : laissé (lié aux mises en page enregistrées ; rien ne s'affiche) — P2.
 Prochaine action exacte : suites complètes npm run test:e2e des lots 3, 4, 5 (l'une après l'autre), contrôles GitHub verts,
   mise à jour des demandes #45, #46, #47, rapport au fil.
