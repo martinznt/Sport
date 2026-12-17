@@ -10,7 +10,7 @@ export const TOOL_HUB = {
   members: 'aInbox', bugs: 'aInbox',
   look: 'aEdit', studio: 'aEdit', changes: 'aEdit', // « icons » garde sa page (essais sur mon compte)
   assistant: 'aAI', lab: 'aAI',
-  health: 'aTech', audit: 'aTech', push: 'aTech', maint: 'aTech', code: 'aTech',
+  release: 'aTech', health: 'aTech', audit: 'aTech', push: 'aTech', maint: 'aTech', code: 'aTech',
 };
 /** Vrai si l'outil est affiché maintenant (sa propre adresse ou la page de sa rubrique). */
 export const adminShows = (key) => S.tab === 'settings' && (S.sub.settings === key || S.sub.settings === TOOL_HUB[key]);

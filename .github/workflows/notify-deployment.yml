@@ -12,7 +12,7 @@ jobs:
     if: >-
       github.event.check_run.name == 'Workers Builds: seances-entrainement' &&
       github.event.check_run.conclusion == 'success' &&
-      github.event.check_run.check_suite.head_branch == 'main'
+      github.event.check_run.check_suite.head_branch == 'en-ligne'
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
@@ -22,12 +22,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Vérifier que le déploiement concerne toujours main
+      - name: Vérifier que le déploiement concerne toujours la branche en-ligne
         id: current
         env:
           DEPLOYED_SHA: ${{ github.event.check_run.head_sha }}
         run: |
-          git fetch --no-tags --depth=1 origin main
+          git fetch --no-tags --depth=1 origin en-ligne
           if [ "$(git rev-parse FETCH_HEAD)" = "$DEPLOYED_SHA" ]; then
             echo 'active=true' >> "$GITHUB_OUTPUT"
           else
