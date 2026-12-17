@@ -137,3 +137,5 @@ Note : cette section est AJOUTÉE à la fin du fichier ; je n'ai ni lu ni modifi
 - SHA de main épinglé : df88b71843979896f2d4a6d7599b636992678302 (V).
 - Branche claude/verif-recontrole créée.
 - Prochaine action : lire CONSTATS.md, INVENTAIRE.md, RANGEMENT_AVANT_APRES.md, puis refaire l'inventaire.
+- 12 h 15 : inventaire du code refait sur les deux SHA (outil `docs/verification/recontrole/inventaire-code.mjs`) : +4 gestionnaires (layName, layResetAll, chatLink, chatAskAI), +1 fichier d'interface (public/helpchat.js), 0 route API en plus ou en moins (V). `npm run check` : 0 ; `npm test` : code 0 (V).
+- Prochaine action : tests navigateur des lots 1 à 5, puis visite 360 × 800 (ancien contre nouveau), puis RECONTROLE.md.
