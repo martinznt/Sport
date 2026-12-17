@@ -97,7 +97,7 @@ try {
     assert.equal((await anonymous.get('/api/ai/status')).status, 401);
     const state = await client.get('/api/ai/status'); assert.equal(state.status, 200);
     // V7 lot 5 : le statut dit aussi où part le chat (Cloudflare seulement), toujours sans clé ni budget.
-    assert.deepEqual(Object.keys(state.data).sort(), ['available','chatAvailable','chatLabel','chatProvider','label','provider']);
+    assert.deepEqual(Object.keys(state.data).sort(), ['available','chatAvailable','chatLabel','chatProvider','emailVerified','label','provider','verifyMessage']);
     assert.equal(state.data.chatProvider, 'cloudflare'); assert.equal(state.data.chatAvailable, false, 'pas de Workers AI dans ces parcours');
     assert.equal(state.data.available, true); assert.equal(state.data.provider, 'gemini'); assert.match(state.data.label, /Gemini/);
     assertNoSecret(state.data); assert.equal(requests.length, before);

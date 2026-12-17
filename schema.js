@@ -95,7 +95,9 @@ export const ADD_COLUMNS = [
   ['users', 'last_seen', 'INTEGER'], // dernière visite (compte connecté), pour la liste des comptes de l'admin
   // V2 : rôles d'administration (liste séparée par des virgules). Vide = super-administrateur (compatibilité : tout admin existant).
   ['users', 'admin_roles', "TEXT NOT NULL DEFAULT ''"],
-  ['users', 'blocked_at', 'INTEGER'], // 12/12 : accès bloqué par un administrateur (NULL = accès normal)
+  ['users', 'blocked_at', 'INTEGER'],
+  // Lot 6 S-4 (17/12) : adresse e-mail vérifiée (1). Comptes existants : 0 (non vérifiés), rien d'autre ne change.
+  ['users', 'email_verified', 'INTEGER NOT NULL DEFAULT 0'], // 12/12 : accès bloqué par un administrateur (NULL = accès normal)
   ['user_data', 'v2_migrated', 'INTEGER NOT NULL DEFAULT 0'],
   ['profiles', 'bio', "TEXT NOT NULL DEFAULT ''"],
   ['profiles', 'share_json', "TEXT NOT NULL DEFAULT '{}'"],

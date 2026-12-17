@@ -62,6 +62,13 @@ const SECURITY_HEADERS = {
   'Cross-Origin-Opener-Policy': 'same-origin',
 };
 
+/** Lot 6 S-4 : le script et le cadre Turnstile ne sont autorisés que si la clé publique ET le secret sont configurés. */
+function securityHeaders(env) {
+  if (!env?.TURNSTILE_SITEKEY || !env?.TURNSTILE_SECRET) return SECURITY_HEADERS;
+  const cf = 'https://challenges.cloudflare.com';
+  return { ...SECURITY_HEADERS, 'Content-Security-Policy': SECURITY_HEADERS['Content-Security-Policy'].replace("script-src 'self'", "script-src 'self' " + cf).replace("connect-src 'self'", "connect-src 'self' " + cf) + '; frame-src ' + cf };
+}
+
 // Annonce dès le déploiement par le workflow, ou dès la première visite ; reprise chaque minute.
 // La file durable en base conserve les appareils restant à joindre.
 let announcedBuild = '';
@@ -153,7 +160,7 @@ async function serveAsset(request, env, url) {
     res = new Response(text, { status: 200, headers: res.headers });
   }
   const headers = new Headers(res.headers);
-  for (const [k, v] of Object.entries(SECURITY_HEADERS)) headers.set(k, v);
+  for (const [k, v] of Object.entries(securityHeaders(env))) headers.set(k, v);
   // Pas de cache HTTP long : le Service Worker gère le hors-ligne, et une nouvelle version doit arriver immédiatement.
   headers.set('Cache-Control', url.pathname === '/sw.js' ? 'no-cache' : 'no-cache, max-age=0');
   return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
@@ -336,7 +343,7 @@ async function authenticate(request, env) {
   const token = cookiesOf(request).session;
   if (!token) return null;
   const now = Date.now(), hash = await sha(token);
-  const row = await db(env, 'SELECT u.id,u.username,u.email,u.is_admin,u.admin_roles,u.last_seen,u.blocked_at,s.expires_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?', hash, now).first();
+  const row = await db(env, 'SELECT u.id,u.username,u.email,u.is_admin,u.admin_roles,u.last_seen,u.blocked_at,u.email_verified,s.expires_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?', hash, now).first();
   if (!row || row.blocked_at) return null; // 12/12 : accès bloqué par un administrateur
   // Dernière visite : au plus une écriture toutes les 10 minutes par compte (pour la liste des comptes de l'admin).
   if (!row.last_seen || now - row.last_seen > SEEN_EVERY) {
@@ -347,7 +354,7 @@ async function authenticate(request, env) {
     await db(env, 'UPDATE sessions SET expires_at=? WHERE token_hash=?', now + SESSION_DAYS * DAY, hash).run();
     renew = true;
   }
-  return { user: { id: row.id, username: row.username, email: row.email, isAdmin: !!row.is_admin, roles: rolesOf(row) }, token, hash, renew };
+  return { user: { id: row.id, username: row.username, email: row.email, isAdmin: !!row.is_admin, roles: rolesOf(row), emailVerified: row.email_verified === 1 }, token, hash, renew };
 }
 
 /* ═════════════ Déménagement vers la nouvelle adresse ═════════════ */
@@ -479,6 +486,8 @@ async function handleApi(request, env, url) {
     return json({ ok: true, passages: out });
   }
 
+  // Lot 6 S-4 : clé PUBLIQUE Turnstile (aucune = vérification anti-robot éteinte).
+  if (p === '/api/auth/captcha' && m === 'GET') return json({ ok: true, siteKey: env.TURNSTILE_SITEKEY && env.TURNSTILE_SECRET ? String(env.TURNSTILE_SITEKEY) : null });
   const secure = url.protocol === 'https:';
   if (p === '/api/auth/register' && m === 'POST') {
     try { return await register(request, env, secure); }
@@ -610,6 +619,9 @@ async function routeAuthed(request, env, url, auth, secure) {
     if (m === 'DELETE') { const r = await db(env, 'DELETE FROM user_exercises WHERE id=? AND user_id=?', x[1], u.id).run(); if (!r.meta?.changes) return fail('Exercice introuvable.', 404); return json({ ok: true }); }
   }
 
+  // Lot 6 S-4 (17/12, Martin) : « Un compte certifié c'est un compte qui a vérifié son adresse mail » → l'IA seulement
+  // pour ces comptes. Les administrateurs (rôle relu en base à chaque demande) la gardent.
+  if (!u.isAdmin && !u.emailVerified && p.startsWith('/api/ai/') && p !== '/api/ai/status') return fail(AI_VERIFY_MSG, 403);
   // S8 (11/12) : un administrateur peut couper l'assistant ou le partage pour un compte (sans IA ni code).
   if (!u.isAdmin && ((p.startsWith('/api/ai/') && p !== '/api/ai/status') || (m === 'POST' && (p === '/api/shared' || p === '/api/proposals')))) {
     const row = await db(env, "SELECT data_json FROM global_content WHERE kind='block' AND id=? AND hidden=0", u.id).first();
@@ -630,7 +642,7 @@ async function routeAuthed(request, env, url, auth, secure) {
   if (p === '/api/bugs' && m === 'POST') return bugCreate(request, env, u);
   if (p === '/api/ai/status' && m === 'GET') {
     const state = await aiStatus(env);
-    return json({ available: state.available, provider: state.provider, label: state.label, chatProvider: state.chatProvider, chatAvailable: state.chatAvailable, chatLabel: state.chatLabel });
+    return json({ available: state.available, provider: state.provider, label: state.label, chatProvider: state.chatProvider, chatAvailable: state.chatAvailable, chatLabel: state.chatLabel, emailVerified: !!(u.isAdmin || u.emailVerified), verifyMessage: u.isAdmin || u.emailVerified ? '' : AI_VERIFY_MSG });
   }
   if (p === '/api/ai/agenda' && m === 'POST') {
     const b = await readJson(request, 3000), message = str(b?.text, 600);
@@ -918,10 +930,28 @@ async function routeAuthed(request, env, url, auth, secure) {
 }
 
 /* ═════════════ Comptes ═════════════ */
+const AI_VERIFY_MSG = 'L’assistant est réservé aux comptes dont l’adresse e-mail est vérifiée. La vérification par e-mail n’est pas encore en service : les formulaires restent disponibles.';
+const ROBOT_MSG = 'La vérification anti-robot a échoué. Recharge la page et réessaie.';
+/** Lot 6 S-4 : Cloudflare Turnstile. Sans secret (TURNSTILE_SECRET), éteint : tout passe, comme avant.
+ *  Avec : le jeton du formulaire est vérifié par l'API siteverify (developers.cloudflare.com/turnstile/get-started/server-side-validation/). */
+async function humanCheck(env, request, b) {
+  if (!env.TURNSTILE_SECRET) return true;
+  const token = String(b?.['cf-turnstile-response'] ?? '').slice(0, 2048);
+  if (!token) return false;
+  const form = new FormData();
+  form.append('secret', String(env.TURNSTILE_SECRET)); form.append('response', token);
+  const ip = clientIp(request); if (ip && ip !== 'local') form.append('remoteip', ip);
+  try {
+    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: form });
+    const out = await r.json();
+    return out?.success === true;
+  } catch (e) { console.error('turnstile', e?.message || e); return false; }
+}
 async function register(request, env, secure) {
   const b = await readJson(request, 10000);
   if (!b) return fail('Données invalides.');
   const username = str(b.username, 40), email = str(b.email, 120).toLowerCase() || null, password = String(b.password ?? '');
+  if (!(await humanCheck(env, request, b))) return fail(ROBOT_MSG, 403);
   if (env.INVITE_CODE && !safeEq(String(b.invite ?? ''), env.INVITE_CODE)) return fail('Code d’invitation incorrect.', 403);
   if (!/^[\p{L}\p{N}_.-]{3,24}$/u.test(username)) return fail('Pseudo : 3 à 24 caractères (lettres, chiffres, _ . -).');
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Adresse e-mail invalide.');
@@ -948,6 +978,7 @@ async function login(request, env, secure) {
   const b = await readJson(request, 10000);
   if (!b) return fail('Données invalides.');
   const username = str(b.username, 120), password = String(b.password ?? '').slice(0, 200);
+  if (!(await humanCheck(env, request, b))) return fail(ROBOT_MSG, 403);
   const rk = 'login:' + clientIp(request) + ':' + username.toLowerCase();
   if (await limited(env, rk, 10, 900000)) return fail('Trop d’essais. Réessaie dans quelques minutes.', 429);
   const row = await db(env, 'SELECT id,username,email,is_admin,admin_roles,blocked_at,password_hash,password_salt FROM users WHERE lower(username)=lower(?) OR email=lower(?)', username, username).first();
