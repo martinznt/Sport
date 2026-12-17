@@ -23,8 +23,11 @@ export class Client {
     return { status: res.status, data, res };
   }
   get(p, h) { return this.call('GET', p, undefined, h); } post(p, b, h) { return this.call('POST', p, b ?? {}, h); } put(p, b, h) { return this.call('PUT', p, b ?? {}, h); } del(p, h) { return this.call('DELETE', p, undefined, h); }
-  async register(username, password = 'motdepasse1') { const r = await this.post('/api/auth/register', { username, password }); if (r.status !== 200) throw new Error('inscription ' + username + ' : ' + r.status + ' ' + JSON.stringify(r.data)); return r; }
+  async register(username, password = 'motdepasse1') { const r = await this.post('/api/auth/register', { username, password }); if (r.status !== 200) throw new Error('inscription ' + username + ' : ' + r.status + ' ' + JSON.stringify(r.data)); await verifyEmail(this.env, r.data.user.id); return r; }
 }
+/** Lot 6 S-4 : les comptes de test sont « certifiés » (e-mail vérifié) par défaut, comme un vrai compte qui utilise
+ *  l'IA ; makeEnv({ noAutoVerify: true }) garde des comptes non vérifiés (tests/verif-lot6-s4.test.mjs). */
+export async function verifyEmail(env, id) { if (!env.noAutoVerify) await env.DB.prepare('UPDATE users SET email_verified=1 WHERE id=?').bind(id).run(); }
 let n = 0;
 export async function ok(name, fn) { await fn(); n++; console.log('  ✓', name); }
 export const done = (label = 'tests') => console.log(`\n${n} ${label} OK`);

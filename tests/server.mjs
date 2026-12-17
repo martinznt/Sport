@@ -25,6 +25,10 @@ export async function startServer(env = makeEnv(), port = 0) {
     let r = state.fail ? await state.fail(request.clone()) : null;
     if (r === 'drop') { req.socket.destroy(); return; }
     if (!r) r = await worker.fetch(request, state.env);
+    // Lot 6 S-4 : comptes de test « certifiés » (e-mail vérifié) par défaut ; makeEnv({ noAutoVerify: true }) l'évite.
+    if (r.status === 200 && new URL(url).pathname === '/api/auth/register' && !state.env.noAutoVerify) {
+      try { const id = (await r.clone().json())?.user?.id; if (id) await state.env.DB.prepare('UPDATE users SET email_verified=1 WHERE id=?').bind(id).run(); } catch { /* réponse sans JSON */ }
+    }
     if (state.after) r = (await state.after(request, r)) || r;
     if (r === 'drop') { req.socket.destroy(); return; }
     const headers = {}; for (const [k, v] of r.headers) if (k !== 'set-cookie') headers[k] = v;

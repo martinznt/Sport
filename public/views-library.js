@@ -633,7 +633,7 @@ function vPlan(p) {
     <p class="small">🧰 <b>Matériel nécessaire :</b> ${p.neededEquipment?.length ? p.neededEquipment.join(', ') : 'aucun'}</p>
     ${p.missing.length ? h`<p class="small warn-t">⚠ ${p.missing[0]}</p>` : ''}
     <details class="how mini"><summary>Pourquoi ces choix ?</summary><ul class="small">${p.distribution.map((d) => h`<li><b>${d.label}</b> : ${d.reasons.join(' · ')}</li>`)}${p.blocks.map((b) => h`<li><b>${b.label}</b> : ${b.reason}</li>`)}<li>${p.difficulty.text}</li>${p.constraints.map((x) => h`<li>${x}</li>`)}${p.missing.slice(1).map((x) => h`<li>${x}</li>`)}</ul></details>
-    ${sourcesLine(['who2020', 'acsm2009', 'soligard2008'])}<button class="btn pri big" data-act="genDo">Générer la séance</button></div>`;
+    ${sourcesLine(['who2020', 'acsm2026', 'soligard2008'])}<button class="btn pri big" data-act="genDo">Générer la séance</button></div>`;
 }
 ACT.prio = (el) => {
   const g = S.gen, id = el.dataset.id, d = el.dataset.d;

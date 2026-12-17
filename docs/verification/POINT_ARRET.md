@@ -45,50 +45,35 @@ Si le dossier /home/user/Sport n'existe plus (nouveau conteneur) : cloner martin
 # Point d'arrêt
 
 ```
-Date et heure : 2026-12-17, nuit (Paris) — session CC-S (lots 2 à 5, seule session qui modifie Sport cette nuit)
-Lot 2 : FINI, PR https://github.com/martinznt/Sport/pull/44 (après #43). Lot 3 : FINI, PR https://github.com/martinznt/Sport/pull/45 (après #43 puis #44).
-Lot 4 : branche claude/verif-sport-lot4, version 8.47.0. Tout le travail est fait (détail plus bas). Changement du thème par défaut
-  (système) : 2 tests navigateur supposaient « sombre par défaut » (tests/e2e.mjs, tests/tint-e2e.mjs) ; ils émulent maintenant un
-  téléphone réglé en sombre (colorScheme 'dark') : ils vérifient toujours le noir pur et les teintes, rien d'affaibli.
-  Le cas « téléphone en clair → app en clair » est vérifié dans tests/verif-lot4-e2e.mjs.
-  Les 40 fichiers navigateur lancés un par un : 38 OK, 2 en échec (ces deux-là), corrigés puis relancés : OK (e2e.mjs 83 étapes, tint 1).
-  npm run check OK ; npm test OK. Suite complète npm run test:e2e du lot 4 : en cours au moment de ce point.
-Lot 5 : branche claude/verif-sport-lot5 (partie de lot4, lot 4 fusionné dedans), version 8.48.0.
-  Fait : chat sur Workers AI de Cloudflare seulement (jamais Gemini pour le chat), 503 clair si l'IA n'est pas activée,
-  limites 20 questions / 10 min et 80 / jour avec 429 + Retry-After + délai en minutes/heures ; aide SANS IA d'abord dans le
-  téléphone (public/helpchat.js : questions fréquentes de l'aide et fonctions de l'app, source citée, liens qui existent seulement),
-  ouverte aussi sans compte et sans internet ; « Demander quand même à l'assistant IA » pour les comptes ; repli sur l'aide en cas
-  de panne ou de quota ; les messages de l'aide locale ne sont pas envoyés à l'IA.
-  Tests : tests/verif-lot5.test.mjs (serveur, 6), tests/verif-lot5-help.test.mjs (7, dont « passer en livres » ≠ mot de passe),
-  tests/verif-lot5-e2e.mjs (10 étapes). Chacun a échoué avant la correction, puis passé.
-  tests/gemini-workflows.test.mjs adapté : le chat ne passe plus par Gemini (choix de Martin, option A) ; les essais Gemini
-  (budget, réserve, changement de modèle) passent par /api/ai/goal, toujours vérifiés.
-  Tests navigateur adaptés à la règle du lot 5 (rien d'affaibli) : navigation-coach-e2e (texte « indisponible pour le moment »
-  aligné dans l'app, test inchangé) ; assistant-ui-e2e : les 2 étapes « Gemini coach » vérifient maintenant que le chat passe par
-  Cloudflare et jamais par Google, avec les mêmes contrôles (destinataire nommé, profil joint seulement si la case est cochée,
-  raisonnement du modèle jamais affiché, choix de A jamais imposé à B). Seul contrôle disparu : « profil décoché par défaut
-  pour Gemini » (Gemini n'est plus utilisé pour le chat ; pour Cloudflare la case est cochée par défaut, comme déjà dans main).
-  Aide sans IA rendue plus exigeante : une réponse écrite n'est reprise que si elle couvre 2 mots utiles sur 3 ; les mots
-  courants (passer, changer, ajouter, donner…) sont ignorés (tests ajoutés, échouaient avant).
-Lot 4 : FINI, PR https://github.com/martinznt/Sport/pull/46 (suite complète du lot 4 : code 0).
-Lot 5 : FINI, PR https://github.com/martinznt/Sport/pull/47 (suite complète du lot 5, 41 fichiers : code 0 ; check et npm test OK).
-Relecture de nuit (docs/verification/RELECTURE_NUIT.md, demande #48) : P1 à corriger avant de fusionner les lots 3 à 5
-  (message du fil « Vérifier le site Sport », 17/12 7 h 45 ; #43 et #44 fusionnés dans main à 6 h 41 UTC, V).
-  Fait : main fusionnée dans lot 3 ; R3-01 plan de l'assistant (server/assistant.js APP_MAP) au nouveau rangement +
-  tests/verif-lot3-appmap.test.mjs (échouait avant, V) ; R3-02 recherche : Records, Mon analyse, Mon bilan, Mes mesures
-  affichent « Progrès » ; R3-03 description du rôle technique ; « Mes phases » ajoutée à la recherche ;
-  R4-01 lien node_modules retiré du dépôt (git rm --cached) et .gitignore « node_modules » sans barre ;
-  R4-03 décision A1 de Martin citée dans CONSTATS.md. Lot 4 et lot 5 ont suivi (fusion de la branche d'avant).
-  R4-02 (test instable account-device-e2e) : cause trouvée et corrigée (V) : moveLocal/clearLocal (public/state.js)
-  modifiaient localStorage pendant qu'ils le parcouraient ; l'ordre des clés pouvant changer, un réglage de l'invité
-  (ici le brouillon du chrono) pouvait être perdu en créant son compte. Test tests/verif-lot4-movelocal.test.mjs
-  (échouait avant, V) ; account-device-e2e 3 fois sur 3 après.
-  R3-04 (groupe vide « Comprendre mes conseils ») : laissé (lié aux mises en page enregistrées ; rien ne s'affiche) — P2.
-Après corrections (17/12 matin) : npm run check OK, npm test OK, npm run test:e2e complet code 0 pour le lot 3, le lot 4
-  et le lot 5 (V) ; contrôles GitHub verts sur les 3 branches (V). Demandes #45, #46, #47 mises à jour (commentaire).
-TOUT EST FINI. Ordre de fusion restant : #45, #46, #47. Prochaine action : rien.
-Rapports au fil session_015fMnwPBnjTVCmJEVzRbHvc : ÉCHEC d'envoi (« session introuvable ») ; tout est dans les PR et ce fichier.
-Reprises programmées (heure de Paris) : 16/12 23 h 13 ; 17/12 1 h 13, 1 h 53, 3 h 13, 5 h 13, 6 h 55, 7 h 13, 9 h 13, 11 h 13, 11 h 57, 13 h 13.
+Date et heure : 2026-12-17, vers midi (Paris) — session CC-S
+Lots 1 à 5 : fusionnés dans main (V : #47 fusionnée ; main fusionnée dans le lot 6, sans conflit).
+LOT 6 : branche claude/verif-sport-lot6. UNE seule demande de fusion (règle de Martin du 17/12). Réponses de Martin du
+  17/12 (10 h 39, 10 h 41), transmises par le fil « Vérifier le site Sport » :
+  - S-5 FAIT : résumé du profil décoché par défaut (client et serveur), choix fait gardé. Tests : verif-lot6.test.mjs, verif-lot6-e2e.
+  - S-3 FAIT : disques en livres (45, 35, 25, 10, 5, 2,5 lb ; barre 45/35/15 lb) par une case quand « Livres et miles ».
+  - S-2 FAIT : groupes de l'Administration dans l'ordre du Livre de recettes (commit 11eb4fb de livre-de-recettes, V).
+  - S-1 FAIT : docs/verification/SEANCES_SOURCES.md ; ACSM 2009 → ACSM 2026 (313 séances + écrans), « Force : charges
+    lourdes » réécrite ; test verif-lot6-sources.test.mjs. Figures « avancé » : aucune source ne justifie le niveau (dit).
+  - S-4 FAIT (code) : colonne email_verified (ajout, 0 pour les comptes existants) ; IA refusée sans e-mail vérifié
+    (administrateurs exemptés : choix prudent, à confirmer) ; Turnstile branché, éteint sans TURNSTILE_SECRET ; robots.txt
+    « Disallow: / ». Tests : verif-lot6-s4.test.mjs (8), verif-lot6-captcha-e2e.mjs (3). Doc : COMPTES_ET_ROBOTS.md.
+    Les comptes de test sont vérifiés par défaut (tests/helpers.mjs, tests/server.mjs), sauf makeEnv({ noAutoVerify: true }).
+  - Version 8.49.0 (4 endroits) + nouveautés. npm run check et npm test : code 0 (V).
+Suite complète npm run test:e2e : code 0 (16 min, V). Demande ouverte : https://github.com/martinznt/Sport/pull/50
+  « ✅ À FUSIONNER — Lot 6 … », contrôles GitHub test, Workers Builds, Cloudflare Pages : verts sur 3d90244 (V).
+Prochaine action exacte : RIEN, sauf si Martin ou le fil demandent une correction : l'ajouter à la n° 50 (même branche),
+  refaire npm test, les tests navigateur liés et la suite complète, puis vérifier les contrôles GitHub.
+
+À FAIRE PAR MARTIN (détails : docs/verification/COMPTES_ET_ROBOTS.md, partie 3)
+  1. Turnstile (gratuit) : dash.cloudflare.com → Turnstile → Add widget (domaine du site, mode Managed) → noter Site Key et
+     Secret Key → Workers & Pages → seances-entrainement → Settings → Variables and Secrets → Add : TURNSTILE_SITEKEY (Text)
+     et TURNSTILE_SECRET (Secret) → Deploy. Pour annuler : supprimer TURNSTILE_SECRET.
+  2. E-mail de vérification : à décider (A domaine + Workers Paid payant ; B service extérieur + domaine ; C bouton
+     « vérifié » à la main par l'administrateur). Gratuit et sans domaine : aucune solution trouvée dans les sources lues.
+  3. Attention : dès la fusion, les membres non administrateurs n'ont plus l'IA (aucun e-mail ne peut encore être vérifié).
+     Si tu préfères attendre, dis-le avant de fusionner.
+  4. Figures « avancé » (gainage-grimpeur, cal-figures-debut) : aucune source ne fixe leur niveau ; garder ou changer ?
+Reprises programmées (heure de Paris) : 17/12 11 h 57, 13 h 13.
 ```
 
 ## Choix prudents pris sans Martin (lot 2)

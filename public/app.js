@@ -150,6 +150,26 @@ ACT.goAccount = () => go('settings', 'main');
 ACT.closeSheet = () => closeSheet();
 
 /* ═════════ Authentification ═════════ */
+/* Lot 6 S-4 : vérification anti-robot Cloudflare Turnstile. Éteinte tant que le serveur ne donne pas de clé publique
+ * (secret absent) : rien n'est chargé. Allumée : le widget ajoute au formulaire le champ « cf-turnstile-response ». */
+function captchaSlot() {
+  if (S.captchaKey === undefined) {
+    S.captchaKey = null;
+    api('GET', '/api/auth/captcha', undefined, { quiet401: true }).then((r) => { if (r?.siteKey) { S.captchaKey = r.siteKey; render(); } }).catch(() => {});
+  }
+  if (!S.captchaKey) return '';
+  setTimeout(mountCaptcha, 0);
+  return h`<div class="captcha" data-turnstile aria-label="Vérification anti-robot"></div>`;
+}
+function mountCaptcha() {
+  const el = document.querySelector('[data-turnstile]');
+  if (!el || el.dataset.mounted) return;
+  const draw = () => { if (!el.isConnected || el.dataset.mounted) return; el.dataset.mounted = '1'; window.turnstile.render(el, { sitekey: S.captchaKey }); };
+  if (window.turnstile) return draw();
+  let sc = document.getElementById('turnstile-js');
+  if (!sc) { sc = document.createElement('script'); sc.id = 'turnstile-js'; sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; sc.async = true; document.head.append(sc); }
+  sc.addEventListener('load', () => mountCaptcha(), { once: true });
+}
 function vAuth() {
   const reg = S.authMode === 'register', up = !!S.upgradeGuest;
   return h`<main class="auth wrap"><div class="center"><img class="app-logo" src="/icon-192.png" alt="" width="84" height="84"><h1>Séances entraînement</h1>
@@ -164,6 +184,7 @@ function vAuth() {
       ${reg ? h`<label>E-mail (facultatif)<input type="email" name="email" autocomplete="email" maxlength="120"></label>` : ''}
       <label>Mot de passe${reg ? ' (8 caractères minimum)' : ''}<input type="password" name="password" autocomplete="${reg ? 'new-password' : 'current-password'}" required minlength="8" maxlength="200"></label>
       ${reg ? h`<details class="how mini"><summary>J’ai un code d’invitation</summary><label>Code d’invitation<input type="text" name="invite" autocomplete="off" maxlength="60"></label></details>` : ''}
+      ${captchaSlot()}
       <div class="err" role="alert">${S.authError}</div>
       <button class="btn pri big" type="submit">${reg ? 'Créer mon compte' : 'Me connecter'}</button>
       ${up ? '' : h`<button class="btn ghost" type="button" data-act="authMode">${reg ? 'J’ai déjà un compte' : 'Créer un compte'}</button>`}</form>

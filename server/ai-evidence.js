@@ -138,7 +138,7 @@ export function localChatSources({ profile = '', appMap = '' } = {}) {
 // Les mots ci-dessous servent seulement à REPÉRER la phrase qui porte l'information dans le résumé : la phrase renvoyée
 // est toujours recopiée du résumé lu sur PubMed (jamais écrite ici). Rien trouvé : le lien ouvre le résumé de l'article.
 const PASSAGE_TERMS = {
-  who2020: ['150', '300 minutes', 'moderate', 'aerobic'], acsm2009: ['progression', 'repetitions', 'sets', 'load'],
+  who2020: ['150', '300 minutes', 'moderate', 'aerobic'], acsm2009: ['progression', 'repetitions', 'sets', 'load'], acsm2026: ['80%', 'sets', 'sessions', 'hypertrophy', 'strength'],
   grgic2018: ['frequency', 'volume', 'strength gains'], schoenfeld2016: ['rest', '3 min', 'strength', 'hypertrophy'],
   helgerud2007: ['high-intensity', 'intervals', 'vo2max'], milanovic2015: ['vo2max', 'hit', 'continuous'],
   tabata1996: ['anaerobic capacity', 'vo2max', 'intermittent'], seiler2010: ['80%', 'low intensity', 'distribution'],

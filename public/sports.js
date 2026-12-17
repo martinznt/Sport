@@ -123,12 +123,14 @@ export function withFingerWarm(exercises = [], lib = () => null) {
 /* ═════════ Musculation ═════════ */
 export const PLATES = [25, 20, 15, 10, 5, 2.5, 1.25];
 /** Disques de chaque côté de la barre pour une charge totale. */
-export function plates(total, { bar = 20, available = PLATES } = {}) {
+/** Lot 6 (S-3, Martin 17/12) : disques en livres, proposés si « Livres et miles » est choisi et la case cochée. */
+export const PLATES_LB = [45, 35, 25, 10, 5, 2.5];
+export function plates(total, { bar = 20, available = PLATES, unit = 'kg' } = {}) {
   const t = Number(total) || 0;
-  if (t < bar) return { ok: false, perSide: [], rest: 0, text: `Moins que la barre seule (${fr(bar)} kg)` };
+  if (t < bar) return { ok: false, perSide: [], rest: 0, text: `Moins que la barre seule (${fr(bar)} ${unit})` };
   let rest = Math.round(((t - bar) / 2) * 100) / 100; const out = [];
   for (const p of [...available].sort((a, b) => b - a)) while (rest + 1e-9 >= p && out.length < 20) { out.push(p); rest = Math.round((rest - p) * 100) / 100; }
-  return { ok: rest < 0.01, perSide: out, rest, text: out.length ? `${out.map(fr).join(' + ')} kg de chaque côté` : 'barre seule' };
+  return { ok: rest < 0.01, perSide: out, rest, text: out.length ? `${out.map(fr).join(' + ')} ${unit} de chaque côté` : 'barre seule' };
 }
 /** Charge maximale estimée sur 1 répétition (moyenne Epley / Brzycki), fiable jusqu'à ~10 répétitions. */
 export function oneRM(load, reps) {
