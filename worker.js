@@ -666,7 +666,8 @@ async function routeAuthed(request, env, url, auth, secure) {
     if (await limited(env, 'ai-m:' + u.id, 6, 600000) || await limited(env, 'ai-d:' + u.id, 40, DAY)) return fail('Tu as beaucoup utilisé l’assistant : réessaie un peu plus tard.', 429);
     try {
       const state = await aiStatus(env);
-      const shared = (state.provider === 'cloudflare' && b.profileConsent == null) || (b.profileConsent === true && b.profileProvider === state.provider);
+      // Lot 6 (S-5, Martin 17/12) : rien n'est joint sans accord explicite (case décochée par défaut).
+      const shared = b.profileConsent === true && b.profileProvider === state.provider;
       return json({ ok: true, goal: await aiGoal(env, { text, profile: shared ? str(b?.profile, 3000) : '', expectedProvider: state.provider }) });
     }
     catch (e) { console.error('ai-goal', e?.message); return aiFailure(e); }
@@ -1940,7 +1941,8 @@ async function aiChatRoute(request, env, u) {
   }
   try {
     // Profil joint seulement si la personne n'a rien refusé et n'a pas donné son accord pour un AUTRE destinataire.
-    const shared = b.profileConsent == null || (b.profileConsent === true && b.profileProvider === 'cloudflare');
+    // Lot 6 (S-5, Martin 17/12) : rien n'est joint sans accord explicite (case décochée par défaut).
+    const shared = b.profileConsent === true && b.profileProvider === 'cloudflare';
     return json({ ok: true, ...await aiChat(env, { messages: b.messages, profile: shared ? str(b.profile, 3000) : '', cloudflareOnly: true, appMap: APP_MAP }) });
   }
   catch (e) { console.error('ai-chat', e?.message); const err = aiError(e, 'Le coach n’a pas pu répondre. Réessaie dans un instant.'); return json({ error: err.error, quota: err.quota }, err.status); }

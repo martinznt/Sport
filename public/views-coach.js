@@ -60,7 +60,8 @@ function loadChat() {
 }
 const provider = () => isGuest() ? 'unknown' : ['cloudflare', 'gemini'].includes(S.coachStatus?.chatProvider || S.coachStatus?.provider) ? (S.coachStatus.chatProvider || S.coachStatus.provider) : 'unknown';
 const shareKey = () => 'sea:coach-profile:' + S.user.id + ':' + provider();
-const profileShared = () => provider() !== 'unknown' && ls.get(shareKey(), provider() === 'cloudflare') === true;
+// Lot 6 (S-5, Martin 17/12) : case décochée par défaut ; un choix déjà fait par la personne est gardé.
+const profileShared = () => provider() !== 'unknown' && ls.get(shareKey(), false) === true;
 const modelLabel = () => isGuest() ? 'Aide de l’app, sans IA. L’assistant IA est réservé aux comptes (gratuits).' : S.coachStatus?.chatAvailable === false ? 'L’assistant IA est indisponible pour le moment : l’aide de l’app répond.' : S.coachStatus === undefined ? 'Connexion au coach…' : S.coachStatus?.available === false || S.coachStatus === null ? 'Le coach répond dès que la connexion est rétablie.' : 'Pose ta question, le coach répond en quelques secondes.';
 // Transparence : le destinataire réel est nommé ici (un toucher), sans apparaître ailleurs dans l'app.
 const recipient = () => provider() === 'gemini' ? 'Tes messages (et le résumé de ton profil si tu le coches) sont transmis à Google, qui fait fonctionner l’assistant de ce site. Rien n’est envoyé tant que tu n’écris pas.' : provider() === 'cloudflare' ? 'Tes messages (et le résumé de ton profil si tu le coches) sont traités par Cloudflare, l’hébergeur du site, qui fait fonctionner l’assistant. Rien n’est envoyé tant que tu n’écris pas.' : 'Le service qui fait fonctionner l’assistant n’est pas encore connu (connexion en cours).';
