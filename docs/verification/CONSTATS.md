@@ -132,3 +132,11 @@ Une seule fois, chacune avec une option prudente par défaut. Sans réponse, je 
 | Q7 | Oui | non |
 | Q8 | Oui : V3 validé | non |
 | Q9 | Lot 1 lisibilité, unités, durées, avertissements, CI ; lot 2 séances et sources ; lot 3 rangement ; lot 4 le reste | non |
+
+### Décisions de Martin pour le lot 4 (16/12/2026, dans le fil « Vérifier le site Sport »)
+
+| N° | Décision (mots de Martin) | Où c'est fait |
+|---|---|---|
+| A1 | Réponse du 16/12 à 21 h 36 : « un compte admin y entrera directement, sur tous ses appareils » (pendant une maintenance, sans mot de passe administrateur). Repère : R (citée par le fil « Vérifier le site Sport », message du 17/12 7 h 45 ; demandée dans la relecture R4-03). | `server/maintenance.js` (`mayEnter`) : le rôle est relu en base à chaque demande ; un compte qui n'est plus administrateur n'entre pas ; le mauvais mot de passe reste refusé (`tests/verif-lot4.test.mjs`, `tests/maintenance.test.mjs`) |
+| Écran allumé | Allumé par défaut pendant une séance, avec un réglage pour le désactiver (R, même fil, 16/12) | `public/timer.js`, `public/player.js` ; `tests/verif-lot4-e2e.mjs` |
+| Thème | Thème par défaut = celui du téléphone, choix déjà fait gardé (R, même fil, 16/12 21 h 50) | `public/boot.js` ; `tests/verif-lot4-e2e.mjs` |
