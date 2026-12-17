@@ -144,6 +144,13 @@ Note : cette section est AJOUTÉE à la fin du fichier ; je n'ai ni lu ni modifi
 - vers 12 h 15 : `RECONTROLE.md` écrit (sauf §5, en attente de la fin de `npm run test:e2e`). Contrôles à l'écran `recontrole/constats.mjs` : 11 contrôles, tous conformes (le 3e signalé « ÉCHEC » par ma règle trop stricte montre en fait « 2,5 kg, soit 5,5 lb » = la correction C-32 ; noté). 5 nouveaux constats P2 (N-01 à N-05), 2 hypothèses (H-14, H-15). Vrai site : refusé par le réseau (403), noté.
 - Prochaine action : attendre la fin de `npm run test:e2e` et la CI de df88b71, remplir le §5 de RECONTROLE.md, ouvrir la demande de fusion « ✅ À FUSIONNER », envoyer le rapport au fil du projet.
 - 12 h 20 : `npm run test:e2e` terminé, code 0 (356 lignes ✓) ; CI de df88b71 réussie ; §5 rempli. Demande de fusion unique ouverte : https://github.com/martinznt/Sport/pull/49 (ne touche que docs/verification/, fusionnable, V).
-- Prochaine action : envoyer le rapport au fil du projet (session_015fMnwPBnjTVCmJEVzRbHvc). Ensuite la mission est FINIE : à la reprise de 13 h 13, ne rien faire.
+- Rapport au fil du projet : l'envoi par send_message vers session_015fMnwPBnjTVCmJEVzRbHvc a échoué 2 fois (« the requested resource was not found » ; la session existe, mais elle est « disconnected »). Le rapport reste donc ici et dans la demande n° 49.
+
+#### Rapport V8
+- Demande de fusion : https://github.com/martinznt/Sport/pull/49 (« ✅ À FUSIONNER », ne touche que docs/verification/). Rien fusionné.
+- Corrigé dans le site : rien (V8 ne fait que contrôler).
+- Commandes (V) : npm run check OK ; npm test code 0 ; tests navigateur des lots 1, 3, 4, 5 verts ; npm run test:e2e (41 fichiers) code 0 ; CI de df88b71 réussie ; visite 360 × 800 : 84 adresses, 0 erreur JS, Assistant sur 84/84 pages, axe 0 en clair et en sombre ; 48 constats « corrigé » avec leur test vert, dont 33 vus aussi à l'écran.
+- Nouveaux constats (P2) : N-01 à N-05 (voir RECONTROLE.md §3).
+- Questions pour Martin : 1) trois portes vers l'aide (N-01), est-ce que ça va ? 2) écrire « Assistant » à côté de 💬 (N-04) ? 3) autoriser l'hôte du site dans l'environnement, pour un contrôle en ligne ?
 
 ### MISSION V8 TERMINÉE (17/12, vers 12 h 20). Reprise suivante : ne rien faire.
