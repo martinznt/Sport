@@ -86,9 +86,22 @@ muscles, question Q2) · Mes préférences (aime, évite) · Douleurs à ménage
 Clair ou sombre et taille du texte · Accessibilité (lecture facile, gros boutons, contraste, daltonisme) · Couleurs et ambiance ·
 Aide et unités · Pendant la séance · Organiser mes écrans.
 
-### 3.7 Toutes les mises à jour
+### 3.7 Mises à jour : de grosses mises à jour, approuvées par l'admin (décision de Martin, 17/12 18 h 08)
 
-Les 3 dernières, puis « Plus anciennes » rangées par mois.
+Mots de Martin : « regrouper en grosses mises à jour avec les vrais changements globaux » ; « le site ne doit pas être mis à
+jour si l'admin n'a pas approuvé la mise en ligne » ; « les utilisateurs doivent juste voir ce qui a changé depuis leur
+dernière connexion » ; « pas dans le guide toutes les petites corrections d'un truc qui ne marchait pas ».
+
+1. **Mise en ligne approuvée** (voir le choix A/B dans le fil) : une fusion dans `main` ne met plus le site en ligne ;
+   elle part sur l'adresse d'essai. Le site change seulement quand l'admin approuve la mise en ligne.
+2. **Chaque nouveauté est classée** dans `news.js` : `pour: 'tous'` (un vrai changement qui sert à l'utilisateur) ou
+   `pour: 'admin'` (petite correction, détail technique). Un test refuse une nouveauté sans classement.
+3. **Une mise en ligne = une grosse mise à jour** : toutes les nouveautés `tous` depuis la mise en ligne précédente sont
+   regroupées sous un seul titre, avec au plus 7 points.
+4. **L'utilisateur voit seulement « Depuis ta dernière visite »** : les grosses mises à jour qu'il a ratées, et leur visite
+   guidée. Les petites corrections n'apparaissent jamais dans le guide ni dans la visite.
+5. **L'admin garde tout** : « Journal des changements » dans Administration › Données et sauvegardes, avec les petites corrections.
+6. Les anciennes nouveautés (avant 8.51) sont regroupées à la main en quelques grosses mises à jour.
 
 ### 3.8 Écrans longs restants (Planning, Séance sur mesure, Pas à pas, Étirements)
 
