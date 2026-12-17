@@ -27,7 +27,9 @@ Repères : **V** = vérifié (commande lancée ou code lu) ; **R** = rapporté (
 | Lot | Branche | État au 16/12, 21 h 25 (Paris) | Relu ? |
 |---|---|---|---|
 | Sport lot 1 | `claude/verif-sport-lot1` (`89fea967271c87260503b27b8b639cc632d36e5c`) | Demande n° 43 « ✅ À FUSIONNER » depuis 21 h 47 | **Oui, 22 h 02 : 0 P0, 0 P1, 4 P2** |
-| Sport lot 2 à 5 | `claude/verif-sport-lot2` à `lot5` | Branches inexistantes | Non, pas prêt (V : `git ls-remote`) |
+| Sport lot 2 | `claude/verif-sport-lot2` (`c8883063e23fbaae513b37ba1ee3df21da51f310`) | n° 44 « ✅ À FUSIONNER » | **Oui, 17/12 2 h 15 : 0 P0, 0 P1, 4 P2** |
+| Sport lot 3 | `claude/verif-sport-lot3` (`d43a2518c7c200c7e9d8aaf3d375930a017ba1af`) | n° 45 « ✅ À FUSIONNER » | en cours |
+| Sport lot 4 et 5 | — | branches inexistantes à 1 h 53 | Non, pas prêt |
 | Recettes | `claude/verif-recettes-corr-creation` (`c4d99ffa0ce7e2b3a4a5753c6563a88a7798b584`) | Aucune demande de fusion ouverte ; son point d'arrêt dit « demande à ouvrir » | Non, pas prêt (V : API GitHub) |
 
 ## Sport, lot 1
@@ -77,7 +79,54 @@ titre « ✅ À FUSIONNER — Lot 1 … (8.44.0) », branche `claude/verif-sport
 
 ## Sport, lot 2
 
-Pas encore relu.
+**Relu le 17/12 entre 1 h 55 et 2 h 15 (Paris).** Demande n° 44 (https://github.com/martinznt/Sport/pull/44),
+« ✅ À FUSIONNER — Lot 2 : séances prêtes et sources (après #43) », branche `claude/verif-sport-lot2`, SHA relu
+`c8883063e23fbaae513b37ba1ee3df21da51f310`. Un seul commit par-dessus le lot 1 (89fea96) : 13 fichiers. Tout le
+changement du site, du serveur et du test lu ligne par ligne (V). Elle contient le lot 1 : à fusionner après la n° 43.
+
+**Verdict : aucun P0, aucun P1. 4 détails (P2).** Rien fusionné.
+
+### Rouge avant, vert après
+
+« Avant » = lot 1 (89fea96) avec seulement `tests/verif-lot2.test.mjs` copié dedans ; « après » = c888306.
+
+| Constat | Avant | Après | Repère |
+|---|---|---|---|
+| C-36, C-37, C-38, C-40, C-41, C-42, C-44, C-45, C-46 à C-48, C-49 (10 tests de `tests/verif-lot2.test.mjs`) | 10 échecs sur 10 | 10 réussites sur 10 | V |
+| Seuil de pertinence des sources du coach (`server/ai-evidence.js`, `score >= 2`) : pas de nouveau test | sur c888306, seuil remis à `score > 0` : `tests/coach-honesty.test.mjs` **échoue** (AssertionError) ; `ai-evidence`, `ai-proposal-evidence`, `sources-passage` passent | les 4 passent | V |
+
+### Sources : vérifiées sur PubMed (API officielle `eutils.ncbi.nlm.nih.gov`, 17/12, 2 h)
+
+| Numéro PubMed | Ce que PubMed dit | Juste ? |
+|---|---|---|
+| 41843416 | Currier BS, position ACSM « Resistance Training Prescription… », Med Sci Sports Exerc 2026, 58(4):851-872 ; résumé : « 137 systematic reviews (>30,000 participants) », « 2-3 sets », « higher volumes (≥10 sets/wk) » | oui (V) |
+| 40623829 | Frandsen, Br J Sports Med 2025, 59(17):1203-1210, « 5200-person cohort » ; résumé : risque plus haut quand une sortie dépasse de plus de 10 % la plus longue des 30 derniers jours | oui (V) |
+| 17414804 | Helgerud J, Med Sci Sports Exerc 2007, 39(4):665-71 | oui (V) |
+| 8897392 | Tabata I, Med Sci Sports Exerc 1996, 28(10):1327-30 | oui (V) |
+| 19127177 | Donnelly JE, position ACSM perte de poids, Med Sci Sports Exerc 2009, 41(2):459-71 | oui (V) |
+| DOI 10.1080/19346182.2012.716061 (López 2012) | non ouvert (site de l'éditeur non autorisé dans cette session) | H |
+
+### Autres contrôles
+
+| Contrôle | Résultat | Repère |
+|---|---|---|
+| `npm run check` | réussi | V |
+| `npm test` | réussi, 126 fichiers, aucun échec | V |
+| Tests navigateur liés : `checkfix-e2e` (2 étapes), `assistant-ui-e2e` (13), `express-e2e` (8), `e2e.mjs` (83) | tous OK | V |
+| Contrôles GitHub de c888306 | test, Workers Builds, Cloudflare Pages : succès ; mergeable : oui (« clean ») | V |
+| Tests supprimés ou modifiés | aucun ; un fichier ajouté | V |
+| Exercices des séances prêtes | tous existent dans la bibliothèque (0 introuvable sur 513 séances) | V |
+| Secrets, D1, KV | rien ; `wrangler.json` et `schema.js` non modifiés | V |
+| Version 8.45.0 | `state.js`, `worker.js`, `sw.js`, `news.js` | V |
+
+### Détails (P2)
+
+| N° | Constat | Preuve | Repère |
+|---|---|---|---|
+| R2-01 | La séance « **Premières** figures : front lever et drapeau » passe en niveau **avancé** : le nom dit « premières », le niveau dit « avancé ». La session du lot pose elle-même la question à Martin. | `public/catalog.js` (`cal-figures-debut`, `level: 2`) ; POINT_ARRET du lot 2, ligne 26 | V |
+| R2-02 | Le texte de la demande n° 44 inverse C-41 et C-42 (« C-41 : séances complétées… », « C-42 : le générateur… ») ; CONSTATS.md et le test disent l'inverse (C-41 = générateur, C-42 = niveaux). Documents seulement. | texte de la n° 44 ; `docs/verification/CONSTATS.md` lignes 74-75 | V |
+| R2-03 | Le coach ne cite plus une étude qui partage un seul mot avec la question. Effet voulu (test `coach-honesty`), mais une vraie question courte, avec un seul mot-clé et sans thème reconnu, ne recevra plus d'étude. | `server/ai-evidence.js` (`score >= 2`) | H (non essayé avec de vraies questions) |
+| R2-04 | Lien DOI de López 2012 non vérifié (site bloqué ici comme pour la session du lot). | — | H |
 
 ## Sport, lot 3
 
