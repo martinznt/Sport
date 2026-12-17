@@ -1,0 +1,57 @@
+[
+ {
+  "id": "C-04 (pesée 82,3 kg → 181,4 lb, « dernière pesée » = la plus récente)",
+  "ok": true,
+  "detail": "181,4 lb"
+ },
+ {
+  "id": "C-04/C-31 (record 60 kg → 132,3 lb, virgule)",
+  "ok": true,
+  "detail": "132,3 lb mesuré"
+ },
+ {
+  "id": "C-04/C-32 balayage des 83 pages en « Livres et miles »",
+  "ok": false,
+  "detail": "2 page(s) avec « kg » : #/settings/help : s au haut de la fourchette → on monte (+2,5 kg, soit 5,5 lb, ou +1 répétitio | faire : « Facile » propose un peu plus (2,5 kg, soit 5,5 lb, une répétition  ; #/settings/updates : teindre (10 km, soit 6,2 mi, en 50 min, 100 kg, soit 220,5 lb, au squat, 15 "
+ },
+ {
+  "id": "aucune erreur JavaScript (balayage)",
+  "ok": true,
+  "detail": "0"
+ },
+ {
+  "id": "C-06 avertissement médical dans la fenêtre Assistant",
+  "ok": true,
+  "detail": "⚕️ Conseils généraux, pas un avis médical : en cas de douleur ou de doute, demande à un médecin ou u"
+ },
+ {
+  "id": "C-52 la fenêtre s’appelle « Assistant » (plus « Coach »)",
+  "ok": true,
+  "detail": "Fermer / Assistant"
+ },
+ {
+  "id": "C-07 avertissement dans le détail d’une séance prête (41e séance)",
+  "ok": true,
+  "detail": "⚕️ Conseils généraux, pas un avis médical : en cas de douleur ou de doute, demande à un médecin ou u"
+ },
+ {
+  "id": "C-51 pas de choix « English »",
+  "ok": true,
+  "detail": "options de langue : aucune liste"
+ },
+ {
+  "id": "C-09 bouton « ✎ Nom » dans l’éditeur (page Progrès)",
+  "ok": true,
+  "detail": "17 bouton(s)"
+ },
+ {
+  "id": "C-30 bouton « Remettre … pour tout le monde »",
+  "ok": true,
+  "detail": "Remettre la mise en page d’origine pour tout le monde"
+ },
+ {
+  "id": "C-30 le bouton « pour tout le monde » n’apparaît pas pour un membre",
+  "ok": true,
+  "detail": "0 bouton(s)"
+ }
+]

@@ -111,3 +111,31 @@ Reprises programmées (heure de Paris) : 17/12 11 h 57, 13 h 13.
 - (lot 4) Calcul des disques : veux-tu aussi des disques en livres (45, 35, 25, 10, 5, 2,5 lb) quand « Livres et miles » est choisi ?
 - (lot 5) Les limites 20 questions / 10 min et 80 / jour te conviennent-elles ? Et l'assistant ouvert aux invités pour l'aide sans IA ?
 - (lot 5) Pour l'assistant IA de Cloudflare, la case « Envoyer au coach le résumé de mon profil » est cochée par défaut (déjà le cas dans main). La veux-tu décochée par défaut ?
+
+---
+
+## V8 — Recontrôle (session claude/verif-recontrole)
+
+Note : cette section est AJOUTÉE à la fin du fichier ; je n'ai ni lu ni modifié le texte au-dessus (consigne : ne lire que INVENTAIRE, RANGEMENT_AVANT_APRES, CONSTATS). Choix prudent : ajout plutôt que remplacement, facile à annuler.
+
+- 17/12 11 h 57 (Paris) : les 5 lots (#43 à #47) sont fusionnés (V, gh api).
+- SHA de main épinglé : df88b71843979896f2d4a6d7599b636992678302 (V).
+- Branche claude/verif-recontrole créée.
+- Prochaine action : lire CONSTATS.md, INVENTAIRE.md, RANGEMENT_AVANT_APRES.md, puis refaire l'inventaire.
+- vers 12 h 05 (heure corrigée : j’avais écrit 12 h 15 par erreur) : inventaire du code refait sur les deux SHA (outil `docs/verification/recontrole/inventaire-code.mjs`) : +4 gestionnaires (layName, layResetAll, chatLink, chatAskAI), +1 fichier d'interface (public/helpchat.js), 0 route API en plus ou en moins (V). `npm run check` : 0 ; `npm test` : code 0 (V).
+- Prochaine action : tests navigateur des lots 1 à 5, puis visite 360 × 800 (ancien contre nouveau), puis RECONTROLE.md.
+- vers 12 h 10 (heure corrigée : j’avais écrit 12 h 45 par erreur) : tests navigateur lots 1, 3, 4, 5 : verts (6, 12, 13, 10 étapes) (V). Visite 360 × 800 (outil `recontrole/visite.mjs`) ancien contre nouveau SHA, membre et admin : 0 erreur JS, 0 débordement, bouton Assistant sur 84/84 pages (avant 19/83), axe contraste + cibles : 0 sur 84 pages × clair et sombre (V). Suite complète `npm run test:e2e` en cours.
+- Prochaine action : contrôles à l'écran constat par constat (`recontrole/constats.mjs`), puis RECONTROLE.md.
+- vers 12 h 15 : `RECONTROLE.md` écrit (sauf §5, en attente de la fin de `npm run test:e2e`). Contrôles à l'écran `recontrole/constats.mjs` : 11 contrôles, tous conformes (le 3e signalé « ÉCHEC » par ma règle trop stricte montre en fait « 2,5 kg, soit 5,5 lb » = la correction C-32 ; noté). 5 nouveaux constats P2 (N-01 à N-05), 2 hypothèses (H-14, H-15). Vrai site : refusé par le réseau (403), noté.
+- Prochaine action : attendre la fin de `npm run test:e2e` et la CI de df88b71, remplir le §5 de RECONTROLE.md, ouvrir la demande de fusion « ✅ À FUSIONNER », envoyer le rapport au fil du projet.
+- 12 h 20 : `npm run test:e2e` terminé, code 0 (356 lignes ✓) ; CI de df88b71 réussie ; §5 rempli. Demande de fusion unique ouverte : https://github.com/martinznt/Sport/pull/49 (ne touche que docs/verification/, fusionnable, V).
+- Rapport au fil du projet : l'envoi par send_message vers session_015fMnwPBnjTVCmJEVzRbHvc a échoué 2 fois (« the requested resource was not found » ; la session existe, mais elle est « disconnected »). Le rapport reste donc ici et dans la demande n° 49.
+
+#### Rapport V8
+- Demande de fusion : https://github.com/martinznt/Sport/pull/49 (« ✅ À FUSIONNER », ne touche que docs/verification/). Rien fusionné.
+- Corrigé dans le site : rien (V8 ne fait que contrôler).
+- Commandes (V) : npm run check OK ; npm test code 0 ; tests navigateur des lots 1, 3, 4, 5 verts ; npm run test:e2e (41 fichiers) code 0 ; CI de df88b71 réussie ; visite 360 × 800 : 84 adresses, 0 erreur JS, Assistant sur 84/84 pages, axe 0 en clair et en sombre ; 48 constats « corrigé » avec leur test vert, dont 33 vus aussi à l'écran.
+- Nouveaux constats (P2) : N-01 à N-05 (voir RECONTROLE.md §3).
+- Questions pour Martin : 1) trois portes vers l'aide (N-01), est-ce que ça va ? 2) écrire « Assistant » à côté de 💬 (N-04) ? 3) autoriser l'hôte du site dans l'environnement, pour un contrôle en ligne ?
+
+### MISSION V8 TERMINÉE (17/12, vers 12 h 20). Reprise suivante : ne rien faire.
