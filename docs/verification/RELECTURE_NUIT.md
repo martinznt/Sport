@@ -35,6 +35,29 @@ Repères : **V** = vérifié (commande lancée ou code lu) ; **R** = rapporté (
 | Recettes partie 2 | `claude/verif-recettes-rangement` (`c8a7f29a…`) | Demande n° 265, 4.62.0 | **Oui, 17/12 7 h 30 : 0 P0, 2 P1, 2 P2** |
 | Recettes partie 3 | `claude/verif-recettes-nouveautes` (`9354ad7c…`) | Demande n° 266, 4.63.0 | **Oui, 17/12 7 h 30 : 0 P0, 1 P1 propre (+ 2 hérités), 3 P2** |
 
+## Mise à jour du 17/12, 9 h 13 – 9 h 20 (corrections après la relecture)
+
+Fusionnées par le compte `martinznt` à 7 h 41 (V : API GitHub, `merged_by`) : Sport n° 43 (lot 1), n° 44 (lot 2),
+Recettes n° 264 (partie 1). Les autres lots ont reçu des corrections de mes constats ; relues :
+
+| Constat | Correction | Preuve | État |
+|---|---|---|---|
+| R3-01 (P1) APP_MAP | `server/assistant.js` décrit le nouveau rangement ; nouveau test `tests/verif-lot3-appmap.test.mjs` (lot 3, `9937cb6`) | Test rouge sur l'ancien lot 3 (`d43a251`), vert sur `f2e14f0` (V) | **Corrigé** |
+| R3-02, R3-03 (P2) | `finder.js` et `views-settings.js` : onglets et noms à jour (testés par le même fichier) | V, diff lu | Corrigé |
+| R4-01 (P1) lien `node_modules` | Lien retiré (`59ee549`) ; `.gitignore` : `node_modules` (couvre aussi un lien) | `git ls-tree` lots 4 et 5 : plus de `node_modules` (V) | **Corrigé** |
+| R4-02 (P1) test GitHub rouge | Cause trouvée : `public/state.js` retirait des clés de `localStorage` en le parcourant (l'ordre des clés peut changer). Maintenant : liste des clés lue d'abord (`lsKeys`). Test `tests/verif-lot4-movelocal.test.mjs` | Test rouge sur l'ancien lot 4 (`f87a0ff`, « tour 0 »), vert après (V). `account-device-e2e` 3 fois sur 3 vert sur le lot 5 (V). GitHub `test` vert sur le lot 4 `38839f3` (V : API) | **Corrigé** |
+| R4-03 (P1) admin sans mot de passe en maintenance | `CONSTATS.md` l. 140 cite maintenant la réponse de Martin du 16/12 à 21 h 36 : « un compte admin y entrera directement, sur tous ses appareils » | Citation **rapportée** par le fil « Vérifier le site Sport » (R) ; je ne peux pas la lire à la source | **Passé en P2 (R)** : à confirmer par Martin d'un mot |
+| R-REC2-01 (P1) `a04` rouge | Le test lit « 300 g (≈ 10,6 oz) beurre » ; il vérifie toujours « cuisine = fiche » et « courses = fiche » (`d0c35356`) | `a04-calculateurs` 11/11 ici sur `b613787` ; GitHub `tests` et `browser` verts sur #265 `b613787` et #266 `ea897e9` (V) | **Corrigé** |
+| R-REC2-02 (P1) lien `node_modules` | Retiré (`b6137874`) ; `.gitignore` : `node_modules` | Un lien local n'apparaît plus dans `git status` (V) | **Corrigé** |
+| **R-REC3-01 (P1) « voir comme » écrit au nom du membre** | **Rien** : `worker.js` de #266 identique entre `9354ad7` et `ea897e9` (0 ligne de différence) | V : diff | **Toujours ouvert** |
+
+Contrôles sur le lot 5 à jour (`8df7656`, contient les lots 3 et 4) : `npm run check` OK ; `npm test` OK (133 fichiers,
+dont « 52 tests Worker / D1 / sécurité OK ») ; `verif-lot3-e2e` 12, `verif-lot4-e2e` 13, `verif-lot5-e2e` 10,
+`maintenance-e2e` 5 : tous verts (V). GitHub sur le lot 5 : `test` encore en cours à 9 h 15.
+
+**Nouveaux verdicts** : lot 3 : 0 P1 ; lot 4 : 0 P1 (R4-03 devient P2, à confirmer) ; lot 5 : 0 P1 ;
+Recettes #265 : 0 P1 ; Recettes #266 : **1 P1 (R-REC3-01)**.
+
 ## Sport, lot 1
 
 **Relu le 16/12 entre 21 h 53 et 22 h 02 (Paris).** Demande n° 43 (https://github.com/martinznt/Sport/pull/43),
