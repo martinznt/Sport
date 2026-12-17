@@ -27,8 +27,8 @@ Repères : **V** = vérifié (commande lancée ou code lu) ; **R** = rapporté (
 | Lot | Branche | État au 16/12, 21 h 25 (Paris) | Relu ? |
 |---|---|---|---|
 | Sport lot 1 | `claude/verif-sport-lot1` (`89fea967271c87260503b27b8b639cc632d36e5c`) | Demande n° 43 « ✅ À FUSIONNER » depuis 21 h 47 | **Oui, 22 h 02 : 0 P0, 0 P1, 4 P2** |
-| Sport lot 2 | `claude/verif-sport-lot2` (`c8883063e23fbaae513b37ba1ee3df21da51f310`) | n° 44 « ✅ À FUSIONNER » | **Oui, 17/12 2 h 15 : 0 P0, 0 P1, 4 P2** |
-| Sport lot 3 | `claude/verif-sport-lot3` (`d43a2518c7c200c7e9d8aaf3d375930a017ba1af`) | n° 45 « ✅ À FUSIONNER » | en cours |
+| Sport lot 2 | `claude/verif-sport-lot2` (`c8883063e23fbaae513b37ba1ee3df21da51f310`) | n° 44 « ✅ À FUSIONNER » | **Oui, 17/12 2 h 00 : 0 P0, 0 P1, 4 P2** |
+| Sport lot 3 | `claude/verif-sport-lot3` (`d43a2518c7c200c7e9d8aaf3d375930a017ba1af`) | n° 45 « ✅ À FUSIONNER » | **Oui, 17/12 2 h 15 : 0 P0, 1 P1, 3 P2** |
 | Sport lot 4 et 5 | — | branches inexistantes à 1 h 53 | Non, pas prêt |
 | Recettes | `claude/verif-recettes-corr-creation` (`c4d99ffa0ce7e2b3a4a5753c6563a88a7798b584`) | Aucune demande de fusion ouverte ; son point d'arrêt dit « demande à ouvrir » | Non, pas prêt (V : API GitHub) |
 
@@ -79,7 +79,7 @@ titre « ✅ À FUSIONNER — Lot 1 … (8.44.0) », branche `claude/verif-sport
 
 ## Sport, lot 2
 
-**Relu le 17/12 entre 1 h 55 et 2 h 15 (Paris).** Demande n° 44 (https://github.com/martinznt/Sport/pull/44),
+**Relu le 17/12 entre 1 h 55 et 2 h 00 (Paris).** Demande n° 44 (https://github.com/martinznt/Sport/pull/44),
 « ✅ À FUSIONNER — Lot 2 : séances prêtes et sources (après #43) », branche `claude/verif-sport-lot2`, SHA relu
 `c8883063e23fbaae513b37ba1ee3df21da51f310`. Un seul commit par-dessus le lot 1 (89fea96) : 13 fichiers. Tout le
 changement du site, du serveur et du test lu ligne par ligne (V). Elle contient le lot 1 : à fusionner après la n° 43.
@@ -130,7 +130,47 @@ changement du site, du serveur et du test lu ligne par ligne (V). Elle contient 
 
 ## Sport, lot 3
 
-Pas encore relu.
+**Relu le 17/12 entre 2 h 00 et 2 h 15 (Paris).** Demande n° 45 (https://github.com/martinznt/Sport/pull/45),
+« ✅ À FUSIONNER — Lot 3 : rangement du site (après #43 et #44) », branche `claude/verif-sport-lot3`, SHA relu
+`d43a2518c7c200c7e9d8aaf3d375930a017ba1af`. Un seul commit par-dessus le lot 2 (c888306) : 40 fichiers. Tout le
+changement du site, du serveur et des tests lu ligne par ligne (V). Contient les lots 1 et 2.
+
+**Verdict : aucun P0, 1 P1, 3 P2.** À cause du P1, à mon avis **pas prête à fusionner** tant que R3-01 n'est pas
+corrigé. Rien fusionné, aucun commentaire posté dans la demande (je ne fais qu'écrire ici).
+
+### Rouge avant, vert après
+
+« Avant » = lot 2 (c888306) avec seulement les nouveaux tests copiés ; « après » = d43a251. Pour le test navigateur,
+copie qui continue après un échec (dans mon dossier de travail, pas dans le dépôt).
+
+| Constat | Avant | Après | Repère |
+|---|---|---|---|
+| C-09 serveur (`tests/verif-lot3.test.mjs`) | échoue | passe | V |
+| `tests/verif-lot3-e2e.mjs` : C-10/C-23, C-24/C-13, C-25, C-11, C-15, C-19/C-20/C-18, C-22, C-17/C-21, C-09, C-30 (10 étapes) | 10 échecs | 10 réussites | V |
+| C-12 et C-26 (2 étapes) | passent déjà avant | passent | V ; normal : la demande les dit « déjà en place, vérifiés par le test » |
+
+### Autres contrôles
+
+| Contrôle | Résultat | Repère |
+|---|---|---|
+| `npm run check` | réussi | V |
+| `npm test` | réussi, 127 fichiers, aucun échec | V |
+| Tests navigateur liés : `simple-discovery-e2e` (6), `verif-lot1-e2e` (6), `admin-une-page-e2e` (8), `navigation-coach-e2e` (9 parcours, 122 pages), `assistant-ui-e2e` (13), `e2e.mjs` (83), `verif-lot3-e2e` (12) | tous OK | V |
+| Contrôles GitHub de d43a251 | test, Workers Builds, Cloudflare Pages : succès ; mergeable : « clean » | V |
+| Tests modifiés | `catchup.test.mjs` (l'exemple suit le déménagement de Records, une vérification ajoutée) ; `simple-discovery-e2e.mjs` (même contrôle du bilan, mais dans Progrès) ; `verif-lot1-e2e.mjs` (nouvelles adresses). Rien supprimé ni affaibli : les contrôles suivent les pages déplacées | V |
+| Secrets | seulement le faux mot de passe de test `secret-admin-de-test` (même façon de faire que `admin-une-page-e2e.mjs` et `helpers.mjs`) | V |
+| D1, KV | `wrangler.json`, `schema.js` non modifiés ; « Remettre pour tout le monde » efface seulement la mise en page commune (fonction `resetGlobal` déjà existante, admin seulement, deux confirmations) | V (code lu) |
+| Nom d'un bloc (C-09) | nettoyé côté serveur (`<`, `>`, caractères de contrôle retirés, 60 signes) et échappé à l'affichage (`esc`) | V (code lu) |
+| Version 8.46.0 | `state.js`, `worker.js`, `sw.js`, `news.js` | V |
+
+### Constats
+
+| N° | Gravité | Constat | Preuve | Repère |
+|---|---|---|---|---|
+| R3-01 | **P1** | Le plan du site donné à l'assistant (`APP_MAP`, utilisé pour répondre à « où trouver… ») décrit encore **l'ancien rangement** : « Records et mesures et Mon analyse sont dans le Profil », « Profil : Mon bilan physique…, 🧩 Mes phases…, Records et mesures…, Mon analyse », « Mes phases (Profil › « 🧩 Mes phases »…) ». Le lot a seulement changé des noms dans ce texte. L'assistant enverra donc Martin au mauvais endroit. Aucun test ne lit ce texte. | `server/assistant.js` lignes 30, 32 et 48 au SHA d43a251 ; `grep APP_MAP tests/*.mjs` : aucun test | V (code lu ; pas essayé avec l'IA) |
+| R3-02 | P2 | Recherche du site : « Records et mesures », « Mon analyse », « Mon bilan physique », « Mes mesures » mènent à Progrès mais affichent encore « Profil » comme endroit. | `public/finder.js` lignes 74, 75, 81, 86 | V (code lu) |
+| R3-03 | P2 | Administration : la description du rôle « technique » dit encore « mode maintenance, notifications de mise à jour », alors que ces entrées s'appellent maintenant « Suspendre ou ouvrir le site » et « Annonces de mise à jour ». | `public/views-settings.js` ligne 508 | V |
+| R3-04 | P2 | Le groupe « Comprendre mes conseils » du Profil est maintenant vide (rien ne s'affiche, mais le code le garde). | `public/views-profile.js` ligne 53 | V |
 
 ## Sport, lot 4
 
