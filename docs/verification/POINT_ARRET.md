@@ -40,8 +40,9 @@ Relecture de nuit (docs/verification/RELECTURE_NUIT.md, demande #48) : P1 à cor
   (ici le brouillon du chrono) pouvait être perdu en créant son compte. Test tests/verif-lot4-movelocal.test.mjs
   (échouait avant, V) ; account-device-e2e 3 fois sur 3 après.
   R3-04 (groupe vide « Comprendre mes conseils ») : laissé (lié aux mises en page enregistrées ; rien ne s'affiche) — P2.
-Prochaine action exacte : suites complètes npm run test:e2e des lots 3, 4, 5 (l'une après l'autre), contrôles GitHub verts,
-  mise à jour des demandes #45, #46, #47, rapport au fil.
+Après corrections (17/12 matin) : npm run check OK, npm test OK, npm run test:e2e complet code 0 pour le lot 3, le lot 4
+  et le lot 5 (V) ; contrôles GitHub verts sur les 3 branches (V). Demandes #45, #46, #47 mises à jour (commentaire).
+TOUT EST FINI. Ordre de fusion restant : #45, #46, #47. Prochaine action : rien.
 Rapports au fil session_015fMnwPBnjTVCmJEVzRbHvc : ÉCHEC d'envoi (« session introuvable ») ; tout est dans les PR et ce fichier.
 Reprises programmées (heure de Paris) : 16/12 23 h 13 ; 17/12 1 h 13, 1 h 53, 3 h 13, 5 h 13, 6 h 55, 7 h 13, 9 h 13, 11 h 13, 11 h 57, 13 h 13.
 ```
