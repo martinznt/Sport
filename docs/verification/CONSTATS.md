@@ -140,3 +140,17 @@ Une seule fois, chacune avec une option prudente par défaut. Sans réponse, je 
 | A1 | Réponse du 16/12 à 21 h 36 : « un compte admin y entrera directement, sur tous ses appareils » (pendant une maintenance, sans mot de passe administrateur). Repère : R (citée par le fil « Vérifier le site Sport », message du 17/12 7 h 45 ; demandée dans la relecture R4-03). | `server/maintenance.js` (`mayEnter`) : le rôle est relu en base à chaque demande ; un compte qui n'est plus administrateur n'entre pas ; le mauvais mot de passe reste refusé (`tests/verif-lot4.test.mjs`, `tests/maintenance.test.mjs`) |
 | Écran allumé | Allumé par défaut pendant une séance, avec un réglage pour le désactiver (R, même fil, 16/12) | `public/timer.js`, `public/player.js` ; `tests/verif-lot4-e2e.mjs` |
 | Thème | Thème par défaut = celui du téléphone, choix déjà fait gardé (R, même fil, 16/12 21 h 50) | `public/boot.js` ; `tests/verif-lot4-e2e.mjs` |
+
+### Constats du recontrôle V8 et lot 7 (17/12/2026)
+
+Source : `docs/verification/RECONTROLE.md` (V8). Décisions de Martin données le 17/12 à 13 h 12 dans le fil « Vérifier le site Sport » (R).
+
+| N° | Constat (court) | Gravité | Décision ou correction | Preuve |
+|---|---|---|---|---|
+| N-01 | Trois portes vers l'aide : 🔍, « Aide et nouveautés », Assistant | P2 | Martin : « oui c pas pareil » → on garde les trois, rien ne change | RECONTROLE.md §3 |
+| N-02 | Mon corps restait en kg et cm avec « Livres et miles » | P2 | Corrigé (8.50.0) : saisie en lb et pouces, enregistrement en kg et cm, autre unité rappelée | `tests/verif-lot7.test.mjs`, `tests/verif-lot7-e2e.mjs` |
+| N-03 | « coach » restait à la place d'« assistant » dans la fenêtre d'aide | P2 | Corrigé (8.50.0) ; le « coach vocal » des séances garde son nom | `tests/verif-lot7.test.mjs` |
+| N-04 | Bouton 💬 sans mot visible à 360 px | P2 | Martin : « oui c mieux sinon c pas très clair » → mot « Assistant » écrit sous 💬 (8.50.0) | `tests/verif-lot7-e2e.mjs` (360 px, clair et sombre, 4 pages) |
+| N-05 | Sous-titre d'Affichage promettait des « icônes » | P2 | Corrigé (8.50.0) | `tests/verif-lot7.test.mjs` |
+| H-14 | `#/progress` ou `#/profile` tapés à la main rouvrent la dernière sous-page vue | H | Déjà le cas avant les lots ; à confirmer par Martin | RECONTROLE.md §3 |
+| H-15 | 15 pages ouvertes seulement par des actions du code, non cliquées une à une | H | À couvrir par l'audit utilisateur | RECONTROLE.md §3 |
