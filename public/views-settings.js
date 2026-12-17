@@ -510,7 +510,7 @@ let jumped = ''; // hors de S.admin : rien de l'administration ne survit à un c
 addEventListener('hashchange', () => { jumped = ''; });
 /** Les rôles d'administration, expliqués (le choix se fait sur la carte de chaque administrateur). */
 function rolesCard() {
-  const DESC = { content: 'Contenu commun (exercices, séances prêtes, textes, mise en page, annonces) et demandes des membres', intelligence: 'Assistant du site, essais de l’assistant et santé des données', users: 'Comptes : rôles, fonctions coupées, accès, mot de passe, pseudo', technical: 'Signalements, mode maintenance, notifications de mise à jour, code', super: 'Tout, y compris nommer d’autres administrateurs' };
+  const DESC = { content: 'Contenu commun (exercices, séances prêtes, textes, mise en page, annonces) et demandes des membres', intelligence: 'Assistant du site, essais de l’assistant et santé des données', users: 'Comptes : rôles, fonctions coupées, accès, mot de passe, pseudo', technical: 'Signalements, suspendre ou ouvrir le site, annonces de mise à jour, propositions de code', super: 'Tout, y compris nommer d’autres administrateurs' };
   return h`<div class="card"><p class="small">Chaque administrateur a un ou plusieurs rôles. <b>Pour les changer</b> : sur sa carte, plus haut, bouton « Rôles ». Le serveur vérifie chaque action.</p>
     <div class="setmenu">${Object.entries(ROLE_L).map(([k, l]) => h`<div class="setrow"><span class="sic">🛡️</span><span class="grow"><b>${l}</b><small>${DESC[k]}</small></span></div>`)}</div>
     <p class="tiny muted">On devient administrateur avec le mot de passe administrateur (Paramètres › Administration) ou quand un super-administrateur te nomme.</p></div>`;
