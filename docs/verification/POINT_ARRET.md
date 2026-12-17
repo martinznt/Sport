@@ -17,9 +17,10 @@ Tests adaptés à la décision A1 (l'ancienne règle demandait le mot de passe a
   tests/maintenance-e2e.mjs (connexion par le compte, plus une étape « autre appareil »). Le mauvais mot de passe reste refusé.
 Contrôles lancés : npm run check OK ; node --test tests/*.test.mjs 171/171 OK ; navigateur liés OK (verif-lot4, maintenance,
   assistant-ui, ergonomie, navigation-coach, verif-lot1, help-units).
-Prochaine action exacte : FONTCONFIG_FILE=/tmp/claude-0/s/905264759787/scratchpad/fc/fonts.conf npm run test:e2e (suite complète, lot 4) ;
-  si vert : PR « ✅ À FUSIONNER — Lot 4 … » (après #43, #44, #45), rapport ; puis lot 5 sur claude/verif-sport-lot5 partie de lot4.
-  (Si la session a redémarré : la police DejaVu seule se refait avec un fonts.conf qui ne liste que /usr/share/fonts/truetype/dejavu.)
+Thème par défaut = système : tests/e2e.mjs et tests/tint-e2e.mjs supposaient « sombre par défaut » ; ils émulent maintenant
+  un téléphone réglé en sombre (colorScheme 'dark') et vérifient toujours le noir pur et les teintes (rien d'affaibli).
+Suite complète npm run test:e2e du lot 4 (40 fichiers) : code 0. npm run check OK ; npm test OK.
+Lot 4 : FINI → PR « ✅ À FUSIONNER — Lot 4 » (après #43, #44, #45).
 Lot suivant : lot 5 chat d'aide (option A de docs/verification/CHAT_IA_ETUDE.md, sur origin/main).
 Reprises programmées (heure de Paris) : 16/12 23 h 13 ; 17/12 1 h 13, 1 h 53, 3 h 13, 5 h 13, 6 h 55, 7 h 13, 9 h 13, 11 h 13, 11 h 57, 13 h 13.
 ```
