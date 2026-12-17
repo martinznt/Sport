@@ -31,7 +31,7 @@ Repères : **V** = vérifié (commande lancée ou code lu) ; **R** = rapporté (
 | Sport lot 3 | `claude/verif-sport-lot3` (`d43a2518c7c200c7e9d8aaf3d375930a017ba1af`) | n° 45 « ✅ À FUSIONNER » | **Oui, 17/12 2 h 11 : 0 P0, 1 P1, 3 P2** |
 | Sport lot 4 | `claude/verif-sport-lot4` (`f87a0ff37a8cfc59a4dd0a7980cea2cff9352586`) | n° 46 « ✅ À FUSIONNER » | **Oui, 17/12 3 h 16 : 0 P0, 3 P1, 2 P2** |
 | Sport lot 5 | `claude/verif-sport-lot5` (`1e30ad34392860afc2ce727b65f2301bb3862917`) | n° 47 « ✅ À FUSIONNER » | **Oui, 17/12 3 h 46 : 0 P0, 0 P1 propre, 3 P2** (hérite des P1 des lots 3 et 4) |
-| Recettes | `claude/verif-recettes-corr-creation` (`c4d99ffa0ce7e2b3a4a5753c6563a88a7798b584`) | Aucune demande de fusion ouverte ; son point d'arrêt dit « demande à ouvrir » | Non, pas prêt (V : API GitHub) |
+| Recettes | `claude/verif-recettes-corr-creation` (`120a575521e7d481facbc1287d084b8930d978d6`) | Demande n° 264 (dépôt livre-de-recettes) « ✅ À FUSIONNER », version 4.61.5 | **Oui, 17/12 7 h 10 : 0 P0, 0 P1, 6 P2** |
 
 ## Sport, lot 1
 
@@ -260,9 +260,77 @@ dans mon dossier de travail) ; « après » = 1e30ad3.
 
 ## Recettes, corrections de la création
 
-Pas encore relu.
+Demande n° 264 du dépôt `martinznt/livre-de-recettes`, branche `claude/verif-recettes-corr-creation`, commit relu
+`120a575521e7d481facbc1287d084b8930d978d6`, base `main` `f4432b5788898dcfbedb37773cd17617f56c92d2`. Version 4.61.5.
+Elle contient aussi #262 (`claude/verif-recettes-contenu-suite`) et les corrections D1–D13, L1–L3 (4.61.4). Relue le
+17/12 entre 6 h 56 et 7 h 10.
+
+**Verdict : 0 P0, 0 P1, 6 P2.** Rien n'empêche la fusion de mon point de vue ; deux points demandent l'avis de Martin
+(R-REC-01 et R-REC-02).
+
+### Rouge avant, vert après (V : lancé dans cette session)
+
+Nouveaux tests copiés sur `main` (f4432b5), puis lancés sur la branche (120a575) :
+
+| Test | Sur `main` | Sur la branche |
+|---|---|---|
+| `tests/unit/zz-verif-creation-defauts` (D1 à D13) | 13 rouges sur 13 | vert |
+| `tests/unit/zz-verif-contenu-defauts` (L1, L2, L3) | 3 rouges sur 3 | vert |
+| `tests/unit/zz-verif-cuissons` (K1, K3, K4) | 3 rouges ; 1 vert = témoin voulu (« -18 °C » avec tiret simple) | vert |
+| `tests/unit/zz-corr-recettes-p1` (moule écrit dans une étape) | 2 rouges sur 2 | vert |
+| `tests/unit/zz-securite-aliments` | rouge (le fichier `food-safety.js` n'existe pas) | vert |
+| `tests/e2e/zz-verif-rubriques` (K1, K2, K3, A1, A2, I1, G1, C1, P1, P2, M1, X1) | 12 rouges ; 2 verts = témoins (menu « Plus », livre sombre) | vert |
+| `tests/e2e/zz-corr-recettes-p1` (rappel de sécurité, cases non cochées) | 2 rouges sur 2 | vert |
+| `tests/e2e/zz-theme-systeme` | rouge | vert |
+| `tests/e2e/zz-verif-creation-essais` | 3 verts déjà avant (essais sans correction, voir R-REC-05) | vert |
+
+### Autres contrôles (V)
+
+- `npm test` sur 120a575 : contrôles OK ; unitaires **1187 réussis, 15 « à faire », 0 échec** ; serveur **462/462**.
+  Les 15 « à faire » sont d'anciens tests du moteur de l'assistant (UX04, FRA, DES, QUO, COOK, SAFE…), sans lien avec ce lot.
+- Tests du navigateur liés (12 fichiers : les 4 nouveaux et les 8 modifiés) sur 120a575 : **53/53 réussis**
+  (`CHROMIUM_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome`). Je n'ai pas relancé la série complète
+  `npm run test:e2e` ; la demande dit 580/585 puis les 5 échecs verts relancés seuls (R).
+- GitHub sur 120a575 : `tests` réussi (job 154017219152), `browser` réussi (job 154017358501) (V : API GitHub).
+- Tests modifiés (11 fichiers) : lus ligne à ligne. Aucun test supprimé ni désactivé. Les changements suivent le nouveau
+  thème par défaut (« système ») : les anciens tests émulent un téléphone réglé en sombre et vérifient la même chose ;
+  `theme-mode.test.js` vérifie même un cas de plus (clair et sombre). `v-branding` ouvre d'abord le groupe « Modifier le
+  site » (rangement de #255). `zz-integration-finale` : numéro de version.
+- Version 4.61.5 partout où `CLAUDE.md` le demande : `package.json`, `package-lock.json` (2 lignes),
+  `public/js/version.js`, `APP_VERSION` de `worker.js`, `public/sw.js`. `worker.js` : seule la ligne `APP_VERSION` change.
+- Secrets : aucun dans le changement (recherche `api key`, `secret`, `token`, `password`, `AIza` hors fichiers construits).
+- KV / D1 : `wrangler.json` inchangé ; aucun identifiant KV ou D1 dans le changement ; aucune migration.
+- Textes : français simple ; températures en °C et °F sur la fiche (« 70 °C à cœur (158 °F) », « 4 °C (39 °F) »).
+- Code lu : `parser.js` (D1 à D13, L1 à L3, K4), `quantity.js` (K1, K3), `render.js` (K2, rappel de sécurité),
+  `food-safety.js`, `suggest.js` (I1), `pantry.js` (G1), `shopping.js` (C1), `planning.js` (P1), `meals.js` (P2),
+  `cook.js` (M1), `actions.js` (X1), `create.js` / `editor.js` (A1, A2), `options.js`, `theme-mode.js`, `theme-boot.js`.
+
+### Constats (P2)
+
+- **R-REC-01 (P2, R)** — Thème par défaut « comme le système » : le code dit « demande de Martin du 16/12 », la demande
+  dit « transmise par la session « Vérifier le site Sport » ». Je ne trouve pas les mots de Martin dans le dépôt.
+  Effet (V, lu dans `theme-boot.js`) : une personne qui n'a jamais choisi et dont le téléphone est en clair verra le site
+  passer du sombre au clair. Même changement que R4-05 côté Sport. À confirmer par Martin.
+- **R-REC-02 (P2, R/H)** — Rappel de sécurité : « 70 °C à cœur » simplifie la FSA (« 70 °C pendant 2 min ») ; il
+  s'affiche aussi sur un steak, un tartare ou des sushis, où la FSA admet une viande rosée (H : texte qui peut surprendre).
+  Rien n'est bloqué (choix Q10 rapporté). Sources EFSA, FSA, ANSES non rouvertes : sites non autorisés ici (R, d'après
+  `CONTENU_SUITE.md` lignes 33-40).
+- **R-REC-03 (P2, V)** — Nouveautés 4.61.5 : « restes au réfrigérateur … à 4 °C » sans °F (la fiche, elle, écrit
+  « 4 °C (39 °F) »).
+- **R-REC-04 (P2, H)** — D7 (`parser.js`, `inferFreeText`) : une ligne qui ne « continue » pas la précédente devient une
+  nouvelle étape. Une phrase coupée en deux lignes sans mot de liaison (« Ajouter la crème » / « fraîche et mélanger. »)
+  donnerait deux étapes. Non essayé ; les 1187 tests unitaires passent.
+- **R-REC-05 (P2, V)** — `zz-verif-creation-essais` (3 tests) passe déjà sur `main` : c'est un essai de non-régression,
+  pas la preuve d'une correction. Les preuves sont dans `zz-verif-creation-defauts`.
+- **R-REC-06 (P2, V)** — `meals.js` (P2) supprime le repas vide pendant l'affichage du planning (`queueMicrotask`) :
+  seulement un repas créé dans cet onglet et jamais modifié ; acceptable, à garder en tête si la synchronisation change.
+
+### Hors de ma mission (V : API GitHub, 6 h 56)
+
+Demandes ouvertes dans livre-de-recettes que je n'ai pas relues (pas dans la liste de Martin) : #263 `verif-recettes-affichage`,
+#262 `verif-recettes-contenu-suite` (contenue dans #264), #260 `verif-recettes-sources`, #259 `verif-recettes-creation`.
 
 ## Recettes, rangement et nouveautés (branches ajoutées par le fil « Vérifier le site Sport », R)
 
 `claude/verif-recettes-rangement` et `claude/verif-recettes-nouveautes` : à relire de la même façon quand elles auront
-une demande « ✅ À FUSIONNER ». À 21 h 42 : aucune demande pour elles (V : API GitHub).
+une demande « ✅ À FUSIONNER ». À 21 h 42 et à 6 h 56 : aucune demande pour elles (V : API GitHub).
