@@ -234,7 +234,7 @@ await step('recherche 🔍 dans toute l’app, et recherche limitée aux paramè
   await A.fill('#sheet input[data-input=findQ]', 'minuteur'); await A.waitForSelector('#findres [data-act=findGo]');
   assert.match(await a.text('#findres'), /Chrono/);
   await A.fill('#sheet input[data-input=findQ]', 'anglais'); await A.waitForFunction(() => /Langue/.test(document.querySelector('#findres')?.textContent || ''));
-  await a.click('#findres [data-act=findGo]'); await A.waitForFunction(() => location.hash.startsWith('#/settings/display'));
+  await a.click('#findres [data-act=findGo]'); await A.waitForFunction(() => location.hash.startsWith('#/settings/dHelp'));
   await A.waitForSelector('#main .found'); // l'élément trouvé est mis en lumière
   await a.tab('settings'); await A.fill('input[data-input=setFind]', 'vibration'); await A.waitForSelector('#setfindres [data-act=findGo]');
   assert.equal(await A.locator('.setmain').isVisible(), false, 'la liste des rubriques laisse place aux résultats');
@@ -282,10 +282,12 @@ await step('coach : question en un toucher, réponse affichée', async () => {
   await A.waitForSelector('#sheet:not(.open)', { state: 'attached' }); await a.tab('profile');
 });
 await step('mon corps et mes objectifs : profil corporel, objectifs multiples, objectif écrit', async () => {
-  await a.tab('profile'); await a.sub('profSub', 'body'); await A.waitForSelector('.bodyf');
+  // 8.53.0 (rangement n° 2, étape 2) : Mon corps en 5 rubriques ; « Ce que ça change dans tes séances » est sur sa page d'entrée.
+  await a.tab('profile'); await a.sub('profSub', 'body'); await a.sub('profSub', 'bMeasures'); await A.waitForSelector('.bodyf');
   await A.fill('.bodyf input[data-k=age]', '34'); await A.press('.bodyf input[data-k=age]', 'Tab'); await A.waitForTimeout(200);
-  await a.click('[data-act=bodySet][data-k=breath][data-v=souvent]'); await A.waitForSelector('text=vite essoufflé');
-  await a.click('[data-act=weighIn]'); await A.fill('#sheet input[name=kg]', '71.5'); await a.click('#sheet button[type=submit]'); await A.waitForSelector('text=71,5 kg'); // 16/12 lot 1 (C-04) : virgule française, comme le reste du site
+  await a.sub('profSub', 'body'); await a.sub('profSub', 'bForm');
+  await a.click('[data-act=bodySet][data-k=breath][data-v=souvent]'); await a.sub('profSub', 'body'); await A.waitForSelector('text=vite essoufflé');
+  await a.sub('profSub', 'bMeasures'); await a.click('[data-act=weighIn]'); await A.fill('#sheet input[name=kg]', '71.5'); await a.click('#sheet button[type=submit]'); await A.waitForSelector('text=71,5 kg'); // 16/12 lot 1 (C-04) : virgule française, comme le reste du site
   await a.sub('profSub', 'goals'); await a.click('[data-act=goalsToggle][data-id=poids]'); await a.click('[data-act=goalsToggle][data-id=climb]');
   await A.waitForSelector('[data-act=goalsToggle][data-id=poids].on');
   await a.click('[data-act=goalWrite]'); await A.fill('#sheet textarea[name=text]', 'Courir 10 km sans m’arrêter'); await a.click('#sheet button[type=submit]');
@@ -294,7 +296,7 @@ await step('mon corps et mes objectifs : profil corporel, objectifs multiples, o
   await A.fill('#sheet input[name=label]', 'Courir 10 km sans m’arrêter (modifié)'); // la fiche se modifie avant l'enregistrement
   await a.click('#sheet form[data-submit=goalFicheSave] button[type=submit]'); await A.waitForSelector('text=Courir 10 km sans m’arrêter (modifié)');
   await poll(async () => { const it = (await a.api('GET', '/api/items?since=0')).data.items; return it.some((i) => i.c === 'config' && i.id === 'body' && i.d.age === 34 && i.d.breath === 'souvent') && it.some((i) => i.c === 'config' && i.id === 'main' && (i.d.goals || []).includes('poids')); }, 12000, 'profil corporel et objectifs sur le serveur');
-  await a.sub('profSub', 'body'); await a.click('[data-act=bodySet][data-k=breath][data-v=souvent]'); // on remet comme avant pour la suite
+  await a.sub('profSub', 'body'); await a.sub('profSub', 'bForm'); await a.click('[data-act=bodySet][data-k=breath][data-v=souvent]'); // on remet comme avant pour la suite
   await a.sub('profSub', 'goals'); await a.click('[data-act=goalsToggle][data-id=poids]');
 });
 await step('objectif complexe : front lever (arbre, blocages, chemins)', async () => {
@@ -440,7 +442,7 @@ await step('commande naturelle : « je n’ai que 12 minutes » reconstruit la s
 await step('« Que faire aujourd’hui ? » et tableau de bord personnalisé', async () => {
   // 11/12 : l'accueil simple montre la séance express ; « Que faire aujourd’hui ? » est dans « Tout l’accueil ».
   // Le bouton ✏️ « Organiser » en haut s'active dans Paramètres › Affichage › Organiser mes écrans.
-  await a.tab('home'); assert.equal(await a.count('[data-act=nothingPlanned]'), 0); assert.equal(await a.count('.express [data-act=xpSport]') > 0, true, 'séance express sur l’accueil simple');
+  await a.tab('home'); assert.equal(await a.count('[data-act=nothingPlanned]'), 0); assert.equal(await a.count('[data-home-block=create] [data-act=newChoose]'), 1, 'rangement n° 2 : une seule carte pour créer (la séance express est dans son choix)');
   await A.evaluate(async () => { const { S, saveSettings, render } = await import('/state.js'); S.settings.showLayEdit = true; saveSettings(); S.homeDetails = true; render(); });
   await A.waitForSelector('[data-act=nothingPlanned]');
   assert.match(await a.text('main'), /Que faire aujourd’hui/);
@@ -463,9 +465,9 @@ await step('« Que faire aujourd’hui ? » et tableau de bord personnalisé', a
   await A.reload(); await A.waitForSelector('h3:has-text("Records")');
   await poll(async () => (await a.api('GET', '/api/items?since=0')).data.items.some((i) => i.c === 'config' && i.id === 'layout' && /records/.test(i.d.lay)), 12000, 'mise en page liée au compte');
   // Retour à la base (deux validations)
-  await a.tab('settings'); await a.sub('setSub', 'display'); await a.click('[data-act=layReset][data-scope=all]'); await confirm2(A);
+  await a.tab('settings'); await a.sub('setSub', 'display'); await a.sub('setSub', 'dLayout'); await a.click('[data-act=layReset][data-scope=all]'); await confirm2(A);
   // 8.35 : la mise en page de base est l'accueil simple.
-  await a.tab('home'); await A.evaluate(async () => { const { S, render } = await import('/state.js'); S.homeDetails = false; render(); }); await A.waitForSelector('.express'); assert.equal(await a.count('h3:has-text("Records")'), 0);
+  await a.tab('home'); await A.evaluate(async () => { const { S, render } = await import('/state.js'); S.homeDetails = false; render(); }); await A.waitForSelector('[data-home-block=create]'); assert.equal(await a.count('h3:has-text("Records")'), 0);
   assert.equal(await a.count('.topicons [data-act=timerOpen]'), 0, 'le minuteur n’est plus en icône après le retour à la base');
 });
 await step('recherche intelligente et classique', async () => {
@@ -738,7 +740,7 @@ await step('8.29 : horaires précis (voie 18:00–19:30, trajet, bloc 20:00–21
 });
 await step('8.29 : planning — séance planifiée avec son heure (et heure modifiable) ; « Pas faite » après coup retire la séance de l’historique', async () => {
   const today = await A.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
-  await A.evaluate(async () => { const st = await import('/state.js'); st.addHistory({ id: 'e2e-oops', sessionId: 'x', sessionName: 'Séance pas vraiment faite', startedAt: Date.now() - 60000, durationSeconds: 60, data: { exercises: [] } }); });
+  await A.evaluate(async () => { const st = await import('/state.js'); st.addHistory({ id: 'e2e-oops', sessionId: 'x', sessionName: 'Séance pas vraiment faite', startedAt: Math.max(Date.now() - 60000, new Date().setHours(0, 0, 1, 0)), /* 18/12 : à 0 h 00, « il y a une minute » tombait la veille */ durationSeconds: 60, data: { exercises: [] } }); });
   await a.tab('home'); await A.evaluate(() => { location.hash = '#/home/cal'; }); await A.waitForSelector(`[data-act=calDay][data-id="${today}"]`);
   assert.match(await a.text('#main'), /Touche un jour pour planifier une séance \(avec son heure\)/);
   await a.click(`[data-act=calDay][data-id="${today}"]`); await a.click('#sheet [data-act=dayPlanForm]'); await A.waitForSelector('#sheet form[data-submit=addEvent]');
@@ -754,11 +756,11 @@ await step('8.29 : planning — séance planifiée avec son heure (et heure modi
   await A.keyboard.press('Escape'); await A.waitForTimeout(150);
 });
 await step('8.29 : silhouette — forme en V choisie → carte « Ma silhouette » (mensurations, séries par muscle), séances prêtes de salle', async () => {
-  await a.tab('profile'); await a.sub('profSub', 'body'); await A.waitForSelector('[data-act=bodySet][data-k=physique][data-v=v]');
+  await a.tab('profile'); await a.sub('profSub', 'body'); await a.sub('profSub', 'bChange'); await A.waitForSelector('[data-act=bodySet][data-k=physique][data-v=v]');
   await a.click('[data-act=bodySet][data-k=physique][data-v=v]'); await A.waitForSelector('text=Ma silhouette');
   const t = await a.text('#main'); assert.match(t, /Forme en V[\s\S]*Tour d’épaules[\s\S]*Tour de taille[\s\S]*Séries cette semaine[\s\S]*Dos/); assert.match(t, /rien n’est garanti/);
-  assert.match(t, /Silhouette visée : dos, épaules en priorité/);
-  await a.click('[data-act=bodySet][data-k=physique][data-v=v]'); await A.waitForTimeout(150); // on retire le choix pour la suite du parcours
+  await a.sub('profSub', 'body'); assert.match(await a.text('#main'), /Silhouette visée : dos, épaules en priorité/); // résumé sur la page d'entrée de Mon corps (8.53.0)
+  await a.sub('profSub', 'bChange'); await a.click('[data-act=bodySet][data-k=physique][data-v=v]'); await A.waitForTimeout(150); // on retire le choix pour la suite du parcours
 });
 await step('8.30 : visite de la page (reste sur la page, chaque partie expliquée) ; carnet par sport et niveau ; calisthenics', async () => {
   await a.tab('library'); await a.sub('libSub', 'catalog'); await A.waitForSelector('[data-act=catView]'); await a.click('[data-act=catView][data-id=book]');
@@ -1181,8 +1183,8 @@ await step('Admin organisé en 6 rubriques ; assistant du site : on lui écrit, 
 });
 await step('admin sans code : réécrire un texte et envoyer une annonce ; l’autre compte les voit ; tout s’annule', async () => {
   cur = C; await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('[data-act=textModeOn]'); await C.waitForSelector('#textbar');
-  // 8.35 : l'accueil est l'accueil simple ; on réécrit son titre « Créer ma séance ».
-  await C.locator('#main h3', { hasText: 'Créer ma séance' }).first().click(); await C.waitForSelector('#sheet textarea[name=to]');
+  // 8.35 : l'accueil est l'accueil simple ; on réécrit son titre (rangement n° 2 : « Créer une séance »).
+  await C.locator('#main h3', { hasText: 'Créer une séance' }).first().click(); await C.waitForSelector('#sheet textarea[name=to]');
   await C.fill('#sheet textarea[name=to]', 'Ma séance du jour'); await c.click('#sheet form[data-submit=textSave] button.pri'); await C.waitForSelector('#toast.show:has-text("tout le monde")');
   await c.click('#textbar [data-act=textModeOff]');
   await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('[data-act=announceNew]');
@@ -1192,7 +1194,7 @@ await step('admin sans code : réécrire un texte et envoyer une annonce ; l’a
   await b.click('.topicons [data-act=notifOpen]'); await B.waitForSelector('#sheet :text("Salle Bloc Club ajoutée")', { timeout: 10000 }); await B.keyboard.press('Escape');
   cur = C; await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('[data-act=setSub][data-id=changes]');
   for (let k = 0; k < 2; k++) { await C.locator('[data-act=glReset]').first().click(); await c.confirm(); await C.waitForTimeout(400); }
-  cur = B; await B.reload(); await B.waitForSelector('nav.tabs'); await b.tab('home'); await B.waitForSelector('#main :text-is("Créer ma séance")', { timeout: 10000 });
+  cur = B; await B.reload(); await B.waitForSelector('nav.tabs'); await b.tab('home'); await B.waitForSelector('#main h3:text-is("Créer une séance")', { timeout: 10000 });
 });
 // Réouverture hors ligne : l'app doit afficher sa navigation. Au-delà de 5 s (0,4 s en local), le journal décrit l'état
 // de la page (écran, données locales chargées, connexion, Service Worker) pour comprendre une lenteur de la CI.
@@ -1246,8 +1248,9 @@ console.log('Autre appareil');
 await step('tout suit le compte sur un autre appareil : données, réglages et apparence', async () => {
   const a2 = H(A2);
   await a2.tab('settings'); await a2.sub('setSub', 'display');
-  // Interface simple : « Couleurs, ambiance et animations » est replié ; a2.click ouvre le bloc comme une personne.
-  await a2.click('[data-act=appear][data-k=mode][data-v=light]'); await a2.click('[data-act=appearColor][data-id=granit]'); await a2.click('[data-act=a11ySize][data-v=l]');
+  // 8.53.0 : Affichage en rubriques ; thème et taille du texte dans la première, les couleurs dans « Couleurs et ambiance ».
+  await a2.sub('setSub', 'dTheme'); await a2.click('[data-act=appear][data-k=mode][data-v=light]'); await a2.click('[data-act=a11ySize][data-v=l]');
+  await a2.sub('setSub', 'display'); await a2.sub('setSub', 'dColors'); await a2.click('[data-act=appearColor][data-id=granit]');
   await a2.sub('setSub', 'main'); await a2.sub('setSub', 'session');
   await A2.fill('input[name=defaultRest]', '75'); await A2.dispatchEvent('input[name=defaultRest]', 'change');
   await poll(async () => (await a2.api('GET', '/api/items?since=0')).data.items.some((i) => i.c === 'config' && i.id === 'appearance' && i.d.palette === 'granit'), 15000, 'apparence enregistrée dans le compte');
@@ -1268,7 +1271,7 @@ await step('mode invité : questionnaire en QCM, « finir plus tard », aucune d
   await G.goto(BASE); await G.waitForSelector('[data-act=guestStart]'); await g.click('[data-act=guestStart]');
   await G.waitForSelector('.setup'); await g.click('[data-act=setPick][data-q=acts][data-v=running]'); await g.click('[data-act=setupNext]:not([disabled])');
   await g.click('[data-act=setPick][data-q=level][data-v=nsp]'); await G.waitForSelector('text=séances par semaine');
-  await g.click('[data-act=setupLater]'); await G.waitForSelector('[data-act=expressOpen]');
+  await g.click('[data-act=setupLater]'); await G.waitForSelector('[data-home-block=create] [data-act=newChoose]'); // rangement n° 2 : un seul bouton pour créer
   await G.waitForSelector('#tour .tour-bubble'); await g.click('#tour .tour-x'); await G.waitForSelector('#tour', { state: 'detached' });
   assert.equal(await g.count('.syncbadge.guest'), 1);
   assert.match(await g.text('main'), /profil n’est pas encore complet/);
@@ -1355,7 +1358,7 @@ await step('chrono, format intervalles : préréglage, préparation puis effort,
 });
 await step('séance : grand affichage (toucher l’écran valide), coach vocal activable', async () => {
   // 8.35 : la tuile « Séance du jour » appartenait à l'accueil avancé ; depuis l'accueil simple : « Créer une séance » puis « ⚡ Proposer ma séance ».
-  await g.tab('home'); await g.click('[data-act=cpResume]'); await G.waitForSelector('.steps'); if (await g.count('[data-act=cpRestart]')) await g.click('[data-act=cpRestart]');
+  await g.tab('home'); await g.click('[data-home-block=create] [data-act=newChoose]'); await g.click('#sheet [data-act=cpNew]'); await G.waitForSelector('.steps'); if (await g.count('[data-act=cpRestart]')) await g.click('[data-act=cpRestart]');
   await g.click('[data-act=cpQuick]'); await G.waitForSelector('#cpresult [data-act=cpPlay]', { timeout: 8000 });
   await g.click('#cpresult [data-act=cpPlay]'); await G.waitForSelector('#player.open');
   await g.click('#player [data-act=pVoice]'); await G.waitForSelector('#player [data-act=pVoice][aria-pressed=true]');
@@ -1397,7 +1400,7 @@ await step('8.30 : forme du jour (check-in), mon parcours (saison, lettre scell�
   await G.keyboard.press('Escape');
   await G.evaluate(async () => (await import('/state.js')).go('profile', 'perfs')); await G.waitForSelector('#main [data-act=platesOpen]');
   await g.click('#main [data-act=platesOpen]'); assert.match(await g.text('#sheet'), /de chaque côté|barre seule/); await G.keyboard.press('Escape');
-  await G.evaluate(async () => (await import('/state.js')).go('settings', 'display')); await G.waitForSelector('#main [data-act=a11ySet][data-k=big]');
+  await G.evaluate(async () => (await import('/state.js')).go('settings', 'dA11y')); await G.waitForSelector('#main [data-act=a11ySet][data-k=big]'); // 8.53.0 : rubrique Accessibilité
   await g.click('#main [data-act=a11ySet][data-k=big]'); assert.equal(await G.evaluate(() => document.documentElement.dataset.big), 'on'); await g.noOverflow('gros boutons');
   await g.click('#main [data-act=a11ySet][data-k=big]'); assert.equal(await G.evaluate(() => document.documentElement.dataset.big), 'off');
 });
@@ -1412,7 +1415,7 @@ await step('ancienne adresse → nouvelle : compte, réglages et séances retrou
   await P.fill('input[name=username]', 'Voyageur'); await P.fill('input[name=password]', 'motdepasse9'); await m.click('button[type=submit]');
   await P.waitForSelector('nav.tabs'); if (await m.count('[data-act=setupLater]')) await m.click('[data-act=setupLater]');
   if (await P.$('#tour')) await m.click('#tour .tour-x');
-  await m.tab('settings'); await m.sub('setSub', 'display'); await m.click('[data-act=appearColor][data-id=foret]'); await P.waitForTimeout(300);
+  await m.tab('settings'); await m.sub('setSub', 'display'); await m.sub('setSub', 'dColors'); await m.click('[data-act=appearColor][data-id=foret]'); await P.waitForTimeout(300);
   await m.tab('library'); await m.sub('libSub', 'seances'); await m.click('[data-act=newChoose]'); await m.click('#sheet [data-act=newSeance]'); await P.waitForSelector('input[data-change=sName]');
   await P.fill('input[data-change=sName]', 'Séance déménagée'); await P.press('input[data-change=sName]', 'Tab'); await P.waitForTimeout(600);
   delete env.MOVE_TO; // déménagement actif (adresse par défaut)

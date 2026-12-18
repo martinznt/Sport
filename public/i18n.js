@@ -41,7 +41,7 @@ const EN = {
   'Me proposer une séance': 'Suggest a session', 'Bilan du mois': 'Monthly recap',
   // Bibliothèque
   'Sur mesure': 'Custom', 'Prêtes': 'Ready-made', 'Top exercices': 'Top exercises', 'Exercices': 'Exercises', 'Partagées': 'Shared', 'Recherche': 'Search',
-  '＋ Nouvelle séance': '＋ New session', 'Coller un texte': 'Paste text', 'Générer': 'Generate', 'Rejoindre à deux': 'Join a partner', 'Actives': 'Active', 'Modèles': 'Templates', 'Archivées': 'Archived',
+  '＋ Nouvelle séance': '＋ New session', '＋ Créer une séance': '＋ Create a session', 'Coller un texte': 'Paste text', 'Générer': 'Generate', 'Rejoindre à deux': 'Join a partner', 'Actives': 'Active', 'Modèles': 'Templates', 'Archivées': 'Archived',
   '▶ Lancer': '▶ Start', 'Ouvrir': 'Open', '💾 Garder': '💾 Keep', 'Garder': 'Keep', 'Partager': 'Share', 'Modifier': 'Edit', 'Supprimer': 'Delete', 'Annuler': 'Cancel', 'Confirmer': 'Confirm', 'Enregistrer': 'Save', 'Fermer': 'Close', 'Continuer': 'Continue',
   'Je me sens': 'I feel', 'Épuisé': 'Exhausted', 'Fatigué': 'Tired', 'Normal': 'Normal', 'En forme': 'Good', 'Au top': 'Great', 'Je veux une séance': 'I want a session', 'Tranquille': 'Easy', 'Soutenue': 'Moderate', 'Intense': 'Hard',
   '1 · Quel sport ?': '1 · Which sport?', '2 · Combien de temps ?': '2 · How long?', '3 · Ce que je veux travailler': '3 · What I want to work on', '(facultatif, plusieurs choix)': '(optional, several choices)',

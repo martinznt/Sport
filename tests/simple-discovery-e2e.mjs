@@ -22,7 +22,9 @@ const state=()=>page.evaluate(async()=>{
   const {S}=await import('/state.js'),c=S.cp;
   return c?JSON.parse(JSON.stringify({step:c.step,sport:c.sport,minutes:c.minutes,envId:c.envId,intentText:c.intentText,aims:c.aims,parts:c.parts})):null;
 });
-const home=async()=>{await page.locator('nav.tabs [data-id=home]').click();await page.waitForSelector('#main [data-act=cpResume]');};
+const home=async()=>{await page.locator('nav.tabs [data-id=home]').click();await page.waitForSelector('#main [data-home-block=create] [data-act=newChoose]');};
+// Rangement n° 2 (17/12) : « Créer une séance » ouvre le choix ; « Reprendre ma séance en cours » y est en haut.
+const resumeFromChoice=async()=>{await page.waitForSelector('#sheet [data-create-group]');assert.equal(await page.locator('#sheet .create-choice > [data-act=cpResume]').count(),1,'« Reprendre ma séance en cours » en haut du choix');await page.click('#sheet .create-choice > [data-act=cpResume]');};
 const search=async(query,title)=>{
   await page.locator('[data-act=findOpen]').first().click();await page.fill('#sheet input[data-input=findQ]',query);
   const result=page.locator('#findres [data-act=findGo]').filter({hasText:title});assert.equal(await result.count(),1,'un seul résultat exact utile');await result.click();
@@ -34,16 +36,16 @@ const noOverflow=async()=>assert.ok(await page.evaluate(()=>document.documentEle
 try{
   await page.goto(srv.base);await page.click('[data-act=authPick][data-id=login]');await page.fill('[name=username]','SimpleDiscovery');await page.fill('[name=password]','motdepasse1');await page.click('form[data-submit=login] button[type=submit]');await page.waitForSelector('nav.tabs');await page.waitForFunction(async()=>{const {S}=await import('/state.js');return S.loaded&&S.sync==='ok';});
   assert.equal(await page.locator('html').getAttribute('data-interface'),'simple');
-  await page.locator('#main [data-act=cpResume]').click();await page.waitForSelector('.steps');
+  await page.locator('#main [data-home-block=create] [data-act=newChoose]').click();await page.click('#sheet [data-act=cpNew]');await page.waitForSelector('.steps');
   await page.click('[data-act=cpSport][data-id=conditioning]');await page.selectOption('[data-change=cpEnv]','draft-place');await page.fill('[data-change=cpMinIn]','73');await page.dispatchEvent('[data-change=cpMinIn]','change');/* 8.35 : l'étape « Tes objectifs » se montre quand on coche « Mes objectifs » à l'étape 1 */if(await page.locator('#cp-more:not([open]) > summary').count())await page.click('#cp-more > summary');await page.locator('input[data-change=cpChoose][data-id=aims]').check();await page.click('.stepdock [data-act=cpStep][data-d="1"]');await openParents('[data-input=cpWords]');await page.fill('[data-input=cpWords]','Reprendre mon brouillon sans changer mes choix');preserved=await state();assert.equal(preserved.step,2);assert.equal(preserved.minutes,73);assert.equal(preserved.envId,'draft-place');
   await step('recherche « Créer une séance » : durée, lieu, intention et étape du brouillon conservés',async()=>{
-    await home();await search('Créer une séance','Créer une séance');await page.waitForSelector('.steps');assert.deepEqual(await state(),preserved);assert.match(await page.locator('.steps b').innerText(),/Étape 2\//);await noOverflow();
+    await home();await search('Créer une séance','Créer une séance');await resumeFromChoice();await page.waitForSelector('.steps');assert.deepEqual(await state(),preserved);assert.match(await page.locator('.steps b').innerText(),/Étape 2\//);await noOverflow();
   });
   await step('bouton « Créer une séance » de l’accueil (11/12 : plus de menu fourre-tout) : le même brouillon est repris sans le réinitialiser',async()=>{
-    await home();assert.equal(await page.locator('[data-act=allOpen]').count(),0,'aucun menu ☰');const create=page.locator('main button[data-act=cpResume]').filter({hasText:/^Créer une séance$/});assert.equal(await create.count(),1);await create.click();await page.waitForSelector('.steps');assert.deepEqual(await state(),preserved);assert.equal(await page.locator('#sheet').evaluate(el=>el.classList.contains('open')),false);await noOverflow();
+    await home();assert.equal(await page.locator('[data-act=allOpen]').count(),0,'aucun menu ☰');const create=page.locator('main button[data-act=newChoose]').filter({hasText:/^＋ Créer une séance$/});assert.equal(await create.count(),1);await create.click();await resumeFromChoice();await page.waitForSelector('.steps');assert.deepEqual(await state(),preserved);assert.equal(await page.locator('#sheet').evaluate(el=>el.classList.contains('open')),false);await noOverflow();
   });
   await step('rechargement puis recherche : le brouillon sauvegardé reste disponible',async()=>{
-    await home();await page.reload();await page.waitForSelector('nav.tabs');await page.waitForFunction(async()=>(await import('/state.js')).S.loaded);await search('Créer une séance','Créer une séance');await page.waitForSelector('.steps');assert.deepEqual(await state(),preserved);
+    await home();await page.reload();await page.waitForSelector('nav.tabs');await page.waitForFunction(async()=>(await import('/state.js')).S.loaded);await search('Créer une séance','Créer une séance');await resumeFromChoice();await page.waitForSelector('.steps');assert.deepEqual(await state(),preserved);
   });
   // Lot 3 (C-24, réponse de Martin « profil → progrès ») : le bilan a déménagé de Profil vers Progrès ; mêmes contrôles, nouvel endroit.
   await step('Profil (11/12 : rien de caché) puis Progrès : accès direct au bilan physique et aux tests',async()=>{

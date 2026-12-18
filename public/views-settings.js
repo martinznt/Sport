@@ -39,14 +39,14 @@ import { CAPACITIES, ACTIVITIES } from './model.js';
 export const APPEAR_KEYS = ['mode', 'palette', 'accent', 'shape', 'radius', 'size', 'density', 'motion', 'vibe', 'easy', 'cb', 'big', 'contrast', 'tint'];
 export const VIBES = [['classique', 'Classique', 'Sobre et lisible'], ['chaleureux', 'Chaleureux', 'Tons chauds, tout en douceur'], ['muscu', 'Salle de muscu', 'Noir, rouge, énergique'], ['nature', 'Grand air', 'Vert forêt, esprit falaise'], ['minimal', 'Minimal', 'Épuré, sans effets'], ['neon', 'Néon', 'Sombre et lumineux']];
 const PALETTES = [['gres', '#d4a056', 'Or'], ['granit', '#5fa8d3', 'Bleu'], ['foret', '#5cb87a', 'Vert'], ['corail', '#ef6f5e', 'Rouge'], ['encre', '#a78bfa', 'Violet'], ['rose', '#f472b6', 'Rose'], ['contraste', '#ffd60a', 'Contraste élevé (jaune)']];
-const SUBS = [['main', 'Paramètres'], ['account', 'Mon compte'], ['news', 'Aide et nouveautés'], ['display', 'Affichage'], ['session', 'Pendant la séance'], ['notifs', 'Notifications'], ['help', 'Aide'], ['data', 'Données'], ['integrations', 'Applications connectées'], ['sync', 'Synchronisation'], ['updates', 'Toutes les mises à jour'], ['bug', 'Signaler un bug'], ['admin', 'Administration'], ['studio', 'Studio'], ['studioSet', 'Lot'], ['audit', 'Journal'], ['lab', 'Essais de l’assistant'], ['health', 'Santé des données'], ['maint', 'Maintenance'], ['maintMode', 'Suspendre ou ouvrir le site'], ['code', 'Propositions de code'], ['codeItem', 'Proposition'], ['assistant', 'Assistant du site'], ['content', 'Contenu de l’app'], ['look', 'Textes et apparence'], ['changes', 'Tout ce qui a été modifié'], ['members', 'Propositions des membres'], ['bugs', 'Signalements'], ['users', 'Comptes et rôles'], ['push', 'Annonces de mise à jour'], ['icons', 'Icône de l’appli'], ['aPeople', 'Membres et accès'], ['aInbox', 'Messages des membres'], ['aEdit', 'Modifier le site'], ['aAI', 'IA du site'], ['aTech', 'Technique et sauvegardes'], ['release', 'Mises en ligne']];
+const SUBS = [['main', 'Paramètres'], ['account', 'Mon compte'], ['news', 'Aide et nouveautés'], ['display', 'Affichage'], ['dTheme', 'Clair ou sombre et taille du texte'], ['dA11y', 'Accessibilité'], ['dColors', 'Couleurs et ambiance'], ['dHelp', 'Aide et unités'], ['session', 'Pendant la séance'], ['dLayout', 'Organiser mes écrans'], ['notifs', 'Notifications'], ['help', 'Aide'], ['data', 'Données'], ['integrations', 'Applications connectées'], ['sync', 'Synchronisation'], ['updates', 'Toutes les mises à jour'], ['bug', 'Signaler un bug'], ['admin', 'Administration'], ['studio', 'Studio'], ['studioSet', 'Lot'], ['audit', 'Journal'], ['lab', 'Essais de l’assistant'], ['health', 'Santé des données'], ['maint', 'Maintenance'], ['maintMode', 'Suspendre ou ouvrir le site'], ['code', 'Propositions de code'], ['codeItem', 'Proposition'], ['assistant', 'Assistant du site'], ['content', 'Contenu de l’app'], ['look', 'Textes et apparence'], ['changes', 'Tout ce qui a été modifié'], ['members', 'Propositions des membres'], ['bugs', 'Signalements'], ['users', 'Comptes et rôles'], ['push', 'Annonces de mise à jour'], ['icons', 'Icône de l’appli'], ['aPeople', 'Membres et accès'], ['aInbox', 'Messages des membres'], ['aEdit', 'Modifier le site'], ['aAI', 'IA du site'], ['aTech', 'Technique et sauvegardes'], ['release', 'Mises en ligne']];
 /** Rubriques des paramètres : une ligne claire par rubrique, comme les réglages d'un téléphone. */
 // Organisation reprise du Livre de recettes (Martin, 10 déc. 2026) : un titre simple et englobant, et en sous-titre ce
 // qu'il y a dedans, comme les réglages d'un téléphone. Rien à dérouler. Les autres pages sont rangées dans ces rubriques (HUB).
 const MENU = [
   ['account', '👤', 'Mon compte', 'Nom, mot de passe, déconnexion, suppression'],
   ['notifs', '🔔', 'Notifications', 'Rappels de séance, mises à jour, appareils qui reçoivent'],
-  ['display', '🎨', 'Affichage', 'Clair ou sombre, taille du texte, couleurs, puis pendant la séance (voix, sons, vibration)'],
+  ['display', '🎨', 'Affichage', 'Clair ou sombre, taille du texte, accessibilité, couleurs, unités, pendant la séance'],
   ['data', '💾', 'Données', 'Ce que le site sait de moi, sauvegarde, importer et exporter, synchronisation, applications connectées'],
   ['news', '🆕', 'Aide et nouveautés', 'Mises à jour, aide et visite guidée, signaler un bug, proposer une idée'],
   ['shareapp', '📲', 'Inviter quelqu’un', 'Lien et QR code du site à montrer ou envoyer à un proche', 'shareApp'],
@@ -54,14 +54,17 @@ const MENU = [
 ];
 /** Pages rangées dans une rubrique : [id, icône, titre, sous-titre, action?] et leur rubrique (pour « ‹ Retour »). */
 const HUB = {
-  display: [['session', '▶️', 'Pendant la séance', 'Voix, sons, vibration, repos et durée']],
+  // Rangement n° 2, étape 2 (§3.6, plan validé par Martin le 17/12) : Affichage en 6 rubriques, une page chacune.
+  display: [['dTheme', '🌗', 'Clair ou sombre et taille du texte', 'Thème, teinte du sombre, taille du texte'], ['dA11y', '♿', 'Accessibilité', 'Lecture facile, gros boutons, contraste, daltonisme, espacement, animations'],
+    ['dColors', '🎨', 'Couleurs et ambiance', 'Ambiance, couleur principale, décor de saison'], ['dHelp', '📏', 'Aide et unités', 'Niveau d’aide, kilos ou livres, allure ou vitesse, langue'],
+    ['session', '▶️', 'Pendant la séance', 'Voix, sons, vibration, repos et durée'], ['dLayout', '🧩', 'Organiser mes écrans', 'Ordre et contenu de l’accueil, de Progrès, Séances et Profil']],
   data: [['sync', '🔄', 'Synchronisation', 'État de l’envoi de tes données'], ['integrations', '🔗', 'Applications connectées', 'Strava, montres et imports sportifs']],
   news: [['updates', '🆕', 'Toutes les mises à jour', 'L’évolution de l’app depuis le début, avec une visite pour chacune'], ['help', '❓', 'Aide', 'Visite guidée, questions fréquentes, sources'],
     ['bug', '🐞', 'Signaler un bug', 'Un problème ? Dis-le nous'], ['idea', '💡', 'Proposer une amélioration', 'Une idée, une modification ? Les administrateurs répondent', 'ideaNew'],
     ['votes', '🗳️', 'Idées à voter', 'Les idées retenues par l’équipe : vote pour celles que tu veux', 'ideasOpen']],
 };
 const HUB_OF = Object.fromEntries(Object.entries(HUB).flatMap(([hub, list]) => list.map(([k]) => [k, hub])));
-const hubRows = (hub) => { const list = (HUB[hub] || []).filter(([k]) => !(S.user.guest && ['sync', 'idea', 'votes'].includes(k))); return list.length ? h`<div class="setmenu">${list.map(([k, ic, t, d, a]) => h`<button class="setrow" data-act="${a || 'setSub'}" data-id="${k}"><span class="sic" aria-hidden="true">${icon(k, ic)}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">›</span></button>`)}</div>` : ''; };
+const hubRows = (hub) => { const list = (HUB[hub] || []).filter(([k]) => !(S.user.guest && ['sync', 'idea', 'votes'].includes(k))); return list.length ? h`<div class="setmenu" data-choice-group="${hub}">${list.map(([k, ic, t, d, a]) => h`<button class="setrow" data-act="${a || 'setSub'}" data-id="${k}"><span class="sic" aria-hidden="true">${icon(k, ic)}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">›</span></button>`)}</div>` : ''; };
 // Les indications de chemin vers ces pages, écrites dans l'app, deviennent des liens (pas les actions).
 registerPaths('Paramètres', 'settings', [...MENU, ...Object.values(HUB).flat()].filter((m) => m.length < 5).map(([id, , label]) => [label, id]));
 /** Partager le site : QR code qui ouvre l'adresse de l'app, comme si on la tapait. */
@@ -95,7 +98,7 @@ const adminOnly = (fn, role) => () => (!S.user?.isAdmin ? h`<p class="small mute
 export function vSettings() {
   const subs = S.user.guest ? SUBS.filter(([k]) => k !== 'sync' && !ADMIN_PARENT[k] && k !== 'admin') : SUBS;
   const sub = subs.some(([k]) => k === S.sub.settings) ? S.sub.settings : 'main';
-  const views = { aPeople: () => vAdminHub('aPeople'), aInbox: () => vAdminHub('aInbox'), aEdit: () => vAdminHub('aEdit'), aAI: () => vAdminHub('aAI'), aTech: () => vAdminHub('aTech'), main: vMain, account: vAccount, news: vNews, display: vDisplay, session: vSession, updates: vUpdates, notifs: vNotifs, help: vHelp, data: vData, integrations: vIntegrations, sync: vSync, admin: vAdmin, studio: vStudio, studioSet: vStudioSet, audit: vAudit, lab: vLab, health: vHealth, maint: vMaint, maintMode: adminOnly(vMaintMode, 'technical'), code: vCode, codeItem: vCodeItem, assistant: adminOnly(vAssistant), content: adminOnly(vAdminContent, 'content'), look: adminOnly(vAdminLook, 'content'), changes: adminOnly(vAdminChanges, 'content'), members: adminOnly(vAdminProposals, 'content'), bugs: adminOnly(vAdminBugs, 'technical'), users: adminOnly(vAdminUsers, 'users'), push: adminOnly(vAdminPush, 'technical'), release: adminOnly(vRelease, 'technical'), icons: adminOnly(vAdminIcons, 'content'), bug: () => (S.user.guest ? guestNeed('Envoyer un signalement') : vBug()) };
+  const views = { aPeople: () => vAdminHub('aPeople'), aInbox: () => vAdminHub('aInbox'), aEdit: () => vAdminHub('aEdit'), aAI: () => vAdminHub('aAI'), aTech: () => vAdminHub('aTech'), main: vMain, account: vAccount, news: vNews, display: vDisplay, dTheme: vDTheme, dA11y: vDA11y, dColors: vDColors, dHelp: vDHelp, dLayout: vDLayout, session: vSession, updates: vUpdates, notifs: vNotifs, help: vHelp, data: vData, integrations: vIntegrations, sync: vSync, admin: vAdmin, studio: vStudio, studioSet: vStudioSet, audit: vAudit, lab: vLab, health: vHealth, maint: vMaint, maintMode: adminOnly(vMaintMode, 'technical'), code: vCode, codeItem: vCodeItem, assistant: adminOnly(vAssistant), content: adminOnly(vAdminContent, 'content'), look: adminOnly(vAdminLook, 'content'), changes: adminOnly(vAdminChanges, 'content'), members: adminOnly(vAdminProposals, 'content'), bugs: adminOnly(vAdminBugs, 'technical'), users: adminOnly(vAdminUsers, 'users'), push: adminOnly(vAdminPush, 'technical'), release: adminOnly(vRelease, 'technical'), icons: adminOnly(vAdminIcons, 'content'), bug: () => (S.user.guest ? guestNeed('Envoyer un signalement') : vBug()) };
   if (sub === 'main') return h`<h1>Paramètres</h1><p class="tiny muted pagehelp">${S.user.guest ? 'Mode invité' : S.user.username}${S.user.isAdmin ? ' · administrateur' : ''}</p>${views.main()}`;
   if (TOOL_HUB[sub]) {
     const hub = TOOL_HUB[sub], need = TOOL_ROLE[sub], ok = !need || need.some((r) => canRole(r)); jumpTo(sub === 'look' ? 'tools' : sub);
@@ -133,7 +136,7 @@ function vAccount() {
 function vNews() { return h`<p class="small muted">Ce qui a changé, l’aide, et pour nous écrire.</p>${hubRows('news')}`; }
 function prefs() {
   const st = S.settings, a = window.__sea.load();
-  const segA = (k, opts) => h`<div class="chips">${opts.map(([v, l]) => chip(a[k] === v, l, `data-act="appear" data-k="${k}" data-v="${v}"`))}</div>`;
+  const segA = (k, opts) => h`<div class="chips" data-choice-group="${k}">${opts.map(([v, l]) => chip(a[k] === v, l, `data-act="appear" data-k="${k}" data-v="${v}"`))}</div>`;
   const tog = ([k, l]) => h`<label class="chk"><input type="checkbox" data-change="pref" name="${k}" ${st[k] ? 'checked' : ''}> ${l}</label>`;
   return { st, a, segA, tog };
 }
@@ -150,45 +153,67 @@ function vUpdates() {
 }
 /* ═════════ Affichage et mise en page ═════════ */
 function vDisplay() {
-  const { st, a, segA, tog } = prefs();
-  // 11/12 (Martin) : d'abord l'essentiel (clair ou sombre, taille du texte), puis des rubriques au titre clair qui disent
-  // ce qu'elles contiennent. L'icône de l'app se règle maintenant dans Administration (la même pour tous).
+  // Rangement n° 2, étape 2 (§3.6) : la page d'Affichage ne montre plus que ses 6 rubriques ; chaque réglage est à sa place,
+  // rien n'est supprimé.
+  return h`<p class="small muted pagehelp">Choisis ce que tu veux régler.</p>${hubRows('display')}`;
+}
+/** Clair ou sombre et taille du texte. */
+function vDTheme() {
+  const { a, segA } = prefs();
   return h`<div class="card"><h3>Clair ou sombre</h3>
       <label>Thème</label>${segA('mode', [['dark', 'Sombre'], ['light', 'Clair'], ['auto', 'Automatique']])}
-      ${a.mode !== 'light' ? h`<label>Teinte du sombre</label>${segA('tint', [['noir', 'Noir'], ['marron', 'Marron'], ['ardoise', 'Ardoise']])}` : ''}
-</div>
-    ${a11yCard(a)}
-    <details class="card" open><summary>Couleurs et ambiance <small class="tiny muted">· ambiance, couleur principale, décor de saison</small></summary>
-      <label>Ambiance</label><div class="vibes">${VIBES.map(([id, n, d]) => h`<button type="button" class="vibe ${(a.vibe || 'classique') === id ? 'on' : ''}" data-act="appear" data-k="vibe" data-v="${id}" data-vibe-preview="${id}"><span class="vprev"><i></i><i></i><i></i></span><b>${n}</b><small>${d}</small></button>`)}</div>
-      <label>Couleur</label><div class="palette">${(a.vibe || 'classique') !== 'classique' ? h`<button type="button" class="sw none ${a.accent ? '' : 'on'}" title="Couleur de l’ambiance" aria-label="Couleur de l’ambiance" data-act="appearColor" data-v="">∅</button>` : ''}${PALETTES.map(([id, c, n]) => h`<button type="button" class="sw ${((a.vibe || 'classique') === 'classique' ? a.palette === id && !a.accent : a.accent === c) ? 'on' : ''}" style="background:${c}" title="${n}" aria-label="${n}" data-act="appearColor" data-id="${id}" data-v="${c}"></button>`)}</div>
-      ${tog(['season', '🍂 Décor de saison sur l’accueil (neige, fleurs, feuilles…)'])}</details>
-    ${hubRows('display')}
-    <div class="card"><h3>Aide et unités</h3>
+      ${a.mode !== 'light' ? h`<label>Teinte du sombre</label>${segA('tint', [['noir', 'Noir'], ['marron', 'Marron'], ['ardoise', 'Ardoise']])}` : ''}</div>
+    <div class="card"><h3>Taille du texte</h3>${textSizeChips(a)}</div>`;
+}
+/** Accessibilité : lecture facile, gros boutons, contraste, daltonisme ; puis espacement et animations. */
+function vDA11y() {
+  const { a, segA } = prefs();
+  return h`<div class="card"><h3>Accessibilité</h3>${a11yRows(a)}<p class="tiny muted">Au clavier : Tab pour avancer, Entrée pour valider, Échap pour fermer.</p></div>
+    <div class="card"><h3>Espacement et animations</h3>
+      <label>Espacement</label>${segA('density', [['compact', 'Serré'], ['normal', 'Normal'], ['airy', 'Aéré']])}<label>Animations</label>${segA('motion', [['on', 'Oui'], ['off', 'Non']])}</div>`;
+}
+/** Couleurs et ambiance. */
+function vDColors() {
+  const { a, tog } = prefs(), classic = (a.vibe || 'classique') === 'classique';
+  return h`<div class="card"><h3>Ambiance</h3><div class="vibes" data-choice-group="vibe">${VIBES.map(([id, n, d]) => h`<button type="button" class="vibe ${(a.vibe || 'classique') === id ? 'on' : ''}" data-act="appear" data-k="vibe" data-v="${id}" data-vibe-preview="${id}"><span class="vprev"><i></i><i></i><i></i></span><b>${n}</b><small>${d}</small></button>`)}</div></div>
+    <div class="card"><h3>Couleur</h3><div class="palette" data-choice-group="palette">${PALETTES.map(([id, c, n]) => h`<button type="button" class="sw ${(classic ? a.palette === id && !a.accent : a.accent === c) ? 'on' : ''}" style="background:${c}" title="${n}" aria-label="${n}" data-act="appearColor" data-id="${id}" data-v="${c}"></button>`)}</div>
+      ${classic ? '' : h`<div class="row" data-choice-group="accent-none"><button type="button" class="sw none ${a.accent ? '' : 'on'}" title="Couleur de l’ambiance" aria-label="Couleur de l’ambiance" data-act="appearColor" data-v="">∅</button><span class="small muted">Garder la couleur de l’ambiance</span></div>`}</div>
+    <div class="card" data-choice-group="season">${tog(['season', '🍂 Décor de saison sur l’accueil (neige, fleurs, feuilles…)'])}</div>`;
+}
+/** Aide et unités (et la langue). */
+function vDHelp() {
+  const { st } = prefs();
+  return h`<div class="card" data-choice-group="help-units"><h3>Aide et unités</h3>
       <label>Niveau d’aide<select data-change="pref" name="helpLevel">${HELP_LEVELS.map(([v, l]) => h`<option value="${v}" ${helpLevel(st) === v ? 'selected' : ''}>${l}</option>`)}</select></label>
       <p class="tiny muted">Complet : toutes les explications et suggestions. Léger : une seule suggestion par page, sans les petites explications. Aucun : ni l’un ni l’autre. L’icône « ? » en haut à gauche reste toujours là.</p>
       <label>Unités<select data-change="pref" name="units"><option value="metric" ${st.units !== 'imperial' ? 'selected' : ''}>Kilos et kilomètres (kg, km)</option><option value="imperial" ${st.units === 'imperial' ? 'selected' : ''}>Livres et miles (lb, mi)</option></select></label>
       <label>Course : allure ou vitesse<select data-change="pref" name="pace"><option value="pace" ${st.pace !== 'speed' ? 'selected' : ''}>Allure (min/km ou min/mi)</option><option value="speed" ${st.pace === 'speed' ? 'selected' : ''}>Vitesse (km/h ou mph)</option></select></label>
-      <p class="tiny muted">Seul l’affichage change : tes séances restent enregistrées en kg et km, rien n’est perdu si tu changes d’avis.</p></div>
-    <details class="card"><summary>Espacement, animations et langue <small class="tiny muted">· boutons serrés ou aérés, mouvements, français ou anglais</small></summary>
-      <label>Espacement</label>${segA('density', [['compact', 'Serré'], ['normal', 'Normal'], ['airy', 'Aéré']])}<label>Animations</label>${segA('motion', [['on', 'Oui'], ['off', 'Non']])}
+      <p class="tiny muted">Seul l’affichage change : tes séances restent enregistrées en kg et km, rien n’est perdu si tu changes d’avis.</p>
       ${/* 8.47.0 (C-51, réponse de Martin) : le choix « English » est caché tant que la traduction n'est pas complète ;
          qui l'avait déjà choisi garde la liste pour revenir au français. */ ''}<p class="small" data-lang-note>Langue : français. La version anglaise sera proposée quand sa traduction sera complète.</p>
-      ${st.lang === 'en' ? h`<label>Langue<select data-change="pref" name="lang"><option value="fr">Français</option><option value="en" selected>English (bêta : traduction partielle)</option></select></label>` : ''}</details>
-    <details class="card" ${advancedUI() ? 'open' : ''}><summary>Organiser mes écrans <small class="tiny muted">· ordre et contenu de l’accueil, de Progrès, Séances et Profil</small></summary><p class="small muted">Choisis les rubriques et leur ordre. Tu peux aussi utiliser le bouton « Organiser » sur chaque page.</p>
-      <div class="row wrapf"><button class="btn" data-act="layEditAt" data-to="home/dash">Accueil</button><button class="btn" data-act="layEditAt" data-to="progress/summary">Progrès</button><button class="btn" data-act="layEditAt" data-to="library/home">Séances</button><button class="btn" data-act="layEditAt" data-to="profile/home">Profil</button></div>
-      ${tog(['showLayEdit', 'Afficher aussi le bouton ✏️ « Organiser » en haut des pages'])}
-      <button class="btn ghost" data-act="layReset" data-scope="all">Revenir à la mise en page de base partout</button></details>
-`;
+      ${st.lang === 'en' ? h`<label>Langue<select data-change="pref" name="lang"><option value="fr">Français</option><option value="en" selected>English (bêta : traduction partielle)</option></select></label>` : ''}</div>`;
+}
+/** Organiser mes écrans. */
+function vDLayout() {
+  const { tog } = prefs();
+  return h`<div class="card"><p class="small muted">Choisis les rubriques et leur ordre. Tu peux aussi utiliser le bouton « Organiser » sur chaque page.</p>
+      <div class="row wrapf" data-choice-group="layout-pages"><button class="btn" data-act="layEditAt" data-to="home/dash">Accueil</button><button class="btn" data-act="layEditAt" data-to="progress/summary">Progrès</button><button class="btn" data-act="layEditAt" data-to="library/home">Séances</button><button class="btn" data-act="layEditAt" data-to="profile/home">Profil</button></div></div>
+    <div class="card stack" data-choice-group="layout-options">${tog(['showLayEdit', 'Afficher aussi le bouton ✏️ « Organiser » en haut des pages'])}
+      <button class="btn ghost" data-act="layReset" data-scope="all">Revenir à la mise en page de base partout</button></div>`;
 }
 /** Accessibilité : réglages de CET appareil (et du compte s'il y en a un). Proposés aussi dès le premier écran. */
 export const A11Y = [['easy', '📖', 'Lecture facile', 'Police plus lisible, lignes plus espacées, pas d’italique'], ['big', '👆', 'Gros boutons', 'Boutons et cases plus grands, plus faciles à toucher'],
   ['contrast', '🔲', 'Contraste renforcé', 'Textes et bordures bien marqués'], ['cb', '🎨', 'Couleurs pour daltonisme', 'Bleu / orange au lieu de vert / rouge']];
 export function a11yCard(a = window.__sea.load()) {
   return h`<div class="card"><h3>Texte et accessibilité</h3>
-    <label>Taille du texte</label><div class="chips">${[['s', 'Petit'], ['m', 'Normal'], ['l', 'Grand'], ['xl', 'Très grand']].map(([v, l]) => chip(a.size === v, l, `data-act="a11ySize" data-v="${v}"`))}</div>
-    <div class="setmenu">${A11Y.map(([k, ic, t, d]) => h`<button class="setrow ${a[k] === 'on' ? 'on' : ''}" data-act="a11ySet" data-k="${k}" aria-pressed="${a[k] === 'on'}"><span class="sic" aria-hidden="true">${icon(k, ic)}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev" aria-hidden="true">${a[k] === 'on' ? '✓' : ''}</span></button>`)}</div>
+    <label>Taille du texte</label>${textSizeChips(a)}
+    ${a11yRows(a)}
     <p class="tiny muted">Au clavier : Tab pour avancer, Entrée pour valider, Échap pour fermer.</p></div>`;
 }
+/** Taille du texte (Affichage › Clair ou sombre et taille du texte, et la feuille d'accessibilité du premier écran). */
+const textSizeChips = (a) => h`<div class="chips" data-choice-group="size">${[['s', 'Petit'], ['m', 'Normal'], ['l', 'Grand'], ['xl', 'Très grand']].map(([v, l]) => chip(a.size === v, l, `data-act="a11ySize" data-v="${v}"`))}</div>`;
+/** Les 4 réglages d'accessibilité (Affichage › Accessibilité, et la feuille du premier écran). */
+const a11yRows = (a) => h`<div class="setmenu" data-choice-group="a11y">${A11Y.map(([k, ic, t, d]) => h`<button class="setrow ${a[k] === 'on' ? 'on' : ''}" data-act="a11ySet" data-k="${k}" aria-pressed="${a[k] === 'on'}"><span class="sic" aria-hidden="true">${icon(k, ic)}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev" aria-hidden="true">${a[k] === 'on' ? '✓' : ''}</span></button>`)}</div>`;
 function a11ySave(patch) {
   const a = { ...window.__sea.load(), ...patch, _t: Date.now(), _owner: S.user?.id || '' };
   window.__sea.save(a);
@@ -203,13 +228,13 @@ function vSession() {
   const { st, tog } = prefs();
   return h`
     <div class="card"><h3>▶ Pendant la séance</h3>
-      ${[['voice', '🗣️ Coach vocal : il annonce les séries, le repos et le décompte'], ['sound', '🔔 Bips pour les chronos'], ['vibration', '📳 Vibration à la fin du repos'], ['keepAwake', '💡 Garder l’écran allumé'], ['autoWarm', '🔥 Ajouter un échauffement de 5 min à mes séances'], ['bigMode', '🔠 Grand affichage (touche l’écran pour valider)']].map(tog)}
-      <div class="grid2"><label>Son des bips<select data-change="pref" name="soundStyle">${SOUND_STYLES.map(([v, l]) => h`<option value="${v}" ${st.soundStyle === v ? 'selected' : ''}>${l}</option>`)}</select></label>
+      <div data-choice-group="session-toggles">${[['voice', '🗣️ Coach vocal : il annonce les séries, le repos et le décompte'], ['sound', '🔔 Bips pour les chronos'], ['vibration', '📳 Vibration à la fin du repos'], ['keepAwake', '💡 Garder l’écran allumé'], ['autoWarm', '🔥 Ajouter un échauffement de 5 min à mes séances'], ['bigMode', '🔠 Grand affichage (touche l’écran pour valider)']].map(tog)}</div>
+      <div data-choice-group="session-sound"><div class="grid2"><label>Son des bips<select data-change="pref" name="soundStyle">${SOUND_STYLES.map(([v, l]) => h`<option value="${v}" ${st.soundStyle === v ? 'selected' : ''}>${l}</option>`)}</select></label>
       <label>Volume<input type="range" data-change="pref" name="volume" min="0" max="100" step="10" value="${st.volume ?? 60}"></label></div>
-      <button class="btn sm" data-act="soundTest">🔔 Écouter</button>
-      <div class="grid2"><label>Repos par défaut<span class="unitbox"><input type="number" inputmode="numeric" data-change="pref" name="defaultRest" min="0" max="600" value="${st.defaultRest ?? 60}"><em>secondes</em></span></label>
+      <button class="btn sm" data-act="soundTest">🔔 Écouter</button></div>
+      <div class="grid2" data-choice-group="session-defaults"><label>Repos par défaut<span class="unitbox"><input type="number" inputmode="numeric" data-change="pref" name="defaultRest" min="0" max="600" value="${st.defaultRest ?? 60}"><em>secondes</em></span></label>
       <label>Durée de séance habituelle<span class="unitbox"><input type="number" inputmode="numeric" data-change="pref" name="defaultMinutes" min="5" max="300" value="${st.defaultMinutes ?? 30}"><em>min</em></span></label></div>
-      <details class="how mini"><summary>Options avancées</summary>${[['handsFree', 'Mode mains libres (commandes vocales)'], ['autoBase', 'Proposer d’utiliser mes valeurs réalisées comme nouvelle base']].map(tog)}</details></div>
+      <details class="how mini" data-choice-group="session-advanced"><summary>Options avancées</summary>${[['handsFree', 'Mode mains libres (commandes vocales)'], ['autoBase', 'Proposer d’utiliser mes valeurs réalisées comme nouvelle base']].map(tog)}</details></div>
 `;
 }
 ACT.setupAgain = (el) => openSetup(el.dataset.id);
@@ -229,7 +254,8 @@ CHG.pref = (el) => { S.settings[el.name] = el.type === 'checkbox' ? el.checked :
 function vNotifs() {
   const st = S.settings;
   return h`${remindersCard()}
-    <button type="button" class="card spotlink" data-act="goSpot" data-to="settings/display" data-spot="#notification-icons"><span class="sic">🖼️</span><span class="grow"><b>Icône et image des notifications</b><small>Elles se changent dans Paramètres › Affichage, avec l’icône de l’app : touche ici pour y aller.</small></span><span class="chev">›</span></button>
+    ${/* Rangement n° 2 (17/12) : ce lien menait à Affichage, où l'icône des notifications n'est plus (elle se choisit dans
+       Administration, la même pour tous). Il mène maintenant aux essais d'icônes, et seulement pour les administrateurs. */ ''}${S.user?.isAdmin ? h`<button type="button" class="card spotlink" data-act="goSpot" data-to="settings/icons" data-spot="#notification-icons"><span class="sic">🖼️</span><span class="grow"><b>Icône et image des notifications</b><small>Administration : essais d’icônes, pour toi seul. Touche ici pour y aller.</small></span><span class="chev">›</span></button>` : ''}
     <div class="card"><h3>🎵 Son dans l’app</h3><p class="small muted">Joué quand de nouvelles notifications arrivent pendant que l’app est ouverte. Le son des notifications du téléphone, lui, se règle dans les réglages du téléphone.</p>
       <div class="row"><select data-change="pref" name="notifSound" class="grow" aria-label="Son des notifications dans l’app">${[['aucun', 'Aucun'], ...SOUND_STYLES].map(([v, l]) => h`<option value="${v}" ${(st.notifSound || 'doux') === v ? 'selected' : ''}>${l}</option>`)}</select><button class="btn sm" data-act="notifSoundTest">Écouter</button></div></div>
     <button class="btn" data-act="notifOpen">🔔 Ouvrir mes notifications</button>`;

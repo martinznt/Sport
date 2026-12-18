@@ -22,7 +22,7 @@ try {
   await step('nouveau compte : interface simple par défaut',async()=>{
     await p.goto(srv.base);await p.click('[data-act=authPick][data-id=register]');await p.fill('input[name=username]','SimpleAgendaMobileCompte');await p.fill('input[name=password]','motdepasse1');await p.click('button[type=submit]');await p.waitForSelector('nav.tabs');
     await p.evaluate(async()=>{const m=await import('/state.js');m.putItem('config','main',{tourDone:true,asked:['acts','place','minutes','perWeek','goal','avoid']});});
-    await p.click('[data-act=setupSkip]');await p.waitForSelector('[data-act=expressOpen]');assert.equal(await p.locator('html').getAttribute('data-interface'),'simple');
+    await p.click('[data-act=setupSkip]');await p.waitForSelector('[data-home-block=create] [data-act=newChoose]');/* rangement n° 2 : « Décrire mon envie » est dans ce choix */await p.click('[data-home-block=create] [data-act=newChoose]');await p.waitForSelector('#sheet [data-act=expressOpen]');await p.evaluate(async()=>(await import('/ui.js')).closeSheet());assert.equal(await p.locator('html').getAttribute('data-interface'),'simple');
   });
   await step('paramètres en un toucher : six rubriques et plus aucun choix d’interface (8.35)',async()=>{
     await p.getByRole('button',{name:'Paramètres',exact:true}).click();
@@ -35,14 +35,15 @@ try {
     assert.equal((await api('/api/auth/me')).user.isAdmin,false);await p.click('nav [data-id=settings]');await p.waitForSelector('.setmain:not([hidden])');
   });
   await step('affichage : une seule taille du texte, couleurs facultatives et recherche précise',async()=>{
-    await p.click('[data-act=setSub][data-id=display]');await p.waitForSelector('[data-act=a11ySize]');assert.equal(await p.locator('[data-act=interfaceSet]').count(),0);
+    await p.click('[data-act=setSub][data-id=display]');await p.click('[data-act=setSub][data-id=dTheme]');await p.waitForSelector('[data-act=a11ySize]');assert.equal(await p.locator('[data-act=interfaceSet]').count(),0);
     assert.equal((await p.locator('main').innerText()).match(/Taille du texte/g)?.length,1);
     assert.equal(await p.locator('[data-act=a11ySize]').count(),4);
-    assert.equal(await p.locator('[data-act=appearColor]').first().isVisible(),true,'11/12 : couleurs visibles directement dans Affichage');assert.equal(await p.locator('[data-k=density]').first().isVisible(),false,'espacement replié');
+    assert.equal(await p.locator('[data-k=density]').count(),0,'rangement n° 2 : l’espacement est dans Accessibilité, pas ici');
     await p.click('[data-act=a11ySize][data-v=l]');assert.equal(await p.locator('html').getAttribute('data-size'),'l');
     await p.click('[data-act=a11ySize][data-v=m]');
+    await p.click('[data-act=setSub][data-id=display]');await p.click('[data-act=setSub][data-id=dColors]');await p.waitForSelector('main h1:has-text("Couleurs et ambiance")');assert.equal(await p.locator('[data-act=appearColor]').first().isVisible(),true,'11/12 : couleurs visibles directement, sans rien déplier (rubrique Couleurs et ambiance)');
     await p.click('nav [data-id=settings]');await p.fill('[data-input=setFind]','espacement');await p.click('#setfindres [data-act=findGo]');
-    await p.waitForSelector('[data-k=density].found');assert.ok(await p.locator('[data-act=appearColor]').first().isVisible());
+    await p.waitForSelector('[data-k=density].found');assert.match(await p.locator('main h1').innerText(),/Accessibilité/,'la recherche ouvre la bonne rubrique');
     await p.click('nav [data-id=settings]');await p.fill('[data-input=setFind]','gros boutons');await p.click('#setfindres [data-act=findGo]');
     await p.waitForSelector('[data-act=a11ySet][data-k=big].found');await p.click('[data-act=a11ySet][data-k=big]');
     assert.equal(await p.locator('html').getAttribute('data-big'),'on');await p.click('[data-act=a11ySet][data-k=big]');
@@ -56,7 +57,7 @@ try {
     for(const [width,height] of [[320,568],[390,844],[1280,900]]) {
       await p.setViewportSize({width,height});
       for(const mode of ['dark','light']) {
-        await p.click('nav [data-id=settings]');await p.click('[data-act=setSub][data-id=display]');await p.click(`[data-act=appear][data-k=mode][data-v=${mode}]`);await p.click('nav [data-id=settings]');await p.click('[data-act=setSub][data-id=account]');await p.waitForSelector('[data-act=chpass]');
+        await p.click('nav [data-id=settings]');await p.click('[data-act=setSub][data-id=display]');await p.click('[data-act=setSub][data-id=dTheme]');await p.click(`[data-act=appear][data-k=mode][data-v=${mode}]`);await p.click('nav [data-id=settings]');await p.click('[data-act=setSub][data-id=account]');await p.waitForSelector('[data-act=chpass]');
         const noOverflow=async state=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${width}px ${mode}, ${state}`);
         await noOverflow('Mon compte');
         assert.equal(await p.locator('.set-account-name').innerText(),'👤 SimpleAgendaMobileCompte');
@@ -67,7 +68,7 @@ try {
         await p.screenshot({path:`/tmp/escalade-settings-${width}-${mode}.png`,fullPage:true});
       }
     }
-    await p.setViewportSize({width:390,height:844});await p.click('nav [data-id=settings]');await p.click('[data-act=setSub][data-id=display]');
+    await p.setViewportSize({width:390,height:844});await p.click('nav [data-id=settings]');await p.click('[data-act=setSub][data-id=display]');await p.click('[data-act=setSub][data-id=dTheme]');
     await p.click('[data-act=appear][data-k=mode][data-v=light]');assert.equal(await p.locator('html').getAttribute('data-mode'),'light');
     await p.screenshot({path:'/tmp/escalade-display-light.png',fullPage:true});
     await p.click('[data-act=appear][data-k=mode][data-v=dark]');
@@ -124,7 +125,7 @@ try {
     await p.click(`[data-act=memorySet][data-k="${key}"][data-v=evite]`);await poll(()=>p.evaluate(async key=>(await import('/state.js')).ctx().prefs[key]?.value==='evite',key));assert.match(await p.locator('main').innerText(),/Ton choix : à éviter/);
   });
   await step('Express utilise le créateur existant et conserve l’accès aux détails',async()=>{
-    await p.click('nav [data-id=home]');await p.click('[data-act=expressOpen]');await p.fill('[data-submit=expressCreate] [name=text]','20 min gainage');await p.click('[data-submit=expressCreate] button[type=submit]');await p.waitForSelector('[data-act=cpGenerate]');assert.ok(await p.locator('[data-act=cpStepTo]').count());
+    await p.click('nav [data-id=home]');await p.click('[data-home-block=create] [data-act=newChoose]');await p.click('#sheet [data-act=expressOpen]');await p.fill('[data-submit=expressCreate] [name=text]','20 min gainage');await p.click('[data-submit=expressCreate] button[type=submit]');await p.waitForSelector('[data-act=cpGenerate]');assert.ok(await p.locator('[data-act=cpStepTo]').count());
     assert.equal(await p.evaluate(async()=>(await import('/state.js')).S.cp.minutes),20);
   });
   await step('séance Express : générer, exécuter et répondre au questionnaire court',async()=>{
@@ -136,7 +137,7 @@ try {
   });
   // 11/12 soir : « Sport et durée » (doublon de « Créer une séance ») est retiré ; sport, lieu et durée sont maintenant visibles dans « Décrire mon envie ».
   await step('création guidée : sport et durée choisis sans rien déplier, puis le même créateur',async()=>{
-    await p.click('nav [data-id=home]');assert.equal(await p.locator('[data-act=guidedOpen]').count(),0,'plus de doublon « Sport et durée »');await p.click('[data-act=expressOpen]');assert.ok(await p.locator('[data-submit=expressCreate] [name=sport]').isVisible(),'sport visible sans déplier');await p.selectOption('[data-submit=expressCreate] [name=sport]','conditioning');await p.fill('[data-submit=expressCreate] [name=minutes]','12');await p.click('[data-submit=expressCreate] button[type=submit]');await p.waitForSelector('[data-act=cpGenerate]');assert.equal(await p.evaluate(async()=>(await import('/state.js')).S.cp.minutes),12);
+    await p.click('nav [data-id=home]');assert.equal(await p.locator('[data-act=guidedOpen]').count(),0,'plus de doublon « Sport et durée »');await p.click('[data-home-block=create] [data-act=newChoose]');await p.click('#sheet [data-act=expressOpen]');assert.ok(await p.locator('[data-submit=expressCreate] [name=sport]').isVisible(),'sport visible sans déplier');await p.selectOption('[data-submit=expressCreate] [name=sport]','conditioning');await p.fill('[data-submit=expressCreate] [name=minutes]','12');await p.click('[data-submit=expressCreate] button[type=submit]');await p.waitForSelector('[data-act=cpGenerate]');assert.equal(await p.evaluate(async()=>(await import('/state.js')).S.cp.minutes),12);
   });
   await step('activité libre : associer une séance générée à une seule occurrence',async()=>{
     await p.click('[data-act=cpGenerate]');await p.waitForSelector('[data-act=cpSave]');await p.click('[data-act=cpSave]');await p.waitForSelector('input[data-change=sName]');const sessionId=await p.evaluate(async()=>(await import('/state.js')).S.seances.items[0].id);
@@ -146,7 +147,11 @@ try {
   });
   await step('bilan hors ligne : fermeture, réouverture et synchronisation sans doublon',async()=>{
     await p.click('nav [data-id=home]');await poll(()=>p.evaluate(async()=>!!(await navigator.serviceWorker.ready).active));
-    await ctx.setOffline(true);await p.click('[data-act=quickLog]:not([data-id]),[data-act=quickLog][data-id=""]');await p.fill('[name=minutes-0]','15');await p.selectOption('[name=activity-0]','running');await p.click('[data-submit=quickSave] button[type=submit]');await p.reload();await p.waitForSelector('nav.tabs');assert.equal(await p.locator('html').getAttribute('data-interface'),'simple');
+    // 18/12 : le vendredi (heure de Paris), la séance prévue mardi et vendredi tombe aujourd'hui ; l'accueil montre alors son
+    // « bilan rapide » à elle, et le bilan libre se fait depuis la journée d'aujourd'hui dans l'agenda (même formulaire).
+    const free='[data-act=quickLog]:not([data-id]),[data-act=quickLog][data-id=""]';
+    if(!(await p.locator(free).count())){await p.evaluate(()=>location.hash='#/home/cal');await p.waitForSelector('.cal');await openDay(today);await p.waitForSelector(free);}
+    await ctx.setOffline(true);await p.click(free);await p.fill('[name=minutes-0]','15');await p.selectOption('[name=activity-0]','running');await p.click('[data-submit=quickSave] button[type=submit]');await p.reload();await p.waitForSelector('nav.tabs');assert.equal(await p.locator('html').getAttribute('data-interface'),'simple');
     await p.waitForFunction(async()=>(await import('/state.js')).S.loaded);
     const local=await p.evaluate(async()=>{const {S}=await import('/state.js');return S.history.length;});assert.equal(local,4);await ctx.setOffline(false);await p.evaluate(async()=>{const {syncAll}=await import('/state.js');await syncAll();});await poll(async()=>(await api('/api/history')).history.length===4);await p.reload();await p.waitForSelector('nav.tabs');assert.equal((await api('/api/history')).history.length,4);
     assert.equal(await p.evaluate(async()=>{const {ctx}=await import('/state.js'),{exKey}=await import('/shared.js');return ctx().prefs[exKey('Tractions')]?.value;}),'evite');

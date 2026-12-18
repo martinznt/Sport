@@ -25,18 +25,23 @@ const quit = async () => {
   if (await page.locator('#player [data-act=pDiscard]').count()) { await page.click('#player [data-act=pDiscard]'); await page.waitForSelector('#dialog.open [data-dlg="1"]'); await page.click('#dialog.open [data-dlg="1"]'); }
   await page.waitForSelector('#player:not(.open)', { state: 'attached' });
 };
+// Rangement n° 2 (17/12) : la séance express est dans « ＋ Créer une séance » › Vite (même carte, dans la feuille).
+const openExpress = async () => {
+  await page.waitForSelector('#main [data-home-block=create] [data-act=newChoose]'); await page.click('#main [data-home-block=create] [data-act=newChoose]');
+  await page.click('#sheet [data-create-choice][data-act=xpChoose]'); await page.waitForSelector('#sheet .express [data-act=xpSport]');
+};
 try {
   await page.goto(srv.base); await page.click('[data-act=authPick][data-id=login]'); await page.fill('[name=username]', 'Express'); await page.fill('[name=password]', 'motdepasse1'); await page.click('form[data-submit=login] button[type=submit]');
   await page.waitForSelector('nav.tabs'); await page.waitForFunction(async () => { const { S } = await import('/state.js'); return S.loaded && S.sync === 'ok'; });
-  await step('accueil : la carte express montre seulement mes sports v1, en gros boutons, sans débordement', async () => {
-    await page.waitForSelector('#main .express [data-act=xpSport]');
-    const ids = await page.locator('#main .express [data-act=xpSport]').evaluateAll((b) => b.map((x) => x.dataset.id));
+  await step('« Créer une séance › Vite › Séance express » : la carte express montre seulement mes sports v1, en gros boutons, sans débordement', async () => {
+    await openExpress();
+    const ids = await page.locator('#sheet .express [data-act=xpSport]').evaluateAll((b) => b.map((x) => x.dataset.id));
     assert.deepEqual(ids.sort(), ['running', 'strength']);
-    for (const box of await page.locator('#main .express [data-act=xpSport]').evaluateAll((b) => b.map((x) => x.getBoundingClientRect().height))) assert.ok(box >= 44, `bouton ${box}px`);
+    for (const box of await page.locator('#sheet .express [data-act=xpSport]').evaluateAll((b) => b.map((x) => x.getBoundingClientRect().height))) assert.ok(box >= 44, `bouton ${box}px`);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'rien ne dépasse à 360 px');
   });
   await step('2 touchers : sport puis « Commencer » → la séance démarre (préparée sans IA)', async () => {
-    await page.click('#main .express [data-act=xpSport][data-id=running]');
+    await page.click('#sheet .express [data-act=xpSport][data-id=running]');
     await page.waitForSelector('[data-act=xpGo]'); assert.match(await page.locator('[data-act=xpGo]').innerText(), /Commencer · \d+ min/);
     assert.ok((await page.locator('[data-act=xpGo]').boundingBox()).height >= 44);
     await page.click('[data-act=xpSet][data-k=minutes][data-v="60"]'); assert.match(await page.locator('[data-act=xpGo]').innerText(), /60 min/);
@@ -45,15 +50,15 @@ try {
     await quit();
   });
   await step('la durée choisie est retenue pour la fois suivante', async () => {
-    await page.evaluate(() => { location.hash = '#/home'; }); await page.waitForSelector('#main .express [data-act=xpSport][data-id=running]');
-    await page.click('#main .express [data-act=xpSport][data-id=running]'); await page.waitForSelector('[data-act=xpGo]');
+    await page.evaluate(() => { location.hash = '#/home'; }); await openExpress();
+    await page.click('#sheet .express [data-act=xpSport][data-id=running]'); await page.waitForSelector('[data-act=xpGo]');
     assert.match(await page.locator('[data-act=xpGo]').innerText(), /60 min/);
     assert.equal(await page.locator('[data-act=xpRedo]').count(), 0, 'pas de « refaire » sans course passée');
     await page.keyboard.press('Escape');
   });
   await step('« Refaire ma dernière séance » relance la muscu du lundi', async () => {
-    await page.evaluate(() => { location.hash = '#/home'; }); await page.waitForSelector('#main .express [data-act=xpSport][data-id=strength]');
-    await page.click('#main .express [data-act=xpSport][data-id=strength]'); await page.waitForSelector('[data-act=xpRedo]');
+    await page.evaluate(() => { location.hash = '#/home'; }); await openExpress();
+    await page.click('#sheet .express [data-act=xpSport][data-id=strength]'); await page.waitForSelector('[data-act=xpRedo]');
     assert.match(await page.locator('[data-act=xpRedo]').innerText(), /Muscu du lundi/);
     await page.click('[data-act=xpRedo]'); await page.waitForSelector('#player.open');
     assert.match(await page.locator('#player').innerText(), /Squat/);

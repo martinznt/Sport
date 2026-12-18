@@ -1,3 +1,20 @@
+# Point d'arrêt — rangement n° 2, étape 2 (session CC-S, branche claude/verif-sport-rangement2-etape2)
+
+```
+Date : 18/12, vers 1 h 40 (Paris)
+Fait (V, lancé) : Affichage en 6 rubriques, Mon corps en 5 rubriques, version 8.53.0. Nouveau test
+  tests/rangement2-etape2-e2e.mjs (rouge sur main, vert ici : 8 étapes). npm run check et npm test : OK.
+  Toute la suite npm run test:e2e : code 0 (18/12, environ 20 min).
+  Tests adaptés à la nouvelle place des réglages (mêmes vérifications) : e2e, choices, experience, help-units, tint,
+  verif-lot1, verif-lot4, verif-lot7.
+  experience-e2e échouait aussi sur main le vendredi (heure de Paris) : corrigé dans le test (V).
+Questions et choix par défaut : docs/verification/QUESTIONS_MARTIN.md (partie « Étape 2 »).
+Prochaine action exacte : attendre la CI verte sur le dernier commit de la demande « ✅ À FUSIONNER — Rangement n° 2,
+  étape 2 (8.53.0) » ; si main change, la fusionner dans la branche, relancer les tests, pousser. Ne rien fusionner dans main.
+```
+
+---
+
 # Point d'arrêt — relecture de nuit (branche claude/verif-relecture-nuit)
 
 ```
@@ -139,3 +156,29 @@ Note : cette section est AJOUTÉE à la fin du fichier ; je n'ai ni lu ni modifi
 - Questions pour Martin : 1) trois portes vers l'aide (N-01), est-ce que ça va ? 2) écrire « Assistant » à côté de 💬 (N-04) ? 3) autoriser l'hôte du site dans l'environnement, pour un contrôle en ligne ?
 
 ### MISSION V8 TERMINÉE (17/12, vers 12 h 20). Reprise suivante : ne rien faire.
+
+---
+
+# Point d'arrêt — Rangement n° 2, étape 1 (session CC-S)
+
+```
+Date et heure : 2026-12-17, vers 18 h 30 (Paris)
+Mission (fil « Vérifier le site Sport », 17/12 18 h 10, plan RANGEMENT_2.md validé par Martin : « oui c bien ») :
+  étape 1 seulement : §3.1 UN bouton « ＋ Créer une séance » (Accueil, Séances, Journal), même choix en 4 groupes ;
+  §3.2 Accueil ≤ 7 blocs ; doublons du §4 sur ces écrans ; tests §5. NE PAS toucher au §3.7. UNE demande « ✅ À FUSIONNER ».
+Branche : claude/verif-sport-rangement2 (worktree /home/user/sport-r2), main incluse.
+Fait : choix en 4 groupes (views-library.js CREATE_GROUPS, ACT.newChoose) ; express dans Vite (ACT.xpChoose) ;
+  bouton dans Séances, Mes séances, Journal ; accueil simple en 7 blocs (views-home.js simpleHome) ; anciens noms remplacés
+  (assistant, menu, recherche, aide, premiers pas). Test tests/rangement2-creer-e2e.mjs : rouge sur l'ancien code, vert (V).
+  npm run check et tous les *.test.mjs : code 0 (V).
+Tests navigateur adaptés (sans rien affaiblir : chaque test vérifie toujours la même chose par le nouveau chemin) :
+  express-e2e, ergonomie-e2e, experience-e2e, e2e.mjs (l. 443, 468, 1185, 1195, 1271) ; visite guidée (tour.js) ;
+  version 8.51.0 (4 endroits) + nouveauté ; rangement2-creer-e2e ajouté à test:e2e. check et npm test : code 0 (V).
+FINI : main (n° 53) fusionnée, version 8.52.0 ; suite complète npm run test:e2e : code 0 (17 min, V) ; demande
+  https://github.com/martinznt/Sport/pull/54 « ✅ À FUSIONNER », contrôles GitHub verts sur 32c5972 (V).
+Prochaine action exacte : RIEN. Le fil fusionne. Si une correction est demandée : l'ajouter à la n° 54, refaire
+  npm test, les tests navigateur liés et la suite complète. Questions : docs/verification/QUESTIONS_MARTIN.md.
+Choix prudents : « 📂 Une de mes séances » ajouté au groupe « Partir d'une séance » (il était dans l'ancien choix : rien
+  supprimé) ; carte « Pour commencer » : une seule à la fois (bienvenue > premiers pas > installer > petite question), les
+  autres restent dans « Tout l'accueil » ; « Mes raccourcis » = Mes séances, Planning, Progrès, Chrono.
+```

@@ -39,7 +39,7 @@ export const FEATURES = {
   },
   // 8.29 : la Bibliothèque et le Profil se personnalisent aussi (ordre, masquer, couleur), pas seulement leurs icônes.
   library: {
-    search: F('Recherche', ['icon']), newbtn: F('Bouton « ＋ Nouvelle séance »', ['big'], { ic: '＋' }), draft: F('Séance en cours de création', ['big'], { ic: '📝' }),
+    search: F('Recherche', ['icon']), newbtn: F('Bouton « ＋ Créer une séance »', ['big'], { ic: '＋' }), draft: F('Séance en cours de création', ['big'], { ic: '📝' }),
     'r-seances': F('Mes séances', ['big'], { row: 1, ic: '📋' }), 'r-gym': F('Ma salle de sport', ['big'], { row: 1, ic: '🏋️' }), 'r-stretch': F('Étirements', ['big'], { row: 1, ic: '🧘' }), 'r-catalog': F('Carnet de séances', ['big'], { row: 1, ic: '📖' }),
     'r-exercises': F('Exercices', ['big'], { row: 1, ic: '💪' }), 'r-common': F('Séances partagées', ['big'], { row: 1, ic: '🌍' }), 'r-phases': F('Mes phases', ['big'], { row: 1, ic: '🧩' }), 'r-search': F('Chercher une séance ou un exercice', ['big'], { row: 1, ic: '🔍' }),
     gen: F('Séance du jour', ['icon']), timer: F('Chrono', ['icon']), notif: F('Notifications', ['icon']), all: F('Toutes les fonctions', ['icon']), coach: F('Assistant', ['icon']),
@@ -254,7 +254,7 @@ ACT.layResetAll = async () => {
 
 /* ───────── Toutes les fonctions, triées ───────── */
 const ALL = [
-  ['S’entraîner', [['✨', 'Créer une séance', 'cpResume'], ['📚', 'Mes séances', 'goLib'], ['🔀', 'Fusionner des séances', 'mergeOpen'], ['📖', 'Carnet de séances', 'allGo', 'library/catalog'], ['⏱', 'Chrono (EMOM, AMRAP, Tabata…)', 'timerOpen'], ['👥', 'Séance à deux', 'duoJoinAsk'], ['💬', 'Assistant (questions, exercices avec tes mots)', 'coachOpen']]],
+  ['S’entraîner', [['＋', 'Créer une séance', 'newChoose'], ['📚', 'Mes séances', 'goLib'], ['🔀', 'Fusionner des séances', 'mergeOpen'], ['📖', 'Carnet de séances', 'allGo', 'library/catalog'], ['⏱', 'Chrono (EMOM, AMRAP, Tabata…)', 'timerOpen'], ['👥', 'Séance à deux', 'duoJoinAsk'], ['💬', 'Assistant (questions, exercices avec tes mots)', 'coachOpen']]],
   ['Escalade', [['🧗', 'Carnet (blocs, voies)', 'goCarnet'], ['📌', 'Projets (dans Objectifs)', 'goProjects'], ['✋', 'Test de doigts (Records et mesures)', 'allGo', 'progress/records']]],
   ['Suivre mes progrès', [['📈', 'Résumé', 'goProgressTop'], ['📝', 'Journal (séances, blocs, notes)', 'allGo', 'progress/journal'], ['🏆', 'Records et mesures', 'allGo', 'progress/records'], ['🔎', 'Mon analyse', 'allGo', 'progress/analyse']]],
   ['Planifier', [['📅', 'Planning (calendrier, programme, rappels)', 'topCal'], ['🔔', 'Notifications', 'notifOpen']]],

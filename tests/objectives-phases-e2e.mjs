@@ -20,8 +20,10 @@ try {
       S.settings.interfaceMode=mode;saveSettings();S.setup=null;(await import('/ui.js')).closeSheet();await syncAll();go('home');
     },mode);
     if(mode==='advanced')await p.locator('nav.tabs [data-id=library]').click();
-    await p.getByRole('button',{name:'Créer une séance',exact:true}).waitFor();
-    await p.getByRole('button',{name:'Créer une séance',exact:true}).click();
+    // Rangement n° 2 (17/12) : un seul bouton « ＋ Créer une séance », puis « Pas à pas » dans son choix.
+    await p.getByRole('button',{name:'＋ Créer une séance',exact:true}).waitFor();
+    await p.getByRole('button',{name:'＋ Créer une séance',exact:true}).click();
+    await p.click('#sheet [data-act=cpNew]');
     await p.waitForSelector('.steps');
     const state=()=>p.evaluate(async()=>JSON.parse(JSON.stringify((await import('/state.js')).S.cp)));
     const click=async selector=>{
@@ -74,7 +76,7 @@ try {
       // Le bouton principal reprend directement le brouillon, sans changer les choix ni l'interface.
       const preserved=await state();
       await p.locator(`nav.tabs [data-id=${mode==='simple'?'home':'library'}]`).click();
-      await p.getByRole('button',{name:'Créer une séance',exact:true}).click();await p.waitForSelector('.steps');
+      await p.getByRole('button',{name:'＋ Créer une séance',exact:true}).click();await p.click('#sheet .create-choice > [data-act=cpResume]');await p.waitForSelector('.steps');
       assert.deepEqual((await state()).parts,preserved.parts);assert.equal((await state()).aims[1].when,'end');
       assert.equal(await p.locator('html').getAttribute('data-interface'),mode);
     });

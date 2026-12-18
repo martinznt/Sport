@@ -17,7 +17,7 @@ try {
   await page.evaluate(async () => { const { S, putItem, saveSettings } = await import('/state.js'); putItem('config', 'main', { setupDone: true, tourDone: true, asked: ['acts', 'place', 'minutes', 'perWeek', 'goal', 'avoid'] }); S.settings.onboarded = true; S.settings.units = 'imperial'; saveSettings(); (await import('/ui.js')).closeSheet(); });
   const body = () => page.evaluate(async () => (await import('/state.js')).item('config', 'body') || {});
   await step('N-02 : « Livres et miles » → Mon corps demande le poids en lb et la taille en pouces', async () => {
-    await page.evaluate(async () => { const { go } = await import('/state.js'); go('profile', 'body'); });
+    await page.evaluate(async () => { const { go } = await import('/state.js'); go('profile', 'bMeasures'); }); // 8.53.0 : poids et taille dans « Mes mesures »
     await page.waitForSelector('input[data-change=bodyIn][data-k=weight]');
     const unit = async (k) => (await page.locator(`input[data-k=${k}] + em`).innerText()).trim();
     assert.equal(await unit('weight'), 'lb'); assert.equal(await unit('height'), 'po');
