@@ -244,6 +244,7 @@ await step('recherche 🔍 dans toute l’app, et recherche limitée aux paramè
 await step('séances prêtes : filtres, tri pour toi, sources consultables, lancer / garder ; top exercices', async () => {
   await a.tab('library'); await a.sub('libSub', 'catalog'); await A.waitForSelector('[data-act=catView]');
   await a.click('[data-act=catView][data-id=rank]'); await A.waitForSelector('.catcard'); // vue « Pour toi d’abord »
+  await a.click('[data-act=catFToggle]'); // 8.54.0 : les filtres sont fermés au départ
   await a.click('[data-act=catEq]'); // tout afficher, même sans le matériel
   await a.click('[data-act=catF][data-k=sport][data-v=running]'); assert.match(await a.text('main'), /Fractionné 4 × 4 min/);
   await A.locator('.catcard', { hasText: 'Fractionné 4 × 4 min' }).click(); await A.waitForSelector('.catd .srcbadge');
@@ -581,7 +582,10 @@ await step('chaque séance et chaque exercice : c’est quoi, à quoi ça sert, 
   await A.locator('#main .item.ex button.linkish[data-act=exInfo]').nth(1).click(); await A.waitForSelector('#sheet .brief');
   assert.match(await a.text('#sheet .brief'), /C’est quoi \?[\s\S]*À quoi ça sert \?[\s\S]*Pourquoi ici \?/);
   await A.keyboard.press('Escape');
-  await a.sub('libSub', 'catalog'); await A.locator('[data-act=catOpen]').first().click(); await A.waitForSelector('#sheet .brief');
+  await a.sub('libSub', 'catalog'); await A.waitForSelector('[data-act=catView]');
+  if (await a.count('[data-act=catPick][data-k=sport][data-v=""]')) await a.click('[data-act=catPick][data-k=sport][data-v=""]'); 
+  if (await a.count('[data-act=catPick][data-k=sport]')) { await a.click('[data-act=catPick][data-k=sport][data-v=climbing]'); await a.click('[data-act=catPick][data-k=level][data-v=all]'); } // 8.54.0 : sport puis niveau
+  await A.locator('[data-act=catOpen]').first().click(); await A.waitForSelector('#sheet .brief');
   assert.match(await a.text('#sheet .brief'), /Pourquoi \?/); await A.locator('#sheet [data-act=catExInfo]').first().click();
   await A.waitForSelector('#sheet .brief:has-text("Pourquoi ici")'); await A.keyboard.press('Escape');
 });
@@ -764,10 +768,13 @@ await step('8.29 : silhouette — forme en V choisie → carte « Ma silhouette 
 });
 await step('8.30 : visite de la page (reste sur la page, chaque partie expliquée) ; carnet par sport et niveau ; calisthenics', async () => {
   await a.tab('library'); await a.sub('libSub', 'catalog'); await A.waitForSelector('[data-act=catView]'); await a.click('[data-act=catView][data-id=book]');
+  if (!(await a.count('[data-act=catEq], [data-act=catNoEq]'))) await a.click('[data-act=catFToggle]'); // 8.54.0 : filtres fermés au départ
   if (await a.count('[data-act=catEq].on')) await a.click('[data-act=catEq]'); // tout le carnet, même sans le matériel
+  // 8.54.0 (rangement n° 2) : le carnet demande d'abord le sport, puis le niveau.
+  if (await a.count('[data-act=catPick][data-k=sport][data-v=""]')) await a.click('[data-act=catPick][data-k=sport][data-v=""]'); await a.click('[data-act=catPick][data-k=sport][data-v=calisthenics]'); await a.click('[data-act=catPick][data-k=level][data-v=all]');
   const t = await a.text('#main'); assert.match(t, /🤸 Calisthenics[\s\S]*🌱 Débutant[\s\S]*🌿 Intermédiaire[\s\S]*🌳 Avancé/); assert.match(t, /Vers le muscle-up/);
-  await a.click('[data-act=catF][data-k=level][data-v="2"]'); const t2 = await a.text('#main');
-  assert.doesNotMatch(t2, /🌱 Débutant ·/); assert.match(t2, /Bloc à la limite/); await a.click('[data-act=catF][data-k=level][data-v="2"]');
+  await a.click('[data-act=catPick][data-k=sport][data-v=""]'); await a.click('[data-act=catPick][data-k=sport][data-v=climbing]'); await a.click('[data-act=catPick][data-k=level][data-v="2"]'); const t2 = await a.text('#main');
+  assert.doesNotMatch(t2, /🌱 Débutant ·/); assert.match(t2, /Bloc à la limite/); await a.click('[data-act=catPick][data-k=sport][data-v=""]');
   await a.click('[data-act=pageTour]'); await A.waitForSelector('#tour .tour-bubble'); assert.match(await a.text('#tour'), /Le carnet de séances/);
   const total = Number((await a.text('#tour .tour-step')).split('/')[1]); assert.ok(total >= 4, `${total} étapes`);
   for (let k = 1; k < total; k++) await a.click('#tour [data-act=tourNext]');
@@ -937,7 +944,9 @@ console.log('Administrateur');
 const ctxC = await newCtx(); const C = await ctxC.newPage(); watch(C, 'C'); cur = C; const c = H(C);
 await step('8.30 : séance à plusieurs (code, une poutre pour deux, l’organisateur lance pour tous, chacun son rôle) ; QR code pour partager l’app', async () => {
   await a.tab('library'); await a.sub('libSub', 'catalog'); await A.waitForSelector('[data-act=catView]'); await a.click('[data-act=catView][data-id=book]');
+  if (!(await a.count('[data-act=catEq], [data-act=catNoEq]'))) await a.click('[data-act=catFToggle]'); // 8.54.0 : filtres fermés au départ
   if (await a.count('[data-act=catEq].on')) await a.click('[data-act=catEq]');
+  if (await a.count('[data-act=catPick][data-k=sport][data-v=""]')) await a.click('[data-act=catPick][data-k=sport][data-v=""]'); await a.click('[data-act=catPick][data-k=sport][data-v=climbing]'); await a.click('[data-act=catPick][data-k=level][data-v=all]'); // 8.54.0 : sport puis niveau
   await A.locator('[data-act=catOpen]', { hasText: 'Suspensions 7/3' }).first().click(); await A.waitForSelector('#sheet [data-act=groupNew]');
   await a.click('#sheet [data-act=groupNew]'); await A.waitForSelector('#grp .duocode');
   const code = (await a.text('#grp .duocode')).trim(); assert.match(code, /^[A-HJ-NP-Z2-9]{6}$/);

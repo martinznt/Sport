@@ -60,7 +60,7 @@ try {
     assert.equal(await p.locator('#main details').count(), 0);
     assert.ok(await p.locator('#main [data-act=newChoose]').isVisible());
     for (const id of ['seances', 'gym', 'catalog', 'stretch', 'common', 'exercises', 'search']) assert.ok(await p.locator(`#main [data-act=libSub][data-id=${id}]`).isVisible(), id);
-    assert.deepEqual(await p.locator('#main .kicker').evaluateAll((k) => k.map((x) => x.firstChild.textContent.trim())), ['Mes séances', 'Séances prêtes à lancer', 'Exercices et recherche']);
+    assert.deepEqual(await p.locator('#main .kicker').evaluateAll((k) => k.map((x) => x.firstChild.textContent.trim())), ['Mes séances', 'Trouver une séance', 'Exercices et étirements']); // 8.54.0 : rangement n° 2, §3.3
     await p.click('#main [data-act=newChoose]'); await p.waitForSelector('#sheet.open');
     assert.match(await p.locator('#sheet').innerText(), /Séance express[\s\S]*Séance du jour[\s\S]*Pas à pas[\s\S]*Décrire mon envie[\s\S]*Séance prête du carnet[\s\S]*Page blanche/);
     await p.evaluate(async () => (await import('/ui.js')).closeSheet());
