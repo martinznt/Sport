@@ -7,8 +7,9 @@
 # Aucune tâche ne bloque une fusion : un défaut trouvé s'affiche en rouge dans le résumé, il ne casse pas les autres tâches.
 name: audit-complet
 on:
+  # 18/12 : pas sur chaque demande de fusion (la suite tests/audit, ancienne, n'est pas encore à jour du rangement n° 2) :
+  # lancement à la main et chaque nuit ; ses résultats sont relus et corrigés à part.
   workflow_dispatch:
-  pull_request:
   schedule:
     # 3 h à Paris = 2 h UTC en hiver, 1 h UTC en été : les deux sont lancés, la tâche « porte » garde celui qui tombe à 3 h.
     - cron: '0 1 * * *'
