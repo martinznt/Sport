@@ -1,3 +1,18 @@
+# Point d'arrêt — rangement n° 2, étape 3 (session CC-S, branche claude/verif-sport-rangement2-etape3)
+
+```
+Date : 18/12, vers 9 h 30 (Paris)
+Fait (V, lancé) : Progrès en 3 groupes, Séances en 3 groupes, Carnet sport → niveau → liste avec un seul nombre,
+  #/progress ouvre l'accueil (H-14), version 8.54.0. Nouveau test tests/rangement2-etape3-e2e.mjs (rouge sur main,
+  vert ici : 8 étapes). npm run check et npm test : OK. Étape 2 : fusionnée (n° 55, 18/12 7 h 13 UTC).
+En cours : tests navigateur liés, puis toute la suite.
+Questions et choix par défaut : docs/verification/QUESTIONS_MARTIN.md (partie « Étape 3 »).
+Prochaine action exacte : adapter les tests qui échouent (mêmes vérifications), fusionner main (attendre la n° 56,
+  8.53.1, puis garder 8.54.0), npm run test:e2e complet, une seule demande « ✅ À FUSIONNER », CI verte.
+```
+
+---
+
 # Point d'arrêt — rangement n° 2, étape 2 (session CC-S, branche claude/verif-sport-rangement2-etape2)
 
 ```

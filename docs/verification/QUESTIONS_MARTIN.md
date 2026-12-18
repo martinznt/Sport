@@ -1,4 +1,4 @@
-# Questions pour Martin — rangement n° 2, étapes 1 et 2 (session CC-S)
+# Questions pour Martin — rangement n° 2, étapes 1 à 3 (session CC-S)
 
 Une ligne par question : date · sujet · question · choix fait par défaut (prudent, facile à changer).
 
@@ -19,4 +19,15 @@ Une ligne par question : date · sujet · question · choix fait par défaut (pr
 - 18/12 · Mon corps (page d'entrée) · Sous les 5 rubriques, la carte « Ce que ça change dans tes séances » est gardée (elle résume les 5). · **Gardée**.
 - 18/12 · Notifications · Le lien « Icône et image des notifications » menait à Affichage, où ce réglage n'est plus depuis le 11/12 (il est dans Administration, le même pour tous). Il est maintenant **visible seulement pour les administrateurs** et mène aux essais d'icônes. Le remettre pour tous ? · **Admins seulement**.
 - 18/12 · Anciennes visites des nouveautés · Deux anciennes visites (8.33.0 « Ton icône », « Les notifications aussi ») montrent encore Affichage, où ces icônes ne sont plus : pas changées ici (ce sera revu avec le regroupement des mises à jour, étape 4 du plan). · **Pas changées**.
+
+## Étape 3 (Progrès, Séances, Carnet, version 8.54.0)
+
+- 18/12 · Progrès · Au-dessus des 3 groupes, j'ai gardé le court résumé « Ce qui change » (ou « Ta progression commence ici » pour un nouveau compte) : c'est l'essentiel de la page, pas un menu. Le garder ? · **Gardé**.
+- 18/12 · Progrès · « Mon parcours » n'est plus une carte à part : Avant / après et Photos sont dans « Mon suivi », les 4 autres dans « Me motiver ». Dans la vue « Voir tous mes chiffres », la carte « Mon parcours » n'est plus affichée non plus (pour ne pas l'avoir deux fois). · **Ainsi**.
+- 18/12 · Progrès (nouveau compte) · Le bouton « 🎯 Me proposer une séance » (un des 6 anciens noms) est devenu « ＋ Créer une séance », comme partout depuis l'étape 1. · **Ainsi**.
+- 18/12 · Q3 « Pourquoi ces conseils » dans « Mon analyse » · C'était déjà une ligne de « Mon analyse » : rien de plus fait (pas de fusion des deux pages). · **Laissé tel quel**.
+- 18/12 · H-14 · L'adresse `#/progress` tapée à la main ouvre maintenant toujours l'accueil de Progrès. Je n'ai pas changé `#/profile` (le plan ne parle que de Progrès). Faire pareil pour le Profil ? · **Progrès seulement**.
+- 18/12 · Carnet · Le nombre « en tout » compte les séances vraiment disponibles pour toi (477 pour un compte de test), et non plus tout le fichier (513, dont des sports masqués). · **Les séances disponibles**.
+- 18/12 · Carnet · Les étapes « sport puis niveau » sont seulement dans la vue « 📖 Par sport et niveau » ; « 🎯 Par muscle » et « ✨ Pour toi d'abord » montrent la liste directement, comme avant. · **Ainsi**.
+- 18/12 · Carnet · Les filtres ouverts restent comme avant (la ligne « Objectif » a 9 choix) : ils sont fermés par défaut, comme le plan le demande. · **Inchangés**.
 
