@@ -261,6 +261,11 @@ export const NEWS = [
     ['profile','goals','[data-act=goalFinder]','🧭 Trouver mon objectif','3 étapes : ce que tu veux, ton point de départ, puis des objectifs calculés depuis tes valeurs.'],
     ['','','','❔ Les bulles « ? »','À côté de certains titres, un « ? » explique en une phrase à quoi ça sert. Niveau d’aide « Aucun » les retire.'],
   ] },
+  { v:'8.54.0', date:'2026-12-18', title:'Progrès et Séances rangés en 3 groupes, un carnet plus simple', why:'Progrès montrait 11 cartes au même niveau, et le carnet annonçait 513 séances mais en montrait 132. Maintenant : 3 groupes clairs, et le carnet te demande d’abord ton sport puis ton niveau.', steps:[
+    ['progress','summary','[data-progress-group]','📈 Progrès en 3 groupes','Mon suivi (journal, records, avant / après, photos) · Comprendre (bilan, analyse) · Me motiver (saison, lettre, année, rapport).'],
+    ['library','home','[data-library-group]','📚 Séances en 3 groupes','Mes séances · Trouver une séance (carnet, séances partagées, recherche) · Exercices et étirements.'],
+    ['library','catalog','[data-cat-count]','📖 Le carnet, pas à pas','D’abord ton sport, puis ton niveau, puis la liste. Un seul nombre : les séances pour toi, sur le total. Les filtres sont dans « 🔎 Filtres ».'],
+  ] },
   { v:'8.53.0', date:'2026-12-17', title:'Affichage et Mon corps rangés en rubriques', why:'Ces deux pages montraient tout d’un coup (28 et 43 boutons). Maintenant chaque page montre quelques rubriques claires, et chaque rubrique a sa page.', steps:[
     ['settings','display','#main .setmenu','🎨 Affichage en 6 rubriques','Clair ou sombre et taille du texte · Accessibilité · Couleurs et ambiance · Aide et unités · Pendant la séance · Organiser mes écrans. Rien n’a disparu.'],
     ['profile','body','#main .setmenu','🫀 Mon corps en 5 rubriques','Mes mesures · Ma forme · Ce que je veux changer · Mes préférences · Douleurs à ménager. Tes réponses déjà enregistrées ne changent pas.'],
