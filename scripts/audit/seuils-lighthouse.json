@@ -1,0 +1,6 @@
+{
+  "_note": "Seuils d'un audit Lighthouse (Google) en profil mobile, sur un serveur LOCAL sans réseau mobile ni CDN : la note de performance est donc plutôt prudente. Une note va de 0 à 1 (1 = 100 sur 100).",
+  "performance": 0.7,
+  "accessibility": 0.9,
+  "best-practices": 0.9
+}
