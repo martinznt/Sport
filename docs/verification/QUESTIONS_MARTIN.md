@@ -1,4 +1,4 @@
-# Questions pour Martin — rangement n° 2, étape 1 (session CC-S)
+# Questions pour Martin — rangement n° 2, étapes 1 et 2 (session CC-S)
 
 Une ligne par question : date · sujet · question · choix fait par défaut (prudent, facile à changer).
 
@@ -8,3 +8,15 @@ Une ligne par question : date · sujet · question · choix fait par défaut (pr
 - 17/12 · Accueil · La carte « Installer l'application » reste un bloc à part (tant que l'app n'est pas installée), pour ne pas cacher l'installation aux nouveaux comptes. · **Gardée**.
 - 17/12 · Lot 6 (déjà en ligne) · Les membres non administrateurs n'ont plus l'IA tant que l'e-mail n'est pas vérifié ; aucun e-mail ne peut encore partir. Choix : A domaine + Cloudflare payant, B service extérieur + domaine, C bouton « vérifié » à la main par l'admin ? · **Aucun choix fait** : en attente ; je proposerais C (gratuit, tout de suite).
 - 17/12 · Lot 6 · Action : mettre les clés Turnstile (TURNSTILE_SITEKEY, TURNSTILE_SECRET) dans Cloudflare (étapes : docs/verification/COMPTES_ET_ROBOTS.md, partie 3). · **Éteint** tant que ce n'est pas fait.
+
+## Étape 2 (Affichage et Mon corps, version 8.53.0)
+
+- 18/12 · Affichage · « Espacement » et « Animations » n'avaient pas de place dans tes 6 rubriques : je les ai mis dans **Accessibilité** (ils servent au confort de lecture). Et la note « Langue » est dans **Aide et unités**. D'accord ? · **Ainsi**.
+- 18/12 · Affichage › Couleurs · Le bouton « ∅ couleur de l'ambiance » (visible seulement hors ambiance Classique) faisait 8 choix avec les 7 couleurs : il est maintenant sur sa propre ligne, « Garder la couleur de l'ambiance ». · **Ainsi**.
+- 18/12 · Mon corps › « une seule liste de muscles » (ta question Q2 du plan) · Les deux listes enregistrent deux choses différentes (« où je suis musclé » aujourd'hui et « ce que je veux changer ») : pour ne perdre aucune réponse, je n'ai rien fusionné. « Où es-tu plutôt musclé ? » est dans **Ma forme**, « Ce que tu aimerais changer » dans **Ce que je veux changer** : une seule liste de muscles par page. Fusionner les deux listes en une seule ? · **Non fusionnées** (le plus facile à changer).
+- 18/12 · Mon corps · Les listes de plus de 7 choix sont coupées en deux groupes : « Haut du corps / Tronc et jambes » (où je suis musclé) et « Prendre du muscle / Silhouette » (ce que je veux changer). · **Ainsi**.
+- 18/12 · Mon corps › Douleurs à ménager · « Années de pratique de l'escalade » est enregistré par le même bouton que les zones à ménager : je l'ai laissé là pour ne rien casser. Le déplacer dans Mes sports ? · **Laissé là**.
+- 18/12 · Mon corps (page d'entrée) · Sous les 5 rubriques, la carte « Ce que ça change dans tes séances » est gardée (elle résume les 5). · **Gardée**.
+- 18/12 · Notifications · Le lien « Icône et image des notifications » menait à Affichage, où ce réglage n'est plus depuis le 11/12 (il est dans Administration, le même pour tous). Il est maintenant **visible seulement pour les administrateurs** et mène aux essais d'icônes. Le remettre pour tous ? · **Admins seulement**.
+- 18/12 · Anciennes visites des nouveautés · Deux anciennes visites (8.33.0 « Ton icône », « Les notifications aussi ») montrent encore Affichage, où ces icônes ne sont plus : pas changées ici (ce sera revu avec le regroupement des mises à jour, étape 4 du plan). · **Pas changées**.
+

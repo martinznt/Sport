@@ -45,7 +45,7 @@ import { AVOID_ZONES } from './intentions.js';
 import { vRoutines } from './views-routines.js';
 import { PHYSIQUE, PHYSIQUE_SOURCES, physiqueGroups, physiqueMeasures, physiqueTrack, weeklySets, SETS_RANGE } from './physique.js';
 
-const SUBS = [['phases', 'Mes phases'], ['memory', 'Mémoire d’entraînement'], ['bilan', 'Mon bilan physique'], ['analyse', 'Mon analyse'], ['body', 'Mon corps'], ['understand', 'Pourquoi ces conseils'], ['map', 'Mes capacités'], ['activities', 'Sports'], ['perfs', 'Mesures'], ['climbing', 'Carnet'], ['goals', 'Objectifs'], ['equipment', 'Matériel'], ['prefs', 'Préférences'], ['public', 'Partage'], ['mine', 'Mes ajouts']];
+const SUBS = [['phases', 'Mes phases'], ['memory', 'Mémoire d’entraînement'], ['bilan', 'Mon bilan physique'], ['analyse', 'Mon analyse'], ['body', 'Mon corps'], ['bMeasures', 'Mes mesures'], ['bForm', 'Ma forme'], ['bChange', 'Ce que je veux changer'], ['bPrefs', 'Mes préférences'], ['bPain', 'Douleurs à ménager'], ['understand', 'Pourquoi ces conseils'], ['map', 'Mes capacités'], ['activities', 'Sports'], ['perfs', 'Mesures'], ['climbing', 'Carnet'], ['goals', 'Objectifs'], ['equipment', 'Matériel'], ['prefs', 'Préférences'], ['public', 'Partage'], ['mine', 'Mes ajouts']];
 const TILES = { bilan: ['🩺', 'Mon bilan physique', 'ce que l’app sait de ta condition, tests à faire'], analyse: ['🔎', 'Mon analyse', 'capacités, tendances, pourquoi ces conseils'], body: ['🫀', 'Mon corps et mes préférences', 'âge, forme, aime / évite, zones à ménager'], understand: ['🔎', 'Pourquoi ces conseils', 'ce que l’app sait de toi'], map: ['🗺️', 'Mes capacités', 'forces et points à travailler'], activities: ['🏅', 'Mes sports', 'et catégories'], perfs: ['🏆', 'Records et mesures', 'records, tests, maxima'],
   climbing: ['🧗', 'Carnet', 'blocs, voies, pyramide'], goals: ['🎯', 'Objectifs', 'figures, projets d’escalade'], phases: ['🧩', 'Mes phases', 'échauffement, spray wall, no foot… proposées quand tu crées une séance'], equipment: ['📍', 'Mes lieux', 'salles, falaises, matériel, ce que tu y as fait'], prefs: ['❤️', 'Préférences', 'aime / évite'], public: ['🌍', 'Mon profil public', 'ce que je montre aux autres'], mine: ['✍️', 'Mes ajouts', 'mes propres choix dans les listes'] };
 registerPaths('Profil', 'profile', Object.entries(TILES).filter(([id]) => id !== 'prefs').map(([id, [, label]]) => [label, id]));
@@ -56,12 +56,15 @@ export function vProfile() {
   if (sub === 'home') return h`${vHub()}<section class="card"><h3>🧠 Ce que l’app a compris</h3><p class="small muted">Tes habitudes, leur origine et tes corrections.</p><button class="btn" data-act="profSub" data-id="memory">Ma mémoire d’entraînement</button></section>`;
   if (sub === 'memory') return h`${subHead('profSub', 'home', 'Profil', '🧠 Mémoire d’entraînement')}${memoryView()}`;
   // Préférences : avec « Mon corps ».
-  if (sub === 'prefs') { setTimeout(() => go('profile', 'body'), 0); return ''; }
+  if (sub === 'prefs') { setTimeout(() => go('profile', 'bPrefs'), 0); return ''; }
+  // Rangement n° 2, étape 2 (§3.5) : les 5 rubriques de « Mon corps », chacune sur sa page, « ‹ Mon corps » pour revenir.
+  const part = BODY_PARTS.find(([k]) => k === sub);
+  if (part) return h`${subHead('profSub', 'body', 'Mon corps', `${part[1]} ${part[2]}`)}${BODY_VIEWS[sub]()}`;
   // Lot 3 de la vérification (17/12, rangement validé par Martin) : records, bilan et analyse sont dans Progrès,
   // « Mes phases » dans Séances. Les anciennes adresses y mènent.
   const moved = { perfs: ['progress', 'records'], bilan: ['progress', 'bilan'], analyse: ['progress', 'analyse'], map: ['progress', 'map'], understand: ['progress', 'understand'], phases: ['library', 'phases'] };
   if (moved[sub]) { S.sub.profile = 'home'; setTimeout(() => go(...moved[sub]), 0); return ''; }
-  const views = { body: () => h`${vBody()}<span class="kicker">❤️ Mes préférences</span>${vPrefs()}`, activities: vActivities, climbing: () => vCarnet(), goals: vGoals, equipment: vEquipment, prefs: vPrefs, public: vPublic, mine: vMine };
+  const views = { body: vBodyHub, activities: vActivities, climbing: () => vCarnet(), goals: vGoals, equipment: vEquipment, prefs: vPrefs, public: vPublic, mine: vMine };
   const [ic, title] = TILES[sub];
   return h`${subHead('profSub', 'home', 'Profil', `${ic} ${title}`)}${views[sub]()}`;
 }
@@ -79,7 +82,7 @@ function completeCard(c, acts, goals, climbing) {
     [c.envs.length && !c.envs.some((e) => e.equipment?.length), '🧰', 'Le matériel de ton lieu', 'profile/equipment'],
     [climbing && !c.perfs.some((p) => ['max_bloc', 'max_voie'].includes(p.metricId) && !p.unknown), '📏', 'Ton niveau max en escalade', 'progress/records'],
     [!goals.length && !envies.length, '🎯', 'Un objectif', 'profile/goals'],
-    [!item('config', 'body')?.age && !item('config', 'body')?.weight, '🫀', 'Ton corps (âge, forme)', 'profile/body'],
+    [!item('config', 'body')?.age && !item('config', 'body')?.weight, '🫀', 'Ton corps (âge, forme)', 'profile/bMeasures'],
   ], left = items.filter((x) => x[0]), done = items.length - left.length;
   if (!left.length) return '';
   return h`<section class="card"><div class="row between"><h3>🧩 Pour des séances plus justes</h3><span class="tiny muted">${done}/${items.length}</span></div>${meter((done / items.length) * 100, '', 'Profil rempli')}
@@ -397,18 +400,31 @@ export function doneList(goals, max = 0) {
 }
 ACT.goalsDoneAll = () => { S.filters.goals = 'done'; go('profile', 'goals'); };
 /* ═════════ Mon corps ═════════ */
-function vBody() {
-  const b = item('config', 'body') || {}, c = ctx(), goals = item('config', 'main')?.goals || [];
-  const weights = c.perfs.filter((p) => p.metricId === 'body_weight' && Number.isFinite(p.value)).sort((x, y) => x.date - y.date);
-  const adj = bodyAdjust(b, goals);
-  return h`<section class="card">${bodyFields(b, { act: 'bodySet', inp: 'bodyIn', onChange: true, st: S.settings })}</section>
-    <section class="card"><div class="row between"><h3>⚖️ Mon poids</h3><button class="btn sm pri" data-act="weighIn">＋ Pesée</button></div>
+/** Rangement n° 2, étape 2 (§3.5, plan validé par Martin le 17/12) : « Mon corps » en 5 rubriques, une page chacune.
+ *  Rien n'est supprimé et aucune donnée ne change : seule la place des réglages change. */
+const BODY_PARTS = [['bMeasures', '⚖️', 'Mes mesures', 'Âge, taille, poids, pesées, mensurations'], ['bForm', '🔋', 'Ma forme', 'Forme du moment, souffle, quotidien, silhouette'],
+  ['bChange', '🪞', 'Ce que je veux changer', 'Muscles et silhouette visés'], ['bPrefs', '❤️', 'Mes préférences', 'Exercices que j’aime ou que j’évite, habitudes'],
+  ['bPain', '🩹', 'Douleurs à ménager', 'Douleurs en cours, zones à ménager']];
+const bodyNow = () => item('config', 'body') || {}, goalsNow = () => item('config', 'main')?.goals || [];
+const BODY_FORM = (part) => h`<section class="card">${bodyFields(bodyNow(), { act: 'bodySet', inp: 'bodyIn', onChange: true, st: S.settings, part })}</section>`;
+const BODY_VIEWS = {
+  bMeasures: () => h`${BODY_FORM('measures')}${weightCard()}${compositionCard()}`,
+  bForm: () => BODY_FORM('form'),
+  bChange: () => h`${BODY_FORM('change')}${silhouetteCard(bodyNow(), goalsNow())}`,
+  bPrefs: () => vPrefsLikes(),
+  bPain: () => h`${painCard()}${avoidForm()}`,
+};
+function vBodyHub() {
+  const adj = bodyAdjust(bodyNow(), goalsNow());
+  return h`<div data-choice-group="body">${menuList(BODY_PARTS.map(([id, ic, t, d]) => ['profSub', id, ic, t, d]))}</div>
+    <section class="card" data-choice-group="body-effect"><h3>Ce que ça change dans tes séances</h3>${adj.reasons.length ? h`<ul class="small">${adj.reasons.map((r) => h`<li>${r}</li>`)}</ul>` : h`<p class="small muted">Rien de spécial : les séances suivent ton niveau et tes objectifs.</p>`}${sourcesLine(adj.sources)}</section>`;
+}
+/** Mon poids : pesée rapide et courbe. */
+function weightCard() {
+  const weights = ctx().perfs.filter((p) => p.metricId === 'body_weight' && Number.isFinite(p.value)).sort((x, y) => x.date - y.date);
+  return h`<section class="card"><div class="row between" data-choice-group="weight"><h3>⚖️ Mon poids</h3><button class="btn sm pri" data-act="weighIn">＋ Pesée</button></div>
       ${weights.length >= 2 ? lineChart(weights.slice(-30).map((p) => ({ v: qtyOut(p.value, 'kg', S.settings).v, t: p.date })), qtyOut(0, 'kg', S.settings).u) : ''}
-      ${weights.length ? h`<p class="small">Dernière pesée : <b>${fmtQty(weights.at(-1).value, 'kg', S.settings)}</b> (${fmtDay(weights.at(-1).date)})${weights.length >= 2 ? h` · ${(() => { const d = Math.round((weights.at(-1).value - weights[0].value) * 10) / 10; return d > 0 ? `+${fmtQty(d, 'kg', S.settings)}` : fmtQty(d, 'kg', S.settings); })()} depuis le ${fmtDay(weights[0].date)}` : ''}</p>` : h`<p class="small muted">Note ton poids de temps en temps (même heure, même conditions) pour voir la tendance.</p>`}</section>
-    ${compositionCard()}
-    ${silhouetteCard(b, goals)}
-    ${painCard()}
-    <section class="card"><h3>Ce que ça change dans tes séances</h3>${adj.reasons.length ? h`<ul class="small">${adj.reasons.map((r) => h`<li>${r}</li>`)}</ul>` : h`<p class="small muted">Rien de spécial : les séances suivent ton niveau et tes objectifs.</p>`}${sourcesLine(adj.sources)}</section>`;
+      ${weights.length ? h`<p class="small">Dernière pesée : <b>${fmtQty(weights.at(-1).value, 'kg', S.settings)}</b> (${fmtDay(weights.at(-1).date)})${weights.length >= 2 ? h` · ${(() => { const d = Math.round((weights.at(-1).value - weights[0].value) * 10) / 10; return d > 0 ? `+${fmtQty(d, 'kg', S.settings)}` : fmtQty(d, 'kg', S.settings); })()} depuis le ${fmtDay(weights[0].date)}` : ''}</p>` : h`<p class="small muted">Note ton poids de temps en temps (même heure, même conditions) pour voir la tendance.</p>`}</section>`;
 }
 /** Composition et mensurations : dernières valeurs, évolution, indices calculés (avec leurs limites), saisie en une fois. */
 function compositionCard() {
@@ -419,9 +435,9 @@ function compositionCard() {
   const ix = indices(c);
   return h`<section class="card stack"><h3 style="margin:0">📊 Composition et mensurations</h3>
     <p class="tiny muted">Pour suivre précisément ton corps : tout ce que donne une balance connectée, et tes mensurations, en une seule saisie. Toujours le même appareil, le matin, à jeun.</p>
-    <div class="grid2"><button class="btn pri" data-act="weighFull">⚖️ Pesée complète</button><button class="btn" data-act="measureAll">📏 Mensurations</button></div>
-    ${known(COMPOSITION).length ? h`<span class="kicker">Composition</span><div class="setmenu">${known(COMPOSITION).map(row)}</div>` : ''}
-    ${known(MEASURES).length ? h`<span class="kicker">Mensurations</span><div class="setmenu">${known(MEASURES).map(row)}</div>` : ''}
+    <div class="grid2" data-choice-group="composition-add"><button class="btn pri" data-act="weighFull">⚖️ Pesée complète</button><button class="btn" data-act="measureAll">📏 Mensurations</button></div>
+    ${known(COMPOSITION).length ? h`<span class="kicker">Composition</span><div class="setmenu" data-choice-group="composition">${known(COMPOSITION).map(row)}</div>` : ''}
+    ${known(MEASURES).length ? h`<span class="kicker">Mensurations</span><div class="setmenu" data-choice-group="measures-list">${known(MEASURES).map(row)}</div>` : ''}
     ${ix.length ? h`<span class="kicker">Calculé à partir de tes mesures</span><div class="stack tight">${ix.map((x) => h`<details class="how mini"><summary><b>${x.label}</b> : ${x.text}</summary><p class="tiny">${x.help}</p></details>`)}</div><p class="tiny muted">Des repères pour suivre ta progression, pas un diagnostic.</p>` : h`<p class="tiny muted">Note ta taille et ton poids (et si possible ta masse grasse) : l’app calcule ton IMC, ta masse maigre, ton indice de masse maigre et tes rapports de mensurations.</p>`}</section>`;
 }
 const MFIELD = (id, extra = '') => { const m = ctx().metrics[id], l = lastValue(ctx(), id); return m ? h`<label class="small">${m.label}<span class="unitbox"><input type="number" inputmode="decimal" step="any" name="${id}" placeholder="${l ? String(l.value).replace('.', ',') : ''}" ${raw(extra)}><em>${m.unit}</em></span></label>` : ''; };
@@ -462,13 +478,13 @@ export function silhouetteCard(b = item('config', 'body') || {}, goals = item('c
   return h`<section class="card stack"><h3 style="margin:0">🪞 Ma silhouette</h3>
     ${ch.length ? h`<ul class="clean tight small">${ch.map((k) => h`<li><b>${PHYSIQUE[k].emoji} ${PHYSIQUE[k].label}</b> — ${PHYSIQUE[k].tip}</li>`)}</ul>` : h`<p class="small muted">Choisis plus haut ce que tu aimerais changer (forme en V, abdos visibles, bras…) pour des conseils et des mensurations précis.</p>`}
     <b class="small">📏 Mes mensurations</b>
-    <div class="setmenu">${measures.map(([id]) => { const m = METRICS[id], r = byId2[id]; const v = r?.value ?? c.perfs.filter((p) => p.metricId === id && Number.isFinite(Number(p.value))).sort((x, y) => y.date - x.date)[0]?.value; return m ? h`<button class="setrow" data-act="perfAdd" data-id="${id}"><span class="sic">📏</span><span class="grow"><b>${m.label}</b><small>${v != null ? `${cm(v)} ${m.unit}${r?.delta ? ` · ${r.delta > 0 ? '+' : ''}${cm(r.delta)} depuis le ${fmtDay(r.since)}` : ''}` : 'pas encore mesuré — touche pour noter'}</small></span><span class="chev">＋</span></button>` : ''; })}</div>
+    <div class="setmenu" data-choice-group="silhouette-measures">${measures.map(([id]) => { const m = METRICS[id], r = byId2[id]; const v = r?.value ?? c.perfs.filter((p) => p.metricId === id && Number.isFinite(Number(p.value))).sort((x, y) => y.date - x.date)[0]?.value; return m ? h`<button class="setrow" data-act="perfAdd" data-id="${id}"><span class="sic">📏</span><span class="grow"><b>${m.label}</b><small>${v != null ? `${cm(v)} ${m.unit}${r?.delta ? ` · ${r.delta > 0 ? '+' : ''}${cm(r.delta)} depuis le ${fmtDay(r.since)}` : ''}` : 'pas encore mesuré — touche pour noter'}</small></span><span class="chev">＋</span></button>` : ''; })}</div>
     ${tr.ratioText ? h`<p class="tiny">${tr.ratioText}</p>` : ''}
     <p class="tiny muted">Mesure toujours dans les mêmes conditions (le matin, même mètre ruban) : l’évolution compte plus que le chiffre.</p>
     <b class="small">📊 Séries cette semaine (7 jours)</b>
     <div class="stack tight">${sets.map((x) => h`<div class="small"><div class="row between"><span>${x.label}</span><span class="tiny ${x.state === 'ok' ? 'ok-t' : x.state === 'high' ? 'warn-t' : 'muted'}">${x.text}</span></div>${meter(Math.min(100, (x.sets / SETS_RANGE[1]) * 100), x.state === 'ok' ? 'ok' : '', `Séries de la semaine : ${x.label}`)}</div>`)}</div>
     <p class="tiny muted">Repère tiré des études : environ ${SETS_RANGE[0]} à ${SETS_RANGE[1]} séries difficiles par muscle et par semaine pour prendre du muscle. L’alimentation, le sommeil et la génétique comptent aussi : rien n’est garanti.</p>
-    ${sourcesLine(PHYSIQUE_SOURCES)}</section>`;
+    <div data-choice-group="silhouette-sources">${sourcesLine(PHYSIQUE_SOURCES)}</div></section>`;
 }
 const saveBody = (b) => { const clean = cleanBody(b); putItem('config', 'body', Object.fromEntries(Object.entries({ ...(item('config', 'body') || {}), ...clean }).filter(([k, v]) => v !== undefined || !(k in clean)).map(([k, v]) => [k, v ?? null]).filter(([, v]) => v !== null))); };
 onChoice('envEq', { apply: (key, el, r) => insertCheckChip(el, el.dataset.i || 'eq', key, EQUIPMENT[key] || r.label) });
@@ -870,17 +886,24 @@ ACT.eqToggle = (el) => { const conf = item('config', 'equipment') || {}, un = ne
 ACT.eqReset = () => { putItem('config', 'equipment', { unavailable: [] }); render(); };
 
 /* ═════════ Préférences, habitudes, zones à ménager ═════════ */
-function vPrefs() {
+function vPrefs() { return h`${vPrefsLikes()}${avoidForm()}`; }
+function vPrefsLikes() {
   const c = ctx(), learned = learnedPreferences(c).slice(0, 25), hb = habits(c), av = S.settings.avoid || {};
   return h`<div class="card"><h3>Mes préférences d’exercices</h3><p class="tiny muted">« Évite » réduit la probabilité qu’un exercice soit proposé, sans jamais supprimer un exercice indispensable à ton objectif (dans ce cas, il est gardé avec une explication).</p>
-      ${Object.values(c.prefs).length ? Object.values(c.prefs).map((p) => h`<div class="item"><div class="grow"><b>${p.label || p.key}</b><div class="tiny muted">${p.reason || ({ explicit: 'choix explicite', habit: 'habitude confirmée', questionnaire: 'questionnaire' })[p.source]}</div></div>${prefChips(p.key, p.label, p.value)}</div>`) : h`<p class="muted small">Aucune préférence enregistrée.</p>`}</div>
-    <div class="card"><h3>Ce que l’application observe</h3>${learned.length ? learned.map((x) => h`<div class="item"><div class="grow"><b>${x.name}</b><div class="tiny muted">${x.text || '—'}</div>${x.suggestion ? h`<div class="tiny acc-t">Suggestion : ${x.suggestion === 'evite' ? 'l’éviter' : 'le marquer comme apprécié'} ?</div>` : ''}</div>${prefChips(x.key, x.name, x.explicit)}</div>`) : h`<p class="muted small">Pas encore de données.</p>`}</div>
-    ${(() => { const f = estimatedFormats(c), prefs = Object.fromEntries(itemsOf('pref').map((p) => [p.key, p.value])); return h`<div class="card"><h3>Tes habitudes de séance (estimées)</h3>${f.insufficient ? h`<p class="small muted">⚠️ Données insuffisantes : quelques séances de plus et l’app pourra estimer tes durées, lieux et intensités habituels.</p>` : f.items.length ? f.items.map((x) => h`<div class="item"><div class="grow"><b>${x.label}</b><div class="tiny muted">Pourquoi : ${x.why}</div>${prefs[x.key] ? h`<div class="tiny ${prefs[x.key] === 'aime' ? 'ok-t' : 'muted'}">${prefs[x.key] === 'aime' ? '✓ Confirmé par toi' : '✗ Corrigé : ce n’est pas une préférence'}</div>` : ''}</div><button class="btn sm" data-act="prefSet" data-k="${x.key}" data-l="${x.label}" data-v="aime" aria-label="C’est juste">👍</button><button class="btn sm" data-act="prefSet" data-k="${x.key}" data-l="${x.label}" data-v="neutre" aria-label="Pas vraiment">✗</button></div>`) : h`<p class="small muted">Rien de régulier pour l’instant.</p>`}<p class="tiny muted">Corrige ce qui est faux : l’app ne s’en servira pas.</p></div>`; })()}
-    <div class="card"><h3>Habitudes détectées</h3>${hb.length ? hb.map((x) => h`<div class="item"><div class="grow small">${x.text}</div>${x.proposal ? h`<button class="btn sm pri" data-act="habitYes" data-k="${x.key}">Oui</button><button class="btn sm" data-act="habitNo" data-k="${x.key}">Non</button>` : ''}</div>`) : h`<p class="muted small">Aucune habitude marquée pour l’instant.</p>`}</div>
-    <form data-submit="avoidSave" class="card"><h3>Zones à ménager</h3><p class="tiny muted">Réglage personnel pris en compte par le générateur (pas un diagnostic) : les exercices qui chargent fort ces zones sont écartés.</p>${AVOID_ZONES.filter(([k]) => !isMine(k)).map(([k, l]) => h`<label class="chk"><input type="checkbox" name="${k}" ${av[k] ? 'checked' : ''}> ${l}</label>`)}
-      ${mine('zone').map((x) => h`<label class="chk"><input type="checkbox" name="mz" value="${x.id}" ${x.on ? 'checked' : ''}> <span>🩹 ${x.label} <small class="tiny muted">(ajoutée par toi : rappelée sur chaque exercice)</small></span></label>`)}
-      <div class="chips">${addField('zone', 'prefsZone')}</div>
-      ${numberField('years', 'Années de pratique de l’escalade (facultatif)', S.settings.level?.years ?? '', { min: 0, max: 80, step: 0.5 })}<button class="btn pri" type="submit">Enregistrer</button></form>`;
+      ${Object.values(c.prefs).length ? Object.values(c.prefs).map((p) => h`<div class="item" data-choice-group="pref"><div class="grow"><b>${p.label || p.key}</b><div class="tiny muted">${p.reason || ({ explicit: 'choix explicite', habit: 'habitude confirmée', questionnaire: 'questionnaire' })[p.source]}</div></div>${prefChips(p.key, p.label, p.value)}</div>`) : h`<p class="muted small">Aucune préférence enregistrée.</p>`}</div>
+    <div class="card"><h3>Ce que l’application observe</h3>${learned.length ? learned.map((x) => h`<div class="item" data-choice-group="learned"><div class="grow"><b>${x.name}</b><div class="tiny muted">${x.text || '—'}</div>${x.suggestion ? h`<div class="tiny acc-t">Suggestion : ${x.suggestion === 'evite' ? 'l’éviter' : 'le marquer comme apprécié'} ?</div>` : ''}</div>${prefChips(x.key, x.name, x.explicit)}</div>`) : h`<p class="muted small">Pas encore de données.</p>`}</div>
+    ${(() => { const f = estimatedFormats(c), prefs = Object.fromEntries(itemsOf('pref').map((p) => [p.key, p.value])); return h`<div class="card"><h3>Tes habitudes de séance (estimées)</h3>${f.insufficient ? h`<p class="small muted">⚠️ Données insuffisantes : quelques séances de plus et l’app pourra estimer tes durées, lieux et intensités habituels.</p>` : f.items.length ? f.items.map((x) => h`<div class="item" data-choice-group="format"><div class="grow"><b>${x.label}</b><div class="tiny muted">Pourquoi : ${x.why}</div>${prefs[x.key] ? h`<div class="tiny ${prefs[x.key] === 'aime' ? 'ok-t' : 'muted'}">${prefs[x.key] === 'aime' ? '✓ Confirmé par toi' : '✗ Corrigé : ce n’est pas une préférence'}</div>` : ''}</div><button class="btn sm" data-act="prefSet" data-k="${x.key}" data-l="${x.label}" data-v="aime" aria-label="C’est juste">👍</button><button class="btn sm" data-act="prefSet" data-k="${x.key}" data-l="${x.label}" data-v="neutre" aria-label="Pas vraiment">✗</button></div>`) : h`<p class="small muted">Rien de régulier pour l’instant.</p>`}<p class="tiny muted">Corrige ce qui est faux : l’app ne s’en servira pas.</p></div>`; })()}
+    <div class="card"><h3>Habitudes détectées</h3>${hb.length ? hb.map((x) => h`<div class="item" data-choice-group="habit"><div class="grow small">${x.text}</div>${x.proposal ? h`<button class="btn sm pri" data-act="habitYes" data-k="${x.key}">Oui</button><button class="btn sm" data-act="habitNo" data-k="${x.key}">Non</button>` : ''}</div>`) : h`<p class="muted small">Aucune habitude marquée pour l’instant.</p>`}</div>`;
+}
+/** Zones à ménager (rubrique « Douleurs à ménager » de la page « Mon corps » du profil). */
+function avoidForm() {
+  const av = S.settings.avoid || {};
+  return h`<form data-submit="avoidSave" class="card"><h3>Zones à ménager</h3><p class="tiny muted">Réglage personnel pris en compte par le générateur (pas un diagnostic) : les exercices qui chargent fort ces zones sont écartés.</p><div data-choice-group="avoid">${AVOID_ZONES.filter(([k]) => !isMine(k)).map(([k, l]) => h`<label class="chk"><input type="checkbox" name="${k}" ${av[k] ? 'checked' : ''}> ${l}</label>`)}
+</div>
+      <div data-choice-group="avoid-mine">${mine('zone').map((x) => h`<label class="chk"><input type="checkbox" name="mz" value="${x.id}" ${x.on ? 'checked' : ''}> <span>🩹 ${x.label} <small class="tiny muted">(ajoutée par toi : rappelée sur chaque exercice)</small></span></label>`)}
+      <div class="chips">${addField('zone', 'prefsZone')}</div></div>
+      <div data-choice-group="avoid-save">
+      ${numberField('years', 'Années de pratique de l’escalade (facultatif)', S.settings.level?.years ?? '', { min: 0, max: 80, step: 0.5 })}<button class="btn pri" type="submit">Enregistrer</button></div></form>`;
 }
 const prefChips = (key, label, cur) => h`<div class="row tight">${[['aime', '👍'], ['neutre', '😐'], ['evite', '👎']].map(([v, e]) => h`<button class="btn sm ic ${cur === v ? 'pri' : ''}" data-act="prefSet" data-k="${key}" data-l="${label}" data-v="${v}" aria-label="${v}">${e}</button>`)}</div>`;
 ACT.prefSet = (el) => { putItem('pref', 'x-' + el.dataset.k.replace(/[^\w-]/g, '_').slice(0, 60), { key: el.dataset.k, label: el.dataset.l, value: el.dataset.v, source: 'explicit' }); render(); };

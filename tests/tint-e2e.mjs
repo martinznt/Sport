@@ -12,13 +12,13 @@ const bg = () => page.evaluate(() => getComputedStyle(document.documentElement).
 try {
   await page.goto(srv.base); await page.click('[data-act=authPick][data-id=login]'); await page.fill('[name=username]', 'Teinte'); await page.fill('[name=password]', 'motdepasse1'); await page.click('form[data-submit=login] button[type=submit]');
   await page.waitForSelector('nav.tabs');
-  await page.evaluate(() => { location.hash = '#/settings/display'; }); await page.waitForSelector('[data-act=appear][data-k=tint]');
+  await page.evaluate(() => { location.hash = '#/settings/dTheme'; }); await page.waitForSelector('[data-act=appear][data-k=tint]');
   assert.equal(await page.locator('[data-act=appear][data-k=tint]').count(), 3); assert.equal(await bg(), '#000');
   await page.click('[data-act=appear][data-k=tint][data-v=marron]'); await page.waitForFunction(() => document.documentElement.dataset.tint === 'marron');
   assert.equal(await bg(), '#140f0b');
   await page.click('[data-act=appear][data-k=tint][data-v=ardoise]'); assert.equal(await bg(), '#0e1418');
   await page.reload(); await page.waitForSelector('nav.tabs'); assert.equal(await page.evaluate(() => document.documentElement.dataset.tint), 'ardoise', 'gardée au rechargement');
-  await page.evaluate(() => { location.hash = '#/settings/display'; }); await page.waitForSelector('[data-act=appear][data-k=mode][data-v=light]');
+  await page.evaluate(() => { location.hash = '#/settings/dTheme'; }); await page.waitForSelector('[data-act=appear][data-k=mode][data-v=light]');
   await page.click('[data-act=appear][data-k=mode][data-v=light]'); await page.waitForFunction(() => document.documentElement.dataset.mode === 'light');
   assert.equal(await page.locator('[data-act=appear][data-k=tint]').count(), 0, 'en clair, pas de choix de teinte sombre');
   assert.equal(await bg(), '#f5f5f7');

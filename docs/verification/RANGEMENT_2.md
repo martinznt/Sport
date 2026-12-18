@@ -122,7 +122,7 @@ un seul bouton d'import GPX/TCX ; filtres nommés (« Tous les sports », « Tou
 ## 6. Ordre de travail proposé
 
 1. Créer une séance (3.1) et Accueil (3.2).
-2. Affichage (3.6) et Mon corps (3.5).
+2. Affichage (3.6) et Mon corps (3.5). — fait en 8.53.0 (branche claude/verif-sport-rangement2-etape2, test `tests/rangement2-etape2-e2e.mjs`) ; choix faits par défaut dans `QUESTIONS_MARTIN.md`.
 3. Progrès (3.4) et Séances / Carnet (3.3).
 4. Mises à jour (3.7) et écrans longs (3.8).
 
