@@ -18,7 +18,7 @@ import { composePage, savedLayouts } from './layout.js';
 import { FEELS, sessionFromHistory } from './live.js';
 import { startPlayer } from './player.js';
 import { learnedCard } from './views-forme.js';
-import { storyCard } from './views-story.js';
+import { storyRows } from './views-story.js';
 
 const SUBS = [['summary', '📊 Résumé'], ['history', '📋 Historique'], ['records', '🏆 Records'], ['timeline', '🕰️ Timeline'], ['journal', '📝 Journal'], ['analyses', '🔍 Analyses'], ['lab', '🧪 Lab'], ['bilan', '📋 Bilan'], ['analyse', '🔎 Analyse'], ['map', '🗺️ Capacités'], ['understand', '🔎 Pourquoi']];
 // Lot 3 de la vérification (17/12, rangement validé par Martin, C-10 C-13 C-23 C-24 C-25) : records, bilan physique et
@@ -32,15 +32,22 @@ const SUB_INFO = {
   understand: ['🔎', 'Pourquoi ces conseils', () => 'Ce que l’app sait de toi, et ce qui manque'],
 };
 registerPaths('Progrès', 'progress', Object.entries(SUB_INFO).map(([id, [, label]]) => [label, id]));
-/** Progrès : le résumé d'abord (l'essentiel), puis la liste des rubriques ; chaque rubrique a sa page. */
+/** Rangement n° 2, étape 3 (§3.4, plan validé par Martin le 17/12) : 3 groupes au lieu de 11 cartes au même niveau.
+ *  « Mon parcours » n'est plus une carte à part : ses lignes sont dans « Mon suivi » et « Me motiver ». */
+function progressGroups() {
+  const c = ctx(), st = storyRows(), sub = (k) => ['progSub', k, ...SUB_INFO[k].slice(0, 2), SUB_INFO[k][2](c)];
+  const groups = [['Mon suivi', [sub('journal'), sub('records'), st.baOpen, st.photosOpen]], ['Comprendre', [sub('bilan'), sub('analyse')]],
+    ['Me motiver', [st.seasonOpen, st.letterOpen, st.yearOpen, st.reportOpen]]];
+  return groups.map(([t, rows]) => h`<div data-progress-group="${t}" data-choice-group="${t}"><span class="kicker">${t}</span>${menuList(rows)}</div>`);
+}
+/** Progrès : le résumé d'abord (l'essentiel), puis les 3 groupes ; chaque rubrique a sa page. */
 export function vProgress() {
   const sub = SUBS.some(([k]) => k === S.sub.progress) ? S.sub.progress : 'summary';
   // Historique et frise ont rejoint le Journal (le détail d'une séance garde son adresse).
   if ((sub === 'history' && !S.param) || sub === 'timeline') { S.jf = sub === 'history' ? 'session' : 'step'; setTimeout(() => go('progress', 'journal'), 0); return ''; }
   if (sub === 'history') return h`${subHead('progSub', 'journal', 'Journal', '📋 Séance')}${vHistory()}`;
   const views = { summary: vSummary, history: vHistory, journal: vJournal, analyses: vAnalyses, lab: vLab };
-  if (sub === 'summary') { const c = ctx(), rows = ['journal', 'records', 'bilan', 'analyse'].map((k) => ['progSub', k, ...SUB_INFO[k].slice(0, 2), SUB_INFO[k][2](c)]);
-    return h`<h1>Progrès</h1><p class="tiny muted pagehelp">Ce que tes séances ont changé : régularité, volume, records et ce qui progresse (ou pas).</p>${vSummary()}<span class="kicker">Journal, records et analyse</span>${menuList(rows)}`; }
+  if (sub === 'summary') return h`<h1>Progrès</h1><p class="tiny muted pagehelp">Ce que tes séances ont changé : régularité, volume, records et ce qui progresse (ou pas).</p>${vSummary()}${progressGroups()}`;
   // Tendances et Lab font partie de « Mon analyse ».
   if (sub === 'analyses' || sub === 'lab') return h`${subHead('progSub', 'analyse', 'Mon analyse', sub === 'lab' ? '🧪 Lab' : '🔍 Tendances et diagnostics')}${views[sub]()}`;
   const [ic, t] = SUB_INFO[sub];
@@ -56,7 +63,7 @@ const pct = (x) => (x == null ? '—' : `${x > 0 ? '+' : ''}${x} %`);
 function vSummary() {
   if (!advancedUI() && !S.lay && !S.progDetails && !savedLayouts().progress && ctx().history.length) return simpleProgress();
   const c = ctx(), days = S.benchDays || 30, b = benchmarks(c, days), per = S.sumKind || 'week', s = periodSummary(c, per), reg = regularity(c), load = loadAnalysis(c);
-  if (!c.history.length) return h`<section class="card hero center"><div style="font-size:3rem">🌱</div><h2>Ta progression commence ici</h2><p>Fais ta première séance : tes chiffres, tes records et ta régularité apparaîtront ici.</p><button class="btn pri big" data-act="genOpen">🎯 Me proposer une séance</button></section>${storyCard()}`;
+  if (!c.history.length) return h`<section class="card hero center"><div style="font-size:3rem">🌱</div><h2>Ta progression commence ici</h2><p>Fais ta première séance : tes chiffres, tes records et ta régularité apparaîtront ici.</p><div data-choice-group="start"><button class="btn pri big" data-act="newChoose">＋ Créer une séance</button></div></section>`;
   const delta = (x) => (x == null ? '' : x > 0 ? h`<i class="up">▲ ${x} %</i>` : x < 0 ? h`<i class="down">▼ ${Math.abs(x)} %</i>` : h`<i>=</i>`);
   const kpi = (ic, label, v, d) => h`<div class="kpi"><span>${ic} ${label}</span><b>${v}</b>${delta(d)}</div>`;
   const maxCap = Math.max(1, ...b.capDiff.slice(0, 5).map((x) => Math.max(x.cur, x.prev)));
@@ -90,7 +97,7 @@ function vSummary() {
     badges: () => badgesCard(),
     weeksum: () => SUM(),
     learned: () => learnedCard(),
-    story: () => storyCard(),
+    story: () => '', // rangement n° 2, étape 3 : ses lignes sont dans les groupes en bas de l'accueil de Progrès
   })}`;
 }
 ACT.benchDays = (el) => { S.benchDays = Number(el.dataset.id); render(); };
@@ -236,7 +243,7 @@ ACT.labDel = async (el) => { if (await ask('Supprimer cette expérience ?', { da
 
 function simpleProgress() {
  const c=ctx(), days=S.benchDays || 30, b=benchmarks(c,days), r=regularity(c), less=undertrained(c).items.slice(0,3), load=loadAnalysis(c);
- return h`<section class="card"><h3>Ce qui change</h3><div class="chips">${[7,30,90].map((d) => chip(days===d, d+' jours', 'data-act="benchDays" data-id="'+d+'"'))}</div><p class="small">${r.text}</p>${b.capDiff.slice(0,4).map((x) => h`<div class="item"><div class="grow"><b>${x.label}</b><div class="tiny muted">${x.cur > x.prev ? 'Plus travaillé' : x.cur < x.prev ? 'Moins travaillé' : 'Stable'} · volume observé, pas une mesure de niveau</div></div></div>`)}${!b.capDiff.length ? h`<p class="muted small">Données insuffisantes pour comparer les capacités. Tes activités sont bien dans le journal.</p>` : ''}</section><details class="card"><summary>Ce qui mérite mon attention</summary>${less.map((x) => h`<p class="small">${x.text || x.label || x.capId}</p>`)}<p class="small">${load.text}</p>${load.signals.length?h`<ul class="small">${load.signals.map(text=>h`<li>${text}</li>`)}</ul><p class="tiny muted">Ces observations décrivent tes séances et ton ressenti.</p>`:''}</details><div class="row wrapf"><button class="btn" data-act="progSub" data-id="journal">Mon journal réel</button><button class="btn" data-act="progDetails">📊 Voir tous mes chiffres</button></div><p class="tiny muted"><em>Séances, minutes et séries sur 7, 30 ou 90 jours, charge de chaque semaine, régularité.</em></p>${storyCard()}`;
+ return h`<section class="card"><h3>Ce qui change</h3><div class="chips" data-choice-group="days">${[7,30,90].map((d) => chip(days===d, d+' jours', 'data-act="benchDays" data-id="'+d+'"'))}</div><p class="small">${r.text}</p>${b.capDiff.slice(0,4).map((x) => h`<div class="item"><div class="grow"><b>${x.label}</b><div class="tiny muted">${x.cur > x.prev ? 'Plus travaillé' : x.cur < x.prev ? 'Moins travaillé' : 'Stable'} · volume observé, pas une mesure de niveau</div></div></div>`)}${!b.capDiff.length ? h`<p class="muted small">Données insuffisantes pour comparer les capacités. Tes activités sont bien dans le journal.</p>` : ''}</section><details class="card" data-choice-group="attention"><summary>Ce qui mérite mon attention</summary>${less.map((x) => h`<p class="small">${x.text || x.label || x.capId}</p>`)}<p class="small">${load.text}</p>${load.signals.length?h`<ul class="small">${load.signals.map(text=>h`<li>${text}</li>`)}</ul><p class="tiny muted">Ces observations décrivent tes séances et ton ressenti.</p>`:''}</details><div class="row wrapf" data-choice-group="numbers"><button class="btn" data-act="progSub" data-id="journal">Mon journal réel</button><button class="btn" data-act="progDetails">📊 Voir tous mes chiffres</button></div><p class="tiny muted"><em>Séances, minutes et séries sur 7, 30 ou 90 jours, charge de chaque semaine, régularité.</em></p>`;
 }
 // 8.35 : une seule interface ; les chiffres détaillés (avant : interface avancée) restent à un toucher.
 ACT.progDetails = () => { S.progDetails = true; render(); window.scrollTo(0, 0); };

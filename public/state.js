@@ -464,7 +464,7 @@ export const safeDecode = (v) => { try { return decodeURIComponent(v); } catch {
 const ROUTE_ALIAS = { 'home/agenda': 'cal' };
 export function parseHash() {
   const [, tab, raw, param] = (location.hash || '').split('/'), sub = ROUTE_ALIAS[`${tab}/${raw}`] || raw;
-  if (['home', 'progress', 'library', 'profile', 'settings'].includes(tab)) { S.tab = tab; if (sub) S.sub[tab] = sub; S.param = param ? safeDecode(param) : ''; }
+  if (['home', 'progress', 'library', 'profile', 'settings'].includes(tab)) { S.tab = tab; if (sub) S.sub[tab] = sub; else if (tab === 'progress') S.sub.progress = 'summary'; /* H-14 (rangement n° 2) : #/progress ouvre toujours l'accueil de Progrès */ S.param = param ? safeDecode(param) : ''; }
 }
 export const newId = () => uid();
 export const GUEST = Object.freeze({ id: 'guest', username: 'Invité', guest: true });

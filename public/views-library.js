@@ -33,7 +33,7 @@ import { capOptionGroups, CAPACITIES, MUSCLES, ACTIVITIES, INTENTIONS, EQUIPMENT
 import { parseSessionText, exportSessionText, sessionMinutes, exMinutes, parseRest, parseQuickList } from './engine.js';
 import { boostSession } from './program.js';
 import { vGenerateForm, genOptions } from './views-gen.js';
-import { vCatalog, vBest } from './views-catalog.js';
+import { vCatalog, vBest, catCountLine } from './views-catalog.js';
 import { sourcesLine, exerciseSourcesBlock } from './srcui.js';
 import { CATALOG } from './catalog.js';
 import { exerciseEditButtons, isAdmin as contentAdmin, shareButton } from './content.js';
@@ -92,23 +92,24 @@ const LIB_INFO = {
   climbplan: ['✨', 'Créer une séance', () => draftText() || 'Tous sports : l’app choisit, te guide, ou tu composes'],
   gym: ['🏋️', 'Ma salle de sport', () => 'Tes machines, la séance du jour, tes charges et réglages'],
   stretch: ['🧘', 'Étirements', () => 'Une séance d’étirement adaptée à ta séance : muscles, lieu, délai, durée'],
-  catalog: ['📖', 'Carnet de séances', () => `${CATALOG.length} séances prêtes, de débutant à avancé, pour chaque sport`],
+  catalog: ['📖', 'Carnet de séances', () => catCountLine()], // rangement n° 2 : le même nombre que dans le carnet
   exercises: ['💪', 'Exercices', () => `${LIBRARY.filter((x) => x.role === 'main').length} exercices, et le top pour toi`],
   common: ['🌍', 'Séances partagées', () => 'Séances partagées par les membres (non vérifiées)'],
   search: ['🔍', 'Chercher une séance ou un exercice', () => 'Une séance, un exercice, une capacité…'],
   phases: ['🧩', 'Mes phases', () => 'Échauffement, spray wall, no foot… proposées quand tu crées une séance'],
 };
 registerPaths('Séances', 'library', Object.entries(LIB_INFO).map(([id, [, label]]) => [label, id]));
+const LIB_GROUPS = [['Mes séances', ['seances', 'phases', 'gym'], () => tip('lib-mine', 'mes séances')], ['Trouver une séance', ['catalog', 'common', 'search'], () => tip('lib-ready', 'les séances prêtes')],
+  ['Exercices et étirements', ['exercises', 'stretch']]];
 /** Bibliothèque : créer une séance, puis la liste des rubriques (même format que les paramètres). */
 function vLibHome() {
   // Interface simple : les mêmes rubriques et les mêmes noms qu'en avancé (LIB_INFO), juste moins nombreuses.
   const libRows = (ids) => menuList(ids.map((k) => { const [ic, t, d] = LIB_INFO[k]; return ['libSub', k, ic, blockName('library', 'r-' + k) || t, d()]; }));
   // 11/12 soir (Martin) : plus aucun bloc « à dérouler » (« Programmes et outils spécialisés » cachait la salle et la recherche).
   // De grandes rubriques visibles, chacune avec ses petites fonctions ; « Créer une séance » en tête (avant, elle n'était que sur l'Accueil).
-  if (!advancedUI() && !S.lay && !savedLayouts().library) return h`<h1>Séances</h1><p class="small muted pagehelp">Créer une séance, retrouver les tiennes, ou en prendre une toute prête.</p>${draftBanner()}<button class="btn pri big" data-act="newChoose">＋ Créer une séance</button>
-    <span class="kicker">Mes séances${tip('lib-mine', 'mes séances')}</span>${libRows(['seances', 'phases', 'gym'])}
-    <span class="kicker">Séances prêtes à lancer${tip('lib-ready', 'les séances prêtes')}</span>${libRows(['catalog', 'stretch', 'common'])}
-    <span class="kicker">Exercices et recherche</span>${libRows(['exercises', 'search'])}`;
+  if (!advancedUI() && !S.lay && !savedLayouts().library) return h`<h1>Séances</h1><p class="small muted pagehelp">Créer une séance, retrouver les tiennes, ou en prendre une toute prête.</p><div data-choice-group="create">${draftBanner()}<button class="btn pri big" data-act="newChoose">＋ Créer une séance</button></div>
+
+    ${/* Rangement n° 2, étape 3 (§3.3) : 3 groupes ; la recherche va avec « Trouver une séance », les étirements avec les exercices. */ ''}${LIB_GROUPS.map(([t, ids, tp]) => h`<div data-library-group="${t}" data-choice-group="${t}"><span class="kicker">${t}${tp ? tp() : ''}</span>${libRows(ids)}</div>`)}`;
   // Chaque élément se déplace, se masque ou se colore avec ✏️ « Organiser » (mise en page de la Bibliothèque).
   const row = (k) => () => { const [ic, t, d] = LIB_INFO[k]; return menuRow(['libSub', k, ic, t, d()]); };
   return h`<h1>Séances</h1><p class="tiny muted pagehelp">Tes séances, et tout pour en créer : par l’app, guidée, prête à l’emploi ou à la main.</p>${composePage('library', {
