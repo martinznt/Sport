@@ -9,8 +9,11 @@ Fait (V, lancé) : Progrès en 3 groupes, Séances en 3 groupes, Carnet sport �
   Tests adaptés (mêmes vérifications) : e2e, ergonomie, verif-lot1, verif-lot4.
   Demande ouverte : n° 57 (https://github.com/martinznt/Sport/pull/57).
 Questions et choix par défaut : docs/verification/QUESTIONS_MARTIN.md (partie « Étape 3 »).
-Prochaine action exacte : CI verte sur le dernier commit → titre « ✅ À FUSIONNER — Rangement n° 2, étape 3 (8.54.0) ».
-  Si main change : la fusionner, relancer les tests, pousser. Ne rien fusionner dans main.
+État au 18/12 vers 9 h 50 (Paris) : ARRÊT demandé par Martin (limite hebdomadaire presque atteinte).
+  La demande n° 57 porte déjà le titre « ✅ À FUSIONNER » (CI verte sur 289ce7d). Reprises automatiques coupées.
+Prochaine action exacte (seulement quand Martin relance) : vérifier la CI de ce dernier commit (texte seul),
+  puis attendre la fusion par Martin ou l'étape 4. Si main change : la fusionner, relancer les tests, pousser.
+  Ne rien fusionner dans main.
 ```
 
 ---
