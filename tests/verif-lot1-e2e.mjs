@@ -62,7 +62,7 @@ try {
     const { ctx, page } = await open({ mode: 'dark' });
     const note = /pas un avis médical/i;
     for (const r of ['#/library/catalog', '#/library/best', '#/progress/bilan']) { await hash(page, r); assert.ok(await page.locator('main .medical-note').isVisible(), `${r} : avertissement visible`); assert.match(await page.locator('main .medical-note').innerText(), note); }
-    await hash(page, '#/library/catalog'); await page.locator('[data-act=catOpen]').first().click(); await page.waitForSelector('#sheet.open .catd');
+    await hash(page, '#/library/catalog'); await page.click('[data-act=catPick][data-k=sport][data-v=climbing]'); await page.click('[data-act=catPick][data-k=level][data-v=all]'); /* 8.54.0 : sport puis niveau */ await page.locator('[data-act=catOpen]').first().click(); await page.waitForSelector('#sheet.open .catd');
     assert.ok(await page.locator('#sheet.open .medical-note').isVisible(), 'détail d’une séance prête');
     await page.evaluate(async () => { const { closeSheet } = await import('/ui.js'); closeSheet(); (await import('/state.js')).ACT.coachOpen(); });
     await page.waitForSelector('#sheet.open .chat'); assert.ok(await page.locator('#sheet.open .chat .medical-note').isVisible(), 'fenêtre Coach');

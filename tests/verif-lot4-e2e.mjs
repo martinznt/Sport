@@ -117,6 +117,7 @@ try {
     const o = await open('LotQuatre'), bad = [];
     for (const r of ['#/library/catalog', '#/settings/help', '#/settings/icons']) {
       await o.page.evaluate((x) => { location.hash = x; }, r); await o.page.waitForTimeout(400);
+      if (r === '#/library/catalog') { await o.page.click('[data-act=catPick][data-k=sport][data-v=climbing]'); await o.page.click('[data-act=catPick][data-k=level][data-v=all]'); } // 8.54.0 : sport puis niveau
       if (r === '#/library/catalog') await o.page.locator('main summary', { hasText: /autres séances/ }).first().waitFor({ timeout: 8000 });
       if (r === '#/library/catalog') assert.equal(await o.page.locator('main summary', { hasText: /Voir les 1 autres/ }).count(), 0, 'accord : « Voir l’autre séance »');
       if (r === '#/library/catalog') assert.ok(await o.page.locator('main summary', { hasText: /Voir les \d+ autres séances/ }).count(), 'le résumé « Voir les … autres séances » est bien là');

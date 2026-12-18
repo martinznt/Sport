@@ -19,17 +19,23 @@ const letters = () => itemsOf('letter').sort((a, b) => (a.openAt || 0) - (b.open
 const readyLetters = (now = Date.now()) => letters().filter((l) => letterState(l, now).state === 'ready');
 
 /** Progrès › « 🌟 Mon parcours » : une liste, chaque ligne ouvre sa page. */
-export function storyCard() {
+function storyList() {
   const c = ctx(), s = activeSeason(), sp = s && seasonProgress(s, c), ready = readyLetters(), sealed = letters().filter((l) => letterState(l).state === 'sealed');
   const seasonLine = sp ? (sp.finished ? `Terminée : ${sp.doneWeeks} semaine${sp.doneWeeks > 1 ? 's' : ''} réussie${sp.doneWeeks > 1 ? 's' : ''} sur ${SEASON_WEEKS}` : `${sp.icon} ${sp.label} · semaine ${sp.week}/${SEASON_WEEKS}${sp.left ? ` · encore ${fr(sp.left)} ${sp.unit}${sp.left > 1 && sp.unit !== 'min' ? 's' : ''}` : ' · objectif de la semaine atteint'}`) : '4 semaines, un thème, un petit objectif par semaine';
-  return h`<section class="card"><h3>🌟 Mon parcours${tip('parcours', 'mon parcours')}</h3>${menuList([
+  return [
     ['seasonOpen', '', '🗓️', sp ? 'Ma saison' : 'Lancer une saison', seasonLine],
     ['letterOpen', '', '✉️', 'Lettre à moi-même', ready.length ? `📬 ${ready.length} lettre${ready.length > 1 ? 's' : ''} à ouvrir` : sealed.length ? `Prochaine ouverture : ${fmtDay(sealed[0].openAt)}` : 'Écris à toi dans 3 mois'],
     ['yearOpen', '', '📅', 'Mon année en sport', 'Tes chiffres, tes sports, tes réussites'],
     ['baOpen', '', '⚖️', 'Avant / après', 'Tes mesures il y a 3, 6 ou 12 mois et aujourd’hui'],
     ['reportOpen', '', '🖨️', 'Rapport du mois', 'À imprimer ou enregistrer en PDF'],
     ['photosOpen', '', '📷', 'Photos de progrès', 'Privées : restent sur ce téléphone'],
-  ])}</section>`;
+  ];
+}
+/** Rangement n° 2, étape 3 (§3.4) : les lignes de « Mon parcours », rangées dans les groupes de l'accueil de Progrès
+ *  (Avant / après et Photos dans « Mon suivi », les quatre autres dans « Me motiver »). */
+export const storyRows = () => Object.fromEntries(storyList().map((r) => [r[0], r]));
+export function storyCard() {
+  return h`<section class="card"><h3>🌟 Mon parcours${tip('parcours', 'mon parcours')}</h3>${menuList(storyList())}</section>`;
 }
 /** Accueil : seulement quand il y a quelque chose (lettre à ouvrir, saison terminée ou dernier jour de la semaine). */
 export function storyHome() {
