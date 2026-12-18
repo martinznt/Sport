@@ -740,7 +740,7 @@ await step('8.29 : horaires précis (voie 18:00–19:30, trajet, bloc 20:00–21
 });
 await step('8.29 : planning — séance planifiée avec son heure (et heure modifiable) ; « Pas faite » après coup retire la séance de l’historique', async () => {
   const today = await A.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
-  await A.evaluate(async () => { const st = await import('/state.js'); st.addHistory({ id: 'e2e-oops', sessionId: 'x', sessionName: 'Séance pas vraiment faite', startedAt: Date.now() - 60000, durationSeconds: 60, data: { exercises: [] } }); });
+  await A.evaluate(async () => { const st = await import('/state.js'); st.addHistory({ id: 'e2e-oops', sessionId: 'x', sessionName: 'Séance pas vraiment faite', startedAt: Math.max(Date.now() - 60000, new Date().setHours(0, 0, 1, 0)), /* 18/12 : à 0 h 00, « il y a une minute » tombait la veille */ durationSeconds: 60, data: { exercises: [] } }); });
   await a.tab('home'); await A.evaluate(() => { location.hash = '#/home/cal'; }); await A.waitForSelector(`[data-act=calDay][data-id="${today}"]`);
   assert.match(await a.text('#main'), /Touche un jour pour planifier une séance \(avec son heure\)/);
   await a.click(`[data-act=calDay][data-id="${today}"]`); await a.click('#sheet [data-act=dayPlanForm]'); await A.waitForSelector('#sheet form[data-submit=addEvent]');
