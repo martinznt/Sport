@@ -33,7 +33,7 @@ import { capOptionGroups, CAPACITIES, MUSCLES, ACTIVITIES, INTENTIONS, EQUIPMENT
 import { parseSessionText, exportSessionText, sessionMinutes, exMinutes, parseRest, parseQuickList } from './engine.js';
 import { boostSession } from './program.js';
 import { vGenerateForm, genOptions } from './views-gen.js';
-import { vCatalog, vBest } from './views-catalog.js';
+import { vCatalog, vBest, catCountLine } from './views-catalog.js';
 import { sourcesLine, exerciseSourcesBlock } from './srcui.js';
 import { CATALOG } from './catalog.js';
 import { exerciseEditButtons, isAdmin as contentAdmin, shareButton } from './content.js';
@@ -92,27 +92,28 @@ const LIB_INFO = {
   climbplan: ['✨', 'Créer une séance', () => draftText() || 'Tous sports : l’app choisit, te guide, ou tu composes'],
   gym: ['🏋️', 'Ma salle de sport', () => 'Tes machines, la séance du jour, tes charges et réglages'],
   stretch: ['🧘', 'Étirements', () => 'Une séance d’étirement adaptée à ta séance : muscles, lieu, délai, durée'],
-  catalog: ['📖', 'Carnet de séances', () => `${CATALOG.length} séances prêtes, de débutant à avancé, pour chaque sport`],
+  catalog: ['📖', 'Carnet de séances', () => catCountLine()], // rangement n° 2 : le même nombre que dans le carnet
   exercises: ['💪', 'Exercices', () => `${LIBRARY.filter((x) => x.role === 'main').length} exercices, et le top pour toi`],
   common: ['🌍', 'Séances partagées', () => 'Séances partagées par les membres (non vérifiées)'],
   search: ['🔍', 'Chercher une séance ou un exercice', () => 'Une séance, un exercice, une capacité…'],
   phases: ['🧩', 'Mes phases', () => 'Échauffement, spray wall, no foot… proposées quand tu crées une séance'],
 };
 registerPaths('Séances', 'library', Object.entries(LIB_INFO).map(([id, [, label]]) => [label, id]));
+const LIB_GROUPS = [['Mes séances', ['seances', 'phases', 'gym'], () => tip('lib-mine', 'mes séances')], ['Trouver une séance', ['catalog', 'common', 'search'], () => tip('lib-ready', 'les séances prêtes')],
+  ['Exercices et étirements', ['exercises', 'stretch']]];
 /** Bibliothèque : créer une séance, puis la liste des rubriques (même format que les paramètres). */
 function vLibHome() {
   // Interface simple : les mêmes rubriques et les mêmes noms qu'en avancé (LIB_INFO), juste moins nombreuses.
   const libRows = (ids) => menuList(ids.map((k) => { const [ic, t, d] = LIB_INFO[k]; return ['libSub', k, ic, blockName('library', 'r-' + k) || t, d()]; }));
   // 11/12 soir (Martin) : plus aucun bloc « à dérouler » (« Programmes et outils spécialisés » cachait la salle et la recherche).
   // De grandes rubriques visibles, chacune avec ses petites fonctions ; « Créer une séance » en tête (avant, elle n'était que sur l'Accueil).
-  if (!advancedUI() && !S.lay && !savedLayouts().library) return h`<h1>Séances</h1><p class="small muted pagehelp">Créer une séance, retrouver les tiennes, ou en prendre une toute prête.</p>${draftBanner()}<button class="btn pri big" data-act="newChoose">＋ Créer une séance</button>
-    <span class="kicker">Mes séances${tip('lib-mine', 'mes séances')}</span>${libRows(['seances', 'phases', 'gym'])}
-    <span class="kicker">Séances prêtes à lancer${tip('lib-ready', 'les séances prêtes')}</span>${libRows(['catalog', 'stretch', 'common'])}
-    <span class="kicker">Exercices et recherche</span>${libRows(['exercises', 'search'])}`;
+  if (!advancedUI() && !S.lay && !savedLayouts().library) return h`<h1>Séances</h1><p class="small muted pagehelp">Créer une séance, retrouver les tiennes, ou en prendre une toute prête.</p><div data-choice-group="create">${draftBanner()}<button class="btn pri big" data-act="newChoose">＋ Créer une séance</button></div>
+
+    ${/* Rangement n° 2, étape 3 (§3.3) : 3 groupes ; la recherche va avec « Trouver une séance », les étirements avec les exercices. */ ''}${LIB_GROUPS.map(([t, ids, tp]) => h`<div data-library-group="${t}" data-choice-group="${t}"><span class="kicker">${t}${tp ? tp() : ''}</span>${libRows(ids)}</div>`)}`;
   // Chaque élément se déplace, se masque ou se colore avec ✏️ « Organiser » (mise en page de la Bibliothèque).
   const row = (k) => () => { const [ic, t, d] = LIB_INFO[k]; return menuRow(['libSub', k, ic, t, d()]); };
   return h`<h1>Séances</h1><p class="tiny muted pagehelp">Tes séances, et tout pour en créer : par l’app, guidée, prête à l’emploi ou à la main.</p>${composePage('library', {
-    newbtn: () => h`<button class="btn pri big" data-act="newChoose">＋ Nouvelle séance</button>`, draft: () => draftBanner(),
+    newbtn: () => h`<button class="btn pri big" data-act="newChoose">＋ Créer une séance</button>`, draft: () => draftBanner(),
     'r-seances': row('seances'), 'r-phases': row('phases'), 'r-gym': row('gym'), 'r-stretch': row('stretch'), 'r-catalog': row('catalog'), 'r-exercises': row('exercises'), 'r-common': row('common'), 'r-search': row('search'),
   })}`;
 }
@@ -130,7 +131,7 @@ function vSeances() {
   const list = filterSessions(S.seances.items, { ...f, status: st }, S.history);
   const nf = activeFilters(f), total = S.seances.items.filter((s) => (st === 'archived' ? s.archived : st === 'templates' ? s.template && !s.archived : !s.archived)).length;
   const on = [...f.places.map((x) => ['places', x, placeName(x)]), ...f.sports.map((x) => ['sports', x, sportName(x)]), ...f.cats.map((x) => ['cats', x, catName(x)])];
-  return h`<button class="btn pri big" data-act="newChoose">＋ Nouvelle séance</button>
+  return h`<button class="btn pri big" data-act="newChoose">＋ Créer une séance</button>
     ${S.seances.items.filter((s) => !s.archived && s.exercises.length).length >= 2 ? h`<button class="btn" data-act="mergeOpen">🔀 Fusionner des séances</button>` : ''}
     <div class="chips">${[['active', 'Actives'], ['templates', 'Modèles'], ['archived', 'Archivées']].map(([k, l]) => chip(st === k, l, `data-act="seanceFilter" data-id="${k}"`))}</div>
     <div class="row sfbar"><input type="search" class="grow" data-input="sfQ" value="${f.q}" placeholder="🔍 Chercher une séance ou un exercice" aria-label="Chercher dans mes séances">
@@ -142,7 +143,7 @@ function vSeances() {
       : list.length ? h`<button class="btn sm ghost" data-act="selStart">☑ Sélectionner plusieurs séances</button>` : ''}
     ${list.length ? groupSessions(list, f.group).map((g) => h`${g.key ? h`<div class="blockhead">${groupName(f.group, g.key)} · ${g.items.length}</div>` : ''}${g.items.map(seanceCard)}`)
       : nf ? h`<div class="card flat"><p class="muted">Aucune séance avec ces filtres.</p><button class="btn" data-act="sfClear">Effacer les filtres</button></div>`
-      : empty(st === 'active' ? 'Aucune séance pour l’instant.' : 'Rien ici.', st === 'active' ? h`<button class="btn pri" data-act="cpNew">✨ Créer une séance</button>` : '')}`;
+      : empty(st === 'active' ? 'Aucune séance pour l’instant.' : 'Rien ici.', '')}`;
 }
 function seanceCard(s) {
   const sel = S.sel?.includes(s.id); const cats = categoriesOf(s), sp = sportsOf(s), it = intensityOf(s); return h`<div class="card ${sel ? 'on-b' : ''}"><div class="row">${S.sel ? h`<button class="selbox ${sel ? 'on' : ''}" data-act="selTog" data-id="${s.id}" aria-pressed="${!!sel}" aria-label="Sélectionner">${sel ? '✓' : ''}</button>` : ''}<div class="ico">${s.emoji}</div><div class="grow"><b>${s.name}</b><div class="muted small">${sp.length ? sp.map((x) => sportName(x).split(' ')[0]).join(' ') + ' · ' : ''}${s.exercises.filter((e) => e.block === 'main').length || s.exercises.length} exercice(s) · ~${sessionMinutes(s)} min${it ? ' · ' + INTENSITY_LABEL(it) : ''} · Personnel${s.template ? ' · modèle' : ''}${s.source === 'copy' ? ' · copie' : s.source === 'generated' ? ' · générée' : s.source === 'merge' ? ' · fusionnée' : ''}</div>
@@ -229,14 +230,28 @@ let sfT = null;
 INPUT.sfQ = (el) => { sf().q = el.value; clearTimeout(sfT); sfT = setTimeout(() => whenReleased(() => { const pos = el.selectionStart; render(); const i = $('.sfbar input'); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch { /* rien */ } } }), 250); };
 /** Nouvelle séance : les façons de la créer, expliquées en une ligne. */
 ACT.exMore = () => { S.exMore = true; render(); };
-ACT.newChoose = () => openSheet(h`<div class="stack"><h2 style="margin:0">Nouvelle séance</h2>${draftBanner()}
-  ${[['cpNew', '', '⚡', 'L’app me prépare une séance (conseillé)', 'Sport, lieu et durée déjà remplis d’après ton profil : tu choisis le but, l’app fait le reste.'], ['expressOpen', '', '💬', 'Décrire mon envie', 'Écris-la avec tes mots (« 30 min tirage et gainage ») : l’app prépare la séance.'], ['libSub', 'catalog', '📖', 'Séance prête', 'Des séances expliquées et sourcées, à lancer tout de suite.'], ['newSeance', '', '✍️', 'Je l’écris moi-même (page blanche)', 'Tu écris tout toi-même : exercices, ordre, durées, notes. Rien n’est imposé.'], ['libSub', 'seances', '📂', 'Reprendre une de mes séances', 'La relancer, la modifier ou la dupliquer.'],
+/* Rangement n° 2, §3.1 (plan validé par Martin le 17/12) : UN bouton « ＋ Créer une séance » (Accueil, Séances, Journal),
+ * qui ouvre toujours ce même choix en 4 groupes, comme « Ajouter » de Recettes. Au plus 7 choix par groupe. */
+export const CREATE_GROUPS = () => [
+  ['Vite', [['xpChoose', '', '⚡', 'Séance express', 'Touche ton sport, puis « Commencer » : prête en moins d’une minute.'],
+    ['genOpen', '', '🎯', 'Séance du jour', 'L’app la propose d’après ton profil et ta forme ; un toucher sur « Générer ».']]],
+  ['Avec l’app', [['cpNew', '', '✨', 'Pas à pas (6 étapes)', 'Sport, lieu et durée déjà remplis : tu choisis le but, l’app te guide.'],
+    ['advancedCreate', '', '🎛️', 'Je règle chaque étape', 'Séance sur mesure : objectifs, format et exercices, étape par étape.'],
+    ['expressOpen', '', '💬', 'Décrire mon envie', 'Écris-la avec tes mots (« 30 min tirage et gainage ») : l’app prépare la séance.']]],
+  ['Partir d’une séance', [['libSub', 'catalog', '📖', 'Séance prête du carnet', 'Des séances expliquées et sourcées, à lancer tout de suite.'],
+    ['libSub', 'common', '🌍', 'Séance partagée', 'Les séances que les membres ont partagées.'],
+    ['mergeOpen', '', '🔀', 'Fusionner deux séances', 'Une nouvelle séance faite de 2 à 4 des tiennes ; les originales ne changent pas.'],
+    ['libSub', 'seances', '📂', 'Une de mes séances', 'La relancer, la modifier ou la dupliquer.']]],
+  ['Moi-même', [['newSeance', '', '✍️', 'Page blanche', 'Tu écris tout toi-même : exercices, ordre, durées, notes. Rien n’est imposé.'],
     ['openImport', '', '📋', 'Coller un texte', 'Tu as déjà ta séance écrite quelque part ? Colle-la.'],
-    ...(S.user?.guest ? [] : [['groupMenu', '', '👥', 'Séance à plusieurs', 'Rejoindre avec un code, chrono à plusieurs (ex. 7 s / 3 s), ou une séance pour un groupe.']])]
-    .map(([act, id, ic, t, d]) => h`<button class="setrow" data-act="${act}" ${id ? raw(`data-id="${id}"`) : ''}><span class="sic">${ic}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">›</span></button>`)}</div>`);
+    ...(S.user?.guest ? [] : [['groupMenu', '', '👥', 'Séance à plusieurs', 'Rejoindre avec un code, chrono à plusieurs, ou une séance pour un groupe.']])]],
+];
+const createRow = ([act, id, ic, t, d]) => h`<button class="setrow" data-create-choice data-act="${act}" ${id ? raw(`data-id="${id}"`) : ''}><span class="sic">${ic}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">›</span></button>`;
+ACT.newChoose = () => openSheet(h`<div class="stack create-choice"><h2 style="margin:0">＋ Créer une séance</h2>${draftBanner()}
+  ${CREATE_GROUPS().map(([g, rows]) => h`<section class="create-group" data-create-group="${g}"><span class="kicker">${g}</span><div class="card flat" style="padding:0">${rows.map(createRow)}</div></section>`)}</div>`);
 /** Séance en cours de création (brouillon gardé) : on peut la reprendre où on en était. */
 function draftText() { const d = S.cp || ls.get('sea:climbplan:' + (S.user?.id || 'guest'), null); return d && (d.step || 1) > 1 ? `En cours : étape ${d.v === 2 ? d.step : Math.max(1, d.step - 1)}/6` : ''; }
-function draftBanner() { const t = draftText(); return t ? h`<button class="card flat acc-b row" data-act="cpResume"><span class="grow small">📝 <b>Reprendre ma séance en cours</b> · ${t.replace('En cours : ', '')}</span><span class="chev">›</span></button>` : ''; }
+export function draftBanner() { const t = draftText(); return t ? h`<button class="card flat acc-b row" data-act="cpResume"><span class="grow small">📝 <b>Reprendre ma séance en cours</b> · ${t.replace('En cours : ', '')}</span><span class="chev">›</span></button>` : ''; }
 /* Fusionner des séances : on en choisit 2 à 4, l'app conseille (note, ordre) et crée une NOUVELLE séance ; les originales ne changent pas. */
 const mergeable = () => S.seances.items.filter((s) => !s.archived && s.exercises.length);
 function mergeSheet() {

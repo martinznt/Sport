@@ -7,7 +7,7 @@ import { S, ACT, go } from './state.js';
 // [onglet, sous-page, sélecteur de l'élément à montrer, titre, texte]
 const STEPS = [
   ['home', 'dash', '.hero', '👋 Bienvenue !', 'Voici ton accueil : ta semaine en un coup d’œil. On fait le tour des 5 onglets ensemble, en une minute.'],
-  ['home', 'dash', '.quick .qa.pri, [data-act=expressOpen]', 'Préparer une séance', 'Une séance adaptée à ton niveau, ton temps et ton matériel. Tu peux la modifier avant de commencer.'],
+  ['home', 'dash', '.quick .qa.pri, [data-home-block=create] [data-act=newChoose]', '＋ Créer une séance', 'Un seul bouton : vite (séance express, séance du jour), avec l’app, à partir d’une séance prête, ou toi-même. Tu peux tout modifier avant de commencer.'],
   ['home', 'dash', '.pagetour', '🧭 Une visite sur chaque page', 'Sur chaque écran, ce bouton t’explique la page : chaque partie, ce qu’il y a dedans et à quoi ça sert.'],
   ['progress', 'summary', '#main h1', '📈 Progrès', 'Tes chiffres, ta régularité, tes records et ton journal, comparés uniquement à toi-même.'],
   ['library', 'home', '#main .setmenu', '📚 Séances', 'Tes séances enregistrées, « Créer une séance » (l’app te guide), le carnet de séances prêtes par niveau, et tous les exercices.'],

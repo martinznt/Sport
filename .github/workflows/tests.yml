@@ -4,7 +4,7 @@ name: Tests
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, en-ligne]
 permissions:
   contents: read
 jobs:

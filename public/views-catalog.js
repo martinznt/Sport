@@ -85,11 +85,11 @@ export function vCatalog() {
   let list = catFiltered(f, p);
   const view = ['book', 'focus', 'rank'].includes(f.view) ? f.view : 'book', book = view === 'book';
   if (view === 'focus' && f.focus) list = list.filter((r) => { const [k, id] = f.focus.split(':'), fo = focusOf(r.entry); return (k === 'm' ? fo.muscles : fo.skills).includes(id); });
-  const act = activeFilters(f), open = S.catFOpen ?? !act.some(([k]) => k !== 'onlyEq');
+  const act = activeFilters(f), open = S.catFOpen ?? false; // rangement n° 2, étape 3 : les filtres restent fermés tant qu'on ne les ouvre pas
   const row = (k, opts) => h`<div class="chips">${opts.map(([v, l]) => chip(String(f[k] ?? '') === v, l, `data-act="catF" data-k="${k}" data-v="${v}"`))}</div>`;
   const panel = h`<div class="card catf">
-      <div class="row between wrapf"><button class="linkish" data-act="catFToggle" aria-expanded="${!!open}"><b>🔎 Filtres</b> <span class="tiny muted">${list.length} séance${list.length > 1 ? 's' : ''}</span> ${open ? '▴' : '▾'}</button>${act.length ? h`<button class="btn sm ghost" data-act="catClear">Tout effacer</button>` : ''}</div>
-      ${act.length && !open ? h`<div class="chips">${act.map(([k, l]) => h`<button type="button" class="chip on" data-act="catDrop" data-k="${k}" aria-label="Retirer le filtre ${l}">${l} ✕</button>`)}</div>` : ''}
+      <div class="row between wrapf" data-choice-group="filters"><button class="linkish" data-act="catFToggle" aria-expanded="${!!open}"><b>🔎 Filtres</b> ${open ? '▴' : '▾'}</button>${act.length ? h`<button class="btn sm ghost" data-act="catClear">Tout effacer</button>` : ''}</div>
+      ${act.length && !open ? h`<div class="chips" data-choice-group="active-filters">${act.map(([k, l]) => h`<button type="button" class="chip on" data-act="catDrop" data-k="${k}" aria-label="Retirer le filtre ${l}">${l} ✕</button>`)}</div>` : ''}
       ${open ? h`<span class="kicker">Pour qui ?</span><div class="chips">${chip(f.perso !== false, '✨ Adapté à moi', 'data-act="catPerso" data-id="1"')}${chip(f.perso === false, '📚 Tout le carnet', 'data-act="catPerso" data-id="0"')}</div>
         <p class="tiny muted">${f.perso !== false ? 'Trié d’après ton sport, tes objectifs, tes points faibles, ton niveau et ton matériel.' : 'Toutes les séances, sans tri d’après ton profil ni filtre de matériel.'}</p>
         <span class="kicker">Sport</span>${row('sport', SPORTS_F)}
@@ -99,17 +99,36 @@ export function vCatalog() {
         <span class="kicker">Durée et matériel</span>${row('time', TIMES_F)}<div class="chips">${f.perso !== false ? chip(f.onlyEq, '🧰 Faisable avec mon matériel', 'data-act="catEq"') : ''}${chip(!!f.noEq, '🙌 Sans matériel', 'data-act="catNoEq"')}</div>
         <span class="kicker">Mes séances</span>${row('mine', MINE_F)}<button class="btn sm pri" data-act="catFToggle">Voir les ${list.length} séance${list.length > 1 ? 's' : ''}</button>` : ''}</div>`;
   const empty = !list.length && (view !== 'focus' || f.focus);
-  return h`${seg('catView', view, [['book', '📖 Par sport et niveau'], ['focus', '🎯 Par muscle ou compétence'], ['rank', '✨ Pour toi d’abord']])}
+  // Rangement n° 2, étape 3 (§3.3) : « Par sport et niveau » demande d'abord le sport, puis le niveau, puis montre la liste.
+  const step = !book ? '' : !f.sport ? 'sport' : (f.level === '' || f.level == null) && !S.catAllLv ? 'level' : '';
+  return h`<div data-choice-group="view">${seg('catView', view, [['book', '📖 Par sport et niveau'], ['focus', '🎯 Par muscle ou compétence'], ['rank', '✨ Pour toi d’abord']])}</div>
     ${view === 'focus' ? focusPicker() : ''}
+    <p class="small" data-cat-count>${countLine(list, f)}</p>
     ${panel}
+    ${step ? bookStep(step) : book ? bookCrumbs(f) : ''}
     <p class="tiny muted">${book ? 'Le carnet : des séances toutes prêtes pour chaque sport, du niveau débutant à avancé. Touche une séance pour voir ses exercices, puis lance-la ou garde-la.' : view === 'focus' ? 'Les séances qui travaillent le muscle ou la compétence choisi, du niveau débutant à avancé, tous sports confondus.' : 'Triées pour toi : ton sport, tes objectifs, tes points faibles et ton niveau.'} Chaque séance cite ses sources.</p>
-    ${empty ? emptyHelp(f, p) : view === 'focus' ? (f.focus ? focusList(list) : h`<p class="small muted">Choisis un muscle ou une compétence ci-dessus : toutes les séances qui le travaillent s’affichent, du niveau débutant à avancé.</p>`) : book ? bookView(list) : h`${list.slice(0, S.catMore || 30).map((r, i) => h`<button class="card pick catcard" data-act="catOpen" data-id="${r.entry.id}"><div class="row"><span class="catemoji">${r.entry.emoji}</span><div class="grow"><b>${r.entry.name}</b>
+    ${step ? '' : empty ? emptyHelp(f, p) : view === 'focus' ? (f.focus ? focusList(list) : h`<p class="small muted">Choisis un muscle ou une compétence ci-dessus : toutes les séances qui le travaillent s’affichent, du niveau débutant à avancé.</p>`) : book ? bookView(list) : h`${list.slice(0, S.catMore || 30).map((r, i) => h`<button class="card pick catcard" data-act="catOpen" data-id="${r.entry.id}"><div class="row"><span class="catemoji">${r.entry.emoji}</span><div class="grow"><b>${r.entry.name}</b>
         <div class="tiny muted">${ACTIVITIES[r.entry.activity]?.label || r.entry.activity} · ${r.entry.minutes} min · ${['débutant', 'intermédiaire', 'avancé'][r.entry.level]}</div></div>${i < 3 && r.why.length && f.perso !== false ? h`<span class="tag acc">pour toi</span>` : ''}</div>
         <p class="small">${r.entry.why}</p>${r.why.length && f.perso !== false ? h`<div class="tiny acc-t">✓ ${r.why.join(' · ')}</div>` : ''}</button>`)}${list.length > (S.catMore || 30) ? h`<button class="btn" data-act="catMore">Voir 30 séances de plus (${list.length - (S.catMore || 30)} restantes)</button>` : ''}`}`;
 }
+/** Un seul nombre (rangement n° 2) : combien de séances sont montrées, sur combien en tout. Le même sur Séances. */
+const countLine = (list, f) => `${list.length} séance${list.length > 1 ? 's' : ''} ${f.perso !== false ? 'pour toi' : 'avec ces filtres'} · ${visibleSessions(CATALOG).length} en tout`;
+export const catCountLine = () => countLine(catFiltered(S.catF || { sport: '', goal: '', time: '', level: '', view: 'book', onlyEq: true }, profileNeeds()), S.catF || {});
+/** Les étapes du carnet : quel sport (6), puis quel niveau (3, ou tous). */
+function bookStep(step) {
+  if (step === 'sport') return h`<span class="kicker">Quel sport ?</span><div class="grid2" data-cat-step="sport" data-choice-group="sport">${SPORTS_F.filter(([v]) => v).map(([v, l]) => h`<button class="btn big" data-act="catPick" data-k="sport" data-v="${v}">${l}</button>`)}</div>`;
+  return h`<div class="row wrapf" data-choice-group="back"><button class="btn sm ghost" data-act="catPick" data-k="sport" data-v="">‹ Autre sport</button></div>
+    <span class="kicker">Quel niveau ?</span><div class="setmenu" data-cat-step="level" data-choice-group="level">${LEVEL_W.map(([ic, t, d], i) => h`<button class="setrow" data-act="catPick" data-k="level" data-v="${i}"><span class="sic">${ic}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">›</span></button>`)}
+      <button class="setrow" data-act="catPick" data-k="level" data-v="all"><span class="sic">📚</span><span class="grow"><b>Tous les niveaux</b></span><span class="chev">›</span></button></div>`;
+}
+/** Au-dessus de la liste : revenir au choix du sport ou du niveau. */
+const bookCrumbs = (f) => h`<div class="row wrapf" data-choice-group="back"><button class="btn sm ghost" data-act="catPick" data-k="sport" data-v="">‹ Autre sport</button>${f.level !== '' && f.level != null || S.catAllLv ? h`<button class="btn sm ghost" data-act="catPick" data-k="level" data-v="">‹ Autre niveau</button>` : ''}</div>`;
+ACT.catPick = (el) => { const f = S.catF, k = el.dataset.k, v = el.dataset.v;
+  if (k === 'sport') { f.sport = v; f.cap = ''; f.level = ''; S.catAllLv = false; } else { f.level = v === 'all' ? '' : v; S.catAllLv = v === 'all'; }
+  render(); window.scrollTo(0, 0); };
 ACT.catMore = () => { S.catMore = (S.catMore || 30) + 30; render(); };
 ACT.catPerso = (el) => { S.catFOpen = true; S.catF.perso = el.dataset.id === '1'; render(); };
-ACT.catFToggle = () => { const act = activeFilters(S.catF || {}); S.catFOpen = !(S.catFOpen ?? !act.some(([k]) => k !== 'onlyEq')); render(); };
+ACT.catFToggle = () => { S.catFOpen = !(S.catFOpen ?? false); render(); };
 ACT.catDrop = (el) => { const f = S.catF; if (!f) return; for (const k of String(el.dataset.k).split(',')) { if (k === 'onlyEq' || k === 'noEq') f[k] = false; else if (['sport', 'cap', 'goal', 'time', 'level', 'mine'].includes(k)) f[k] = ''; } render(); };
 ACT.catClear = () => { Object.assign(S.catF, { sport: '', cap: '', goal: '', time: '', level: '', onlyEq: false, noEq: false, mine: '' }); render(); };
 const LEVEL_W = [['🌱', 'Débutant', 'pour commencer ou reprendre'], ['🌿', 'Intermédiaire', 'tu t’entraînes régulièrement'], ['🌳', 'Avancé', 'plusieurs années de pratique']];

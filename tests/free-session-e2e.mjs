@@ -22,8 +22,9 @@ const moreOpen = () => page.locator('#main details:has(> summary[data-act=sMore]
 try {
   await page.goto(srv.base); await page.click('[data-act=authPick][data-id=login]'); await page.fill('[name=username]', 'PageBlanche'); await page.fill('[name=password]', 'motdepasse1'); await page.click('form[data-submit=login] button[type=submit]');
   await page.waitForSelector('nav.tabs'); await page.waitForFunction(async () => { const { S } = await import('/state.js'); return S.loaded && S.sync === 'ok'; });
-  await step('accueil : « À ma façon » ouvre une page blanche, sans sport imposé', async () => {
-    await page.click('#main [data-act=newSeance]'); await page.waitForSelector('input[data-change=sName]');
+  await step('accueil : « ＋ Créer une séance » › « Page blanche » ouvre une page blanche, sans sport imposé', async () => {
+    // Rangement n° 2 (17/12) : « ＋ Créer une séance » › Moi-même › « Page blanche ».
+    await page.click('#main [data-home-block=create] [data-act=newChoose]'); await page.click('#sheet [data-act=newSeance]'); await page.waitForSelector('input[data-change=sName]');
     assert.match(await page.locator('#main').innerText(), /Ta séance est vide : écris-la comme tu veux/);
     assert.equal((await session()).activity, '', 'aucun sport choisi à ta place');
     assert.equal(await moreOpen(), false, 'les réglages facultatifs sont repliés');

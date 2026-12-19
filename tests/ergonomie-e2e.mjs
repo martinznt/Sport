@@ -27,9 +27,14 @@ try {
     assert.ok(r.b.at(-1).right >= r.nav.right - 8, `dernier onglet collé au bord droit (${r.b.at(-1).right} / ${r.nav.right})`);
     const w = r.b.map((x) => x.width); assert.ok(Math.max(...w) - Math.min(...w) < 2, 'onglets de même largeur');
   });
-  await step('Accueil : rien à dérouler ; créer = une façon principale + les autres visibles', async () => {
+  // Rangement n° 2 (17/12) : une seule carte, un seul bouton ; toutes les façons sont visibles dans son choix (rien à dérouler).
+  await step('Accueil : rien à dérouler ; créer = un bouton, puis toutes les façons visibles', async () => {
     assert.equal(await p.locator('#main details').count(), 0);
-    for (const sel of ['.create-card [data-act=cpResume]', '.create-card [data-act=libSub][data-id=catalog]', '.create-card [data-act=newSeance]', '.create-card [data-act=expressOpen]', '.create-card [data-act=openImport]']) assert.ok(await p.locator(sel).isVisible(), sel);
+    assert.ok(await p.locator('.create-card [data-act=newChoose]').isVisible());
+    await p.click('.create-card [data-act=newChoose]'); await p.waitForSelector('#sheet [data-create-group]');
+    assert.equal(await p.locator('#sheet details').count(), 0);
+    for (const sel of ['[data-act=cpNew]', '[data-act=libSub][data-id=catalog]', '[data-act=newSeance]', '[data-act=expressOpen]', '[data-act=openImport]', '[data-act=xpChoose]', '[data-act=genOpen]']) assert.ok(await p.locator('#sheet ' + sel).isVisible(), sel);
+    await p.evaluate(async () => (await import('/ui.js')).closeSheet());
   });
   await step('Pour commencer : 4 étapes ; le profil est coché ; créer une séance coche l’étape suivante', async () => {
     const card = p.locator('[data-start-guide]'); await card.waitFor();
@@ -40,10 +45,12 @@ try {
     assert.ok(await card.locator('li[data-step=seance].is-done').count());
   });
   await step('bulle « ? » : un toucher montre l’explication, un second la referme ; Niveau d’aide « Aucun » les retire', async () => {
-    const q = p.locator('.express [data-act=tipToggle]'); const box = p.locator('.express .help-bubble-text');
+    await p.click('.create-card [data-act=newChoose]'); await p.click('#sheet [data-act=xpChoose]'); await p.waitForSelector('#sheet .express');
+    const q = p.locator('#sheet .express [data-act=tipToggle]'); const box = p.locator('#sheet .express .help-bubble-text');
     assert.equal(await box.isVisible(), false); await q.click(); assert.ok(await box.isVisible()); assert.match(await box.innerText(), /Commencer/);
     assert.equal(await q.getAttribute('aria-expanded'), 'true'); await q.click(); assert.equal(await box.isVisible(), false);
     const size = await q.boundingBox(); assert.ok(size.width >= 24 && size.height >= 24, 'cible tactile ≥ 24 px (WCAG 2.2)');
+    await p.evaluate(async () => (await import('/ui.js')).closeSheet());
     await p.evaluate(async () => { const { S, render, saveSettings } = await import('/state.js'); S.settings.helpLevel = 'none'; saveSettings(); render(); });
     assert.equal(await p.locator('.help-bubble:visible').count(), 0); assert.equal(await p.locator('[data-start-guide]').count(), 0);
     await p.evaluate(async () => { const { S, render, saveSettings } = await import('/state.js'); S.settings.helpLevel = 'full'; saveSettings(); render(); });
@@ -53,9 +60,9 @@ try {
     assert.equal(await p.locator('#main details').count(), 0);
     assert.ok(await p.locator('#main [data-act=newChoose]').isVisible());
     for (const id of ['seances', 'gym', 'catalog', 'stretch', 'common', 'exercises', 'search']) assert.ok(await p.locator(`#main [data-act=libSub][data-id=${id}]`).isVisible(), id);
-    assert.deepEqual(await p.locator('#main .kicker').evaluateAll((k) => k.map((x) => x.firstChild.textContent.trim())), ['Mes séances', 'Séances prêtes à lancer', 'Exercices et recherche']);
+    assert.deepEqual(await p.locator('#main .kicker').evaluateAll((k) => k.map((x) => x.firstChild.textContent.trim())), ['Mes séances', 'Trouver une séance', 'Exercices et étirements']); // 8.54.0 : rangement n° 2, §3.3
     await p.click('#main [data-act=newChoose]'); await p.waitForSelector('#sheet.open');
-    assert.match(await p.locator('#sheet').innerText(), /L’app me prépare une séance \(conseillé\)[\s\S]*Décrire mon envie[\s\S]*Séance prête[\s\S]*Je l’écris moi-même/);
+    assert.match(await p.locator('#sheet').innerText(), /Séance express[\s\S]*Séance du jour[\s\S]*Pas à pas[\s\S]*Décrire mon envie[\s\S]*Séance prête du carnet[\s\S]*Page blanche/);
     await p.evaluate(async () => (await import('/ui.js')).closeSheet());
   });
   await step('Planning : outils visibles en deux rubriques, fiche du jour sans bloc à dérouler', async () => {
