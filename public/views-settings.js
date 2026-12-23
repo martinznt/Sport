@@ -13,7 +13,7 @@ import { vPlan } from './views-plan.js';
 // synchronisation et diagnostic, administration (EDIT_PASSWORD vérifié par le serveur), signalement de bug.
 import { h, raw, icon, $, toast, openSheet, closeSheet, ask, seg, chip, tag, empty, fmtDateTime, fmtDay, relDate, buzzOk, skeleton, subHead, menuList, whenReleased } from './ui.js';
 import { shotField, shotsOf, shotsPayload, clearShots, shotsView } from './shots.js';
-import { S, ACT, SUBMIT, CHG, INPUT, APP_VERSION, ctx, go, render, api, queue, saveSettings, syncAll, retryFailed, discardFailed, restoreConflict, pendingCount, persistNow, clearLocal, DEFAULT_SETTINGS, putItem, itemsOf, addHistory, saveEvent, ls, own, writePending, persist, bump, syncSoon, accountToken, accountMatches } from './state.js';
+import { adminSite, S, ACT, SUBMIT, CHG, INPUT, APP_VERSION, ctx, go, render, api, queue, saveSettings, syncAll, retryFailed, discardFailed, restoreConflict, pendingCount, persistNow, clearLocal, DEFAULT_SETTINGS, putItem, itemsOf, addHistory, saveEvent, ls, own, writePending, persist, bump, syncSoon, accountToken, accountMatches } from './state.js';
 import { uid, normalizeSession } from './shared.js';
 import { cleanItem, itemKey } from './items.js';
 import { planImport, deletedSince, checkBackup } from './backup.js';
@@ -121,7 +121,10 @@ function vMain() {
   const rows = (list) => h`<div class="setmenu">${list.map(([k, ic, t, d, a]) => h`<button class="setrow" data-act="${a || 'setSub'}" data-id="${k}"><span class="sic" aria-hidden="true">${icon(k, ic)}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">›</span></button>`)}</div>`;
   return h`<label class="findbox"><span aria-hidden="true">🔍</span><input type="search" data-input="setFind" placeholder="Ex. texte, rappel, mot de passe…" aria-label="Rechercher un paramètre" autocomplete="off"></label>
     <div id="setfindres" aria-live="polite"></div>
-    <div class="setmain">${guestCard}${rows(entries)}${isInstalled() ? '' : installCard({ force: true })}
+    <div class="setmain">${guestCard}${S.user?.isAdmin && !S.user.guest ? h`<div class="card acc-b stack" data-site-admin><h3>🛠️ Site admin</h3>
+      <p class="small">${adminSite() ? 'Tu es dans le site admin : tu vois le site avec les réglages par défaut.' : 'Voir le site avec les réglages par défaut, comme un nouveau compte, et tout modifier avec ✏️ en haut de chaque page. Tes réglages à toi ne changent pas.'}</p>
+      ${adminSite() ? h`<button class="btn" data-act="siteLeave">✕ Quitter le site admin</button>` : h`<button class="btn pri" data-act="siteEnter">✏️ Entrer dans le site admin</button>`}
+      <button class="btn" data-act="setSub" data-id="plan">🗺️ Plan du site</button></div>` : ''}${rows(entries)}${isInstalled() ? '' : installCard({ force: true })}
     <p class="tiny muted">Séances entraînement · version ${APP_VERSION}. Les séances et analyses suivent des principes d’entraînement publiés (sources citées) ; elles ne remplacent pas un avis médical.</p></div>`;
 }
 /* Mon compte : le compte, puis le profil sportif (ce qui permet à l'app de s'adapter). */

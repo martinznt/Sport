@@ -7,7 +7,7 @@
 import { h, toast, askText, ask, closeSheet } from './ui.js';
 import { S, ACT, CHG, api, render, go } from './state.js';
 import { adminShows } from './admin-pages.js';
-import { currentPageKey, commentsFor, loadComments } from './editsite.js';
+import { currentPageKey, commentsFor, loadComments, enterPage } from './editsite.js';
 import { COMMENT_TAGS } from './site-comments.js';
 import { PLAN_ETATS, planIdOfKey, buildNodes, layoutNodes, countByEtat, sanitizeOverlay, newPlanId, newCopyId, comparePlans, OVERLAY_LIMITS, diffPlan, planToMarkdown, PARCOURS, NODE_W, NODE_H } from './site-plan.js';
 
@@ -73,10 +73,13 @@ const restore = (json) => { const p = P(); p.overlay = sanitizeOverlay(JSON.pars
 const SAVE_TXT = { saving: 'Enregistrement…', error: 'Pas enregistré : réessaie.', device: 'Gardé sur cet appareil : envoyé au retour du réseau.', ok: 'Enregistré' };
 const matches = (n, f) => !f || `${n.titre} ${n.id} ${n.route || ''}`.toLowerCase().includes(f);
 
+/** Une vraie page du site : on peut y entrer pour la modifier. */
+const canEnter = (n) => n.kind === 'page' && !n.added && !!(n.route || n.key === 'seance' || n.key === 'player');
 function rowOf(n, depth, p, steps) {
   const si = steps.indexOf(n.id);
-  return h`<button type="button" class="plan-row k-${n.kind} e-${n.etat}${p.sel === n.id ? ' sel' : ''}${si >= 0 ? ' hit' : ''}" style="padding-left:${0.6 + depth * 1.1}rem" data-act="planSel" data-id="${n.id}" aria-pressed="${p.sel === n.id}">
+  const row = h`<button type="button" class="plan-row k-${n.kind} e-${n.etat}${p.sel === n.id ? ' sel' : ''}${si >= 0 ? ' hit' : ''}" style="padding-left:${0.6 + depth * 1.1}rem" data-act="planSel" data-id="${n.id}" aria-pressed="${p.sel === n.id}">
     <span class="plan-row-id">${si >= 0 ? `Étape ${si + 1} · ${n.id}` : n.id}</span><span class="plan-row-t">${n.titre}</span>${n.etat !== 'actuel' ? h`<span class="plan-node-e">${ETAT_LABEL[n.etat]}</span>` : ''}</button>`;
+  return canEnter(n) ? h`<div class="plan-line">${row}<button type="button" class="btn sm plan-enter" data-act="planEnter" data-id="${n.id}" aria-label="Entrer dans la page ${n.titre}">✏️</button></div>` : row;
 }
 
 function listView(nodes, p) {
@@ -89,7 +92,7 @@ function listView(nodes, p) {
     const all = walk(r);
     if (p.filter && !all.some((x) => matches(x, p.filter))) return '';
     const body = [[r, 0], ...(kids.get(r.id) || []).flatMap((c) => sub(c, 1))].filter(([x]) => matches(x, p.filter) || x === r && !p.filter);
-    return h`<details class="plan-rub"${p.filter || r.id === 'R-01' ? ' open' : ''}><summary><span class="plan-row-id">${r.id}</span><b>${r.titre}</b><span class="plan-rub-n">${all.length - 1}</span></summary>
+    return h`<details class="plan-rub"${p.filter || r.id === 'R-01' || all.some((x) => x.id === p.sel) ? ' open' : ''}><summary><span class="plan-row-id">${r.id}</span><b>${r.titre}</b><span class="plan-rub-n">${all.length - 1}</span></summary>
       <div class="plan-rub-body">${body.map(([x, d]) => rowOf(x, d, p, steps))}</div></details>`;
   }).filter((x) => x !== '');
   return h`<div class="plan-listview" data-plan-list>${blocks.length ? blocks : h`<p class="plan-hint small muted">Rien ne correspond à cette recherche.</p>`}</div>`;
@@ -143,6 +146,7 @@ function panel(n, nodes, p) {
   const parents = nodes.filter((x) => x.id !== n.id && ((n.kind === 'page' && x.kind === 'rubrique') || (n.kind === 'fonction' && x.kind === 'page')));
   return h`<p class="plan-kind small muted">${KIND_LABEL[n.kind]} · ${n.id}${n.added ? ' · ajoutée par toi' : ''}</p>
     <h2 class="plan-h">${n.titre}</h2>
+    ${canEnter(n) ? h`<button type="button" class="btn pri" data-act="planEnter" data-id="${n.id}">✏️ Entrer dans cette page</button>` : ''}
     ${n.route ? h`<p class="small muted">Adresse : <code>${n.route}</code></p>` : ''}${n.code ? h`<p class="small muted">Code : <code>${n.code}</code></p>` : ''}
     <label class="plan-field"><span>Nom</span><input class="input" type="text" maxlength="80" value="${n.titre}" aria-label="Nom de cette carte" data-change="planName" data-id="${n.id}"></label>
     ${n.titreBase ? h`<p class="small muted">Nom actuel du site : « ${n.titreBase} »</p>` : ''}
@@ -151,7 +155,6 @@ function panel(n, nodes, p) {
     <label class="plan-field"><span>Note</span><textarea class="input" rows="4" maxlength="600" placeholder="Une idée, une question, ce qu’il faudrait changer…" data-change="planNote" data-id="${n.id}">${n.note || ''}</textarea></label>
     ${parents.length ? h`<label class="plan-field"><span>Ranger dans</span><select class="input" data-change="planMove" data-id="${n.id}">${parents.map((x) => h`<option value="${x.id}"${n.parent === x.id ? ' selected' : ''}>${x.id} · ${x.titre}</option>`)}</select></label>` : ''}
     <div class="row wrapf">
-      ${n.route ? h`<a class="btn" href="${n.route}">👁️ Voir cette page dans le site</a>` : ''}
       ${CHILD_KIND[n.kind] ? h`<button type="button" class="btn pri" data-act="planAddChild" data-id="${n.id}">➕ ${n.kind === 'rubrique' ? 'Ajouter une page ici' : 'Ajouter une fonctionnalité ici'}</button>` : ''}
       ${n.added ? h`<button type="button" class="btn danger" data-act="planRemove" data-id="${n.id}">🗑️ Retirer cette proposition</button>` : ''}
       ${p.overlay.pos[n.id] ? h`<button type="button" class="btn" data-act="planResetPos" data-id="${n.id}">↺ Remettre à sa place</button>` : ''}
@@ -214,6 +217,7 @@ ACT.editCommentToPlan = async (el) => {
 ACT.editPlanOpen = () => { const p = P(), id = planIdOfKey(currentPageKey()); if (id) p.sel = id; closeSheet(); go('settings', 'plan'); };
 ACT.planReload = () => { const p = P(); p.error = ''; p.loaded = false; render(); };
 ACT.planSel = (el) => { const p = P(); p.sel = el.dataset.id; render(); document.querySelector('.plan-panel')?.scrollIntoView?.({ block: 'nearest' }); };
+ACT.planEnter = (el) => { const n = buildNodes(P().overlay).find((x) => x.id === el.dataset.id); if (!n) return; P().sel = n.id; P().full = false; enterPage(n.key, n.route); };
 ACT.planClose = () => { P().sel = null; render(); };
 ACT.planMode = (el) => { const p = P(); p.mode = el.dataset.mode === 'tableau' ? 'tableau' : 'liste'; render(); };
 ACT.planFull = () => { const p = P(); p.full = !p.full; render(); };

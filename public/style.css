@@ -580,7 +580,7 @@ html[data-motion=off] .scene *{animation:none!important}
 /* Mode « modifier les textes » (administrateur) */
 /* 8.35 : sous les fenêtres (20) : elle recouvrait le haut d’une grande fenêtre et son bouton « Fermer » */
 #textbar{position:fixed;left:12px;right:12px;top:calc(62px + env(safe-area-inset-top));z-index:19;display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:14px;background:var(--card2);border:1px solid var(--accent);box-shadow:var(--shadow);max-width:620px;margin:0 auto;font-size:.9rem}
-body.textedit #main :is(h1,h2,h3,b,p,small,span,summary,button,label,li){cursor:text;outline:1px dashed color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:2px}
+body.textedit :is(#main,#player) :is(h1,h2,h3,b,p,small,span,summary,button,label,li){cursor:text;outline:1px dashed color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:2px}
 .faqrow{align-items:flex-start;gap:6px}
 /* Une tuile seule sur sa ligne prend toute la largeur (ex. quand l'administrateur masque une fonction) */
 .quick:not(:has(>:nth-child(4):last-child))>:nth-child(even):last-child{grid-column:1/-1}
@@ -928,3 +928,9 @@ html[data-help=none] .help-bubble,html[data-help=none] .help-bubble-text{display
    Collante dans sa zone : elle ne recouvre jamais les boutons du haut (Annuler, Zoom, Copier…). */
 @media (max-width:899px){.plan.has-sel .plan-panel{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));max-height:42vh;overflow:auto;background:var(--card);border-top:2px solid var(--accent);padding:12px 14px;z-index:5;box-shadow:0 -6px 18px rgba(0,0,0,.35)}}
 [data-edit-quick] .grow{flex:1;min-width:0}
+
+/* Site admin : barre en haut de chaque page (dans l'en-tête, donc toujours visible). */
+#adminbar{display:flex;align-items:center;gap:8px;padding:6px 16px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--accent) 14%,var(--bg))}
+#adminbar .btn{flex:none;min-height:44px}#adminbar .ab-t{flex:1;min-width:0;display:grid;line-height:1.2;font-size:.85rem}#adminbar .ab-t small{color:var(--muted);font-size:.72rem}
+body.siteadmin .adm-toc{top:calc(116px + env(safe-area-inset-top))}body.siteadmin #textbar{top:calc(120px + env(safe-area-inset-top))}body.siteadmin .editdock.top{top:calc(118px + env(safe-area-inset-top))}
+.plan-line{display:flex;gap:6px;align-items:stretch}.plan-line .plan-row{flex:1;min-width:0}.plan-enter{flex:none;min-width:44px}

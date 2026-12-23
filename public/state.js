@@ -19,7 +19,7 @@ import { buildContext } from './brain.js';
 import { registerMine } from './choices.js';
 import { toast, tz, $, closeSheet, sheetOpen, clearToasts } from './ui.js';
 
-export const APP_VERSION = '8.64.0';
+export const APP_VERSION = '8.65.0';
 export const ACT = {}, SUBMIT = {}, CHG = {}, INPUT = {};
 export const DEFAULT_SETTINGS = { platesLb: false, sound: true, vibration: true, voice: false, keepAwake: true, handsFree: false, defaultRest: 60, defaultMinutes: 30, onboarded: false, autoBase: false, avoid: {}, bigMode: false, autoWarm: true, season: false, soundStyle: 'bip', volume: 60, lang: 'fr', notifSound: 'doux', redMode: false, interfaceMode: 'simple' };
 const initialAccountState = () => ({
@@ -458,6 +458,13 @@ export function go(tab, sub, param = '') {
   if (location.hash === hash) { if (sheetOpen()) closeSheet(); S.tab = tab; S.param = param; render(); } // déjà sur la page : le menu se ferme quand même
   else location.hash = hash;
 }
+/* « Site admin » (Martin, 23/12) : l'administrateur voit le site avec les réglages par défaut, comme un nouveau compte, avec la barre ✏️ en haut
+   de chaque page. Simple affichage : ses réglages enregistrés ne changent pas. Dure le temps de l'onglet, lié au compte. */
+const SITE_KEY = 'sea:site-admin';
+let siteOwner = ''; try { siteOwner = sessionStorage.getItem(SITE_KEY) || ''; } catch { /* stockage indisponible */ }
+export const adminSite = () => !!S.user?.isAdmin && !S.user.guest && siteOwner === S.user.id;
+export function setAdminSite(on) { siteOwner = on && S.user?.isAdmin ? S.user.id : ''; try { if (siteOwner) sessionStorage.setItem(SITE_KEY, siteOwner); else sessionStorage.removeItem(SITE_KEY); } catch { /* ignore */ } }
+
 /** Un lien mal encodé (« % » seul…) ne bloque jamais le démarrage : le paramètre illisible est ignoré. */
 export const safeDecode = (v) => { try { return decodeURIComponent(v); } catch { return ''; } };
 /** Anciennes adresses encore présentes dans des notifications déjà reçues (avant la 8.34.1). */

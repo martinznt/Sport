@@ -343,6 +343,9 @@ export const NEWS = [
   { v:'8.64.0', pour: 'admin', date:'2026-12-23', title:'Plan du site : copies datées, comparaison et cartes déplaçables', why:'Garde jusqu’à 5 copies du plan, compare-les avec le plan actuel, reviens en arrière ; glisse les cartes du tableau (à la souris, ou au doigt avec « Déplacer les cartes »).', steps:[
     ['','','','💾 Copies du plan','Dans le Plan, « Garder une copie maintenant », puis « Comparer » ou « Revenir à cette copie ».'],
   ] },
+  { v:'8.65.0', pour: 'admin', date:'2026-12-23', title:'Le site admin', why:'Un bouton des Paramètres ouvre le site avec les réglages par défaut ; ✏️ Modifier est en haut de chaque page, et le Plan permet d’entrer dans une page puis d’en revenir.', steps:[
+    ['settings','main','[data-site-admin]','🛠️ Site admin','« Entrer dans le site admin » montre le site comme pour un nouveau compte. En haut de chaque page : ✏️ pour modifier, ✕ pour quitter. Le Plan du site est juste en dessous.'],
+  ] },
 ];
 
 // Ordre croissant des versions : « la plus récente » et « la dernière version » en dépendent.

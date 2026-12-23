@@ -3,7 +3,7 @@
 // l'ordre et une couleur par élément se choisissent en « mode édition » (icône ✏️). Rien n'est enregistré sans deux
 // confirmations, et « Revenir à la mise en page de base » remet tout comme au départ (après confirmation aussi).
 import { h, raw, icon, openSheet, closeSheet, ask, toast, esc, askText } from './ui.js';
-import { S, ACT, item, putItem, render, go } from './state.js';
+import { S, ACT, item, putItem, render, go, adminSite } from './state.js';
 import { globalLayout } from './global.js';
 import { chooseScope, saveLayoutGlobal, resetLayoutGlobal, isAdmin as isAdminUser } from './content.js';
 
@@ -64,12 +64,12 @@ export const COLORS = ['', '#d4a056', '#5fa8d3', '#5cb87a', '#ef6f5e', '#a78bfa'
 const OLD_DASH = { today: 'today', next: 'next', goals: 'goals', reco: 'reco', command: 'coach', progress: 'weekprog', records: 'records', regularity: 'regularity', capacities: 'capacities', load: 'load', summary: 'summary', calendar: 'cal' };
 
 /** Mise en page enregistrée (validée, complétée avec les fonctions ajoutées depuis). */
-export function layout(page, saved = savedLayouts()) {
+export function layout(page, saved = adminSite() ? {} : savedLayouts()) { // site admin : la mise en page de base, comme tout le monde
   // Mise en page de base : celle choisie par un administrateur pour tout le monde, sinon celle de l'app.
   const gl = globalLayout(), forcedOff = new Set(gl.off?.[page] || []);
   const feats = FEATURES[page] || {}, def = gl.pages?.[page]?.length ? gl.pages[page].map((e) => [e.id, e.as, e.color]) : DEFAULTS[page] || [];
   let list = Array.isArray(saved?.[page]) ? saved[page] : null;
-  if (!list && page === 'home') { // ancien tableau de bord personnalisé : on le reprend
+  if (!list && page === 'home' && !adminSite()) { // ancien tableau de bord personnalisé : on le reprend
     const old = item('config', 'dashboard')?.blocks;
     if (Array.isArray(old) && old.length) { const big = old.map((b) => OLD_DASH[b]).filter(Boolean); list = [...def.filter(([id]) => ['hero', 'gen', 'seances', 'timer', 'carnet', 'program', 'finger'].includes(id)), ...big.map((id) => [id, id === 'cal' ? 'big' : 'big']), ['cal', big.includes('cal') ? 'big' : 'icon'], ['notif', 'icon'], ['all', 'icon']].map(([id, as]) => ({ id, as })); }
   }
@@ -221,7 +221,7 @@ ACT.laySave = async () => {
   if (!S.lay) return;
   if (!isAdminUser() && !(await ask('Enregistrer cette mise en page ?', { ok: 'Oui, enregistrer', detail: 'Elle remplace la mise en page de cette page, sur tous tes appareils. Tu pourras revenir à la mise en page de base quand tu veux.' }))) return;
   const list = S.lay.list.map(({ id, as, color, name }) => ({ id, as, ...(color ? { color } : {}), ...(name ? { name } : {}) }));
-  const scope = await chooseScope('Cette mise en page. Pour tout le monde : elle devient la mise en page de base, et ce que tu as masqué est masqué pour tous.');
+  const scope = adminSite() ? ((await ask('Enregistrer cette mise en page pour tout le monde ?', { ok: 'Oui, pour tout le monde', detail: 'Elle devient la mise en page de base, et ce que tu as masqué est masqué pour tous. Ceux qui ont leur propre mise en page la gardent.' })) ? 'all' : '') : await chooseScope('Cette mise en page. Pour tout le monde : elle devient la mise en page de base, et ce que tu as masqué est masqué pour tous.');
   if (!scope) return;
   if (scope === 'all') {
     const page = S.lay.page, gl = globalLayout();

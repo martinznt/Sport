@@ -4,7 +4,8 @@
 // page (si la page le permet), voir cette page dans le Plan du site. Les commentaires sont des notes personnelles de l'administrateur :
 // ils ne changent jamais le vrai site (enregistrés par compte, clé additive « admin:comments:<compte> »).
 import { h, openSheet, closeSheet, toast, ask } from './ui.js';
-import { S, ACT, SUBMIT, api, go } from './state.js';
+import { S, ACT, SUBMIT, DEFAULT_SETTINGS, adminSite, setAdminSite, api, go, render } from './state.js';
+import { globalItems } from './global.js';
 import { FEATURES } from './layout.js';
 import { COMMENT_TAGS, COMMENT_STATUTS, COMMENT_LIMITS, sanitizeComments, newCommentId, commentsToMarkdown } from './site-comments.js';
 import { BASE_PLAN } from './site-plan.js';
@@ -59,14 +60,60 @@ async function saveComments() {
 }
 addEventListener('online', () => { const l = readLocal(); if (l?.pending && isAdmin()) { E().list = l.list; flush(); } });
 
-/* ───────── Bouton flottant ───────── */
+/* ───────── Site admin (Martin, 23/12) ─────────
+   Un bouton des Paramètres fait entrer dans le « site admin » : le site tel que le voit un nouveau compte (apparence, mise en page et niveau
+   d'aide par défaut), avec une barre en haut de chaque page : ✕ Quitter (ou ← Plan quand on vient du Plan), 🗺️ et ✏️ Modifier. */
+const FROM_PLAN = 'sea:site-admin-plan';
+const fromPlan = () => { try { return sessionStorage.getItem(FROM_PLAN) === '1'; } catch { return false; } };
+const setFromPlan = (on) => { try { if (on) sessionStorage.setItem(FROM_PLAN, '1'); else sessionStorage.removeItem(FROM_PLAN); } catch { /* ignore */ } };
+/** Réglages d'un nouveau compte : ceux de l'app, puis ceux choisis par un administrateur. */
+export const siteDefaults = () => ({ ...DEFAULT_SETTINGS, ...(globalItems().find((g) => g.kind === 'defaults' && g.id === 'settings' && !g.hidden)?.data?.settings || {}) });
+/** Apparence par défaut dans le site admin ; celle du compte revient en sortant (rien n'est enregistré). */
+export function syncSiteView() {
+  const sea = window.__sea, on = adminSite(); if (!sea) return;
+  if (on !== !!sea.force) { sea.force = on ? { ...sea.DEFAULTS } : null; sea.apply(); }
+  document.body.classList.toggle('siteadmin', on);
+}
+export function adminBar() {
+  if (!adminSite()) return '';
+  const onPlan = S.tab === 'settings' && S.sub.settings === 'plan', busy = S.textMode || S.lay;
+  return h`<div id="adminbar" class="wrap" role="region" aria-label="Site admin">
+    ${fromPlan() && !onPlan ? h`<button class="btn sm" data-act="sitePlanBack">← Plan</button>` : h`<button class="btn sm" data-act="siteLeave">✕ Quitter</button>`}
+    <span class="ab-t"><b>Site admin</b><small>réglages par défaut</small></span>
+    ${onPlan ? '' : h`<button class="btn sm" data-act="editPlanOpen" aria-label="Voir cette page dans le Plan du site">🗺️</button>`}
+    ${busy ? '' : h`<button class="btn pri sm" data-act="editMenu">✏️ Modifier</button>`}</div>`;
+}
+ACT.siteEnter = () => { if (!isAdmin()) return; setAdminSite(true); setFromPlan(false); closeSheet(); go('home', 'dash'); render(); toast('Site admin : touche ✏️ Modifier, en haut de chaque page.', 4000); };
+ACT.siteLeave = async () => {
+  if (S.lay && !(await ask('Quitter le site admin ?', { ok: 'Quitter', detail: 'La mise en page en cours de modification sera perdue.' }))) return;
+  if (S.lay) S.lay = null;
+  if (S.textMode) ACT.textModeOff();
+  setAdminSite(false); setFromPlan(false); closeSheet(); go('settings', 'main'); render(); toast('Tu as retrouvé tes propres réglages.');
+};
+/** Depuis le Plan : ouvrir la vraie page dans le site admin, avec « ← Plan » en haut à gauche. */
+export function enterPage(key, route) {
+  if (!isAdmin()) return;
+  let to = route;
+  if (key === 'seance') { const s = (S.seances?.items || []).find((x) => !x.archived); if (!s) { toast('Crée d’abord une séance : sa fiche s’ouvrira ici.', 4000); return; } to = `#/library/seance/${encodeURIComponent(s.id)}`; }
+  if (!to) { toast('Lance une séance : le bouton ✏️ est aussi pendant la séance.', 4500); if (key !== 'player') return; to = '#/library/seances'; }
+  setAdminSite(true); setFromPlan(true); closeSheet();
+  if (location.hash === to) render(); else location.hash = to;
+}
+ACT.sitePlanBack = async () => {
+  if (S.lay && !(await ask('Revenir au Plan ?', { ok: 'Revenir', detail: 'La mise en page en cours de modification sera perdue.' }))) return;
+  if (S.lay) S.lay = null;
+  if (S.textMode) ACT.textModeOff();
+  setFromPlan(false); closeSheet(); go('settings', 'plan'); render();
+};
+
+/* Pendant une séance, l'écran couvre la barre du haut : le même crayon est alors un bouton rond. */
 function syncFab() {
   const fab = document.getElementById('editfab');
-  const show = isAdmin() && !S.textMode && !S.lay && !!S.tab && !document.getElementById('picker');
+  const show = adminSite() && !S.textMode && !!document.getElementById('player')?.classList.contains('open') && !document.getElementById('picker');
   if (!show) { fab?.remove(); return; }
   if (fab) return;
   const b = document.createElement('button');
-  b.id = 'editfab'; b.type = 'button'; b.dataset.act = 'editMenu'; b.setAttribute('aria-label', 'Modifier le site : commentaire, textes, mise en page');
+  b.id = 'editfab'; b.type = 'button'; b.dataset.act = 'editMenu'; b.setAttribute('aria-label', 'Modifier le site : commentaire, textes');
   b.title = 'Modifier le site';
   document.body.appendChild(b);
 }
@@ -83,11 +130,13 @@ function menu() {
     <button class="btn" data-act="editCommentsOpen">📋 Mes commentaires${n ? ` sur cette page (${n})` : ''}</button>
     <button class="btn" data-act="textModeHere">✏️ Modifier les textes de cette page</button>
     ${canLay ? h`<button class="btn" data-act="editLayoutHere">🧩 Modifier la mise en page de cette page</button>` : ''}
-    <button class="btn" data-act="editPlanOpen">🗺️ Voir cette page dans le Plan du site</button>
+    ${inPlayer ? '' : h`<button class="btn" data-act="tabsEdit">🧭 Modifier la barre du bas</button>
+    <button class="btn" data-act="setSub" data-id="aEdit">🧰 Tous les outils (séances, exercices, annonces, icônes…)</button>
+    <button class="btn" data-act="editPlanOpen">🗺️ Voir cette page dans le Plan du site</button>`}
     <button class="btn ghost" data-act="closeSheet">Fermer</button></div>`;
 }
 ACT.editMenu = () => { loadComments(); openSheet(menu()); };
-ACT.textModeHere = () => { closeSheet(); document.getElementById('player')?.classList.contains('open') ? toast('Termine d’abord la séance pour réécrire ses textes.', 4000) : ACT.textModeOn({ dataset: { here: '1' } }); };
+ACT.textModeHere = () => { closeSheet(); ACT.textModeOn({ dataset: { here: '1' } }); syncFab(); if (!document.getElementById('player')?.classList.contains('open')) render(); }; // séance en cours : elle continue, les touchers réécrivent seulement
 ACT.editLayoutHere = () => { closeSheet(); ACT.layEdit(); };
 
 /* ───────── Commentaires ───────── */
