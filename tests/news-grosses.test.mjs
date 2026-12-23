@@ -45,7 +45,7 @@ ok('depuis une ancienne visite : les grosses mises à jour ratées, la plus anci
 });
 ok('une version publiée après la dernière grosse n’est pas cachée : groupe « Nouveautés récentes »', () => {
   const last = GROSSES.at(-1).upTo, next = '99.0.0';
-  // 8.59.0 : des versions utiles publiées après la dernière grosse (ex. 8.59.0) sont aussi dans « Nouveautés récentes ».
+  // 8.61.0 : des versions utiles publiées après la dernière grosse (ex. 8.61.0) sont aussi dans « Nouveautés récentes ».
   const before = NEWS.filter((n) => n.pour !== 'admin' && vnum(n.v) > vnum(last));
   NEWS.push({ v: next, pour: 'tous', date: '2027-01-01', title: 'Future nouveauté', why: 'x', steps: [['', '', '', 'T', 't']] });
   NEWS.push({ v: '99.0.1', pour: 'admin', date: '2027-01-02', title: 'Petite correction', why: 'x', steps: [['', '', '', 'P', 'p']] });

@@ -14,7 +14,7 @@ import path from 'node:path';
 import { test, expect, ROOT, go, loaded, synced, confirm, login, logout, manual, noOverflow } from './fixtures.mjs';
 
 async function timer(p, format) {
-  // 8.59.0 : plus de menu « ☰ » ; le Chrono est sur l'accueil.
+  // 8.61.0 : plus de menu « ☰ » ; le Chrono est sur l'accueil.
   await go(p, 'home/dash', '#main [data-act=timerOpen]'); await p.locator('#main [data-act=timerOpen]').first().click(); await p.click('#sheet [data-act=timerFmt][data-id=' + format + ']');
 }
 async function addPhotos(p, n = 2) {
@@ -41,7 +41,7 @@ async function plan(p, date) {
 
 test('A01 navigation principale, retour, rechargement et tactile', async ({ page, hasTouch, audit }) => {
   for (const id of ['library', 'progress', 'profile', 'settings', 'home']) {
-    // 8.59.0 : Paramètres = bouton ⚙ de l'en-tête (même action que les onglets).
+    // 8.61.0 : Paramètres = bouton ⚙ de l'en-tête (même action que les onglets).
     const b = page.locator('[data-act=tab][data-id=' + id + ']').first(); if (hasTouch) await b.tap(); else await b.click();
     await expect.poll(() => page.evaluate(async () => (await import('/state.js')).S.tab)).toBe(id); await noOverflow(page);
   }

@@ -41,7 +41,7 @@ function strengthsAndWeak(activityId) {
 
 const section = (key, title, count, body) => h`<details class="fold gsec" ${S.gen.open === key ? 'open' : ''}><summary data-act="gOpen" data-k="${key}"><span>${title}</span>${count ? h`<em>${count}</em>` : ''}</summary><div class="gsecb">${body}</div></details>`;
 const toggleChip = (on, label, act, v, extra = '') => chip(on, label, `data-act="${act}" data-v="${v}" ${extra}`);
-// 8.59.0 (rangement n° 2, §3.8) : listes longues en groupes de 7 au plus (ui.js › chipGroups).
+// 8.61.0 (rangement n° 2, §3.8) : listes longues en groupes de 7 au plus (ui.js › chipGroups).
 const chipGroupsG = (key, items, extra = '') => chipGroups(key, items, { extra, open: !!(S.gen.more || {})[key], toggle: `data-act="gMore" data-k="${key}"` });
 ACT.gMore = (el) => { const m = (S.gen.more ||= {}); m[el.dataset.k] = !m[el.dataset.k]; render(); };
 

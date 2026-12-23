@@ -4,7 +4,7 @@ export const MEMBER_ROUTES = [
   'home/dash', 'home/cal',
   'library/home', 'library/seances', 'library/seance/s-renfo', 'library/seance/inexistante', 'library/climbplan', 'library/generate', 'library/gym', 'library/moments', 'library/catalog', 'library/exercises', 'library/best', 'library/common', 'library/search', 'library/import', 'library/stretch', 'library/phases',
   'profile/home', 'profile/memory', 'profile/bilan', 'profile/analyse', 'profile/body', 'profile/understand', 'profile/map', 'profile/activities', 'profile/perfs', 'profile/climbing', 'profile/goals', 'profile/equipment', 'profile/prefs', 'profile/public', 'profile/mine',
-  // 8.59.0 : rubriques du rangement n° 2 (Mon corps en 5 rubriques, Affichage en rubriques, Mon compte).
+  // 8.61.0 : rubriques du rangement n° 2 (Mon corps en 5 rubriques, Affichage en rubriques, Mon compte).
   'profile/bMeasures', 'profile/bForm', 'profile/bChange', 'profile/bPrefs', 'profile/bPain',
   'progress/summary', 'progress/history', 'progress/records', 'progress/timeline', 'progress/journal', 'progress/analyses', 'progress/lab',
   'settings/main', 'settings/display', 'settings/session', 'settings/notifs', 'settings/help', 'settings/data', 'settings/integrations', 'settings/sync', 'settings/updates', 'settings/bug', 'settings/admin',

@@ -1,7 +1,7 @@
 # Point d'arrêt — rangement n° 2, étape 4 suite : écrans longs et suite d'audit (branche claude/project-thread-9uh8yt)
 
 ```
-Date : 23/12 (Paris). Base : branche de la n° 59 (8.55.0). Version 8.59.0 (8.56 à 8.58 = demandes n° 60 à 62 d'un autre fil).
+Date : 23/12 (Paris). Base : branche de la n° 59 (8.55.0). Version 8.61.0 (8.56 à 8.58 = n° 60 à 62, 8.60.0 = n° 64 d'un autre fil, reprise ici).
 Fait (V, lancé) : §3.8 — Planning, Séance sur mesure, Pas à pas (étape 1 « L'essentiel ») et Étirements rangés en groupes
   de 7 choix au plus (data-choice-group). Listes longues : 6 visibles + « ＋ N autres » (ui.js › chipGroups) ; les choix
   faits restent toujours visibles ; ordre d'origine gardé ; rien de retiré. Zones et muscles : haut du corps / tronc et jambes.
@@ -14,7 +14,9 @@ Suite tests/audit (14 échecs Chromium/Firefox, 13 WebKit dans la nuit du 23/12,
   barres collantes ; nouvelles pages ajoutées à la liste des adresses (Mon compte, rubriques Affichage et Mon corps, Étirements,
   Mes phases, Mises en ligne). audit-complet : la « porte » de nuit ne laissait jamais passer (retard GitHub) : corrigée.
 Non fait : Pas à pas étapes 2 à 6 et la séance générée (listes d'exercices, pas des réglages) ; parcours Firefox (moteur absent ici).
-Prochaine action exacte : après fusion des n° 59 à 62, fusionner main ici, garder 8.59.0, relancer npm test et les tests liés.
+Fait ensuite : main (n° 59 à 62) et la branche de la n° 64 fusionnées ici, version 8.61.0. Suite d'audit complète Chromium ordinateur + api :
+  123 sur 124 ; le seul échec est la nouvelle page Plan du site (n° 60, autre fil), signalé à ce fil.
+Prochaine action exacte : ordre de fusion n° 64 puis n° 63 ; si main change encore, la fusionner ici et relancer les tests.
 ```
 
 ---

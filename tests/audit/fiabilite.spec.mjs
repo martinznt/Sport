@@ -78,7 +78,7 @@ test('F06 clics rapides : double clic sur « Supprimer », onglets enchaînés :
   await page.click(`#main [data-act=sDelete][data-id="${s.id}"]`); await page.locator('#dialog.open [data-dlg="1"]').dblclick();
   await expect(page.locator('#toast')).toContainText('Séance supprimée'); await synced(page);
   expect((await audit.users.AuditAlice.get('/api/sync')).data.items).toHaveLength(0);
-  for (let i = 0; i < 3; i++) for (const id of ['library', 'progress', 'profile', 'settings', 'home']) await page.click(`[data-act=tab][data-id=${id}]`, { delay: 0 }); // 8.59.0 : Paramètres = bouton ⚙ de l'en-tête
+  for (let i = 0; i < 3; i++) for (const id of ['library', 'progress', 'profile', 'settings', 'home']) await page.click(`[data-act=tab][data-id=${id}]`, { delay: 0 }); // 8.61.0 : Paramètres = bouton ⚙ de l'en-tête
   await expect.poll(() => page.evaluate(async () => (await import('/state.js')).S.tab)).toBe('home');
 });
 

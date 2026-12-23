@@ -221,7 +221,7 @@ export const menuList = (rows) => h`<div class="setmenu">${rows.map(menuRow)}</d
 /** En-tête d'une sous-page : retour vers la liste, puis le titre. */
 export const subHead = (act, id, backLabel, title) => h`<div class="row subhead"><button class="btn sm ghost" data-act="${act}" data-id="${id}">‹ ${backLabel}</button></div><h1>${title}</h1>`;
 export const chip = (on, label, attrs) => h`<button type="button" class="chip ${on ? 'on' : ''}" aria-pressed="${!!on}" ${raw(attrs)}>${label}</button>`;
-/** 8.59.0 (rangement n° 2, §3.8) : une liste de choix en groupes de 7 au plus. Les 6 premiers (et toujours les choisis)
+/** 8.61.0 (rangement n° 2, §3.8) : une liste de choix en groupes de 7 au plus. Les 6 premiers (et toujours les choisis)
  *  sont visibles et « ＋ N autres » (attributs `toggle`, état `open`) montre la suite, par groupes de 7. Rien n'est retiré.
  *  `items` = [[choisi, html], …] dans l'ordre voulu ; `extra` = un bouton toujours visible (« ＋ Ajouter »). */
 export function chipGroups(key, items, { extra = '', open = false, toggle = '', cls = 'chips' } = {}) {

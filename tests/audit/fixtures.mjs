@@ -89,7 +89,7 @@ export async function loaded(p) {
   await p.waitForTimeout(150);
 }
 /** Va à une page (#/onglet/sous-page) et ouvre les rubriques repliées qui contiennent l'élément visé. */
-// 8.59.0 (rangement n° 2) : l'accueil simple range le reste dans « Tout l'accueil » (comme une rubrique repliée) :
+// 8.61.0 (rangement n° 2) : l'accueil simple range le reste dans « Tout l'accueil » (comme une rubrique repliée) :
 // si l'élément visé n'est pas sur l'accueil simple, on touche « Tout l'accueil », comme le ferait une personne.
 export async function go(p, route, selector = '#main') {
   await p.evaluate((r) => { location.hash = '#/' + r; }, route); await p.waitForTimeout(100);
@@ -222,7 +222,7 @@ export async function pageAnomalies(p) {
       const x = Math.min(W - 1, Math.max(0, r.left + r.width / 2)), y = Math.min(H - 1, Math.max(0, r.top + r.height / 2)), top = document.elementFromPoint(x, y);
       if (!top || el.contains(top) || top.contains(el) || (el.labels && [...el.labels].some((l) => l.contains(top))) || el.closest('label')?.contains(top)) continue;
       if (top.closest('nav.tabs, header.top')) continue; // un défilement l'écarte
-      // 8.59.0 : le sommaire collant des pages d'administration (nav.adm-toc, position sticky sur grand écran) est une
+      // 8.61.0 : le sommaire collant des pages d'administration (nav.adm-toc, position sticky sur grand écran) est une
       // barre fixe du même genre : seulement quand il est vraiment collant (sinon un recouvrement reste un défaut).
       { const toc = top.closest('nav.adm-toc'); if (toc && ['sticky', 'fixed'].includes(getComputedStyle(toc).position)) continue; }
       out.push(`recouvert : ${el.tagName.toLowerCase()}[${el.dataset.act || el.name || el.innerText.trim().slice(0, 25)}] sous ${top.tagName.toLowerCase()}${top.id ? '#' + top.id : ''}.${String(top.className || '').split(' ')[0]}`);

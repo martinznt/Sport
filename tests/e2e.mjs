@@ -1333,7 +1333,7 @@ await step('mise à jour automatique : un nouveau déploiement s’installe tout
   await poll(async () => G.evaluate(async () => { const reg = await navigator.serviceWorker.getRegistration(); return reg?.active?.state === 'activated' && !reg.installing && !reg.waiting && !sessionStorage.getItem('sea:user-update'); }).catch(() => false), 10000, 'activation terminée sans nouvelle attente');
   await G.waitForSelector('#updbar.fresh [data-act=updWhat]', { timeout: 20000 }); // « L'app a été mise à jour »
   await g.click('#updbar [data-act=updWhat]'); await G.waitForSelector('#sheet.open .newslist li');
-  // 8.59.0 : la dernière grosse mise à jour (ou « Nouveautés récentes » quand une version utile la suit), jamais les petites corrections.
+  // 8.61.0 : la dernière grosse mise à jour (ou « Nouveautés récentes » quand une version utile la suit), jamais les petites corrections.
   const last = await G.evaluate(async () => { const m = await import('/news.js'), g = m.latestGroup(); return { title: g.title, points: g.points, petites: m.NEWS.filter((n) => n.pour === 'admin').map((n) => n.title) }; });
   const shown = await g.text('#sheet .newslist');
   assert.ok(shown.includes(last.title) && last.points.every((p) => shown.includes(p)), 'la grosse mise à jour, pas la liste des petites corrections');

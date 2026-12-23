@@ -378,7 +378,7 @@ function vCalendar() {
   const inMonth = c.history.filter((x) => { const d = new Date(x.startedAt); return d.getFullYear() === y && d.getMonth() === m; });
   const acts = {}; for (const x of inMonth) { const a = entryActivity(x, c); acts[a] = (acts[a] || 0) + 1; }
   const reg = regularity(c);
-  // 8.59.0 (rangement n° 2, §3.8) : chaque bloc est un groupe ; le mois est un sélecteur de date (compté comme 1 choix).
+  // 8.61.0 (rangement n° 2, §3.8) : chaque bloc est un groupe ; le mois est un sélecteur de date (compté comme 1 choix).
   return h`${planAlerts()}<div class="card" data-choice-group="calendrier" data-date-grid="1">${monthGrid()}<div class="legend small"><span><i class="lg done"></i> réalisée</span><span><i class="lg plan"></i> prévue</span>${activeProgram() ? h`<span><i class="lg prog"></i> programme</span>` : ''}</div></div>
     <div data-choice-group="semaine"><span class="kicker">Organiser ma semaine${tip('plan-week', 'organiser ma semaine')}</span>${planTools('week')}</div>
     <div data-choice-group="agenda"><span class="kicker">Agenda du téléphone et partage</span>${planTools('share')}</div>

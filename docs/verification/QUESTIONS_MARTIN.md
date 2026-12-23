@@ -48,7 +48,7 @@ Une ligne par question : date · sujet · question · choix fait par défaut (pr
 4. **Demande de fusion** : l'outil `gh` n'a pas de jeton valide dans cette session ; la branche est poussée, la demande est à ouvrir
    depuis GitHub (voir POINT_ARRET_AUDIT.md).
 
-## Étape 4 suite (écrans longs, version 8.59.0)
+## Étape 4 suite (écrans longs, version 8.61.0)
 
 - 23/12 · Planning · La grille du mois (28 à 31 jours) est un sélecteur de date : elle compte pour 1 choix dans la règle « 7 au plus ». La remplacer par une seule semaine ? · **Mois gardé**.
 - 23/12 · Séance sur mesure et Pas à pas · Les listes de plus de 7 (faiblesses, intentions, autres sports…) montrent 6 choix et « ＋ N autres ». Ce que tu as déjà choisi reste toujours visible. · **Ainsi**.

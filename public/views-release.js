@@ -34,6 +34,8 @@ export function vRelease() {
   const hist = r.history?.length ? h`<details class="how mini"><summary>Historique (${r.history.length})</summary><ul class="clean tight small">${r.history.map((e) => h`<li>${KIND[e.kind] || e.kind} · ${fmtDateTime(e.at)} · ${e.from} → <b>${e.to}</b>${e.by ? ` · ${e.by}` : ''}${e.kind === 'publish' && e.from ? h` <button class="btn sm ghost" data-act="releaseBackTo" data-id="${e.from}">Revenir à ${e.from}</button>` : ''}</li>`)}</ul></details>` : '';
   if (!r.configured) return h`<section class="card stack" data-release>${head}${setupCard(r.repo)}${hist}</section>`;
   const n = r.next, ci = n ? CI[n.ci] || CI.none : null;
+  const gh = `https://github.com/${r.repo}`;
+  const links = h`<div class="row wrapf small" data-release-links><a href="${gh}/pulls" target="_blank" rel="noopener">🔗 Demandes à fusionner (GitHub)</a>${n ? h` · <a href="${gh}/compare/${r.live.sha}...${n.sha}" target="_blank" rel="noopener">🔗 Voir ces changements</a> · <a href="${gh}/commit/${n.sha}/checks" target="_blank" rel="noopener">🔗 Voir les tests</a>` : ''}</div>`;
   return h`<section class="card stack" data-release>${head}
     <div class="card flat"><b>En ligne maintenant</b><p class="small">Version ${r.live.short}${r.live.date ? ` · ${fmtDateTime(r.live.date)}` : ''}</p></div>
     ${n ? h`<div class="card flat stack" data-release-next><b>Nouvelle version prête : ${n.ahead} changement${n.ahead > 1 ? 's' : ''}</b>
@@ -42,6 +44,7 @@ export function vRelease() {
         <button class="btn pri" data-act="releasePublish" data-id="${n.sha}" ${n.ci !== 'ok' || busy ? 'disabled' : ''}>${busy === 'publish' ? 'Mise en ligne…' : '🚀 Mettre en ligne'}</button>
         ${n.ci !== 'ok' ? h`<p class="tiny muted">Le bouton s’active quand les tests sont réussis.</p>` : ''}</div>`
       : h`<p class="small muted" data-release-none>Aucune nouvelle version en attente : le site est à jour.</p>`}
+    ${links}
     ${r.canRollback ? h`<button class="btn" data-act="releaseRollback" ${busy ? 'disabled' : ''}>${busy === 'rollback' ? 'Annulation…' : `↩️ Annuler la dernière mise en ligne (revenir à ${r.rollbackTo})`}</button>` : ''}
     <p class="tiny muted">Après un choix, le vrai site change en quelques minutes (Cloudflare reconstruit la version).</p>
     ${hist}</section>`;

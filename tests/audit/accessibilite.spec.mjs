@@ -60,7 +60,7 @@ test('AX02 clavier : tabulation jusqu’à la navigation, Entrée ouvre, Échap 
   expect(reached, 'la navigation principale est atteignable au clavier').toBe(true);
   await page.locator('nav.tabs [data-id=library]').focus(); await page.keyboard.press('Enter');
   await expect.poll(() => page.evaluate(async () => (await import('/state.js')).S.tab)).toBe('library');
-  // 8.59.0 : le menu « ☰ Toutes les fonctions » n'a plus de bouton (Martin, 11/12) : on ouvre la fenêtre du Chrono de l'accueil.
+  // 8.61.0 : le menu « ☰ Toutes les fonctions » n'a plus de bouton (Martin, 11/12) : on ouvre la fenêtre du Chrono de l'accueil.
   await go(page, 'home/dash', '#main [data-act=timerOpen]'); const opener = page.locator('#main [data-act=timerOpen]').first(); await opener.focus(); await page.keyboard.press('Enter');
   await expect(page.locator('#sheet.open')).toBeVisible(); await page.keyboard.press('Tab');
   expect(await page.evaluate(() => !!document.activeElement?.closest('#sheet')), 'le focus entre dans la fenêtre').toBe(true);

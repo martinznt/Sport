@@ -405,7 +405,7 @@ function renderUpdateBar() {
   const html = UPD.available
     ? h`<div class="ut"><span>🆕 <b>Nouvelle version prête</b></span><button class="btn ghost sm ic" data-act="updLater" aria-label="Plus tard">✕</button></div>
       <div class="ub"><button class="btn sm" data-act="updWhat">👀 Nouveautés</button><button class="btn pri sm" data-act="updNow">Mettre à jour</button></div>`
-    : h`<div class="ut"><span>🎉 <b>${missed > 1 ? `${missed} mises à jour depuis ta dernière visite` : 'L’app a été mise à jour'}</b></span><button class="btn ghost sm ic" data-act="updSeen" aria-label="Fermer">✕</button></div>
+    : h`<div class="ut"><span>🎉 <b>${missed > 1 ? `${missed} mises à jour depuis ta dernière visite (version ${APP_VERSION})` : `L’app a été mise à jour · version ${APP_VERSION}`}</b></span><button class="btn ghost sm ic" data-act="updSeen" aria-label="Fermer">✕</button></div>
       <div class="ub">${tour ? h`<button class="btn sm" data-act="updWhat">👀 Détails</button><button class="btn pri sm" data-act="newsTour">🧭 ${missed > 1 ? `Tout rattraper (${pendingNews().length} étapes)` : 'Faire la visite'}</button>` : h`<button class="btn pri sm" data-act="updWhat">👀 Voir les nouveautés</button>`}</div>`;
   if (bar.innerHTML !== html.s) bar.innerHTML = html.s;
   bar.classList.toggle('fresh', !UPD.available);
@@ -429,7 +429,7 @@ ACT.updWhat = () => {
   const intro = missed.length ? (missed.length > 1 ? `${missed.length} mises à jour depuis ta dernière visite :` : 'Depuis ta dernière visite :') : 'La dernière grosse mise à jour :';
   const day = (d) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
   const body = h`<div class="news"><h2>🆕 Quoi de neuf ?</h2><p class="small muted">${intro}</p>
-    <ol class="newslist">${shown.map((g) => h`<li><span class="nd">${day(g.date)}</span><div><b>${g.title}</b><ul>${g.points.map((p) => h`<li>${p}</li>`)}</ul></div></li>`)}</ol>
+    <ol class="newslist">${shown.map((g) => h`<li><span class="nd">${day(g.date)}<br>v${g.upTo}</span><div><b>${g.title}</b> <span class="tiny muted">(version ${g.upTo})</span><ul>${g.points.map((p) => h`<li>${p}</li>`)}</ul></div></li>`)}</ol>
     <div class="row">${UPD.available ? h`<button class="btn pri" data-act="updNow">Mettre à jour maintenant</button>` : tour ? h`<button class="btn pri" data-act="newsTour">🧭 ${missed.length > 1 ? `Tout rattraper (${pendingNews().length} étapes)` : 'Visite des nouveautés'}</button>` : ''}${S.user?.isAdmin ? h`<button class="btn" data-act="goPath" data-to="settings/updates">📒 Toutes les versions</button>` : ''}<span class="grow"></span><button class="btn" data-act="closeSheet">Fermer</button></div></div>`;
   openSheet(body);
 };
