@@ -148,7 +148,7 @@ function vUpdates() {
   const notes = announcements().filter((a) => a.update), missed = missedGroups();
   const all = [...GROSSES, ...missed.filter((g) => g.id === 'recent')].reverse(), new_ = new Set(missed.map((g) => g.id));
   const day = (d) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-  const card = (g, i) => h`<div class="card upd ${i === 0 ? 'acc-b' : ''}" data-group="${g.id}"><div class="row between"><span class="kicker">${new_.has(g.id) ? '🆕 Depuis ta dernière visite' : i === 0 ? 'La plus récente' : 'Grosse mise à jour'}</span><span class="tiny muted">${day(g.date)}</span></div>
+  const card = (g, i) => h`<div class="card upd ${i === 0 ? 'acc-b' : ''}" data-group="${g.id}"><div class="row between"><span class="kicker">${new_.has(g.id) ? '🆕 Depuis ta dernière visite' : i === 0 ? 'La plus récente' : 'Grosse mise à jour'} · version ${g.upTo}</span><span class="tiny muted">${day(g.date)}</span></div>
       <h3 style="margin:.2em 0">${U2(g.title)}</h3><p class="small">${U2(g.why)}</p>
       <ul class="small">${g.points.map((p) => h`<li>${U2(p)}</li>`)}</ul>
       <div class="row wrapf"><button class="btn sm ${i === 0 ? 'pri' : ''}" data-act="notifGroupTour" data-g="${g.id}">🧭 Lancer la visite</button></div></div>`;
