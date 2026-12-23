@@ -41,7 +41,7 @@ import { sanitizeOverlay } from './public/site-plan.js';
 import { sanitizeComments } from './public/site-comments.js';
 import { releaseStatus, publishRelease, rollbackRelease, releaseWatch, ReleaseError } from './server/release.js';
 
-const APP_VERSION = '8.65.0';
+const APP_VERSION = '8.66.0';
 const SESSION_DAYS = 365;           // on reste connecté 1 an (renouvelé à l'usage)
 const PBKDF2_ITERATIONS = 100000;   // maximum autorisé sur Workers
 const DAY = 86400000;

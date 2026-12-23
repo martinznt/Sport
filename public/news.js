@@ -353,6 +353,9 @@ export const NEWS = [
   { v:'8.65.0', pour: 'admin', date:'2026-12-23', title:'Le site admin', why:'Un bouton des Paramètres ouvre le site avec les réglages par défaut ; ✏️ est dans la barre du haut de chaque page, et le Plan permet d’entrer dans une page puis d’en revenir.', steps:[
     ['settings','main','[data-site-admin]','🛠️ Site admin','« Entrer dans le site admin » montre le site comme pour un nouveau compte. Dans la barre du haut : ✏️ pour modifier, ✕ pour quitter. Le Plan du site est juste en dessous.'],
   ] },
+  { v:'8.66.0', pour: 'tous', date:'2026-12-23', title:'12 couleurs avec leur nom', why:'Choisir sa couleur est plus simple : 12 couleurs avec leur nom, les chaudes puis les fraîches. Et un bouton ramène l’affichage d’origine.', steps:[
+    ['settings','dColors','#main .palette','🎨 12 couleurs','Touche une couleur : tout le site la prend. Pour tout remettre : Affichage › Clair ou sombre et taille du texte, tout en bas.'],
+  ] },
 ];
 
 // Ordre croissant des versions : « la plus récente » et « la dernière version » en dépendent.

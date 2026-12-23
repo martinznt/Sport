@@ -47,8 +47,8 @@ function boot(appearance) {
 }
 
 test('C-02 : une couleur choisie à la main reste lisible en thème clair (les 7 couleurs proposées)', () => {
-  const PALETTES = [...readFileSync('public/views-settings.js', 'utf8').match(/const PALETTES = (\[.*?\]\]);/)[1].matchAll(/'(#[0-9a-f]{6})'/gi)].map((m) => m[1]);
-  assert.equal(PALETTES.length, 7, 'les 7 couleurs proposées');
+  const PALETTES = [...readFileSync('public/views-settings.js', 'utf8').match(/const COLOR_GROUPS = (\[[\s\S]*?\n\]);/)[1].matchAll(/'(#[0-9a-f]{6})'/gi)].map((m) => m[1]);
+  assert.equal(PALETTES.length, 12, 'les 12 couleurs proposées');
   for (const hex of PALETTES) {
     const r = boot({ mode: 'light', vibe: 'nature', accent: hex });
     assert.equal(r.mode, 'light');

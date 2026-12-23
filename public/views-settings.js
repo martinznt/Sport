@@ -39,7 +39,12 @@ import { CAPACITIES, ACTIVITIES } from './model.js';
 
 export const APPEAR_KEYS = ['mode', 'palette', 'accent', 'shape', 'radius', 'size', 'density', 'motion', 'vibe', 'easy', 'cb', 'big', 'contrast', 'tint'];
 export const VIBES = [['classique', 'Classique', 'Sobre et lisible'], ['chaleureux', 'Chaleureux', 'Tons chauds, tout en douceur'], ['muscu', 'Salle de muscu', 'Noir, rouge, énergique'], ['nature', 'Grand air', 'Vert forêt, esprit falaise'], ['minimal', 'Minimal', 'Épuré, sans effets'], ['neon', 'Néon', 'Sombre et lumineux']];
-const PALETTES = [['gres', '#d4a056', 'Or'], ['granit', '#5fa8d3', 'Bleu'], ['foret', '#5cb87a', 'Vert'], ['corail', '#ef6f5e', 'Rouge'], ['encre', '#a78bfa', 'Violet'], ['rose', '#f472b6', 'Rose'], ['contraste', '#ffd60a', 'Contraste élevé (jaune)']];
+/** 12 couleurs nommées (23/12, idée reprise de Recettes), en deux groupes de 7 choix au plus : [palette, couleur, nom].
+    Sans palette : couleur posée par-dessus. Claires pour le mode sombre ; en clair, boot.js les fonce juste assez pour rester lisibles. */
+const COLOR_GROUPS = [
+  ['couleurs-chaudes', 'Chaudes', [['gres', '#d4a056', 'Or'], ['', '#fb923c', 'Orange'], ['corail', '#ef6f5e', 'Rouge'], ['', '#fb6f92', 'Framboise'], ['rose', '#f472b6', 'Rose']]],
+  ['couleurs-fraiches', 'Fraîches et neutres', [['granit', '#5fa8d3', 'Bleu'], ['', '#2dd4bf', 'Turquoise'], ['foret', '#5cb87a', 'Vert'], ['', '#b5bd4c', 'Olive'], ['encre', '#a78bfa', 'Violet'], ['', '#b8bcc4', 'Gris'], ['contraste', '#ffd60a', 'Contraste fort']]],
+];
 const SUBS = [['main', 'Paramètres'], ['account', 'Mon compte'], ['news', 'Aide et nouveautés'], ['display', 'Affichage'], ['dTheme', 'Clair ou sombre et taille du texte'], ['dA11y', 'Accessibilité'], ['dColors', 'Couleurs et ambiance'], ['dHelp', 'Aide et unités'], ['session', 'Pendant la séance'], ['dLayout', 'Organiser mes écrans'], ['notifs', 'Notifications'], ['help', 'Aide'], ['data', 'Données'], ['integrations', 'Applications connectées'], ['sync', 'Synchronisation'], ['updates', 'Toutes les mises à jour'], ['bug', 'Signaler un bug'], ['admin', 'Administration'], ['studio', 'Studio'], ['studioSet', 'Lot'], ['audit', 'Journal'], ['lab', 'Essais de l’assistant'], ['health', 'Santé des données'], ['maint', 'Maintenance'], ['maintMode', 'Suspendre ou ouvrir le site'], ['code', 'Propositions de code'], ['codeItem', 'Proposition'], ['assistant', 'Assistant du site'], ['content', 'Contenu de l’app'], ['look', 'Textes et apparence'], ['changes', 'Tout ce qui a été modifié'], ['members', 'Propositions des membres'], ['bugs', 'Signalements'], ['users', 'Comptes et rôles'], ['push', 'Annonces de mise à jour'], ['icons', 'Icône de l’appli'], ['aPeople', 'Membres et accès'], ['aInbox', 'Messages des membres'], ['aEdit', 'Modifier le site'], ['aAI', 'IA du site'], ['aTech', 'Technique et sauvegardes'], ['release', 'Mises en ligne'], ['plan', 'Plan du site']];
 /** Rubriques des paramètres : une ligne claire par rubrique, comme les réglages d'un téléphone. */
 // Organisation reprise du Livre de recettes (Martin, 10 déc. 2026) : un titre simple et englobant, et en sous-titre ce
@@ -167,26 +172,29 @@ function vDisplay() {
   // rien n'est supprimé.
   return h`<p class="small muted pagehelp">Choisis ce que tu veux régler.</p>${hubRows('display')}`;
 }
+/** Dans le site admin, l'écran garde l'affichage par défaut : dire que ces réglages sont ceux du compte. */
+const ownLookNote = () => (adminSite() ? h`<p class="card small" data-own-look>Tu es dans le site admin : l’écran garde l’affichage par défaut. Ce que tu choisis ici est ton réglage à toi, visible quand tu quittes avec ✕.</p>` : '');
 /** Clair ou sombre et taille du texte. */
 function vDTheme() {
   const { a, segA } = prefs();
-  return h`<div class="card"><h3>Clair ou sombre</h3>
+  return h`${ownLookNote()}<div class="card"><h3>Clair ou sombre</h3>
       <label>Thème</label>${segA('mode', [['dark', 'Sombre'], ['light', 'Clair'], ['auto', 'Automatique']])}
       ${a.mode !== 'light' ? h`<label>Teinte du sombre</label>${segA('tint', [['noir', 'Noir'], ['marron', 'Marron'], ['ardoise', 'Ardoise']])}` : ''}</div>
-    <div class="card"><h3>Taille du texte</h3>${textSizeChips(a)}</div>`;
+    <div class="card"><h3>Taille du texte</h3>${textSizeChips(a)}</div>
+    <div class="card" data-choice-group="reset"><h3>Tout remettre</h3><button class="btn" data-act="appearReset">Revenir à l’affichage d’origine</button></div>`;
 }
 /** Accessibilité : lecture facile, gros boutons, contraste, daltonisme ; puis espacement et animations. */
 function vDA11y() {
   const { a, segA } = prefs();
-  return h`<div class="card"><h3>Accessibilité</h3>${a11yRows(a)}<p class="tiny muted">Au clavier : Tab pour avancer, Entrée pour valider, Échap pour fermer.</p></div>
+  return h`${ownLookNote()}<div class="card"><h3>Accessibilité</h3>${a11yRows(a)}<p class="tiny muted">Au clavier : Tab pour avancer, Entrée pour valider, Échap pour fermer.</p></div>
     <div class="card"><h3>Espacement et animations</h3>
       <label>Espacement</label>${segA('density', [['compact', 'Serré'], ['normal', 'Normal'], ['airy', 'Aéré']])}<label>Animations</label>${segA('motion', [['on', 'Oui'], ['off', 'Non']])}</div>`;
 }
 /** Couleurs et ambiance. */
 function vDColors() {
   const { a, tog } = prefs(), classic = (a.vibe || 'classique') === 'classique';
-  return h`<div class="card"><h3>Ambiance</h3><div class="vibes" data-choice-group="vibe">${VIBES.map(([id, n, d]) => h`<button type="button" class="vibe ${(a.vibe || 'classique') === id ? 'on' : ''}" data-act="appear" data-k="vibe" data-v="${id}" data-vibe-preview="${id}"><span class="vprev"><i></i><i></i><i></i></span><b>${n}</b><small>${d}</small></button>`)}</div></div>
-    <div class="card"><h3>Couleur</h3><div class="palette" data-choice-group="palette">${PALETTES.map(([id, c, n]) => h`<button type="button" class="sw ${(classic ? a.palette === id && !a.accent : a.accent === c) ? 'on' : ''}" style="background:${c}" title="${n}" aria-label="${n}" data-act="appearColor" data-id="${id}" data-v="${c}"></button>`)}</div>
+  return h`${ownLookNote()}<div class="card"><h3>Ambiance</h3><div class="vibes" data-choice-group="vibe">${VIBES.map(([id, n, d]) => h`<button type="button" class="vibe ${(a.vibe || 'classique') === id ? 'on' : ''}" data-act="appear" data-k="vibe" data-v="${id}" data-vibe-preview="${id}"><span class="vprev"><i></i><i></i><i></i></span><b>${n}</b><small>${d}</small></button>`)}</div></div>
+    <div class="card"><h3>Couleur</h3>${COLOR_GROUPS.map(([g, title, list]) => h`<p class="small muted">${title}</p><div class="palette" data-choice-group="${g}">${list.map(([id, c, n]) => { const on = a.accent ? a.accent === c : classic && a.palette === id; return h`<button type="button" class="swb ${on ? 'on' : ''}" aria-pressed="${on ? 'true' : 'false'}" data-act="appearColor" data-id="${id}" data-v="${c}"><span class="sw" style="background:${c}" aria-hidden="true"></span><small>${n}</small></button>`; })}</div>`)}
       ${classic ? '' : h`<div class="row" data-choice-group="accent-none"><button type="button" class="sw none ${a.accent ? '' : 'on'}" title="Couleur de l’ambiance" aria-label="Couleur de l’ambiance" data-act="appearColor" data-v="">∅</button><span class="small muted">Garder la couleur de l’ambiance</span></div>`}</div>
     <div class="card" data-choice-group="season">${tog(['season', '🍂 Décor de saison sur l’accueil (neige, fleurs, feuilles…)'])}</div>`;
 }
@@ -274,8 +282,14 @@ ACT.notifSoundTest = () => { const v = S.settings.notifSound || 'doux'; if (v !=
 /** Couleur : en ambiance « Classique », c'est la palette ; dans les autres ambiances, une couleur par-dessus (∅ = celle de l'ambiance). */
 ACT.appearColor = (el) => {
   const a = window.__sea.load(), classic = (a.vibe || 'classique') === 'classique';
-  const patch = classic ? { palette: el.dataset.id || a.palette, accent: '' } : { accent: el.dataset.v || '' };
+  const patch = classic ? (el.dataset.id ? { palette: el.dataset.id, accent: '' } : { palette: 'gres', accent: el.dataset.v || '' }) : { accent: el.dataset.v || '' };
   saveAppear({ ...a, ...patch });
+};
+/** « Revenir à l'affichage d'origine » (repris de Recettes) : thème, couleurs, taille, espacement et animations. L'accessibilité n'est pas touchée. */
+ACT.appearReset = async () => {
+  if (!(await ask('Revenir à l’affichage d’origine ?', { ok: 'Oui, revenir', detail: 'Thème, ambiance, couleur, taille du texte, espacement et animations. Tes réglages d’accessibilité et tes données ne changent pas.' }))) return;
+  const D = window.__sea.DEFAULTS, back = Object.fromEntries(['mode', 'palette', 'accent', 'vibe', 'size', 'density', 'motion', 'tint'].map((k) => [k, D[k]]));
+  saveAppear({ ...window.__sea.load(), ...back }); toast('Affichage d’origine rétabli.');
 };
 function saveAppear(a) {
   a = { ...a, _t: Date.now(), _owner: S.user?.id || '' };
