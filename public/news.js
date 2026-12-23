@@ -341,6 +341,9 @@ export const NEWS = [
     ['library','stretch','#main [data-choice-group=zones-haut]','🧘 Étirements','Les zones sont en deux groupes : haut du corps, puis tronc et jambes.'],
     ['library','generate','#main [data-choice-group=travailler]','🎯 Séance sur mesure','Les longues listes montrent 6 choix ; « ＋ autres » montre la suite. Ce que tu as choisi reste toujours en tête.'],
   ] },
+  { v:'8.62.0', pour: 'admin', date:'2026-12-23', title:'Plan du site : zone à défilement déclarée', why:'La zone du tableau du Plan se déroule dans son cadre ; le contrôle des pages le sait maintenant.', steps:[
+    ['','','','🗺️ Plan du site','Le tableau se déroule dans son cadre, sans sortir de l’écran.'],
+  ] },
 ];
 
 // Ordre croissant des versions : « la plus récente » et « la dernière version » en dépendent.
