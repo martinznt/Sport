@@ -17,7 +17,8 @@
     return out;
   }
   function apply(a) {
-    a = a || load();
+    // « Site admin » : affichage forcé (réglages par défaut), sans rien changer à ce qui est enregistré.
+    a = (window.__sea && window.__sea.force) || a || load();
     var root = document.documentElement;
     var dark = a.mode === 'dark' || (a.mode === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
     root.dataset.mode = dark ? 'dark' : 'light';

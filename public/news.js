@@ -329,7 +329,7 @@ export const NEWS = [
     ['','','','🗺️ Plan du site','Administration › Modifier le site › Plan du site : renomme, range, donne un état et une note à chaque page. Rien ne change le vrai site.'],
   ] },
   { v:'8.57.0', pour: 'admin', date:'2026-12-23', title:'Modifier le site et commenter sur chaque page', why:'Un bouton ✏️ sur chaque page, y compris une séance et la séance en cours, pour laisser un commentaire ou modifier les textes.', steps:[
-    ['','','','✏️ Modifier le site partout','Le bouton rond ✏️ ouvre un menu : commentaire sur cette page, mes commentaires, textes, mise en page, Plan du site.'],
+    ['','','','✏️ Modifier le site partout','Le bouton ✏️ ouvre un menu : commentaire sur cette page, mes commentaires, textes, mise en page, Plan du site.'],
   ] },
   { v:'8.58.0', pour: 'admin', date:'2026-12-23', title:'L’administration marche sans réseau', why:'Le Plan du site et tes commentaires restent sur le téléphone sans réseau, puis partent au retour du réseau.', steps:[
     ['','','','📴 Sans réseau','Ce que tu écris dans le Plan du site ou en commentaire est gardé sur l’appareil, puis envoyé quand le réseau revient.'],
@@ -343,6 +343,18 @@ export const NEWS = [
   ] },
   { v:'8.62.0', pour: 'admin', date:'2026-12-23', title:'Plan du site : zone à défilement déclarée', why:'La zone du tableau du Plan se déroule dans son cadre ; le contrôle des pages le sait maintenant.', steps:[
     ['','','','🗺️ Plan du site','Le tableau se déroule dans son cadre, sans sortir de l’écran.'],
+  ] },
+  { v:'8.63.0', pour: 'admin', date:'2026-12-23', title:'Modifier le site : idées en deux touches et plan sur téléphone', why:'Une idée se note en deux touches depuis ✏️ et devient une carte du Plan ; sur téléphone la fiche du plan reste en bas et le tableau se zoome à deux doigts.', steps:[
+    ['','','','💡 Idée en deux touches','Touche ✏️, écris ton idée et « Noter ». Dans « Mes commentaires », « En faire une carte du Plan » l’ajoute au Plan.'],
+  ] },
+  { v:'8.64.0', pour: 'admin', date:'2026-12-23', title:'Plan du site : copies datées, comparaison et cartes déplaçables', why:'Garde jusqu’à 5 copies du plan, compare-les avec le plan actuel, reviens en arrière ; glisse les cartes du tableau (à la souris, ou au doigt avec « Déplacer les cartes »).', steps:[
+    ['','','','💾 Copies du plan','Dans le Plan, « Garder une copie maintenant », puis « Comparer » ou « Revenir à cette copie ».'],
+  ] },
+  { v:'8.65.0', pour: 'admin', date:'2026-12-23', title:'Le site admin', why:'Un bouton des Paramètres ouvre le site avec les réglages par défaut ; ✏️ est dans la barre du haut de chaque page, et le Plan permet d’entrer dans une page puis d’en revenir.', steps:[
+    ['settings','main','[data-site-admin]','🛠️ Site admin','« Entrer dans le site admin » montre le site comme pour un nouveau compte. Dans la barre du haut : ✏️ pour modifier, ✕ pour quitter. Le Plan du site est juste en dessous.'],
+  ] },
+  { v:'8.66.0', pour: 'tous', date:'2026-12-23', title:'12 couleurs avec leur nom', why:'Choisir sa couleur est plus simple : 12 couleurs avec leur nom, les chaudes puis les fraîches. Et un bouton ramène l’affichage d’origine.', steps:[
+    ['settings','dColors','#main .palette','🎨 12 couleurs','Touche une couleur : tout le site la prend. Pour tout remettre : Affichage › Clair ou sombre et taille du texte, tout en bas.'],
   ] },
 ];
 

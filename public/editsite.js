@@ -4,7 +4,8 @@
 // page (si la page le permet), voir cette page dans le Plan du site. Les commentaires sont des notes personnelles de l'administrateur :
 // ils ne changent jamais le vrai site (enregistrés par compte, clé additive « admin:comments:<compte> »).
 import { h, openSheet, closeSheet, toast, ask } from './ui.js';
-import { S, ACT, SUBMIT, api, go } from './state.js';
+import { S, ACT, SUBMIT, DEFAULT_SETTINGS, adminSite, setAdminSite, api, go, render } from './state.js';
+import { globalItems } from './global.js';
 import { FEATURES } from './layout.js';
 import { COMMENT_TAGS, COMMENT_STATUTS, COMMENT_LIMITS, sanitizeComments, newCommentId, commentsToMarkdown } from './site-comments.js';
 import { BASE_PLAN } from './site-plan.js';
@@ -59,18 +60,50 @@ async function saveComments() {
 }
 addEventListener('online', () => { const l = readLocal(); if (l?.pending && isAdmin()) { E().list = l.list; flush(); } });
 
-/* ───────── Bouton flottant ───────── */
-function syncFab() {
-  const fab = document.getElementById('editfab');
-  const show = isAdmin() && !S.textMode && !S.lay && !!S.tab && !document.getElementById('picker');
-  if (!show) { fab?.remove(); return; }
-  if (fab) return;
-  const b = document.createElement('button');
-  b.id = 'editfab'; b.type = 'button'; b.dataset.act = 'editMenu'; b.setAttribute('aria-label', 'Modifier le site : commentaire, textes, mise en page');
-  b.title = 'Modifier le site';
-  document.body.appendChild(b);
+/* ───────── Site admin (Martin, 23/12) ─────────
+   Un bouton des Paramètres fait entrer dans le « site admin » : le site tel que le voit un nouveau compte (apparence, mise en page et niveau
+   d'aide par défaut), avec deux boutons dans la barre du haut, jamais par-dessus la page : ✕ quitter (ou ← quand on vient du Plan) et ✏️ modifier.
+   Pendant une séance, le ✏️ est avec les outils du haut de l'écran (player.js). */
+const FROM_PLAN = 'sea:site-admin-plan';
+const fromPlan = () => { try { return sessionStorage.getItem(FROM_PLAN) === '1'; } catch { return false; } };
+const setFromPlan = (on) => { try { if (on) sessionStorage.setItem(FROM_PLAN, '1'); else sessionStorage.removeItem(FROM_PLAN); } catch { /* ignore */ } };
+/** Réglages d'un nouveau compte : ceux de l'app, puis ceux choisis par un administrateur. */
+export const siteDefaults = () => ({ ...DEFAULT_SETTINGS, ...(globalItems().find((g) => g.kind === 'defaults' && g.id === 'settings' && !g.hidden)?.data?.settings || {}) });
+/** Apparence par défaut dans le site admin ; celle du compte revient en sortant (rien n'est enregistré). */
+export function syncSiteView() {
+  const sea = window.__sea, on = adminSite(); if (!sea) return;
+  if (on !== !!sea.force) { sea.force = on ? { ...sea.DEFAULTS } : null; sea.apply(); }
+  document.body.classList.toggle('siteadmin', on);
 }
-setInterval(syncFab, 700); addEventListener('hashchange', syncFab); syncFab();
+export function adminBar() {
+  if (!adminSite()) return '';
+  const onPlan = S.tab === 'settings' && S.sub.settings === 'plan', busy = S.textMode || S.lay;
+  return h`<span id="adminbar" role="group" aria-label="Site admin">
+    ${fromPlan() && !onPlan ? h`<button class="ab" data-act="sitePlanBack" aria-label="Revenir au Plan du site" title="Revenir au Plan">←</button>` : h`<button class="ab" data-act="siteLeave" aria-label="Quitter le site admin" title="Quitter le site admin">✕</button>`}
+    ${busy ? '' : h`<button class="ab pen" data-act="editMenu" aria-label="Modifier cette page : commentaire, textes, mise en page" title="Modifier cette page">✏️</button>`}</span>`;
+}
+ACT.siteEnter = () => { if (!isAdmin()) return; setAdminSite(true); setFromPlan(false); closeSheet(); go('home', 'dash'); render(); toast('Site admin : ✏️ en haut pour modifier la page, ✕ pour quitter.', 4000); };
+ACT.siteLeave = async () => {
+  if (S.lay && !(await ask('Quitter le site admin ?', { ok: 'Quitter', detail: 'La mise en page en cours de modification sera perdue.' }))) return;
+  if (S.lay) S.lay = null;
+  if (S.textMode) ACT.textModeOff();
+  setAdminSite(false); setFromPlan(false); closeSheet(); go('settings', 'main'); render(); toast('Tu as retrouvé tes propres réglages.');
+};
+/** Depuis le Plan : ouvrir la vraie page dans le site admin, avec la flèche ← en haut à gauche. */
+export function enterPage(key, route) {
+  if (!isAdmin()) return;
+  let to = route;
+  if (key === 'seance') { const s = (S.seances?.items || []).find((x) => !x.archived); if (!s) { toast('Crée d’abord une séance : sa fiche s’ouvrira ici.', 4000); return; } to = `#/library/seance/${encodeURIComponent(s.id)}`; }
+  if (!to) { toast('Lance une séance : le bouton ✏️ est aussi pendant la séance.', 4500); if (key !== 'player') return; to = '#/library/seances'; }
+  setAdminSite(true); setFromPlan(true); closeSheet();
+  if (location.hash === to) render(); else location.hash = to;
+}
+ACT.sitePlanBack = async () => {
+  if (S.lay && !(await ask('Revenir au Plan ?', { ok: 'Revenir', detail: 'La mise en page en cours de modification sera perdue.' }))) return;
+  if (S.lay) S.lay = null;
+  if (S.textMode) ACT.textModeOff();
+  setFromPlan(false); closeSheet(); go('settings', 'plan'); render();
+};
 
 /* ───────── Menu ───────── */
 function menu() {
@@ -78,15 +111,18 @@ function menu() {
   const canLay = !inPlayer && !!FEATURES[S.tab] && key !== 'seance';
   return h`<div class="stack" data-edit-menu><h2 style="margin:0">✏️ Modifier le site</h2>
     <p class="small muted">Page : <b>${pageLabel(key)}</b>. Ici, rien ne change tant que tu n’as pas enregistré.</p>
-    <button class="btn pri" data-act="editCommentNew">💬 Ajouter un commentaire sur cette page</button>
+    <form data-submit="editQuick" class="row" data-edit-quick><input class="input grow" name="note" maxlength="${COMMENT_LIMITS.note}" placeholder="Une idée sur cette page…" aria-label="Une idée sur cette page" required><button class="btn pri">💡 Noter</button></form>
+    <button class="btn" data-act="editCommentNew">💬 Ajouter un commentaire détaillé</button>
     <button class="btn" data-act="editCommentsOpen">📋 Mes commentaires${n ? ` sur cette page (${n})` : ''}</button>
     <button class="btn" data-act="textModeHere">✏️ Modifier les textes de cette page</button>
     ${canLay ? h`<button class="btn" data-act="editLayoutHere">🧩 Modifier la mise en page de cette page</button>` : ''}
-    <button class="btn" data-act="editPlanOpen">🗺️ Voir cette page dans le Plan du site</button>
+    ${inPlayer ? '' : h`<button class="btn" data-act="tabsEdit">🧭 Modifier la barre du bas</button>
+    <button class="btn" data-act="setSub" data-id="aEdit">🧰 Tous les outils (séances, exercices, annonces, icônes…)</button>
+    <button class="btn" data-act="editPlanOpen">🗺️ Voir cette page dans le Plan du site</button>`}
     <button class="btn ghost" data-act="closeSheet">Fermer</button></div>`;
 }
 ACT.editMenu = () => { loadComments(); openSheet(menu()); };
-ACT.textModeHere = () => { closeSheet(); document.getElementById('player')?.classList.contains('open') ? toast('Termine d’abord la séance pour réécrire ses textes.', 4000) : ACT.textModeOn({ dataset: { here: '1' } }); };
+ACT.textModeHere = () => { closeSheet(); ACT.textModeOn({ dataset: { here: '1' } }); if (!document.getElementById('player')?.classList.contains('open')) render(); }; // séance en cours : elle continue, les touchers réécrivent seulement
 ACT.editLayoutHere = () => { closeSheet(); ACT.layEdit(); };
 
 /* ───────── Commentaires ───────── */
@@ -101,20 +137,31 @@ function form() {
     <div class="grid2"><button class="btn pri">Enregistrer</button><button type="button" class="btn" data-act="closeSheet">Annuler</button></div></form>`;
 }
 ACT.editCommentNew = () => { E().page = currentPageKey(); openSheet(form()); };
+async function addComment(note, tag, element, page) {
+  const e = E(), before = e.list;
+  await loadComments();
+  e.list = [...e.list, { id: newCommentId(), page: page || currentPageKey(), tag, statut: 'ouvert', element, note, at: new Date().toISOString() }];
+  if (await saveComments()) return true;
+  e.list = before; return false;
+}
 SUBMIT.editCommentSave = async (f) => {
   const e = E(), d = new FormData(f), note = String(d.get('note') || '').trim();
   if (!note) return;
-  const before = e.list;
-  e.list = [...e.list, { id: newCommentId(), page: e.page || currentPageKey(), tag: String(d.get('tag') || 'idee'), statut: 'ouvert', element: String(d.get('element') || ''), note, at: new Date().toISOString() }];
-  if (await saveComments()) { closeSheet(); toast('Commentaire enregistré'); } else e.list = before;
+  if (await addComment(note, String(d.get('tag') || 'idee'), String(d.get('element') || ''), e.page || currentPageKey())) { closeSheet(); toast('Commentaire enregistré'); }
+};
+/* Une idée en deux touches : ✏️, puis écrire et « Noter ». */
+SUBMIT.editQuick = async (f) => {
+  const note = String(new FormData(f).get('note') || '').trim();
+  if (!note) return;
+  if (await addComment(note, 'idee', '', currentPageKey())) { closeSheet(); toast('Idée notée sur cette page'); }
 };
 function listSheet(all) {
-  const e = E(), key = e.page || currentPageKey(), rows = all ? e.list : e.list.filter((c) => c.page === key);
+  const e = E(), key = e.page || currentPageKey(), rows = all ? e.list.slice().sort((a, b) => pageLabel(a.page).localeCompare(pageLabel(b.page), 'fr') || (a.at < b.at ? -1 : 1)) : e.list.filter((c) => c.page === key);
   return h`<div class="stack" data-edit-comments><h2 style="margin:0">📋 ${all ? 'Tous mes commentaires' : 'Commentaires de cette page'}</h2>
     ${e.error ? h`<p class="err small">${e.error}</p>` : ''}
     ${rows.length ? rows.map((c) => h`<div class="card flat stack" data-comment="${c.id}"><div class="row between wrapf"><b class="small">${TAG[c.tag]} · ${STATUT[c.statut]}</b>${all ? h`<span class="tiny muted">${pageLabel(c.page)}</span>` : ''}</div>
         ${c.element ? h`<p class="tiny muted">${c.element}</p>` : ''}<p class="small">${c.note}</p>
-        <div class="row wrapf"><button class="btn sm" data-act="editCommentToggle" data-id="${c.id}">${c.statut === 'traite' ? '↩️ Rouvrir' : '✅ C’est traité'}</button><button class="btn sm danger" data-act="editCommentDelete" data-id="${c.id}">🗑️ Supprimer</button></div></div>`) : h`<p class="small muted">Aucun commentaire${all ? '' : ' sur cette page'} pour l’instant.</p>`}
+        <div class="row wrapf"><button class="btn sm" data-act="editCommentToggle" data-id="${c.id}">${c.statut === 'traite' ? '↩️ Rouvrir' : '✅ C’est traité'}</button><button class="btn sm" data-act="editCommentToPlan" data-id="${c.id}">🗺️ En faire une carte du Plan</button><button class="btn sm danger" data-act="editCommentDelete" data-id="${c.id}">🗑️ Supprimer</button></div></div>`) : h`<p class="small muted">Aucun commentaire${all ? '' : ' sur cette page'} pour l’instant.</p>`}
     <div class="row wrapf"><button class="btn" data-act="editCommentsCopy">📋 Copier tout pour Claude</button>${all ? h`<button class="btn" data-act="editCommentsOpen">Cette page seulement</button>` : h`<button class="btn" data-act="editCommentsAll">Toutes les pages</button>`}<button class="btn ghost" data-act="closeSheet">Fermer</button></div></div>`;
 }
 ACT.editCommentsOpen = async () => { E().page = currentPageKey(); await loadComments(); openSheet(listSheet(false)); };

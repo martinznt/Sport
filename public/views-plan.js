@@ -7,9 +7,9 @@
 import { h, toast, askText, ask, closeSheet } from './ui.js';
 import { S, ACT, CHG, api, render, go } from './state.js';
 import { adminShows } from './admin-pages.js';
-import { currentPageKey, commentsFor, loadComments } from './editsite.js';
+import { currentPageKey, commentsFor, loadComments, enterPage } from './editsite.js';
 import { COMMENT_TAGS } from './site-comments.js';
-import { PLAN_ETATS, planIdOfKey, buildNodes, layoutNodes, countByEtat, sanitizeOverlay, newPlanId, diffPlan, planToMarkdown, PARCOURS, NODE_W, NODE_H } from './site-plan.js';
+import { PLAN_ETATS, planIdOfKey, buildNodes, layoutNodes, countByEtat, sanitizeOverlay, newPlanId, newCopyId, comparePlans, OVERLAY_LIMITS, diffPlan, planToMarkdown, PARCOURS, NODE_W, NODE_H } from './site-plan.js';
 
 const ETAT_LABEL = Object.fromEntries(PLAN_ETATS);
 const KIND_LABEL = { rubrique: 'Rubrique', page: 'Page', fonction: 'Fonctionnalité' };
@@ -73,10 +73,13 @@ const restore = (json) => { const p = P(); p.overlay = sanitizeOverlay(JSON.pars
 const SAVE_TXT = { saving: 'Enregistrement…', error: 'Pas enregistré : réessaie.', device: 'Gardé sur cet appareil : envoyé au retour du réseau.', ok: 'Enregistré' };
 const matches = (n, f) => !f || `${n.titre} ${n.id} ${n.route || ''}`.toLowerCase().includes(f);
 
+/** Une vraie page du site : on peut y entrer pour la modifier. */
+const canEnter = (n) => n.kind === 'page' && !n.added && !!(n.route || n.key === 'seance' || n.key === 'player');
 function rowOf(n, depth, p, steps) {
   const si = steps.indexOf(n.id);
-  return h`<button type="button" class="plan-row k-${n.kind} e-${n.etat}${p.sel === n.id ? ' sel' : ''}${si >= 0 ? ' hit' : ''}" style="padding-left:${0.6 + depth * 1.1}rem" data-act="planSel" data-id="${n.id}" aria-pressed="${p.sel === n.id}">
+  const row = h`<button type="button" class="plan-row k-${n.kind} e-${n.etat}${p.sel === n.id ? ' sel' : ''}${si >= 0 ? ' hit' : ''}" style="padding-left:${0.6 + depth * 1.1}rem" data-act="planSel" data-id="${n.id}" aria-pressed="${p.sel === n.id}">
     <span class="plan-row-id">${si >= 0 ? `Étape ${si + 1} · ${n.id}` : n.id}</span><span class="plan-row-t">${n.titre}</span>${n.etat !== 'actuel' ? h`<span class="plan-node-e">${ETAT_LABEL[n.etat]}</span>` : ''}</button>`;
+  return canEnter(n) ? h`<div class="plan-line">${row}<button type="button" class="btn sm plan-enter" data-act="planEnter" data-id="${n.id}" aria-label="Entrer dans la page ${n.titre}">✏️</button></div>` : row;
 }
 
 function listView(nodes, p) {
@@ -89,7 +92,7 @@ function listView(nodes, p) {
     const all = walk(r);
     if (p.filter && !all.some((x) => matches(x, p.filter))) return '';
     const body = [[r, 0], ...(kids.get(r.id) || []).flatMap((c) => sub(c, 1))].filter(([x]) => matches(x, p.filter) || x === r && !p.filter);
-    return h`<details class="plan-rub"${p.filter || r.id === 'R-01' ? ' open' : ''}><summary><span class="plan-row-id">${r.id}</span><b>${r.titre}</b><span class="plan-rub-n">${all.length - 1}</span></summary>
+    return h`<details class="plan-rub"${p.filter || r.id === 'R-01' || all.some((x) => x.id === p.sel) ? ' open' : ''}><summary><span class="plan-row-id">${r.id}</span><b>${r.titre}</b><span class="plan-rub-n">${all.length - 1}</span></summary>
       <div class="plan-rub-body">${body.map(([x, d]) => rowOf(x, d, p, steps))}</div></details>`;
   }).filter((x) => x !== '');
   return h`<div class="plan-listview" data-plan-list>${blocks.length ? blocks : h`<p class="plan-hint small muted">Rien ne correspond à cette recherche.</p>`}</div>`;
@@ -102,7 +105,7 @@ function tableView(nodes, p) {
   const steps = p.parcours ? PARCOURS.find((x) => x.id === p.parcours)?.pas || [] : [];
   const edges = nodes.filter((n) => n.parent && pos.has(n.parent)).map((n) => { const a = pos.get(n.parent), q = pos.get(n.id); return `M${a.x + 13} ${a.y + NODE_H} V${q.y + NODE_H / 2} H${q.x}`; });
   const f = p.filter;
-  return h`<div class="plan-stage" tabindex="0" data-plan-stage data-scroll-x aria-label="Plan du site. Fais défiler pour te déplacer, touche une fiche pour la choisir.">
+  return h`<div class="plan-stage${p.moveMode ? ' plan-moving' : ''}" tabindex="0" data-plan-stage data-scroll-x data-zoom="${p.zoom.toFixed(2)}" aria-label="Plan du site. Fais défiler pour te déplacer, touche une fiche pour la choisir.">
     <div class="plan-world" style="width:${maxX + 40}px;height:${maxY + 40}px;transform:scale(${p.zoom});transform-origin:0 0">
       <svg class="plan-edges" width="${maxX + 40}" height="${maxY + 40}" aria-hidden="true"><path d="${edges.join(' ')}"/></svg>
       ${nodes.map((n) => { const q = pos.get(n.id), si = steps.indexOf(n.id), hit = f && matches(n, f); const dim = (f && !hit) || (p.parcours && si < 0);
@@ -124,6 +127,11 @@ function overview(p) {
     <div class="row wrapf">${PARCOURS.map((x) => h`<button type="button" class="btn${p.parcours === x.id ? ' pri' : ''}" data-act="planParcours" data-id="${x.id}" data-parcours="${x.id}" aria-pressed="${p.parcours === x.id}">${x.titre}</button>`)}</div>
     <h3 class="plan-h3">Site actuel ou proposé : ce qui change</h3>
     ${any ? h`${li('Ajoutés', d.ajouts)}${li('Déplacés', d.deplaces)}${li('Renommés', d.renommes)}${li('Avec un état choisi', d.etats)}${li('Avec une note', d.notes)}` : h`<p class="plan-hint small muted">Aucune différence : le plan est comme le site actuel.</p>`}
+    <h3 class="plan-h3">Copies du plan (jusqu’à ${OVERLAY_LIMITS.copies})</h3>
+    <div class="row wrapf"><button type="button" class="btn" data-act="planCopyKeep">💾 Garder une copie maintenant</button></div>
+    ${(p.overlay.copies || []).length ? h`<ul class="clean tight small" data-plan-copies>${p.overlay.copies.slice().reverse().map((c) => h`<li class="stack"><b>${new Date(c.at).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</b>${c.label ? ` · ${c.label}` : ''}
+        <span class="row wrapf"><button type="button" class="btn sm" data-act="planCopyCompare" data-id="${c.id}">🔍 Comparer avec maintenant</button><button type="button" class="btn sm" data-act="planCopyRestore" data-id="${c.id}">↩️ Revenir à cette copie</button><button type="button" class="btn sm danger" data-act="planCopyDelete" data-id="${c.id}">🗑️</button></span></li>`)}</ul>` : h`<p class="plan-hint small muted">Aucune copie. Garde-en une avant un gros changement.</p>`}
+    ${p.cmp ? (() => { const c = (p.overlay.copies || []).find((x) => x.id === p.cmp), d = c ? comparePlans(c.o, p.overlay) : []; return c ? h`<div class="card flat stack" data-plan-compare><b class="small">Depuis cette copie : ${d.length ? `${d.length} différence${d.length > 1 ? 's' : ''}` : 'aucune différence'}</b>${d.length ? h`<ul class="clean tight small">${d.slice(0, 40).map((x) => h`<li>${x}</li>`)}</ul>` : ''}</div>` : ''; })() : ''}
     <h3 class="plan-h3">Historique</h3>
     ${j.length ? h`<ul class="clean tight small" data-plan-journal>${j.map((x) => h`<li>${new Date(x.at).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · ${x.t}</li>`)}</ul>` : h`<p class="plan-hint small muted">Rien encore. Annuler et Rétablir sont en haut.</p>`}`;
 }
@@ -138,6 +146,7 @@ function panel(n, nodes, p) {
   const parents = nodes.filter((x) => x.id !== n.id && ((n.kind === 'page' && x.kind === 'rubrique') || (n.kind === 'fonction' && x.kind === 'page')));
   return h`<p class="plan-kind small muted">${KIND_LABEL[n.kind]} · ${n.id}${n.added ? ' · ajoutée par toi' : ''}</p>
     <h2 class="plan-h">${n.titre}</h2>
+    ${canEnter(n) ? h`<button type="button" class="btn pri" data-act="planEnter" data-id="${n.id}">✏️ Entrer dans cette page</button>` : ''}
     ${n.route ? h`<p class="small muted">Adresse : <code>${n.route}</code></p>` : ''}${n.code ? h`<p class="small muted">Code : <code>${n.code}</code></p>` : ''}
     <label class="plan-field"><span>Nom</span><input class="input" type="text" maxlength="80" value="${n.titre}" aria-label="Nom de cette carte" data-change="planName" data-id="${n.id}"></label>
     ${n.titreBase ? h`<p class="small muted">Nom actuel du site : « ${n.titreBase} »</p>` : ''}
@@ -146,9 +155,9 @@ function panel(n, nodes, p) {
     <label class="plan-field"><span>Note</span><textarea class="input" rows="4" maxlength="600" placeholder="Une idée, une question, ce qu’il faudrait changer…" data-change="planNote" data-id="${n.id}">${n.note || ''}</textarea></label>
     ${parents.length ? h`<label class="plan-field"><span>Ranger dans</span><select class="input" data-change="planMove" data-id="${n.id}">${parents.map((x) => h`<option value="${x.id}"${n.parent === x.id ? ' selected' : ''}>${x.id} · ${x.titre}</option>`)}</select></label>` : ''}
     <div class="row wrapf">
-      ${n.route ? h`<a class="btn" href="${n.route}">👁️ Voir cette page dans le site</a>` : ''}
       ${CHILD_KIND[n.kind] ? h`<button type="button" class="btn pri" data-act="planAddChild" data-id="${n.id}">➕ ${n.kind === 'rubrique' ? 'Ajouter une page ici' : 'Ajouter une fonctionnalité ici'}</button>` : ''}
       ${n.added ? h`<button type="button" class="btn danger" data-act="planRemove" data-id="${n.id}">🗑️ Retirer cette proposition</button>` : ''}
+      ${p.overlay.pos[n.id] ? h`<button type="button" class="btn" data-act="planResetPos" data-id="${n.id}">↺ Remettre à sa place</button>` : ''}
       <button type="button" class="btn" data-act="planClose">Fermer</button></div>`;
 }
 
@@ -170,7 +179,7 @@ export function vPlan() {
       <button type="button" class="btn" data-act="planFull" aria-pressed="${p.full}">${p.full ? 'Quitter le plein écran' : 'Plein écran'}</button>
       <button type="button" class="btn" data-act="planUndo"${p.undo.length ? '' : ' disabled'}>↩️ Annuler</button>
       <button type="button" class="btn" data-act="planRedo"${p.redo.length ? '' : ' disabled'}>↪️ Rétablir</button>
-      ${p.mode === 'tableau' ? h`<button type="button" class="btn" data-act="planZoom" data-f="0.8" aria-label="Zoom arrière">➖</button><button type="button" class="btn" data-act="planZoom" data-f="1.25" aria-label="Zoom avant">➕</button>` : ''}
+      ${p.mode === 'tableau' ? h`<button type="button" class="btn${p.moveMode ? ' pri' : ''}" data-act="planMoveMode" aria-pressed="${!!p.moveMode}">✋ Déplacer les cartes</button><button type="button" class="btn" data-act="planZoom" data-f="0.8" aria-label="Zoom arrière">➖</button><button type="button" class="btn" data-act="planZoom" data-f="1.25" aria-label="Zoom avant">➕</button>` : ''}
       <button type="button" class="btn" data-act="planCopy">📋 Copier mes propositions</button></div>
     <input class="input plan-search" type="search" placeholder="Chercher une page ou une fonction" aria-label="Chercher dans le plan" value="${p.filter}" data-change="planSearch">
     <div class="row wrapf">${PLAN_ETATS.map(([k, t]) => h`<span class="plan-chip e-${k}">${t} : ${c[k]}</span>`)}</div>
@@ -178,10 +187,37 @@ export function vPlan() {
   </section>`;
 }
 
+/** Une idée (commentaire) devient en un clic une carte « proposition » du Plan, rangée dans la page concernée. */
+ACT.editCommentToPlan = async (el) => {
+  const c = (S.admin.edit?.list || []).find((x) => x.id === el.dataset.id); if (!c) return;
+  const p = P();
+  if (!p.loaded) { await load(); if (!p.loaded) { toast('Plan non disponible : réessaie.', 4000, 'bad'); return; } }
+  const titre = c.note.replace(/\s+/g, ' ').slice(0, 70), pageId = planIdOfKey(c.page);
+  if (p.overlay.added.some((a) => a.note === c.note && a.parent === (pageId || null))) { toast('Cette idée est déjà dans le Plan.', 3000); return; }
+  const id = newPlanId();
+  mutate((o) => o.added.push(pageId ? { id, kind: 'fonction', parent: pageId, titre, note: c.note, etat: 'proposition' } : { id, kind: 'rubrique', parent: null, titre, note: c.note, etat: 'proposition' }), `Idée ajoutée : « ${titre} »`);
+  closeSheet(); toast('Carte ajoutée au Plan (état : proposition).', 3500);
+};
+
+/* Téléphone : zoom à deux doigts sur le tableau. */
+{
+  let start = null;
+  const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  const setZoom = (z) => {
+    const p = P(); p.zoom = clamp(z, 0.3, 2);
+    const w = document.querySelector('.plan-world'); if (w) w.style.transform = `scale(${p.zoom})`;
+    const st = document.querySelector('[data-plan-stage]'); if (st) st.dataset.zoom = p.zoom.toFixed(2);
+  };
+  document.addEventListener('touchstart', (e) => { if (e.touches.length === 2) drag = null; if (e.touches.length === 2 && e.target.closest?.('[data-plan-stage]')) start = { d: dist(e.touches), z: P().zoom }; }, { passive: true });
+  document.addEventListener('touchmove', (e) => { if (start && e.touches.length === 2) { e.preventDefault(); setZoom(start.z * dist(e.touches) / start.d); } }, { passive: false });
+  document.addEventListener('touchend', (e) => { if (e.touches.length < 2) start = null; }, { passive: true });
+}
+
 /** Depuis le bouton ✏️ d'une page : ouvre le plan sur la fiche de cette page. */
 ACT.editPlanOpen = () => { const p = P(), id = planIdOfKey(currentPageKey()); if (id) p.sel = id; closeSheet(); go('settings', 'plan'); };
 ACT.planReload = () => { const p = P(); p.error = ''; p.loaded = false; render(); };
 ACT.planSel = (el) => { const p = P(); p.sel = el.dataset.id; render(); document.querySelector('.plan-panel')?.scrollIntoView?.({ block: 'nearest' }); };
+ACT.planEnter = (el) => { const n = buildNodes(P().overlay).find((x) => x.id === el.dataset.id); if (!n) return; P().sel = n.id; P().full = false; enterPage(n.key, n.route); };
 ACT.planClose = () => { P().sel = null; render(); };
 ACT.planMode = (el) => { const p = P(); p.mode = el.dataset.mode === 'tableau' ? 'tableau' : 'liste'; render(); };
 ACT.planFull = () => { const p = P(); p.full = !p.full; render(); };
@@ -230,3 +266,53 @@ CHG.planEtat = (el) => {
 };
 CHG.planNote = (el) => { const id = el.dataset.id, v = String(el.value || '').trim(); mutate((o) => { if (v) o.notes[id] = v; else delete o.notes[id]; }, `Note : ${id}`); };
 CHG.planMove = (el) => { const id = el.dataset.id; mutate((o) => { o.moved[id] = el.value; }, `Rangé : ${id}`); };
+
+/* Glisser une carte sur le tableau (position seulement : jamais le vrai site). Un toucher simple choisit la carte ; un glissé de plus de 6 px la déplace,
+   aimantée sur une grille de 10. Écouteurs sur le document : l'écran est redessiné en entier à chaque changement. */
+let drag = null, justDragged = 0;
+document.addEventListener('pointerdown', (e) => {
+  const el = e.target.closest?.('[data-plan-stage] .plan-node'); if (!el || e.button) return;
+  if (e.pointerType !== 'mouse' && !P().moveMode) return; // au doigt, on fait défiler le plan, sauf en mode « Déplacer les cartes »
+  const id = el.dataset.id, q = layoutNodes(buildNodes(P().overlay), P().overlay).get(id); if (!q) return;
+  drag = { id, el, sx: e.clientX, sy: e.clientY, x: q.x, y: q.y, moved: false, pid: e.pointerId };
+});
+document.addEventListener('pointermove', (e) => {
+  if (!drag || e.pointerId !== drag.pid) return;
+  const k = P().zoom || 1, dx = (e.clientX - drag.sx) / k, dy = (e.clientY - drag.sy) / k;
+  if (!drag.moved && Math.hypot(dx, dy) * k < 6) return;
+  if (!drag.moved) { drag.moved = true; drag.el.classList.add('dragging'); }
+  e.preventDefault();
+  drag.el.style.left = `${drag.x + dx}px`; drag.el.style.top = `${drag.y + dy}px`;
+}, { passive: false });
+const endDrag = (e) => {
+  if (!drag || e.pointerId !== drag.pid) return;
+  const d = drag; drag = null; d.el.classList.remove('dragging');
+  if (!d.moved) return;
+  justDragged = Date.now();
+  const k = P().zoom || 1, snap = (v) => Math.round(v / 10) * 10;
+  mutate((o) => { o.pos[d.id] = [snap(d.x + (e.clientX - d.sx) / k), snap(d.y + (e.clientY - d.sy) / k)]; }, `Déplacé sur le tableau : ${d.id}`);
+};
+document.addEventListener('pointerup', endDrag); document.addEventListener('pointercancel', endDrag);
+// Un glissé ne doit pas aussi « choisir » la carte (le clic part juste après le relâchement).
+document.addEventListener('click', (e) => { if (Date.now() - justDragged < 400 && e.target.closest?.('[data-plan-stage] .plan-node')) { e.stopPropagation(); e.preventDefault(); } }, true);
+ACT.planCopyKeep = async () => {
+  const r = await askText('Nom de cette copie (facultatif)', { ok: 'Garder', max: 60 });
+  if (r === null) return; // annulé
+  const label = r.trim();
+  const id = newCopyId();
+  mutate((o) => { const { copies, journal, ...core } = JSON.parse(JSON.stringify(o)); o.copies = [...(o.copies || []), { id, at: new Date().toISOString(), label, o: { ...core, journal: [], copies: [] } }].slice(-OVERLAY_LIMITS.copies); }, `Copie gardée${label ? ` : « ${label} »` : ''}`);
+  P().cmp = id; render();
+};
+ACT.planCopyCompare = (el) => { const p = P(); p.cmp = p.cmp === el.dataset.id ? '' : el.dataset.id; render(); };
+ACT.planCopyDelete = async (el) => {
+  if (!(await ask('Supprimer cette copie ?', { ok: 'Supprimer', danger: true }))) return;
+  mutate((o) => { o.copies = (o.copies || []).filter((c) => c.id !== el.dataset.id); }, 'Copie supprimée'); P().cmp = '';
+};
+ACT.planCopyRestore = async (el) => {
+  const c = (P().overlay.copies || []).find((x) => x.id === el.dataset.id); if (!c) return;
+  if (!(await ask('Revenir à cette copie ?', { ok: 'Revenir', detail: 'Le plan actuel est remplacé par la copie. Tu peux annuler avec « Annuler ».' }))) return;
+  mutate((o) => { const keep = { copies: o.copies, journal: o.journal }; for (const k of Object.keys(o)) delete o[k]; Object.assign(o, JSON.parse(JSON.stringify(c.o)), keep); }, 'Retour à une copie du plan');
+  P().sel = null; render();
+};
+ACT.planMoveMode = () => { const p = P(); p.moveMode = !p.moveMode; render(); toast(p.moveMode ? 'Glisse une carte pour la déplacer. Retouche le bouton pour défiler à nouveau.' : 'Tu peux de nouveau faire défiler le plan.', 3500); };
+ACT.planResetPos = (el) => { const id = el.dataset.id; mutate((o) => { delete o.pos[id]; }, `Carte remise à sa place : ${id}`); };

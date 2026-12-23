@@ -93,7 +93,7 @@ pre.txt{white-space:pre-wrap;font-family:inherit;margin:4px 0;font-size:.88rem}
 .tree{list-style:none;padding:0;display:grid;gap:10px}.tree .step{display:flex;gap:10px}.tree .dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);margin-top:4px;flex:none}.tree .maitrise .dot{background:var(--ok);border-color:var(--ok)}.tree .developpement .dot{background:var(--info);border-color:var(--info)}.tree .decouvert .dot{border-color:var(--warn)}
 .timeline{list-style:none;padding:0;display:grid;gap:8px}.timeline li{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px}
 .lvlrow{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}.lvl{font-size:.7rem;border-radius:6px;padding:1px 6px;background:var(--card2);border:1px solid var(--line)}
-.palette{display:flex;gap:8px;flex-wrap:wrap}.sw{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);cursor:pointer}.sw.on{outline:3px solid var(--text);outline-offset:2px}
+.palette{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}.swb{display:grid;justify-items:center;gap:6px;min-height:72px;padding:8px 2px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);cursor:pointer;font:inherit}.swb small{font-size:.75rem;line-height:1.15;text-align:center}.swb.on{border-color:var(--text);box-shadow:inset 0 0 0 1px var(--text)}.swb.on small{font-weight:700}.sw{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);cursor:pointer}.sw.on{outline:3px solid var(--text);outline-offset:2px}
 /* Calendrier */
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cal .h{text-align:center;font-size:.72rem;color:var(--muted)}
 .cal .d{appearance:none;border:1px solid transparent;background:var(--card2);border-radius:10px;min-height:44px;padding:4px 2px;display:grid;place-items:center;font-size:.86rem;cursor:pointer;color:var(--text)}
@@ -580,7 +580,7 @@ html[data-motion=off] .scene *{animation:none!important}
 /* Mode « modifier les textes » (administrateur) */
 /* 8.35 : sous les fenêtres (20) : elle recouvrait le haut d’une grande fenêtre et son bouton « Fermer » */
 #textbar{position:fixed;left:12px;right:12px;top:calc(62px + env(safe-area-inset-top));z-index:19;display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:14px;background:var(--card2);border:1px solid var(--accent);box-shadow:var(--shadow);max-width:620px;margin:0 auto;font-size:.9rem}
-body.textedit #main :is(h1,h2,h3,b,p,small,span,summary,button,label,li){cursor:text;outline:1px dashed color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:2px}
+body.textedit :is(#main,#player) :is(h1,h2,h3,b,p,small,span,summary,button,label,li){cursor:text;outline:1px dashed color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:2px}
 .faqrow{align-items:flex-start;gap:6px}
 /* Une tuile seule sur sa ligne prend toute la largeur (ex. quand l'administrateur masque une fonction) */
 .quick:not(:has(>:nth-child(4):last-child))>:nth-child(even):last-child{grid-column:1/-1}
@@ -907,19 +907,28 @@ html[data-help=none] .help-bubble,html[data-help=none] .help-bubble-text{display
 .plan-row-t,.plan-node-t{min-width:0;overflow-wrap:anywhere}
 .plan-node-e,.plan-chip{font-size:.72rem;border-radius:999px;padding:2px 8px;background:var(--card2);border:1px solid var(--line)}
 .plan-chip.e-proposition,.plan-node.e-proposition{border-color:var(--warn)}.plan-chip.e-valide,.plan-node.e-valide{border-color:var(--ok)}.plan-chip.e-developpe,.plan-node.e-developpe{border-color:var(--accent)}
-.plan-stage{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:12px;background:var(--card2);-webkit-overflow-scrolling:touch}
+.plan-stage{touch-action:pan-x pan-y;overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:12px;background:var(--card2);-webkit-overflow-scrolling:touch}
 .plan-full .plan-stage{max-height:none}
 .plan-world{position:relative}
 .plan-edges{position:absolute;left:0;top:0;fill:none;stroke:var(--line);stroke-width:1.5;pointer-events:none}
 .plan-node{appearance:none;position:absolute;display:grid;align-content:center;text-align:left;gap:1px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit;padding:4px 8px;cursor:pointer;overflow:hidden}
-.plan-node.k-rubrique{font-weight:700}.plan-node.dim{opacity:.3}
+.plan-moving .plan-node{touch-action:none}.plan-node.dragging{opacity:.8;z-index:3;box-shadow:0 4px 14px #0006}.plan-node.k-rubrique{font-weight:700}.plan-node.dim{opacity:.3}
 .plan-field{display:grid;gap:4px}.plan-field>span{font-size:.85rem;opacity:.75}
 .plan-h{margin:0;font-size:1.1rem}.plan-h3{margin:8px 0 2px;font-size:.95rem}
 .plan-link{appearance:none;background:none;border:0;color:var(--accent);text-align:left;padding:6px 0;min-height:var(--tap);cursor:pointer;text-decoration:underline}
 .plan-panel{border-top:1px solid var(--line);padding-top:10px;min-width:0}
 @media (min-width:900px){.plan-body{grid-template-columns:minmax(0,1fr) 340px;align-items:start}.plan-panel{border-top:0;padding-top:0}}
 
-/* 23/12 — bouton ✏️ « Modifier le site » flottant (administrateurs), au-dessus de la barre du bas et de la séance en cours. */
-#editfab{position:fixed;right:8px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:16;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:0;box-shadow:0 3px 10px #0005;cursor:pointer;opacity:.92}
-#editfab::before{content:'✏️';font-size:1.25rem;line-height:44px}
-#editfab:active{transform:scale(.97)}
+/* Plan sur téléphone : la fiche choisie reste visible en bas de l'écran pendant qu'on parcourt la liste (comme dans le Livre de recettes).
+   Collante dans sa zone : elle ne recouvre jamais les boutons du haut (Annuler, Zoom, Copier…). */
+@media (max-width:899px){.plan.has-sel .plan-panel{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));max-height:42vh;overflow:auto;background:var(--card);border-top:2px solid var(--accent);padding:12px 14px;z-index:5;box-shadow:0 -6px 18px rgba(0,0,0,.35)}}
+[data-edit-quick] .grow{flex:1;min-width:0}
+
+/* Site admin : ✕ (ou ←) et ✏️ dans la barre du haut ; rien ne flotte sur la page. Le trait de couleur sous la barre rappelle le mode. */
+#adminbar{display:flex;gap:4px;flex:none;margin-right:6px}
+#adminbar .ab{width:40px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:1.1rem;font-weight:700;padding:0;cursor:pointer}#adminbar .ab.pen{border-color:var(--accent)}
+@media (max-width:380px){#adminbar{gap:2px;margin-right:2px}#adminbar .ab{width:36px}body.siteadmin header.top>.wrap{gap:2px}}
+body.siteadmin header.top{border-bottom:2px solid var(--accent)}
+/* Mode textes : la page descend sous le bandeau, qui ne cache donc aucun texte. */
+body.textedit #main{padding-top:92px}body.textedit:has(#player.open) #textbar{top:calc(8px + env(safe-area-inset-top))}body.textedit #player.open{padding-top:calc(92px + env(safe-area-inset-top))}
+.plan-line{display:flex;gap:6px;align-items:stretch}.plan-line .plan-row{flex:1;min-width:0}.plan-enter{flex:none;min-width:44px}

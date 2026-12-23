@@ -63,15 +63,15 @@ export const BASE_PLAN = {
 };
 
 /* ---------- Couche de propositions ---------- */
-export const OVERLAY_LIMITS = { added: 200, title: 80, note: 600, pos: 600, titles: 300, journal: 60 };
-export const emptyOverlay = () => ({ v: 1, added: [], moved: {}, etat: {}, notes: {}, pos: {}, titres: {}, journal: [] });
+export const OVERLAY_LIMITS = { added: 200, title: 80, note: 600, pos: 600, titles: 300, journal: 60, copies: 5, copyLabel: 60, bytes: 150000 };
+export const emptyOverlay = () => ({ v: 1, added: [], moved: {}, etat: {}, notes: {}, pos: {}, titres: {}, journal: [], copies: [] });
 const ID_RE = /^N-[a-z0-9]{4,12}$/;
 const KINDS = new Set(['rubrique', 'page', 'fonction']);
 const text = (s, max) => String(s == null ? '' : s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').slice(0, max);
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 
 /** Rend une couche de propositions sûre : types, tailles et valeurs permises. Ne lève jamais d'erreur. */
-export function sanitizeOverlay(o) {
+export function sanitizeOverlay(o, depth = 0) {
   const src = isObj(o) ? o : {};
   const out = emptyOverlay();
   const seen = new Set();
@@ -104,6 +104,34 @@ export function sanitizeOverlay(o) {
     out.pos[k] = [Math.max(-20000, Math.min(20000, Math.round(x))), Math.max(-20000, Math.min(20000, Math.round(y)))];
     np += 1;
   }
+  if (depth === 0) {
+    // Copies datées du plan (au plus 5, la plus ancienne part la première) ; une copie ne contient ni journal ni autres copies.
+    const copies = [];
+    for (const c of Array.isArray(src.copies) ? src.copies.slice(-OVERLAY_LIMITS.copies) : []) {
+      if (!isObj(c) || !/^c-[a-z0-9]{4,12}$/.test(String(c.id)) || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(String(c.at))) continue;
+      const inner = sanitizeOverlay(c.o, 1); inner.journal = []; inner.copies = [];
+      copies.push({ id: String(c.id), at: String(c.at).slice(0, 24), label: text(c.label, OVERLAY_LIMITS.copyLabel).trim(), o: inner });
+    }
+    out.copies = copies;
+    while (out.copies.length && JSON.stringify(out).length > OVERLAY_LIMITS.bytes) out.copies.shift();
+  }
+  return out;
+}
+
+export const newCopyId = (rand = Math.random, now = Date.now) => `c-${now().toString(36).slice(-5)}${Math.floor(rand() * 1296).toString(36).padStart(2, '0')}`;
+
+/** Ce qui change entre deux couches (a = avant, b = après) : une liste de phrases en français. */
+export function comparePlans(a, b) {
+  const A = sanitizeOverlay(a, 1), B = sanitizeOverlay(b, 1), out = [];
+  const byA = new Map(A.added.map((x) => [x.id, x])), byB = new Map(B.added.map((x) => [x.id, x]));
+  for (const [id, x] of byB) if (!byA.has(id)) out.push(`Ajoutée : « ${x.titre} » (${id})`);
+  for (const [id, x] of byA) if (!byB.has(id)) out.push(`Retirée : « ${x.titre} » (${id})`);
+  const keys = (k) => [...new Set([...Object.keys(A[k]), ...Object.keys(B[k])])].sort();
+  for (const id of keys('titres')) if (A.titres[id] !== B.titres[id]) out.push(`Nom de ${id} : « ${A.titres[id] || 'nom du site'} » → « ${B.titres[id] || 'nom du site'} »`);
+  for (const id of keys('etat')) if (A.etat[id] !== B.etat[id]) out.push(`État de ${id} : ${A.etat[id] || 'actuel'} → ${B.etat[id] || 'actuel'}`);
+  for (const id of keys('notes')) if (A.notes[id] !== B.notes[id]) out.push(`Note de ${id} : ${B.notes[id] ? 'changée' : 'retirée'}`);
+  for (const id of keys('moved')) if (A.moved[id] !== B.moved[id]) out.push(`Rangement de ${id} : ${A.moved[id] || 'place d’origine'} → ${B.moved[id] || 'place d’origine'}`);
+  for (const id of keys('pos')) if (JSON.stringify(A.pos[id]) !== JSON.stringify(B.pos[id])) out.push(`Carte ${id} déplacée sur le tableau`);
   return out;
 }
 
