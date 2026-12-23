@@ -31,6 +31,7 @@ async function load() {
     if (S.user?.id !== token) return;
     const local = readLocal();
     p.overlay = local?.pending ? local.overlay : sanitizeOverlay(r.overlay); // une copie « à envoyer » passe avant le serveur
+    if (!local?.pending) writeLocal(p.overlay, false); // copie pour ouvrir le plan sans réseau
     p.loaded = true; p.error = '';
     if (local?.pending) push();
   } catch (e) {

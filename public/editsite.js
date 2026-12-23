@@ -23,19 +23,41 @@ const pages = () => BASE_PLAN.rubriques.flatMap((r) => r.pages);
 export const pageLabel = (key) => pages().find((p) => p.key === key)?.titre || (key.startsWith('#/') ? key.slice(2).replace('/', ' › ') : key);
 export const commentsFor = (key) => E().list.filter((c) => c.page === key);
 
+/* Hors connexion : une copie des commentaires est gardée sur cet appareil (par compte, jamais de secret). Un changement fait sans réseau reste
+   là, marqué « à envoyer », et part au retour du réseau (le serveur reste juge : il nettoie et refuse ce qui n'est pas permis). */
+const localKey = () => `sea:commentaires-admin:${S.user?.id || ''}`;
+function readLocal() { try { const v = JSON.parse(localStorage.getItem(localKey()) || 'null'); return v && typeof v === 'object' ? { list: sanitizeComments({ list: v.list }).list, pending: !!v.pending } : null; } catch { return null; } }
+function writeLocal(list, pending) { try { localStorage.setItem(localKey(), JSON.stringify({ list, pending })); } catch { /* stockage plein : pas grave */ } }
+const offlineErr = (err) => !!err && (err.offline || navigator.onLine === false);
 export async function loadComments(force = false) {
   const e = E(), owner = S.user?.id;
   if ((e.loaded && !force) || e.loading) return;
   e.loading = true;
-  try { const r = await api('GET', '/api/admin/comments'); if (S.user?.id === owner) { e.list = sanitizeComments(r.comments).list; e.loaded = true; e.error = ''; } }
-  catch (err) { e.error = err.offline ? 'Connexion requise pour lire tes commentaires.' : err.message; }
-  finally { e.loading = false; }
+  try {
+    const r = await api('GET', '/api/admin/comments'), local = readLocal();
+    if (S.user?.id === owner) {
+      e.loaded = true; e.error = '';
+      if (local?.pending) { e.list = local.list; flush(); } else { e.list = sanitizeComments(r.comments).list; writeLocal(e.list, false); } // un envoi en attente passe avant le serveur
+    }
+  } catch (err) {
+    const local = readLocal();
+    if (local) { e.list = local.list; e.loaded = true; e.error = ''; e.device = local.pending; } else e.error = offlineErr(err) ? 'Connexion requise pour lire tes commentaires la première fois.' : err.message;
+  } finally { e.loading = false; }
+}
+async function flush() {
+  const e = E();
+  try { const r = await api('PUT', '/api/admin/comments', { comments: { v: 1, list: e.list } }); e.list = sanitizeComments(r.comments).list; writeLocal(e.list, false); e.device = false; return true; }
+  catch (err) { if (offlineErr(err)) { e.device = true; return true; } toast(err.message, 4500, 'bad'); return false; }
 }
 async function saveComments() {
-  const e = E();
-  try { const r = await api('PUT', '/api/admin/comments', { comments: { v: 1, list: e.list } }); e.list = sanitizeComments(r.comments).list; return true; }
-  catch (err) { toast(err.offline ? 'Pas de réseau : commentaire non enregistré.' : err.message, 4500, 'bad'); return false; }
+  const e = E(), prev = readLocal();
+  writeLocal(e.list, true); // d'abord sur l'appareil : rien ne se perd si le réseau manque
+  const ok = await flush();
+  if (!ok) { if (prev) writeLocal(prev.list, prev.pending); else try { localStorage.removeItem(localKey()); } catch { /* ignore */ } } // refusé par le serveur : on ne renverra pas ce qu'il a refusé
+  if (ok && e.device) toast('Gardé sur cet appareil : envoyé au retour du réseau.', 4000);
+  return ok;
 }
+addEventListener('online', () => { const l = readLocal(); if (l?.pending && isAdmin()) { E().list = l.list; flush(); } });
 
 /* ───────── Bouton flottant ───────── */
 function syncFab() {
