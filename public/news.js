@@ -325,6 +325,9 @@ export const NEWS = [
     ['settings','updates','#main h1','🆕 Toutes les mises à jour','Des grosses mises à jour de 7 points au plus, la plus récente en premier, avec ce que tu n’as pas encore vu en haut.'],
     ['','','','🧭 Une visite par mise à jour','Chaque grosse mise à jour a sa visite, qui te montre à l’écran ce qui a changé.'],
   ] },
+  { v:'8.56.0', pour: 'admin', date:'2026-12-23', title:'Le Plan du site, pour réfléchir à ce qui change', why:'Une carte par page et par fonction du site, pour proposer des ajouts, les ranger et suivre leur avancement, sans rien changer au vrai site.', steps:[
+    ['','','','🗺️ Plan du site','Administration › Modifier le site › Plan du site : renomme, range, donne un état et une note à chaque page. Rien ne change le vrai site.'],
+  ] },
 ];
 
 // Ordre croissant des versions : « la plus récente » et « la dernière version » en dépendent.

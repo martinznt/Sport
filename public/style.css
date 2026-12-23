@@ -891,3 +891,30 @@ html[data-help=none] .help-bubble,html[data-help=none] .help-bubble-text{display
    Chaque section a un bouton « ↑ Sommaire » pour y revenir (audit 320 px du 12/12). */
 @media (max-width:599px){.adm-toc{position:static}.adm-sec{scroll-margin-top:calc(70px + env(safe-area-inset-top))}}
 .adm-sec-h{display:flex;align-items:center;justify-content:space-between;gap:8px}.adm-sec-h .adm-sec-t{min-width:0}
+
+/* 23/12 — Plan du site (Administration › Modifier le site). Liste d'abord sur téléphone ; tableau à faire défiler. */
+.plan-body{display:grid;gap:12px}
+.plan-full{position:fixed;inset:0;z-index:60;overflow:auto;border-radius:0;background:var(--bg,var(--card))}
+.plan-listview{display:grid;gap:8px;min-width:0}
+.plan-rub{border:1px solid var(--line);border-radius:12px;background:var(--card2)}
+.plan-rub>summary{display:flex;align-items:center;gap:8px;padding:12px;min-height:var(--tap);cursor:pointer}
+.plan-rub-n{margin-left:auto;font-size:.8rem;opacity:.7}
+.plan-rub-body{display:grid;gap:2px;padding:0 6px 8px}
+.plan-row{appearance:none;display:flex;gap:8px;align-items:center;width:100%;text-align:left;min-height:var(--tap);border:1px solid transparent;border-radius:10px;background:transparent;color:inherit;padding:6px 8px;cursor:pointer}
+.plan-row.sel,.plan-node.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--card))}
+.plan-row.hit,.plan-node.hit{outline:2px solid var(--accent)}
+.plan-row-id,.plan-node-id{font-size:.72rem;opacity:.65;white-space:nowrap}
+.plan-row-t,.plan-node-t{min-width:0;overflow-wrap:anywhere}
+.plan-node-e,.plan-chip{font-size:.72rem;border-radius:999px;padding:2px 8px;background:var(--card2);border:1px solid var(--line)}
+.plan-chip.e-proposition,.plan-node.e-proposition{border-color:var(--warn)}.plan-chip.e-valide,.plan-node.e-valide{border-color:var(--ok)}.plan-chip.e-developpe,.plan-node.e-developpe{border-color:var(--accent)}
+.plan-stage{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:12px;background:var(--card2);-webkit-overflow-scrolling:touch}
+.plan-full .plan-stage{max-height:none}
+.plan-world{position:relative}
+.plan-edges{position:absolute;left:0;top:0;fill:none;stroke:var(--line);stroke-width:1.5;pointer-events:none}
+.plan-node{appearance:none;position:absolute;display:grid;align-content:center;text-align:left;gap:1px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit;padding:4px 8px;cursor:pointer;overflow:hidden}
+.plan-node.k-rubrique{font-weight:700}.plan-node.dim{opacity:.3}
+.plan-field{display:grid;gap:4px}.plan-field>span{font-size:.85rem;opacity:.75}
+.plan-h{margin:0;font-size:1.1rem}.plan-h3{margin:8px 0 2px;font-size:.95rem}
+.plan-link{appearance:none;background:none;border:0;color:var(--accent);text-align:left;padding:6px 0;min-height:var(--tap);cursor:pointer;text-decoration:underline}
+.plan-panel{border-top:1px solid var(--line);padding-top:10px;min-width:0}
+@media (min-width:900px){.plan-body{grid-template-columns:minmax(0,1fr) 340px;align-items:start}.plan-panel{border-top:0;padding-top:0}}

@@ -46,8 +46,8 @@ try {
       await p.click('main .subhead [data-act=setSub][data-id=admin]'); await p.waitForSelector('main section[aria-label="Rubriques de l’administration"]'); await p.waitForTimeout(100);
     }
     assert.equal(new Set(all).size, all.length, 'chaque outil présent dans un seul réglage : ' + all.join(', '));
-    for (const d of ['setSub/release', 'setSub/users', 'setSub/maintMode', 'adminNewbie/', 'adminStatsOpen/', 'setSub/members', 'setSub/bugs', 'adminIdeasOpen/', 'libSub/common', 'textModeOn/', 'tabsEdit/', 'layEditAt/', 'hintNew/', 'announceNew/', 'setSub/icons', 'setSub/studio', 'setSub/changes', 'setSub/assistant', 'setSub/lab', 'setSub/health', 'adminGlobalExport/', 'setSub/audit', 'setSub/push', 'setSub/maint', 'setSub/code', 'section/roles', 'section/defaults', 'section/siteicon']) assert.ok(all.includes(d), d);
-    assert.equal(all.length, 28); // 8.51.0 : + « 🚀 Mises en ligne » (Données et sauvegardes)
+    for (const d of ['setSub/release', 'setSub/users', 'setSub/maintMode', 'adminNewbie/', 'adminStatsOpen/', 'setSub/members', 'setSub/bugs', 'adminIdeasOpen/', 'libSub/common', 'textModeOn/', 'tabsEdit/', 'layEditAt/', 'hintNew/', 'announceNew/', 'setSub/icons', 'setSub/plan', 'setSub/studio', 'setSub/changes', 'setSub/assistant', 'setSub/lab', 'setSub/health', 'adminGlobalExport/', 'setSub/audit', 'setSub/push', 'setSub/maint', 'setSub/code', 'section/roles', 'section/defaults', 'section/siteicon']) assert.ok(all.includes(d), d);
+    assert.equal(all.length, 29); // 8.51.0 : + « 🚀 Mises en ligne » ; 8.56.0 : + « 🗺️ Plan du site » (Modifier le site)
   });
   await step('administration lisible sur petit écran et bureau, outils accessibles à la demande', async () => {
     for (const [width, height] of [[320, 568], [390, 844], [1280, 900]]) {
