@@ -14,14 +14,15 @@ export const MOVED = {
 };
 
 /** Versions ratées : plus récentes que la dernière visitée, jusqu'à la version actuelle (la plus ancienne d'abord). */
-export const missedVersions = (news, done, now) => news.filter((n) => vnum(n.v) > vnum(done) && vnum(n.v) <= vnum(now));
+/** Les petites corrections (`pour: 'admin'`) n'en font jamais partie : l'utilisateur ne voit que de vrais changements utiles. */
+export const missedVersions = (news, done, now) => news.filter((n) => n.pour !== 'admin' && vnum(n.v) > vnum(done) && vnum(n.v) <= vnum(now));
 
 /**
  * Étapes de la visite de rattrapage : toutes les versions ratées, les pages déplacées suivies, les étapes en double
  * (même page, même élément) gardées une seule fois avec le texte le plus récent. S'il y a plusieurs versions,
  * une première étape résume ce qui a été raté.
  */
-export function catchUpSteps(news, done, now, { since = 0 } = {}) {
+export function catchUpSteps(news, done, now, { since = 0, groups = null, summary = true } = {}) {
   const missed = missedVersions(news, done, now);
   const out = [], at = new Map();
   for (const n of missed) {
@@ -36,9 +37,11 @@ export function catchUpSteps(news, done, now, { since = 0 } = {}) {
     }
   }
   const steps = out.filter(Boolean);
-  if (missed.length > 1) {
+  // `groups` : les grosses mises à jour ratées (ce que voit l'utilisateur) ; sans elles, les versions ratées.
+  const named = groups || missed;
+  if (summary && named.length > 1) {
     const when = since ? ` (depuis le ${new Date(since).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })})` : '';
-    steps.unshift(['', '', '', `🧭 ${missed.length} mises à jour à rattraper${when}`, `On fait le tour de tout ce qui a changé : ${(missed.length > 4 ? missed.slice(-3) : missed).map((n) => `« ${n.title} »`).join(', ')}${missed.length > 4 ? ` et ${missed.length - 3} autres` : ''}. Tu peux quitter la visite à tout moment et la reprendre dans Paramètres › Toutes les mises à jour.`]);
+    steps.unshift(['', '', '', `🧭 ${named.length} mises à jour à rattraper${when}`, `On fait le tour de tout ce qui a changé : ${(named.length > 4 ? named.slice(-3) : named).map((n) => `« ${n.title} »`).join(', ')}${named.length > 4 ? ` et ${named.length - 3} autres` : ''}. Tu peux quitter la visite à tout moment et la reprendre dans Paramètres › Toutes les mises à jour.`]);
   }
   return steps;
 }

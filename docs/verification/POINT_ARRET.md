@@ -1,3 +1,19 @@
+# Point d'arrêt — rangement n° 2, étape 4 : mises à jour regroupées (branche claude/verif-sport-rangement2-etape4)
+
+```
+Date : 23/12 (Paris)
+Fait (V, lancé) : version 8.55.0. Chaque nouveauté est classée « tous » ou « admin » (petite correction) ; 6 grosses mises à jour
+  (au plus 7 points) ; l'utilisateur voit seulement celles qu'il n'a pas vues ; le détail version par version est réservé à l'admin.
+  Bug corrigé : l'ordre des versions était faux (la « plus récente » était la 8.43). Entrée 8.51.0 ajoutée (admin).
+  Nouveau test tests/news-grosses.test.mjs (8 vérifications). npm test OK ; e2e.mjs (83 étapes), update-activation-e2e,
+  verif-lot4-e2e, simple-discovery-e2e : OK. Tests adaptés : e2e.mjs et update-activation-e2e.mjs (la feuille « Quoi de neuf ? » montre
+  la grosse mise à jour au lieu de l'historique GitHub ; la page « Toutes les mises à jour » liste les grosses).
+Reste : 3.8 (Planning, Séance sur mesure, Pas à pas, Étirements) ; mise à jour de tests/audit (≈ 40 min, non lancée) ; doublons §4.
+Prochaine action exacte : fusionner main si elle change, relancer npm test, pousser. Ne rien fusionner dans main.
+```
+
+---
+
 # Point d'arrêt — rangement n° 2, étape 3 (session CC-S, branche claude/verif-sport-rangement2-etape3)
 
 ```

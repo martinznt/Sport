@@ -1137,7 +1137,7 @@ await step('idée d’un utilisateur (système de cotation) → notification de 
   await B.waitForSelector('#main .tag:has-text("pour tous")', { timeout: 10000 });
   await b.click('[data-act=ascNew]').catch(() => {});
   cur = C; await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('[data-act=setSub][data-id=changes]'); await C.waitForSelector('[data-act=glReset][data-k=grading]'); await c.click('[data-act=glReset][data-k=grading]'); await c.confirm();
-  await c.tab('settings'); await c.sub('setSub', 'updates'); await C.waitForSelector('.upd [data-act=notifTour]'); assert.ok(await c.count('.upd') >= 10, 'toutes les mises à jour listées');
+  await c.tab('settings'); await c.sub('setSub', 'updates'); await C.waitForSelector('.upd [data-act=notifGroupTour]'); assert.ok(await c.count('.upd') >= 6, 'toutes les grosses mises à jour listées'); assert.ok(!/Version 8\.32\.1|petite correction/.test(await C.locator('main').innerText()), 'un membre ne voit pas les petites corrections');
   await B.keyboard.press('Escape');
 });
 await step('demande de modification d’un non-administrateur → l’admin l’applique → tout le monde la voit', async () => {
@@ -1333,7 +1333,7 @@ await step('mise à jour automatique : un nouveau déploiement s’installe tout
   await poll(async () => G.evaluate(async () => { const reg = await navigator.serviceWorker.getRegistration(); return reg?.active?.state === 'activated' && !reg.installing && !reg.waiting && !sessionStorage.getItem('sea:user-update'); }).catch(() => false), 10000, 'activation terminée sans nouvelle attente');
   await G.waitForSelector('#updbar.fresh [data-act=updWhat]', { timeout: 20000 }); // « L'app a été mise à jour »
   await g.click('#updbar [data-act=updWhat]'); await G.waitForSelector('#sheet.open .newslist li');
-  assert.match(await g.text('#sheet .newslist'), /Visite guidée plus immersive[\s\S]*flèches/);
+  assert.match(await g.text('#sheet .newslist'), /Un site rangé en grandes fonctions[\s\S]*Mises à jour regroupées/, 'la grosse mise à jour, pas la liste des petites corrections');
   assert.equal(await g.count('#updbar'), 0, 'bandeau disparu une fois les nouveautés vues');
   await g.click('.news [data-act=closeSheet]'); await G.reload(); await G.waitForSelector('nav.tabs'); await G.waitForTimeout(800);
   assert.equal(await g.count('#updbar'), 0, 'pas de bandeau tant qu’il n’y a rien de nouveau');

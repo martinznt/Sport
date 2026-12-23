@@ -23,7 +23,7 @@ import { installCard, openSetup, showTour } from './views-setup.js';
 import { isInstalled } from './install.js';
 import { SOUND_STYLES, beep } from './sound.js';
 import { remindersCard } from './reminders.js';
-import { NEWS, newsDates } from './news.js';
+import { NEWS, GROSSES, missedGroups, newsDates } from './news.js';
 import { filterBugs } from './adminlist.js';
 import { vStudio, vStudioSet, vAudit, vLab, vHealth, vMaint, vCode, vCodeItem, canRole, ROLE_L } from './views-studio.js';
 import { FAQ } from './help.js';
@@ -143,14 +143,20 @@ function prefs() {
 }
 /* ═════════ Toutes les mises à jour, de la plus récente à la première ═════════ */
 function vUpdates() {
-  const notes = announcements().filter((a) => a.update);
-  const list = NEWS.slice().reverse(), at = newsDates();
-  return h`<p class="small muted">Chaque mise à jour a sa visite : elle montre, à l’écran, ce qui a changé. Idéal pour voir comment l’app a évolué.</p>
+  // Étape 4 (§3.7) : l'utilisateur voit de grosses mises à jour (au plus 7 points chacune), la plus récente d'abord, et
+  // d'abord celles qu'il n'a pas vues. Les petites corrections et le détail version par version sont réservés à l'administrateur.
+  const notes = announcements().filter((a) => a.update), missed = missedGroups();
+  const all = [...GROSSES, ...missed.filter((g) => g.id === 'recent')].reverse(), new_ = new Set(missed.map((g) => g.id));
+  const day = (d) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  const card = (g, i) => h`<div class="card upd ${i === 0 ? 'acc-b' : ''}" data-group="${g.id}"><div class="row between"><span class="kicker">${new_.has(g.id) ? '🆕 Depuis ta dernière visite' : i === 0 ? 'La plus récente' : 'Grosse mise à jour'}</span><span class="tiny muted">${day(g.date)}</span></div>
+      <h3 style="margin:.2em 0">${U2(g.title)}</h3><p class="small">${U2(g.why)}</p>
+      <ul class="small">${g.points.map((p) => h`<li>${U2(p)}</li>`)}</ul>
+      <div class="row wrapf"><button class="btn sm ${i === 0 ? 'pri' : ''}" data-act="notifGroupTour" data-g="${g.id}">🧭 Lancer la visite</button></div></div>`;
+  const admin = S.user?.isAdmin ? h`<details class="how mini"><summary>📒 Toutes les versions, petites corrections comprises (administrateur)</summary>${NEWS.slice().reverse().map((n) => h`<div class="card upd"><div class="row between"><span class="kicker">Version ${n.v}${n.pour === 'admin' ? ' · petite correction' : ''}</span><span class="tiny muted">${day(n.date)}</span></div><h3 style="margin:.2em 0">${U2(n.title)}</h3><p class="small">${U2(n.why)}</p>
+      <div class="row wrapf"><button class="btn sm" data-act="notifTour" data-v="${n.v}">🧭 Lancer la visite (${n.steps.length} étape${n.steps.length > 1 ? 's' : ''})</button></div></div>`)}</details>` : '';
+  return h`<p class="small muted">Les grosses mises à jour, avec seulement les vrais changements. Chacune a sa visite : elle montre, à l’écran, ce qui a changé.</p>
     ${notes.map((a) => h`<div class="card upd"><div class="row between"><span class="kicker">${a.emoji} Note de l’équipe</span><span class="tiny muted">${new Date(a.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</span></div><h3 style="margin:.2em 0">${a.title}</h3>${a.body ? h`<p class="small">${a.body}</p>` : ''}</div>`)}
-    ${list.map((n, i) => h`<div class="card upd ${i === 0 ? 'acc-b' : ''}"><div class="row between"><span class="kicker">Version ${n.v}${i === 0 ? ' · la plus récente' : ''}</span><span class="tiny muted">${new Date(at[n.v]).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</span></div>
-      <h3 style="margin:.2em 0">${U2(n.title)}</h3><p class="small">${U2(n.why)}</p>
-      <div class="row wrapf"><button class="btn sm ${i === 0 ? 'pri' : ''}" data-act="notifTour" data-v="${n.v}">🧭 Lancer la visite (${n.steps.length} étape${n.steps.length > 1 ? 's' : ''})</button></div>
-      <details class="how mini"><summary>Ce qui a changé</summary><ul class="small">${n.steps.map((st) => h`<li><b>${U2(st[3])}</b> : ${U2(st[4])}</li>`)}</ul></details></div>`)}`;
+    ${all.map(card)}${admin}`;
 }
 /* ═════════ Affichage et mise en page ═════════ */
 function vDisplay() {
