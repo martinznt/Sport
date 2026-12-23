@@ -77,6 +77,31 @@ try {
     await page.waitForSelector('#textbar'); assert.match(await page.evaluate(() => location.hash), /#\/progress\/summary/);
     await page.click('[data-act=textModeOff]'); await page.waitForSelector('#editfab');
   });
+  await step('hors connexion : le commentaire reste sur l’appareil, puis part au retour du réseau', async () => {
+    await page.evaluate(() => { location.hash = '#/home/dash'; });
+    await page.waitForSelector('#editfab'); await fab().click(); await page.click('[data-act=editCommentNew]'); await page.waitForSelector('form[data-submit=editCommentSave]');
+    await ctx.setOffline(true);
+    await page.fill('textarea[name=note]', 'Écrit sans réseau'); await page.click('form[data-submit=editCommentSave] .btn.pri');
+    await page.waitForFunction(() => !document.querySelector('#sheet.open'));
+    const local = await page.evaluate(() => Object.entries(localStorage).filter(([k]) => k.startsWith('sea:commentaires-admin:')).map(([, v]) => JSON.parse(v)));
+    assert.equal(local.length, 1); assert.equal(local[0].pending, true); assert.ok(local[0].list.some((c) => c.note === 'Écrit sans réseau'));
+    assert.ok(!(await admin.get('/api/admin/comments')).data.comments.list.some((c) => c.note === 'Écrit sans réseau'), 'pas encore chez le serveur');
+    await ctx.setOffline(false); await page.evaluate(() => window.dispatchEvent(new Event('online')));
+    await page.waitForFunction(async () => (await (await fetch('/api/admin/comments')).json()).comments.list.some((c) => c.note === 'Écrit sans réseau'));
+    assert.equal(await page.evaluate(() => Object.entries(localStorage).filter(([k]) => k.startsWith('sea:commentaires-admin:')).map(([, v]) => JSON.parse(v).pending)[0]), false);
+  });
+  await step('hors connexion : le plan s’ouvre depuis la copie de l’appareil, un changement part au retour du réseau', async () => {
+    await page.evaluate(() => { location.hash = '#/settings/plan'; }); await page.waitForSelector('[data-plan] [data-plan-list]');
+    await page.waitForFunction(() => Object.keys(localStorage).some((k) => k.startsWith('seances_plan_du_site:')));
+    await ctx.setOffline(true);
+    await page.evaluate(async () => { const { S } = await import('/state.js'); delete S.admin.plan; location.hash = '#/settings/aEdit'; });
+    await page.evaluate(() => { location.hash = '#/settings/plan'; }); await page.waitForSelector('[data-plan] [data-plan-list]');
+    assert.doesNotMatch(await page.locator('[data-plan]').innerText(), /Connexion requise/);
+    await page.click('[data-plan-list] [data-act=planSel][data-id=P-01]'); await page.fill('[data-change=planNote]', 'Idée sans réseau'); await page.dispatchEvent('[data-change=planNote]', 'change');
+    await page.waitForFunction(() => /Gardé sur cet appareil/.test(document.querySelector('.plan-save')?.textContent || ''), null, { timeout: 8000 });
+    await ctx.setOffline(false); await page.evaluate(() => window.dispatchEvent(new Event('online')));
+    await page.waitForFunction(async () => (await (await fetch('/api/admin/plan')).json()).overlay.notes['P-01'] === 'Idée sans réseau');
+  });
   await step('un membre ordinaire n’a jamais le bouton ni la route des commentaires', async () => {
     const c2 = await browser.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block' }), p2 = await c2.newPage();
     await login(p2, 'MembreEdit'); await p2.waitForTimeout(1500);
