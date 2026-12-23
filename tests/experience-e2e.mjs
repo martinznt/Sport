@@ -81,7 +81,7 @@ try {
     await p.click('[data-act=setSub][data-id=news]');await p.click('[data-act=setSub][data-id=help]');await p.click('[data-act=helpTour]');await canSkip();await p.click('#tour [data-act=tourNext]');await p.waitForSelector('#tour .tour-step:text-matches("^2 /")');await canSkip();
     await p.getByRole('button',{name:'Passer la visite',exact:true}).click();await p.waitForSelector('#tour',{state:'detached'});
     await p.reload();await p.waitForSelector('nav.tabs');await p.waitForTimeout(600);assert.equal(await p.locator('#tour').count(),0);
-    await p.click('header [data-act=setSub][data-id=news]');await p.click('main [data-act=setSub][data-id=updates]');await p.click('[data-act=notifTour][data-v="8.32.1"]');await canSkip();
+    await p.click('header [data-act=setSub][data-id=news]');await p.click('main [data-act=setSub][data-id=updates]');await p.click('[data-act=notifGroupTour][data-g=g3]');await canSkip();
     await p.click('#tour [data-act=tourNext]');await p.waitForSelector('#tour .tour-step:text-matches("^2 /")');await canSkip();
     await p.getByRole('button',{name:'Passer la visite',exact:true}).click();await p.waitForSelector('#tour',{state:'detached'});
     await p.click('header [data-act=setSub][data-id=news]');await p.click('main [data-act=setSub][data-id=help]');await p.click('[data-act=helpTour]');await canSkip();
