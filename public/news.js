@@ -328,6 +328,9 @@ export const NEWS = [
   { v:'8.56.0', pour: 'admin', date:'2026-12-23', title:'Le Plan du site, pour réfléchir à ce qui change', why:'Une carte par page et par fonction du site, pour proposer des ajouts, les ranger et suivre leur avancement, sans rien changer au vrai site.', steps:[
     ['','','','🗺️ Plan du site','Administration › Modifier le site › Plan du site : renomme, range, donne un état et une note à chaque page. Rien ne change le vrai site.'],
   ] },
+  { v:'8.57.0', pour: 'admin', date:'2026-12-23', title:'Modifier le site et commenter sur chaque page', why:'Un bouton ✏️ sur chaque page, y compris une séance et la séance en cours, pour laisser un commentaire ou modifier les textes.', steps:[
+    ['','','','✏️ Modifier le site partout','Le bouton rond ✏️ ouvre un menu : commentaire sur cette page, mes commentaires, textes, mise en page, Plan du site.'],
+  ] },
 ];
 
 // Ordre croissant des versions : « la plus récente » et « la dernière version » en dépendent.
