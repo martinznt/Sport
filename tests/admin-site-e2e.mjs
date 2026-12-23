@@ -69,11 +69,18 @@ try {
   await step('mise en page depuis ✏️ : enregistrée pour tout le monde, celle de l’administrateur ne change pas', async () => {
     await hash('#/home/dash'); await page.click('#adminbar [data-act=editMenu]'); await page.waitForSelector('[data-edit-menu]');
     if (process.env.SHOT) { await page.waitForTimeout(400); await page.screenshot({ path: `${process.env.SHOT}/4-menu.png` }); }
-    await page.click('[data-act=editLayoutHere]'); await page.waitForFunction(async () => true); await page.waitForSelector('[data-act=laySave]');
+    await page.click('[data-act=editLayoutHere]'); await page.waitForSelector('[data-act=laySave]');
     await page.evaluate(async () => { const { S, render } = await import('/state.js'); S.lay.list.find((e) => e.id === 'timer').as = 'off'; render(); });
     await page.click('[data-act=laySave]'); await page.click('[data-dlg="1"]');
     let g; for (let i = 0; i < 40; i++) { g = (await member.get('/api/global')).data; if (/"layout"/.test(JSON.stringify(g))) break; await page.waitForTimeout(250); }
     assert.match(JSON.stringify(g), /"off":\{"home":\[[^\]]*"timer"/, 'un membre reçoit le changement');
+  });
+  await step('changer de page pendant l’enregistrement : on reste sur la nouvelle page', async () => {
+    await page.waitForFunction(() => !document.querySelector('[data-act=laySave]')); await page.click('#adminbar [data-act=editMenu]'); await page.click('[data-act=editLayoutHere]'); await page.waitForSelector('[data-act=laySave]');
+    // La page change à l'instant précis où la réponse du serveur arrive.
+    await page.evaluate(() => { const f = window.fetch; let put = false; window.fetch = async (u, o) => { const r = await f(u, o); if (o?.method === 'PUT' && /admin.global/.test(u)) put = true; else if (put && /api.global/.test(u)) { put = false; window.fetch = f; for (const k of ['json', 'text']) { const g = r[k].bind(r); r[k] = async () => { const v = await g(); location.hash = '#/progress/summary'; window.__moved = true; return v; }; } } return r; }; });
+    await page.click('[data-act=laySave]'); await page.click('[data-dlg="1"]'); await page.waitForFunction(() => window.__moved); await page.waitForTimeout(500);
+    assert.equal(await page.evaluate(() => location.hash), '#/progress/summary'); assert.equal(await page.locator('[data-act=laySave]').count(), 0);
   });
   await step('pendant une séance : réécrire un texte sans arrêter la séance', async () => {
     await page.evaluate(async () => { const { saveSeance } = await import('/state.js'); const { normalizeSession } = await import('/shared.js'); saveSeance(normalizeSession({ id: 'sx-site-1', name: 'Séance test', emoji: '🏋️', exercises: [{ name: 'Squat', mode: 'reps', sets: 3, repsMin: 8, repsMax: 8 }] })); });

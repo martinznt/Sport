@@ -224,12 +224,14 @@ ACT.laySave = async () => {
   const scope = adminSite() ? ((await ask('Enregistrer cette mise en page pour tout le monde ?', { ok: 'Oui, pour tout le monde', detail: 'Elle devient la mise en page de base, et ce que tu as masqué est masqué pour tous. Ceux qui ont leur propre mise en page la gardent.' })) ? 'all' : '') : await chooseScope('Cette mise en page. Pour tout le monde : elle devient la mise en page de base, et ce que tu as masqué est masqué pour tous.');
   if (!scope) return;
   if (scope === 'all') {
-    const page = S.lay.page, gl = globalLayout();
+    const lay = S.lay, page = lay.page, gl = globalLayout(), at = location.hash; lay.saving = true;
     try {
       await saveLayoutGlobal({ pages: { ...(gl.pages || {}), [page]: list }, off: { ...(gl.off || {}), [page]: list.filter((e) => e.as === 'off').map((e) => e.id) } });
       if (!adminSite()) { const all = savedLayouts(); delete all[page]; store(all); } // tu vois la même chose que tout le monde (depuis le site admin, ta mise en page à toi reste)
-      leaveLayout(); toast('Mise en page enregistrée pour tout le monde ✓');
-    } catch (e) { toast(e.message, 4500, 'bad'); }
+      // Si tu as changé de page pendant l'envoi, tu restes où tu es : on ne te ramène pas en arrière.
+      if (S.lay === lay && location.hash === at) leaveLayout(); else { if (S.lay === lay) S.lay = null; render(); }
+      toast('Mise en page enregistrée pour tout le monde ✓');
+    } catch (e) { lay.saving = false; toast(e.message, 4500, 'bad'); }
     return;
   }
   const all = savedLayouts(); all[S.lay.page] = list;

@@ -358,7 +358,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheetOpe
 window.addEventListener('hashchange', () => {
   catchLink(); parseHash(); closeSheet();
   // Mode « Organiser » d'une autre page : on le quitte (sans enregistrer, et on le dit) pour retrouver ✏️ partout.
-  if (S.lay && S.lay.page !== S.tab) { S.lay = null; toast('Mise en page non enregistrée : tu as changé de page.', 3500); }
+  if (S.lay && S.lay.page !== S.tab) { const sent = S.lay.saving; S.lay = null; if (!sent) toast('Mise en page non enregistrée : tu as changé de page.', 3500); }
   render();
 });
 window.addEventListener('online', () => syncAll());
