@@ -222,6 +222,9 @@ export async function pageAnomalies(p) {
       const x = Math.min(W - 1, Math.max(0, r.left + r.width / 2)), y = Math.min(H - 1, Math.max(0, r.top + r.height / 2)), top = document.elementFromPoint(x, y);
       if (!top || el.contains(top) || top.contains(el) || (el.labels && [...el.labels].some((l) => l.contains(top))) || el.closest('label')?.contains(top)) continue;
       if (top.closest('nav.tabs, header.top')) continue; // un défilement l'écarte
+      // 8.61.0 : dans une zone à défilement (tableau du Plan du site…), un contrôle dont le centre est hors du cadre est
+      // caché par le défilement, pas recouvert. S'il est dans le cadre, le contrôle de recouvrement s'applique.
+      { const sc = el.closest('[data-scroll-x], .hscroll'); if (sc) { const b = sc.getBoundingClientRect(); if (x < b.left || x > b.right || y < b.top || y > b.bottom) continue; } }
       // 8.61.0 : le sommaire collant des pages d'administration (nav.adm-toc, position sticky sur grand écran) est une
       // barre fixe du même genre : seulement quand il est vraiment collant (sinon un recouvrement reste un défaut).
       { const toc = top.closest('nav.adm-toc'); if (toc && ['sticky', 'fixed'].includes(getComputedStyle(toc).position)) continue; }

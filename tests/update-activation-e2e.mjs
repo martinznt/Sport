@@ -64,7 +64,11 @@ try {
   });
   await step('nouveautés lues : bandeau disparu puis rechargement sans nouvelle proposition',async()=>{
     await page.waitForSelector('#updbar.fresh [data-act=updWhat]');await page.click('#updbar [data-act=updWhat]');await page.waitForSelector('#sheet.open .newslist li');
-    assert.match(await page.locator('#sheet .newslist').innerText(),/Un site rangé en grandes fonctions[\s\S]*Mises à jour regroupées/);
+    // 8.61.0 : la feuille montre le dernier groupe (grosse mise à jour, ou « Nouveautés récentes » si une version utile la suit), titre et tous ses points ; jamais une petite correction.
+    const last=await page.evaluate(async()=>{const m=await import('/news.js'),g=m.latestGroup();return {title:g.title,points:g.points,petites:m.NEWS.filter(n=>n.pour==='admin').map(n=>n.title)};});
+    const shown=await page.locator('#sheet .newslist').innerText();
+    assert.ok(last.points.length>0&&shown.includes(last.title)&&last.points.every(p=>shown.includes(p)),`dernier groupe affiché : ${last.title}`);
+    for(const t of last.petites)assert.ok(!shown.includes(t),`petite correction cachée : ${t}`);
     assert.equal(await page.locator('#updbar').count(),0);await page.click('.news [data-act=closeSheet]');
     await page.reload();await page.waitForSelector('nav.tabs');await page.evaluate(()=>window.__seaCheckUpdate());assert.equal(await page.locator('#updbar').count(),0);
   });
