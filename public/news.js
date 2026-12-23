@@ -331,6 +331,9 @@ export const NEWS = [
   { v:'8.57.0', pour: 'admin', date:'2026-12-23', title:'Modifier le site et commenter sur chaque page', why:'Un bouton ✏️ sur chaque page, y compris une séance et la séance en cours, pour laisser un commentaire ou modifier les textes.', steps:[
     ['','','','✏️ Modifier le site partout','Le bouton rond ✏️ ouvre un menu : commentaire sur cette page, mes commentaires, textes, mise en page, Plan du site.'],
   ] },
+  { v:'8.58.0', pour: 'admin', date:'2026-12-23', title:'L’administration marche sans réseau', why:'Le Plan du site et tes commentaires restent sur le téléphone sans réseau, puis partent au retour du réseau.', steps:[
+    ['','','','📴 Sans réseau','Ce que tu écris dans le Plan du site ou en commentaire est gardé sur l’appareil, puis envoyé quand le réseau revient.'],
+  ] },
 ];
 
 // Ordre croissant des versions : « la plus récente » et « la dernière version » en dépendent.
