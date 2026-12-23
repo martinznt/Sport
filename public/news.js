@@ -334,7 +334,7 @@ export const NEWS = [
   { v:'8.58.0', pour: 'admin', date:'2026-12-23', title:'L’administration marche sans réseau', why:'Le Plan du site et tes commentaires restent sur le téléphone sans réseau, puis partent au retour du réseau.', steps:[
     ['','','','📴 Sans réseau','Ce que tu écris dans le Plan du site ou en commentaire est gardé sur l’appareil, puis envoyé quand le réseau revient.'],
   ] },
-  { v:'8.60.0', pour: 'admin', date:'2026-12-23', title:'Le numéro de version s’affiche dans les mises à jour', why:'Le bandeau de mise à jour, « Quoi de neuf ? » et la page des nouveautés montrent le numéro de version.', steps:[
+  { v:'8.60.0', pour: 'admin', date:'2026-12-23', title:'Le numéro de version s’affiche dans les mises à jour', why:'Le bandeau de mise à jour, « Quoi de neuf ? » et la page des nouveautés montrent le numéro de version. La page « Mises en ligne » donne les liens GitHub vers les demandes et les tests.', steps:[
     ['','','','🔢 Numéro de version','Chaque mise à jour affiche maintenant son numéro, par exemple « version 8.60.0 ».'],
   ] },
 ];
