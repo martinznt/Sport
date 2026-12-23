@@ -2,7 +2,7 @@
 // les réponses à tes propositions, et (administrateurs) les propositions à traiter. Pastille = non lus.
 import { h, openSheet, closeSheet, fmtDay } from './ui.js';
 import { S, ACT, api, ls, go, item, putItem, accountToken, accountMatches } from './state.js';
-import { NEWS, newsDates } from './news.js';
+import { NEWS, GROSSES, missedGroups, groupSteps, newsDates } from './news.js';
 import { announcements } from './global.js';
 import { startTour } from './tour.js';
 import { beep } from './sound.js';
@@ -10,7 +10,7 @@ import { beep } from './sound.js';
 const SEEN = 'sea:inbox-seen';
 const PROP_WHAT = { grading: 'Système de cotation', style: 'Style', exercise: 'Exercice', catalog: 'Séance prête', format: 'Format de séance', intent: 'Intention', category: 'Catégorie', idea: 'Idée' };
 function entries() {
-  const at = newsDates(), out = NEWS.slice().reverse().map((n) => ({ id: 'v' + n.v, kind: 'update', at: at[n.v], icon: '🆕', title: n.title || `Version ${n.v}`, text: n.why || '', v: n.v, steps: n.steps }));
+  const at = newsDates(), out = NEWS.filter((n) => S.user?.isAdmin || n.pour !== 'admin').slice().reverse().map((n) => ({ id: 'v' + n.v, kind: 'update', at: at[n.v], icon: '🆕', title: n.title || `Version ${n.v}`, text: n.why || '', v: n.v, steps: n.steps }));
   for (const p of S.inbox?.mine || []) if (p.status === 'done') out.push({ id: 'p' + p.id, kind: 'reply', at: p.reviewed_at || p.created_at, icon: /Accept/.test(p.reply) ? '✅' : '💬', title: `Ta proposition « ${p.label} »`, text: p.reply });
   // Annonces écrites par un administrateur, pour tout le monde
   for (const a of announcements()) out.push({ id: 'a' + a.id, kind: 'announce', at: a.at, icon: a.emoji || '📣', title: a.title, text: a.body || '' });
@@ -83,4 +83,6 @@ ACT.notifOpen = () => {
 ACT.notifSeen = (el) => { setSeen([el.dataset.id], el.dataset.v === '1'); repaint(); };
 ACT.notifAllSeen = () => { setSeen(entries().map((e) => e.id), true); repaint(); };
 ACT.notifTour = (el) => { const n = NEWS.find((x) => x.v === el.dataset.v); closeSheet(); if (n) setTimeout(() => startTour({ steps: n.steps }), 150); };
+/** Visite d'une grosse mise à jour (ses versions utiles, une seule visite). */
+ACT.notifGroupTour = (el) => { const g = [...GROSSES, ...missedGroups().filter((x) => x.id === 'recent')].find((x) => x.id === el.dataset.g); closeSheet(); if (g) setTimeout(() => startTour({ steps: groupSteps(g) }), 150); };
 ACT.notifSettings = () => { closeSheet(); go('settings', 'notifs'); };

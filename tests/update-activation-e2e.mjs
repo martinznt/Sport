@@ -64,7 +64,7 @@ try {
   });
   await step('nouveautés lues : bandeau disparu puis rechargement sans nouvelle proposition',async()=>{
     await page.waitForSelector('#updbar.fresh [data-act=updWhat]');await page.click('#updbar [data-act=updWhat]');await page.waitForSelector('#sheet.open .newslist li');
-    assert.match(await page.locator('#sheet .newslist').innerText(),/Visite guidée plus immersive[\s\S]*flèches/);
+    assert.match(await page.locator('#sheet .newslist').innerText(),/Un site rangé en grandes fonctions[\s\S]*Mises à jour regroupées/);
     assert.equal(await page.locator('#updbar').count(),0);await page.click('.news [data-act=closeSheet]');
     await page.reload();await page.waitForSelector('nav.tabs');await page.evaluate(()=>window.__seaCheckUpdate());assert.equal(await page.locator('#updbar').count(),0);
   });
