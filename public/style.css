@@ -912,7 +912,7 @@ html[data-help=none] .help-bubble,html[data-help=none] .help-bubble-text{display
 .plan-world{position:relative}
 .plan-edges{position:absolute;left:0;top:0;fill:none;stroke:var(--line);stroke-width:1.5;pointer-events:none}
 .plan-node{appearance:none;position:absolute;display:grid;align-content:center;text-align:left;gap:1px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit;padding:4px 8px;cursor:pointer;overflow:hidden}
-.plan-node.k-rubrique{font-weight:700}.plan-node.dim{opacity:.3}
+.plan-moving .plan-node{touch-action:none}.plan-node.dragging{opacity:.8;z-index:3;box-shadow:0 4px 14px #0006}.plan-node.k-rubrique{font-weight:700}.plan-node.dim{opacity:.3}
 .plan-field{display:grid;gap:4px}.plan-field>span{font-size:.85rem;opacity:.75}
 .plan-h{margin:0;font-size:1.1rem}.plan-h3{margin:8px 0 2px;font-size:.95rem}
 .plan-link{appearance:none;background:none;border:0;color:var(--accent);text-align:left;padding:6px 0;min-height:var(--tap);cursor:pointer;text-decoration:underline}

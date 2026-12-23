@@ -340,6 +340,9 @@ export const NEWS = [
   { v:'8.63.0', pour: 'admin', date:'2026-12-23', title:'Modifier le site : idées en deux touches et plan sur téléphone', why:'Une idée se note en deux touches depuis ✏️ et devient une carte du Plan ; sur téléphone la fiche du plan reste en bas et le tableau se zoome à deux doigts.', steps:[
     ['','','','💡 Idée en deux touches','Touche ✏️, écris ton idée et « Noter ». Dans « Mes commentaires », « En faire une carte du Plan » l’ajoute au Plan.'],
   ] },
+  { v:'8.64.0', pour: 'admin', date:'2026-12-23', title:'Plan du site : copies datées, comparaison et cartes déplaçables', why:'Garde jusqu’à 5 copies du plan, compare-les avec le plan actuel, reviens en arrière ; glisse les cartes du tableau (à la souris, ou au doigt avec « Déplacer les cartes »).', steps:[
+    ['','','','💾 Copies du plan','Dans le Plan, « Garder une copie maintenant », puis « Comparer » ou « Revenir à cette copie ».'],
+  ] },
 ];
 
 // Ordre croissant des versions : « la plus récente » et « la dernière version » en dépendent.

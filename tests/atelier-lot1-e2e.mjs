@@ -58,6 +58,29 @@ try {
     await pinch(80, 40); const z2 = Number(await page.locator('[data-plan-stage]').getAttribute('data-zoom'));
     assert.ok(z2 < z1 * 0.7, `zoom arrière ${z1} → ${z2}`);
   });
+  await step('copies datées : garder, comparer (une ajoutée), revenir en arrière', async () => {
+    await page.click('[data-act=planCopyKeep]'); await page.fill('#dlg-in', 'Avant mes idées'); await page.click('[data-dlg="1"]');
+    await page.waitForSelector('[data-plan-copies] li'); assert.match(await page.locator('[data-plan-copies]').innerText(), /Avant mes idées/);
+    assert.match(await page.locator('[data-plan-compare]').innerText(), /aucune différence/);
+    await page.click('[data-act=planAddRub]'); await page.fill('#dlg-in', 'Rubrique de test'); await page.click('[data-dlg="1"]');
+    await page.click('[data-act=planClose]');
+    await page.click('[data-act=planCopyCompare]'); if (!(await page.locator('[data-plan-compare]').count())) await page.click('[data-act=planCopyCompare]');
+    assert.match(await page.locator('[data-plan-compare]').innerText(), /Ajoutée : « Rubrique de test »/);
+    await page.click('[data-act=planCopyRestore]'); await page.click('[data-dlg="1"]');
+    for (let i = 0; i < 60; i++) { const o = (await admin.get('/api/admin/plan')).data.overlay; if (o.copies.length === 1 && !o.added.some((a) => a.titre === 'Rubrique de test')) break; await page.waitForTimeout(250); }
+    const ov = (await admin.get('/api/admin/plan')).data.overlay;
+    assert.ok(!ov.added.some((a) => a.titre === 'Rubrique de test'), 'rubrique retirée par le retour à la copie'); assert.equal(ov.copies.length, 1, 'la copie reste');
+  });
+  await step('glisser une carte à la souris : position gardée, « Remettre à sa place » la retire', async () => {
+    const node = page.locator('.plan-node').first(); await node.scrollIntoViewIfNeeded(); const b = await node.boundingBox();
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2 + 60, b.y + b.height / 2 + 40, { steps: 6 }); await page.mouse.up();
+    for (let i = 0; i < 40 && !Object.keys((await admin.get('/api/admin/plan')).data.overlay.pos).length; i++) await page.waitForTimeout(250);
+    const pos = (await admin.get('/api/admin/plan')).data.overlay.pos; assert.equal(Object.keys(pos).length, 1);
+    const [id] = Object.keys(pos); await page.locator(`.plan-node[data-id="${id}"]`).click({ force: true }).catch(() => {}); await page.evaluate((x) => document.querySelector(`[data-act=planSel][data-id="${x}"]`)?.click(), id);
+    await page.click('[data-act=planResetPos]');
+    for (let i = 0; i < 40 && Object.keys((await admin.get('/api/admin/plan')).data.overlay.pos).length; i++) await page.waitForTimeout(250);
+    assert.equal(Object.keys((await admin.get('/api/admin/plan')).data.overlay.pos).length, 0);
+  });
   assert.deepEqual(errors, [], 'aucune erreur JavaScript');
 } catch (e) { console.error(e); process.exit(1); } finally { await browser.close(); await srv.close?.(); }
 console.log(`\n${count} étapes atelier (lot 1) E2E OK`); process.exit(0);

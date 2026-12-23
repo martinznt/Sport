@@ -92,3 +92,22 @@ await ok('fichiers servis : site-plan.js et views-plan.js sont dans la liste du 
   for (const f of ['/site-plan.js', '/views-plan.js']) { assert.ok(w.includes(`'${f}'`), `worker.js ${f}`); assert.ok(sw.includes(`'${f}'`), `sw.js ${f}`); }
 });
 done('tests du plan du site');
+
+// Copies datées et comparaison (8.64.0)
+import { sanitizeOverlay as _san, emptyOverlay as _empty, comparePlans as _cmp, newCopyId as _nid, OVERLAY_LIMITS as _L } from '../public/site-plan.js';
+{
+  const base = _empty(); base.notes['P-01'] = 'avant';
+  const copy = { id: _nid(), at: '2026-12-23T19:00:00.000Z', label: 'Avant le grand ménage', o: { ...base, journal: [{ at: '2026-12-23T18:00', t: 'x' }], copies: [{ id: 'c-zzzz1', at: '2026-12-23T18:00', o: {} }] } };
+  const now = _empty(); now.copies = [copy]; now.notes['P-01'] = 'après'; now.added.push({ id: 'N-abcd1', kind: 'page', parent: 'R-01', titre: 'Nouvelle page', note: '', etat: 'proposition' }); now.pos['P-02'] = [10, 20];
+  const s = _san(now);
+  if (s.copies.length !== 1 || s.copies[0].label !== 'Avant le grand ménage') throw new Error('copie gardée');
+  if (s.copies[0].o.copies.length || s.copies[0].o.journal.length) throw new Error('une copie ne contient ni journal ni copies');
+  const d = _cmp(s.copies[0].o, s);
+  if (!d.some((x) => /Ajoutée : « Nouvelle page »/.test(x)) || !d.some((x) => /Note de P-01 : changée/.test(x)) || !d.some((x) => /P-02 déplacée/.test(x))) throw new Error('comparaison : ' + d.join(' | '));
+  if (_cmp(s, s).length) throw new Error('deux plans identiques : aucune différence');
+  const many = _empty(); many.copies = Array.from({ length: 9 }, (_, i) => ({ id: `c-aaa${i}x`, at: '2026-12-23T19:00:00.000Z', label: 'x', o: _empty() }));
+  if (_san(many).copies.length !== _L.copies) throw new Error('au plus 5 copies');
+  const big = _empty(); big.copies = Array.from({ length: 5 }, (_, i) => ({ id: `c-bbb${i}x`, at: '2026-12-23T19:00:00.000Z', label: 'g', o: { ...(() => { const o = _empty(); o.added = Array.from({ length: 200 }, (__, k) => ({ id: `N-${String(k).padStart(4, '0')}ab`, kind: 'page', parent: null, titre: 't', note: 'n'.repeat(600), etat: 'proposition' })); return o; })() } }));
+  if (JSON.stringify(_san(big)).length > _L.bytes + 5000) throw new Error('le plan avec copies reste sous la limite');
+  console.log('plan : copies datées et comparaison OK');
+}
