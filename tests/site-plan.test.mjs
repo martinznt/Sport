@@ -9,13 +9,13 @@ await ok('le plan de base : identifiants uniques, adresses du site, rubriques at
   const nodes = buildNodes(null);
   assert.equal(new Set(nodes.map((n) => n.id)).size, nodes.length, 'identifiants uniques');
   assert.deepEqual(BASE_PLAN.rubriques.map((r) => r.titre), ['Accueil', 'Séances', 'Progrès', 'Profil', 'Paramètres', 'Administration']);
-  for (const p of BASE_PLAN.rubriques.flatMap((r) => r.pages)) assert.match(p.route, /^#\/(home|library|progress|profile|settings)\/\w+$/, p.id);
+  for (const p of BASE_PLAN.rubriques.flatMap((r) => r.pages)) { if (p.route) assert.match(p.route, /^#\/(home|library|progress|profile|settings)\/\w+$/, p.id); else assert.ok(['seance', 'player'].includes(p.key), `${p.id} sans adresse : fiche d’une séance ou séance en cours seulement`); }
   assert.ok(nodes.every((n) => n.etat === 'actuel'), 'tout est « Site actuel » au départ');
   assert.equal(PLAN_ETATS.length, 5);
 });
 await ok('chaque page du plan existe vraiment dans le code (rubrique de Paramètres, Profil, Progrès)', () => {
   const settings = readFileSync(new URL('../public/views-settings.js', import.meta.url), 'utf8');
-  for (const p of BASE_PLAN.rubriques.find((r) => r.titre === 'Paramètres').pages) { const k = p.route.split('/')[2]; assert.ok(new RegExp(`\\['${k}'`).test(settings), `Paramètres › ${k}`); }
+  for (const p of BASE_PLAN.rubriques.find((r) => r.titre === 'Paramètres').pages.filter((x) => x.route)) { const k = p.route.split('/')[2]; assert.ok(new RegExp(`\\['${k}'`).test(settings), `Paramètres › ${k}`); }
   const prog = readFileSync(new URL('../public/views-progress.js', import.meta.url), 'utf8');
   for (const p of BASE_PLAN.rubriques.find((r) => r.titre === 'Progrès').pages) assert.ok(prog.includes(`['${p.route.split('/')[2]}'`), p.route);
   const prof = readFileSync(new URL('../public/views-profile.js', import.meta.url), 'utf8');

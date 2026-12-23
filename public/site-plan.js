@@ -18,7 +18,7 @@ export const PLAN_ETATS = [
 const ETAT_KEYS = new Set(PLAN_ETATS.map((e) => e[0]));
 
 const fn = (id, titre) => ({ id, kind: 'fonction', titre });
-const page = (id, titre, route, code, fns = []) => ({ id, kind: 'page', titre, route, code, fns: fns.map(([i, t]) => fn(i, t)) });
+const page = (id, titre, route, code, fns = [], key = '') => ({ id, kind: 'page', titre, route, code, key: key || route || '', fns: fns.map(([i, t]) => fn(i, t)) });
 
 /* Pages du site actuel. Identifiants stables : R-xx (rubrique), P-xx (page), FN-xxx (fonctionnalité).
    Source : les rubriques de public/views-*.js (accueil, séances, progrès, profil, paramètres, administration).
@@ -52,6 +52,8 @@ export const BASE_PLAN = {
       page(P(), 'Séances partagées', route('library', 'common'), 'views-library.js'),
       page(P(), 'Chercher une séance ou un exercice', route('library', 'search'), 'views-library.js'),
       page(P(), 'Mes phases', route('library', 'phases'), 'phaseplan.js'),
+      page(P(), 'Une séance (fiche)', null, 'views-library.js', [['FN-017', 'Modifier la séance'], ['FN-018', 'Lancer la séance']], 'seance'),
+      page(P(), 'Séance en cours', null, 'player.js', [['FN-019', 'Minuteurs, voix et sons pendant la séance']], 'player'),
     ] },
     { id: 'R-03', kind: 'rubrique', titre: 'Progrès', pages: list('progress', PROGRES, 'views-progress.js') },
     { id: 'R-04', kind: 'rubrique', titre: 'Profil', pages: list('profile', PROFIL, 'views-profile.js') },
@@ -121,7 +123,7 @@ export function buildNodes(overlay) {
   for (const r of BASE_PLAN.rubriques) {
     nodes.push({ id: r.id, kind: 'rubrique', titre: r.titre, parent: null, added: false });
     for (const p of r.pages) {
-      nodes.push({ id: p.id, kind: 'page', titre: p.titre, parent: r.id, route: p.route, code: p.code, added: false });
+      nodes.push({ id: p.id, kind: 'page', titre: p.titre, parent: r.id, route: p.route || '', code: p.code, key: p.key, added: false });
       for (const f of p.fns || []) nodes.push({ id: f.id, kind: 'fonction', titre: f.titre, parent: p.id, added: false });
     }
   }
@@ -205,3 +207,6 @@ export function layoutNodes(nodes, overlay) {
   for (const [id, p] of Object.entries(o.pos)) if (pos.has(id)) pos.set(id, { x: p[0], y: p[1] });
   return pos;
 }
+
+/** Le numéro de la fiche du plan qui correspond à une page du site (adresse « #/tab/sub », ou « seance », « player »). */
+export const planIdOfKey = (key) => BASE_PLAN.rubriques.flatMap((r) => r.pages).find((p) => p.key === key)?.id || '';

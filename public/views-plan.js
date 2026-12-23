@@ -4,14 +4,17 @@
 // enregistrées à part (clé additive « admin:plan »). Vue Liste (téléphone) et vue Tableau, annuler / rétablir,
 // parcours, différences avec le site actuel, historique, « Copier mes propositions ».
 // Hors connexion : une copie est gardée sur l'appareil (jamais de secret) et part au retour du réseau.
-import { h, toast, askText, ask } from './ui.js';
-import { S, ACT, CHG, api, render } from './state.js';
+import { h, toast, askText, ask, closeSheet } from './ui.js';
+import { S, ACT, CHG, api, render, go } from './state.js';
 import { adminShows } from './admin-pages.js';
-import { PLAN_ETATS, buildNodes, layoutNodes, countByEtat, sanitizeOverlay, newPlanId, diffPlan, planToMarkdown, PARCOURS, NODE_W, NODE_H } from './site-plan.js';
+import { currentPageKey, commentsFor, loadComments } from './editsite.js';
+import { COMMENT_TAGS } from './site-comments.js';
+import { PLAN_ETATS, planIdOfKey, buildNodes, layoutNodes, countByEtat, sanitizeOverlay, newPlanId, diffPlan, planToMarkdown, PARCOURS, NODE_W, NODE_H } from './site-plan.js';
 
 const ETAT_LABEL = Object.fromEntries(PLAN_ETATS);
 const KIND_LABEL = { rubrique: 'Rubrique', page: 'Page', fonction: 'Fonctionnalité' };
 const CHILD_KIND = { rubrique: 'page', page: 'fonction' };
+const TAG = Object.fromEntries(COMMENT_TAGS);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 const P = () => (S.admin.plan ||= { overlay: null, loaded: false, error: '', sel: null, filter: '', parcours: '', mode: window.innerWidth < 700 ? 'liste' : 'tableau', full: false, zoom: 0.8, save: 'ok', undo: [], redo: [] });
@@ -124,6 +127,11 @@ function overview(p) {
     ${j.length ? h`<ul class="clean tight small" data-plan-journal>${j.map((x) => h`<li>${new Date(x.at).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · ${x.t}</li>`)}</ul>` : h`<p class="plan-hint small muted">Rien encore. Annuler et Rétablir sont en haut.</p>`}`;
 }
 
+function commentBlock(n) {
+  if (!n.key) return '';
+  const list = commentsFor(n.key);
+  return list.length ? h`<div class="card flat stack" data-plan-comments><b class="small">💬 Tes commentaires sur cette page (${list.length})</b>${list.map((c) => h`<p class="small"><b>${TAG[c.tag]}</b> · ${c.note}</p>`)}</div>` : '';
+}
 function panel(n, nodes, p) {
   if (!n) return overview(p);
   const parents = nodes.filter((x) => x.id !== n.id && ((n.kind === 'page' && x.kind === 'rubrique') || (n.kind === 'fonction' && x.kind === 'page')));
@@ -132,6 +140,7 @@ function panel(n, nodes, p) {
     ${n.route ? h`<p class="small muted">Adresse : <code>${n.route}</code></p>` : ''}${n.code ? h`<p class="small muted">Code : <code>${n.code}</code></p>` : ''}
     <label class="plan-field"><span>Nom</span><input class="input" type="text" maxlength="80" value="${n.titre}" aria-label="Nom de cette carte" data-change="planName" data-id="${n.id}"></label>
     ${n.titreBase ? h`<p class="small muted">Nom actuel du site : « ${n.titreBase} »</p>` : ''}
+    ${commentBlock(n)}
     <label class="plan-field"><span>État</span><select class="input" data-change="planEtat" data-id="${n.id}">${PLAN_ETATS.filter(([k]) => !n.added || k !== 'actuel').map(([k, t]) => h`<option value="${k}"${n.etat === k ? ' selected' : ''}>${t}</option>`)}</select></label>
     <label class="plan-field"><span>Note</span><textarea class="input" rows="4" maxlength="600" placeholder="Une idée, une question, ce qu’il faudrait changer…" data-change="planNote" data-id="${n.id}">${n.note || ''}</textarea></label>
     ${parents.length ? h`<label class="plan-field"><span>Ranger dans</span><select class="input" data-change="planMove" data-id="${n.id}">${parents.map((x) => h`<option value="${x.id}"${n.parent === x.id ? ' selected' : ''}>${x.id} · ${x.titre}</option>`)}</select></label>` : ''}
@@ -144,6 +153,7 @@ function panel(n, nodes, p) {
 
 export function vPlan() {
   const p = P();
+  if (!S.admin.edit?.loaded) loadComments().then(() => { if (adminShows('plan')) render(); });
   if (!p.loaded && !p.error && !p.loading) { p.loading = true; load().finally(() => { p.loading = false; }); }
   if (p.error) return h`<section class="card stack" data-plan><h3>🗺️ Plan du site</h3><p class="err small">${p.error}</p><button class="btn" data-act="planReload">Réessayer</button></section>`;
   if (!p.loaded) return h`<section class="card stack" data-plan><h3>🗺️ Plan du site</h3><p class="small muted">Ouverture du plan…</p></section>`;
@@ -167,6 +177,8 @@ export function vPlan() {
   </section>`;
 }
 
+/** Depuis le bouton ✏️ d'une page : ouvre le plan sur la fiche de cette page. */
+ACT.editPlanOpen = () => { const p = P(), id = planIdOfKey(currentPageKey()); if (id) p.sel = id; closeSheet(); go('settings', 'plan'); };
 ACT.planReload = () => { const p = P(); p.error = ''; p.loaded = false; render(); };
 ACT.planSel = (el) => { const p = P(); p.sel = el.dataset.id; render(); document.querySelector('.plan-panel')?.scrollIntoView?.({ block: 'nearest' }); };
 ACT.planClose = () => { P().sel = null; render(); };
