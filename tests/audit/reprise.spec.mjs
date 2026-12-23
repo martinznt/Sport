@@ -14,8 +14,8 @@ import path from 'node:path';
 import { test, expect, ROOT, go, loaded, synced, confirm, login, logout, manual, noOverflow } from './fixtures.mjs';
 
 async function timer(p, format) {
-  await go(p, 'home/dash', '[data-act=allOpen]'); await p.locator('[data-act=allOpen]').first().click();
-  await p.locator('#sheet [data-act=timerOpen]').click(); await p.click('#sheet [data-act=timerFmt][data-id=' + format + ']');
+  // 8.61.0 : plus de menu « ☰ » ; le Chrono est sur l'accueil.
+  await go(p, 'home/dash', '#main [data-act=timerOpen]'); await p.locator('#main [data-act=timerOpen]').first().click(); await p.click('#sheet [data-act=timerFmt][data-id=' + format + ']');
 }
 async function addPhotos(p, n = 2) {
   await go(p, 'progress/summary', '[data-act=photosOpen]'); await p.click('[data-act=photosOpen]');
@@ -41,7 +41,8 @@ async function plan(p, date) {
 
 test('A01 navigation principale, retour, rechargement et tactile', async ({ page, hasTouch, audit }) => {
   for (const id of ['library', 'progress', 'profile', 'settings', 'home']) {
-    const b = page.locator('nav.tabs [data-id=' + id + ']'); if (hasTouch) await b.tap(); else await b.click();
+    // 8.61.0 : Paramètres = bouton ⚙ de l'en-tête (même action que les onglets).
+    const b = page.locator('[data-act=tab][data-id=' + id + ']').first(); if (hasTouch) await b.tap(); else await b.click();
     await expect.poll(() => page.evaluate(async () => (await import('/state.js')).S.tab)).toBe(id); await noOverflow(page);
   }
   await page.goBack(); await expect(page).toHaveURL(/#\/settings/); await page.reload(); await loaded(page); await expect(page).toHaveURL(/#\/settings/);
@@ -129,7 +130,7 @@ test('A18 photos importées : comparaison et suppression effective', async ({ pa
   await expect.poll(() => page.evaluate(async (uid) => (await (await import('/state.js')).idb.get('photos:' + uid)).length, uid)).toBe(1);
 });
 test('A19 la suppression du compte efface aussi ses photos locales', async ({ page, audit }) => {
-  const { uid, photos } = await addPhotos(page, 1); await page.keyboard.press('Escape'); await go(page, 'settings/main', '[data-act=delAccount]'); await page.click('[data-act=delAccount]'); await confirm(page); await page.fill('form[data-submit=delacct] [name=password]', 'motdepasse1'); await page.click('form[data-submit=delacct] button[type=submit]');
+  const { uid, photos } = await addPhotos(page, 1); await page.keyboard.press('Escape'); await go(page, 'settings/account', '[data-act=delAccount]'); await page.click('[data-act=delAccount]'); await confirm(page); await page.fill('form[data-submit=delacct] [name=password]', 'motdepasse1'); await page.click('form[data-submit=delacct] button[type=submit]');
   await expect.poll(() => page.evaluate(async () => (await import('/state.js')).S.user)).toBe(null);
   expect((await audit.users.AuditAlice.get('/api/auth/me')).status).toBe(401);
   const remaining = await page.evaluate(async ({ uid, id }) => { const { idb } = await import('/state.js'); return { index: !!(await idb.get('photos:' + uid)), image: !!(await idb.get('photos:' + uid + ':' + id)) }; }, { uid, id: photos[0].id }); expect(remaining).toEqual({ index: false, image: false });
@@ -202,7 +203,7 @@ test('A30 interface unique : un ancien réglage « avancée » est sans effet, d
   await go(page, 'settings/main', '#main'); expect(await page.locator('[data-act=interfaceSet]').count()).toBe(0);
 });
 test('A31 clavier : ouvrir et fermer une fenêtre sans piège', async ({ page }) => {
-  await go(page, 'home/dash', '[data-act=allOpen]'); await page.locator('[data-act=allOpen]').first().click(); const button = page.locator('#sheet [data-act=timerOpen]'); await button.focus(); await page.keyboard.press('Enter'); await expect(page.locator('#sheet.open')).toBeVisible(); await page.keyboard.press('Tab'); expect(await page.evaluate(() => !!document.activeElement?.closest('#sheet'))).toBe(true); await page.keyboard.press('Escape'); await expect(page.locator('#sheet.open')).toHaveCount(0); await page.keyboard.press('Tab'); expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe('BODY');
+  await go(page, 'home/dash', '#main [data-act=timerOpen]'); const button = page.locator('#main [data-act=timerOpen]').first(); await button.focus(); await page.keyboard.press('Enter'); await expect(page.locator('#sheet.open')).toBeVisible(); await page.keyboard.press('Tab'); expect(await page.evaluate(() => !!document.activeElement?.closest('#sheet'))).toBe(true); await page.keyboard.press('Escape'); await expect(page.locator('#sheet.open')).toHaveCount(0); await page.keyboard.press('Tab'); expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe('BODY');
 });
 test('A32 bibliothèque volumineuse : 300 séances, recherche et rechargement', async ({ page }) => {
   await page.evaluate(async () => { const m = await import('/state.js'); for (let i = 0; i < 300; i++) m.saveSeance({ id: 'mass-' + i, name: 'Volume ' + String(i).padStart(3, '0'), exercises: [{ name: 'Squats', sets: 1, repsMin: 8, repsMax: 8, rest: 0 }] }); }); await synced(page); await go(page, 'library/seances');
@@ -236,6 +237,9 @@ test('A37 IA non configurée : erreur honnête, aucune action ni enregistrement'
   expect(await page.evaluate(async () => (await import('/state.js')).S.history.length)).toBe(0); await page.reload(); await loaded(page); await page.locator('[data-act=coachOpen]').first().click(); await expect(page.locator('#chatlog')).toContainText(/non activé|indisponible|pas activé/);
 });
 test('A38 Organiser : éditeur, aperçu, enregistrement et persistance sur cinq rubriques', async ({ page }) => {
+  // Le bouton ✏️ « Organiser » en haut des pages n'est plus montré d'office : on l'active dans Affichage › Organiser mes écrans.
+  await go(page, 'settings/dLayout', 'input[name=showLayEdit]'); await page.check('input[name=showLayEdit]');
+  await expect.poll(() => page.evaluate(async () => !!(await import('/state.js')).S.settings.showLayEdit)).toBe(true);
   for (const route of ['home/dash', 'library/seances', 'profile/perfs', 'progress/journal', 'settings/notifs']) {
     await go(page, route, '[data-act=layEdit]'); await page.click('[data-act=layEdit]'); await expect(page.locator('[data-act=layPreview]')).toBeVisible(); await page.locator('[data-act=layAs][data-v=off]').first().click(); await page.click('[data-act=layPreview]'); await expect(page.locator('[data-act=layBack]')).toBeVisible(); await page.click('[data-act=laySave]'); await confirm(page); await synced(page); await expect(page.locator('[data-act=layBack]')).toHaveCount(0); await page.reload(); await loaded(page); await noOverflow(page);
   }

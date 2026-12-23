@@ -7,9 +7,10 @@ const S = (p, fn, arg) => p.evaluate(`(async () => { const st = await import('/s
 const cpState = (p) => S(p, (st) => ({ step: st.S.cp.step, parts: st.S.cp.parts.map((x) => x.id), ex: (st.S.cp.result?.exercises || []).map((e) => e.id) }));
 
 test('NV01 Mes phases : créée dans le Profil, proposée dans le créateur pour son sport', async ({ page }) => {
-  await go(page, 'profile/home', '#main');
-  await expect(page.locator('#main [data-act=profSub][data-id=phases]'), 'Mes phases à l’accueil du Profil').toBeVisible();
-  await page.click('#main [data-act=profSub][data-id=phases]'); await page.waitForSelector('[data-act=roNew]');
+  // Lot 3 (17/12, C-11) : « Mes phases » est rangée dans Séances seulement (les anciens liens y mènent).
+  await go(page, 'library/home', '#main');
+  await expect(page.locator('#main [data-act=libSub][data-id=phases]'), 'Mes phases à l’accueil de Séances').toBeVisible();
+  await page.click('#main [data-act=libSub][data-id=phases]'); await page.waitForSelector('[data-act=roNew]');
   await page.click('[data-act=roNew]'); await page.waitForSelector('#sheet form[data-submit=roSave]');
   await page.fill('#sheet input[name=label]', 'Spray wall audit');
   await page.locator('#sheet input[name=sports][value=climbing_boulder]').evaluate((i) => { if (!i.checked) i.closest('label').click(); });
@@ -33,7 +34,8 @@ test('NV01 Mes phases : créée dans le Profil, proposée dans le créateur pour
 
 test('NV02 Créateur : cases de l’étape 1, séance proposée, retirer après coup, retour arrière sans perte', async ({ page }) => {
   await seedRealistic(page);
-  await go(page, 'library/climbplan', '[data-act=cpQuick]');
+  // « Ce que je veux choisir moi-même » est dans « ⚙️ Autres sports, lieux et horaires » (replié) : go() l'ouvre.
+  await go(page, 'library/climbplan', 'input[data-change=cpChoose][data-id=phases]');
   const boxes = page.locator('input[data-change=cpChoose]'); expect(await boxes.count()).toBeGreaterThanOrEqual(5);
   for (const b of await boxes.all()) if (await b.isChecked()) await b.click();
   const total = async () => Number((await page.locator('.steps b').first().innerText()).match(/Étape \d+\/(\d+)/)[1]);
@@ -178,7 +180,7 @@ test('NV09 Lecteur : en bas, le prochain exercice et son nombre de séries, mêm
 
 test('NV10 Créateur : un choix fait à la main reste modifiable (sport, lieu, objectifs de la phase)', async ({ page }) => {
   await seedRealistic(page);
-  await go(page, 'library/climbplan', '[data-act=cpQuick]');
+  await go(page, 'library/climbplan', 'input[data-change=cpChoose][data-id=phases]'); // dans « Autres sports… », replié
   for (const k of ['phases']) { const b = page.locator(`input[data-change=cpChoose][data-id=${k}]`); if (!(await b.isChecked())) await b.click(); }
   await page.click('[data-act=cpSport][data-id=climbing_boulder]');
   await page.evaluate(async () => { const st = await import('/state.js'); st.S.cp.step = 3; st.render(); });

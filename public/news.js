@@ -337,6 +337,13 @@ export const NEWS = [
   { v:'8.60.0', pour: 'admin', date:'2026-12-23', title:'Le numéro de version s’affiche dans les mises à jour', why:'Le bandeau de mise à jour, « Quoi de neuf ? » et la page des nouveautés montrent le numéro de version. La page « Mises en ligne » donne les liens GitHub vers les demandes et les tests.', steps:[
     ['','','','🔢 Numéro de version','Chaque mise à jour affiche maintenant son numéro, par exemple « version 8.60.0 ».'],
   ] },
+  { v:'8.61.0', pour: 'tous', date:'2026-12-23', title:'Planning, Séance sur mesure, Pas à pas et Étirements plus courts', why:'Ces 4 écrans montraient jusqu’à 40 choix d’un coup. Maintenant : des petits groupes de 7 choix au plus, et « ＋ autres » pour voir la suite.', steps:[
+    ['library','stretch','#main [data-choice-group=zones-haut]','🧘 Étirements','Les zones sont en deux groupes : haut du corps, puis tronc et jambes.'],
+    ['library','generate','#main [data-choice-group=travailler]','🎯 Séance sur mesure','Les longues listes montrent 6 choix ; « ＋ autres » montre la suite. Ce que tu as choisi reste toujours en tête.'],
+  ] },
+  { v:'8.62.0', pour: 'admin', date:'2026-12-23', title:'Plan du site : zone à défilement déclarée', why:'La zone du tableau du Plan se déroule dans son cadre ; le contrôle des pages le sait maintenant.', steps:[
+    ['','','','🗺️ Plan du site','Le tableau se déroule dans son cadre, sans sortir de l’écran.'],
+  ] },
 ];
 
 // Ordre croissant des versions : « la plus récente » et « la dernière version » en dépendent.

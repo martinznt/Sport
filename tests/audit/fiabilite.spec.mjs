@@ -78,13 +78,13 @@ test('F06 clics rapides : double clic sur « Supprimer », onglets enchaînés :
   await page.click(`#main [data-act=sDelete][data-id="${s.id}"]`); await page.locator('#dialog.open [data-dlg="1"]').dblclick();
   await expect(page.locator('#toast')).toContainText('Séance supprimée'); await synced(page);
   expect((await audit.users.AuditAlice.get('/api/sync')).data.items).toHaveLength(0);
-  for (let i = 0; i < 3; i++) for (const id of ['library', 'progress', 'profile', 'settings', 'home']) await page.click(`nav.tabs [data-id=${id}]`, { delay: 0 });
+  for (let i = 0; i < 3; i++) for (const id of ['library', 'progress', 'profile', 'settings', 'home']) await page.click(`[data-act=tab][data-id=${id}]`, { delay: 0 }); // 8.61.0 : Paramètres = bouton ⚙ de l'en-tête
   await expect.poll(() => page.evaluate(async () => (await import('/state.js')).S.tab)).toBe('home');
 });
 
 test('F07 retour arrière avec une fenêtre ouverte : elle se ferme, la page reste utilisable, rien n’est perdu', async ({ page }) => {
-  await go(page, 'library/seances', '#main'); await go(page, 'home/dash', '[data-act=allOpen]');
-  await page.locator('[data-act=allOpen]').first().click(); await expect(page.locator('#sheet.open')).toBeVisible();
+  await go(page, 'library/seances', '#main'); await go(page, 'home/dash', '#main [data-act=timerOpen]');
+  await page.locator('#main [data-act=timerOpen]').first().click(); await expect(page.locator('#sheet.open')).toBeVisible();
   await page.goBack(); await expect(page.locator('#sheet.open')).toHaveCount(0);
   await expect(page).toHaveURL(/#\/library\/seances/); await expect(page.locator('nav.tabs')).toBeVisible();
   await page.goForward(); await expect(page).toHaveURL(/#\/home\/dash/); await expect(page.locator('#main')).toBeVisible();

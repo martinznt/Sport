@@ -5,7 +5,7 @@ import { checkCard } from './views-check.js';
 import { proposable } from './sportprefs.js';
 import { sessionFromHistory } from './live.js';
 // views-climbplan.js — « Structurer ma séance d'escalade » : par objectif de fin de séance, ou partie par partie.
-import { h, raw, chip, openSheet, closeSheet, toast, ask, askText, seg, goHint, whenReleased } from './ui.js';
+import { h, raw, chip, chipGroups, openSheet, closeSheet, toast, ask, askText, seg, goHint, whenReleased } from './ui.js';
 import { S, accountToken, accountMatches, ACT, CHG, INPUT, ctx, render, go, saveSeance, ls, putItem, delItem, itemsOf, api } from './state.js';
 import { aiEvidence, aiProposalReady } from './srcui.js';
 import { uid } from './shared.js';
@@ -249,10 +249,10 @@ export function vClimbPlan() {
   const st = c.step, [, title] = STEPS[st - 1], list = shownSteps(c), k = list.indexOf(st) + 1, nextN = list[k], prevN = list[k - 2];
   const body = [vBase, vWhy, vStructure, vContent, vImprove, vValidate][st - 1]();
   const NEXT = { 2: 'Mes objectifs ›', 3: 'Voir la structure ›', 4: 'Choisir les exercices ›', 5: 'Chercher des améliorations ›', 6: 'Structure finale ›' };
-  return h`<div class="steps"><div class="row between"><b>Étape ${k}/${list.length} · ${title}</b>${st > 1 ? h`<button class="btn sm ghost" data-act="cpRestart">Recommencer</button>` : ''}</div>
+  return h`<div class="steps"><div class="row between" data-choice-group="etapes"><b>Étape ${k}/${list.length} · ${title}</b>${st > 1 ? h`<button class="btn sm ghost" data-act="cpRestart">Recommencer</button>` : ''}</div>
       <div class="meter"><i style="width:${Math.round((k / list.length) * 100)}%"></i></div><p class="tiny muted stephelp">ℹ️ ${STEP_HELP[st]}</p></div>
     ${body}
-    <div class="stepdock">${prevN ? h`<button class="btn" data-act="cpStep" data-d="-1">‹ Retour</button>` : h`<span></span>`}${nextN ? h`<button class="btn pri" data-act="cpStep" data-d="1" ${st === SI.why && isClimb(c.sport) && c.aim === 'grade' && climbTarget(c) == null ? 'disabled' : ''}>${NEXT[nextN] || 'Suivant ›'}</button>` : ''}</div>
+    <div class="stepdock" data-choice-group="navigation">${prevN ? h`<button class="btn" data-act="cpStep" data-d="-1">‹ Retour</button>` : h`<span></span>`}${nextN ? h`<button class="btn pri" data-act="cpStep" data-d="1" ${st === SI.why && isClimb(c.sport) && c.aim === 'grade' && climbTarget(c) == null ? 'disabled' : ''}>${NEXT[nextN] || 'Suivant ›'}</button>` : ''}</div>
     ${st > 1 ? chooseBar() : ''}`;
 }
 /* « Plus de contrôle » (dans L'essentiel) : combien l'app aide, et qui décide de l'ossature. */
@@ -275,10 +275,10 @@ function vBase() {
   return h`${c.prefilled ? h`<p class="tiny muted">✓ Pré-rempli d’après ton profil (durée habituelle, lieu, zones à ménager${c.objFromProfile ? ', objectifs' : ''}). Tout se change ici.</p>` : ''}
     ${vWhere()}
     ${otherAims(c) ? aimsSummary() : ''}
-    ${bad.length ? h`<button class="btn pri big" disabled>⚡ Proposer ma séance</button><p class="tiny warn-t center">Choisis d’abord un lieu avec un mur d’escalade pour ${bad.map((sp) => sportLabel(sp)).join(', ')} (voir « Lieu » plus haut).</p>`
-      : h`<button class="btn pri big" data-act="cpQuick">⚡ Proposer ma séance</button><p class="tiny muted center">L’app construit la structure et choisit les exercices pour ${fmtMin(c.minutes)}. Tu pourras tout ajuster ensuite.</p>`}
+    <div data-choice-group="proposer">${bad.length ? h`<button class="btn pri big" disabled>⚡ Proposer ma séance</button><p class="tiny warn-t center">Choisis d’abord un lieu avec un mur d’escalade pour ${bad.map((sp) => sportLabel(sp)).join(', ')} (voir « Lieu » plus haut).</p>`
+      : h`<button class="btn pri big" data-act="cpQuick">⚡ Proposer ma séance</button><p class="tiny muted center">L’app construit la structure et choisit les exercices pour ${fmtMin(c.minutes)}. Tu pourras tout ajuster ensuite.</p>`}</div>
     ${vMoreSettings()}
-    <button class="setrow" data-act="newSeance"><span class="sic">✍️</span><span class="grow"><b>Je préfère l’écrire moi-même</b><small>Page blanche : tes exercices, ton ordre, tes durées. Aucun choix imposé.</small></span><span class="chev">›</span></button>`;
+    <div data-choice-group="ecrire"><button class="setrow" data-act="newSeance"><span class="sic">✍️</span><span class="grow"><b>Je préfère l’écrire moi-même</b><small>Page blanche : tes exercices, ton ordre, tes durées. Aucun choix imposé.</small></span><span class="chev">›</span></button></div>`;
 }
 /** 11/12 : « but du jour » dès l'étape 1, comme les applis de référence (Fitbod, Runna) et les entraîneurs : un toucher
  * ajoute ou retire un objectif « famille » (Force, Endurance…). Le classement fin reste à l'étape 2. */
@@ -287,7 +287,8 @@ const otherAims = (c = CP()) => (c.aim || 'goals') !== 'goals' || (c.aims || [])
 function todayAims() {
   const c = CP(), x = ctx(), cat = aimCatalog(c.sport, x.activities, extraIntents()), has = (k) => (c.aims || []).some((a) => a.key === k);
   return h`<span class="kicker">🎯 Le but du jour <span class="tiny muted">(un ou plusieurs, ou rien : séance équilibrée)</span>${tip('cp-aim', 'le but du jour')}</span>
-    <div class="chips">${cat.families.map((a) => chip(has(a.key), `${a.emoji} ${FAM_TITLE[a.family] || a.label}`, `data-act="cpAimAdd" data-k="${a.key}" data-sp="${c.sport}"`))}<button type="button" class="chip add" data-act="cpStepTo" data-id="2">🎯 Objectifs détaillés ›</button></div>`;
+    ${chipGroups('cp-but', cat.families.map((a) => [has(a.key), chip(has(a.key), `${a.emoji} ${FAM_TITLE[a.family] || a.label}`, `data-act="cpAimAdd" data-k="${a.key}" data-sp="${c.sport}"`)]), { open: !!c.moreChips?.['cp-but'], toggle: 'data-act="cpMoreChips" data-k="cp-but"' })}
+    <div class="chips" data-choice-group="cp-but-detail"><button type="button" class="chip add" data-act="cpStepTo" data-id="2">🎯 Objectifs détaillés ›</button></div>`;
 }
 /** « Autres sports, lieux et horaires » : tout ce qui sert moins souvent, replié ; ouvert d'office si l'un d'eux est déjà utilisé. */
 const moreUsed = (c = CP()) => sportsOf(c).length > 1 || !!c.useWin || Object.values(chooseOf(c)).some(Boolean);
@@ -296,10 +297,10 @@ function vMoreSettings() {
   const sports = [...new Set([...Object.keys(x.activities), ...Object.keys(ACTIVITIES)])].filter((id) => (x.activities[id] || ACTIVITIES[id]) && (proposable(id, c.sport) || more.includes(id)));
   const multi = more.some((sp) => (c.places?.[sp] || '') && c.places[sp] !== baseEnv(c));
   const sum = [more.length ? `${sportsOf(c).length} sports` : '', c.useWin ? 'horaires précis' : '', Object.values(chooseOf(c)).some(Boolean) ? 'choix détaillés' : ''].filter(Boolean).join(' · ');
-  return h`<details class="card fold" id="cp-more" ${open ? 'open' : ''}><summary data-act="cpMore"><span>⚙️ Autres sports, lieux et horaires</span> <span class="tiny muted">${sum || 'plusieurs sports, horaires, choix détaillés'}</span></summary>
+  return h`<details class="card fold" id="cp-more" data-choice-group="plus-de-reglages" ${open ? 'open' : ''}><summary data-act="cpMore"><span>⚙️ Autres sports, lieux et horaires</span> <span class="tiny muted">${sum || 'plusieurs sports, horaires, choix détaillés'}</span></summary>
     <div class="stack">
     <span class="kicker">Autres sports dans la même séance <span class="tiny muted">(facultatif, plusieurs possibles)</span></span>
-    <div class="chips">${sports.filter((id) => id !== c.sport).map((id) => chip(more.includes(id), sportLabel(id), `data-act="cpSport2" data-id="${id}"`))}</div>
+    ${chipGroups('cp-autres-sports', sports.filter((id) => id !== c.sport).map((id) => [more.includes(id), chip(more.includes(id), sportLabel(id), `data-act="cpSport2" data-id="${id}"`)]), { open: !!c.moreChips?.['cp-autres-sports'], toggle: 'data-act="cpMoreChips" data-k="cp-autres-sports"' })}
     ${more.length ? h`<p class="tiny muted">Dans cette séance (${sportsOf(c).length} sports, autant que tu veux) : <b>${sportsOf(c).map((sp) => sportShort(sp, x.activities)).join(' → ')}</b>. L’app les place selon tes objectifs et les lieux ; tu peux tout déplacer à l’étape 3.</p>` : ''}
     ${more.map((sp) => h`<label>Lieu pour ${sportLabel(sp)}<select data-change="cpEnvFor" data-sp="${sp}"><option value="">Le même que la phase d’avant</option>${envOptions(c.places?.[sp] || '', x)}<option value="__new">＋ Ajouter un lieu…</option></select></label>`)}
     ${multi && !winOn(c) ? h`<label>Trajet entre deux lieux<span class="unitbox"><input type="number" min="0" max="120" step="5" value="${c.travel ?? 15}" data-change="cpTravel" aria-label="Minutes de trajet entre deux lieux"><em>min</em></span></label><p class="tiny muted">Compté dans ton temps disponible, à chaque changement de lieu.</p>` : ''}
@@ -307,6 +308,7 @@ function vMoreSettings() {
     ${chooseCard()}
     ${goHint('📍 Tes lieux et leur matériel se règlent dans', 'Profil › Mes lieux', 'profile/equipment')}</div></details>`;
 }
+ACT.cpMoreChips = (el) => { const c = CP(), m = (c.moreChips ||= {}); m[el.dataset.k] = !m[el.dataset.k]; keep(); render(); };
 ACT.cpMore = (el) => { const panel = el.closest('details'); if (!panel) return; const c = CP(); c.moreOpen = !panel.open; panel.open = c.moreOpen; keep(); };
 const envOptions = (cur, x) => x.envs.map((e) => h`<option value="${e.id}" ${cur === e.id ? 'selected' : ''}>${e.name}</option>`);
 function wallWarn(sp) {
@@ -319,16 +321,16 @@ function vWhere() {
   const c = CP(), x = ctx(), env = envOf(), eq = [...availableEquipment(x, c.envId)], more = sportsOf(c).slice(1);
   const sports = [...new Set([...Object.keys(x.activities), ...Object.keys(ACTIVITIES)])].filter((id) => (x.activities[id] || ACTIVITIES[id]) && (proposable(id, c.sport) || more.includes(id))); // tous les sports, même pas encore dans le profil, sauf ceux que tu ne fais jamais
   return h`<div class="card stack">
-    <span class="kicker">Sport</span><div class="chips">${sports.map((id) => chip(c.sport === id, sportLabel(id), `data-act="cpSport" data-id="${id}"`))}<button type="button" class="chip add" data-act="allGo" data-to="profile/activities">＋ Ajouter un sport</button></div>
+    <span class="kicker">Sport</span>${chipGroups('cp-sport', sports.map((id) => [c.sport === id, chip(c.sport === id, sportLabel(id), `data-act="cpSport" data-id="${id}"`)]), { extra: h`<button type="button" class="chip add" data-act="allGo" data-to="profile/activities">＋ Ajouter un sport</button>`, open: !!c.moreChips?.['cp-sport'], toggle: 'data-act="cpMoreChips" data-k="cp-sport"' })}
     ${todayAims()}
     ${winOn(c) ? h`<p class="small">⏱ Temps disponible : <b>${fmtMin(c.minutes)}</b> <span class="tiny muted">(calculé d’après tes horaires)</span></p>` : h`<span class="kicker">Temps disponible${more.length ? ' (trajets compris)' : ''}${tip('cp-time', 'le temps disponible')}</span>
-    <div class="chips">${slotMinutes(c) ? chip(c.minutes === slotMinutes(c), `🕒 Mon créneau (${fmtMin(slotMinutes(c))})`, `data-act="cpMin" data-id="${slotMinutes(c)}"`) : ''}${withMyMinutes([30, 45, 60, 90, 120, 150, 180, 240, 300]).filter((m) => m >= 10 && m !== slotMinutes(c)).map((m) => chip(c.minutes === m, fmtMin(m), `data-act="cpMin" data-id="${m}"`))}<label class="row tight"><input type="number" min="10" max="300" step="5" value="${c.minutes}" data-change="cpMinIn" style="width:80px" aria-label="Minutes"><span class="tiny">min</span></label></div>`}
-    <span class="kicker">Ma forme aujourd’hui${tip('cp-forme', 'ma forme')}</span><div class="chips">${FORMES.map(([k, e, l]) => chip((c.forme || 'ok') === k, `${e} ${l}`, `data-act="cpForme" data-id="${k}"`))}</div>${c.formeFrom === 'checkin' ? h`<p class="tiny muted">Pré-rempli d’après ton check-in du matin : change-le si besoin.</p>` : ''}
-    <label>Lieu${more.length ? ` pour ${sportLabel(c.sport)}` : ''}<select data-change="cpEnv"><option value="">${x.defEnv ? 'Par défaut : ' + x.defEnv.name : 'Aucun lieu décrit'}</option>${envOptions(c.envId, x)}<option value="none" ${c.envId === 'none' ? 'selected' : ''}>🧍 Sans matériel</option><option value="__new">＋ Ajouter un lieu…</option></select></label>
+    ${/* 8.61.0 (rangement n° 2, §3.8) : jusqu'à 2 h, puis plus long et « autre durée » : deux groupes de 7 au plus. */ ''}${[0, 1].map((long) => { const mins = withMyMinutes([30, 45, 60, 90, 120, 150, 180, 240, 300]).filter((m) => m >= 10 && m !== slotMinutes(c) && (m > 120) === !!long); return h`<div class="chips" data-choice-group="${long ? 'temps-long' : 'temps'}">${!long && slotMinutes(c) ? chip(c.minutes === slotMinutes(c), `🕒 Mon créneau (${fmtMin(slotMinutes(c))})`, `data-act="cpMin" data-id="${slotMinutes(c)}"`) : ''}${mins.map((m) => chip(c.minutes === m, fmtMin(m), `data-act="cpMin" data-id="${m}"`))}${long ? h`<label class="row tight"><input type="number" min="10" max="300" step="5" value="${c.minutes}" data-change="cpMinIn" style="width:80px" aria-label="Minutes"><span class="tiny">min</span></label>` : ''}</div>`; })}`}
+    <span class="kicker">Ma forme aujourd’hui${tip('cp-forme', 'ma forme')}</span><div class="chips" data-choice-group="forme">${FORMES.map(([k, e, l]) => chip((c.forme || 'ok') === k, `${e} ${l}`, `data-act="cpForme" data-id="${k}"`))}</div>${c.formeFrom === 'checkin' ? h`<p class="tiny muted">Pré-rempli d’après ton check-in du matin : change-le si besoin.</p>` : ''}
+    <div class="stack" data-choice-group="lieu"><label>Lieu${more.length ? ` pour ${sportLabel(c.sport)}` : ''}<select data-change="cpEnv"><option value="">${x.defEnv ? 'Par défaut : ' + x.defEnv.name : 'Aucun lieu décrit'}</option>${envOptions(c.envId, x)}<option value="none" ${c.envId === 'none' ? 'selected' : ''}>🧍 Sans matériel</option><option value="__new">＋ Ajouter un lieu…</option></select></label>
     ${hintToday(c) && hintToday(c).envId === c.envId ? h`<p class="tiny muted">📍 Lieu de ton créneau du ${DAY_LONG[c.slotHint.day]} (${c.slotHint.from}–${c.slotHint.to}), d’après « Mes disponibilités ».</p>` : ''}
     <p class="tiny ${eq.length ? 'muted' : 'warn-t'}">🧰 ${env ? `Matériel de ${env.name}` : 'Matériel'} : ${eq.length ? eq.map((k) => EQUIPMENT[k] || k).join(', ').toLowerCase() : 'aucun déclaré (séance sans matériel)'} · <button class="linkish acc-t" data-act="allGo" data-to="profile/equipment">modifier</button></p>
     ${sportsOf(c).map(wallWarn)}
-    ${isClimb(c.sport) ? sysSelect(kindOf(c.sport)) : ''}</div>`;
+    ${isClimb(c.sport) ? sysSelect(kindOf(c.sport)) : ''}</div></div>`;
 }
 /** Horaires précis : une arrivée et un départ par lieu ; le temps entre deux lieux devient le trajet. */
 function winCard() {

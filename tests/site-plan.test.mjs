@@ -92,3 +92,7 @@ await ok('fichiers servis : site-plan.js et views-plan.js sont dans la liste du 
   for (const f of ['/site-plan.js', '/views-plan.js']) { assert.ok(w.includes(`'${f}'`), `worker.js ${f}`); assert.ok(sw.includes(`'${f}'`), `sw.js ${f}`); }
 });
 done('tests du plan du site');
+// La zone qui se déroule doit être déclarée au contrôle des pages (tests/audit/fixtures.mjs ignore [data-scroll-x]).
+import { readFileSync as _rf } from 'node:fs';
+if (!/plan-stage" tabindex="0" data-plan-stage data-scroll-x /.test(_rf('public/views-plan.js', 'utf8'))) throw new Error('plan-stage sans data-scroll-x');
+console.log('plan : zone à défilement déclarée OK');

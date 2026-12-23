@@ -60,12 +60,13 @@ test('AX02 clavier : tabulation jusqu’à la navigation, Entrée ouvre, Échap 
   expect(reached, 'la navigation principale est atteignable au clavier').toBe(true);
   await page.locator('nav.tabs [data-id=library]').focus(); await page.keyboard.press('Enter');
   await expect.poll(() => page.evaluate(async () => (await import('/state.js')).S.tab)).toBe('library');
-  await go(page, 'home/dash', '[data-act=allOpen]'); const opener = page.locator('[data-act=allOpen]').first(); await opener.focus(); await page.keyboard.press('Enter');
+  // 8.61.0 : le menu « ☰ Toutes les fonctions » n'a plus de bouton (Martin, 11/12) : on ouvre la fenêtre du Chrono de l'accueil.
+  await go(page, 'home/dash', '#main [data-act=timerOpen]'); const opener = page.locator('#main [data-act=timerOpen]').first(); await opener.focus(); await page.keyboard.press('Enter');
   await expect(page.locator('#sheet.open')).toBeVisible(); await page.keyboard.press('Tab');
   expect(await page.evaluate(() => !!document.activeElement?.closest('#sheet')), 'le focus entre dans la fenêtre').toBe(true);
   await page.keyboard.press('Escape'); await expect(page.locator('#sheet.open')).toHaveCount(0);
   const back = await page.evaluate(() => ({ tag: document.activeElement?.tagName, act: document.activeElement?.dataset?.act || '' }));
-  expect.soft(back.act, 'après Échap, le focus revient sur le bouton qui a ouvert la fenêtre (WCAG 2.4.3)').toBe('allOpen');
+  expect.soft(back.act, 'après Échap, le focus revient sur le bouton qui a ouvert la fenêtre (WCAG 2.4.3)').toBe('timerOpen');
   expect(back.tag, 'le focus ne se perd pas tout en haut de la page').not.toBe('BODY');
 });
 
@@ -100,7 +101,7 @@ test('AX05 texte « Grand » et « Très grand » : aucune page plus large que l
   await seedRealistic(page);
   const W = page.viewportSize().width, wide = [];
   for (const size of ['l', 'xl']) {
-    await go(page, 'settings/display', `[data-act=a11ySize][data-v=${size}]`); await page.click(`[data-act=a11ySize][data-v=${size}]`);
+    await go(page, 'settings/dTheme', `[data-act=a11ySize][data-v=${size}]`); await page.click(`[data-act=a11ySize][data-v=${size}]`);
     await expect(page.locator('html')).toHaveAttribute('data-size', size);
     for (const route of PAGES) {
       await go(page, route, '#main'); await page.waitForTimeout(150);
@@ -111,6 +112,6 @@ test('AX05 texte « Grand » et « Très grand » : aucune page plus large que l
       if (cut.length) wide.push(`${size} ${route} : barre coupée (${cut.join(', ')})`);
     }
   }
-  await go(page, 'settings/display', '[data-act=a11ySize][data-v=m]'); await page.click('[data-act=a11ySize][data-v=m]');
+  await go(page, 'settings/dTheme', '[data-act=a11ySize][data-v=m]'); await page.click('[data-act=a11ySize][data-v=m]');
   expect(wide, 'pages plus larges que l’écran').toEqual([]);
 });
