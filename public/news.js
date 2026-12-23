@@ -334,6 +334,9 @@ export const NEWS = [
   { v:'8.58.0', pour: 'admin', date:'2026-12-23', title:'L’administration marche sans réseau', why:'Le Plan du site et tes commentaires restent sur le téléphone sans réseau, puis partent au retour du réseau.', steps:[
     ['','','','📴 Sans réseau','Ce que tu écris dans le Plan du site ou en commentaire est gardé sur l’appareil, puis envoyé quand le réseau revient.'],
   ] },
+  { v:'8.62.0', pour: 'admin', date:'2026-12-23', title:'Plan du site : zone à défilement déclarée', why:'La zone du tableau du Plan se déroule dans son cadre ; le contrôle des pages le sait maintenant.', steps:[
+    ['','','','🗺️ Plan du site','Le tableau se déroule dans son cadre, sans sortir de l’écran.'],
+  ] },
 ];
 
 // Ordre croissant des versions : « la plus récente » et « la dernière version » en dépendent.
