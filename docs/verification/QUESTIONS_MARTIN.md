@@ -47,3 +47,11 @@ Une ligne par question : date · sujet · question · choix fait par défaut (pr
 3. **Version de l'application Recettes** : pas de changement de numéro de version dans cette demande (à décider à la fusion).
 4. **Demande de fusion** : l'outil `gh` n'a pas de jeton valide dans cette session ; la branche est poussée, la demande est à ouvrir
    depuis GitHub (voir POINT_ARRET_AUDIT.md).
+
+## Étape 4 suite (écrans longs, version 8.59.0)
+
+- 23/12 · Planning · La grille du mois (28 à 31 jours) est un sélecteur de date : elle compte pour 1 choix dans la règle « 7 au plus ». La remplacer par une seule semaine ? · **Mois gardé**.
+- 23/12 · Séance sur mesure et Pas à pas · Les listes de plus de 7 (faiblesses, intentions, autres sports…) montrent 6 choix et « ＋ N autres ». Ce que tu as déjà choisi reste toujours visible. · **Ainsi**.
+- 23/12 · Séance sur mesure · Les durées sont en deux lignes : jusqu’à 1 h, puis 1 h 30, 2 h, 3 h et « Autre durée ». · **Ainsi**.
+- 23/12 · Étirements · « Je peux m’allonger au sol » est maintenant juste sous le lieu, avant le matériel. · **Ainsi**.
+- 23/12 · Pas à pas · Seule l’étape 1 (« L’essentiel », mesurée à 33 choix dans le plan) est rangée. Les étapes suivantes montrent la séance elle-même (exercices) : à ranger aussi ? · **Pas maintenant**.

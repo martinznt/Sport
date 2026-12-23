@@ -378,10 +378,11 @@ function vCalendar() {
   const inMonth = c.history.filter((x) => { const d = new Date(x.startedAt); return d.getFullYear() === y && d.getMonth() === m; });
   const acts = {}; for (const x of inMonth) { const a = entryActivity(x, c); acts[a] = (acts[a] || 0) + 1; }
   const reg = regularity(c);
-  return h`${planAlerts()}<div class="card">${monthGrid()}<div class="legend small"><span><i class="lg done"></i> réalisée</span><span><i class="lg plan"></i> prévue</span>${activeProgram() ? h`<span><i class="lg prog"></i> programme</span>` : ''}</div></div>
-    <span class="kicker">Organiser ma semaine${tip('plan-week', 'organiser ma semaine')}</span>${planTools('week')}
-    <span class="kicker">Agenda du téléphone et partage</span>${planTools('share')}
-    ${activeProgram() ? programCard() : h`<section class="card prog"><b>📆 Un objectif sur plusieurs semaines ?</b><p class="small muted">4 questions, et ton calendrier se remplit tout seul.</p><button class="btn pri" data-act="progNew">Créer un programme</button></section>`}
+  // 8.59.0 (rangement n° 2, §3.8) : chaque bloc est un groupe ; le mois est un sélecteur de date (compté comme 1 choix).
+  return h`${planAlerts()}<div class="card" data-choice-group="calendrier" data-date-grid="1">${monthGrid()}<div class="legend small"><span><i class="lg done"></i> réalisée</span><span><i class="lg plan"></i> prévue</span>${activeProgram() ? h`<span><i class="lg prog"></i> programme</span>` : ''}</div></div>
+    <div data-choice-group="semaine"><span class="kicker">Organiser ma semaine${tip('plan-week', 'organiser ma semaine')}</span>${planTools('week')}</div>
+    <div data-choice-group="agenda"><span class="kicker">Agenda du téléphone et partage</span>${planTools('share')}</div>
+    ${activeProgram() ? h`<div data-choice-group="programme">${programCard()}</div>` : h`<section class="card prog" data-choice-group="programme"><b>📆 Un objectif sur plusieurs semaines ?</b><p class="small muted">4 questions, et ton calendrier se remplit tout seul.</p><button class="btn pri" data-act="progNew">Créer un programme</button></section>`}
     <div class="card"><h3>Ce mois-ci</h3><p class="small">${inMonth.length} séance(s) réalisée(s)${Object.keys(acts).length ? ' · ' + Object.entries(acts).map(([a, n]) => `${activityLabel(a, c)} ×${n}`).join(', ') : ''}.</p><p class="small muted">${reg.text}</p>
       ${activeGoals(c).length ? h`<p class="tiny muted">Objectifs suivis : ${activeGoals(c).map(goalLabel).join(', ')}.</p>` : ''}</div>`;
 }

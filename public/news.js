@@ -325,6 +325,10 @@ export const NEWS = [
     ['settings','updates','#main h1','🆕 Toutes les mises à jour','Des grosses mises à jour de 7 points au plus, la plus récente en premier, avec ce que tu n’as pas encore vu en haut.'],
     ['','','','🧭 Une visite par mise à jour','Chaque grosse mise à jour a sa visite, qui te montre à l’écran ce qui a changé.'],
   ] },
+  { v:'8.59.0', pour: 'tous', date:'2026-12-23', title:'Planning, Séance sur mesure, Pas à pas et Étirements plus courts', why:'Ces 4 écrans montraient jusqu’à 40 choix d’un coup. Maintenant : des petits groupes de 7 choix au plus, et « ＋ autres » pour voir la suite.', steps:[
+    ['library','stretch','#main [data-choice-group=zones-haut]','🧘 Étirements','Les zones sont en deux groupes : haut du corps, puis tronc et jambes.'],
+    ['library','generate','#main [data-choice-group=travailler]','🎯 Séance sur mesure','Les longues listes montrent 6 choix ; « ＋ autres » montre la suite. Ce que tu as choisi reste toujours en tête.'],
+  ] },
 ];
 
 // Ordre croissant des versions : « la plus récente » et « la dernière version » en dépendent.

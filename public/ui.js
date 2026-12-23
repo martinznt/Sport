@@ -221,6 +221,21 @@ export const menuList = (rows) => h`<div class="setmenu">${rows.map(menuRow)}</d
 /** En-tête d'une sous-page : retour vers la liste, puis le titre. */
 export const subHead = (act, id, backLabel, title) => h`<div class="row subhead"><button class="btn sm ghost" data-act="${act}" data-id="${id}">‹ ${backLabel}</button></div><h1>${title}</h1>`;
 export const chip = (on, label, attrs) => h`<button type="button" class="chip ${on ? 'on' : ''}" aria-pressed="${!!on}" ${raw(attrs)}>${label}</button>`;
+/** 8.59.0 (rangement n° 2, §3.8) : une liste de choix en groupes de 7 au plus. Les 6 premiers (et toujours les choisis)
+ *  sont visibles et « ＋ N autres » (attributs `toggle`, état `open`) montre la suite, par groupes de 7. Rien n'est retiré.
+ *  `items` = [[choisi, html], …] dans l'ordre voulu ; `extra` = un bouton toujours visible (« ＋ Ajouter »). */
+export function chipGroups(key, items, { extra = '', open = false, toggle = '', cls = 'chips' } = {}) {
+  const MAX = 7;
+  if (items.length + (extra ? 1 : 0) <= MAX) return h`<div class="${cls}" data-choice-group="${key}">${items.map(([, x]) => x)}${extra}</div>`;
+  // L'ordre d'origine est gardé ; les choisis sont toujours dans les 6 visibles (complétés par les premiers de la liste).
+  const keepIdx = new Set(items.map((it, i) => (it[0] ? i : -1)).filter((i) => i >= 0).slice(0, MAX - 1));
+  for (let i = 0; i < items.length && keepIdx.size < MAX - 1; i++) keepIdx.add(i);
+  const first = items.filter((_, i) => keepIdx.has(i)), rest = items.filter((_, i) => !keepIdx.has(i)), chunks = [];
+  for (let i = 0; i < rest.length; i += MAX) chunks.push(rest.slice(i, i + MAX));
+  const tail = extra ? (open && chunks.at(-1).length < MAX ? '' : h`<div class="${cls}" data-choice-group="${key}-add">${extra}</div>`) : '';
+  return h`<div class="${cls}" data-choice-group="${key}">${first.map(([, x]) => x)}<button type="button" class="chip add" ${raw(toggle)} aria-expanded="${!!open}">${open ? '− Moins' : `＋ ${rest.length} autre${rest.length > 1 ? 's' : ''}`}</button></div>
+    ${open ? chunks.map((ch, i) => h`<div class="${cls}" data-choice-group="${key}-${i + 2}">${ch.map(([, x]) => x)}${extra && !tail && i === chunks.length - 1 ? extra : ''}</div>`) : ''}${tail}`;
+}
 /** Jauge : label = ce qu'elle mesure (nom lu par les lecteurs d'écran, avec le pourcentage). */
 export const meter = (pct, cls = '', label = 'Progression') => h`<div class="meter ${cls}" role="progressbar" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct || 0)}"><i style="width:${Math.max(0, Math.min(100, Math.round(pct || 0)))}%"></i></div>`;
 export const empty = (text, action = '') => h`<div class="card flat center empty"><p class="muted">${text}</p>${action}</div>`;

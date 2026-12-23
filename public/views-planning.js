@@ -63,7 +63,7 @@ export function planTools(group = '') {
 export function planAlerts() {
   const c = ctx(), conf = conflicts(c, { pause: pauseCfg(), envs: c.envs }), miss = missedEvents(c, c.now, { pause: pauseCfg() });
   if (!conf.length && !miss.length) return '';
-  return h`<section class="card stack warn-b"><h3 style="margin:0">⚠️ À regarder</h3>
+  return h`<section class="card stack warn-b" data-choice-group="a-regarder"><h3 style="margin:0">⚠️ À regarder</h3>
     ${miss.map((m) => h`<div class="item"><div class="grow"><b>${m.event.title || 'Séance'}</b><div class="tiny muted">Prévue ${dLong(m.event.on)}, pas faite.</div></div>${m.to ? h`<button class="btn sm pri" data-act="missMove" data-id="${m.event.id}" data-to="${m.to}">Décaler au ${day(m.to)}</button>` : ''}<button class="btn sm ghost" data-act="missDrop" data-id="${m.event.id}" aria-label="Laisser tomber">✕</button></div>`)}
     ${conf.map((x, i) => h`<div class="item"><div class="grow small">${x.text}${x.recurring ? h` <span class="tiny muted">(séance répétée : la correction s’applique à toute la série)</span>` : ''}</div><button class="btn sm" data-act="confFix" data-i="${i}">${x.fixText}</button></div>`)}</section>`;
 }

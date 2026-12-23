@@ -45,13 +45,16 @@ ok('depuis une ancienne visite : les grosses mises à jour ratées, la plus anci
 });
 ok('une version publiée après la dernière grosse n’est pas cachée : groupe « Nouveautés récentes »', () => {
   const last = GROSSES.at(-1).upTo, next = '99.0.0';
+  // 8.59.0 : des versions utiles publiées après la dernière grosse (ex. 8.59.0) sont aussi dans « Nouveautés récentes ».
+  const before = NEWS.filter((n) => n.pour !== 'admin' && vnum(n.v) > vnum(last));
   NEWS.push({ v: next, pour: 'tous', date: '2027-01-01', title: 'Future nouveauté', why: 'x', steps: [['', '', '', 'T', 't']] });
   NEWS.push({ v: '99.0.1', pour: 'admin', date: '2027-01-02', title: 'Petite correction', why: 'x', steps: [['', '', '', 'P', 'p']] });
   try {
     // « maintenant » = 99.0.1 : on appelle avec la version en paramètre
     const m = missedGroups(last, '99.0.1'); assert.equal(m.length, 1); assert.equal(m[0].id, 'recent');
-    assert.deepEqual(m[0].points, ['Future nouveauté'], 'la petite correction n’y est pas');
-    assert.equal(groupSteps(m[0]).length, 1);
+    assert.deepEqual(m[0].points, [...before.map((n) => n.title), 'Future nouveauté'].slice(-7), 'la petite correction n’y est pas');
+    assert.ok(!m[0].points.includes('Petite correction'));
+    assert.equal(groupSteps(m[0]).length, before.reduce((t, n) => t + n.steps.length, 0) + 1);
   } finally { NEWS.length -= 2; }
 });
 ok('la visite d’une grosse mise à jour contient les étapes de ses versions utiles, sans résumé', () => {

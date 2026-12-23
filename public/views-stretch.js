@@ -13,6 +13,8 @@ import { sourcesLine } from './srcui.js';
 
 const DELAYS = [[0, 'Juste après'], [30, '30 min après'], [60, '1 h après'], [120, '2 h après'], [240, 'Le soir (4 h après)']];
 const LENGTHS = [5, 10, 15, 20, 30];
+const UPPER = ['avantbras', 'epaules', 'pectoraux', 'dos', 'bras', 'cou'];
+const ZONE_GROUPS = [['Haut du corps', UPPER], ['Tronc et jambes', Object.keys(ZONES).filter((k) => !UPPER.includes(k))]];
 const isStretch = (s) => !!s?.stretch;
 const mySeances = () => S.seances.items.filter((s) => !s.archived && !isStretch(s));
 const stretchesFor = (id) => (getSeance(id)?.stretchIds || []).map(getSeance).filter(Boolean);
@@ -27,22 +29,22 @@ export function vStretch() {
   const v = st(), x = ctx(), base = getSeance(v.forId), mine = S.seances.items.filter(isStretch);
   return h`<div class="card stack"><p class="small">Une séance d’étirement faite pour une de tes séances : l’app regarde les muscles qu’elle fait travailler, ton lieu et ton matériel. Si elle te plaît, elle te sera proposée à la fin de cette séance.</p></div>
     <div class="card stack">
-      <label><b class="small">1. Pour quelle séance ?</b><select data-change="stFor"><option value="">Aucune : je choisis les zones</option>${mySeances().map((s) => h`<option value="${s.id}" ${v.forId === s.id ? 'selected' : ''}>${s.emoji || ''} ${s.name}</option>`)}</select></label>
+      <label data-choice-group="for"><b class="small">1. Pour quelle séance ?</b><select data-change="stFor"><option value="">Aucune : je choisis les zones</option>${mySeances().map((s) => h`<option value="${s.id}" ${v.forId === s.id ? 'selected' : ''}>${s.emoji || ''} ${s.name}</option>`)}</select></label>
       ${base ? h`<p class="tiny muted"><em>Zones cochées d’après les exercices de « ${base.name} ». Change-les si besoin.</em></p>` : ''}
       <b class="small">2. Quelles zones ?</b>
-      <div class="chips">${Object.entries(ZONES).map(([k, [ic, l]]) => chip(v.zones.includes(k), `${ic} ${l}`, `data-act="stZone" data-id="${k}"`))}</div>
-      <label><b class="small">3. Où vas-tu t’étirer ?</b><select data-change="stEnv">${x.envs.map((e) => h`<option value="${e.id}" ${v.envId === e.id ? 'selected' : ''}>${e.name}</option>`)}<option value="" ${!v.envId ? 'selected' : ''}>Ailleurs (sans matériel)</option></select></label>
-      <div class="chips">${STRETCH_GEAR.filter((k) => EQUIPMENT[k]).map((k) => chip(v.gear.includes(k), EQUIPMENT[k], `data-act="stGear" data-id="${k}"`))}</div>
-      <label class="chk"><input type="checkbox" data-change="stFloor" ${v.floor ? 'checked' : ''}> Je peux m’allonger au sol</label>
+      ${/* 8.59.0 (rangement n° 2, §3.8) : 13 zones en deux groupes de 7 au plus. */ ''}${ZONE_GROUPS.map(([t, ks]) => h`<span class="kicker">${t}</span><div class="chips" data-choice-group="zones-${ks === UPPER ? 'haut' : 'bas'}">${ks.map((k) => { const [ic, l] = ZONES[k]; return chip(v.zones.includes(k), `${ic} ${l}`, `data-act="stZone" data-id="${k}"`); })}</div>`)}
+      <div class="stack" data-choice-group="place"><label><b class="small">3. Où vas-tu t’étirer ?</b><select data-change="stEnv">${x.envs.map((e) => h`<option value="${e.id}" ${v.envId === e.id ? 'selected' : ''}>${e.name}</option>`)}<option value="" ${!v.envId ? 'selected' : ''}>Ailleurs (sans matériel)</option></select></label>
+      <label class="chk"><input type="checkbox" data-change="stFloor" ${v.floor ? 'checked' : ''}> Je peux m’allonger au sol</label></div>
+      <div class="chips" data-choice-group="gear">${STRETCH_GEAR.filter((k) => EQUIPMENT[k]).map((k) => chip(v.gear.includes(k), EQUIPMENT[k], `data-act="stGear" data-id="${k}"`))}</div>
       <b class="small">4. Combien de temps après la séance ?</b>
-      <div class="chips">${DELAYS.map(([m, l]) => chip(v.delay === m, l, `data-act="stDelay" data-id="${m}"`))}</div>
+      <div class="chips" data-choice-group="delay">${DELAYS.map(([m, l]) => chip(v.delay === m, l, `data-act="stDelay" data-id="${m}"`))}</div>
       <b class="small">5. Pendant combien de temps ?</b>
-      <div class="chips">${LENGTHS.map((m) => chip(v.minutes === m, `${m} min`, `data-act="stLen" data-id="${m}"`))}</div>
-      <button class="btn wrapbtn pri big" data-act="stMake">🧘 Préparer mes étirements</button>
+      <div class="chips" data-choice-group="length">${LENGTHS.map((m) => chip(v.minutes === m, `${m} min`, `data-act="stLen" data-id="${m}"`))}</div>
+      <div data-choice-group="make"><button class="btn wrapbtn pri big" data-act="stMake">🧘 Préparer mes étirements</button></div>
     </div>
     ${v.plan ? planCard(v.plan, base) : ''}
-    ${mine.length ? h`<span class="kicker">Mes séances d’étirement</span><div class="setmenu">${mine.map((s) => { const b = getSeance(s.stretch?.forId); return h`<div class="setrow"><span class="sic">🧘</span><span class="grow"><b>${s.name}</b><small>${s.exercises.length} étirements · ~${Math.round(s.durationMin || 0) || '?'} min${b ? ` · après « ${b.name} »${(b.stretchIds || []).includes(s.id) ? ' ✓' : ''}` : ''}</small></span><button class="btn sm pri" data-act="stPlay" data-id="${s.id}" aria-label="Lancer ${s.name}">▶</button></div>`; })}</div>` : ''}
-    ${goHint('Pour voir les étirements reliés à une séance, ouvre-la dans', 'Séances › Mes séances', 'library/seances')}`;
+    ${mine.length ? h`<span class="kicker">Mes séances d’étirement</span><div class="setmenu" data-choice-group="mine">${mine.map((s) => { const b = getSeance(s.stretch?.forId); return h`<div class="setrow"><span class="sic">🧘</span><span class="grow"><b>${s.name}</b><small>${s.exercises.length} étirements · ~${Math.round(s.durationMin || 0) || '?'} min${b ? ` · après « ${b.name} »${(b.stretchIds || []).includes(s.id) ? ' ✓' : ''}` : ''}</small></span><button class="btn sm pri" data-act="stPlay" data-id="${s.id}" aria-label="Lancer ${s.name}">▶</button></div>`; })}</div>` : ''}
+    <div data-choice-group="links">${goHint('Pour voir les étirements reliés à une séance, ouvre-la dans', 'Séances › Mes séances', 'library/seances')}</div>`;
 }
 function planCard(p, base) {
   return h`<div class="card stack" id="stplan"><h3 style="margin:0">${p.name}</h3><p class="small muted">~${p.minutes} min · ${p.exercises.length} étirements${S.st.delay ? ` · à faire ${DELAYS.find(([m]) => m === S.st.delay)?.[1].toLowerCase() || ''}` : ''}</p>
@@ -50,7 +52,7 @@ function planCard(p, base) {
     ${p.notes.length ? h`<p class="tiny warn-t">${p.notes.join(' ')}</p>` : ''}
     <ul class="clean tight tiny muted">${p.tips.map((t) => h`<li>${t}</li>`)}</ul>
     ${sourcesLine(['behm2016'], { claim: 'Étirements : effets sur l’amplitude et la performance' })}
-    <div class="row wrapf"><button class="btn wrapbtn pri" data-act="stPlayPlan">▶ Lancer maintenant</button><button class="btn wrapbtn" data-act="stSave">💾 Enregistrer</button>${base ? h`<button class="btn wrapbtn" data-act="stSave" data-link="1">📌 Me la proposer après « ${base.name} »</button>` : ''}</div></div>`;
+    <div class="row wrapf" data-choice-group="plan"><button class="btn wrapbtn pri" data-act="stPlayPlan">▶ Lancer maintenant</button><button class="btn wrapbtn" data-act="stSave">💾 Enregistrer</button>${base ? h`<button class="btn wrapbtn" data-act="stSave" data-link="1">📌 Me la proposer après « ${base.name} »</button>` : ''}</div></div>`;
 }
 const tog = (k) => (el) => { const v = st(), id = el.dataset.id; v[k] = v[k].includes(id) ? v[k].filter((x) => x !== id) : [...v[k], id]; v.plan = null; render(); };
 ACT.stZone = tog('zones');

@@ -1,3 +1,24 @@
+# Point d'arrêt — rangement n° 2, étape 4 suite : écrans longs et suite d'audit (branche claude/project-thread-9uh8yt)
+
+```
+Date : 23/12 (Paris). Base : branche de la n° 59 (8.55.0). Version 8.59.0 (8.56 à 8.58 = demandes n° 60 à 62 d'un autre fil).
+Fait (V, lancé) : §3.8 — Planning, Séance sur mesure, Pas à pas (étape 1 « L'essentiel ») et Étirements rangés en groupes
+  de 7 choix au plus (data-choice-group). Listes longues : 6 visibles + « ＋ N autres » (ui.js › chipGroups) ; les choix
+  faits restent toujours visibles ; ordre d'origine gardé ; rien de retiré. Zones et muscles : haut du corps / tronc et jambes.
+  Nouveau test tests/rangement2-etape4b-e2e.mjs (8 étapes) : rouge sur l'ancien code (Planning : choix hors groupe), vert ici.
+  npm run check, npm test (tous les *.test.mjs) : code 0. 18 tests navigateur liés : code 0 (dont e2e.mjs, 83 étapes).
+  Tests adaptés sans rien affaiblir : news-grosses.test.mjs et e2e.mjs (une version utile après la dernière grosse mise à jour
+  apparaît dans « Nouveautés récentes » : on vérifie maintenant la dernière grosse réelle et l'absence de toute petite correction).
+Suite tests/audit (14 échecs Chromium/Firefox, 13 WebKit dans la nuit du 23/12, mêmes causes) : chemins mis à jour (« ＋ Créer une
+  séance » › Page blanche, Mon compte, Clair ou sombre, « Tout l'accueil ») ; sommaire collant de l'admin traité comme les autres
+  barres collantes ; nouvelles pages ajoutées à la liste des adresses (Mon compte, rubriques Affichage et Mon corps, Étirements,
+  Mes phases, Mises en ligne). audit-complet : la « porte » de nuit ne laissait jamais passer (retard GitHub) : corrigée.
+Non fait : Pas à pas étapes 2 à 6 et la séance générée (listes d'exercices, pas des réglages) ; parcours Firefox (moteur absent ici).
+Prochaine action exacte : après fusion des n° 59 à 62, fusionner main ici, garder 8.59.0, relancer npm test et les tests liés.
+```
+
+---
+
 # Point d'arrêt — rangement n° 2, étape 4 : mises à jour regroupées (branche claude/verif-sport-rangement2-etape4)
 
 ```

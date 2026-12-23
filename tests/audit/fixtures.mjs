@@ -89,9 +89,16 @@ export async function loaded(p) {
   await p.waitForTimeout(150);
 }
 /** Va à une page (#/onglet/sous-page) et ouvre les rubriques repliées qui contiennent l'élément visé. */
+// 8.59.0 (rangement n° 2) : l'accueil simple range le reste dans « Tout l'accueil » (comme une rubrique repliée) :
+// si l'élément visé n'est pas sur l'accueil simple, on touche « Tout l'accueil », comme le ferait une personne.
 export async function go(p, route, selector = '#main') {
   await p.evaluate((r) => { location.hash = '#/' + r; }, route); await p.waitForTimeout(100);
-  const target = p.locator(selector).first(); await target.waitFor({ state: 'attached' });
+  const target = p.locator(selector).first();
+  if (route.startsWith('home/dash') && selector !== '#main') {
+    await p.waitForSelector('#main h1, #main [data-act=homeDetails]', { state: 'attached' });
+    if (!(await target.count()) && (await p.locator('#main [data-act=homeDetails]').count())) await p.locator('#main [data-act=homeDetails]').first().click();
+  }
+  await target.waitFor({ state: 'attached' });
   for (const d of (await target.locator('xpath=ancestor::details[not(@open)]').all()).reverse()) await d.locator(':scope > summary').click();
   return target;
 }
@@ -110,10 +117,12 @@ export async function login(p, name, password = PASSWORD) {
   await p.fill('form[data-submit=login] [name=username]', name); await p.fill('form[data-submit=login] [name=password]', password);
   await p.click('form[data-submit=login] button[type=submit]');
 }
-export async function logout(p) { await go(p, 'settings/main', '[data-act=logout]'); await p.click('[data-act=logout]'); await confirm(p); await p.waitForSelector('form[data-submit=login], [data-act=authPick]'); }
+export async function logout(p) { await go(p, 'settings/account', '[data-act=logout]'); await p.click('[data-act=logout]'); await confirm(p); await p.waitForSelector('form[data-submit=login], [data-act=authPick]'); }
 /** Séance « à ma façon » créée par l'interface : nom + exercices écrits un par ligne. */
 export async function manual(p, text = '4 × 8 tractions repos 2 min', name = 'Séance audit') {
-  await go(p, 'home/dash', '[data-act=newSeance]'); await p.locator('#main [data-act=newSeance]').first().click(); await p.waitForSelector('input[data-change=sName]');
+  // 8.52.0 (rangement n° 2, étape 1) : « ＋ Créer une séance » ouvre le choix ; « Page blanche » y est.
+  await go(p, 'home/dash', '[data-act=newChoose]'); await p.locator('#main [data-act=newChoose]').first().click();
+  await p.locator('#sheet.open [data-act=newSeance]').click(); await p.waitForSelector('input[data-change=sName]');
   await p.fill('input[data-change=sName]', name); await p.press('input[data-change=sName]', 'Tab');
   await p.click('#main [data-act=exWrite]'); await p.fill('#sheet textarea[name=text]', text); await p.click('#sheet form button[type=submit]');
   await p.waitForSelector('#main .item.ex');
@@ -213,6 +222,9 @@ export async function pageAnomalies(p) {
       const x = Math.min(W - 1, Math.max(0, r.left + r.width / 2)), y = Math.min(H - 1, Math.max(0, r.top + r.height / 2)), top = document.elementFromPoint(x, y);
       if (!top || el.contains(top) || top.contains(el) || (el.labels && [...el.labels].some((l) => l.contains(top))) || el.closest('label')?.contains(top)) continue;
       if (top.closest('nav.tabs, header.top')) continue; // un défilement l'écarte
+      // 8.59.0 : le sommaire collant des pages d'administration (nav.adm-toc, position sticky sur grand écran) est une
+      // barre fixe du même genre : seulement quand il est vraiment collant (sinon un recouvrement reste un défaut).
+      { const toc = top.closest('nav.adm-toc'); if (toc && ['sticky', 'fixed'].includes(getComputedStyle(toc).position)) continue; }
       out.push(`recouvert : ${el.tagName.toLowerCase()}[${el.dataset.act || el.name || el.innerText.trim().slice(0, 25)}] sous ${top.tagName.toLowerCase()}${top.id ? '#' + top.id : ''}.${String(top.className || '').split(' ')[0]}`);
     }
     for (const m of text.matchAll(/undefined|\bNaN\b|\[object Object\]|Invalid Date|null null/g)) out.push(`texte cassé : « ${text.slice(Math.max(0, m.index - 30), m.index + 25).replace(/\s+/g, ' ')} »`);

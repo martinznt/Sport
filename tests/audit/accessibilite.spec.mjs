@@ -100,7 +100,7 @@ test('AX05 texte « Grand » et « Très grand » : aucune page plus large que l
   await seedRealistic(page);
   const W = page.viewportSize().width, wide = [];
   for (const size of ['l', 'xl']) {
-    await go(page, 'settings/display', `[data-act=a11ySize][data-v=${size}]`); await page.click(`[data-act=a11ySize][data-v=${size}]`);
+    await go(page, 'settings/dTheme', `[data-act=a11ySize][data-v=${size}]`); await page.click(`[data-act=a11ySize][data-v=${size}]`);
     await expect(page.locator('html')).toHaveAttribute('data-size', size);
     for (const route of PAGES) {
       await go(page, route, '#main'); await page.waitForTimeout(150);
@@ -111,6 +111,6 @@ test('AX05 texte « Grand » et « Très grand » : aucune page plus large que l
       if (cut.length) wide.push(`${size} ${route} : barre coupée (${cut.join(', ')})`);
     }
   }
-  await go(page, 'settings/display', '[data-act=a11ySize][data-v=m]'); await page.click('[data-act=a11ySize][data-v=m]');
+  await go(page, 'settings/dTheme', '[data-act=a11ySize][data-v=m]'); await page.click('[data-act=a11ySize][data-v=m]');
   expect(wide, 'pages plus larges que l’écran').toEqual([]);
 });

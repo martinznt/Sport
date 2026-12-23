@@ -129,7 +129,7 @@ test('A18 photos importées : comparaison et suppression effective', async ({ pa
   await expect.poll(() => page.evaluate(async (uid) => (await (await import('/state.js')).idb.get('photos:' + uid)).length, uid)).toBe(1);
 });
 test('A19 la suppression du compte efface aussi ses photos locales', async ({ page, audit }) => {
-  const { uid, photos } = await addPhotos(page, 1); await page.keyboard.press('Escape'); await go(page, 'settings/main', '[data-act=delAccount]'); await page.click('[data-act=delAccount]'); await confirm(page); await page.fill('form[data-submit=delacct] [name=password]', 'motdepasse1'); await page.click('form[data-submit=delacct] button[type=submit]');
+  const { uid, photos } = await addPhotos(page, 1); await page.keyboard.press('Escape'); await go(page, 'settings/account', '[data-act=delAccount]'); await page.click('[data-act=delAccount]'); await confirm(page); await page.fill('form[data-submit=delacct] [name=password]', 'motdepasse1'); await page.click('form[data-submit=delacct] button[type=submit]');
   await expect.poll(() => page.evaluate(async () => (await import('/state.js')).S.user)).toBe(null);
   expect((await audit.users.AuditAlice.get('/api/auth/me')).status).toBe(401);
   const remaining = await page.evaluate(async ({ uid, id }) => { const { idb } = await import('/state.js'); return { index: !!(await idb.get('photos:' + uid)), image: !!(await idb.get('photos:' + uid + ':' + id)) }; }, { uid, id: photos[0].id }); expect(remaining).toEqual({ index: false, image: false });
