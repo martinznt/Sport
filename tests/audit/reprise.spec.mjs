@@ -14,8 +14,8 @@ import path from 'node:path';
 import { test, expect, ROOT, go, loaded, synced, confirm, login, logout, manual, noOverflow } from './fixtures.mjs';
 
 async function timer(p, format) {
-  await go(p, 'home/dash', '[data-act=allOpen]'); await p.locator('[data-act=allOpen]').first().click();
-  await p.locator('#sheet [data-act=timerOpen]').click(); await p.click('#sheet [data-act=timerFmt][data-id=' + format + ']');
+  // 8.59.0 : plus de menu « ☰ » ; le Chrono est sur l'accueil.
+  await go(p, 'home/dash', '#main [data-act=timerOpen]'); await p.locator('#main [data-act=timerOpen]').first().click(); await p.click('#sheet [data-act=timerFmt][data-id=' + format + ']');
 }
 async function addPhotos(p, n = 2) {
   await go(p, 'progress/summary', '[data-act=photosOpen]'); await p.click('[data-act=photosOpen]');
@@ -202,7 +202,7 @@ test('A30 interface unique : un ancien réglage « avancée » est sans effet, d
   await go(page, 'settings/main', '#main'); expect(await page.locator('[data-act=interfaceSet]').count()).toBe(0);
 });
 test('A31 clavier : ouvrir et fermer une fenêtre sans piège', async ({ page }) => {
-  await go(page, 'home/dash', '[data-act=allOpen]'); await page.locator('[data-act=allOpen]').first().click(); const button = page.locator('#sheet [data-act=timerOpen]'); await button.focus(); await page.keyboard.press('Enter'); await expect(page.locator('#sheet.open')).toBeVisible(); await page.keyboard.press('Tab'); expect(await page.evaluate(() => !!document.activeElement?.closest('#sheet'))).toBe(true); await page.keyboard.press('Escape'); await expect(page.locator('#sheet.open')).toHaveCount(0); await page.keyboard.press('Tab'); expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe('BODY');
+  await go(page, 'home/dash', '#main [data-act=timerOpen]'); const button = page.locator('#main [data-act=timerOpen]').first(); await button.focus(); await page.keyboard.press('Enter'); await expect(page.locator('#sheet.open')).toBeVisible(); await page.keyboard.press('Tab'); expect(await page.evaluate(() => !!document.activeElement?.closest('#sheet'))).toBe(true); await page.keyboard.press('Escape'); await expect(page.locator('#sheet.open')).toHaveCount(0); await page.keyboard.press('Tab'); expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe('BODY');
 });
 test('A32 bibliothèque volumineuse : 300 séances, recherche et rechargement', async ({ page }) => {
   await page.evaluate(async () => { const m = await import('/state.js'); for (let i = 0; i < 300; i++) m.saveSeance({ id: 'mass-' + i, name: 'Volume ' + String(i).padStart(3, '0'), exercises: [{ name: 'Squats', sets: 1, repsMin: 8, repsMax: 8, rest: 0 }] }); }); await synced(page); await go(page, 'library/seances');
