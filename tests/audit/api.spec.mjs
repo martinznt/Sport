@@ -16,7 +16,10 @@ const ROUTES = [...new Set([...SRC.matchAll(/p === '(\/api\/[^']+)' && m === '(G
  * 8.35 : « GET /api/sources/passages » (« Voir le passage » des sources, visibles aussi des invités), relue avant d'être
  * ajoutée ici : identifiants limités à la liste des sources (8 au plus), 120 demandes par heure et par adresse, réponses
  * gardées 30 jours, aucune donnée de compte ; le serveur n'appelle que PubMed, jamais une adresse donnée par le visiteur. */
-const PUBLIC = new Set(['GET /api/health', 'GET /api/version', 'GET /api/global', 'GET /api/changes', 'GET /api/move', 'POST /api/auth/register', 'POST /api/auth/login', 'POST /api/auth/logout', 'POST /api/handoff', 'POST /api/handoff/peek', 'POST /api/handoff/claim', 'GET /api/push/key', 'GET /api/push/message', 'GET /api/sources/passages']);
+const PUBLIC = new Set(['GET /api/health', 'GET /api/version', 'GET /api/global', 'GET /api/changes', 'GET /api/move', 'POST /api/auth/register', 'POST /api/auth/login', 'POST /api/auth/logout', 'POST /api/handoff', 'POST /api/handoff/peek', 'POST /api/handoff/claim', 'GET /api/push/key', 'GET /api/push/message', 'GET /api/sources/passages',
+  // Publiques par conception (worker.js) : état du mode maintenance et « me prévenir » (limité à 20 par heure et par adresse),
+  // clé de site anti-robots (une clé de site est faite pour être lue par le navigateur ; le secret reste côté serveur).
+  'GET /api/maintenance/status', 'POST /api/maintenance/notify', 'GET /api/auth/captcha']);
 const GEMINI = 'AIza-cle-gemini-de-test-ne-doit-jamais-sortir';
 
 async function accounts(env, ...names) { const out = {}; for (const n of names) { const c = out[n] = new Client(env); c.userId = (await c.register(n)).data.user.id; } return out; }

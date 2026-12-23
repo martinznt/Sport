@@ -13,9 +13,21 @@ test.beforeEach(() => { ai.calls = 0; });
 const valid = (o = {}) => ({ status: 'ok', basis: 'app', sources: ['app/map'], reply: 'Le calendrier se trouve dans Accueil › Planning.', actions: [{ to: 'settings/help', label: 'Ouvrir l’aide' }], ...o });
 async function ask(page, question) {
   await go(page, 'home/dash', '[data-act=coachOpen]'); await page.locator('[data-act=coachOpen]').first().click();
+  const n0 = await page.locator('#chatlog .msg.assistant').count();
   await page.fill('#sheet input[name=q]', question); await page.click('#sheet form[data-submit=chatSend] button[type=submit]');
   await expect(page.locator('#chatlog .msg.assistant:not(.typing)').last()).toBeVisible({ timeout: 15000 });
-  return page.locator('#chatlog .msg.assistant').last();
+  // Décision de Martin (16/12, N2) : quand l'aide de l'app connaît la réponse, elle répond d'abord, sans IA, et propose
+  // « Demander quand même à l'assistant IA » ; l'IA n'est appelée qu'après ce toucher. Sinon, la question part à l'IA.
+  await page.waitForFunction(async () => !(await import('/state.js')).S.chatBusy);
+  const again = page.locator('#chatlog [data-act=chatAskAI]');
+  if (await again.count()) {
+    expect(ai.calls, 'aucun appel à l’IA avant de le demander').toBe(0);
+    const n = await page.locator('#chatlog .msg.assistant').count(); await again.last().click();
+    await expect.poll(() => page.locator('#chatlog .msg.assistant:not(.typing)').count(), { timeout: 15000 }).toBeGreaterThan(n);
+    await page.waitForFunction(async () => !(await import('/state.js')).S.chatBusy);
+    return page.locator('#chatlog .msg.assistant').nth(n); // la réponse de l'IA (ou son message d'erreur)
+  }
+  return page.locator('#chatlog .msg.assistant').nth(n0);
 }
 const counts = (page) => page.evaluate(async () => { const { S } = await import('/state.js'); return { seances: S.seances.items.length, history: S.history.length, events: S.events.length }; });
 

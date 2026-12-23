@@ -41,7 +41,8 @@ async function plan(p, date) {
 
 test('A01 navigation principale, retour, rechargement et tactile', async ({ page, hasTouch, audit }) => {
   for (const id of ['library', 'progress', 'profile', 'settings', 'home']) {
-    const b = page.locator('nav.tabs [data-id=' + id + ']'); if (hasTouch) await b.tap(); else await b.click();
+    // 8.59.0 : Paramètres = bouton ⚙ de l'en-tête (même action que les onglets).
+    const b = page.locator('[data-act=tab][data-id=' + id + ']').first(); if (hasTouch) await b.tap(); else await b.click();
     await expect.poll(() => page.evaluate(async () => (await import('/state.js')).S.tab)).toBe(id); await noOverflow(page);
   }
   await page.goBack(); await expect(page).toHaveURL(/#\/settings/); await page.reload(); await loaded(page); await expect(page).toHaveURL(/#\/settings/);
@@ -236,6 +237,9 @@ test('A37 IA non configurée : erreur honnête, aucune action ni enregistrement'
   expect(await page.evaluate(async () => (await import('/state.js')).S.history.length)).toBe(0); await page.reload(); await loaded(page); await page.locator('[data-act=coachOpen]').first().click(); await expect(page.locator('#chatlog')).toContainText(/non activé|indisponible|pas activé/);
 });
 test('A38 Organiser : éditeur, aperçu, enregistrement et persistance sur cinq rubriques', async ({ page }) => {
+  // Le bouton ✏️ « Organiser » en haut des pages n'est plus montré d'office : on l'active dans Affichage › Organiser mes écrans.
+  await go(page, 'settings/dLayout', 'input[name=showLayEdit]'); await page.check('input[name=showLayEdit]');
+  await expect.poll(() => page.evaluate(async () => !!(await import('/state.js')).S.settings.showLayEdit)).toBe(true);
   for (const route of ['home/dash', 'library/seances', 'profile/perfs', 'progress/journal', 'settings/notifs']) {
     await go(page, route, '[data-act=layEdit]'); await page.click('[data-act=layEdit]'); await expect(page.locator('[data-act=layPreview]')).toBeVisible(); await page.locator('[data-act=layAs][data-v=off]').first().click(); await page.click('[data-act=layPreview]'); await expect(page.locator('[data-act=layBack]')).toBeVisible(); await page.click('[data-act=laySave]'); await confirm(page); await synced(page); await expect(page.locator('[data-act=layBack]')).toHaveCount(0); await page.reload(); await loaded(page); await noOverflow(page);
   }
