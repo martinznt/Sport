@@ -918,3 +918,8 @@ html[data-help=none] .help-bubble,html[data-help=none] .help-bubble-text{display
 .plan-link{appearance:none;background:none;border:0;color:var(--accent);text-align:left;padding:6px 0;min-height:var(--tap);cursor:pointer;text-decoration:underline}
 .plan-panel{border-top:1px solid var(--line);padding-top:10px;min-width:0}
 @media (min-width:900px){.plan-body{grid-template-columns:minmax(0,1fr) 340px;align-items:start}.plan-panel{border-top:0;padding-top:0}}
+
+/* 23/12 — bouton ✏️ « Modifier le site » flottant (administrateurs), au-dessus de la barre du bas et de la séance en cours. */
+#editfab{position:fixed;right:8px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:16;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:0;box-shadow:0 3px 10px #0005;cursor:pointer;opacity:.92}
+#editfab::before{content:'✏️';font-size:1.25rem;line-height:44px}
+#editfab:active{transform:scale(.97)}
