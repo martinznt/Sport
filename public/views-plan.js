@@ -102,7 +102,7 @@ function tableView(nodes, p) {
   const steps = p.parcours ? PARCOURS.find((x) => x.id === p.parcours)?.pas || [] : [];
   const edges = nodes.filter((n) => n.parent && pos.has(n.parent)).map((n) => { const a = pos.get(n.parent), q = pos.get(n.id); return `M${a.x + 13} ${a.y + NODE_H} V${q.y + NODE_H / 2} H${q.x}`; });
   const f = p.filter;
-  return h`<div class="plan-stage" tabindex="0" data-plan-stage aria-label="Plan du site. Fais défiler pour te déplacer, touche une fiche pour la choisir.">
+  return h`<div class="plan-stage" tabindex="0" data-plan-stage data-zoom="${p.zoom.toFixed(2)}" aria-label="Plan du site. Fais défiler pour te déplacer, touche une fiche pour la choisir.">
     <div class="plan-world" style="width:${maxX + 40}px;height:${maxY + 40}px;transform:scale(${p.zoom});transform-origin:0 0">
       <svg class="plan-edges" width="${maxX + 40}" height="${maxY + 40}" aria-hidden="true"><path d="${edges.join(' ')}"/></svg>
       ${nodes.map((n) => { const q = pos.get(n.id), si = steps.indexOf(n.id), hit = f && matches(n, f); const dim = (f && !hit) || (p.parcours && si < 0);
@@ -176,6 +176,32 @@ export function vPlan() {
     <div class="row wrapf">${PLAN_ETATS.map(([k, t]) => h`<span class="plan-chip e-${k}">${t} : ${c[k]}</span>`)}</div>
     <div class="plan-body">${p.mode === 'liste' ? listView(nodes, p) : tableView(nodes, p)}<aside class="plan-panel stack" aria-live="polite">${panel(sel, nodes, p)}</aside></div>
   </section>`;
+}
+
+/** Une idée (commentaire) devient en un clic une carte « proposition » du Plan, rangée dans la page concernée. */
+ACT.editCommentToPlan = async (el) => {
+  const c = (S.admin.edit?.list || []).find((x) => x.id === el.dataset.id); if (!c) return;
+  const p = P();
+  if (!p.loaded) { await load(); if (!p.loaded) { toast('Plan non disponible : réessaie.', 4000, 'bad'); return; } }
+  const titre = c.note.replace(/\s+/g, ' ').slice(0, 70), pageId = planIdOfKey(c.page);
+  if (p.overlay.added.some((a) => a.note === c.note && a.parent === (pageId || null))) { toast('Cette idée est déjà dans le Plan.', 3000); return; }
+  const id = newPlanId();
+  mutate((o) => o.added.push(pageId ? { id, kind: 'fonction', parent: pageId, titre, note: c.note, etat: 'proposition' } : { id, kind: 'rubrique', parent: null, titre, note: c.note, etat: 'proposition' }), `Idée ajoutée : « ${titre} »`);
+  closeSheet(); toast('Carte ajoutée au Plan (état : proposition).', 3500);
+};
+
+/* Téléphone : zoom à deux doigts sur le tableau. */
+{
+  let start = null;
+  const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  const setZoom = (z) => {
+    const p = P(); p.zoom = clamp(z, 0.3, 2);
+    const w = document.querySelector('.plan-world'); if (w) w.style.transform = `scale(${p.zoom})`;
+    const st = document.querySelector('[data-plan-stage]'); if (st) st.dataset.zoom = p.zoom.toFixed(2);
+  };
+  document.addEventListener('touchstart', (e) => { if (e.touches.length === 2 && e.target.closest?.('[data-plan-stage]')) start = { d: dist(e.touches), z: P().zoom }; }, { passive: true });
+  document.addEventListener('touchmove', (e) => { if (start && e.touches.length === 2) { e.preventDefault(); setZoom(start.z * dist(e.touches) / start.d); } }, { passive: false });
+  document.addEventListener('touchend', (e) => { if (e.touches.length < 2) start = null; }, { passive: true });
 }
 
 /** Depuis le bouton ✏️ d'une page : ouvre le plan sur la fiche de cette page. */

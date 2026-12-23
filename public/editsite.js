@@ -78,7 +78,8 @@ function menu() {
   const canLay = !inPlayer && !!FEATURES[S.tab] && key !== 'seance';
   return h`<div class="stack" data-edit-menu><h2 style="margin:0">✏️ Modifier le site</h2>
     <p class="small muted">Page : <b>${pageLabel(key)}</b>. Ici, rien ne change tant que tu n’as pas enregistré.</p>
-    <button class="btn pri" data-act="editCommentNew">💬 Ajouter un commentaire sur cette page</button>
+    <form data-submit="editQuick" class="row" data-edit-quick><input class="input grow" name="note" maxlength="${COMMENT_LIMITS.note}" placeholder="Une idée sur cette page…" aria-label="Une idée sur cette page" required><button class="btn pri">💡 Noter</button></form>
+    <button class="btn" data-act="editCommentNew">💬 Ajouter un commentaire détaillé</button>
     <button class="btn" data-act="editCommentsOpen">📋 Mes commentaires${n ? ` sur cette page (${n})` : ''}</button>
     <button class="btn" data-act="textModeHere">✏️ Modifier les textes de cette page</button>
     ${canLay ? h`<button class="btn" data-act="editLayoutHere">🧩 Modifier la mise en page de cette page</button>` : ''}
@@ -101,20 +102,31 @@ function form() {
     <div class="grid2"><button class="btn pri">Enregistrer</button><button type="button" class="btn" data-act="closeSheet">Annuler</button></div></form>`;
 }
 ACT.editCommentNew = () => { E().page = currentPageKey(); openSheet(form()); };
+async function addComment(note, tag, element, page) {
+  const e = E(), before = e.list;
+  await loadComments();
+  e.list = [...e.list, { id: newCommentId(), page: page || currentPageKey(), tag, statut: 'ouvert', element, note, at: new Date().toISOString() }];
+  if (await saveComments()) return true;
+  e.list = before; return false;
+}
 SUBMIT.editCommentSave = async (f) => {
   const e = E(), d = new FormData(f), note = String(d.get('note') || '').trim();
   if (!note) return;
-  const before = e.list;
-  e.list = [...e.list, { id: newCommentId(), page: e.page || currentPageKey(), tag: String(d.get('tag') || 'idee'), statut: 'ouvert', element: String(d.get('element') || ''), note, at: new Date().toISOString() }];
-  if (await saveComments()) { closeSheet(); toast('Commentaire enregistré'); } else e.list = before;
+  if (await addComment(note, String(d.get('tag') || 'idee'), String(d.get('element') || ''), e.page || currentPageKey())) { closeSheet(); toast('Commentaire enregistré'); }
+};
+/* Une idée en deux touches : ✏️, puis écrire et « Noter ». */
+SUBMIT.editQuick = async (f) => {
+  const note = String(new FormData(f).get('note') || '').trim();
+  if (!note) return;
+  if (await addComment(note, 'idee', '', currentPageKey())) { closeSheet(); toast('Idée notée sur cette page'); }
 };
 function listSheet(all) {
-  const e = E(), key = e.page || currentPageKey(), rows = all ? e.list : e.list.filter((c) => c.page === key);
+  const e = E(), key = e.page || currentPageKey(), rows = all ? e.list.slice().sort((a, b) => pageLabel(a.page).localeCompare(pageLabel(b.page), 'fr') || (a.at < b.at ? -1 : 1)) : e.list.filter((c) => c.page === key);
   return h`<div class="stack" data-edit-comments><h2 style="margin:0">📋 ${all ? 'Tous mes commentaires' : 'Commentaires de cette page'}</h2>
     ${e.error ? h`<p class="err small">${e.error}</p>` : ''}
     ${rows.length ? rows.map((c) => h`<div class="card flat stack" data-comment="${c.id}"><div class="row between wrapf"><b class="small">${TAG[c.tag]} · ${STATUT[c.statut]}</b>${all ? h`<span class="tiny muted">${pageLabel(c.page)}</span>` : ''}</div>
         ${c.element ? h`<p class="tiny muted">${c.element}</p>` : ''}<p class="small">${c.note}</p>
-        <div class="row wrapf"><button class="btn sm" data-act="editCommentToggle" data-id="${c.id}">${c.statut === 'traite' ? '↩️ Rouvrir' : '✅ C’est traité'}</button><button class="btn sm danger" data-act="editCommentDelete" data-id="${c.id}">🗑️ Supprimer</button></div></div>`) : h`<p class="small muted">Aucun commentaire${all ? '' : ' sur cette page'} pour l’instant.</p>`}
+        <div class="row wrapf"><button class="btn sm" data-act="editCommentToggle" data-id="${c.id}">${c.statut === 'traite' ? '↩️ Rouvrir' : '✅ C’est traité'}</button><button class="btn sm" data-act="editCommentToPlan" data-id="${c.id}">🗺️ En faire une carte du Plan</button><button class="btn sm danger" data-act="editCommentDelete" data-id="${c.id}">🗑️ Supprimer</button></div></div>`) : h`<p class="small muted">Aucun commentaire${all ? '' : ' sur cette page'} pour l’instant.</p>`}
     <div class="row wrapf"><button class="btn" data-act="editCommentsCopy">📋 Copier tout pour Claude</button>${all ? h`<button class="btn" data-act="editCommentsOpen">Cette page seulement</button>` : h`<button class="btn" data-act="editCommentsAll">Toutes les pages</button>`}<button class="btn ghost" data-act="closeSheet">Fermer</button></div></div>`;
 }
 ACT.editCommentsOpen = async () => { E().page = currentPageKey(); await loadComments(); openSheet(listSheet(false)); };

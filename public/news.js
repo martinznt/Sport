@@ -337,6 +337,9 @@ export const NEWS = [
   { v:'8.60.0', pour: 'admin', date:'2026-12-23', title:'Le numéro de version s’affiche dans les mises à jour', why:'Le bandeau de mise à jour, « Quoi de neuf ? » et la page des nouveautés montrent le numéro de version. La page « Mises en ligne » donne les liens GitHub vers les demandes et les tests.', steps:[
     ['','','','🔢 Numéro de version','Chaque mise à jour affiche maintenant son numéro, par exemple « version 8.60.0 ».'],
   ] },
+  { v:'8.63.0', pour: 'admin', date:'2026-12-23', title:'Modifier le site : idées en deux touches et plan sur téléphone', why:'Une idée se note en deux touches depuis ✏️ et devient une carte du Plan ; sur téléphone la fiche du plan reste en bas et le tableau se zoome à deux doigts.', steps:[
+    ['','','','💡 Idée en deux touches','Touche ✏️, écris ton idée et « Noter ». Dans « Mes commentaires », « En faire une carte du Plan » l’ajoute au Plan.'],
+  ] },
 ];
 
 // Ordre croissant des versions : « la plus récente » et « la dernière version » en dépendent.
