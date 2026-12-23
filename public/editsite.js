@@ -62,7 +62,8 @@ addEventListener('online', () => { const l = readLocal(); if (l?.pending && isAd
 
 /* ───────── Site admin (Martin, 23/12) ─────────
    Un bouton des Paramètres fait entrer dans le « site admin » : le site tel que le voit un nouveau compte (apparence, mise en page et niveau
-   d'aide par défaut), avec une barre en haut de chaque page : ✕ Quitter (ou ← Plan quand on vient du Plan), 🗺️ et ✏️ Modifier. */
+   d'aide par défaut), avec deux boutons dans la barre du haut, jamais par-dessus la page : ✕ quitter (ou ← quand on vient du Plan) et ✏️ modifier.
+   Pendant une séance, le ✏️ est avec les outils du haut de l'écran (player.js). */
 const FROM_PLAN = 'sea:site-admin-plan';
 const fromPlan = () => { try { return sessionStorage.getItem(FROM_PLAN) === '1'; } catch { return false; } };
 const setFromPlan = (on) => { try { if (on) sessionStorage.setItem(FROM_PLAN, '1'); else sessionStorage.removeItem(FROM_PLAN); } catch { /* ignore */ } };
@@ -77,20 +78,18 @@ export function syncSiteView() {
 export function adminBar() {
   if (!adminSite()) return '';
   const onPlan = S.tab === 'settings' && S.sub.settings === 'plan', busy = S.textMode || S.lay;
-  return h`<div id="adminbar" class="wrap" role="region" aria-label="Site admin">
-    ${fromPlan() && !onPlan ? h`<button class="btn sm" data-act="sitePlanBack">← Plan</button>` : h`<button class="btn sm" data-act="siteLeave">✕ Quitter</button>`}
-    <span class="ab-t"><b>Site admin</b><small>réglages par défaut</small></span>
-    ${onPlan ? '' : h`<button class="btn sm" data-act="editPlanOpen" aria-label="Voir cette page dans le Plan du site">🗺️</button>`}
-    ${busy ? '' : h`<button class="btn pri sm" data-act="editMenu">✏️ Modifier</button>`}</div>`;
+  return h`<span id="adminbar" role="group" aria-label="Site admin">
+    ${fromPlan() && !onPlan ? h`<button class="ab" data-act="sitePlanBack" aria-label="Revenir au Plan du site" title="Revenir au Plan">←</button>` : h`<button class="ab" data-act="siteLeave" aria-label="Quitter le site admin" title="Quitter le site admin">✕</button>`}
+    ${busy ? '' : h`<button class="ab pen" data-act="editMenu" aria-label="Modifier cette page : commentaire, textes, mise en page" title="Modifier cette page">✏️</button>`}</span>`;
 }
-ACT.siteEnter = () => { if (!isAdmin()) return; setAdminSite(true); setFromPlan(false); closeSheet(); go('home', 'dash'); render(); toast('Site admin : touche ✏️ Modifier, en haut de chaque page.', 4000); };
+ACT.siteEnter = () => { if (!isAdmin()) return; setAdminSite(true); setFromPlan(false); closeSheet(); go('home', 'dash'); render(); toast('Site admin : ✏️ en haut pour modifier la page, ✕ pour quitter.', 4000); };
 ACT.siteLeave = async () => {
   if (S.lay && !(await ask('Quitter le site admin ?', { ok: 'Quitter', detail: 'La mise en page en cours de modification sera perdue.' }))) return;
   if (S.lay) S.lay = null;
   if (S.textMode) ACT.textModeOff();
   setAdminSite(false); setFromPlan(false); closeSheet(); go('settings', 'main'); render(); toast('Tu as retrouvé tes propres réglages.');
 };
-/** Depuis le Plan : ouvrir la vraie page dans le site admin, avec « ← Plan » en haut à gauche. */
+/** Depuis le Plan : ouvrir la vraie page dans le site admin, avec la flèche ← en haut à gauche. */
 export function enterPage(key, route) {
   if (!isAdmin()) return;
   let to = route;
@@ -105,19 +104,6 @@ ACT.sitePlanBack = async () => {
   if (S.textMode) ACT.textModeOff();
   setFromPlan(false); closeSheet(); go('settings', 'plan'); render();
 };
-
-/* Pendant une séance, l'écran couvre la barre du haut : le même crayon est alors un bouton rond. */
-function syncFab() {
-  const fab = document.getElementById('editfab');
-  const show = adminSite() && !S.textMode && !!document.getElementById('player')?.classList.contains('open') && !document.getElementById('picker');
-  if (!show) { fab?.remove(); return; }
-  if (fab) return;
-  const b = document.createElement('button');
-  b.id = 'editfab'; b.type = 'button'; b.dataset.act = 'editMenu'; b.setAttribute('aria-label', 'Modifier le site : commentaire, textes');
-  b.title = 'Modifier le site';
-  document.body.appendChild(b);
-}
-setInterval(syncFab, 700); addEventListener('hashchange', syncFab); syncFab();
 
 /* ───────── Menu ───────── */
 function menu() {
@@ -136,7 +122,7 @@ function menu() {
     <button class="btn ghost" data-act="closeSheet">Fermer</button></div>`;
 }
 ACT.editMenu = () => { loadComments(); openSheet(menu()); };
-ACT.textModeHere = () => { closeSheet(); ACT.textModeOn({ dataset: { here: '1' } }); syncFab(); if (!document.getElementById('player')?.classList.contains('open')) render(); }; // séance en cours : elle continue, les touchers réécrivent seulement
+ACT.textModeHere = () => { closeSheet(); ACT.textModeOn({ dataset: { here: '1' } }); if (!document.getElementById('player')?.classList.contains('open')) render(); }; // séance en cours : elle continue, les touchers réécrivent seulement
 ACT.editLayoutHere = () => { closeSheet(); ACT.layEdit(); };
 
 /* ───────── Commentaires ───────── */

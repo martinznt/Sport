@@ -30,7 +30,11 @@ jobs:
     steps:
       - id: h
         run: |
-          if [ "${{ github.event_name }}" != "schedule" ] || [ "$(TZ=Europe/Paris date +%H)" = "03" ]; then echo "go=oui" >> "$GITHUB_OUTPUT"; else echo "go=non" >> "$GITHUB_OUTPUT"; fi
+          # 8.59.0 : GitHub lance les tâches de nuit avec du retard (souvent plusieurs heures) : l'heure réelle n'était
+          # jamais « 03 » et l'audit ne tournait plus. On garde le lancement prévu pour 3 h à Paris selon l'heure d'hiver
+          # (UTC+1 → « 0 2 ») ou d'été (UTC+2 → « 0 1 »), quel que soit son retard.
+          z="$(TZ=Europe/Paris date +%z)"; s="${{ github.event.schedule }}"
+          if [ "${{ github.event_name }}" != "schedule" ] || { [ "$s" = "0 2 * * *" ] && [ "$z" = "+0100" ]; } || { [ "$s" = "0 1 * * *" ] && [ "$z" = "+0200" ]; }; then echo "go=oui" >> "$GITHUB_OUTPUT"; else echo "go=non" >> "$GITHUB_OUTPUT"; fi
 
   parcours:
     needs: porte

@@ -21,10 +21,14 @@ try {
   await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: srv.base }).catch(() => {});
   page.on('pageerror', (e) => errors.push(e.message));
   await login(page, 'ChefEdit');
-  const fab = () => page.locator('#editfab');
+  const fab = () => page.locator('#player.open .ptools [data-act=editMenu], body:not(:has(#player.open)) #adminbar [data-act=editMenu]'); // barre du haut, ou outils du haut pendant la séance
+  const enter = async () => { await page.evaluate(() => { location.hash = '#/settings/main'; }); await page.click('[data-act=siteEnter]'); await page.waitForSelector('#adminbar'); };
+  await step('hors du site admin : aucun crayon ; « Entrer dans le site admin » l’affiche', async () => {
+    await page.waitForTimeout(1000); assert.equal(await page.locator('#editfab, #adminbar').count(), 0); await enter();
+  });
   await step('le bouton ✏️ est sur l’accueil, Progrès, Séances et Profil, sans déborder', async () => {
     for (const h of ['#/home/dash', '#/progress/summary', '#/library/home', '#/profile/phases']) {
-      await page.evaluate((x) => { location.hash = x; }, h); await page.waitForSelector('#editfab');
+      await page.evaluate((x) => { location.hash = x; }, h); await page.waitForSelector('#adminbar [data-act=editMenu]');
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 360), h);
       const b = await fab().boundingBox(); assert.ok(b.x >= 0 && b.x + b.width <= 360 && b.height >= 40, `${h} : bouton visible et assez grand`);
     }
@@ -55,11 +59,11 @@ try {
   });
   await step('la fiche d’une séance et la séance en cours ont aussi le bouton, et le commentaire s’y range', async () => {
     const id = await page.evaluate(async () => { const { saveSeance } = await import('/state.js'); const { normalizeSession } = await import('/shared.js'); const s = saveSeance(normalizeSession({ id: 'sx-edit-1', name: 'Séance test', emoji: '🏋️', exercises: [{ name: 'Squat', mode: 'reps', sets: 3, repsMin: 8, repsMax: 8 }] })); return s.id; });
-    await page.evaluate((x) => { location.hash = `#/library/seance/${x}`; }, id); await page.waitForSelector('#editfab');
+    await page.evaluate((x) => { location.hash = `#/library/seance/${x}`; }, id); await page.waitForSelector('#adminbar [data-act=editMenu]');
     await fab().click(); await page.waitForSelector('[data-edit-menu]');
     assert.match(await page.locator('[data-edit-menu]').innerText(), /Une séance \(fiche\)/); assert.doesNotMatch(await page.locator('[data-edit-menu]').innerText(), /mise en page/);
     await page.click('[data-act=closeSheet] >> nth=-1'); await page.waitForFunction(() => !document.querySelector('#sheet.open'));
-    await page.click('#main [data-act=play]'); await page.waitForSelector('#player.open'); await page.waitForSelector('#editfab');
+    await page.click('#main [data-act=play]'); await page.waitForSelector('#player.open'); await page.waitForSelector('#player .ptools [data-act=editMenu]');
     await fab().click(); await page.waitForSelector('[data-edit-menu]'); assert.match(await page.locator('[data-edit-menu]').innerText(), /Séance en cours/);
     await page.click('[data-act=editCommentNew]'); await page.fill('textarea[name=note]', 'Mettre le minuteur plus gros'); await page.click('form[data-submit=editCommentSave] .btn.pri');
     await page.waitForFunction(() => !document.querySelector('#sheet.open'));
@@ -67,19 +71,22 @@ try {
     assert.equal(mine.at(-1).page, 'player');
   });
   await step('le Plan du site montre le commentaire sur la fiche « Séance en cours »', async () => {
-    await fab().click(); await page.click('[data-act=editPlanOpen]');
+    // Le Plan s'ouvrirait derrière l'écran de séance : le menu ne le propose donc pas ici, et la séance n'est pas perdue.
+    await fab().click(); await page.waitForSelector('[data-edit-menu]'); assert.equal(await page.locator('[data-edit-menu] [data-act=editPlanOpen]').count(), 0);
+    await page.click('[data-act=closeSheet] >> nth=-1'); assert.equal(await page.locator('#player.open').count(), 1, 'la séance en cours n’est pas perdue');
+    await page.evaluate(async () => { const { S } = await import('/state.js'); document.getElementById('player').classList.remove('open'); S.player = null; document.body.classList.remove('noscroll'); location.hash = '#/settings/plan'; });
+    await page.waitForSelector('[data-plan-list]'); await page.evaluate(() => [...document.querySelectorAll('.plan-row')].find((b) => /Séance en cours/.test(b.textContent)).click());
     await page.waitForSelector('[data-plan] [data-plan-comments]'); assert.match(await page.locator('[data-plan-comments]').innerText(), /minuteur plus gros/);
-    assert.equal(await page.locator('#player.open').count(), 1, 'la séance en cours n’est pas perdue');
   });
   await step('« Modifier les textes de cette page » reste sur la page (pas de retour à l’accueil)', async () => {
     await page.evaluate(async () => { const { S } = await import('/state.js'); document.getElementById('player').classList.remove('open'); S.player = null; document.body.classList.remove('noscroll'); location.hash = '#/progress/summary'; });
-    await page.waitForSelector('#editfab'); await fab().click(); await page.click('[data-act=textModeHere]');
+    await page.waitForSelector('#adminbar [data-act=editMenu]'); await fab().click(); await page.click('[data-act=textModeHere]');
     await page.waitForSelector('#textbar'); assert.match(await page.evaluate(() => location.hash), /#\/progress\/summary/);
-    await page.click('[data-act=textModeOff]'); await page.waitForSelector('#editfab');
+    await page.click('[data-act=textModeOff]'); await page.waitForSelector('#adminbar [data-act=editMenu]');
   });
   await step('hors connexion : le commentaire reste sur l’appareil, puis part au retour du réseau', async () => {
     await page.evaluate(() => { location.hash = '#/home/dash'; });
-    await page.waitForSelector('#editfab'); await fab().click(); await page.click('[data-act=editCommentNew]'); await page.waitForSelector('form[data-submit=editCommentSave]');
+    await page.waitForSelector('#adminbar [data-act=editMenu]'); await fab().click(); await page.click('[data-act=editCommentNew]'); await page.waitForSelector('form[data-submit=editCommentSave]');
     await ctx.setOffline(true);
     await page.fill('textarea[name=note]', 'Écrit sans réseau'); await page.click('form[data-submit=editCommentSave] .btn.pri');
     await page.waitForFunction(() => !document.querySelector('#sheet.open'));
@@ -105,7 +112,8 @@ try {
   await step('un membre ordinaire n’a jamais le bouton ni la route des commentaires', async () => {
     const c2 = await browser.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block' }), p2 = await c2.newPage();
     await login(p2, 'MembreEdit'); await p2.waitForTimeout(1500);
-    assert.equal(await p2.locator('#editfab').count(), 0);
+    await p2.evaluate(() => { sessionStorage.setItem('sea:site-admin', 'x'); location.hash = '#/settings/main'; }); await p2.waitForSelector('.setmain');
+    assert.equal(await p2.locator('#editfab, #adminbar, [data-act=siteEnter]').count(), 0);
     assert.equal(await p2.evaluate(async () => (await fetch('/api/admin/comments')).status), 403);
     await c2.close();
   });

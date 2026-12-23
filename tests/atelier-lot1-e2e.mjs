@@ -19,20 +19,21 @@ try {
   const ctx = await browser.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block', hasTouch: true }), page = await ctx.newPage(), errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await login(page, 'ChefEdit');
+  await page.evaluate(() => { location.hash = '#/settings/main'; }); await page.click('[data-act=siteEnter]'); await page.waitForSelector('#adminbar');
   await step('une idée en deux touches : ✏️ puis écrire et « Noter »', async () => {
-    await page.evaluate(() => { location.hash = '#/progress/summary'; }); await page.locator('#editfab').click(); await page.waitForSelector('[data-edit-quick]');
+    await page.evaluate(() => { location.hash = '#/progress/summary'; }); await page.locator('#adminbar [data-act=editMenu]').click(); await page.waitForSelector('[data-edit-quick]');
     await page.fill('[data-edit-quick] input[name=note]', 'Voir mes records sur une seule ligne'); await page.click('[data-edit-quick] .btn.pri');
     await page.waitForFunction(() => !document.querySelector('#sheet.open'));
     const list = (await admin.get('/api/admin/comments')).data.comments.list;
     assert.equal(list.length, 1); assert.equal(list[0].tag, 'idee'); assert.equal(list[0].page, '#/progress/summary'); assert.match(list[0].note, /records/);
   });
   await step('« Toutes les pages » : « En faire une carte du Plan » ajoute une proposition rangée dans la bonne page, une seule fois', async () => {
-    await page.locator('#editfab').click(); await page.click('[data-act=editCommentsOpen]'); await page.click('[data-act=editCommentsAll]'); await page.waitForSelector('[data-edit-comments] [data-comment]');
+    await page.locator('#adminbar [data-act=editMenu]').click(); await page.click('[data-act=editCommentsOpen]'); await page.click('[data-act=editCommentsAll]'); await page.waitForSelector('[data-edit-comments] [data-comment]');
     await page.click('[data-act=editCommentToPlan]');
     for (let i = 0; i < 40 && (await admin.get('/api/admin/plan')).data.overlay.added.length < 1; i++) await page.waitForTimeout(250);
     const a = (await admin.get('/api/admin/plan')).data.overlay.added[0];
     assert.equal(a.etat, 'proposition'); assert.match(a.note, /records/); assert.match(a.parent || '', /^P-\d+$/, 'rangée dans la page Progrès');
-    await page.locator('#editfab').click(); await page.click('[data-act=editCommentsOpen]'); await page.click('[data-act=editCommentsAll]'); await page.click('[data-act=editCommentToPlan]'); await page.waitForTimeout(600);
+    await page.locator('#adminbar [data-act=editMenu]').click(); await page.click('[data-act=editCommentsOpen]'); await page.click('[data-act=editCommentsAll]'); await page.click('[data-act=editCommentToPlan]'); await page.waitForTimeout(600);
     assert.equal((await admin.get('/api/admin/plan')).data.overlay.added.length, 1, 'pas de doublon');
   });
   await step('sur téléphone, la fiche choisie reste visible et ne cache pas les boutons du haut', async () => {

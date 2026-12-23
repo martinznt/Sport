@@ -919,18 +919,16 @@ html[data-help=none] .help-bubble,html[data-help=none] .help-bubble-text{display
 .plan-panel{border-top:1px solid var(--line);padding-top:10px;min-width:0}
 @media (min-width:900px){.plan-body{grid-template-columns:minmax(0,1fr) 340px;align-items:start}.plan-panel{border-top:0;padding-top:0}}
 
-/* 23/12 — bouton ✏️ « Modifier le site » flottant (administrateurs), au-dessus de la barre du bas et de la séance en cours. */
-#editfab{position:fixed;right:8px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:16;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:0;box-shadow:0 3px 10px #0005;cursor:pointer;opacity:.92}
-#editfab::before{content:'✏️';font-size:1.25rem;line-height:44px}
-#editfab:active{transform:scale(.97)}
-
 /* Plan sur téléphone : la fiche choisie reste visible en bas de l'écran pendant qu'on parcourt la liste (comme dans le Livre de recettes).
    Collante dans sa zone : elle ne recouvre jamais les boutons du haut (Annuler, Zoom, Copier…). */
 @media (max-width:899px){.plan.has-sel .plan-panel{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));max-height:42vh;overflow:auto;background:var(--card);border-top:2px solid var(--accent);padding:12px 14px;z-index:5;box-shadow:0 -6px 18px rgba(0,0,0,.35)}}
 [data-edit-quick] .grow{flex:1;min-width:0}
 
-/* Site admin : barre en haut de chaque page (dans l'en-tête, donc toujours visible). */
-#adminbar{display:flex;align-items:center;gap:8px;padding:6px 16px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--accent) 14%,var(--bg))}
-#adminbar .btn{flex:none;min-height:44px}#adminbar .ab-t{flex:1;min-width:0;display:grid;line-height:1.2;font-size:.85rem}#adminbar .ab-t small{color:var(--muted);font-size:.72rem}
-body.siteadmin .adm-toc{top:calc(116px + env(safe-area-inset-top))}body.siteadmin #textbar{top:calc(120px + env(safe-area-inset-top))}body.siteadmin .editdock.top{top:calc(118px + env(safe-area-inset-top))}
+/* Site admin : ✕ (ou ←) et ✏️ dans la barre du haut ; rien ne flotte sur la page. Le trait de couleur sous la barre rappelle le mode. */
+#adminbar{display:flex;gap:4px;flex:none;margin-right:6px}
+#adminbar .ab{width:40px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:1.1rem;font-weight:700;padding:0;cursor:pointer}#adminbar .ab.pen{border-color:var(--accent)}
+@media (max-width:380px){#adminbar{gap:2px;margin-right:2px}#adminbar .ab{width:36px}body.siteadmin header.top>.wrap{gap:2px}}
+body.siteadmin header.top{border-bottom:2px solid var(--accent)}
+/* Mode textes : la page descend sous le bandeau, qui ne cache donc aucun texte. */
+body.textedit #main{padding-top:92px}body.textedit:has(#player.open) #textbar{top:calc(8px + env(safe-area-inset-top))}body.textedit #player.open{padding-top:calc(92px + env(safe-area-inset-top))}
 .plan-line{display:flex;gap:6px;align-items:stretch}.plan-line .plan-row{flex:1;min-width:0}.plan-enter{flex:none;min-width:44px}

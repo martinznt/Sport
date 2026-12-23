@@ -39,7 +39,7 @@ test('R03 mot de passe : ancien faux refusé ; changé → l’autre appareil es
   const other = await browser.newContext({ serviceWorkers: 'block' }), phone = await other.newPage();
   await other.addCookies([{ name: 'session', value: (await (async () => { const { Client } = await import('../helpers.mjs'); const c = new Client(audit.env); await c.post('/api/auth/login', { username: 'AuditAlice', password: PASSWORD }); return c.jar.session; })()), url: audit.srv.base }]);
   await phone.goto(audit.srv.base + '/'); await phone.waitForSelector('nav.tabs');
-  await go(page, 'settings/main', '[data-act=chpass]'); await page.click('[data-act=chpass]');
+  await go(page, 'settings/account', '[data-act=chpass]'); await page.click('[data-act=chpass]');
   await page.fill('#sheet [name=current]', 'pas-le-bon'); await page.fill('#sheet [name=next]', 'nouveaumotdepasse2'); await page.click('#sheet form[data-submit=chpass] button[type=submit]');
   await expect(page.locator('#toast')).toContainText(/incorrect|actuel/i);
   await page.fill('#sheet [name=current]', PASSWORD); await page.fill('#sheet [name=next]', 'nouveaumotdepasse2'); await page.click('#sheet form[data-submit=chpass] button[type=submit]');
@@ -54,7 +54,7 @@ test('R03 mot de passe : ancien faux refusé ; changé → l’autre appareil es
 });
 
 test('R04 apparence : mode clair gardé au rechargement et retrouvé sur un autre appareil', async ({ page, browser, audit }) => {
-  await go(page, 'settings/display', '[data-act=appear][data-k=mode][data-v=light]'); await page.click('[data-act=appear][data-k=mode][data-v=light]');
+  await go(page, 'settings/dTheme', '[data-act=appear][data-k=mode][data-v=light]'); await page.click('[data-act=appear][data-k=mode][data-v=light]');
   await expect(page.locator('html')).toHaveAttribute('data-mode', 'light'); await synced(page);
   await page.reload(); await loaded(page); await expect(page.locator('html')).toHaveAttribute('data-mode', 'light');
   const other = await browser.newContext({ serviceWorkers: 'block' }), p2 = await other.newPage();

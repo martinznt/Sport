@@ -105,7 +105,7 @@ function tableView(nodes, p) {
   const steps = p.parcours ? PARCOURS.find((x) => x.id === p.parcours)?.pas || [] : [];
   const edges = nodes.filter((n) => n.parent && pos.has(n.parent)).map((n) => { const a = pos.get(n.parent), q = pos.get(n.id); return `M${a.x + 13} ${a.y + NODE_H} V${q.y + NODE_H / 2} H${q.x}`; });
   const f = p.filter;
-  return h`<div class="plan-stage${p.moveMode ? ' plan-moving' : ''}" tabindex="0" data-plan-stage data-zoom="${p.zoom.toFixed(2)}" aria-label="Plan du site. Fais défiler pour te déplacer, touche une fiche pour la choisir.">
+  return h`<div class="plan-stage${p.moveMode ? ' plan-moving' : ''}" tabindex="0" data-plan-stage data-scroll-x data-zoom="${p.zoom.toFixed(2)}" aria-label="Plan du site. Fais défiler pour te déplacer, touche une fiche pour la choisir.">
     <div class="plan-world" style="width:${maxX + 40}px;height:${maxY + 40}px;transform:scale(${p.zoom});transform-origin:0 0">
       <svg class="plan-edges" width="${maxX + 40}" height="${maxY + 40}" aria-hidden="true"><path d="${edges.join(' ')}"/></svg>
       ${nodes.map((n) => { const q = pos.get(n.id), si = steps.indexOf(n.id), hit = f && matches(n, f); const dim = (f && !hit) || (p.parcours && si < 0);

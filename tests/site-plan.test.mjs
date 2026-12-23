@@ -111,3 +111,7 @@ import { sanitizeOverlay as _san, emptyOverlay as _empty, comparePlans as _cmp, 
   if (JSON.stringify(_san(big)).length > _L.bytes + 5000) throw new Error('le plan avec copies reste sous la limite');
   console.log('plan : copies datées et comparaison OK');
 }
+// La zone qui se déroule doit être déclarée au contrôle des pages (tests/audit/fixtures.mjs ignore [data-scroll-x]).
+import { readFileSync as _rf } from 'node:fs';
+if (!/class="plan-stage[^>]*? data-plan-stage data-scroll-x /.test(_rf('public/views-plan.js', 'utf8'))) throw new Error('plan-stage sans data-scroll-x');
+console.log('plan : zone à défilement déclarée OK');

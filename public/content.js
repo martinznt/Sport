@@ -396,7 +396,7 @@ function textBar(on) {
 ACT.textModeOn = (el) => { if (!isAdmin()) return; S.textMode = true; closeSheet(); if (!el?.dataset?.here) go('home', 'dash'); textBar(true); toast('Touche un texte, n’importe où dans l’app'); };
 ACT.textModeOff = () => { S.textMode = false; textBar(false); if (document.getElementById('adminbar')) render(); toast('Mode textes terminé'); };
 document.addEventListener('click', (e) => {
-  if (!S.textMode || e.target.closest('#textbar, #adminbar, #sheet, #dialog, nav.tabs')) return;
+  if (!S.textMode || e.target.closest('#textbar, #adminbar, [data-act=editMenu], #sheet, #dialog, nav.tabs')) return;
   const node = textNodeIn(e.target.closest('button, a, label, h1, h2, h3, p, b, span, small, li, summary, div') || e.target); if (!node) return;
   e.preventDefault(); e.stopPropagation(); openTextEdit(node);
 }, true);

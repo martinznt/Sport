@@ -227,7 +227,7 @@ ACT.laySave = async () => {
     const page = S.lay.page, gl = globalLayout();
     try {
       await saveLayoutGlobal({ pages: { ...(gl.pages || {}), [page]: list }, off: { ...(gl.off || {}), [page]: list.filter((e) => e.as === 'off').map((e) => e.id) } });
-      const all = savedLayouts(); delete all[page]; store(all); // tu vois la même chose que tout le monde
+      if (!adminSite()) { const all = savedLayouts(); delete all[page]; store(all); } // tu vois la même chose que tout le monde (depuis le site admin, ta mise en page à toi reste)
       leaveLayout(); toast('Mise en page enregistrée pour tout le monde ✓');
     } catch (e) { toast(e.message, 4500, 'bad'); }
     return;

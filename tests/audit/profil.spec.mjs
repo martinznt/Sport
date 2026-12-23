@@ -8,10 +8,10 @@ test('P01 pesée complète 72,5 kg et 15 % de gras, taille 178 cm : IMC 22,9, ma
   await setInterface(page);
   // Saisie au clavier, virgule française comprise (« 72,5 », « 32,5 ») : c'est ce que tape une personne.
   const type = async (sel, text) => { await page.click(sel); await page.keyboard.type(text); };
-  await go(page, 'profile/body', '[data-act=measureAll]'); await page.click('[data-act=measureAll]'); await type('#sheet [name=taille_corps]', '178'); await type('#sheet [name=tour_bras]', '32,5'); await page.click('#sheet form[data-submit=bodySaveMany] button');
+  await go(page, 'profile/bMeasures', '[data-act=measureAll]'); /* 8.53.0 : Mon corps › Mes mesures */ await page.click('[data-act=measureAll]'); await type('#sheet [name=taille_corps]', '178'); await type('#sheet [name=tour_bras]', '32,5'); await page.click('#sheet form[data-submit=bodySaveMany] button');
   await page.click('[data-act=weighFull]'); await type('#sheet [name=body_weight]', '72,5'); await type('#sheet [name=masse_grasse]', '15'); await page.click('#sheet form[data-submit=bodySaveMany] button');
   await expect(page.locator('#toast')).toContainText('2 mesures enregistrées'); await synced(page); await page.reload(); await loaded(page);
-  await go(page, 'profile/body', '#main');
+  await go(page, 'profile/bMeasures', '#main'); // 8.53.0 : les calculs sont dans Mon corps › Mes mesures
   // 72,5 / 1,78² = 22,88 ; 72,5 × 0,85 = 61,625 ; 72,5 − 61,625 = 10,875 ; 61,625 / 1,78² = 19,449…
   const text = await page.locator('#main').innerText();
   for (const expected of ['IMC (indice de masse corporelle) : 22,9 (entre 18,5 et 25)', 'Masse maigre (calculée) : 61,6 kg', 'Masse grasse en kilos : 10,9 kg', 'Indice de masse maigre (FFMI) : 19,4']) expect.soft(text, expected).toContain(expected);
@@ -21,7 +21,7 @@ test('P01 pesée complète 72,5 kg et 15 % de gras, taille 178 cm : IMC 22,9, ma
 });
 
 test('P02 valeurs impossibles refusées avec un message clair, rien n’est enregistré', async ({ page }) => {
-  await setInterface(page); await go(page, 'profile/body', '[data-act=weighFull]');
+  await setInterface(page); await go(page, 'profile/bMeasures', '[data-act=weighFull]');
   for (const [field, value, message] of [['body_weight', '500', 'Poids entre 25 et 300 kg.'], ['masse_grasse', '95', 'Masse grasse entre 2 et 70 %.'], ['body_weight', '-3', 'Poids entre 25 et 300 kg.']]) {
     await page.click('[data-act=weighFull]'); await page.fill(`#sheet [name=${field}]`, value); await page.click('#sheet form[data-submit=bodySaveMany] button');
     await expect(page.locator('#toast')).toContainText(message); await page.evaluate(async () => (await import('/ui.js')).closeSheet());
@@ -40,7 +40,7 @@ test('P03 zones à ménager : doigts cochés → aucun exercice qui charge les d
     await page.waitForSelector('[data-act=genPlan]'); await page.click('[data-act=genPlan]'); await page.click('[data-act=genDo]'); await page.waitForSelector('#genresult');
     return page.evaluate(async () => { const { S } = await import('/state.js'), { LIBRARY } = await import('/library.js'); const risk = Object.fromEntries(LIBRARY.map((x) => [x.name.toLowerCase(), x.risk || ''])); const s = S.gen.result.session; return { names: s.exercises.map((e) => e.name), risky: s.exercises.filter((e) => risk[e.name.toLowerCase()] === 'finger').map((e) => e.name), explain: JSON.stringify(s.explain || {}) }; });
   };
-  await go(page, 'profile/prefs', 'form[data-submit=avoidSave] [name=fingers]'); await page.check('form[data-submit=avoidSave] [name=fingers]'); await page.click('form[data-submit=avoidSave] button[type=submit]'); await synced(page);
+  await go(page, 'profile/bPain', 'form[data-submit=avoidSave] [name=fingers]'); /* 8.53.0 : Mon corps › Douleurs à ménager */ await page.check('form[data-submit=avoidSave] [name=fingers]'); await page.click('form[data-submit=avoidSave] button[type=submit]'); await synced(page);
   await page.reload(); await loaded(page); expect(await page.evaluate(async () => (await import('/state.js')).S.settings.avoid?.fingers)).toBe(true);
   for (const activityId of ['climbing_boulder', 'conditioning']) {
     const r = await generate(activityId);

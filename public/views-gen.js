@@ -2,7 +2,7 @@
 // (objectifs, intentions du sport, forces, faiblesses, muscles, zones à ménager), tout en choix multiples.
 // On peut ajouter une intention / une force / une faiblesse en l'écrivant : l'assistant la relie aux bonnes capacités,
 // et on peut la proposer à tout le monde (les administrateurs reçoivent la proposition).
-import { h, goHint, raw, chip, openSheet, closeSheet, toast, skeleton } from './ui.js';
+import { h, goHint, raw, chip, chipGroups, openSheet, closeSheet, toast, skeleton } from './ui.js';
 import { S, accountToken, accountMatches, ACT, SUBMIT, CHG, ctx, render, putItem, api, ls, item } from './state.js';
 import { uid } from './shared.js';
 import { CAPACITIES, EQUIPMENT, ACTIVITIES } from './model.js';
@@ -41,6 +41,9 @@ function strengthsAndWeak(activityId) {
 
 const section = (key, title, count, body) => h`<details class="fold gsec" ${S.gen.open === key ? 'open' : ''}><summary data-act="gOpen" data-k="${key}"><span>${title}</span>${count ? h`<em>${count}</em>` : ''}</summary><div class="gsecb">${body}</div></details>`;
 const toggleChip = (on, label, act, v, extra = '') => chip(on, label, `data-act="${act}" data-v="${v}" ${extra}`);
+// 8.61.0 (rangement n° 2, §3.8) : listes longues en groupes de 7 au plus (ui.js › chipGroups).
+const chipGroupsG = (key, items, extra = '') => chipGroups(key, items, { extra, open: !!(S.gen.more || {})[key], toggle: `data-act="gMore" data-k="${key}"` });
+ACT.gMore = (el) => { const m = (S.gen.more ||= {}); m[el.dataset.k] = !m[el.dataset.k]; render(); };
 
 const DURS = [20, 30, 45, 60, 90, 120, 180];
 export const durLabel = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ' ' + String(m % 60).padStart(2, '0') : ''}`);
@@ -49,17 +52,18 @@ const savedFormats = () => parseFormats(item('config', 'formats')?.formats);
 function formatBox(g) {
   const saved = savedFormats(), parts = g.parts || null, total = totalMinutes(parts || []);
   return h`<span class="kicker">3 · Format de la séance</span>
-    <div class="chips">${chip(!parts, 'Automatique', 'data-act="gFmt" data-v=""')}${PRESETS.map(([id, name]) => chip(g.fmtId === id, name, `data-act="gFmt" data-v="${id}"`))}${saved.map((f) => chip(g.fmtId === f.id, '⭐ ' + f.name, `data-act="gFmt" data-v="${f.id}"`))}${chip(!!parts && g.fmtId === 'custom', '✏️ Je compose', 'data-act="gFmt" data-v="custom"')}</div>
+    <div class="chips" data-choice-group="format">${chip(!parts, 'Automatique', 'data-act="gFmt" data-v=""')}${PRESETS.map(([id, name]) => chip(g.fmtId === id, name, `data-act="gFmt" data-v="${id}"`))}${chip(!!parts && g.fmtId === 'custom', '✏️ Je compose', 'data-act="gFmt" data-v="custom"')}</div>
+    ${saved.length ? h`<span class="kicker">⭐ Mes formats gardés</span>${chipGroupsG('formats-gardes', saved.map((f) => [g.fmtId === f.id, chip(g.fmtId === f.id, '⭐ ' + f.name, `data-act="gFmt" data-v="${f.id}"`)]))}` : ''}
     ${!parts ? h`<p class="tiny muted">L’app répartit le temps : échauffement, corps de séance, retour au calme.</p>` : h`<div class="card flat parts">
       <div class="blocksbar">${parts.map((p) => h`<i class="${PART_TYPES[p.type].block}" style="flex:${p.minutes}" title="${partLabel(p.type)} ${p.minutes} min"></i>`)}</div>
-      ${parts.map((p, i) => h`<div class="partrow"><span class="grow"><b class="small">${partLabel(p.type)}</b>
+      ${parts.map((p, i) => h`<div class="partrow" data-choice-group="partie-${i + 1}"><span class="grow"><b class="small">${partLabel(p.type)}</b>
         <select class="partact" data-change="gPartAct" data-i="${i}" aria-label="Sport de cette partie"><option value="">${ACTIVITIES[g.activityId]?.emoji || ''} Même sport</option>${sportsList(g.activityId).map(([id, e, l]) => h`<option value="${id}" ${p.activity === id ? 'selected' : ''}>${e} ${l}</option>`)}</select></span>
         <div class="stepper sm"><button type="button" data-act="gPartMin" data-i="${i}" data-d="-1" aria-label="Moins de temps">−</button><b aria-label="${p.minutes} minutes">${p.minutes}′</b><button type="button" data-act="gPartMin" data-i="${i}" data-d="1" aria-label="Plus de temps">+</button></div>
         <button type="button" class="btn sm ic" data-act="gPartUp" data-i="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Monter">↑</button><button type="button" class="btn sm ic" data-act="gPartDel" data-i="${i}" aria-label="Retirer">✕</button></div>`)}
       <div class="row between"><b>Total : ${durLabel(total)}</b>${total >= MAX_TOTAL ? h`<span class="tiny muted">5 h au maximum</span>` : ''}</div>
-      <details class="how mini"><summary>＋ Ajouter une partie</summary><div class="chips">${Object.entries(PART_TYPES).map(([k, t]) => chip(false, `${t.emoji} ${t.label}`, `data-act="gPartAdd" data-v="${k}"`))}</div></details>
+      <details class="how mini" data-choice-group="ajouter-partie"><summary>＋ Ajouter une partie</summary>${[0, 1].map((n) => { const l = Object.entries(PART_TYPES), half = Math.ceil(l.length / 2); return h`<div class="chips" data-choice-group="ajouter-partie-${n + 1}">${l.slice(n * half, (n + 1) * half).map(([k, t]) => chip(false, `${t.emoji} ${t.label}`, `data-act="gPartAdd" data-v="${k}"`))}</div>`; })}</details>
       ${formatAdvice(parts).map((a) => h`<p class="tiny warn-t">${a.text}</p>${a.sources.length ? sourcesLine(a.sources) : ''}`)}
-      <div class="row wrapf"><button type="button" class="btn sm" data-act="gFmtSave">💾 Garder ce format</button>${saved.some((f) => f.id === g.fmtId) ? h`${S.user?.isAdmin ? '' : shareButton('format', g.fmtId)}<button type="button" class="btn sm danger" data-act="gFmtDel" data-v="${g.fmtId}">Supprimer ce format</button>` : ''}</div></div>`}`;
+      <div class="row wrapf" data-choice-group="format-garder"><button type="button" class="btn sm" data-act="gFmtSave">💾 Garder ce format</button>${saved.some((f) => f.id === g.fmtId) ? h`${S.user?.isAdmin ? '' : shareButton('format', g.fmtId)}<button type="button" class="btn sm danger" data-act="gFmtDel" data-v="${g.fmtId}">Supprimer ce format</button>` : ''}</div></div>`}`;
 }
 const reset = () => { S.gen.plan = null; S.gen.result = null; };
 /** Sports proposés pour une partie : ceux du profil d'abord, puis les autres. */
@@ -116,25 +120,26 @@ export function vGenerateForm(activityOptions) {
   const fe = resolveFeel(g.forme || 'ok', g.feel || 'mod');
   const other = !!g.durOther || !DURS.includes(Number(g.minutes));
   return h`<div class="card gen">
-    <div class="formerow"><span class="kicker">Je me sens</span><div class="chips">${FORMES.map(([k, e, l]) => toggleChip((g.forme || 'ok') === k, `${e} ${l}`, 'gForme', k))}</div></div>
-    <div class="formerow"><span class="kicker">Je veux une séance</span><div class="chips">${FEELS.map(([k, e, l]) => toggleChip((g.feel || 'mod') === k, `${e} ${l}`, 'gFeel', k))}</div>${fe.note ? h`<p class="tiny acc-t">${fe.note}</p>` : ''}</div>
-    <span class="kicker">1 · Quel sport ?</span><div class="chips big">${activityOptions().map(([id, e, l]) => chip(g.activityId === id, `${e} ${l}`, `data-act="gSet" data-k="activityId" data-v="${id}"`))}</div>
-    <span class="kicker">2 · Combien de temps ?</span><div class="chips big">${DURS.map((m) => chip(!other && Number(g.minutes) === m, durLabel(m), `data-act="gDur" data-v="${m}"`))}${chip(other, 'Autre durée', 'data-act="gDurOther"')}</div>
-    ${other ? h`<label class="row durrow"><input type="number" class="durin" min="5" max="${MAX_TOTAL}" step="5" value="${g.minutes}" data-change="gDurIn" aria-label="Durée en minutes"><span>min</span><span class="tiny muted">de 5 min à 5 h</span></label>` : ''}
+    <div class="formerow"><span class="kicker">Je me sens</span><div class="chips" data-choice-group="forme">${FORMES.map(([k, e, l]) => toggleChip((g.forme || 'ok') === k, `${e} ${l}`, 'gForme', k))}</div></div>
+    <div class="formerow"><span class="kicker">Je veux une séance</span><div class="chips" data-choice-group="intensite">${FEELS.map(([k, e, l]) => toggleChip((g.feel || 'mod') === k, `${e} ${l}`, 'gFeel', k))}</div>${fe.note ? h`<p class="tiny acc-t">${fe.note}</p>` : ''}</div>
+    <span class="kicker">1 · Quel sport ?</span>${chipGroupsG('sport', activityOptions().map(([id, e, l]) => [g.activityId === id, chip(g.activityId === id, `${e} ${l}`, `data-act="gSet" data-k="activityId" data-v="${id}"`)]))}
+    <span class="kicker">2 · Combien de temps ?</span><div class="chips big" data-choice-group="duree">${DURS.filter((m) => m <= 60).map((m) => chip(!other && Number(g.minutes) === m, durLabel(m), `data-act="gDur" data-v="${m}"`))}</div>
+    <div class="chips big" data-choice-group="duree-longue">${DURS.filter((m) => m > 60).map((m) => chip(!other && Number(g.minutes) === m, durLabel(m), `data-act="gDur" data-v="${m}"`))}${chip(other, 'Autre durée', 'data-act="gDurOther"')}</div>
+    ${other ? h`<label class="row durrow" data-choice-group="duree-autre"><input type="number" class="durin" min="5" max="${MAX_TOTAL}" step="5" value="${g.minutes}" data-change="gDurIn" aria-label="Durée en minutes"><span>min</span><span class="tiny muted">de 5 min à 5 h</span></label>` : ''}
     ${formatBox(g)}
     <span class="kicker">4 · Ce que je veux travailler <span class="tiny muted">(facultatif, plusieurs choix)</span></span>
-    <div class="gsecs">
-      ${section('goals', '🎯 Mes objectifs', arr('goalIds').length, goals.length ? h`<div class="chips">${goals.map((x) => toggleChip(arr('goalIds').includes(x.id), goalLabel(x), 'gPick', x.id, 'data-k="goalIds"'))}</div>` : h`<p class="small muted">Aucun objectif actif. <button class="btn sm" data-act="allGo" data-to="profile/goals">En ajouter</button></p>`)}
-      ${section('intents', '🧭 Intentions', arr('intentIds').length, h`<div class="chips">${intents.map((x) => toggleChip(arr('intentIds').includes(x.id), `${x.emoji} ${x.label}${x.custom === 'commune' ? ' ·👥' : x.custom ? ' ·✍️' : ''}`, 'gPick', x.id, 'data-k="intentIds"'))}<button type="button" class="chip add" data-act="gWrite" data-k="intent">＋ Autre</button></div>`)}
-      ${section('strengths', '💪 Mes forces', arr('strengthCaps').length, h`<div class="chips">${sw.strengths.length ? sw.strengths.map((x) => toggleChip(arr('strengthCaps').includes(x.id), x.label, 'gPick', x.id, 'data-k="strengthCaps"')) : h`<span class="small muted">Pas encore de point fort connu (fais quelques mesures dans Profil).</span>`}<button type="button" class="chip add" data-act="gWrite" data-k="strength">＋ Ajouter</button></div>`)}
-      ${section('weak', '🌱 Mes faiblesses', arr('weakCaps').length, h`<div class="chips">${sw.weak.map((x) => toggleChip(arr('weakCaps').includes(x.id), `${x.label}${x.tag ? ' · ' + x.tag : ''}`, 'gPick', x.id, 'data-k="weakCaps"'))}<button type="button" class="chip add" data-act="gWrite" data-k="weakness">＋ Ajouter</button></div>`)}
-      ${section('muscles', '🫀 Muscles', arr('muscles').length, h`<div class="chips">${MUSCLE_GROUPS.map(([k, l]) => toggleChip(arr('muscles').includes(k), l, 'gPick', k, 'data-k="muscles"'))}</div>`)}
-      ${section('zones', '🩹 À ménager pour cette séance', arr('zones').length, h`<div class="chips">${AVOID_ZONES.map(([k, l]) => toggleChip(arr('zones').includes(k), l, 'gPick', k, 'data-k="zones"'))}</div><p class="tiny muted">Pour cette séance seulement. Pas un avis médical : en cas de douleur, consulte un professionnel.</p>${goHint('Pour toutes tes séances, règle-les une fois dans', 'Profil › Mon corps et mes préférences', 'profile/body')}`)}
-      ${section('place', '📍 Lieu et matériel', g.envId ? 1 : 0, h`<label>Lieu<select data-change="gEnv"><option value="">${c.defEnv ? 'Par défaut : ' + c.defEnv.name : 'Aucun décrit'}</option>${c.envs.map((e) => h`<option value="${e.id}" ${g.envId === e.id ? 'selected' : ''}>${e.name}</option>`)}</select></label>
+    <div class="gsecs" data-choice-group="travailler">
+      ${section('goals', '🎯 Mes objectifs', arr('goalIds').length, goals.length ? chipGroupsG('goals', goals.map((x) => [arr('goalIds').includes(x.id), toggleChip(arr('goalIds').includes(x.id), goalLabel(x), 'gPick', x.id, 'data-k="goalIds"')])) : h`<p class="small muted" data-choice-group="goals">Aucun objectif actif. <button class="btn sm" data-act="allGo" data-to="profile/goals">En ajouter</button></p>`)}
+      ${section('intents', '🧭 Intentions', arr('intentIds').length, chipGroupsG('intents', intents.map((x) => [arr('intentIds').includes(x.id), toggleChip(arr('intentIds').includes(x.id), `${x.emoji} ${x.label}${x.custom === 'commune' ? ' ·👥' : x.custom ? ' ·✍️' : ''}`, 'gPick', x.id, 'data-k="intentIds"')]), h`<button type="button" class="chip add" data-act="gWrite" data-k="intent">＋ Autre</button>`))}
+      ${section('strengths', '💪 Mes forces', arr('strengthCaps').length, sw.strengths.length ? chipGroupsG('strengths', sw.strengths.map((x) => [arr('strengthCaps').includes(x.id), toggleChip(arr('strengthCaps').includes(x.id), x.label, 'gPick', x.id, 'data-k="strengthCaps"')]), h`<button type="button" class="chip add" data-act="gWrite" data-k="strength">＋ Ajouter</button>`) : h`<div class="chips" data-choice-group="strengths"><span class="small muted">Pas encore de point fort connu (fais quelques mesures dans Profil).</span><button type="button" class="chip add" data-act="gWrite" data-k="strength">＋ Ajouter</button></div>`)}
+      ${section('weak', '🌱 Mes faiblesses', arr('weakCaps').length, chipGroupsG('weak', sw.weak.map((x) => [arr('weakCaps').includes(x.id), toggleChip(arr('weakCaps').includes(x.id), `${x.label}${x.tag ? ' · ' + x.tag : ''}`, 'gPick', x.id, 'data-k="weakCaps"')]), h`<button type="button" class="chip add" data-act="gWrite" data-k="weakness">＋ Ajouter</button>`))}
+      ${section('muscles', '🫀 Muscles', arr('muscles').length, h`${[['Haut du corps', MUSCLE_GROUPS.slice(0, 5), 'muscles-haut'], ['Tronc et jambes', MUSCLE_GROUPS.slice(5), 'muscles-bas']].map(([t, l, k]) => h`<span class="kicker">${t}</span><div class="chips" data-choice-group="${k}">${l.map(([m, lb]) => toggleChip(arr('muscles').includes(m), lb, 'gPick', m, 'data-k="muscles"'))}</div>`)}`)}
+      ${section('zones', '🩹 À ménager pour cette séance', arr('zones').length, h`<div class="chips" data-choice-group="zones">${AVOID_ZONES.map(([k, l]) => toggleChip(arr('zones').includes(k), l, 'gPick', k, 'data-k="zones"'))}</div><p class="tiny muted">Pour cette séance seulement. Pas un avis médical : en cas de douleur, consulte un professionnel.</p><div data-choice-group="zones-lien">${goHint('Pour toutes tes séances, règle-les une fois dans', 'Profil › Mon corps et mes préférences', 'profile/body')}</div>`)}
+      ${section('place', '📍 Lieu et matériel', g.envId ? 1 : 0, h`<label data-choice-group="lieu">Lieu<select data-change="gEnv"><option value="">${c.defEnv ? 'Par défaut : ' + c.defEnv.name : 'Aucun décrit'}</option>${c.envs.map((e) => h`<option value="${e.id}" ${g.envId === e.id ? 'selected' : ''}>${e.name}</option>`)}</select></label>
         <div class="chips">${eq.length ? eq.map((k) => h`<span class="chip static">${EQUIPMENT[k] || k}</span>`) : h`<span class="small muted">Aucun matériel déclaré</span>`}</div>
 `)}
     </div>
-    <button class="btn pri big" data-act="genPlan">Préparer ma séance</button></div>`;
+    <div data-choice-group="preparer"><button class="btn pri big" data-act="genPlan">Préparer ma séance</button></div></div>`;
 }
 ACT.gOpen = (el) => { S.gen.open = S.gen.open === el.dataset.k ? '' : el.dataset.k; render(); };
 ACT.gForme = (el) => { S.gen.forme = el.dataset.v; S.gen.plan = null; S.gen.result = null; render(); };
