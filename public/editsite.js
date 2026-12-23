@@ -1,0 +1,134 @@
+// editsite.js — 23/12/2026 (Martin : « je veux que ce soit partout que on puisse modifier le site et proposer des commentaires »).
+// Pour un administrateur seulement : un bouton ✏️ « Modifier le site » flottant sur CHAQUE page, y compris la fiche d'une séance et la
+// séance en cours. Il ouvre un petit menu : commentaire sur cette page, mes commentaires, modifier les textes ici, modifier la mise en
+// page (si la page le permet), voir cette page dans le Plan du site. Les commentaires sont des notes personnelles de l'administrateur :
+// ils ne changent jamais le vrai site (enregistrés par compte, clé additive « admin:comments:<compte> »).
+import { h, openSheet, closeSheet, toast, ask } from './ui.js';
+import { S, ACT, SUBMIT, api, go } from './state.js';
+import { FEATURES } from './layout.js';
+import { COMMENT_TAGS, COMMENT_STATUTS, COMMENT_LIMITS, sanitizeComments, newCommentId, commentsToMarkdown } from './site-comments.js';
+import { BASE_PLAN } from './site-plan.js';
+
+const isAdmin = () => !!S.user?.isAdmin && !S.user?.guest;
+const TAG = Object.fromEntries(COMMENT_TAGS), STATUT = Object.fromEntries(COMMENT_STATUTS);
+const E = () => (S.admin.edit ||= { list: [], loaded: false, loading: false, error: '', page: '', element: '' });
+
+/** La page affichée : la séance en cours, la fiche d'une séance, ou l'adresse « #/onglet/rubrique ». */
+export function currentPageKey() {
+  if (document.getElementById('player')?.classList.contains('open')) return 'player';
+  if (S.tab === 'library' && S.sub.library === 'seance') return 'seance';
+  return `#/${S.tab}/${S.sub[S.tab] || ''}`.replace(/\/$/, '/');
+}
+const pages = () => BASE_PLAN.rubriques.flatMap((r) => r.pages);
+export const pageLabel = (key) => pages().find((p) => p.key === key)?.titre || (key.startsWith('#/') ? key.slice(2).replace('/', ' › ') : key);
+export const commentsFor = (key) => E().list.filter((c) => c.page === key);
+
+/* Hors connexion : une copie des commentaires est gardée sur cet appareil (par compte, jamais de secret). Un changement fait sans réseau reste
+   là, marqué « à envoyer », et part au retour du réseau (le serveur reste juge : il nettoie et refuse ce qui n'est pas permis). */
+const localKey = () => `sea:commentaires-admin:${S.user?.id || ''}`;
+function readLocal() { try { const v = JSON.parse(localStorage.getItem(localKey()) || 'null'); return v && typeof v === 'object' ? { list: sanitizeComments({ list: v.list }).list, pending: !!v.pending } : null; } catch { return null; } }
+function writeLocal(list, pending) { try { localStorage.setItem(localKey(), JSON.stringify({ list, pending })); } catch { /* stockage plein : pas grave */ } }
+const offlineErr = (err) => !!err && (err.offline || navigator.onLine === false);
+export async function loadComments(force = false) {
+  const e = E(), owner = S.user?.id;
+  if ((e.loaded && !force) || e.loading) return;
+  e.loading = true;
+  try {
+    const r = await api('GET', '/api/admin/comments'), local = readLocal();
+    if (S.user?.id === owner) {
+      e.loaded = true; e.error = '';
+      if (local?.pending) { e.list = local.list; flush(); } else { e.list = sanitizeComments(r.comments).list; writeLocal(e.list, false); } // un envoi en attente passe avant le serveur
+    }
+  } catch (err) {
+    const local = readLocal();
+    if (local) { e.list = local.list; e.loaded = true; e.error = ''; e.device = local.pending; } else e.error = offlineErr(err) ? 'Connexion requise pour lire tes commentaires la première fois.' : err.message;
+  } finally { e.loading = false; }
+}
+async function flush() {
+  const e = E();
+  try { const r = await api('PUT', '/api/admin/comments', { comments: { v: 1, list: e.list } }); e.list = sanitizeComments(r.comments).list; writeLocal(e.list, false); e.device = false; return true; }
+  catch (err) { if (offlineErr(err)) { e.device = true; return true; } toast(err.message, 4500, 'bad'); return false; }
+}
+async function saveComments() {
+  const e = E(), prev = readLocal();
+  writeLocal(e.list, true); // d'abord sur l'appareil : rien ne se perd si le réseau manque
+  const ok = await flush();
+  if (!ok) { if (prev) writeLocal(prev.list, prev.pending); else try { localStorage.removeItem(localKey()); } catch { /* ignore */ } } // refusé par le serveur : on ne renverra pas ce qu'il a refusé
+  if (ok && e.device) toast('Gardé sur cet appareil : envoyé au retour du réseau.', 4000);
+  return ok;
+}
+addEventListener('online', () => { const l = readLocal(); if (l?.pending && isAdmin()) { E().list = l.list; flush(); } });
+
+/* ───────── Bouton flottant ───────── */
+function syncFab() {
+  const fab = document.getElementById('editfab');
+  const show = isAdmin() && !S.textMode && !S.lay && !!S.tab && !document.getElementById('picker');
+  if (!show) { fab?.remove(); return; }
+  if (fab) return;
+  const b = document.createElement('button');
+  b.id = 'editfab'; b.type = 'button'; b.dataset.act = 'editMenu'; b.setAttribute('aria-label', 'Modifier le site : commentaire, textes, mise en page');
+  b.title = 'Modifier le site';
+  document.body.appendChild(b);
+}
+setInterval(syncFab, 700); addEventListener('hashchange', syncFab); syncFab();
+
+/* ───────── Menu ───────── */
+function menu() {
+  const key = currentPageKey(), n = commentsFor(key).length, inPlayer = key === 'player';
+  const canLay = !inPlayer && !!FEATURES[S.tab] && key !== 'seance';
+  return h`<div class="stack" data-edit-menu><h2 style="margin:0">✏️ Modifier le site</h2>
+    <p class="small muted">Page : <b>${pageLabel(key)}</b>. Ici, rien ne change tant que tu n’as pas enregistré.</p>
+    <button class="btn pri" data-act="editCommentNew">💬 Ajouter un commentaire sur cette page</button>
+    <button class="btn" data-act="editCommentsOpen">📋 Mes commentaires${n ? ` sur cette page (${n})` : ''}</button>
+    <button class="btn" data-act="textModeHere">✏️ Modifier les textes de cette page</button>
+    ${canLay ? h`<button class="btn" data-act="editLayoutHere">🧩 Modifier la mise en page de cette page</button>` : ''}
+    <button class="btn" data-act="editPlanOpen">🗺️ Voir cette page dans le Plan du site</button>
+    <button class="btn ghost" data-act="closeSheet">Fermer</button></div>`;
+}
+ACT.editMenu = () => { loadComments(); openSheet(menu()); };
+ACT.textModeHere = () => { closeSheet(); document.getElementById('player')?.classList.contains('open') ? toast('Termine d’abord la séance pour réécrire ses textes.', 4000) : ACT.textModeOn({ dataset: { here: '1' } }); };
+ACT.editLayoutHere = () => { closeSheet(); ACT.layEdit(); };
+
+/* ───────── Commentaires ───────── */
+function form() {
+  const e = E(), key = e.page || currentPageKey();
+  return h`<form data-submit="editCommentSave" class="stack"><h2 style="margin:0">💬 Commentaire</h2>
+    <p class="small muted">Page : <b>${pageLabel(key)}</b></p>
+    <fieldset class="stack" style="border:0;padding:0;margin:0"><legend class="small">Ce que tu veux dire</legend>
+      <div class="row wrapf">${COMMENT_TAGS.map(([k, t], i) => h`<label class="chip"><input type="radio" name="tag" value="${k}"${i === 1 ? ' checked' : ''}> ${t}</label>`)}</div></fieldset>
+    <label>Ton commentaire<textarea name="note" rows="4" maxlength="${COMMENT_LIMITS.note}" required placeholder="Ce qui te dérange, ce que tu voudrais, ce qui est bien…"></textarea></label>
+    <label>À quel endroit ? (facultatif)<input name="element" maxlength="${COMMENT_LIMITS.element}" placeholder="Par exemple : le bouton Terminer"></label>
+    <div class="grid2"><button class="btn pri">Enregistrer</button><button type="button" class="btn" data-act="closeSheet">Annuler</button></div></form>`;
+}
+ACT.editCommentNew = () => { E().page = currentPageKey(); openSheet(form()); };
+SUBMIT.editCommentSave = async (f) => {
+  const e = E(), d = new FormData(f), note = String(d.get('note') || '').trim();
+  if (!note) return;
+  const before = e.list;
+  e.list = [...e.list, { id: newCommentId(), page: e.page || currentPageKey(), tag: String(d.get('tag') || 'idee'), statut: 'ouvert', element: String(d.get('element') || ''), note, at: new Date().toISOString() }];
+  if (await saveComments()) { closeSheet(); toast('Commentaire enregistré'); } else e.list = before;
+};
+function listSheet(all) {
+  const e = E(), key = e.page || currentPageKey(), rows = all ? e.list : e.list.filter((c) => c.page === key);
+  return h`<div class="stack" data-edit-comments><h2 style="margin:0">📋 ${all ? 'Tous mes commentaires' : 'Commentaires de cette page'}</h2>
+    ${e.error ? h`<p class="err small">${e.error}</p>` : ''}
+    ${rows.length ? rows.map((c) => h`<div class="card flat stack" data-comment="${c.id}"><div class="row between wrapf"><b class="small">${TAG[c.tag]} · ${STATUT[c.statut]}</b>${all ? h`<span class="tiny muted">${pageLabel(c.page)}</span>` : ''}</div>
+        ${c.element ? h`<p class="tiny muted">${c.element}</p>` : ''}<p class="small">${c.note}</p>
+        <div class="row wrapf"><button class="btn sm" data-act="editCommentToggle" data-id="${c.id}">${c.statut === 'traite' ? '↩️ Rouvrir' : '✅ C’est traité'}</button><button class="btn sm danger" data-act="editCommentDelete" data-id="${c.id}">🗑️ Supprimer</button></div></div>`) : h`<p class="small muted">Aucun commentaire${all ? '' : ' sur cette page'} pour l’instant.</p>`}
+    <div class="row wrapf"><button class="btn" data-act="editCommentsCopy">📋 Copier tout pour Claude</button>${all ? h`<button class="btn" data-act="editCommentsOpen">Cette page seulement</button>` : h`<button class="btn" data-act="editCommentsAll">Toutes les pages</button>`}<button class="btn ghost" data-act="closeSheet">Fermer</button></div></div>`;
+}
+ACT.editCommentsOpen = async () => { E().page = currentPageKey(); await loadComments(); openSheet(listSheet(false)); };
+ACT.editCommentsAll = async () => { await loadComments(); openSheet(listSheet(true)); };
+ACT.editCommentToggle = async (el) => {
+  const e = E(), c = e.list.find((x) => x.id === el.dataset.id); if (!c) return;
+  const before = e.list; e.list = e.list.map((x) => (x === c ? { ...x, statut: c.statut === 'traite' ? 'ouvert' : 'traite' } : x));
+  if (await saveComments()) openSheet(listSheet(false)); else e.list = before;
+};
+ACT.editCommentDelete = async (el) => {
+  const e = E(); if (!(await ask('Supprimer ce commentaire ?', { ok: 'Supprimer', danger: true }))) return;
+  const before = e.list; e.list = e.list.filter((x) => x.id !== el.dataset.id);
+  if (await saveComments()) openSheet(listSheet(false)); else e.list = before;
+};
+ACT.editCommentsCopy = async () => {
+  try { await navigator.clipboard.writeText(commentsToMarkdown({ list: E().list }, pageLabel)); toast('Commentaires copiés'); } catch { toast('Copie impossible ici : sélectionne le texte à la main.', 4000); }
+};

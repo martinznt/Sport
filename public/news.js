@@ -325,6 +325,15 @@ export const NEWS = [
     ['settings','updates','#main h1','🆕 Toutes les mises à jour','Des grosses mises à jour de 7 points au plus, la plus récente en premier, avec ce que tu n’as pas encore vu en haut.'],
     ['','','','🧭 Une visite par mise à jour','Chaque grosse mise à jour a sa visite, qui te montre à l’écran ce qui a changé.'],
   ] },
+  { v:'8.56.0', pour: 'admin', date:'2026-12-23', title:'Le Plan du site, pour réfléchir à ce qui change', why:'Une carte par page et par fonction du site, pour proposer des ajouts, les ranger et suivre leur avancement, sans rien changer au vrai site.', steps:[
+    ['','','','🗺️ Plan du site','Administration › Modifier le site › Plan du site : renomme, range, donne un état et une note à chaque page. Rien ne change le vrai site.'],
+  ] },
+  { v:'8.57.0', pour: 'admin', date:'2026-12-23', title:'Modifier le site et commenter sur chaque page', why:'Un bouton ✏️ sur chaque page, y compris une séance et la séance en cours, pour laisser un commentaire ou modifier les textes.', steps:[
+    ['','','','✏️ Modifier le site partout','Le bouton rond ✏️ ouvre un menu : commentaire sur cette page, mes commentaires, textes, mise en page, Plan du site.'],
+  ] },
+  { v:'8.58.0', pour: 'admin', date:'2026-12-23', title:'L’administration marche sans réseau', why:'Le Plan du site et tes commentaires restent sur le téléphone sans réseau, puis partent au retour du réseau.', steps:[
+    ['','','','📴 Sans réseau','Ce que tu écris dans le Plan du site ou en commentaire est gardé sur l’appareil, puis envoyé quand le réseau revient.'],
+  ] },
   { v:'8.59.0', pour: 'tous', date:'2026-12-23', title:'Planning, Séance sur mesure, Pas à pas et Étirements plus courts', why:'Ces 4 écrans montraient jusqu’à 40 choix d’un coup. Maintenant : des petits groupes de 7 choix au plus, et « ＋ autres » pour voir la suite.', steps:[
     ['library','stretch','#main [data-choice-group=zones-haut]','🧘 Étirements','Les zones sont en deux groupes : haut du corps, puis tronc et jambes.'],
     ['library','generate','#main [data-choice-group=travailler]','🎯 Séance sur mesure','Les longues listes montrent 6 choix ; « ＋ autres » montre la suite. Ce que tu as choisi reste toujours en tête.'],

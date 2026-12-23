@@ -393,7 +393,7 @@ function textBar(on) {
   b.innerHTML = h`<span>✏️ <b>Mode textes</b> : touche un texte pour le réécrire pour tout le monde.</span><button class="btn sm pri" data-act="textModeOff">Terminer</button>`.s;
   document.body.appendChild(b);
 }
-ACT.textModeOn = () => { if (!isAdmin()) return; S.textMode = true; closeSheet(); go('home', 'dash'); textBar(true); toast('Touche un texte, n’importe où dans l’app'); };
+ACT.textModeOn = (el) => { if (!isAdmin()) return; S.textMode = true; closeSheet(); if (!el?.dataset?.here) go('home', 'dash'); textBar(true); toast('Touche un texte, n’importe où dans l’app'); };
 ACT.textModeOff = () => { S.textMode = false; textBar(false); toast('Mode textes terminé'); };
 document.addEventListener('click', (e) => {
   if (!S.textMode || e.target.closest('#textbar, #sheet, #dialog, nav.tabs')) return;
