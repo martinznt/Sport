@@ -11,7 +11,7 @@ import { S, ACT, SUBMIT, CHG, INPUT, APP_VERSION, api, ls, saveSeance, loadLocal
 import { installCard, maybeTour, openSetup, mainConfig } from './views-setup.js';
 import { normalizeSession, uid } from './shared.js';
 import { maybeMove, maybeClaim } from './move.js';
-import { pendingNews, latestNews, markNewsToured, initNews, missedNews } from './news.js';
+import { pendingNews, latestNews, markNewsToured, initNews, missedGroups, latestGroup } from './news.js';
 import { startTour } from './tour.js';
 import { pageTourBar } from './pagetour.js';
 import './timer.js';
@@ -401,7 +401,7 @@ function renderUpdateBar() {
   const hidden = !UPD.fresh || S.player || S.lay || document.getElementById('player')?.classList.contains('open') || Date.now() < UPD.later || document.body.classList.contains('touring');
   if (hidden) { bar?.remove(); return; }
   if (!bar) { bar = document.createElement('div'); bar.id = 'updbar'; bar.setAttribute('role', 'status'); document.body.appendChild(bar); }
-  const tour = pendingNews().length > 0, missed = missedNews().length;
+  const tour = pendingNews().length > 0, missed = missedGroups().length;
   const html = UPD.available
     ? h`<div class="ut"><span>🆕 <b>Nouvelle version prête</b></span><button class="btn ghost sm ic" data-act="updLater" aria-label="Plus tard">✕</button></div>
       <div class="ub"><button class="btn sm" data-act="updWhat">👀 Nouveautés</button><button class="btn pri sm" data-act="updNow">Mettre à jour</button></div>`
@@ -420,26 +420,18 @@ ACT.newsTour = () => {
   setTimeout(() => startTour({ steps }), 120);
 };
 /** Aperçu de ce qui a changé : les dernières modifications publiées (historique du dépôt GitHub). */
-ACT.updWhat = async () => {
-  const since = UPD.since;
-  const tour = pendingNews().length > 0, missed = missedNews();
+ACT.updWhat = () => {
+  // Étape 4 (§3.7) : seulement les vraies nouveautés depuis la dernière visite, groupées en grosses mises à jour.
+  // Plus de liste de petites corrections ici : l'administrateur la lit dans « Tout ce qui a été modifié ».
+  const tour = pendingNews().length > 0, missed = missedGroups();
   if (UPD.fresh) { UPD.fresh = false; writeSeen(UPD.boot); renderUpdateBar(); }
-  openSheet(h`<div class="news"><h2>🆕 Quoi de neuf ?</h2>${skeleton(3)}</div>`);
-  let list = [];
-  try { const r = await fetch('/api/changes'); if (r.ok) list = (await r.json()).changes || []; } catch { /* hors ligne */ }
-  let recent = since ? list.filter((c) => c.date > since - 3600000) : [];
-  const older = !recent.length;
-  if (older) recent = list.slice(0, 4);
-  const day = (t) => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
-  // Plusieurs versions ratées : la liste de chacune (connue sans Internet), puis le détail des modifications.
-  const missedList = missed.length ? h`<p class="small muted">${missed.length > 1 ? `${missed.length} mises à jour depuis ta dernière visite :` : 'Cette mise à jour :'}</p>
-    <div class="setmenu">${missed.slice().reverse().map((n) => h`<div class="setrow"><span class="sic">🆕</span><span class="grow"><b>${n.title}</b><small>Version ${n.v} · ${n.why}</small></span></div>`)}</div>` : '';
-  const body = h`<div class="news"><h2>🆕 Quoi de neuf ?</h2>${missedList}
-    ${missed.length ? '' : recent.length ? h`<p class="small muted">${older ? 'Les dernières améliorations du site :' : `${recent.length} amélioration${recent.length > 1 ? 's' : ''} depuis ta dernière visite :`}</p>
-      <ol class="newslist">${recent.slice(0, 8).map((c) => h`<li><span class="nd">${day(c.date)}</span><div><b>${c.title}</b>${c.points?.length ? h`<ul>${c.points.map((p) => h`<li>${p}</li>`)}</ul>` : ''}</div></li>`)}</ol>`
-      : h`<p class="small muted">Petites améliorations et corrections. ${navigator.onLine ? '' : 'Connecte-toi à Internet pour voir le détail.'}</p>`}
-    <div class="row">${UPD.available ? h`<button class="btn pri" data-act="updNow">Mettre à jour maintenant</button>` : tour ? h`<button class="btn pri" data-act="newsTour">🧭 ${missed.length > 1 ? `Tout rattraper (${pendingNews().length} étapes)` : 'Visite des nouveautés'}</button>` : ''}<span class="grow"></span><button class="btn" data-act="closeSheet">Fermer</button></div></div>`;
-  if (document.querySelector('#sheet.open .news')) openSheet(body);
+  const shown = missed.length ? missed.slice().reverse() : [latestGroup()].filter(Boolean);
+  const intro = missed.length ? (missed.length > 1 ? `${missed.length} mises à jour depuis ta dernière visite :` : 'Depuis ta dernière visite :') : 'La dernière grosse mise à jour :';
+  const day = (d) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+  const body = h`<div class="news"><h2>🆕 Quoi de neuf ?</h2><p class="small muted">${intro}</p>
+    <ol class="newslist">${shown.map((g) => h`<li><span class="nd">${day(g.date)}</span><div><b>${g.title}</b><ul>${g.points.map((p) => h`<li>${p}</li>`)}</ul></div></li>`)}</ol>
+    <div class="row">${UPD.available ? h`<button class="btn pri" data-act="updNow">Mettre à jour maintenant</button>` : tour ? h`<button class="btn pri" data-act="newsTour">🧭 ${missed.length > 1 ? `Tout rattraper (${pendingNews().length} étapes)` : 'Visite des nouveautés'}</button>` : ''}${S.user?.isAdmin ? h`<button class="btn" data-act="goPath" data-to="settings/updates">📒 Toutes les versions</button>` : ''}<span class="grow"></span><button class="btn" data-act="closeSheet">Fermer</button></div></div>`;
+  openSheet(body);
 };
 /* Demande de mise à jour : gardée 2 minutes (même après un rechargement), retirée quand la nouvelle version est active. */
 const UPD_KEY = 'sea:user-update', UPD_TTL = 2 * 60000;
