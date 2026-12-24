@@ -17,9 +17,9 @@ import { h, raw, esc, $, goHint, toast, openSheet, closeSheet, ask, seg, chip, m
 import { linkSheet } from './share.js';
 import './duo.js';
 import './views-ai.js';
-import { S, ACT, SUBMIT, CHG, INPUT, ctx, go, render, getSeance, saveSeance, deleteSeance, api, itemsOf, item, putItem, queue, newId, syncSoon, ls, own } from './state.js';
+import { S, ACT, SUBMIT, CHG, INPUT, ctx, go, render, getSeance, saveSeance, deleteSeance, keepInTrash, api, itemsOf, item, putItem, queue, newId, syncSoon, ls, own } from './state.js';
 import { cleanParts } from './format.js';
-import { vClimbPlan } from './views-climbplan.js';
+import { vClimbPlan, savedDraft } from './views-climbplan.js';
 import { setReturn } from './nav.js';
 import { blockName, composePage, savedLayouts } from './layout.js';
 import { adaptButton } from './views-adapt.js';
@@ -31,7 +31,8 @@ import { CATS, SORTS, FORMS, GROUPS, groupSessions, filterSessions, activeFilter
 import { uid, normalizeEx, normalizeSession, exKey } from './shared.js';
 import { LIBRARY, byId, SOURCES } from './library.js';
 import { capOptionGroups, CAPACITIES, MUSCLES, ACTIVITIES, INTENTIONS, EQUIPMENT, SKILLS } from './model.js';
-import { parseSessionText, exportSessionText, sessionMinutes, exMinutes, parseRest, parseQuickList } from './engine.js';
+import { pageToSession, parseAnyText } from './webimport.js';
+import { exportSessionText, sessionMinutes, exMinutes, parseRest, parseQuickList } from './engine.js';
 import { boostSession } from './program.js';
 import { vGenerateForm, genOptions } from './views-gen.js';
 import { vCatalog, vBest, catCountLine } from './views-catalog.js';
@@ -244,14 +245,15 @@ export const CREATE_GROUPS = () => [
     ['mergeOpen', '', '🔀', 'Fusionner deux séances', 'Une nouvelle séance faite de 2 à 4 des tiennes ; les originales ne changent pas.'],
     ['libSub', 'seances', '📂', 'Une de mes séances', 'La relancer, la modifier ou la dupliquer.']]],
   ['Moi-même', [['newSeance', '', '✍️', 'Page blanche', 'Tu écris tout toi-même : exercices, ordre, durées, notes. Rien n’est imposé.'],
-    ['openImport', '', '📋', 'Coller un texte', 'Tu as déjà ta séance écrite quelque part ? Colle-la.'],
+    ['openImport', '', '📋', 'Coller un texte', 'Ta séance est déjà écrite quelque part ? Colle-la, ou donne l’adresse de la page web.'],
     ...(S.user?.guest ? [] : [['groupMenu', '', '👥', 'Séance à plusieurs', 'Rejoindre avec un code, chrono à plusieurs, ou une séance pour un groupe.']])]],
 ];
 const createRow = ([act, id, ic, t, d]) => h`<button class="setrow" data-create-choice data-act="${act}" ${id ? raw(`data-id="${id}"`) : ''}><span class="sic">${ic}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">›</span></button>`;
 ACT.newChoose = () => openSheet(h`<div class="stack create-choice"><h2 style="margin:0">＋ Créer une séance</h2>${draftBanner()}
   ${CREATE_GROUPS().map(([g, rows]) => [g, openRows(rows)]).filter(([, rows]) => rows.length).map(([g, rows]) => h`<section class="create-group" data-create-group="${g}"><span class="kicker">${g}</span><div class="card flat" style="padding:0">${rows.map(createRow)}</div></section>`)}</div>`);
 /** Séance en cours de création (brouillon gardé) : on peut la reprendre où on en était. */
-function draftText() { const d = S.cp || ls.get('sea:climbplan:' + (S.user?.id || 'guest'), null); return d && (d.step || 1) > 1 ? `En cours : étape ${d.v === 2 ? d.step : Math.max(1, d.step - 1)}/6` : ''; }
+const newestDraft = () => { const d = savedDraft(); return S.cp && (S.cp.keptAt || 0) >= (d.keptAt || 0) ? S.cp : d; };
+function draftText() { const d = newestDraft(); return d && (d.step || 1) > 1 ? `En cours : étape ${d.v === 2 ? d.step : Math.max(1, d.step - 1)}/6` : ''; }
 export function draftBanner() { const t = draftText(); return t ? h`<button class="card flat acc-b row" data-act="cpResume"><span class="grow small">📝 <b>Reprendre ma séance en cours</b> · ${t.replace('En cours : ', '')}</span><span class="chev">›</span></button>` : ''; }
 /* Fusionner des séances : on en choisit 2 à 4, l'app conseille (note, ordre) et crée une NOUVELLE séance ; les originales ne changent pas. */
 const mergeable = () => S.seances.items.filter((s) => !s.archived && s.exercises.length);
@@ -421,7 +423,7 @@ ACT.exInfo = (el) => { const e = editing(), sh = S.shared.detail?.session; const
 ACT.sDup = (el) => { const s = getSeance(el.dataset.id); if (!s) return; const c = saveSeance({ ...s, id: uid(), name: s.name + ' (copie)', createdAt: 0, template: false, archived: false, exercises: s.exercises.map((e) => ({ ...e, id: uid() })) }); toast('Séance dupliquée'); go('library', 'seance', c.id); };
 ACT.sTemplate = (el) => { const s = getSeance(el.dataset.id); if (s) { saveSeance({ ...s, template: !s.template }); toast(s.template ? 'Retirée des modèles' : 'Enregistrée comme modèle'); render(); } };
 ACT.sArchive = (el) => { const s = getSeance(el.dataset.id); if (s) { saveSeance({ ...s, archived: !s.archived }); toast(s.archived ? 'Séance désarchivée' : 'Séance archivée'); render(); } };
-ACT.sDelete = async (el) => { const s = getSeance(el.dataset.id); if (s && (await ask(`Supprimer « ${s.name} » ?`, { ok: 'Supprimer', danger: true, detail: 'L’historique des séances déjà réalisées est conservé.' }))) { deleteSeance(s.id); toast('Séance supprimée'); go('library', 'seances'); } };
+ACT.sDelete = async (el) => { const s = getSeance(el.dataset.id); if (s && (await ask(`Supprimer « ${s.name} » ?`, { ok: 'Supprimer', danger: true, detail: 'L’historique des séances déjà réalisées est conservé.' }))) { deleteSeance(s.id); toast('Séance supprimée. Tu peux la reprendre dans la corbeille pendant 30 jours.', 5000); go('library', 'seances'); } };
 ACT.sText = async (el) => { const s = getSeance(el.dataset.id); if (!s) return; const t = exportSessionText(s); try { await navigator.clipboard.writeText(t); toast('Texte copié'); } catch { openSheet(h`<h2 style="margin:0">Texte de la séance</h2><textarea readonly style="min-height:260px">${t}</textarea><button class="btn" data-act="closeSheet">Fermer</button>`); } };
 
 /* Exercices : formulaire, ajout, remplacement intelligent */
@@ -591,15 +593,30 @@ ACT.sPublishDo = async (el) => {
 function vImport() {
   const r = S.importResult;
   return h`<div class="row"><button class="btn sm" data-act="backSeances" aria-label="Retour">‹</button><h1 style="margin:0">Coller un texte</h1></div>
+    ${urlCard()}
     <p class="muted small">Colle ta séance : titre, durée, exercices numérotés (« 1. NOM »), une ligne « charge — 4 × 8 — repos 2 min », des puces.</p>
     <textarea data-input="impText" style="min-height:220px" placeholder="🦵 SÉANCE JAMBES&#10;1. SQUATS&#10;+10 kg — 4 × 6–8 — repos 2 min 30" aria-label="Texte de la séance">${S.importText || ''}</textarea>
     <div class="row wrapf"><button class="btn pri" data-act="impParse">Analyser</button><button class="btn" data-act="backSeances">Annuler</button></div>
+    ${S.importUrl && S.importText ? h`<p class="small muted">Lignes trouvées sur <a href="${S.importUrl}" target="_blank" rel="noopener noreferrer">la page</a>. Relis et corrige, puis « Analyser ».</p>` : ''}
     ${r ? (r.session ? h`<div class="card"><h3>${r.session.emoji} ${r.session.name}</h3><div class="muted small">${r.session.exercises.length} exercices · ~${sessionMinutes(r.session)} min</div>${r.session.exercises.map((e, i) => exRow(e, i, r.session.exercises.length, 'view'))}${r.warnings.map((w) => h`<p class="small err">⚠ ${w}</p>`)}<button class="btn pri big" data-act="impSave">Enregistrer cette séance</button></div>` : h`<div class="card"><p class="err">${r.warnings[0]}</p></div>`) : ''}`;
 }
 INPUT.impText = (el) => { S.importText = el.value; S.importResult = null; };
 ACT.openImport = () => { closeSheet(); S.importResult = null; go('library', 'import'); };
-ACT.impParse = () => { S.importResult = parseSessionText(S.importText); render(); };
-ACT.impSave = () => { const s = saveSeance(S.importResult.session); S.importText = ''; S.importResult = null; toast('Séance ajoutée'); go('library', 'seance', s.id); };
+ACT.impParse = () => { S.importResult = parseAnyText(S.importText, S.importUrl); render(); };
+/** « Lire une page web » : la page est lue par le serveur, les lignes d'exercices arrivent dans la zone de texte, à relire. */
+const urlCard = () => (S.user?.guest || !S.user || actOff('impUrl') ? '' : h`<form class="card flat stack" data-submit="impUrl"><label for="imp-url"><b>Lire une page web</b></label>
+      <div class="row wrapf"><input id="imp-url" class="grow" type="url" name="url" inputmode="url" required maxlength="2000" placeholder="https://…" value="${S.importUrl || ''}" ${S.importBusy ? 'disabled' : ''}><button class="btn" type="submit" ${S.importBusy ? 'disabled' : ''}>${S.importBusy ? 'Lecture…' : 'Lire la page'}</button></div>
+      <p class="tiny muted">Pages publiques seulement. Rien n’est enregistré avant ton accord. Pour ton usage : ne republie pas le texte d’un autre site.</p></form>`);
+SUBMIT.impUrl = async (f) => {
+  const url = new FormData(f).get('url'); S.importUrl = String(url || '').trim(); S.importBusy = true; render();
+  try {
+    const r = await api('POST', '/api/import-url', { url: S.importUrl }), found = pageToSession(r.html);
+    S.importUrl = r.url; S.importText = found.text; S.importResult = null;
+    toast(found.count ? `${found.count} ligne${found.count > 1 ? 's' : ''} d’exercice trouvée${found.count > 1 ? 's' : ''} : relis-les.` : 'Aucune ligne d’exercice reconnue sur cette page. Colle le texte de la séance à la place.', 5000, found.count ? '' : 'bad');
+  } catch (e) { toast(e.offline ? 'Il faut Internet pour lire une page.' : e.message, 5000, 'bad'); }
+  S.importBusy = false; render();
+};
+ACT.impSave = () => { const s = saveSeance(S.importResult.session); S.importText = ''; S.importUrl = ''; S.importResult = null; toast('Séance ajoutée'); go('library', 'seance', s.id); };
 
 /* ═════════ Générateur : simulation puis génération ═════════ */
 export function openGenerator(opts = {}) {
@@ -722,7 +739,7 @@ ACT.libKeep = (el) => { const x = byId(el.dataset.id); if (!x) return; const ex 
 ACT.persNew = () => openSheet(exForm(normalizeEx({ name: '', emoji: '💪' }), { kind: 'personal', eid: 'new' }), { wide: true });
 ACT.persInfo = (el) => { const p = S.personal.find((x) => x.id === el.dataset.id); if (!p) return; S.pickSrc = { kind: 'personal', id: p.id }; openSheet(exerciseSheet({ ...normalizeEx(p.data), name: p.name }, h`<div class="row wrapf">${S.seances.items.length ? h`<select id="addTarget" aria-label="Séance cible">${S.seances.items.filter((s) => !s.archived).map((s) => h`<option value="${s.id}">${s.emoji} ${s.name}</option>`)}</select><button class="btn pri sm" data-act="addToSeance">＋ Ajouter</button>` : ''}<button class="btn sm" data-act="persEdit" data-id="${p.id}">✎ Modifier</button><button class="btn sm" data-act="persShare" data-id="${p.id}">Proposer à la commune</button><button class="btn danger sm" data-act="persDel" data-id="${p.id}">Supprimer</button></div>`), { wide: true }); };
 ACT.persEdit = (el) => { const p = S.personal.find((x) => x.id === el.dataset.id); if (p) openSheet(exForm(normalizeEx({ ...p.data, name: p.name }), { kind: 'personal', id: p.id, eid: 'x' }), { wide: true }); };
-ACT.persDel = async (el) => { const p = S.personal.find((x) => x.id === el.dataset.id); if (!p || !(await ask(`Supprimer « ${p.name} » ?`, { ok: 'Supprimer', danger: true }))) return; S.personal = S.personal.filter((x) => x.id !== p.id); queue('DELETE', `/api/exercises/personal/${encodeURIComponent(p.id)}`); closeSheet(); render(); };
+ACT.persDel = async (el) => { const p = S.personal.find((x) => x.id === el.dataset.id); if (!p || !(await ask(`Supprimer « ${p.name} » ?`, { ok: 'Supprimer', danger: true }))) return; keepInTrash('exercise', p.id, { ...p.data, name: p.name }); S.personal = S.personal.filter((x) => x.id !== p.id); queue('DELETE', `/api/exercises/personal/${encodeURIComponent(p.id)}`); closeSheet(); render(); };
 ACT.persShare = async (el) => { const p = S.personal.find((x) => x.id === el.dataset.id); if (!p) return; try { await api('POST', '/api/exercises/common', { name: p.name, exercise: p.data }, { opId: 'op-' + uid() }); closeSheet(); toast('Proposé dans les exercices communs'); syncSoon(10); } catch (e) { toast(e.offline ? 'Connexion requise.' : e.message, 4000, 'bad'); } };
 ACT.cexNew = () => openSheet(exForm(normalizeEx({ name: '', emoji: '💪' }), { kind: 'commonEx', eid: 'new' }), { wide: true });
 ACT.cexInfo = (el) => {

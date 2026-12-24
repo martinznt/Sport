@@ -9,9 +9,10 @@ await admin.register('ChefAcces'); await admin.post('/api/admin/activate', { pas
 const M = (await member.register('MembreAcces')).data.user.id;
 const srv = await startServer(env), browser = await chromium.launch(process.env.PW_EXEC ? { executablePath: process.env.PW_EXEC } : {}), errors = [];
 const open = async () => { const p = await (await browser.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block', deviceScaleFactor: process.env.SHOTS ? 2 : 1 })).newPage(); p.on('pageerror', (e) => errors.push(e.message)); await p.goto(srv.base); return p; };
-const login = async (p, name) => { await p.click('[data-act=authPick][data-id=login]'); await p.fill('[name=username]', name); await p.fill('[name=password]', 'motdepasse1'); await p.click('form[data-submit=login] button[type=submit]'); await p.waitForSelector('nav.tabs'); await p.waitForFunction(async () => { const { S } = await import('/state.js'); return S.loaded && S.sync === 'ok'; }); };
+const login = async (p, name) => { await p.click('[data-act=authPick][data-id=login]'); await p.fill('[name=username]', name); await p.fill('[name=password]', 'motdepasse1'); await p.click('form[data-submit=login] button[type=submit]'); await p.waitForSelector('nav.tabs'); await until(p, async () => { const { S } = await import('/state.js'); return S.loaded && S.sync === 'ok'; }); };
 const to = (p, hash) => p.evaluate((x) => { location.hash = x; }, hash);
 const reload = async (p) => { await p.evaluate(async () => (await import('/content.js')).loadGlobal()); };
+const until = async (p, fn, arg) => { for (let i = 0; i < 80; i++) { if (await p.evaluate(fn, arg)) return; await p.waitForTimeout(60); } assert.fail('jamais vrai : ' + fn); }; // waitForFunction(async…) passerait toujours
 const shot = async (p, n) => { if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/${n}.png`, fullPage: true }); };
 let count = 0; const step = async (name, fn) => { await fn(); count++; console.log('  ✓', name); };
 try {
@@ -25,7 +26,7 @@ try {
   });
   await step('« Coller un texte » réservé aux personnes choisies : retiré du menu du membre, page directe expliquée', async () => {
     await m.evaluate(async () => { const { ACT } = await import('/state.js'); ACT.newChoose(); }); await m.waitForSelector('#sheet [data-act=openImport]:visible');
-    await a.selectOption('select[data-change=accLevel][data-id=create-texte]', 'choisis'); await a.waitForFunction(async () => (await import('/state.js')).S.admin.acces.data.levels['create-texte'] === 'choisis');
+    await a.selectOption('select[data-change=accLevel][data-id=create-texte]', 'choisis'); await until(a, async () => (await import('/state.js')).S.admin.acces.data.levels['create-texte'] === 'choisis');
     await reload(m); await m.evaluate(async () => { const { ACT } = await import('/state.js'); ACT.newChoose(); });
     assert.equal(await m.locator('#sheet [data-act=openImport]').count(), 0); assert.ok(await m.locator('#sheet [data-act=newSeance]').isVisible());
     await m.evaluate(async () => { (await import('/ui.js')).closeSheet(); }); await to(m, '#/library/import'); await m.waitForSelector('[data-closed=create-texte]'); await shot(m, 'sport-acces-ferme');
@@ -40,7 +41,7 @@ try {
   });
   await step('rôle à code : créé ici, ouvert par le membre dans « Mon compte », avec ses droits', async () => {
     await a.click('[data-act=accView][data-id=role]'); await a.click('[data-act=accRoleEdit][data-id=""]'); await a.fill('#sheet [name=name]', 'Modérateurs'); await a.fill('#sheet [name=code]', 'bloc-rouge'); await a.check('#sheet input[name=perm][value=technical]'); await shot(a, 'sport-acces-role-creation'); await a.click('#sheet button[type=submit]');
-    await a.waitForSelector('select[data-change=accRole][data-role=moderateurs]'); await a.selectOption('select[data-change=accRole][data-id=timer]', 'non'); await a.waitForFunction(async () => (await import('/state.js')).S.admin.acces.data.roles[0].blocks.includes('timer')); await shot(a, 'sport-acces-roles');
+    await a.waitForSelector('select[data-change=accRole][data-role=moderateurs]'); await a.selectOption('select[data-change=accRole][data-id=timer]', 'non'); await until(a, async () => (await import('/state.js')).S.admin.acces.data.roles[0].blocks.includes('timer')); await shot(a, 'sport-acces-roles');
     await to(m, '#/settings/account'); await m.fill('[data-my-roles] [name=code]', 'mauvais'); await m.click('[data-my-roles] button[type=submit]'); await m.waitForFunction(() => /Code incorrect/.test(document.body.innerText));
     await m.fill('[data-my-roles] [name=code]', 'bloc-rouge'); await m.click('[data-my-roles] button[type=submit]'); await m.waitForSelector('[data-my-roles] [data-act=roleLeave]'); await shot(m, 'sport-mes-roles');
     assert.equal(await m.evaluate(async () => { const { actOff } = await import('/access.js'); return actOff('timerOpen'); }), true); assert.equal((await member.get('/api/admin/bugs')).status, 200);
@@ -56,7 +57,7 @@ try {
   });
   await step('visiteur : une fonction réservée aux comptes n’est plus proposée en mode invité', async () => {
     await admin.put('/api/admin/acces', { levels: { timer: 'comptes' } }); const g = await open(); await g.click('[data-act=guestStart]'); await g.waitForSelector('nav.tabs'); await reload(g);
-    await g.waitForFunction(async () => (await import('/access.js')).actOff('timerOpen')); assert.equal(await g.locator('[data-act=timerOpen]:visible').count(), 0);
+    await until(g, async () => (await import('/access.js')).actOff('timerOpen')); assert.equal(await g.locator('[data-act=timerOpen]:visible').count(), 0);
   });
   assert.deepEqual(errors, []); console.log(`\n${count} étapes « qui a accès à quoi » E2E OK`);
 } finally { await browser.close(); await srv.close?.(); }

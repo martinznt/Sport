@@ -32,6 +32,7 @@ export const ACCESS_GROUPS = [
     { key: 'create-fusion', parent: 'create', name: 'Fusionner des séances', what: 'Une nouvelle séance faite de 2 à 4 des siennes.', guest: true, acts: ['mergeOpen', 'selMerge'] },
     { key: 'create-vide', parent: 'create', name: 'Page blanche', what: 'Tout écrire soi-même.', guest: true, acts: ['newSeance'] },
     { key: 'create-texte', parent: 'create', name: 'Coller un texte', what: 'Coller une séance déjà écrite ailleurs.', guest: true, acts: ['openImport', 'importOpen'], pages: ['library/import'] },
+    { key: 'create-adresse', parent: 'create', name: 'Lire une page web', what: 'Donner l’adresse d’une page : l’app y cherche les exercices.', acts: ['impUrl'], api: [['POST', '/api/import-url']] },
   ] },
   { id: 'entrainer', title: 'S’entraîner', items: [
     { key: 'play', name: 'Séance guidée', what: 'Le bouton « Commencer » et l’écran de séance, avec les chronos.', guest: true, acts: ['play', 'cpPlay', 'quickPlay', 'linkPlay'] },

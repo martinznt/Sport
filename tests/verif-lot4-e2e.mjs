@@ -110,7 +110,7 @@ try {
     await o.page.evaluate(async () => { const { ACT } = await import('/state.js'); ACT.rmOpen(); }); await o.page.waitForSelector('#sheet [data-act=rmPick]');
     await o.page.click('#sheet [data-act=rmPick]'); await o.page.waitForTimeout(200);
     const sheet = await o.page.locator('#sheet').innerText();
-    assert.doesNotMatch(sheet, /\d\s?kg\b/, 'charges max : plus de kg'); assert.match(sheet, /220,5 lb/, '100 kg × 5 écrit 220,5 lb');
+    assert.doesNotMatch(sheet.replace(/\([^()]*kg\)/g, ''), /\d\s?kg\b/, 'charges max : les kg seulement entre parenthèses, après les lb'); assert.match(sheet, /220,5 lb/, '100 kg × 5 écrit 220,5 lb');
     assert.deepEqual(o.errors, []); await o.ctx.close();
   });
   await step('C-33, C-34, C-35 : « Voir les autres séances », les « Comment … » de l’Aide et des Icônes, et « Raconter ma séance » assez grands pour le doigt (24 px au moins)', async () => {

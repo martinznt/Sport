@@ -7,6 +7,7 @@
 // Préparation → effort → … → fin. Bips, vibrations et voix (si le coach est activé). Le temps est calculé à partir
 // d'horodatages : juste même si l'écran s'éteint un instant.
 import { h, $, openSheet, closeSheet, toast, mmss, buzzOk, ask } from './ui.js';
+import { keepScreenOn } from './wakelock.js';
 import { S, ACT, SUBMIT, INPUT, addHistory, render, itemsOf, item, putItem, delItem, own } from './state.js';
 import { uid } from './shared.js';
 import { beep } from './sound.js';
@@ -177,7 +178,10 @@ ACT.timerMineDel = async (el) => { const x = item('chrono', el.dataset.id); if (
 function timerWake() {
   if (!T.cfg || !(S.settings.keepAwake || S.settings.handsFree)) return;
   try { T.wake?.release(); } catch { /* rien */ } T.wake = null;
-  try { navigator.wakeLock?.request('screen').then((w) => { if (T.cfg) T.wake = w; else w.release?.(); }).catch(() => {}); } catch { /* rien */ }
+  keepScreenOn(navigator).then(({ lock, message }) => {
+    if (!T.cfg) { try { lock?.release?.(); } catch { /* rien */ } return; }
+    T.wake = lock; if (message && !T.screenTold && document.visibilityState === 'visible') { T.screenTold = true; toast(message, 7000); }
+  });
 }
 export function onTimerVisible() { if (T.cfg) timerWake(); }
 export function startTimer(cfg, { onDone } = {}) {

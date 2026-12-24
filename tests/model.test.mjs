@@ -49,6 +49,7 @@ await ok('styles d’escalade structurés (identifiants, activité)', () => { as
 
 console.log('Schéma des données (items)');
 const SAMPLES = {
+  trash: { kind: 'seance', ref: 'a', name: 'Dos', json: '{"id":"a"}', at: 5 }, draft: { json: '{"step":2}', at: 5 },
   exedit: { name: 'Pompes', emoji: '💪', sets: 4, repsMin: 8, repsMax: 10, secMin: 0, secMax: 0, rest: 90, cues: ['Dos droit'], bad: ['Creuser'], why: 'pourquoi', what: 'c’est quoi', start: 'Mains au sol', loadHow: 'Sans charge', easier: 'Genoux au sol', harder: 'Pieds surélevés', hidden: false },
   catedit: { name: 'Ma version', emoji: '🗂', why: 'w', minutes: 40, tips: ['t'], exjson: '[]', hidden: false },
   activity: { label: 'Tennis', emoji: '🎾', preset: '', aliases: ['tennis'], archived: false },

@@ -1,5 +1,6 @@
 // Gemini / Workers AI : choix explicite, réponses et réserve commune à toutes les fonctions IA.
 // Tarifs en neurones / million de tokens, documentation Cloudflare vérifiée le 04/10/2026.
+import { recordAi, usageOf } from './impact.js';
 import { GEMINI_LATEST_MODEL, GEMINI_MODEL, runGemini } from './gemini.js';
 export const DEFAULT_MODEL = '@cf/qwen/qwen3-30b-a3b-fp8';
 export const AI_MODELS = {
@@ -158,7 +159,7 @@ export async function runAI(env, options, { json = true, timeoutMs = 30000, fetc
     for (const model of order) {
       const left = timeoutMs - (Date.now() - started);
       if (lastError && left < 5000) break;
-      try { return checkedResponse(await runGemini(env, input, { json, timeoutMs: lastError ? left : timeoutMs, model, ...(fetchFn ? { fetchFn } : {}) }),{json,allowClarification}); }
+      try { const raw = await runGemini(env, input, { json, timeoutMs: lastError ? left : timeoutMs, model, ...(fetchFn ? { fetchFn } : {}) }); await recordAi(env, model, usageOf(raw, input, responseText(raw))); return checkedResponse(raw,{json,allowClarification}); }
       catch (e) {
         lastError = e;
         const googleSide = ['AI_QUOTA', 'AI_TIMEOUT'].includes(e?.code) || (e?.code === 'AI_UNAVAILABLE' && !/GEMINI_API_KEY|refuse la connexion/.test(e.message || ''));
@@ -186,7 +187,9 @@ async function runWorkersAI(env, model, input, c, { json, timeoutMs, allowClarif
   await reserve(env, model, input, c.budget);
   let timer;
   try {
-    return checkedResponse(await Promise.race([env.AI.run(model, input), new Promise((_, reject) => { timer = setTimeout(() => reject(safeError('L’assistant a pris trop de temps. Réessaie ou utilise le formulaire.', 504, 'AI_TIMEOUT')), timeoutMs); })]),{json,allowClarification});
+    const raw = await Promise.race([env.AI.run(model, input), new Promise((_, reject) => { timer = setTimeout(() => reject(safeError('L’assistant a pris trop de temps. Réessaie ou utilise le formulaire.', 504, 'AI_TIMEOUT')), timeoutMs); })]);
+    await recordAi(env, model, usageOf(raw, input, responseText(raw)));
+    return checkedResponse(raw,{json,allowClarification});
   } catch (e) {
     if (e?.aiSafe) throw e;
     if (/quota|neurons|daily.*limit|rate.?limit|too many requests/i.test(String(e?.message || ''))) throw safeError('Le quota gratuit Cloudflare est atteint. Réessaie après son renouvellement ; les formulaires restent disponibles.', 429, 'AI_QUOTA');

@@ -9,7 +9,8 @@ import { returnBar, hintsBar } from './nav.js';
 import './picker.js';
 import { linkPaths } from './pathlinks.js';
 import { restoreUserDetails, onSheetRender, h, raw, icon, $, toast, openSheet, closeSheet, sheetOpen, ask, tag, skeleton, fmtDay } from './ui.js';
-import { adminSite, S, ACT, SUBMIT, CHG, INPUT, APP_VERSION, api, ls, saveSeance, loadLocal, persistNow, writePending, syncAll, setRenderer, setOnExpired, setOnMaintenance, setSyncListener, render, go, parseHash, pendingCount, ctx, clearLocal, moveLocal, GUEST, putItem, safeDecode } from './state.js';
+import { isLocal } from './appareil.js';
+import { device, adminSite, S, ACT, SUBMIT, CHG, INPUT, APP_VERSION, api, ls, saveSeance, loadLocal, persistNow, writePending, syncAll, setRenderer, setOnExpired, setOnMaintenance, setSyncListener, render, go, parseHash, pendingCount, ctx, clearLocal, moveLocal, GUEST, putItem, safeDecode } from './state.js';
 import { installCard, maybeTour, openSetup, mainConfig } from './views-setup.js';
 import { normalizeSession, uid } from './shared.js';
 import { maybeMove, maybeClaim } from './move.js';
@@ -128,7 +129,7 @@ function bannerBar() {
 ACT.bannerOk = (el) => { ls.set('sea:banner-ok', el.dataset.id); render(); };
 /** Apparence liée au compte : la version la plus récente (cet appareil ou le compte) s'applique partout. */
 function syncAppearance() {
-  if (!S.user || !S.loaded) return;
+  if (!S.user || !S.loaded || isLocal(device(), 'apparence')) return;
   const it = S.items.get('config/appearance'), local = window.__sea.load();
   const mine = local._owner === S.user.id, localT = mine ? local._t || 0 : 0; // l'apparence d'un autre compte de cet appareil ne compte pas
   if (it && !it.del && it.u > localT) { window.__sea.save({ ...local, ...Object.fromEntries(Object.entries(it.d).filter(([, v]) => v)), _t: it.u, _owner: S.user.id }); return; }

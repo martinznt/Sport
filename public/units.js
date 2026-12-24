@@ -100,3 +100,45 @@ export function bodyIn(k, v, st) {
   if (k === 'height') return Math.round(n * CM_PER_IN * 10) / 10;
   return n;
 }
+
+/**
+ * 24/12 (Martin : « deux unités partout ») : ajoute l'autre unité après chaque mesure, dans les deux sens.
+ * « 20 kg » → « 20 kg (44,1 lb) », « 10 km » → « 10 km (6,2 mi) », « 18 °C » → « 18 °C (64 °F) », « 5:30 min/km » → « … (8:51 min/mi) ».
+ * Un texte qui donne déjà les deux unités reste tel quel. Les mètres, millimètres et secondes ne changent pas (pistes, prises).
+ */
+const PAIRS = [
+  ['kg', 'lb', (n) => n * LB_PER_KG, 1], ['lb', 'kg', (n) => n / LB_PER_KG, 1],
+  ['km/h', 'mph', (n) => n / KM_PER_MILE, 1], ['mph', 'km/h', (n) => n * KM_PER_MILE, 1],
+  ['km', 'mi', (n) => n / KM_PER_MILE, 1], ['mi', 'km', (n) => n * KM_PER_MILE, 1],
+  ['cm', 'po', (n) => n / CM_PER_IN, 1], ['po', 'cm', (n) => n * CM_PER_IN, 0],
+  ['°C', '°F', (n) => n * 1.8 + 32, 0], ['°F', '°C', (n) => (n - 32) / 1.8, 0],
+];
+const NUM = '\\d+(?:[  \\u202f]\\d{3})*(?:[.,]\\d+)?', escU = (u) => u.replace('/', '\\/');
+const UNIT_RE = PAIRS.map(([u, o, f, d]) => [u, o, f, d, new RegExp(`(?<![\\p{L}\\d,.])([+−-]?)(${NUM})(?:(\\s*(?:à|–|-|ou|et)\\s*)([+−-]?)(${NUM}))?[ \\u00a0\\u202f]?${escU(u)}(?![\\p{L}\\d/²³])`, 'gu'), new RegExp(`\\d[ \\u00a0\\u202f]?${escU(o)}(?![\\p{L}/])`, 'u')]);
+const SUM_RE = new RegExp(`(?:${NUM}\\s\\+\\s)+$`);
+const PACE_RE = /(\d{1,2}):(\d{2}) min\/(km|mi)(?![\p{L}])/gu;
+export function twoUnits(text) {
+  let t = String(text ?? '');
+  if (!/\d/.test(t)) return t;
+  const val = (s) => Number(s.replace(/[  \u202f]/g, '').replace(',', '.'));
+  const wrap = (m, eq, at, all) => {
+    const before = all.slice(0, at), open = (before.match(/\(/g) || []).length - (before.match(/\)/g) || []).length;
+    const next = all.slice(at + m.length).trimStart()[0];
+    return open > 0 ? `${m}, soit ${eq}${next && ![')', ',', '.', ';', ':'].includes(next) ? ',' : ''}` : `${m} (${eq})`;
+  };
+  const done = new Set();
+  for (const [u, o, f, digits, re, other] of UNIT_RE) {
+    if (done.has(u) || other.test(t)) continue;
+    const out = (sg, s) => { const n = f(val(s) * (sg === '-' || sg === '−' ? -1 : 1)), k = Math.abs(n) >= 100 ? 1 : 10 ** digits; return String(Math.round(n * k) / k).replace('.', ',').replace('-', '−').replace(/\B(?=(\d{3})+$)/g, ' '); };
+    const diff = (sg) => (sg === '+' ? '+' : '');
+    const next = t.replace(re, (m, s1, a, sep, s2, b, at, all) => {
+      // « 45 + 45 lb » (disques) : l'autre unité donne le total, sinon on croirait que 45 + 45 lb = 20,4 kg.
+      const sum = !b && !s1 && all.slice(0, at).match(SUM_RE);
+      if (sum) return wrap(m, `${out('', String(sum[0].split('+').reduce((n, x) => n + (x.trim() ? val(x.trim()) : 0), val(a))))} ${o} en tout`, at, all);
+      return (`${u}`.startsWith('°') && s1 === '+' ? m : wrap(m, `${diff(s1)}${out(s1, a)}${b ? ` à ${diff(s2)}${out(s2, b)}`.replace(' à ', /ou/.test(sep) ? ' ou ' : /et/.test(sep) ? ' et ' : ' à ') : ''} ${o}`, at, all));
+    });
+    if (next !== t) { t = next; done.add(o); }
+  }
+  if (!(/min\/km/.test(t) && /min\/mi/.test(t))) t = t.replace(PACE_RE, (m, a, b, u, at, all) => wrap(m, `${mmss((Number(a) + Number(b) / 60) * (u === 'km' ? KM_PER_MILE : 1 / KM_PER_MILE))} min/${u === 'km' ? 'mi' : 'km'}`, at, all));
+  return t;
+}

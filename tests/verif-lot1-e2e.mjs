@@ -47,7 +47,7 @@ try {
       putItem('perf', 'sq-a', { metricId: 'squat_1rm', value: 107.5, unit: 'kg', date: Date.now() - 864e5, source: 'measured' }); });
     for (const [r, want] of [['#/profile/bMeasures', /157,6 lb/], ['#/progress/records', /237 lb/], ['#/settings/data', /157,6 lb/]]) {
       await hash(page, r); const t = await page.locator('main').innerText();
-      assert.doesNotMatch(t, /\d\s?kg\b/, `${r} : plus de kg`); assert.match(t, want, `${r} : la valeur en lb`);
+      assert.doesNotMatch(t.replace(/\([^()]*kg\)/g, ''), /\d\s?kg\b/, `${r} : les kg seulement entre parenthèses, après les lb (deux unités partout, 24/12)`); assert.match(t, want, `${r} : la valeur en lb`);
     }
     await page.evaluate(async () => (await import('/state.js')).ACT.weighIn());
     assert.equal(await page.locator('#sheet form[data-submit=weighSave] em').innerText(), 'lb', 'la pesée se tape en lb');

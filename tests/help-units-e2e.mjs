@@ -50,7 +50,7 @@ try {
     await go('#/progress/journal', 'main');
     const entry = page.locator('main').getByText('Jambes lourdes').first(); await entry.waitFor(); await entry.click(); await page.waitForTimeout(400);
     const t = await page.locator('#sheet.open, main').last().innerText() + '\n' + await page.locator('main').innerText();
-    assert.match(t, /220,5 lb/, 'la charge en lb à l’écran'); assert.doesNotMatch(t, /\b100 kg\b/, 'plus de 100 kg à l’écran');
+    assert.match(t, /220,5 lb/, 'la charge en lb à l’écran'); assert.match(t, /220,5 lb \(100 kg\)/, 'l’autre unité seulement entre parenthèses (deux unités partout, 24/12)'); assert.doesNotMatch(t, /[^(]\b100 kg\b/, '100 kg jamais en premier');
   });
   assert.deepEqual(errors, []); console.log(`\n${count} étapes Aide et unités E2E OK`);
 } finally { await browser.close(); await srv.close?.(); }
