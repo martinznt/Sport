@@ -697,7 +697,7 @@ export function exerciseSheet(ex, actions = '', session = null) {
   if (lib) for (const k of ['start', 'loadHow', 'easier', 'harder']) e[k] = ex[k] || lib[k] || '';
   const g = graphFromExercise({ caps: e.caps || {}, prim: e.prim || [], sec: e.sec || [] }, ctx());
   const cues = e.ok?.length ? e.ok : e.cues || [];
-  return h`<div class="row"><div class="ico">${e.emoji}</div><div class="grow"><h2 style="margin:0">${e.name}</h2>${e.sets ? h`<div class="muted small">${exLine(normalizeEx(e))}</div>` : ''}</div></div>
+  return h`<div class="stack" data-mots><div class="row"><div class="ico">${e.emoji}</div><div class="grow"><h2 style="margin:0">${e.name}</h2>${e.sets ? h`<div class="muted small">${exLine(normalizeEx(e))}</div>` : ''}</div></div>
     ${exerciseBrief({ ...ex, libId: ex.libId || (lib ? lib.id : '') }, session)}
     ${e.start ? h`<section class="card flat"><b class="small">🧍 Position de départ</b><p class="small" style="margin:.2em 0 0">${e.start}</p></section>` : ''}
     ${cues.length ? h`<section class="card flat"><b class="small ok-t">✅ Le mouvement</b><ul class="clean tight">${cues.map((c) => h`<li>${c}</li>`)}</ul></section>` : ''}
@@ -708,7 +708,7 @@ export function exerciseSheet(ex, actions = '', session = null) {
     ${raw(anatomySvg({ primary: e.prim || [], secondary: e.sec || [] }))}
     <div class="chips">${g.muscles.prim.map((m) => h`<span class="chip static"><i class="lg p"></i>${m}</span>`)}${g.muscles.sec.map((m) => h`<span class="chip static"><i class="lg s"></i>${m}</span>`)}</div>
     ${g.caps.length ? h`<details class="how mini"><summary>💪 Ce que ça travaille (${g.caps.length})</summary>${g.caps.map((c) => h`<div class="cbar"><span>${c.label}</span><div class="track"><i class="cur" style="width:${Math.round(c.w * 100)}%"></i></div><b></b></div>${c.goals.length ? h`<p class="tiny muted">→ utile pour ${c.goals.map((x) => x.label).join(', ')}</p>` : ''}`)}</details>` : ''}
-    ${exerciseSourcesBlock(e)}
+    ${exerciseSourcesBlock(e)}</div>
     ${actions}<button class="btn" data-act="closeSheet">Fermer</button>`;
 }
 ACT.libInfo = (el) => { const x = byId(el.dataset.id); if (!x) return; S.pickSrc = { kind: 'lib', id: x.id }; openSheet(exerciseSheet(x, h`<div class="row wrapf">${S.seances.items.length ? h`<select id="addTarget" aria-label="Séance cible">${S.seances.items.filter((s) => !s.archived).map((s) => h`<option value="${s.id}">${s.emoji} ${s.name}</option>`)}</select><button class="btn pri sm" data-act="addToSeance">＋ Ajouter</button>` : ''}<button class="btn sm" data-act="libKeep" data-id="${x.id}">Copier dans mes exercices</button></div>${exerciseEditButtons(x)}`), { wide: true }); };

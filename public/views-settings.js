@@ -10,6 +10,7 @@ import { TOOL_HUB, adminShows } from './admin-pages.js';
 import { vRelease } from './views-release.js';
 import { vPlan } from './views-plan.js';
 import { vAccess, myRolesCard } from './views-access.js';
+import { motsSetting } from './views-mots.js';
 // views-settings.js — Paramètres : séance, apparence, compte, données (export / import JSON, import CSV),
 // synchronisation et diagnostic, administration (EDIT_PASSWORD vérifié par le serveur), signalement de bug.
 import { h, raw, icon, $, toast, openSheet, closeSheet, ask, seg, chip, tag, empty, fmtDateTime, fmtDay, relDate, buzzOk, skeleton, subHead, menuList, whenReleased } from './ui.js';
@@ -210,7 +211,8 @@ function vDHelp() {
       <p class="tiny muted">Seul l’affichage change : tes séances restent enregistrées en kg et km, rien n’est perdu si tu changes d’avis.</p>
       ${/* 8.47.0 (C-51, réponse de Martin) : le choix « English » est caché tant que la traduction n'est pas complète ;
          qui l'avait déjà choisi garde la liste pour revenir au français. */ ''}<p class="small" data-lang-note>Langue : français. La version anglaise sera proposée quand sa traduction sera complète.</p>
-      ${st.lang === 'en' ? h`<label>Langue<select data-change="pref" name="lang"><option value="fr">Français</option><option value="en" selected>English (bêta : traduction partielle)</option></select></label>` : ''}</div>`;
+      ${st.lang === 'en' ? h`<label>Langue<select data-change="pref" name="lang"><option value="fr">Français</option><option value="en" selected>English (bêta : traduction partielle)</option></select></label>` : ''}</div>
+    ${motsSetting()}`;
 }
 /** Organiser mes écrans. */
 function vDLayout() {
