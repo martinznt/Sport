@@ -21,7 +21,7 @@ import { buildContext } from './brain.js';
 import { registerMine } from './choices.js';
 import { toast, tz, $, closeSheet, sheetOpen, clearToasts } from './ui.js';
 
-export const APP_VERSION = '8.66.0';
+export const APP_VERSION = '8.67.0';
 export const ACT = {}, SUBMIT = {}, CHG = {}, INPUT = {};
 export const DEFAULT_SETTINGS = { platesLb: false, sound: true, vibration: true, voice: false, keepAwake: true, handsFree: false, defaultRest: 60, defaultMinutes: 30, onboarded: false, autoBase: false, avoid: {}, bigMode: false, autoWarm: true, season: false, soundStyle: 'bip', volume: 60, lang: 'fr', notifSound: 'doux', redMode: false, interfaceMode: 'simple', mots: true, twoUnits: true, dessins: 'trait' };
 const initialAccountState = () => ({

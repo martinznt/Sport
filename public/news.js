@@ -356,6 +356,10 @@ export const NEWS = [
   { v:'8.66.0', pour: 'tous', date:'2026-12-23', title:'12 couleurs avec leur nom', why:'Choisir sa couleur est plus simple : 12 couleurs avec leur nom, les chaudes puis les fraîches. Et un bouton ramène l’affichage d’origine.', steps:[
     ['settings','dColors','#main .palette','🎨 12 couleurs','Touche une couleur : tout le site la prend. Pour tout remettre : Affichage › Clair ou sombre et taille du texte, tout en bas.'],
   ] },
+  { v:'8.67.0', pour: 'tous', date:'2026-12-24', title:'Les mots du sport expliqués, des dessins au trait', why:'Les mots difficiles s’expliquent d’un toucher, les mesures sont toujours dans deux unités, et les émojis ont laissé la place à des dessins au trait.', steps:[
+    ['settings','dColors','[data-choice-group=dessins]','✏️ Des dessins au trait','Les petits dessins sont au trait partout. Tu préférais les émojis ? Le choix est ici, « Petits dessins ».'],
+    ['settings','dHelp','input[name=mots]','📖 Mots expliqués','Un mot souligné, comme « gainage » ou « arquée », s’explique quand tu le touches : le geste, et d’où vient l’explication.'],
+  ] },
 ];
 
 // Ordre croissant des versions : « la plus récente » et « la dernière version » en dépendent.
