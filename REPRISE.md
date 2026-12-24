@@ -130,6 +130,7 @@ Tu reprends un de mes sites web. Je ne suis pas développeur : réponds en fran�
 - 2026-12-11 — S16 : plus aucun bouton « Plus », contrôlé sur toutes les pages (8.41.0).
 - 2026-12-12 — S18 : Administration comme le Livre de recettes (6 réglages = 6 pages avec sommaire, carte par compte avec blocage d’accès, nouveau mot de passe et renommage, signalements et demandes ensemble, « Montrer », éditeur de page à glisser au doigt) (8.43.0).
 - 2026-12-11 — S17 : ergonomie complète (barre du bas pleine largeur, plus de blocs à dérouler, Administration en 6 rubriques, « Pour commencer », bulles « ? », « Trouver mon objectif », barre du bas réglable par les admins) ; analyse et sources : `docs/passation/ERGONOMIE_2026-12-11.md` (8.42.0).
+- 2026-12-24 — 8.67.0 (PR #69) : « Qui a accès à quoi », bouton ajouté par l'admin, mots expliqués, fonctions reprises de Recettes, dessins au trait, analyse (`docs/verification/ANALYSE_24_12.md`), « Propositions » (34 idées, 20 pour Sport). Tests : unitaires sans échec ; navigateur 62 fichiers, 59 verts du premier coup, 3 relancés verts après réparation.
 
 ## Vérification indépendante
 
