@@ -43,7 +43,7 @@ try {
     for (const id of ids) {
       await page.click('[data-vue="liste"]'); await page.locator(`[data-ligne="${id}"] > button`).click(); await page.locator('[data-essayer="A"]').click(); await page.waitForSelector(`[data-apercu="${id}"]`, { timeout: 8000 });
       assert.doesNotMatch(page.url(), /propositions$/, id); await large(`aperçu ${id}`); if (id === ids[0]) await shot('apercu');
-      await page.evaluate(async () => { (await import('/state.js')).render(); }); await page.waitForSelector(`[data-apercu="${id}"]`); assert.equal(await page.locator('[data-apercu]').count(), 1, `${id} : un seul aperçu, même quand la page se redessine`);
+      await page.evaluate(async () => { (await import('/state.js')).render(); }); await attendre(async () => (await page.locator('[data-apercu]').count()) === 1, `${id} : un seul aperçu, remis quand la page se redessine`);
       if (id === ids[1]) { await page.locator('[data-apercu] button:has-text("Version B")').click(); await page.click('[data-ap-rep="tard"]'); await page.waitForSelector(`[data-idee="${id}"]`); await attendre(async () => (await serveur()).rep[id]?.v === 'B', 'réponse donnée depuis la vraie page'); } else await page.click('[data-ap-retour]');
       await page.waitForSelector(`[data-idee="${id}"]`);
     }

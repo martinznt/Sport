@@ -62,7 +62,7 @@ try {
 
   await step('appui conservé : réception vraie des résultats sans déplacement, puis clic sur la rubrique IA du site (11/12 soir : 6 rubriques)', async () => {
     await input().fill(''); await modelReady(); prepareHold(); await input().fill('BrowserUnique'); await ready;
-    const button = page.locator('main section[aria-label="Rubriques de l’administration"] [data-act=setSub][data-id=aAI]'); await button.scrollIntoViewIfNeeded();
+    const button = page.locator('main section[aria-label="Rubriques de l’administration"] [data-act=setSub][data-id=aAI]'); await button.evaluate((el) => el.scrollIntoView({ block: 'center' })); // au milieu : jamais sous la barre du bas
     const before = await button.boundingBox(); assert.ok(before);
     await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2); await page.mouse.down();
     const response = page.waitForResponse((response) => response.url().includes('/api/admin/search?q=BrowserUnique'));

@@ -140,8 +140,8 @@ export const IDEES = [
     pb: 'La salle change ses blocs, et le projet est démonté avant qu’on y retourne.',
     quoi: 'Une photo par secteur, une date d’ouverture. L’appli dit quels projets risquent de disparaître et les met en premier dans la séance.',
     v: [
-      ['Liste urgente', 'Les plus anciens en haut.', [['ligne', 'Dévers jaune, 6b', 'encore ~5 jours'], ['ligne', 'Dalle bleue, 6a+', 'encore ~12 jours'], ['bouton*', 'Mettre dans ma prochaine séance']]],
-      ['Plan des secteurs', 'La salle dessinée, un point par projet.', [['grille', 4, 2, 'secteurs de la salle'], ['puces', ['Dévers : 2 projets*', 'Dalle : 1']]]],
+      ['Liste urgente', 'Les plus anciens en haut.', [['ligne', 'Dévers jaune, 6b', 'encore ~5 jours'], ['ligne', 'Mur bleu, 6a+', 'encore ~12 jours'], ['bouton*', 'Mettre dans ma prochaine séance']]],
+      ['Plan des secteurs', 'La salle dessinée, un point par projet.', [['grille', 4, 2, 'secteurs de la salle'], ['puces', ['Dévers : 2 projets*', 'Équilibre : 1']]]],
     ],
     parts: [['rythme', 'Apprendre le rythme de ma salle'], ['groupe', 'Partager les dates avec mon groupe']], src: null, ou: { s: ['profile/climbing'] } },
   { id: 'S03', s: 's', g: 'grimpe', de: 'neuve', t: 'Ma méthode, mouvement par mouvement', e: 2, i: 3, m: 'R',
@@ -216,7 +216,7 @@ export const IDEES = [
     quoi: 'Sous chaque séance, une phrase qui la relie à mon objectif, avec sa source quand il y en a une.',
     v: [
       ['Une phrase', 'Écrite à la main sous le titre.', [['h', 'Bloc : technique'], ['note', 'Pour ton projet 7a : les pieds, c’est là que tu tombes.']]],
-      ['Un fil', 'De la séance à l’objectif.', [['frise', [['Séance', 'pieds'], ['Ce mois', 'dalle'], ['Mai', '7a en falaise']]]]],
+      ['Un fil', 'De la séance à l’objectif.', [['frise', [['Séance', 'pieds'], ['Ce mois', 'équilibre'], ['Mai', '7a en falaise']]]]],
     ],
     parts: [['source', 'Montrer la source'], ['couper', 'Pouvoir la masquer']], src: null, ou: { s: ['library/seances'] } },
   { id: 'S12', s: 's', g: 'suivi', de: 'martin', t: 'Quand se retrouver ?', e: 2, i: 2, m: 'H',
