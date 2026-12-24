@@ -12,6 +12,8 @@
 //    (Réessayer / Abandonner) et un message l'annonce.
 
 import { externalProvider } from './external.js';
+import { cleanDevice, received, toSend, setLocal } from './appareil.js';
+import { toTrash, expired, TRASH_ITEMS } from './trash.js';
 import { uid, normalizeSession, normalizeHistory, mergeSeances, readStored } from './shared.js';
 import { cleanItem, itemKey } from './items.js';
 import { decideOutboxError, newOpId, describeOp } from './outbox.js';
@@ -19,9 +21,9 @@ import { buildContext } from './brain.js';
 import { registerMine } from './choices.js';
 import { toast, tz, $, closeSheet, sheetOpen, clearToasts } from './ui.js';
 
-export const APP_VERSION = '8.66.0';
+export const APP_VERSION = '8.67.0';
 export const ACT = {}, SUBMIT = {}, CHG = {}, INPUT = {};
-export const DEFAULT_SETTINGS = { platesLb: false, sound: true, vibration: true, voice: false, keepAwake: true, handsFree: false, defaultRest: 60, defaultMinutes: 30, onboarded: false, autoBase: false, avoid: {}, bigMode: false, autoWarm: true, season: false, soundStyle: 'bip', volume: 60, lang: 'fr', notifSound: 'doux', redMode: false, interfaceMode: 'simple' };
+export const DEFAULT_SETTINGS = { platesLb: false, sound: true, vibration: true, voice: false, keepAwake: true, handsFree: false, defaultRest: 60, defaultMinutes: 30, onboarded: false, autoBase: false, avoid: {}, bigMode: false, autoWarm: true, season: false, soundStyle: 'bip', volume: 60, lang: 'fr', notifSound: 'doux', redMode: false, interfaceMode: 'simple', mots: true, twoUnits: true, dessins: 'trait' };
 const initialAccountState = () => ({
   settings: { ...DEFAULT_SETTINGS, avoid: {} }, seances: { items: [], tomb: {} }, seancesDirty: false, seancesVer: 0,
   history: [], events: [], personal: [], commonEx: [], items: new Map(), dirtyItems: new Set(), itemsCursor: 0,
@@ -166,7 +168,7 @@ export async function loadLocal() {
     if (op.method === 'DELETE' && op.path.startsWith('/api/history/')) historyById.delete(decodeURIComponent(op.path.slice('/api/history/'.length)));
     if (op.method === 'POST' && op.path === '/api/calendar' && op.body?.id) eventsById.set(op.body.id, op.body);
     if (op.method === 'DELETE' && op.path.startsWith('/api/calendar/')) eventsById.delete(decodeURIComponent(op.path.slice('/api/calendar/'.length)));
-    if (op.method === 'POST' && op.path === '/api/settings' && op.body?.settings) S.settings = { ...S.settings, ...op.body.settings };
+    if (op.method === 'POST' && op.path === '/api/settings' && op.body?.settings) S.settings = received({ ...S.settings, ...op.body.settings }, device())[0];
   }
   S.history = [...historyById.values()].sort((a,b) => b.startedAt-a.startedAt);
   S.events = [...eventsById.values()];
@@ -286,6 +288,7 @@ function putRaw(it) { const k = itemKey(it.c, it.id), prev = S.items.get(k); con
 export function delItem(c, id) {
   const k = itemKey(c, id), prev = S.items.get(k);
   if (!prev) return;
+  if (!prev.del && TRASH_ITEMS.includes(c)) keepInTrash(c, id, prev.d);
   S.items.set(k, { c, id, u: Math.max(Date.now(), prev.u + 1), del: true, d: {} });
   S.dirtyItems.add(k); writePending(); persist(); bump(); syncSoon();
 }
@@ -346,7 +349,13 @@ export function saveSeance(s) {
   writePending(); persist(); bump(); syncSoon();
   return s;
 }
+/** Corbeille (24/12) : copie gardée 30 jours avant de supprimer, puis restaurable depuis Paramètres › Données. */
+export function keepInTrash(kind, id, data) {
+  const t = toTrash(kind, id, data); if (!t) return false;
+  putItem('trash', t.id, t.d); for (const x of expired(itemsOf('trash'))) delItem('trash', x); return true;
+}
 export function deleteSeance(id) {
+  keepInTrash('seance', id, getSeance(id));
   S.seances.items = S.seances.items.filter((s) => s.id !== id); S.seances.tomb[id] = Date.now();
   S.seancesDirty = true; S.seancesVer++; writePending(); persist(); bump(); syncSoon();
 }
@@ -372,10 +381,19 @@ export function purgeExternalHistory(provider) {
 }
 export function addHistory(entry) { S.history.unshift(entry); S.history.sort((a, b) => b.startedAt - a.startedAt); queue('POST', '/api/history', entry); }
 export function updateHistory(entry) { const i = S.history.findIndex((x) => x.id === entry.id); if (i >= 0) S.history[i] = entry; queue('POST', '/api/history', entry); }
-export function deleteHistory(id) { S.history = S.history.filter((x) => x.id !== id); queue('DELETE', `/api/history/${encodeURIComponent(id)}`); }
+export function deleteHistory(id) { const old = S.history.find((x) => x.id === id); if (old && !externalProvider(old)) keepInTrash('history', id, old); S.history = S.history.filter((x) => x.id !== id); queue('DELETE', `/api/history/${encodeURIComponent(id)}`); }
 export function saveEvent(ev) { const previous = S.events.find((e) => e.id === ev.id); ev = { ...ev, meta: { ...ev.meta, version: Math.max(Date.now(), (previous?.meta?.version || 0) + 1) } }; const i = S.events.findIndex((x) => x.id === ev.id); if (i >= 0) S.events[i] = ev; else S.events.push(ev); queue('POST', '/api/calendar', ev); }
-export function deleteEvent(id) { S.events = S.events.filter((x) => x.id !== id); queue('DELETE', `/api/calendar/${encodeURIComponent(id)}`); }
-export function saveSettings() { persist(); queue('POST', '/api/settings', { settings: S.settings }, { coalesce: true }); }
+export function deleteEvent(id) { keepInTrash('event', id, S.events.find((x) => x.id === id)); S.events = S.events.filter((x) => x.id !== id); queue('DELETE', `/api/calendar/${encodeURIComponent(id)}`); }
+/** Réglages propres à cet appareil (24/12) : voir appareil.js. */
+export const device = () => cleanDevice(own.get('sea:appareil', null));
+const useAccountSettings = (settings) => { const [used, dev] = received(settings, device()); if (Object.keys(dev.only).length) own.set('sea:appareil', dev); return { ...DEFAULT_SETTINGS, ...used }; };
+export function saveSettings() {
+  const [body, dev] = toSend(S.settings, device()); if (Object.keys(dev.only).length) own.set('sea:appareil', dev);
+  persist(); queue('POST', '/api/settings', { settings: body }, { coalesce: true });
+}
+export function setDeviceGroup(id, on) {
+  const [used, dev] = setLocal(S.settings, device(), id, on); S.settings = used; own.set('sea:appareil', dev); saveSettings(); bump();
+}
 const pendingBodies = (path, method = 'POST') => S.outbox.filter((o) => o.method === method && o.path === path).map((o) => o.body);
 function pendingDeletes(prefix) { return new Set(S.outbox.filter((o) => o.method === 'DELETE' && o.path.startsWith(prefix)).map((o) => decodeURIComponent(o.path.slice(prefix.length)))); }
 
@@ -409,7 +427,7 @@ export async function syncAll() {
     const byE = new Map(cal.events.filter((x) => !delE.has(x.id)).map((x) => [x.id, x]));
     for (const x of localPendingE) if (x?.id) byE.set(x.id, x);
     S.events = [...byE.values()];
-    if (!S.outbox.some((o) => o.path === '/api/settings')) S.settings = { ...DEFAULT_SETTINGS, ...set.settings };
+    if (!S.outbox.some((o) => o.path === '/api/settings')) S.settings = useAccountSettings(set.settings);
     S.personal = ex.personal; S.commonEx = ex.common;
     S.lastSync = Date.now(); S.lastError = '';
     setSync(S.outbox.length || S.dirtyItems.size || S.seancesDirty ? 'pending' : 'ok');

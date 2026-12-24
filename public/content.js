@@ -5,6 +5,8 @@ import { h, raw, openSheet, closeSheet, toast, ask, menuList, relDate } from './
 import { shotField, shotsPayload, clearShots, shotsView } from './shots.js';
 import { S, ACT, SUBMIT, INPUT, CHG, api, ls, render, itemsOf, putItem, delItem, item, go } from './state.js';
 import { uid, normalizeEx } from './shared.js';
+import { setAccess } from './access.js';
+import { setAdds } from './views-adds.js';
 import { parseFormats, PART_TYPES } from './format.js';
 import { applyLayers, isBuiltin, textOverrides, announcements, globalTabs } from './global.js';
 import { setOverrides, originalText } from './i18n.js';
@@ -37,7 +39,10 @@ export async function loadGlobal({ renderChange = true } = {}) {
     const r = await api('GET', '/api/global', undefined, { guestOk: true, quiet401: true, timeout: 8000 });
     // Une réponse de publication retardée ne doit pas réappliquer le contenu après un retour arrière.
     if (request !== globalRequest) return;
+    // 24/12 : fonctions fermées pour qui demande (compte connecté ou visiteur) ; le site se met à jour sans se reconnecter.
+    const changed = r.blocks && (r.viewer ? r.viewer === S.user?.id : !S.user || S.user.guest) && [setAccess(r.viewer || 'guest', r.blocks), setAdds(r.viewer || 'guest', r.adds)].some(Boolean);
     if (r.ver !== GL.ver || r.items.length !== GL.items.length) { GL = { ver: r.ver, items: r.items }; ls.set('sea:global', GL); sig = ''; if (renderChange) render(); else syncContent(); }
+    else if (changed && renderChange) render();
   } catch { /* hors ligne : la dernière version connue reste appliquée */ }
 }
 const isAdmin = () => !!S.user?.isAdmin && !S.user?.guest;

@@ -2,6 +2,7 @@
 // RÈGLE : tout contenu passe par h`` qui échappe automatiquement ; raw() n'est utilisé que pour du HTML
 // produit par h`` lui-même ou par des générateurs à coordonnées fixes (SVG anatomique, graphiques).
 
+import { plurals } from './units.js';
 export class Raw { constructor(s) { this.s = s; } toString() { return this.s; } }
 export const raw = (s) => new Raw(String(s));
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -97,6 +98,7 @@ function nextToast() { toast.q = 0; const x = toastQ.shift(); if (x) toast(...x)
 /** Changement de compte : aucun message en attente de l'autre compte ne s'affiche. */
 export function clearToasts() { clearTimeout(toast.q); toast.q = 0; toastQ.length = 0; }
 export function toast(msg, ms = 2800, kind = '') {
+  msg = plurals(msg);
   const t = $('#toast'); if (!t) return;
   const wait = t.classList.contains('show') && kind !== 'bad' ? toastAt + 1800 - Date.now() : 0;
   if (wait > 0) {

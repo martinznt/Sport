@@ -55,7 +55,7 @@ export function cleanGlobal(kind, d) {
   }
   if (kind === 'defaults') { // S8 : réglages des nouveaux comptes (liste fermée ; revérifiés par cleanSettings à l'inscription)
     const s = d.settings && typeof d.settings === 'object' ? d.settings : {}, out = {};
-    for (const k of ['sound', 'vibration', 'voice', 'keepAwake', 'handsFree', 'autoWarm', 'season', 'bigMode', 'showLayEdit']) if (k in s) out[k] = !!s[k];
+    for (const k of ['sound', 'vibration', 'voice', 'keepAwake', 'handsFree', 'autoWarm', 'season', 'bigMode', 'showLayEdit', 'mots', 'twoUnits']) if (k in s) out[k] = !!s[k];
     if (['full', 'light', 'none'].includes(s.helpLevel)) out.helpLevel = s.helpLevel;
     if (['metric', 'imperial'].includes(s.units)) out.units = s.units;
     if (['pace', 'speed'].includes(s.pace)) out.pace = s.pace;

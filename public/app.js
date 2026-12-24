@@ -2,13 +2,16 @@
 // Charge les vues, gère l'authentification, la navigation (onglets + adresse #/onglet/sous-vue/paramètre),
 // la délégation des événements et le démarrage. En cas d'erreur de démarrage, boot.js affiche un écran d'erreur.
 import { helpLevel } from './helplevel.js';
+import { setAccess, siteOff, pageOff, syncAccessStyle, guardActions, vClosed, vSiteClosed } from './access.js';
+import { paintAdds } from './views-adds.js';
 import { adminBar, siteDefaults, syncSiteView } from './editsite.js';
 import { canUpdateNow } from './update-gate.js';
 import { returnBar, hintsBar } from './nav.js';
 import './picker.js';
 import { linkPaths } from './pathlinks.js';
 import { restoreUserDetails, onSheetRender, h, raw, icon, $, toast, openSheet, closeSheet, sheetOpen, ask, tag, skeleton, fmtDay } from './ui.js';
-import { adminSite, S, ACT, SUBMIT, CHG, INPUT, APP_VERSION, api, ls, saveSeance, loadLocal, persistNow, writePending, syncAll, setRenderer, setOnExpired, setOnMaintenance, setSyncListener, render, go, parseHash, pendingCount, ctx, clearLocal, moveLocal, GUEST, putItem, safeDecode } from './state.js';
+import { isLocal } from './appareil.js';
+import { device, adminSite, S, ACT, SUBMIT, CHG, INPUT, APP_VERSION, api, ls, saveSeance, loadLocal, persistNow, writePending, syncAll, setRenderer, setOnExpired, setOnMaintenance, setSyncListener, render, go, parseHash, pendingCount, ctx, clearLocal, moveLocal, GUEST, putItem, safeDecode } from './state.js';
 import { installCard, maybeTour, openSetup, mainConfig } from './views-setup.js';
 import { normalizeSession, uid } from './shared.js';
 import { maybeMove, maybeClaim } from './move.js';
@@ -49,7 +52,7 @@ addEventListener('unhandledrejection', (e) => { window.__seaErrs = [...window.__
 import { setLang } from './i18n.js';
 
 import { advancedUI } from './views-experience.js';
-// Barre du bas à 4 onglets, Paramètres en haut à droite avec le compte, « ? » Aide et nouveautés en haut à gauche (comme le Livre de recettes).
+// Barre du bas à 4 onglets, Paramètres en haut à droite avec le compte, « ? » Nouveautés et aide en haut à gauche (comme le Livre de recettes).
 const TABS = [['home', '🏠', 'Accueil'], ['library', '📚', 'Séances'], ['progress', '📈', 'Progrès'], ['profile', '👤', 'Profil']];
 /** 11/12 soir : la barre du bas telle que réglée par les administrateurs (Administration › Modifier le site › Barre du bas). */
 export function tabsShown(cfg = globalTabs()) {
@@ -92,14 +95,16 @@ function doRender() {
   const pl = pendingLink();
   if (S.maint?.blocked) { app.innerHTML = vMaintenance().s; return; }
   if (!S.user) { app.innerHTML = (pub ? vPublicVisitor(safeDecode(pub[1])) : pl && !S.authMode ? h`<main class="wrap">${vLanding(pl)}</main>` : vAuth()).s; return; }
+  if (siteOff()) { app.innerHTML = vSiteClosed().s; return; }
   if (!S.loaded) { app.innerHTML = h`<main class="wrap">${skeleton(4)}</main>`.s; return; }
+  syncAccessStyle(); // 24/12 : fonctions fermées pour ce compte
   document.documentElement.dataset.interface = 'simple'; // 8.35 : interface unique
   document.documentElement.dataset.help = helpLevel(adminSite() ? siteDefaults() : S.settings); // S9 : Niveau d'aide (complet, léger, aucun)
   let body;
   // 12/12 : l'éditeur montre les vrais blocs ; si la page principale de l'onglet n'a pas encore été dessinée
   // (accueil simple, sous-page), on la dessine une fois sans l'afficher pour connaître ses blocs.
   if (layoutEditing() && !layoutWarm(S.tab) && VIEWS[S.tab]) { const keep = S.sub[S.tab]; S.sub[S.tab] = { home: 'dash', progress: 'summary', library: 'home', profile: 'home' }[S.tab] || keep; try { VIEWS[S.tab](); } catch { /* aperçu facultatif */ } S.sub[S.tab] = keep; }
-  try { body = layoutEditing() ? layoutEditor() : pl ? vLanding(pl) : pub && safeDecode(pub[1]).toLowerCase() !== S.user.username.toLowerCase() ? vPublicVisitor(safeDecode(pub[1])) : VIEWS[S.tab](); }
+  try { body = layoutEditing() ? layoutEditor() : pl ? vLanding(pl) : pub && safeDecode(pub[1]).toLowerCase() !== S.user.username.toLowerCase() ? vPublicVisitor(safeDecode(pub[1])) : pageOff(`${S.tab}/${S.sub[S.tab] || ''}`) ? vClosed(pageOff(`${S.tab}/${S.sub[S.tab] || ''}`)) : VIEWS[S.tab](); }
   catch (e) {
     console.error(e);
     const where = String(e?.stack || '').split('\n').slice(1, 4).map((l) => l.trim().replace(/https?:\/\/[^/]+\//, '')).join(' · ');
@@ -107,9 +112,10 @@ function doRender() {
       <details class="how mini"><summary>Détail technique</summary><p class="tiny">${S.tab}/${S.sub[S.tab] || ''} — ${where || 'aucun'}</p></details>
       <div class="row wrapf">${S.tab !== 'home' ? h`<button class="btn" data-act="tab" data-id="home">Retour à l’accueil</button>` : ''}<button class="btn" data-act="tab" data-id="settings">Paramètres</button></div></div>`;
   }
-  app.innerHTML = h`<header class="top"><div class="wrap row between">${adminBar()}<button class="ti help-top" data-act="setSub" data-id="news" aria-label="Aide et nouveautés" title="Aide et nouveautés">?</button><span class="brand"><img src="/icon-192.png" alt="" width="26" height="26"><span class="bt"> Séances <em>entraînement</em></span></span><span class="grow"></span>${topIcons(S.tab)}${syncBadge()}<nav class="acctnav" aria-label="Compte et paramètres"><button class="ti acct-top ${S.tab === 'settings' ? 'on' : ''}" data-act="tab" data-id="settings" aria-label="Paramètres" title="Paramètres et mon compte"><span class="acct-name" aria-hidden="true">${S.user?.guest ? 'Invité' : S.user?.username || ''}</span><span aria-hidden="true">⚙</span></button></nav></div></header>
+  app.innerHTML = h`<header class="top"><div class="wrap row between">${adminBar()}<button class="ti help-top" data-act="setSub" data-id="news" aria-label="Nouveautés et aide" title="Nouveautés et aide">?</button><span class="brand"><img src="/icon-192.png" alt="" width="26" height="26"><span class="bt"> Séances <em>entraînement</em></span></span><span class="grow"></span>${topIcons(S.tab)}${syncBadge()}<nav class="acctnav" aria-label="Compte et paramètres"><button class="ti acct-top ${S.tab === 'settings' ? 'on' : ''}" data-act="tab" data-id="settings" aria-label="Paramètres" title="Paramètres et mon compte"><span class="acct-name" aria-hidden="true">${S.user?.guest ? 'Invité' : S.user?.username || ''}</span><span aria-hidden="true">⚙</span></button></nav></div></header>
     <main class="wrap" id="main">${demoBar()}<div id="site-banner">${bannerBar()}</div>${layoutEditing() ? '' : h`${returnBar()}${advancedUI() ? hintsBar() : ''}${S.tab === 'home' && S.sub.home === 'setup' ? '' : pageTourBar()}`}${layoutPreviewBar()}${body}</main>
     <nav class="tabs" aria-label="Navigation principale">${tabsShown().map(([id, ic, label, custom]) => h`<button data-act="tab" data-id="${id}" class="${S.tab === id ? 'on' : ''}" aria-current="${S.tab === id ? 'page' : 'false'}"><span class="ico">${custom ? h`<span aria-hidden="true">${ic}</span>` : icon(id, ic)}</span><span class="lbl">${label}</span></button>`)}</nav>`.s;
+  paintAdds($('#main'));
   linkPaths($('#main'));
   const moved = route && !same;
   lastRoute = route;
@@ -125,7 +131,7 @@ function bannerBar() {
 ACT.bannerOk = (el) => { ls.set('sea:banner-ok', el.dataset.id); render(); };
 /** Apparence liée au compte : la version la plus récente (cet appareil ou le compte) s'applique partout. */
 function syncAppearance() {
-  if (!S.user || !S.loaded) return;
+  if (!S.user || !S.loaded || isLocal(device(), 'apparence')) return;
   const it = S.items.get('config/appearance'), local = window.__sea.load();
   const mine = local._owner === S.user.id, localT = mine ? local._t || 0 : 0; // l'apparence d'un autre compte de cet appareil ne compte pas
   if (it && !it.del && it.u > localT) { window.__sea.save({ ...local, ...Object.fromEntries(Object.entries(it.d).filter(([, v]) => v)), _t: it.u, _owner: S.user.id }); return; }
@@ -225,6 +231,7 @@ async function transferGuest(user) {
 }
 async function enter(user, fresh) {
   S.user = user; S.expiredShown = false; S.prefill = ''; S.loaded = false;
+  if (user.blocks) setAccess(user.id, user.blocks);
   ls.set('sea:user', { id: user.id, username: user.username, isAdmin: !!user.isAdmin, roles: user.roles || [] }); ls.set('sea:lastname', user.username);
   if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
   render();
@@ -541,11 +548,12 @@ async function start() {
   try {
     const r = await api('GET', '/api/auth/me', undefined, { quiet401: true });
     if (!cached || cached.id !== r.user.id) { await enter(r.user, false); }
-    else { S.user = r.user; ls.set('sea:user', { id: r.user.id, username: r.user.username, isAdmin: !!r.user.isAdmin, roles: r.user.roles || [] }); render(); }
+    else { S.user = r.user; setAccess(r.user.id, r.user.blocks); ls.set('sea:user', { id: r.user.id, username: r.user.username, isAdmin: !!r.user.isAdmin, roles: r.user.roles || [] }); render(); }
   } catch (e) {
     if (e.status === 401 && cached) expireSession();
     else if (!cached && e.offline) { S.authError = 'Pas de connexion : connecte-toi une première fois en ligne.'; render(); }
   }
 }
 window.__seaVersion = APP_VERSION;
+guardActions();
 start().catch((e) => { console.error(e); window.__seaFail?.(e); });

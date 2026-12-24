@@ -37,11 +37,17 @@ import { APP_ICON_LIMITS, listCustomAppIcons, startAppIconUpload, uploadAppIconP
 import { searchAdmin } from './server/admin-search.js';
 import { cleanExternal, externalOf } from './public/external.js';
 import { stravaRoute } from './server/strava.js';
+import { ACCESS_COLS, accessOf, loadAccess, accessAdminView, saveAccess, myRoles, enterRole, leaveRole, forgetAccess } from './server/access.js';
+import { ACCESS_BY_KEY, SITE_KEY, isBlocked, keyForApi, guestBlocks } from './public/access-map.js';
 import { sanitizeOverlay } from './public/site-plan.js';
+import { sain, reunir } from './public/propositions.js';
+import { cleanAdds, changeAdds, viewAdds } from './public/site-adds.js';
 import { sanitizeComments } from './public/site-comments.js';
+import { countRequest, impactReport } from './server/impact.js';
+import { fetchPublicPage, UrlError, PER_HOUR } from './server/import-url.js';
 import { releaseStatus, publishRelease, rollbackRelease, releaseWatch, ReleaseError } from './server/release.js';
 
-const APP_VERSION = '8.66.0';
+const APP_VERSION = '8.67.0';
 const SESSION_DAYS = 365;           // on reste connecté 1 an (renouvelé à l'usage)
 const PBKDF2_ITERATIONS = 100000;   // maximum autorisé sur Workers
 const DAY = 86400000;
@@ -50,7 +56,7 @@ const MAX_ITEMS_PER_USER = 20000;
 
 // Seuls ces fichiers sont servis publiquement (worker.js, wrangler.json, README, tests… restent privés).
 // tests/assets.test.mjs vérifie que chaque module importé par le navigateur figure ici ET dans le précache du Service Worker.
-const PUBLIC_FILES = new Set(['/admin-pages.js', '/guidance.js', '/tips.js', '/start.js', '/views-goalfinder.js', '/external.js', '/pathlinks.js', '/sportprefs.js', '/v1.js', '/express-core.js', '/views-express.js', '/units.js', '/helplevel.js', '/update-gate.js', '/aboutme.js', '/checksession.js', '/views-check.js', '/fuel.js', '/goalpace.js', '/library-howto.js', '/choices.js', '/views-choices.js', '/backup.js', '/integrations.js', '/views-integrations.js', '/', '/index.html', '/style.css', '/boot.js', '/app.js', '/ui.js', '/state.js', '/views-home.js', '/views-progress.js', '/views-library.js', '/views-profile.js', '/views-settings.js', '/views-setup.js', '/install.js', '/questions.js', '/views-ai.js', '/tour.js', '/move.js', '/news.js', '/hr.js', '/fx.js', '/anim.js', '/timer.js', '/sound.js', '/climb.js', '/views-climb.js', '/motivation.js', '/views-motiv.js', '/program.js', '/views-program.js', '/views-coach.js', '/reminders.js', '/ics.js', '/layout.js', '/body.js', '/body-rules.js', '/intentions.js', '/views-gen.js', '/inbox.js', '/sources.js', '/srcui.js', '/catalog.js', '/views-catalog.js', '/qr.js', '/share.js', '/duo.js', '/scene.js', '/i18n.js', '/format.js', '/finder.js', '/find-ui.js', '/global.js', '/content.js', '/help.js', '/helpchat.js', '/merge.js', '/sfilter.js', '/explain.js', '/climbplan.js', '/views-climbplan.js', '/surprise.js', '/guide.js', '/goaldone.js', '/nav.js', '/places.js', '/picker.js', '/hints.js', '/sportplan.js', '/catchup.js', '/phase.js', '/phaseplan.js', '/adminlist.js', '/sessionmeta.js', '/views-studio.js', '/intents.js', '/filters.js', '/budget.js', '/sessionchain.js', '/whatif.js', '/dna.js', '/strategy.js', '/knowledge.js', '/sessionedit.js', '/assess.js', '/views-assistant.js', '/loop.js', '/fit.js', '/aimplan.js', '/physique.js', '/pagetour.js', '/adapt.js', '/views-adapt.js', '/group.js', '/views-group.js', '/bodycomp.js', '/coachbrain.js', '/views-forme.js', '/agenda.js', '/experience.js', '/views-agenda.js', '/views-experience.js', '/planning.js', '/views-planning.js', '/live.js', '/sports.js', '/views-sports.js', '/story.js', '/views-story.js', '/views-community.js', '/demo.js', '/catgen.js', '/gym.js', '/routines.js', '/views-routines.js', '/views-maintenance.js', '/stretch.js', '/views-stretch.js', '/shots.js', '/views-goalwizard.js', '/views-gym.js', '/library-more.js', '/player.js', '/views-release.js', '/site-plan.js', '/views-plan.js', '/site-comments.js', '/editsite.js',
+const PUBLIC_FILES = new Set(['/propositions.js', '/propositions-idees.js', '/propositions-ui.js', '/views-propositions.js', '/admin-pages.js', '/traits.js', '/traits-data.js', '/site-adds.js', '/views-adds.js', '/editsite-adds.js', '/guidance.js', '/tips.js', '/start.js', '/views-goalfinder.js', '/external.js', '/pathlinks.js', '/sportprefs.js', '/v1.js', '/express-core.js', '/views-express.js', '/units.js', '/helplevel.js', '/update-gate.js', '/aboutme.js', '/checksession.js', '/views-check.js', '/fuel.js', '/goalpace.js', '/library-howto.js', '/choices.js', '/views-choices.js', '/backup.js', '/integrations.js', '/views-integrations.js', '/', '/index.html', '/style.css', '/boot.js', '/app.js', '/ui.js', '/state.js', '/views-home.js', '/views-progress.js', '/views-library.js', '/views-profile.js', '/views-settings.js', '/views-setup.js', '/install.js', '/questions.js', '/views-ai.js', '/tour.js', '/move.js', '/news.js', '/hr.js', '/fx.js', '/anim.js', '/timer.js', '/sound.js', '/climb.js', '/views-climb.js', '/motivation.js', '/views-motiv.js', '/program.js', '/views-program.js', '/views-coach.js', '/reminders.js', '/ics.js', '/layout.js', '/body.js', '/body-rules.js', '/intentions.js', '/views-gen.js', '/inbox.js', '/sources.js', '/srcui.js', '/catalog.js', '/views-catalog.js', '/qr.js', '/share.js', '/duo.js', '/scene.js', '/i18n.js', '/format.js', '/finder.js', '/find-ui.js', '/global.js', '/content.js', '/help.js', '/helpchat.js', '/merge.js', '/sfilter.js', '/explain.js', '/climbplan.js', '/views-climbplan.js', '/surprise.js', '/guide.js', '/goaldone.js', '/nav.js', '/places.js', '/picker.js', '/hints.js', '/sportplan.js', '/catchup.js', '/phase.js', '/phaseplan.js', '/adminlist.js', '/sessionmeta.js', '/views-studio.js', '/intents.js', '/filters.js', '/budget.js', '/sessionchain.js', '/whatif.js', '/dna.js', '/strategy.js', '/knowledge.js', '/sessionedit.js', '/assess.js', '/views-assistant.js', '/loop.js', '/fit.js', '/aimplan.js', '/physique.js', '/pagetour.js', '/adapt.js', '/views-adapt.js', '/group.js', '/views-group.js', '/bodycomp.js', '/coachbrain.js', '/views-forme.js', '/agenda.js', '/experience.js', '/views-agenda.js', '/views-experience.js', '/planning.js', '/views-planning.js', '/live.js', '/sports.js', '/views-sports.js', '/story.js', '/views-story.js', '/views-community.js', '/demo.js', '/catgen.js', '/gym.js', '/routines.js', '/views-routines.js', '/views-maintenance.js', '/stretch.js', '/views-stretch.js', '/shots.js', '/views-goalwizard.js', '/views-gym.js', '/library-more.js', '/player.js', '/views-release.js', '/site-plan.js', '/views-plan.js', '/site-comments.js', '/editsite.js', '/access-map.js', '/access.js', '/views-access.js', '/mots.js', '/views-mots.js', '/appareil.js', '/connectivity.js', '/trash.js', '/wakelock.js','/webimport.js','/impact.js','/views-impact.js', '/views-common.js',
   '/objectivelinks.js', '/engine.js', '/library.js', '/shared.js', '/items.js', '/model.js', '/grading.js', '/brain.js', '/estimate.js', '/generator.js', '/csv.js', '/search.js', '/anatomy.js', '/commands.js', '/outbox.js',
   '/sw.js', '/manifest.json', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/badge-96.png', '/robots.txt',
   '/app-icon-seances-v1-badge-96.png', '/app-icon-gold-v1-badge-96.png', '/app-icon-slate-v1-badge-96.png', '/app-icon-white-v1-badge-96.png', '/app-icon-forest-v1-badge-96.png', '/app-icon-ocean-v1-badge-96.png', '/app-icon-climb-v1-badge-96.png', '/app-icon-route-v1-badge-96.png', '/app-icon-rope-v1-badge-96.png', '/app-icon-mono-v1-badge-96.png', '/app-icon-terra-v1-badge-96.png', '/app-icons.js', '/app-icons.css', '/icon-art.js', '/admin-search.js', '/app-icon-seances-v1-180.png', '/app-icon-seances-v1-192.png', '/app-icon-seances-v1-512.png', '/app-icon-seances-v1-maskable-512.png', '/manifest-icons-seances-v1.json', '/app-icon-gold-v1-180.png', '/app-icon-gold-v1-192.png', '/app-icon-gold-v1-512.png', '/app-icon-gold-v1-maskable-512.png', '/manifest-icons-gold-v1.json', '/app-icon-slate-v1-180.png', '/app-icon-slate-v1-192.png', '/app-icon-slate-v1-512.png', '/app-icon-slate-v1-maskable-512.png', '/manifest-icons-slate-v1.json', '/app-icon-white-v1-180.png', '/app-icon-white-v1-192.png', '/app-icon-white-v1-512.png', '/app-icon-white-v1-maskable-512.png', '/manifest-icons-white-v1.json', '/app-icon-forest-v1-180.png', '/app-icon-forest-v1-192.png', '/app-icon-forest-v1-512.png', '/app-icon-forest-v1-maskable-512.png', '/manifest-icons-forest-v1.json', '/app-icon-ocean-v1-180.png', '/app-icon-ocean-v1-192.png', '/app-icon-ocean-v1-512.png', '/app-icon-ocean-v1-maskable-512.png', '/manifest-icons-ocean-v1.json', '/app-icon-climb-v1-180.png', '/app-icon-climb-v1-192.png', '/app-icon-climb-v1-512.png', '/app-icon-climb-v1-maskable-512.png', '/manifest-icons-climb-v1.json', '/app-icon-route-v1-180.png', '/app-icon-route-v1-192.png', '/app-icon-route-v1-512.png', '/app-icon-route-v1-maskable-512.png', '/manifest-icons-route-v1.json', '/app-icon-rope-v1-180.png', '/app-icon-rope-v1-192.png', '/app-icon-rope-v1-512.png', '/app-icon-rope-v1-maskable-512.png', '/manifest-icons-rope-v1.json', '/app-icon-mono-v1-180.png', '/app-icon-mono-v1-192.png', '/app-icon-mono-v1-512.png', '/app-icon-mono-v1-maskable-512.png', '/manifest-icons-mono-v1.json', '/app-icon-terra-v1-180.png', '/app-icon-terra-v1-192.png', '/app-icon-terra-v1-512.png', '/app-icon-terra-v1-maskable-512.png', '/manifest-icons-terra-v1.json']);
@@ -88,6 +94,8 @@ export default {
     if (!(url.pathname === '/api/version' && url.searchParams.has('expected'))) announceSoon(env, ctx);
     try {
       const res = url.pathname.startsWith('/api/') ? await handleApi(request, env, url) : url.pathname.startsWith('/app-icons-custom/') ? await serveCustomAppIcon(request,env) : url.pathname.startsWith('/ical/') ? await icalFeed(request, env, url) : await serveAsset(request, env, url);
+      // Page « Énergie et eau » : une requête et sa taille, en totaux (jamais qui). Après la réponse, sans la ralentir.
+      if (ctx?.waitUntil && env.DB) { const known = res.headers.get('Content-Length'); if (known == null && res.body && url.pathname.startsWith('/api/')) { const copy = res.clone(); ctx.waitUntil(copy.arrayBuffer().then((b) => countRequest(env, b.byteLength)).catch(() => null)); } else ctx.waitUntil(countRequest(env, Number(known) || 0)); }
       // En-têtes de sécurité sur toutes les réponses (API, icônes, abonnement agenda…), sans remplacer ceux déjà choisis.
       const h = new Headers(res.headers);
       for (const [k, v] of Object.entries(SECURITY_HEADERS)) if (!h.has(k)) h.set(k, v);
@@ -316,7 +324,8 @@ async function revokePresented(request, env) {
   if (t) await db(env, 'DELETE FROM sessions WHERE token_hash=?', await sha(t)).run();
 }
 const SEEN_EVERY = 10 * 60000;
-const PLAN_KEY = 'admin:plan';
+const PLAN_KEY = 'admin:plan', IDEAS_KEY = 'admin:propositions';
+const ADDS_KEY = 'site:ajouts';
 /* Rôles d'administration (V2) : contenu, intelligence, utilisateurs, technique, super-administrateur.
  * Vérifiés côté serveur à chaque appel. Un administrateur sans rôle précisé est super-administrateur (compatibilité). */
 const ADMIN_ROLES = { content: 'Contenu', intelligence: 'Intelligence', users: 'Utilisateurs', technical: 'Technique', super: 'Super-administrateur' };
@@ -324,9 +333,9 @@ const rolesOf = (row) => (!row?.is_admin ? [] : String(row.admin_roles || '').sp
 const can = (u, role) => !!u?.isAdmin && (u.roles || []).some((r) => r === 'super' || r === role);
 /** Rôle nécessaire pour une route d'administration (le plus précis d'abord). null = tout administrateur. */
 function roleFor(p, m) {
-  if (/^\/api\/admin\/users\/[\w-]+\/(role|roles)$/.test(p)) return 'super';
+  if (/^\/api\/admin\/users\/[\w-]+\/(role|roles)$/.test(p) || p === '/api/admin/acces') return 'super'; // 24/12 : rôles et accès
   if (p.startsWith('/api/admin/users')) return 'users';
-  if (p === '/api/admin/plan') return 'content'; // 23/12 : Plan du site (propositions, rien ne change le vrai site)
+  if (p === '/api/admin/plan' || p === '/api/admin/propositions' || p === '/api/admin/site-adds') return 'content'; // 23/12 : Plan du site (propositions, rien ne change le vrai site)
   if (p.startsWith('/api/admin/release')) return 'technical'; // 17/12 : mise en ligne décidée par l'admin
   if (p.startsWith('/api/admin/bugs') || p === '/api/admin/push-status' || p === '/api/admin/push-broadcast' || p.startsWith('/api/admin/code') || p === '/api/admin/maintenance' || p === '/api/admin/maintenance-mode') return 'technical';
   if ((p === '/api/admin/ai' || p === '/api/admin/ai/test') && m === 'POST') return 'intelligence';
@@ -339,19 +348,26 @@ function roleFor(p, m) {
 }
 /** Lecture seule (revue du 11/12) : qui demande, sans prolonger la session ni écrire la dernière visite — sinon le
  *  prolongement serait « consommé » ici sans renvoyer le cookie, et la session finirait par expirer trop tôt. */
+/** Le compte tel que l'app le voit. Un rôle créé par l'administrateur (24/12) peut donner des droits d'administration :
+ *  ils s'ajoutent, sans jamais donner « super » ; `blocks` = fonctions fermées pour ce compte. */
+function publicUser(row) {
+  const a = accessOf(row), admin = !!row.is_admin, perms = a.perms.filter((r) => ADMIN_ROLES[r] && r !== 'super');
+  return { id: row.id, username: row.username, email: row.email, isAdmin: admin || perms.length > 0, roles: admin ? [...new Set([...rolesOf(row), ...perms])] : perms, blocks: a.blocks };
+}
+const USER_COLS = `u.id,u.username,u.email,u.is_admin,u.admin_roles,${ACCESS_COLS}`;
 async function viewerOf(request, env) {
   const token = cookiesOf(request).session;
   if (!token) return null;
   try {
-    const row = await db(env, 'SELECT u.id,u.is_admin,u.blocked_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?', await sha(token), Date.now()).first();
-    return row && !row.blocked_at ? { user: { id: row.id, isAdmin: !!row.is_admin } } : null;
+    const row = await db(env, `SELECT u.id,u.is_admin,u.blocked_at,${ACCESS_COLS} FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?`, await sha(token), Date.now()).first();
+    return row && !row.blocked_at ? { user: publicUser(row) } : null;
   } catch { return null; }
 }
 async function authenticate(request, env) {
   const token = cookiesOf(request).session;
   if (!token) return null;
   const now = Date.now(), hash = await sha(token);
-  const row = await db(env, 'SELECT u.id,u.username,u.email,u.is_admin,u.admin_roles,u.last_seen,u.blocked_at,u.email_verified,s.expires_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?', hash, now).first();
+  const row = await db(env, `SELECT ${USER_COLS},u.last_seen,u.blocked_at,u.email_verified,s.expires_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?`, hash, now).first();
   if (!row || row.blocked_at) return null; // 12/12 : accès bloqué par un administrateur
   // Dernière visite : au plus une écriture toutes les 10 minutes par compte (pour la liste des comptes de l'admin).
   if (!row.last_seen || now - row.last_seen > SEEN_EVERY) {
@@ -362,7 +378,7 @@ async function authenticate(request, env) {
     await db(env, 'UPDATE sessions SET expires_at=? WHERE token_hash=?', now + SESSION_DAYS * DAY, hash).run();
     renew = true;
   }
-  return { user: { id: row.id, username: row.username, email: row.email, isAdmin: !!row.is_admin, roles: rolesOf(row), emailVerified: row.email_verified === 1 }, token, hash, renew };
+  return { user: { ...publicUser(row), emailVerified: row.email_verified === 1 }, token, hash, renew };
 }
 
 /* ═════════════ Déménagement vers la nouvelle adresse ═════════════ */
@@ -415,11 +431,11 @@ async function handoffClaim(request, env, secure) {
   if (!v) return fail('Lien de transfert expiré ou déjà utilisé.', 404);
   const out = { ok: true, ls: v.ls || {}, guest: !!v.guest, snap: v.snap || null, user: null };
   if (!v.uid) return json(out);
-  const row = await db(env, 'SELECT id,username,email,is_admin,admin_roles FROM users WHERE id=?', v.uid).first();
+  const row = await db(env, `SELECT ${USER_COLS} FROM users u WHERE u.id=?`, v.uid).first();
   if (!row) return json(out);
   await revokePresented(request, env);
   const token = await createSession(env, row.id);
-  out.user = { id: row.id, username: row.username, email: row.email, isAdmin: !!row.is_admin, roles: rolesOf(row) };
+  out.user = publicUser(row);
   return json(out, 200, { 'Set-Cookie': cookie('session', token, SESSION_DAYS * 86400, secure) });
 }
 
@@ -565,6 +581,19 @@ async function routeAuthed(request, env, url, auth, secure) {
   if (p === '/api/auth/me' && m === 'GET') return json({ ok: true, user: u, version: APP_VERSION });
   if (p === '/api/auth/password' && m === 'POST') return changePassword(request, env, auth);
   if (p === '/api/auth/delete' && m === 'POST') return deleteAccount(request, env, auth, secure);
+  // 24/12 : rôles à code (Paramètres › Mon compte). Le code est comparé à son empreinte ; essais limités par compte et par connexion.
+  if (p === '/api/roles' && m === 'GET') return json({ ok: true, ...await myRoles(env, u.id), blocks: u.blocks });
+  if ((p === '/api/roles/enter' || p === '/api/roles/leave') && m === 'POST') {
+    const b = await readJson(request, 2000), enter = p.endsWith('/enter');
+    if (enter && (await limited(env, 'role:' + u.id, 6, 900000) || await limited(env, 'role-ip:' + clientIp(request), 12, 3600000))) return fail('Trop d’essais. Réessaie dans quelques minutes.', 429);
+    const r = enter ? await enterRole(env, u.id, b, async (pw, code) => safeEq(await passHash(code, pw?.salt || DUMMY_SALT), pw?.hash || '') && !!pw) : await leaveRole(env, u.id, b);
+    if (r.error) return fail(r.error, r.status);
+    if (enter) await rlReset(env, 'role:' + u.id);
+    await auditStmt(env, u, enter ? 'role_enter' : 'role_leave', { type: 'role', id: str(b?.role, 40) }).run();
+    return json({ ok: true, ...await myRoles(env, u.id) });
+  }
+  // Fonctions fermées par un administrateur : refusées ici, pas seulement cachées à l'écran.
+  if (u.blocks.includes(SITE_KEY)) return json({ ok: false, error: 'L’administrateur a fermé le site pour ton compte.', closed: SITE_KEY }, 403);
 
   if (p === '/api/integrations/strava' || p.startsWith('/api/integrations/strava/')) {
     if (m === 'POST' && await limited(env, 'strava:' + u.id, 30, 600000)) return fail('Trop de demandes Strava. Réessaie plus tard.', 429);
@@ -573,6 +602,15 @@ async function routeAuthed(request, env, url, auth, secure) {
       if (result.redirect) return new Response(null, { status: 303, headers: { ...SECURITY_HEADERS, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', Location: result.redirect } });
       return json({ ok: true, ...result });
     } catch (e) { return fail(e?.status ? e.message : 'La demande Strava n’a pas pu être vérifiée.', e?.status || 500); }
+  }
+
+  if (p === '/api/impact' && m === 'GET') return json({ ok: true, ...await impactReport(env) });
+  // 24/12 : lire une page web publique pour en reprendre la séance (gardes dans server/import-url.js). Rien n'est enregistré.
+  if (p === '/api/import-url' && m === 'POST') {
+    if (await limited(env, 'import-url:' + u.id, PER_HOUR, 3600000)) return fail(`Tu as lu beaucoup de pages (${PER_HOUR} par heure au plus). Réessaie plus tard, ou colle le texte de la séance.`, 429);
+    const b = await readJson(request, 4000);
+    try { return json({ ok: true, ...await fetchPublicPage(str(b?.url, 2000), { fetch: env.__URL_FETCH || fetch, dnsFetch: env.__DNS_FETCH || fetch, ownHost: url.hostname }) }); }
+    catch (e) { if (e instanceof UrlError) return fail(e.message, 422); throw e; }
   }
 
   if(p==='/api/app-icons' && m==='GET')return json({ok:true,...await listCustomAppIcons(env,u.id)});
@@ -637,6 +675,8 @@ async function routeAuthed(request, env, url, auth, secure) {
     if (b.ai && p.startsWith('/api/ai/')) return fail('L’administrateur a désactivé l’assistant pour ton compte. Les formulaires restent disponibles.', 403);
     if (b.share && !p.startsWith('/api/ai/')) return fail('L’administrateur a désactivé le partage et les propositions pour ton compte.', 403);
   }
+  const closed = keyForApi(m, p);
+  if (closed && isBlocked(u.blocks, closed)) return json({ ok: false, error: `« ${ACCESS_BY_KEY.get(closed).name} » est fermé pour ton compte.`, closed }, 403);
   // Séances partagées : bibliothèque commune (scope common) et séances publiques (scope public).
   if (p === '/api/shared' && m === 'GET') return sharedList(url, env, u);
   if (p === '/api/shared' && m === 'POST') return sharedCreate(request, env, u);
@@ -798,6 +838,34 @@ async function routeAuthed(request, env, url, auth, secure) {
       await db(env, 'INSERT INTO system_state(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value', PLAN_KEY, JSON.stringify(overlay)).run();
       return json({ ok: true, overlay });
     }
+    // 24/12 : « Propositions » : réponses aux idées. Le serveur réunit ce qu'il a et ce qui arrive (la réponse la plus récente gagne) ; rien ne change le vrai site.
+    if (p === '/api/admin/propositions' && m === 'GET') { const row = await db(env, 'SELECT value FROM system_state WHERE key=?', IDEAS_KEY).first(); return json({ ok: true, etat: sain(safeParse(row?.value)) }); }
+    if (p === '/api/admin/propositions' && m === 'PUT') {
+      if (await limited(env, 'ideas:' + u.id, 240, 60000)) return fail('Trop d’enregistrements : attends un instant.', 429);
+      const b = await readJson(request, 400000);
+      for (let i = 0; i < 5; i++) {
+        const old = (await db(env, 'SELECT value FROM system_state WHERE key=?', IDEAS_KEY).first())?.value ?? null, etat = reunir(safeParse(old), b?.etat), next = JSON.stringify(etat);
+        if (next === old) return json({ ok: true, etat });
+        const w = old === null ? await db(env, 'INSERT INTO system_state(key,value) VALUES(?,?) ON CONFLICT(key) DO NOTHING', IDEAS_KEY, next).run() : await db(env, 'UPDATE system_state SET value=? WHERE key=? AND value=?', next, IDEAS_KEY, old).run();
+        if (w.meta?.changes) return json({ ok: true, etat });
+      }
+      return fail('Un autre changement est en cours : réessaie.', 409);
+    }
+    // 24/12 : boutons ajoutés, et qui voit chaque élément. Une modification à la fois ; un autre administrateur n'est jamais écrasé.
+    if (p === '/api/admin/site-adds' && m === 'POST') {
+      if (await limited(env, 'adds:' + u.id, 120, 60000)) return fail('Trop d’enregistrements : attends un instant.', 429);
+      const b = await readJson(request, 5000), id = 'b-' + uid().replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 10);
+      for (let i = 0; i < 5; i++) {
+        const old = (await db(env, 'SELECT value FROM system_state WHERE key=?', ADDS_KEY).first())?.value ?? null, r = changeAdds(safeParse(old), b, id);
+        if (r.error) return fail(r.error);
+        const next = JSON.stringify(r.adds);
+        const w = old === null ? await db(env, 'INSERT INTO system_state(key,value) VALUES(?,?) ON CONFLICT(key) DO NOTHING', ADDS_KEY, next).run() : await db(env, 'UPDATE system_state SET value=? WHERE key=? AND value=?', next, ADDS_KEY, old).run();
+        if (!w.meta?.changes) continue;
+        await auditStmt(env, u, 'site-adds', { type: 'site', id: String(b.op), before: cleanAdds(safeParse(old)), after: r.adds }).run();
+        return json({ ok: true, id: r.id || '', adds: viewAdds(r.adds, 'admin') });
+      }
+      return fail('Un autre changement est en cours : réessaie.', 409);
+    }
     // 23/12 : commentaires de l'administrateur sur les pages du site (notes personnelles, jamais appliquées au vrai site).
     if (p === '/api/admin/comments' && (m === 'GET' || m === 'PUT')) {
       const key = 'admin:comments:' + u.id;
@@ -918,6 +986,19 @@ async function routeAuthed(request, env, url, auth, secure) {
       return json({ ok: true, version: APP_VERSION, build: buildId(env), lastBuild: await st('last_build'), last: await parse('last_notify'), broadcast: await parse('last_broadcast'), cron: await parse('last_cron'), now: Date.now(), devices: Number(n?.c) || 0 });
     }
     if (p === '/api/admin/users' && m === 'GET') return adminUsers(env);
+    if (p === '/api/admin/acces' && m === 'GET') return json({ ok: true, ...await accessAdminView(env) });
+    if (p === '/api/admin/acces' && m === 'PUT') {
+      const b = await readJson(request, 60000);
+      const r = await saveAccess(env, b, { hash: newPassword, saveLegacy: async (id, data) => {
+        const row = await db(env, "SELECT data_json FROM global_content WHERE kind='block' AND id=? AND hidden=0", id).first(), old = safeParse(row?.data_json) || {};
+        if (!!old.ai === data.ai && !!old.share === data.share) return '';
+        return (await directChange(env, u, { kind: 'block', id, op: 'put', data, source: 'direct' })).error || '';
+      } });
+      if (r.error) return fail(r.error, r.status || 400);
+      const part = (c) => (b.levels ? { levels: c.levels } : b.roles ? { roles: c.roles.map(({ pw, ...x }) => ({ ...x, code: !!pw })) } : { roles: c.members[b.person.id] || [], blocks: c.userBlocks[b.person.id] || [], allows: c.userAllows[b.person.id] || [] });
+      await auditStmt(env, u, 'access', { type: b.person ? 'user' : 'access', id: b.person ? b.person.id : b.levels ? 'fonctions' : 'roles', before: part(r.before), after: part(r.next) }).run();
+      return json({ ok: true, ...await accessAdminView(env) });
+    }
     if ((x = p.match(/^\/api\/admin\/users\/([\w-]{1,64})\/role$/)) && m === 'POST') {
       // Nommer ou retirer un administrateur. On ne peut pas retirer le dernier administrateur.
       const b = await readJson(request, 500), make = !!b?.admin;
@@ -1005,11 +1086,11 @@ async function register(request, env, secure) {
   const defRow = await db(env, "SELECT data_json FROM global_content WHERE kind='defaults' AND id='settings' AND hidden=0").first().catch(() => null);
   const defaults = cleanSettings(safeParse(defRow?.data_json || '{}')?.settings || {});
   await db(env, "INSERT INTO user_data(user_id,seances_json,settings_json,favorites_json,goals_json,updated_at,v2_migrated) VALUES(?,?,?,?,?,?,1)", id, '{"items":[],"tomb":{}}', JSON.stringify(defaults), '[]', '{}', now).run();
-  await db(env, 'INSERT OR IGNORE INTO profiles(user_id,updated_at) VALUES(?,?)', id, now).run();
+  await db(env, 'INSERT OR IGNORE INTO profiles(user_id,share_stats,share_records,updated_at) VALUES(?,0,0,?)', id, now).run();
   await migrateLegacyForFirstUser(env, id);
   await revokePresented(request, env);
   const token = await createSession(env, id);
-  return json({ ok: true, user: { id, username, email, isAdmin: false, roles: [] } }, 200, { 'Set-Cookie': cookie('session', token, SESSION_DAYS * 86400, secure) });
+  return json({ ok: true, user: publicUser(await db(env, `SELECT ${USER_COLS} FROM users u WHERE u.id=?`, id).first()) }, 200, { 'Set-Cookie': cookie('session', token, SESSION_DAYS * 86400, secure) });
 }
 
 // Hachage factice : le temps de réponse ne révèle pas si un pseudo existe.
@@ -1021,14 +1102,14 @@ async function login(request, env, secure) {
   if (!(await humanCheck(env, request, b))) return fail(ROBOT_MSG, 403);
   const rk = 'login:' + clientIp(request) + ':' + username.toLowerCase();
   if (await limited(env, rk, 10, 900000)) return fail('Trop d’essais. Réessaie dans quelques minutes.', 429);
-  const row = await db(env, 'SELECT id,username,email,is_admin,admin_roles,blocked_at,password_hash,password_salt FROM users WHERE lower(username)=lower(?) OR email=lower(?)', username, username).first();
+  const row = await db(env, `SELECT ${USER_COLS},u.blocked_at,u.password_hash,u.password_salt FROM users u WHERE lower(u.username)=lower(?) OR u.email=lower(?)`, username, username).first();
   const computed = await passHash(password, row ? row.password_salt : DUMMY_SALT);
   if (!row || !safeEq(computed, row.password_hash)) return fail('Pseudo ou mot de passe incorrect.', 401);
   if (row.blocked_at) return fail('L’administrateur a bloqué l’accès de ce compte. Contacte-le pour le retrouver.', 403);
   await rlReset(env, rk);
   await revokePresented(request, env);
   const token = await createSession(env, row.id);
-  return json({ ok: true, user: { id: row.id, username: row.username, email: row.email, isAdmin: !!row.is_admin, roles: rolesOf(row) } }, 200, { 'Set-Cookie': cookie('session', token, SESSION_DAYS * 86400, secure) });
+  return json({ ok: true, user: publicUser(row) }, 200, { 'Set-Cookie': cookie('session', token, SESSION_DAYS * 86400, secure) });
 }
 async function logout(request, env, secure) {
   await revokePresented(request, env);
@@ -1053,6 +1134,7 @@ async function deleteAccount(request, env, auth, secure) {
   const row = await db(env, 'SELECT password_hash,password_salt FROM users WHERE id=?', auth.user.id).first();
   if (!b || !row || !safeEq(await passHash(String(b.password ?? ''), row.password_salt), row.password_hash)) return fail('Mot de passe incorrect.', 403);
   const id = auth.user.id;
+  await forgetAccess(env, id);
   // Révocation distante tentée seulement pour une connexion présente. Une panne Strava ne bloque jamais
   // la suppression du compte ; les clés étrangères supprimeront aussi tous les secrets locaux.
   let stravaRemoval = null;
@@ -1148,7 +1230,7 @@ async function itemsPost(request, env, u) {
     const it = cleanItem(raw);
     if (!it) { rejected.push({ c: String(raw?.c || '').slice(0, 20), id: cleanId(raw?.id), error: 'Élément invalide (collection ou identifiant).' }); continue; }
     const data = JSON.stringify(it.d);
-    if (data.length > (it.c === 'photo' ? 95000 : 20000)) { rejected.push({ c: it.c, id: it.id, error: 'Élément trop volumineux.' }); continue; }
+    if (data.length > (['photo', 'trash'].includes(it.c) ? 95000 : 20000)) { rejected.push({ c: it.c, id: it.id, error: 'Élément trop volumineux.' }); continue; }
     if (it.u > Date.now() + DAY) { rejected.push({ c: it.c, id: it.id, error: 'Date de modification invalide.' }); continue; }
     clean.push({ ...it, data });
   }
@@ -1183,7 +1265,7 @@ function cleanSettings(o) {
   if (o.equipment && typeof o.equipment === 'object') out.equipment = Object.fromEntries(['wall', 'hangboard', 'bar', 'dips', 'weights', 'band'].map((k) => [k, bool(o.equipment[k])]));
   if (o.avoid && typeof o.avoid === 'object') out.avoid = Object.fromEntries(['fingers', 'shoulders', 'elbows', 'knees', 'wrists', 'back', 'ankles'].map((k) => [k, bool(o.avoid[k])]));
   if (Array.isArray(o.climbingLogs)) out.climbingLogs = o.climbingLogs.slice(0, 500).map((x) => ({ id: str(x?.id, 64) || uid(), date: clamp(x?.date, 0, 9e15, Date.now()), type: str(x?.type, 30), grade: str(x?.grade, 20), result: ['send', 'attempt', 'flash', 'top', 'fail', 'work'].includes(x?.result) ? x.result : 'attempt', attempts: clamp(x?.attempts, 1, 999, 1), style: str(x?.style, 60), note: str(x?.note, 500) }));
-  for (const k of ['sound', 'vibration', 'voice', 'keepAwake', 'handsFree', 'onboarded', 'autoBase', 'bigMode', 'autoWarm', 'season', 'redMode', 'showLayEdit', 'platesLb']) if (k in o) out[k] = bool(o[k]);
+  for (const k of ['sound', 'vibration', 'voice', 'keepAwake', 'handsFree', 'onboarded', 'autoBase', 'bigMode', 'autoWarm', 'season', 'redMode', 'showLayEdit', 'platesLb', 'mots', 'twoUnits']) if (k in o) out[k] = bool(o[k]);
   if ('soundStyle' in o) out.soundStyle = ['bip', 'cloche', 'bois', 'doux'].includes(o.soundStyle) ? o.soundStyle : 'bip';
   if ('notifSound' in o) out.notifSound = ['aucun', 'bip', 'cloche', 'bois', 'doux'].includes(o.notifSound) ? o.notifSound : 'doux';
   if ('volume' in o) out.volume = clamp(o.volume, 0, 100, 60);
@@ -1661,7 +1743,9 @@ async function globalList(env, viewer = null) {
   const r = (await db(env, 'SELECT g.kind,g.id,g.data_json,g.hidden,g.updated_at,us.username FROM global_content g LEFT JOIN users us ON us.id=g.updated_by ORDER BY g.updated_at').all()).results || [];
   // S8 : les blocages par compte ne sont visibles que par les administrateurs et par la personne concernée.
   const items = r.filter((x) => x.kind !== 'block' || viewer?.user?.isAdmin || x.id === viewer?.user?.id).map((x) => ({ kind: x.kind, id: x.id, hidden: !!x.hidden, data: x.hidden ? null : safeParse(x.data_json), updatedAt: x.updated_at, by: x.username || '' })).filter((x) => x.hidden || x.data);
-  return new Response(JSON.stringify({ ok: true, ver: Math.max(0, ...items.map((x) => x.updatedAt)), items }), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-cache' } });
+  const blocks = viewer ? viewer.user.blocks : guestBlocks(await loadAccess(env)); // 24/12 : fonctions fermées pour qui demande
+  const adds = viewAdds(safeParse((await db(env, 'SELECT value FROM system_state WHERE key=?', ADDS_KEY).first())?.value), viewer ? (viewer.user.isAdmin ? 'admin' : 'comptes') : 'visiteur');
+  return new Response(JSON.stringify({ ok: true, ver: Math.max(0, ...items.map((x) => x.updatedAt)), items, blocks, adds, viewer: viewer?.user.id || null }), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-cache' } });
 }
 async function globalPut(request, env, u, kind, id) {
   if (!GLOBAL_ID.test(id)) return fail('Identifiant invalide.');
@@ -2075,8 +2159,9 @@ async function adminUserEdit(request, env, u, id, what) {
   const b = await readJson(request, 2000);
   if (!b) return fail('Données invalides.');
   if (id === u.id) return fail('Pour ton propre compte, passe par Paramètres › Mon compte.', 409);
-  const t = await db(env, 'SELECT id,username,is_admin FROM users WHERE id=?', id).first();
+  const t = await db(env, `SELECT u.id,u.username,u.is_admin,${ACCESS_COLS} FROM users u WHERE u.id=?`, id).first();
   if (!t) return fail('Compte introuvable.', 404);
+  if (!t.is_admin && !can(u, 'super') && accessOf(t).perms.length) return fail('Cette personne a un rôle d’administration : seul un super-administrateur peut modifier son compte.', 403);
   if (t.is_admin && !can(u, 'super')) return fail('Seul un super-administrateur peut modifier le compte d’un autre administrateur.', 403);
   const now = Date.now();
   if (what === 'access') {
@@ -2123,10 +2208,10 @@ async function adminBugStatus(request, env, u, id) {
 const VISIBILITY = ['private', 'followers', 'public'];
 async function ensureProfile(env, id) {
   const now = Date.now(), sel = () => db(env, 'SELECT visibility,share_stats,share_records,share_sessions,bio,share_json FROM profiles WHERE user_id=?', id).first();
-  await db(env, 'INSERT OR IGNORE INTO profiles(user_id,updated_at) VALUES(?,?)', id, now).run();
+  await db(env, 'INSERT OR IGNORE INTO profiles(user_id,share_stats,share_records,updated_at) VALUES(?,0,0,?)', id, now).run();
   let row = await sel();
   // Ancienne structure (v5) : display_name et created_at obligatoires sans valeur par défaut.
-  if (!row) { await db(env, 'INSERT OR IGNORE INTO profiles(user_id,display_name,created_at,updated_at) SELECT id,username,?,? FROM users WHERE id=?', now, now, id).run(); row = await sel(); }
+  if (!row) { await db(env, 'INSERT OR IGNORE INTO profiles(user_id,display_name,share_stats,share_records,created_at,updated_at) SELECT id,username,0,0,?,? FROM users WHERE id=?', now, now, id).run(); row = await sel(); }
   return row;
 }
 const profileOut = (p) => ({ visibility: p.visibility, shareStats: !!p.share_stats, shareRecords: !!p.share_records, shareSessions: !!p.share_sessions, bio: p.bio || '', share: safeParse(p.share_json) || {} });

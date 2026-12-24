@@ -181,7 +181,7 @@ ACT.catFav = (el) => {
 ACT.catOpen = (el) => {
   const e = CATALOG.find((x) => x.id === el.dataset.id); if (!e) return;
   const s = buildSession(e), p = profileNeeds(), miss = needsOf(e).filter((n) => !p.equipment.has(n));
-  openSheet(h`<div class="catd"><div class="row"><span class="catemoji">${e.emoji}</span><div class="grow"><h2>${e.name}</h2><div class="tiny muted">${ACTIVITIES[e.activity]?.label || ''} · ${e.minutes} min · ${['débutant', 'intermédiaire', 'avancé'][e.level]}</div></div></div>
+  openSheet(h`<div class="catd" data-mots><div class="row"><span class="catemoji">${e.emoji}</span><div class="grow"><h2>${e.name}</h2><div class="tiny muted">${ACTIVITIES[e.activity]?.label || ''} · ${e.minutes} min · ${['débutant', 'intermédiaire', 'avancé'][e.level]}</div></div></div>
     ${(() => { const d = catDone().get(e.id), fav = catFavs().has(e.id); return h`<div class="row wrapf"><button class="btn sm" data-act="catFav" data-id="${e.id}" aria-pressed="${fav}">${fav ? '★ Dans mes favoris' : '☆ Mettre en favori'}</button><span class="tiny muted">${d ? `✅ Faite ${d.n} fois, la dernière ${new Date(d.last).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}` : '🆕 Jamais essayée'}</span></div>`; })()}
     ${sessionBrief(s, { minutes: e.minutes })}${sourcesLine(e.sources)}
     <b class="small">Ça travaille</b><div class="chips">${e.works.map((c) => h`<span class="chip static">${CAPACITIES[c]?.label || c}</span>`)}</div>

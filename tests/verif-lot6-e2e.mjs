@@ -21,18 +21,18 @@ try {
   const result = () => page.locator('#sheet [data-plates-result]').innerText();
   await step('S-3 : en kilos, pas de case « livres » ; calcul en kg inchangé', async () => {
     await openPlates(); await page.waitForSelector('#sheet [data-plates-result]');
-    assert.equal(await page.locator('#sheet [data-change=plLb]').count(), 0); assert.match(await result(), /kg de chaque côté/);
+    assert.equal(await page.locator('#sheet [data-change=plLb]').count(), 0); assert.match(await result(), /20 kg \(44,1 lb\) de chaque côté/);
   });
   await step('S-3 : « Livres et miles » → une case propose les disques en livres, décochée au départ', async () => {
     await page.evaluate(async () => { const { S, saveSettings } = await import('/state.js'); S.settings.units = 'imperial'; saveSettings(); });
     await openPlates(); await page.waitForSelector('#sheet [data-change=plLb]');
-    assert.equal(await page.isChecked('#sheet [data-change=plLb]'), false); assert.match(await result(), /kg de chaque côté/);
+    assert.equal(await page.isChecked('#sheet [data-change=plLb]'), false); assert.match(await result(), /kg \([\d,]+ lb\) de chaque côté/);
   });
   await step('S-3 : case cochée → barre de 45 lb, 225 lb = 45 + 45 lb de chaque côté ; choix gardé', async () => {
-    await page.check('#sheet [data-change=plLb]'); await page.waitForFunction(() => /lb de chaque côté/.test(document.querySelector('#sheet [data-plates-result]')?.textContent || ''));
+    await page.check('#sheet [data-change=plLb]'); await page.waitForFunction(() => /lb \([^)]*\) de chaque côté/.test(document.querySelector('#sheet [data-plates-result]')?.textContent || ''));
     assert.match(await page.locator('#sheet select[data-change=plBar]').innerText(), /45 lb/);
     await page.fill('#sheet input[data-change=plTotal]', '225'); await page.dispatchEvent('#sheet input[data-change=plTotal]', 'change');
-    await page.waitForFunction(() => document.querySelector('#sheet [data-plates-result]')?.textContent === '45 + 45 lb de chaque côté');
+    await page.waitForFunction(() => document.querySelector('#sheet [data-plates-result]')?.textContent === '45 + 45 lb (40,8 kg en tout) de chaque côté');
     assert.match(await page.locator('#sheet').innerText(), /45, 35, 25, 10, 5 et 2,5 lb/);
     await page.waitForFunction(async () => { const r = await fetch('/api/settings'); return (await r.json()).settings?.platesLb === true; });
   });

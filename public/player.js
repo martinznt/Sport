@@ -11,6 +11,7 @@ import { agendaEvents, occurrenceChange } from './agenda.js';
 //  - temps de pause = somme des pauses (jamais compté comme temps actif) ;
 //  - une série chronométrée mise en pause ne compte pas le temps de pause dans sa durée.
 import { h, raw, $, toast, ask, fmtDur, mmss, rng, buzzOk, tag, openSheet, closeSheet, askText, chip, restoreUserDetails } from './ui.js';
+import { keepScreenOn } from './wakelock.js';
 import { S, ACT, CHG, INPUT, render, getSeance, saveSeance, addHistory, saveEvent, putItem, ctx, go, saveSettings, ls, item, adminSite } from './state.js';
 import { normalizeSession, uid, exKey, parseKg, norm } from './shared.js';
 import { progressHint, applyPerformedBase, exMinutes, sessionMinutes } from './engine.js';
@@ -41,8 +42,13 @@ function sayExercise(ex) {
   speak(`${ex.name}. ${n}${what}.${ex.ok?.[0] ? ' ' + ex.ok[0] : ''}`);
 }
 function speak(t) { if (!S.settings.voice || !window.speechSynthesis) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'fr-FR'; speechSynthesis.speak(u); } catch { /* rien */ } }
-async function wake() { if (!(S.settings.keepAwake || S.settings.handsFree) || !navigator.wakeLock) return; try { wakeLock = await navigator.wakeLock.request('screen'); } catch { /* refusé */ } }
-function unwake() { try { wakeLock?.release(); } catch { /* rien */ } wakeLock = null; }
+let screenTold = false; // un seul message par séance
+async function wake() {
+  if (!(S.settings.keepAwake || S.settings.handsFree)) return;
+  const r = await keepScreenOn(navigator); if (!S.player) { try { r.lock?.release(); } catch { /* rien */ } return; }
+  wakeLock = r.lock; if (r.message && !screenTold && document.visibilityState === 'visible') { screenTold = true; toast(r.message, 7000); }
+}
+function unwake() { try { wakeLock?.release(); } catch { /* rien */ } wakeLock = null; screenTold = false; }
 const cur = () => S.player.s.exercises[S.player.i];
 const ownsPlayer = (p = S.player) => !!p && p === S.player && p.ownerId === (S.user?.id ?? null);
 
@@ -152,7 +158,7 @@ function finish(aborted) {
     const b = { load: Math.max(0, ...l.sets.map((s) => s.load || 0)), reps: Math.max(0, ...l.sets.map((s) => s.reps || 0)), seconds: Math.max(0, ...l.sets.map((s) => s.seconds || 0)) };
     if (b.load > prev.load && b.load > 0) p.prs.push(`${l.name} : ${fmtLoad(b.load, S.settings)} (avant ${fmtLoad(prev.load, S.settings)})`);
     else if (!b.load && b.reps > prev.reps && prev.reps > 0) p.prs.push(`${l.name} : ${b.reps} rép. (avant ${prev.reps})`);
-    else if (b.seconds > prev.seconds && prev.seconds > 0) p.prs.push(`${l.name} : ${b.seconds} s (avant ${prev.seconds} s)`);
+    else if (b.seconds > prev.seconds && prev.seconds > 0) p.prs.push(`${l.name} : ${fmtDur(b.seconds)} (avant ${fmtDur(prev.seconds)})`);
   }
   speak(p.prs.length ? 'Séance terminée. Et tu as battu un record, bravo !' : 'Séance terminée. Bien joué.');
   draw();

@@ -90,8 +90,8 @@ function completeCard(c, acts, goals, climbing) {
 }
 function vHub() {
   if (!advancedUI() && !S.lay && !savedLayouts().profile) { const c = ctx(), climber = Object.keys(c.activities).some((a) => a.startsWith('climbing')), carnet = ['profSub','climbing','🧗','Carnet','Blocs, voies et projets d’escalade']; return h`<h1>Profil</h1><p class="small muted">${Object.values(c.activities).map((a) => a.label).join(' · ') || 'Mon entraînement'}</p>
-    <span class="kicker">Mon entraînement</span>${menuList([['profSub','activities','🏅','Mes sports','Les sports que je fais, mon niveau'],['profSub','goals','🎯','Objectifs','Ce que je veux réussir, avec une date'],['profSub','equipment','📍','Mes lieux','Salles, falaises, maison et leur matériel']])}
-    <span class="kicker">Mon corps</span>${menuList([['profSub','body','❤️','Mon corps et mes préférences','Poids, âge, forme, aime / évite, zones à ménager'],...(climber ? [carnet] : [])])}
+    <span class="kicker">Mon entraînement</span>${menuList([['profSub','activities','🏅','Mes sports','Les sports que je fais, mon niveau'],['profSub','goals','🎯','Objectifs','Ce que je veux réussir, avec une date'],['profSub','equipment','📍','Mes lieux','Salles, falaises, maison et leur matériel'],...(climber ? [carnet] : [])])}
+    <span class="kicker">Mon corps</span>${menuList([['profSub','body','❤️','Mon corps et mes préférences','Poids, âge, forme, aime / évite, zones à ménager']])}
     <span class="kicker">Mon partage et mes ajouts</span>${menuList([['profSub','public','🌍','Mon profil public','Je choisis ce que je montre aux autres'],['profSub','mine','✍️','Mes ajouts','Mes propres choix ajoutés aux listes']])}`; }
   const c = ctx(), acts = Object.values(c.activities), st = profileCapacities(c), sw = strengthsWeaknesses(st), goals = activeGoals(c);
   const known = st.filter((x) => x.level != null).length;

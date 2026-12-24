@@ -6,7 +6,7 @@ import { proposable } from './sportprefs.js';
 import { sessionFromHistory } from './live.js';
 // views-climbplan.js — « Structurer ma séance d'escalade » : par objectif de fin de séance, ou partie par partie.
 import { h, raw, chip, chipGroups, openSheet, closeSheet, toast, ask, askText, seg, goHint, whenReleased } from './ui.js';
-import { S, accountToken, accountMatches, ACT, CHG, INPUT, ctx, render, go, saveSeance, ls, putItem, delItem, itemsOf, api } from './state.js';
+import { S, accountToken, accountMatches, ACT, CHG, INPUT, ctx, render, go, saveSeance, ls, putItem, delItem, item, itemsOf, api } from './state.js';
 import { aiEvidence, aiProposalReady } from './srcui.js';
 import { uid } from './shared.js';
 import { simulate } from './whatif.js';
@@ -65,7 +65,7 @@ const ownsPlan = (owner, c) => S.user?.id === owner && S.cp === c;
  * zones à ménager, objectifs tirés des envies) ; les anciens brouillons à 7 étapes sont renumérotés.
  * 8.29 : plusieurs sports (chacun dans son lieu) et des objectifs CLASSÉS ; l'ancien objectif unique devient le n°1. */
 function fresh() {
-  const saved = ls.get(key(), {}) || {};
+  const saved = savedDraft();
   const c = { mode: 'goal', kind: 'bloc', envId: '', sys: {}, target: null, styles: [], minutes: 120, parts: DEFAULT_PARTS.map((p) => ({ ...p })), result: null, ...saved, result: null, reasons: [] };
   if (saved.step && saved.v !== 2) c.step = Math.max(1, saved.step - 1);
   c.v = 2;
@@ -152,7 +152,27 @@ function slotHere(sport) {
   return null;
 }
 // Le brouillon est gardé sur l'appareil (fermeture accidentelle, hors ligne) : ossature, choix, changements appliqués.
-const keep = () => { const { result, reasons, aimDone, bopts, ...rest } = CP(); ls.set(key(), rest); };
+const keep = () => { const { result, reasons, aimDone, bopts, ...rest } = CP(); rest.keptAt = CP().keptAt = Date.now(); ls.set(key(), rest); sendDraft(S.user?.id); };
+// 24/12 (comme dans le Livre) : le brouillon suit le compte d'un appareil à l'autre. Envoyé 2 s après le dernier geste.
+let draftTimer = null;
+function sendDraft(owner) {
+  clearTimeout(draftTimer); if (!owner || S.user?.guest) return;
+  draftTimer = setTimeout(() => {
+    if (S.user?.id !== owner) return; const d = ls.get(key(), null);
+    if (!d || (d.step || 1) < 2) return; const json = JSON.stringify(d); if (json.length < 19000) putItem('draft', 'climbplan', { json, at: d.keptAt || Date.now() });
+  }, 2000);
+}
+/** Le brouillon le plus récent entre cet appareil et le compte ; un brouillon terminé ailleurs ne revient pas. */
+export function savedDraft() {
+  const here = ls.get(key(), {}) || {}, it = S.items.get('draft/climbplan'), at = here.keptAt || 0;
+  if (!it) return here;
+  if (it.del) return at && it.u > at ? {} : here;
+  if (!(it.d.at > at)) return here;
+  try { return JSON.parse(it.d.json) || here; } catch { return here; }
+}
+/** Un autre appareil a continué ce brouillon : on repart du sien (rien n'est en cours de saisie ici, on ouvre la page). */
+function catchUpDraft() { const d = savedDraft(); if (S.cp && (d.keptAt || 0) !== (S.cp.keptAt || 0)) { S.cp = null; ls.set(key(), d); } }
+const endDraft = () => { clearTimeout(draftTimer); if (item('draft', 'climbplan')) delItem('draft', 'climbplan'); };
 const climbStyles = () => Object.values(ctx().styles || {}).filter((s) => !s.archived && (s.activity === 'climbing' || !s.activity));
 const systemsFor = (kind) => Object.values(ctx().systems || {}).filter((s) => s.activity === kind && s.levels?.length);
 const sysOf = (kind) => { const c = CP(), all = ctx().systems || {}; return all[c.sys?.[kind]] || pickSystem(ctx(), kind, c.envId); };
@@ -185,7 +205,7 @@ const SI = { base: 1, why: 2, structure: 3, content: 4, improve: 5, validate: 6 
 const NSTEPS = STEPS.length;
 /** Ce que fait chaque étape, en une phrase (affichée en haut de l'étape). */
 const STEP_HELP = {
-  1: 'Où, quoi et combien de temps. Tout est pré-rempli d’après ton profil : change ce qui ne va pas.',
+  1: 'Où, quoi et combien de temps.',
   2: 'Choisis les résultats que tu veux travailler, puis leur importance. Les objectifs orientent la séance ; ils ne sont pas des étapes à faire une par une.',
   3: 'Une phase est un bloc de temps, d’activité et de lieu. Elle peut servir plusieurs objectifs, et un objectif peut être préparé puis travaillé dans plusieurs phases. Ajuste les liens et les durées si tu veux.',
   4: 'Pour chaque phase, les exercices proposés, classés et expliqués. Change ce que tu veux.',
@@ -835,7 +855,7 @@ ACT.cpQuickGo = () => { if (!requireGradeTarget()) return; const c = CP(); c.ste
 ACT.cpEnvPick = (el) => { const c = CP(), sp = el.dataset.sp; if (sp && sp !== c.sport) c.places = { ...(c.places || {}), [sp]: el.dataset.id }; else { c.envId = el.dataset.id; c.envPicked = true; c.sys = {}; } c.result = null; c.builtFor = ''; keep(); render(); };
 ACT.cpEnvNew = () => { keep(); setReturn('Retour à ma séance', 'library/climbplan'); go('profile', 'equipment'); };
 const partsKey = () => { const c = CP(); return JSON.stringify([(c.aims || []).map((a) => `${a.key}:${a.when || 'auto'}`), sportsOf(c), c.places || {}, c.travel ?? 15, c.level || 'modere', c.minutes, c.aim, c.aim === 'grade' ? climbTarget(c) : c.aim === 'target' ? [c.tMetric, c.tValue] : '', c.styles, c.aim === 'surprise' ? [c.surAim, c.seed] : '', c.forme, c.envId, !!c.equal, winOn(c) ? winList(c) : '']); };
-ACT.cpRestart = () => { const help = CP().help; S.cp = null; ls.set(key(), {}); CP().help = help; keep(); render(); window.scrollTo(0, 0); };
+ACT.cpRestart = () => { endDraft(); const help = CP().help; S.cp = null; ls.set(key(), {}); CP().help = help; keep(); render(); window.scrollTo(0, 0); };
 /** Changer de sport principal : les objectifs « famille » suivent (« Force · Voie » → « Force · Bloc ») ; les autres gardent leur texte. */
 function remapAims(c, from, to) {
   if (from === to || sportsOf(c).includes(from)) return;
@@ -1090,8 +1110,8 @@ ACT.cpAltPick = (el) => {
   closeSheet(); rebuild(); keep(); render(); toast('Exercice remplacé.');
 };
 ACT.cpSurprise = () => { closeSheet(); const c = CP(); c.aim = 'surprise'; c.result = null; c.step = Math.max(SI.why, c.step || 1); keep(); go('library', 'climbplan'); };
-ACT.cpNew = () => { closeSheet(); const help = CP().help; S.cp = null; ls.set(key(), {}); CP().help = help; go('library', 'climbplan'); };
-ACT.cpResume = () => { closeSheet(); go('library', 'climbplan'); };
+ACT.cpNew = () => { endDraft(); closeSheet(); const help = CP().help; S.cp = null; ls.set(key(), {}); CP().help = help; go('library', 'climbplan'); };
+ACT.cpResume = () => { closeSheet(); catchUpDraft(); go('library', 'climbplan'); };
 /**
  * Une seule façon de créer une séance : « Séance du jour », « Que faire aujourd'hui ? », une séance pour un objectif,
  * une commande au coach… ouvrent toutes l'assistant, déjà rempli. auto : directement à la dernière validation (étape 7) :
@@ -1140,7 +1160,7 @@ function rebuild() {
 }
 function startBuild(parts, bopts) { const c = CP(); c.built = parts.map((p) => ({ ...p, styles: [...(p.styles || [])] })); c.bopts = bopts; rebuild(); render(); scrollRes(); }
 ACT.cpPlay = () => { const s = CP().result; if (s) startPlayer(s, { fromGenerator: true }); };
-ACT.cpSave = () => { const s = CP().result; if (!s) return; const n = saveSeance(s); const help = CP().help; S.cp = null; ls.set(key(), {}); CP().help = help; toast('Enregistrée dans Mes séances'); go('library', 'seance', n.id); };
+ACT.cpSave = () => { const s = CP().result; if (!s) return; endDraft(); const n = saveSeance(s); const help = CP().help; S.cp = null; ls.set(key(), {}); CP().help = help; toast('Enregistrée dans Mes séances'); go('library', 'seance', n.id); };
 const mv = (i, d) => { const p = CP().parts, j = i + d; if (j < 0 || j >= p.length) return; [p[i], p[j]] = [p[j], p[i]]; CP().result = null; CP().partsTouched = true; keep(); render(); };
 ACT.cpUp = (el) => mv(Number(el.dataset.i), -1);
 ACT.cpDown = (el) => mv(Number(el.dataset.i), 1);
