@@ -579,7 +579,7 @@ html[data-motion=off] .scene *{animation:none!important}
 .tour-bubble .dots{flex-wrap:wrap}
 /* Mode « modifier les textes » (administrateur) */
 /* 8.35 : sous les fenêtres (20) : elle recouvrait le haut d’une grande fenêtre et son bouton « Fermer » */
-#textbar{position:fixed;left:12px;right:12px;top:calc(62px + env(safe-area-inset-top));z-index:19;display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:14px;background:var(--card2);border:1px solid var(--accent);box-shadow:var(--shadow);max-width:620px;margin:0 auto;font-size:.9rem}
+#textbar,#eltbar{position:fixed;left:12px;right:12px;top:calc(62px + env(safe-area-inset-top));z-index:19;display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:14px;background:var(--card2);border:1px solid var(--accent);box-shadow:var(--shadow);max-width:620px;margin:0 auto;font-size:.9rem}
 body.textedit :is(#main,#player) :is(h1,h2,h3,b,p,small,span,summary,button,label,li){cursor:text;outline:1px dashed color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:2px}
 .faqrow{align-items:flex-start;gap:6px}
 /* Une tuile seule sur sa ligne prend toute la largeur (ex. quand l'administrateur masque une fonction) */
@@ -596,7 +596,7 @@ body.textedit :is(#main,#player) :is(h1,h2,h3,b,p,small,span,summary,button,labe
 .editdock.top{position:sticky;top:calc(60px + env(safe-area-inset-top));bottom:auto;margin-bottom:12px;align-items:center}
 #pickbar,#propbar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:25;display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--card2);border:1px solid var(--accent);box-shadow:var(--shadow);max-width:640px;margin:0 auto;font-size:.9rem}
 #pickbar .grow,#propbar .grow{min-width:0;overflow:hidden;text-overflow:ellipsis}
-body.picking #main *{cursor:crosshair}.pickfound{outline:3px solid var(--accent)!important;outline-offset:3px;border-radius:10px}
+body.eltpick #main *{cursor:crosshair}.pickfound{outline:3px solid var(--accent)!important;outline-offset:3px;border-radius:10px}
 .rpart{padding:10px 0;border-bottom:1px solid var(--line);display:grid;gap:6px}.rpart:last-of-type{border-bottom:0}
 .optlist{display:grid;gap:6px}.optrow{display:flex;gap:8px;align-items:flex-start;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 .optrow.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--card))}.optrow .linkish{display:grid;gap:2px;min-width:0}.optrow small{color:var(--muted);font-size:.78rem}.optrow small.tip{color:var(--text)}
@@ -954,3 +954,11 @@ form fieldset{border:1px solid var(--line);border-radius:12px;padding:8px 12px;m
 #mot-dlg::backdrop{background:#0009}#mot-dlg h3{margin:.6em 0 .2em;font-size:1rem}#mot-dlg p,#mot-dlg ol{margin:.2em 0}#mot-dlg li{margin:.25em 0}
 .mot-tip{display:flex;gap:8px;background:var(--card2);border-radius:12px;padding:10px}
 #mot-dlg a{color:var(--accent)}
+
+/* Boutons ajoutés (« Modifier le site ») : une ligne comme dans les Paramètres, avec son cadre. */
+.site-add{border:1px solid var(--line);border-radius:var(--r);background:var(--card);text-decoration:none;margin:12px 0;min-height:56px;grid-column:1/-1}.site-add:last-child{border-bottom:1px solid var(--line)}.site-add.essai{border-style:dashed}
+.setmenu .site-add{margin:0;border-width:0 0 1px;border-radius:0}
+body.eltpick #main{padding-top:80px}body.eltpick #main [data-block],body.eltpick #main [data-act],body.eltpick [data-add-id]{outline:1px dashed color-mix(in srgb,var(--accent) 60%,transparent);outline-offset:1px}
+.chip.iconpick{font-size:1.3rem;min-width:var(--tap);justify-content:center}.chip.iconpick input{position:absolute;opacity:0;width:1px;height:1px}.chip.iconpick:has(input:checked){outline:2px solid var(--accent)}.chip.iconpick:focus-within{outline:2px dashed var(--accent)}
+.site-add,[data-block]{scroll-margin:140px 0 110px}
+.whobox .chk{padding:6px 0}.whobox .chk input{width:22px;height:22px;flex:none;min-height:0;margin:0}

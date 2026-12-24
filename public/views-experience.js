@@ -16,7 +16,7 @@ export function applyInterfaceRequest(text) { if (!parseInterfaceRequest(text)) 
 export function creationChoices() {
   // Rangement n° 2 (§3.2, plan validé par Martin le 17/12) : une seule carte pour créer, un seul bouton. Toutes les façons
   // (express, séance du jour, pas à pas, séance prête, page blanche…) sont dans le même choix qu'ailleurs.
-  return h`<section class="card stack create-card" data-home-block="create"><h3>Créer une séance${tip('create', 'créer une séance')}</h3><button class="btn pri big" data-act="newChoose">＋ Créer une séance</button><p class="tiny muted">Vite, avec l’app, à partir d’une séance prête, ou toi-même : tout est dans ce choix.</p></section>`;
+  return h`<section class="card stack create-card" data-home-block="create" data-block="home.create"><h3>Créer une séance${tip('create', 'créer une séance')}</h3><button class="btn pri big" data-act="newChoose">＋ Créer une séance</button><p class="tiny muted">Vite, avec l’app, à partir d’une séance prête, ou toi-même : tout est dans ce choix.</p></section>`;
 }
 ACT.advancedCreate = () => openWizard({ auto: false });
 ACT.expressOpen = () => {

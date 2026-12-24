@@ -5,6 +5,7 @@
 import { h, raw, icon, openSheet, closeSheet, ask, toast, esc, askText } from './ui.js';
 import { S, ACT, item, putItem, render, go, adminSite } from './state.js';
 import { globalLayout } from './global.js';
+import { blockHidden } from './views-adds.js';
 import { chooseScope, saveLayoutGlobal, resetLayoutGlobal, isAdmin as isAdminUser } from './content.js';
 
 /** Icônes possibles en haut à droite : [emoji, nom, action]. */
@@ -133,7 +134,8 @@ export function composePage(page, renderers) {
   for (const e of shown(page)) {
     const f = feats[e.id]; if (!f || e.as !== 'big') continue;
     let content = ''; try { content = renderers[e.id]?.() || ''; } catch (err) { console.error(err); content = h`<section class="card"><p class="small warn-t">« ${f.l} » n’a pas pu s’afficher : ${err.message}</p></section>`; }
-    if (!content) continue;
+    if (!content || (!preview && blockHidden(page, e.id))) continue; // réservé à d'autres (« Qui y a accès »)
+    content = raw(String(content).replace(/^(\s*<[a-z][\w-]*)/i, `$1 data-block="${page}.${e.id}"`));
     if (e.name) content = renameBlock(content, e.name);
     const node = e.color ? h`<div class="slot" style="--wc:${e.color}">${content}</div>` : content;
     if (f.tile) { if (rows.length) flush(); tiles.push(node); } else if (f.row) { if (tiles.length) flush(); rows.push(node); } else { flush(); out.push(node); }

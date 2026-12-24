@@ -48,3 +48,4 @@ try {
   });
   assert.deepEqual(errors, []); console.log(`mots-e2e : ${count} étapes OK`);
 } finally { await browser.close(); await srv.close?.(); }
+process.exit(0);

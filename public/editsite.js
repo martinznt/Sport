@@ -9,6 +9,8 @@ import { globalItems } from './global.js';
 import { FEATURES } from './layout.js';
 import { COMMENT_TAGS, COMMENT_STATUTS, COMMENT_LIMITS, sanitizeComments, newCommentId, commentsToMarkdown } from './site-comments.js';
 import { BASE_PLAN } from './site-plan.js';
+import { linkEditor } from './editsite-adds.js';
+import { loadGlobal } from './content.js';
 
 const isAdmin = () => !!S.user?.isAdmin && !S.user?.guest;
 const TAG = Object.fromEntries(COMMENT_TAGS), STATUT = Object.fromEntries(COMMENT_STATUTS);
@@ -77,7 +79,7 @@ export function syncSiteView() {
 }
 export function adminBar() {
   if (!adminSite()) return '';
-  const onPlan = S.tab === 'settings' && S.sub.settings === 'plan', busy = S.textMode || S.lay;
+  const onPlan = S.tab === 'settings' && S.sub.settings === 'plan', busy = S.textMode || S.eltMode || S.lay;
   return h`<span id="adminbar" role="group" aria-label="Site admin">
     ${fromPlan() && !onPlan ? h`<button class="ab" data-act="sitePlanBack" aria-label="Revenir au Plan du site" title="Revenir au Plan">←</button>` : h`<button class="ab" data-act="siteLeave" aria-label="Quitter le site admin" title="Quitter le site admin">✕</button>`}
     ${busy ? '' : h`<button class="ab pen" data-act="editMenu" aria-label="Modifier cette page : commentaire, textes, mise en page" title="Modifier cette page">✏️</button>`}</span>`;
@@ -87,6 +89,7 @@ ACT.siteLeave = async () => {
   if (S.lay && !(await ask('Quitter le site admin ?', { ok: 'Quitter', detail: 'La mise en page en cours de modification sera perdue.' }))) return;
   if (S.lay) S.lay = null;
   if (S.textMode) ACT.textModeOff();
+  ACT.eltOff();
   setAdminSite(false); setFromPlan(false); closeSheet(); go('settings', 'main'); render(); toast('Tu as retrouvé tes propres réglages.');
 };
 /** Depuis le Plan : ouvrir la vraie page dans le site admin, avec la flèche ← en haut à gauche. */
@@ -102,6 +105,7 @@ ACT.sitePlanBack = async () => {
   if (S.lay && !(await ask('Revenir au Plan ?', { ok: 'Revenir', detail: 'La mise en page en cours de modification sera perdue.' }))) return;
   if (S.lay) S.lay = null;
   if (S.textMode) ACT.textModeOff();
+  ACT.eltOff();
   setFromPlan(false); closeSheet(); go('settings', 'plan'); render();
 };
 
@@ -112,6 +116,8 @@ function menu() {
   return h`<div class="stack" data-edit-menu><h2 style="margin:0">✏️ Modifier le site</h2>
     <p class="small muted">Page : <b>${pageLabel(key)}</b>. Ici, rien ne change tant que tu n’as pas enregistré.</p>
     <form data-submit="editQuick" class="row" data-edit-quick><input class="input grow" name="note" maxlength="${COMMENT_LIMITS.note}" placeholder="Une idée sur cette page…" aria-label="Une idée sur cette page" required><button class="btn pri">💡 Noter</button></form>
+    <button class="btn" data-act="eltOn">👆 Choisir un élément : qui y a accès, une idée, un bouton à côté</button>
+    ${inPlayer || key === 'seance' ? '' : h`<button class="btn" data-act="addNew">➕ Ajouter un bouton sur cette page</button>`}
     <button class="btn" data-act="editCommentNew">💬 Ajouter un commentaire détaillé</button>
     <button class="btn" data-act="editCommentsOpen">📋 Mes commentaires${n ? ` sur cette page (${n})` : ''}</button>
     <button class="btn" data-act="textModeHere">✏️ Modifier les textes de cette page</button>
@@ -155,6 +161,7 @@ SUBMIT.editQuick = async (f) => {
   if (!note) return;
   if (await addComment(note, 'idee', '', currentPageKey())) { closeSheet(); toast('Idée notée sur cette page'); }
 };
+linkEditor({ page: currentPageKey, label: pageLabel, idea: (note, element) => addComment(note, 'idee', element, currentPageKey()), reload: loadGlobal });
 function listSheet(all) {
   const e = E(), key = e.page || currentPageKey(), rows = all ? e.list.slice().sort((a, b) => pageLabel(a.page).localeCompare(pageLabel(b.page), 'fr') || (a.at < b.at ? -1 : 1)) : e.list.filter((c) => c.page === key);
   return h`<div class="stack" data-edit-comments><h2 style="margin:0">📋 ${all ? 'Tous mes commentaires' : 'Commentaires de cette page'}</h2>
