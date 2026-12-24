@@ -60,7 +60,7 @@ try {
   });
   await step('C-19, C-20 : noms clairs dans les Paramètres, le Profil et Séances (C-18)', async () => {
     await goTo(page, '#/settings/main'); const s = await rows(page);
-    assert.ok(s.includes('Aide et nouveautés'), s.join(' | ')); assert.ok(s.includes('Inviter quelqu’un'), s.join(' | '));
+    assert.ok(s.includes('Nouveautés et aide'), s.join(' | ')); assert.ok(s.includes('Partager le site'), s.join(' | '));
     await goTo(page, '#/profile/home'); assert.ok((await rows(page)).includes('Mon profil public'));
     await goTo(page, '#/library/home'); const l = await rows(page);
     assert.ok(l.includes('Séances partagées'), l.join(' | ')); assert.ok(l.includes('Chercher une séance ou un exercice'), l.join(' | '));

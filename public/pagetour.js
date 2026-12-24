@@ -54,7 +54,7 @@ export const PAGE_INTRO = {
   'settings/aTech': ['🛠️ Technique et sauvegardes', 'Santé des données, sauvegarde du contenu, journal des actions, notifications de mise à jour et propositions de correction.'],
   'settings/help': ['❓ Aide', 'Les questions fréquentes, la visite générale de l’app et les nouveautés.'],
 };
-const TAB_TEXT = 'En bas, les 4 onglets : 🏠 Accueil (aujourd’hui), 📚 Séances (tes séances et en créer), 📈 Progrès (ce que tu as fait), 👤 Profil (ce que l’app sait de toi). En haut : ⚙️ Paramètres à droite (avec ton nom), « ? » Aide et nouveautés à gauche.';
+const TAB_TEXT = 'En bas, les 4 onglets : 🏠 Accueil (aujourd’hui), 📚 Séances (tes séances et en créer), 📈 Progrès (ce que tu as fait), 👤 Profil (ce que l’app sait de toi). En haut : ⚙️ Paramètres à droite (avec ton nom), « ? » Nouveautés et aide à gauche.';
 const MAX_STEPS = 14, MAX_TEXT = 260;
 const clean = (t) => String(t || '').replace(/\s+/g, ' ').trim();
 const cut = (t, n = MAX_TEXT) => (t.length > n ? t.slice(0, n - 1).trim() + '…' : t);

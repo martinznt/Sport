@@ -22,7 +22,7 @@ export const SETTINGS_INDEX = [
   E('setting', '📱', 'Sur cet appareil ou sur mon compte', 'Données', 'settings/appareil', 'telephone tablette appareil compte partage reglages suivent', { account: true }),
   E('setting', '🌱', 'Énergie et eau', 'Données', 'settings/impact', 'impact ecologie environnement energie eau consommation pollution planete assistant ia', {}),
   E('setting', '🗑️', 'Corbeille', 'Données', 'settings/corbeille', 'supprime efface recuperer restaurer annuler corbeille seance perdue', {}),
-  E('setting', '📴', 'Avec ou sans Internet', 'Aide et nouveautés', 'settings/horsligne', 'hors ligne connexion reseau internet marche sans', {}),
+  E('setting', '📴', 'Avec ou sans Internet', 'Nouveautés et aide', 'settings/horsligne', 'hors ligne connexion reseau internet marche sans', {}),
   E('setting', '🌍', 'Langue', 'Affichage', 'settings/dHelp', 'anglais english francais langue traduction', { sel: '[data-lang-note]' }),
   E('setting', '↔️', 'Espacement et animations', 'Affichage', 'settings/dA11y', 'serre aere animation mouvement densite', { sel: '[data-k=density]' }),
   E('setting', '✏️', 'Mise en page', 'Affichage', 'settings/dLayout', 'disposition ordre icones reorganiser personnaliser base reinitialiser', { sel: '[data-act=layReset]' }),

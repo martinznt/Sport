@@ -50,7 +50,7 @@ const COLOR_GROUPS = [
   ['couleurs-chaudes', 'Chaudes', [['gres', '#d4a056', 'Or'], ['', '#fb923c', 'Orange'], ['corail', '#ef6f5e', 'Rouge'], ['', '#fb6f92', 'Framboise'], ['rose', '#f472b6', 'Rose']]],
   ['couleurs-fraiches', 'Fraîches et neutres', [['granit', '#5fa8d3', 'Bleu'], ['', '#2dd4bf', 'Turquoise'], ['foret', '#5cb87a', 'Vert'], ['', '#b5bd4c', 'Olive'], ['encre', '#a78bfa', 'Violet'], ['', '#b8bcc4', 'Gris'], ['contraste', '#ffd60a', 'Contraste fort']]],
 ];
-const SUBS = [['main', 'Paramètres'], ['acces', 'Qui a accès à quoi'], ['account', 'Mon compte'], ['news', 'Aide et nouveautés'], ['display', 'Affichage'], ['dTheme', 'Clair ou sombre et taille du texte'], ['dA11y', 'Accessibilité'], ['dColors', 'Couleurs et ambiance'], ['dHelp', 'Aide et unités'], ['appareil', 'Sur cet appareil ou sur mon compte'], ['corbeille', 'Corbeille'], ['impact', 'Énergie et eau'], ['horsligne', 'Avec ou sans Internet'], ['session', 'Pendant la séance'], ['dLayout', 'Organiser mes écrans'], ['notifs', 'Notifications'], ['help', 'Aide'], ['data', 'Données'], ['integrations', 'Applications connectées'], ['sync', 'Synchronisation'], ['updates', 'Toutes les mises à jour'], ['bug', 'Signaler un bug'], ['admin', 'Administration'], ['studio', 'Studio'], ['studioSet', 'Lot'], ['audit', 'Journal'], ['lab', 'Essais de l’assistant'], ['health', 'Santé des données'], ['maint', 'Maintenance'], ['maintMode', 'Suspendre ou ouvrir le site'], ['code', 'Propositions de code'], ['codeItem', 'Proposition'], ['assistant', 'Assistant du site'], ['content', 'Contenu de l’app'], ['look', 'Textes et apparence'], ['changes', 'Tout ce qui a été modifié'], ['members', 'Propositions des membres'], ['bugs', 'Signalements'], ['users', 'Comptes et rôles'], ['push', 'Annonces de mise à jour'], ['icons', 'Icône de l’appli'], ['aPeople', 'Membres et accès'], ['aInbox', 'Messages des membres'], ['aEdit', 'Modifier le site'], ['aAI', 'IA du site'], ['aTech', 'Technique et sauvegardes'], ['release', 'Mises en ligne'], ['plan', 'Plan du site']];
+const SUBS = [['main', 'Paramètres'], ['acces', 'Qui a accès à quoi'], ['account', 'Mon compte'], ['news', 'Nouveautés et aide'], ['display', 'Affichage'], ['dTheme', 'Clair ou sombre et taille du texte'], ['dA11y', 'Accessibilité'], ['dColors', 'Couleurs et ambiance'], ['dHelp', 'Aide et unités'], ['appareil', 'Sur cet appareil ou sur mon compte'], ['corbeille', 'Corbeille'], ['impact', 'Énergie et eau'], ['horsligne', 'Avec ou sans Internet'], ['session', 'Pendant la séance'], ['dLayout', 'Organiser mes écrans'], ['notifs', 'Notifications'], ['help', 'Aide'], ['data', 'Données'], ['integrations', 'Applications connectées'], ['sync', 'Synchronisation'], ['updates', 'Toutes les mises à jour'], ['bug', 'Signaler un bug'], ['admin', 'Administration'], ['studio', 'Studio'], ['studioSet', 'Lot'], ['audit', 'Journal'], ['lab', 'Essais de l’assistant'], ['health', 'Santé des données'], ['maint', 'Maintenance'], ['maintMode', 'Suspendre ou ouvrir le site'], ['code', 'Propositions de code'], ['codeItem', 'Proposition'], ['assistant', 'Assistant du site'], ['content', 'Contenu de l’app'], ['look', 'Textes et apparence'], ['changes', 'Tout ce qui a été modifié'], ['members', 'Propositions des membres'], ['bugs', 'Signalements'], ['users', 'Comptes et rôles'], ['push', 'Annonces de mise à jour'], ['icons', 'Icône de l’appli'], ['aPeople', 'Membres et accès'], ['aInbox', 'Messages des membres'], ['aEdit', 'Modifier le site'], ['aAI', 'IA du site'], ['aTech', 'Technique et sauvegardes'], ['release', 'Mises en ligne'], ['plan', 'Plan du site']];
 /** Rubriques des paramètres : une ligne claire par rubrique, comme les réglages d'un téléphone. */
 // Organisation reprise du Livre de recettes (Martin, 10 déc. 2026) : un titre simple et englobant, et en sous-titre ce
 // qu'il y a dedans, comme les réglages d'un téléphone. Rien à dérouler. Les autres pages sont rangées dans ces rubriques (HUB).
@@ -59,7 +59,7 @@ const MENU = [
   ['notifs', '🔔', 'Notifications', 'Rappels de séance, mises à jour, appareils qui reçoivent'],
   ['display', '🎨', 'Affichage', 'Clair ou sombre, taille du texte, accessibilité, couleurs, unités, pendant la séance'],
   ['data', '💾', 'Données', 'Ce que le site sait de moi, sauvegarde, importer et exporter, synchronisation, applications connectées'],
-  ['news', '🆕', 'Aide et nouveautés', 'Mises à jour, aide et visite guidée, signaler un bug, proposer une idée'],
+  ['news', '🆕', 'Nouveautés et aide', 'Mises à jour, aide et visite guidée, signaler un bug, proposer une idée'],
   ['shareapp', '📲', 'Partager le site', 'Lien et QR code du site à montrer ou envoyer à un proche', 'shareApp'],
   ['admin', '🛡️', 'Administration', 'Membres et accès, messages des membres, contenu, modifier le site, IA, technique et sauvegardes'],
 ];
@@ -146,7 +146,7 @@ function vAccount() {
       <button class="btn ghost danger" data-act="delAccount">Supprimer mon compte</button></div>${myRolesCard()}`;
   return account;
 }
-/* Aide et nouveautés : aussi ouvert par l'icône « ? » en haut à gauche. */
+/* Nouveautés et aide : aussi ouvert par l'icône « ? » en haut à gauche. */
 function vNews() { return h`<p class="small muted">Ce qui a changé, l’aide, et pour nous écrire.</p>${hubRows('news')}`; }
 function prefs() {
   const st = S.settings, a = window.__sea.load();

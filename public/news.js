@@ -304,7 +304,7 @@ export const NEWS = [
     ['progress','summary','#main h1','📈 Tous tes progrès dans Progrès','Records et mesures, Mon bilan physique et Mon analyse sont maintenant dans Progrès (avant : dans Profil).'],
     ['library','phases','#main h1','🧩 Mes phases dans Séances','Tes phases de séance sont rangées avec tes séances.'],
     ['profile','activities','[data-act=setupAgain]','🏅 Mes sports','Le questionnaire de ton profil sportif est en haut de Mes sports.'],
-    ['','','','🏷️ Des noms plus clairs','« Aide et nouveautés », « Séances partagées », « Mon profil public », « Inviter quelqu’un » : un nom par chose.'],
+    ['','','','🏷️ Des noms plus clairs','« Nouveautés et aide », « Séances partagées », « Mon profil public », « Inviter quelqu’un » : un nom par chose.'],
   ] },
   { v:'8.45.0', pour: 'tous', date:'2026-12-17', title:'Des séances prêtes plus justes, des sources plus sûres', why:'La vérification du site a relu les séances prêtes et leurs sources : échauffement, retour au calme, ordre et niveau sont corrigés.', steps:[
     ['','','','🔥 Échauffement et retour au calme','Les séances de course et de nage comptent leur mise en route comme un échauffement, et les séances écrites de 40 min et plus finissent par un retour au calme.'],
