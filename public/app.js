@@ -2,6 +2,7 @@
 // Charge les vues, gère l'authentification, la navigation (onglets + adresse #/onglet/sous-vue/paramètre),
 // la délégation des événements et le démarrage. En cas d'erreur de démarrage, boot.js affiche un écran d'erreur.
 import { helpLevel } from './helplevel.js';
+import { setAccess, siteOff, pageOff, syncAccessStyle, guardActions, vClosed, vSiteClosed } from './access.js';
 import { adminBar, siteDefaults, syncSiteView } from './editsite.js';
 import { canUpdateNow } from './update-gate.js';
 import { returnBar, hintsBar } from './nav.js';
@@ -92,14 +93,16 @@ function doRender() {
   const pl = pendingLink();
   if (S.maint?.blocked) { app.innerHTML = vMaintenance().s; return; }
   if (!S.user) { app.innerHTML = (pub ? vPublicVisitor(safeDecode(pub[1])) : pl && !S.authMode ? h`<main class="wrap">${vLanding(pl)}</main>` : vAuth()).s; return; }
+  if (siteOff()) { app.innerHTML = vSiteClosed().s; return; }
   if (!S.loaded) { app.innerHTML = h`<main class="wrap">${skeleton(4)}</main>`.s; return; }
+  syncAccessStyle(); // 24/12 : fonctions fermées pour ce compte
   document.documentElement.dataset.interface = 'simple'; // 8.35 : interface unique
   document.documentElement.dataset.help = helpLevel(adminSite() ? siteDefaults() : S.settings); // S9 : Niveau d'aide (complet, léger, aucun)
   let body;
   // 12/12 : l'éditeur montre les vrais blocs ; si la page principale de l'onglet n'a pas encore été dessinée
   // (accueil simple, sous-page), on la dessine une fois sans l'afficher pour connaître ses blocs.
   if (layoutEditing() && !layoutWarm(S.tab) && VIEWS[S.tab]) { const keep = S.sub[S.tab]; S.sub[S.tab] = { home: 'dash', progress: 'summary', library: 'home', profile: 'home' }[S.tab] || keep; try { VIEWS[S.tab](); } catch { /* aperçu facultatif */ } S.sub[S.tab] = keep; }
-  try { body = layoutEditing() ? layoutEditor() : pl ? vLanding(pl) : pub && safeDecode(pub[1]).toLowerCase() !== S.user.username.toLowerCase() ? vPublicVisitor(safeDecode(pub[1])) : VIEWS[S.tab](); }
+  try { body = layoutEditing() ? layoutEditor() : pl ? vLanding(pl) : pub && safeDecode(pub[1]).toLowerCase() !== S.user.username.toLowerCase() ? vPublicVisitor(safeDecode(pub[1])) : pageOff(`${S.tab}/${S.sub[S.tab] || ''}`) ? vClosed(pageOff(`${S.tab}/${S.sub[S.tab] || ''}`)) : VIEWS[S.tab](); }
   catch (e) {
     console.error(e);
     const where = String(e?.stack || '').split('\n').slice(1, 4).map((l) => l.trim().replace(/https?:\/\/[^/]+\//, '')).join(' · ');
@@ -225,6 +228,7 @@ async function transferGuest(user) {
 }
 async function enter(user, fresh) {
   S.user = user; S.expiredShown = false; S.prefill = ''; S.loaded = false;
+  if (user.blocks) setAccess(user.id, user.blocks);
   ls.set('sea:user', { id: user.id, username: user.username, isAdmin: !!user.isAdmin, roles: user.roles || [] }); ls.set('sea:lastname', user.username);
   if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
   render();
@@ -541,11 +545,12 @@ async function start() {
   try {
     const r = await api('GET', '/api/auth/me', undefined, { quiet401: true });
     if (!cached || cached.id !== r.user.id) { await enter(r.user, false); }
-    else { S.user = r.user; ls.set('sea:user', { id: r.user.id, username: r.user.username, isAdmin: !!r.user.isAdmin, roles: r.user.roles || [] }); render(); }
+    else { S.user = r.user; setAccess(r.user.id, r.user.blocks); ls.set('sea:user', { id: r.user.id, username: r.user.username, isAdmin: !!r.user.isAdmin, roles: r.user.roles || [] }); render(); }
   } catch (e) {
     if (e.status === 401 && cached) expireSession();
     else if (!cached && e.offline) { S.authError = 'Pas de connexion : connecte-toi une première fois en ligne.'; render(); }
   }
 }
 window.__seaVersion = APP_VERSION;
+guardActions();
 start().catch((e) => { console.error(e); window.__seaFail?.(e); });

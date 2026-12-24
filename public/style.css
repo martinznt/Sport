@@ -932,3 +932,17 @@ body.siteadmin header.top{border-bottom:2px solid var(--accent)}
 /* Mode textes : la page descend sous le bandeau, qui ne cache donc aucun texte. */
 body.textedit #main{padding-top:92px}body.textedit:has(#player.open) #textbar{top:calc(8px + env(safe-area-inset-top))}body.textedit #player.open{padding-top:calc(92px + env(safe-area-inset-top))}
 .plan-line{display:flex;gap:6px;align-items:stretch}.plan-line .plan-row{flex:1;min-width:0}.plan-enter{flex:none;min-width:44px}
+
+/* 24/12 : « Qui a accès à quoi » (même page que le Livre de recettes). */
+.acc{display:grid;gap:12px}
+.acc-views{width:100%}.acc-views button{flex:1 1 0;min-height:var(--tap)}
+.acc-group>h3{margin:14px 0 4px}
+.acc-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,34%);gap:6px 16px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.acc-row.is-sub{padding-left:16px}
+.acc-txt{display:grid;gap:2px;min-width:0}.acc-txt small{color:var(--muted)}.acc-txt .acc-ex{color:var(--accent)}
+.acc-side{display:flex;gap:6px}.acc-side select{flex:1 1 auto;min-width:0}.acc-more{flex:none;min-width:var(--tap);min-height:var(--tap)}
+.acc-sel.is-oui{border-color:var(--ok)}.acc-sel.is-non{border-color:var(--bad)}
+.acc-txt .acc-verdict.is-ok{color:var(--ok)}.acc-txt .acc-verdict.is-ko{color:var(--bad)}
+@media (max-width:640px){.acc-row{grid-template-columns:minmax(0,1fr)}}
+.chk input[type=checkbox]{flex:none}
+form fieldset{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:0}

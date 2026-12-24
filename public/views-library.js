@@ -1,3 +1,4 @@
+import { openRows, actOff } from './access.js';
 import { advancedUI, comparisonView } from './views-experience.js';
 import { bothUnits } from './units.js';
 /** 8.47.0 (C-32) : consignes écrites en kg avec l'équivalent en lb si « Livres et miles ». */
@@ -109,7 +110,7 @@ function vLibHome() {
   // De grandes rubriques visibles, chacune avec ses petites fonctions ; « Créer une séance » en tête (avant, elle n'était que sur l'Accueil).
   if (!advancedUI() && !S.lay && !savedLayouts().library) return h`<h1>Séances</h1><p class="small muted pagehelp">Créer une séance, retrouver les tiennes, ou en prendre une toute prête.</p><div data-choice-group="create">${draftBanner()}<button class="btn pri big" data-act="newChoose">＋ Créer une séance</button></div>
 
-    ${/* Rangement n° 2, étape 3 (§3.3) : 3 groupes ; la recherche va avec « Trouver une séance », les étirements avec les exercices. */ ''}${LIB_GROUPS.map(([t, ids, tp]) => h`<div data-library-group="${t}" data-choice-group="${t}"><span class="kicker">${t}${tp ? tp() : ''}</span>${libRows(ids)}</div>`)}`;
+    ${/* Rangement n° 2, étape 3 (§3.3) : 3 groupes ; la recherche va avec « Trouver une séance », les étirements avec les exercices. */ ''}${LIB_GROUPS.map(([t, ids, tp]) => [t, ids.filter((k) => !actOff('libSub', k)), tp]).filter(([, ids]) => ids.length).map(([t, ids, tp]) => h`<div data-library-group="${t}" data-choice-group="${t}"><span class="kicker">${t}${tp ? tp() : ''}</span>${libRows(ids)}</div>`)}`;
   // Chaque élément se déplace, se masque ou se colore avec ✏️ « Organiser » (mise en page de la Bibliothèque).
   const row = (k) => () => { const [ic, t, d] = LIB_INFO[k]; return menuRow(['libSub', k, ic, t, d()]); };
   return h`<h1>Séances</h1><p class="tiny muted pagehelp">Tes séances, et tout pour en créer : par l’app, guidée, prête à l’emploi ou à la main.</p>${composePage('library', {
@@ -248,7 +249,7 @@ export const CREATE_GROUPS = () => [
 ];
 const createRow = ([act, id, ic, t, d]) => h`<button class="setrow" data-create-choice data-act="${act}" ${id ? raw(`data-id="${id}"`) : ''}><span class="sic">${ic}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">›</span></button>`;
 ACT.newChoose = () => openSheet(h`<div class="stack create-choice"><h2 style="margin:0">＋ Créer une séance</h2>${draftBanner()}
-  ${CREATE_GROUPS().map(([g, rows]) => h`<section class="create-group" data-create-group="${g}"><span class="kicker">${g}</span><div class="card flat" style="padding:0">${rows.map(createRow)}</div></section>`)}</div>`);
+  ${CREATE_GROUPS().map(([g, rows]) => [g, openRows(rows)]).filter(([, rows]) => rows.length).map(([g, rows]) => h`<section class="create-group" data-create-group="${g}"><span class="kicker">${g}</span><div class="card flat" style="padding:0">${rows.map(createRow)}</div></section>`)}</div>`);
 /** Séance en cours de création (brouillon gardé) : on peut la reprendre où on en était. */
 function draftText() { const d = S.cp || ls.get('sea:climbplan:' + (S.user?.id || 'guest'), null); return d && (d.step || 1) > 1 ? `En cours : étape ${d.v === 2 ? d.step : Math.max(1, d.step - 1)}/6` : ''; }
 export function draftBanner() { const t = draftText(); return t ? h`<button class="card flat acc-b row" data-act="cpResume"><span class="grow small">📝 <b>Reprendre ma séance en cours</b> · ${t.replace('En cours : ', '')}</span><span class="chev">›</span></button>` : ''; }

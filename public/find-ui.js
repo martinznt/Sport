@@ -6,6 +6,7 @@ import { FEATURE_INDEX, SETTINGS_INDEX, findIn, norm } from './finder.js';
 import { CATALOG } from './catalog.js';
 import { LIBRARY } from './library.js';
 import { visibleEx, visibleSessions } from './sportprefs.js';
+import { actOff, pageOff } from './access.js';
 
 const GROUPS = [['feature', 'Fonctions'], ['setting', 'Paramètres'], ['seance', 'Mes séances'], ['catalog', 'Carnet de séances'], ['exercise', 'Exercices']];
 /** Ce qui vient du compte ou du catalogue : mes séances, les séances prêtes, les exercices. */
@@ -17,7 +18,8 @@ function dynamicIndex() {
 }
 function results(q, scope) {
   const index = scope === 'settings' ? SETTINGS_INDEX : [...FEATURE_INDEX, ...SETTINGS_INDEX, ...dynamicIndex()];
-  const available = S.user?.guest ? index.filter((r) => !r.account && !['settings/sync', 'settings/bug'].includes(r.to) && !['[data-act=logout]', '[data-act=chpass]', '[data-act=delAccount]'].includes(r.sel)) : index;
+  const open = index.filter((r) => !(r.act && actOff(r.act, r.id || '')) && !(r.to && pageOff(r.to)));
+  const available = S.user?.guest ? open.filter((r) => !r.account && !['settings/sync', 'settings/bug'].includes(r.to) && !['[data-act=logout]', '[data-act=chpass]', '[data-act=delAccount]'].includes(r.sel)) : open;
   S.findRes = findIn(available, q, 200);
   return S.findRes;
 }
