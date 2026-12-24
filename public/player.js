@@ -158,7 +158,7 @@ function finish(aborted) {
     const b = { load: Math.max(0, ...l.sets.map((s) => s.load || 0)), reps: Math.max(0, ...l.sets.map((s) => s.reps || 0)), seconds: Math.max(0, ...l.sets.map((s) => s.seconds || 0)) };
     if (b.load > prev.load && b.load > 0) p.prs.push(`${l.name} : ${fmtLoad(b.load, S.settings)} (avant ${fmtLoad(prev.load, S.settings)})`);
     else if (!b.load && b.reps > prev.reps && prev.reps > 0) p.prs.push(`${l.name} : ${b.reps} rép. (avant ${prev.reps})`);
-    else if (b.seconds > prev.seconds && prev.seconds > 0) p.prs.push(`${l.name} : ${b.seconds} s (avant ${prev.seconds} s)`);
+    else if (b.seconds > prev.seconds && prev.seconds > 0) p.prs.push(`${l.name} : ${fmtDur(b.seconds)} (avant ${fmtDur(prev.seconds)})`);
   }
   speak(p.prs.length ? 'Séance terminée. Et tu as battu un record, bravo !' : 'Séance terminée. Bien joué.');
   draw();

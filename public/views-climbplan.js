@@ -205,7 +205,7 @@ const SI = { base: 1, why: 2, structure: 3, content: 4, improve: 5, validate: 6 
 const NSTEPS = STEPS.length;
 /** Ce que fait chaque étape, en une phrase (affichée en haut de l'étape). */
 const STEP_HELP = {
-  1: 'Où, quoi et combien de temps. Tout est pré-rempli d’après ton profil : change ce qui ne va pas.',
+  1: 'Où, quoi et combien de temps.',
   2: 'Choisis les résultats que tu veux travailler, puis leur importance. Les objectifs orientent la séance ; ils ne sont pas des étapes à faire une par une.',
   3: 'Une phase est un bloc de temps, d’activité et de lieu. Elle peut servir plusieurs objectifs, et un objectif peut être préparé puis travaillé dans plusieurs phases. Ajuste les liens et les durées si tu veux.',
   4: 'Pour chaque phase, les exercices proposés, classés et expliqués. Change ce que tu veux.',

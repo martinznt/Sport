@@ -142,3 +142,10 @@ export function twoUnits(text) {
   if (!(/min\/km/.test(t) && /min\/mi/.test(t))) t = t.replace(PACE_RE, (m, a, b, u, at, all) => wrap(m, `${mmss((Number(a) + Number(b) / 60) * (u === 'km' ? KM_PER_MILE : 1 / KM_PER_MILE))} min/${u === 'km' ? 'mi' : 'km'}`, at, all));
   return t;
 }
+
+/* ───────── Petites règles d'écriture (24/12) : pluriels et durées ───────── */
+/** « 1 séance(s) enregistrée(s) » → « 1 séance enregistrée » ; « 3 bloc(s) » → « 3 blocs ». Zéro et un : singulier. */
+export const plurals = (text) => String(text).replace(/(\d+(?:[.,]\d+)?)((?:[ \u00a0]\p{L}[\p{L}’'-]*(?:\(s\))?)*?[ \u00a0]\p{L}[\p{L}’'-]*\(s\)(?:[ \u00a0/]\p{L}[\p{L}’'-]*\(s\))*)/gu,
+  (_, n, words) => n + words.replace(/\(s\)/g, Number(n.replace(',', '.')) >= 2 ? 's' : ''));
+/** Durée lisible sans DOM : 2100 → « 35 min », 95 → « 1 min 35 », 45 → « 45 s ». */
+export const secText = (n) => { const s = Math.max(0, Math.round(Number(n) || 0)), m = Math.floor(s / 60), r = s % 60; return !m ? `${s} s` : r ? `${m} min ${String(r).padStart(2, '0')}` : `${m} min`; };

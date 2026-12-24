@@ -69,9 +69,9 @@ try {
   await step('Bob importe la sauvegarde d’Alice (deux fois) : tout arrive, sans refus ni doublon', async () => {
     await logout(); await login('BackupBob');
     assert.match(await importFile(file), /autre compte[\s\S]*liens/); await noOverflow();
-    await page.click('#dialog.open [data-dlg="1"]'); assert.match(await toastText(), /1 séance\(s\)[\s\S]*1 historique\(s\), 1 rendez-vous/);
+    await page.click('#dialog.open [data-dlg="1"]'); assert.match(await toastText(), /1 séance\b(?!\()[\s\S]*1 historique, 1 rendez-vous/);
     await synced();
-    await importFile(file); await page.click('#dialog.open [data-dlg="1"]'); assert.match(await toastText(), /0 séance\(s\), 0 historique\(s\), 0 rendez-vous[\s\S]*déjà là/);
+    await importFile(file); await page.click('#dialog.open [data-dlg="1"]'); assert.match(await toastText(), /0 séance, 0 historique, 0 rendez-vous[\s\S]*déjà là/);
     await synced();
     assert.deepEqual(refused, [], 'aucune écriture refusée par le serveur');
     assert.deepEqual(await page.evaluate(async () => (await import('/state.js')).S.failed), []);
@@ -99,7 +99,7 @@ try {
     await importFile(file); await page.click('#dialog.open [data-dlg="1"]');
     await page.waitForFunction(() => /Récupérer la séance supprimée/.test(document.querySelector('#dialog.open')?.textContent || ''));
     assert.match(await page.locator('#dialog.open').innerText(), /« À récupérer » : dans la sauvegarde, mais supprimée depuis/); await noOverflow();
-    await page.click('#dialog.open [data-dlg="0"]'); assert.match(await toastText(), /1 séance\(s\) supprimée\(s\) laissée\(s\) de côté/);
+    await page.click('#dialog.open [data-dlg="0"]'); assert.match(await toastText(), /1 séance supprimée laissée de côté/);
     await synced(); assert.equal(await page.evaluate(async () => (await import('/state.js')).S.seances.items.some((s) => s.id === 's-gone')), false);
   });
   await step('« Récupérer » : la séance revient, sur le serveur et après rechargement', async () => {

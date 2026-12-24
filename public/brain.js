@@ -6,7 +6,7 @@
 //  - une séance datée dans le futur n'est jamais traitée comme réalisée.
 // Pur JavaScript, sans DOM : testé avec Node (tests/brain.test.mjs).
 
-import { fmtQty } from './units.js';
+import { fmtQty, secText } from './units.js';
 import { readiness } from './coachbrain.js';
 import { pauseState } from './planning.js';
 import { batteryFor, profileInputs, ENVIES, PROTOCOL } from './assess.js';
@@ -175,7 +175,7 @@ export function perfText(p, ctx) {
   const m = ctx.metrics[p.metricId];
   if (p.unknown) return 'je ne sais pas';
   if (p.grade) return `${p.grade.label} (${p.grade.systemName})`;
-  return fmtQty(p.value, p.unit || m?.unit || '', ctx?.settings).trim(); // kg / km selon le réglage (C-04)
+  return fmtQty(p.value, p.unit || m?.unit || '', ctx?.settings).trim().replace(/ reps$/, Number(p.value) >= 2 ? ' répétitions' : ' répétition'); // kg / km selon le réglage (C-04)
 }
 const SOURCE_WORD = { measured: 'mesuré', declared: 'déclaré', imported: 'importé', session: 'relevé en séance' };
 /** Niveau 0/1/2 indiqué par une performance selon les repères de la métrique (null si aucun repère). */
@@ -680,7 +680,7 @@ export function records(ctx) {
     if (better) cur.date = h.startedAt;
     ex.set(k, cur);
   }
-  for (const r of ex.values()) if (r.date) out.push({ kind: 'exercise', label: r.name, text: r.load ? `${r.load} kg` : r.seconds ? `${r.seconds} s` : `${r.reps} rép.`, date: r.date, caps: exCaps({ name: r.name }, ctx) });
+  for (const r of ex.values()) if (r.date) out.push({ kind: 'exercise', label: r.name, text: r.load ? `${r.load} kg` : r.seconds ? secText(r.seconds) : `${r.reps} rép.`, date: r.date, caps: exCaps({ name: r.name }, ctx) });
   return out.sort((a, b) => b.date - a.date);
 }
 
@@ -696,7 +696,7 @@ export function timeline(ctx) {
   for (const [id, m] of Object.entries(ctx.metrics)) {
     let best = null;
     for (const p of perfsOf(id, ctx).filter((x) => !x.unknown && x.value != null).sort((a, b) => a.date - b.date)) {
-      if (best == null || (m.dir === -1 ? p.value < best : p.value > best)) { if (best != null) ev.push({ t: p.date, kind: 'record', icon: '🏆', text: `Nouveau record — ${m.label} : ${perfText(p, ctx)}` }); best = p.value; }
+      if (best == null || (m.dir === -1 ? p.value < best : p.value > best)) { if (best != null) ev.push({ t: p.date, kind: 'record', icon: '🏆', text: `Nouveau record, ${m.label} : ${perfText(p, ctx)}` }); best = p.value; }
     }
     const grades = perfsOf(id, ctx).filter((x) => x.grade && !x.unknown).sort((a, b) => a.date - b.date);
     const bestBy = {};
@@ -763,7 +763,7 @@ export function neverTried(ctx, { activityId, goal, level = 0, envId } = {}) {
     && (!activityId || x.acts.includes(activityId)) && Object.keys(x.caps).some((c) => wantCaps.includes(c)) && x.intensity !== 'high');
   return cands.map((x) => {
     const c = Object.entries(x.caps).filter(([id]) => wantCaps.includes(id)).sort((a, b) => b[1] - a[1])[0];
-    return { lib: x, reason: `Jamais essayé dans l’appli ; travaille « ${CAPACITIES[c[0]]?.label || c[0]} »${goal ? ` utile pour « ${goalLabel(goal)} »` : ''}, compatible avec ton matériel et ton niveau.` };
+    return { lib: x, reason: `Travaille « ${CAPACITIES[c[0]]?.label || c[0]} »${goal ? `, utile pour « ${goalLabel(goal)} »` : ''}. Pas encore essayé ici.` };
   }).sort((a, b) => a.lib.diff - b.lib.diff).slice(0, 3);
 }
 

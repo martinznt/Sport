@@ -60,7 +60,7 @@ const MENU = [
   ['display', '🎨', 'Affichage', 'Clair ou sombre, taille du texte, accessibilité, couleurs, unités, pendant la séance'],
   ['data', '💾', 'Données', 'Ce que le site sait de moi, sauvegarde, importer et exporter, synchronisation, applications connectées'],
   ['news', '🆕', 'Aide et nouveautés', 'Mises à jour, aide et visite guidée, signaler un bug, proposer une idée'],
-  ['shareapp', '📲', 'Inviter quelqu’un', 'Lien et QR code du site à montrer ou envoyer à un proche', 'shareApp'],
+  ['shareapp', '📲', 'Partager le site', 'Lien et QR code du site à montrer ou envoyer à un proche', 'shareApp'],
   ['admin', '🛡️', 'Administration', 'Membres et accès, messages des membres, contenu, modifier le site, IA, technique et sauvegardes'],
 ];
 /** Pages rangées dans une rubrique : [id, icône, titre, sous-titre, action?] et leur rubrique (pour « ‹ Retour »). */
@@ -191,7 +191,7 @@ function vDTheme() {
 /** Accessibilité : lecture facile, gros boutons, contraste, daltonisme ; puis espacement et animations. */
 function vDA11y() {
   const { a, segA } = prefs();
-  return h`${ownLookNote()}<div class="card"><h3>Accessibilité</h3>${a11yRows(a)}<p class="tiny muted">Au clavier : Tab pour avancer, Entrée pour valider, Échap pour fermer.</p></div>
+  return h`${ownLookNote()}<div class="card"><h3>Lire et toucher plus facilement</h3>${a11yRows(a)}<p class="tiny muted">Au clavier : Tab pour avancer, Entrée pour valider, Échap pour fermer.</p></div>
     <div class="card"><h3>Espacement et animations</h3>
       <label>Espacement</label>${segA('density', [['compact', 'Serré'], ['normal', 'Normal'], ['airy', 'Aéré']])}<label>Animations</label>${segA('motion', [['on', 'Oui'], ['off', 'Non']])}</div>`;
 }
@@ -201,7 +201,8 @@ function vDColors() {
   return h`${ownLookNote()}<div class="card"><h3>Ambiance</h3><div class="vibes" data-choice-group="vibe">${VIBES.map(([id, n, d]) => h`<button type="button" class="vibe ${(a.vibe || 'classique') === id ? 'on' : ''}" data-act="appear" data-k="vibe" data-v="${id}" data-vibe-preview="${id}"><span class="vprev"><i></i><i></i><i></i></span><b>${n}</b><small>${d}</small></button>`)}</div></div>
     <div class="card"><h3>Couleur</h3>${COLOR_GROUPS.map(([g, title, list]) => h`<p class="small muted">${title}</p><div class="palette" data-choice-group="${g}">${list.map(([id, c, n]) => { const on = a.accent ? a.accent === c : classic && a.palette === id; return h`<button type="button" class="swb ${on ? 'on' : ''}" aria-pressed="${on ? 'true' : 'false'}" data-act="appearColor" data-id="${id}" data-v="${c}"><span class="sw" style="background:${c}" aria-hidden="true"></span><small>${n}</small></button>`; })}</div>`)}
       ${classic ? '' : h`<div class="row" data-choice-group="accent-none"><button type="button" class="sw none ${a.accent ? '' : 'on'}" title="Couleur de l’ambiance" aria-label="Couleur de l’ambiance" data-act="appearColor" data-v="">∅</button><span class="small muted">Garder la couleur de l’ambiance</span></div>`}</div>
-    <div class="card" data-choice-group="season">${tog(['season', '🍂 Décor de saison sur l’accueil (neige, fleurs, feuilles…)'])}</div>`;
+    <div class="card" data-choice-group="season">${tog(['season', '🍂 Décor de saison sur l’accueil (neige, fleurs, feuilles…)'])}</div>
+    <div class="card"><h3>Petits dessins</h3><div class="chips" data-choice-group="dessins">${[['trait', 'Au trait'], ['emojis', 'Emojis en couleur']].map(([v, l]) => chip((S.settings.dessins || 'trait') === v, l, `data-act="dessins" data-v="${v}"`))}</div><p class="tiny muted">Les petites images à côté des mots : dessinées au trait, ou en emojis de ton téléphone.</p></div>`;
 }
 /** Aide et unités (et la langue). */
 function vDHelp() {
@@ -252,7 +253,7 @@ ACT.a11yOpen = () => openSheet(h`<div class="stack"><h2 style="margin:0">Aa Affi
 function vSession() {
   const { st, tog } = prefs();
   return h`
-    <div class="card"><h3>▶ Pendant la séance</h3>
+    <div class="card"><h3>Sons, voix et écran</h3>
       <div data-choice-group="session-toggles">${[['voice', '🗣️ Coach vocal : il annonce les séries, le repos et le décompte'], ['sound', '🔔 Bips pour les chronos'], ['vibration', '📳 Vibration à la fin du repos'], ['keepAwake', '💡 Garder l’écran allumé'], ['autoWarm', '🔥 Ajouter un échauffement de 5 min à mes séances'], ['bigMode', '🔠 Grand affichage (touche l’écran pour valider)']].map(tog)}</div>
       <div data-choice-group="session-sound"><div class="grid2"><label>Son des bips<select data-change="pref" name="soundStyle">${SOUND_STYLES.map(([v, l]) => h`<option value="${v}" ${st.soundStyle === v ? 'selected' : ''}>${l}</option>`)}</select></label>
       <label>Volume<input type="range" data-change="pref" name="volume" min="0" max="100" step="10" value="${st.volume ?? 60}"></label></div>
@@ -275,6 +276,7 @@ function vHelp() {
 }
 ACT.helpTour = () => showTour(0);
 ACT.soundTest = () => { beep(660, 120); setTimeout(() => beep(1040, 300), 350); };
+ACT.dessins = (el) => { S.settings.dessins = el.dataset.v === 'emojis' ? 'emojis' : 'trait'; saveSettings(); render(); };
 CHG.pref = (el) => { S.settings[el.name] = el.type === 'checkbox' ? el.checked : el.tagName === 'SELECT' ? el.value : Math.max(Number(el.min) || 0, Math.min(Number(el.max) || 600, Number(el.value) || 0)); saveSettings(); document.documentElement.classList.toggle('hands', !!S.settings.handsFree); if (['lang', 'helpLevel', 'units', 'pace', 'twoUnits'].includes(el.name)) { render(); ACT.pRedraw?.(); } };
 function vNotifs() {
   const st = S.settings;
@@ -593,9 +595,9 @@ function vAdmin() {
     n(g.tech) ? ['setSub', 'aTech', '🗄️', 'Données et sauvegardes', 'Mises en ligne, sauvegarde, santé des données, journal, annonces, pistes de correction, code'] : null,
     n(g.inbox) ? ['setSub', 'aInbox', '📬', 'Signalements et demandes', inboxNote || 'Problèmes signalés, demandes des membres, idées à voter, bibliothèque commune'] : null,
   ].filter(Boolean);
-  return h`<div class="card"><h3>Tu es administrateur</h3><p class="small muted">Tes rôles : ${(S.user.roles || ['super']).map((r) => ROLE_L[r] || r).join(', ')}. Les actions sont vérifiées par le serveur et conservées dans le Journal.</p><button class="btn sm ghost" data-act="adminOff">Quitter ce rôle</button></div>
+  return h`<div class="card"><h3>Tu es administrateur</h3><p class="small muted">Ton rôle : ${(S.user.roles || ['super']).map((r) => ROLE_L[r] || r).join(', ')}. Tout ce que tu fais ici est noté dans le Journal.</p><button class="btn sm ghost" data-act="adminOff">Quitter ce rôle</button></div>
     ${adminSearchCard([...g.people, ...g.inbox, ...g.content, ...g.edit, ...g.ai, ...g.tech])}
-    <section class="card stack" aria-label="Rubriques de l’administration">${menuList(hubs)}</section>`;
+    <section class="stack" aria-label="Rubriques de l’administration">${menuList(hubs)}</section>`;
 }
 /** Administration › Icône de l'appli : l'icône de tous, puis (essais) celle de mon compte d'administrateur. */
 function vAdminIcons() {

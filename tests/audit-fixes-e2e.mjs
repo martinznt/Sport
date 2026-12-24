@@ -63,7 +63,7 @@ try {
   await step('B03 : Mes séances › Sélectionner plusieurs › « Tout » sélectionne vraiment toutes les séances', async () => {
     await page.evaluate(async () => { (await import('/state.js')).saveSeance({ id: 's-deux', name: 'Deuxième séance', exercises: [{ id: 'e2', name: 'Pompes', mode: 'reps', sets: 3, repsMin: 10, repsMax: 10 }] }); });
     await go('#/library/seances', '#main [data-act=selStart]'); await page.click('#main [data-act=selStart]'); await page.click('#main [data-act=selAll]');
-    await page.waitForFunction(() => /2 sélectionnée\(s\)/.test(document.querySelector('#main .selbar')?.textContent || ''));
+    await page.waitForFunction(() => /2 sélectionnées/.test(document.querySelector('#main .selbar')?.textContent || ''));
     assert.deepEqual((await page.evaluate(async () => (await import('/state.js')).S.sel)).sort(), ['s-deux', 's-double']);
     assert.equal(await page.locator('#main .selbar [data-act=selBulk][data-id=place]').isDisabled(), false, 'actions groupées utilisables');
     await page.click('#main [data-act=selEnd]');

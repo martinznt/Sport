@@ -5,7 +5,8 @@ import { S, ACT, CHG, render, device, setDeviceGroup, item, itemsOf, putItem, de
 import { DEVICE_GROUPS, isLocal } from './appareil.js';
 import { offlineList, onlineList } from './connectivity.js';
 import { TRASH_KINDS, TRASH_ITEMS, TRASH_DAYS, daysLeft, fromTrash, expired } from './trash.js';
-import { twoUnits } from './units.js';
+import { twoUnits, plurals } from './units.js';
+import { draw } from './traits.js';
 
 /* ───────── Corbeille ───────── */
 const trashList = () => itemsOf('trash').sort((a, b) => b.at - a.at);
@@ -70,8 +71,28 @@ export function addUnits(root) {
     const next = twoUnits(n.data); if (next !== n.data) n.data = next;
   }
 }
+/* ───────── Petits dessins au trait ───────── */
+let written = { at: 0, list: [] };
+const EMO = /\p{Extended_Pictographic}/u;
+/** Ce que la personne a écrit avec un émoji (nom de séance, note, objectif) : laissé tel quel. Les réglages et choix de listes n'en font pas partie. */
+function ownEmoji() {
+  if (Date.now() - written.at < 1000) return written.list;
+  const out = new Set(), take = (v) => { if (typeof v === 'string' && v.trim().length > 2 && EMO.test(v)) out.add(v.trim()); };
+  for (const it of S.items.values()) if (!it.del && it.d) for (const k of ['name', 'title', 'label', 'note', 'text', 'body']) take(it.d[k]);
+  for (const s of S.seances?.items || []) { take(s.name); take(s.note); }
+  for (const x of S.history) { take(x.sessionName); take(x.data?.note); }
+  written = { at: Date.now(), list: [...out] }; return written.list;
+}
+const drawn = (el) => { if (S.settings?.dessins !== 'emojis' && !S.textMode) draw(el, ownEmoji); };
+/** Pluriels justes dans les textes du site (français). */
+const POLISH = /\(s\)/, NO_POLISH = 'textarea,input,script,style,option,pre,code,[contenteditable=true]';
+function polish(root) {
+  if ((S.settings?.lang || 'fr') !== 'fr' || S.textMode || !root?.isConnected || !POLISH.test(root.textContent)) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) { const n = walker.currentNode; if (!POLISH.test(n.data) || n.parentElement.closest(NO_POLISH)) continue; const next = plurals(n.data); if (next !== n.data) n.data = next; }
+}
 const waiting = new Set();
 new MutationObserver((list) => {
-  if (!waiting.size) requestAnimationFrame(() => { const l = [...waiting]; waiting.clear(); for (const el of l) if (!l.some((o) => o !== el && o.contains(el))) addUnits(el); });
+  if (!waiting.size) requestAnimationFrame(() => { const l = [...waiting]; waiting.clear(); for (const el of l) if (!l.some((o) => o !== el && o.contains(el))) { addUnits(el); polish(el); drawn(el); } });
   for (const m of list) if (m.target.nodeType === 1) waiting.add(m.target);
 }).observe(document.body, { childList: true, subtree: true });

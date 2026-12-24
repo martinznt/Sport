@@ -14,7 +14,7 @@ export function seedDemo(now = Date.now()) {
   for (const id of ['climbing_boulder', 'conditioning', 'running']) putItem('activity', 'act-' + id, { preset: id, label: ACTIVITIES[id].label, emoji: ACTIVITIES[id].emoji, archived: false });
   putItem('config', 'main', { setupDone: true, setupLater: 0, perWeek: 3, climbPerWeek: 2, goals: ['climb', 'force'], tourDone: true });
   putItem('config', 'body', { age: 29, height: 175, weight: 70, sex: 'x' });
-  putItem('env', 'demo-gym', { name: 'Salle de bloc (exemple)', type: 'escalade', equipment: ['wall', 'hangboard', 'pullup_bar'], city: 'Lyon' });
+  putItem('env', 'demo-gym', { name: 'Salle de bloc (exemple)', type: 'escalade', equipment: ['wall', 'hangboard', 'bar'], city: 'Lyon' });
   const plan = [['Bloc : technique', 'climbing_boulder', 75], ['Renfo haut du corps', 'conditioning', 40], ['Footing facile', 'running', 35]];
   for (let k = 0; k < 18; k++) {
     const [name, activity, min] = plan[k % 3], at = now - (k * 2.3 + 1) * DAY;
