@@ -190,7 +190,7 @@ ACT.catOpen = (el) => {
     ${medicalNote()}
     <b class="small">Déroulé</b><ol class="small catex">${s.exercises.map((x, i) => h`<li><button class="linkish" data-act="catExInfo" data-id="${e.id}" data-i="${i}"><b>${x.emoji} ${x.name}</b> ⓘ</button> — ${x.sets > 1 ? `${x.sets} × ` : ''}${x.mode === 'time' ? fmtDur(x.secMax) : `${x.repsMax} rép.`}${x.rest ? ` · repos ${fmtDur(x.rest)}` : ''}</li>`)}</ol>
     ${miss.length ? h`<p class="small warn-t">Matériel à prévoir : ${miss.map((n) => EQUIPMENT[n] || n).join(', ')}</p>` : ''}
-    <div class="grid2"><button class="btn pri big" data-act="catPlay" data-id="${e.id}">▶ Lancer</button><button class="btn big" data-act="catSave" data-id="${e.id}">💾 Garder</button></div><div class="grid2">${adaptButton(e.id, 'cat', 'btn')}${groupButton(e.id, 'cat', 'btn')}</div><button class="btn" data-act="catProgram" data-id="${e.id}">📆 En faire un programme</button><p class="tiny muted">🔁 Adapter : la même séance pour cette fois, avec ta durée, ton matériel, une zone à ménager ou une autre intensité. 📆 Programme : cette séance 2 à 3 fois par semaine pendant 4 à 8 semaines, les charges progressent toutes seules.</p>${catalogEditButtons(e)}</div>`, { wide: true });
+    <div class="grid2"><button class="btn pri big" data-act="catPlay" data-id="${e.id}">▶ Lancer</button><button class="btn big" data-act="catSave" data-id="${e.id}">💾 Garder</button></div><button class="btn" data-act="catMine" data-id="${e.id}">✨ Ma version (je la modifie, l’originale ne change pas)</button><div class="grid2">${adaptButton(e.id, 'cat', 'btn')}${groupButton(e.id, 'cat', 'btn')}</div><button class="btn" data-act="catProgram" data-id="${e.id}">📆 En faire un programme</button><p class="tiny muted">🔁 Adapter : la même séance pour cette fois, avec ta durée, ton matériel, une zone à ménager ou une autre intensité. 📆 Programme : cette séance 2 à 3 fois par semaine pendant 4 à 8 semaines, les charges progressent toutes seules.</p>${catalogEditButtons(e)}</div>`, { wide: true });
 };
 ACT.catExInfo = (el) => { const e = CATALOG.find((x) => x.id === el.dataset.id); if (!e) return; const s = buildSession(e), x = s.exercises[+el.dataset.i]; if (x) openSheet(h`${exerciseSheet(x, h`<button class="btn" data-act="catOpen" data-id="${e.id}">‹ Retour à la séance</button>`, s)}`, { wide: true }); };
 /** 8.30 : une séance du carnet devient un programme (mêmes exercices ; charges qui progressent ; semaine légère toutes les 4). */
@@ -222,6 +222,12 @@ ACT.cprogSave = async () => {
   toast(`Programme créé : ${plan.sessions.length} séances.`, 4000);
 };
 ACT.catPlay = (el) => { const e = CATALOG.find((x) => x.id === el.dataset.id); if (!e) return; closeSheet(); startPlayer(buildSession(e), { fromGenerator: true }); };
+/** SP6 : « Ma version » — une copie à moi d'une séance prête, modifiable ; l'originale ne change jamais, et on peut y revenir. */
+ACT.catMine = (el) => {
+  const e = CATALOG.find((x) => x.id === el.dataset.id); if (!e) return;
+  const s = saveSeance({ ...buildSession(e), id: uid(), name: `Ma version : ${e.name}`.slice(0, 80), source: 'copy', origin: { kind: 'cat', id: e.id, author: 'Séances prêtes', copiedAt: Date.now() } });
+  closeSheet(); toast('C’est ta version : modifie-la, l’originale ne change pas.', 4500); go('library', 'seance', s.id);
+};
 ACT.catSave = (el) => { const e = CATALOG.find((x) => x.id === el.dataset.id); if (!e) return; saveSeance({ ...buildSession(e), id: uid() }); closeSheet(); toast('Ajoutée à Mes séances'); };
 
 /* ───────── Top exercices ───────── */

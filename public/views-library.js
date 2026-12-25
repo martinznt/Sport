@@ -39,7 +39,7 @@ import { boostSession } from './program.js';
 import { vGenerateForm, genOptions } from './views-gen.js';
 import { vCatalog, vBest, catCountLine } from './views-catalog.js';
 import { sourcesLine, exerciseSourcesBlock } from './srcui.js';
-import { CATALOG } from './catalog.js';
+import { CATALOG, buildSession } from './catalog.js';
 import { exerciseEditButtons, isAdmin as contentAdmin, shareButton } from './content.js';
 import { planSession, generateFromPlan, adaptDuration, alternatives, replaceExercise, rebuildForEquipment, newPossibilities, estimateLevel, LEVEL_LABEL, levelFor, BODY_WORDS } from './generator.js';
 import { availableEquipment, graphFromExercise, goalLabel, activeGoals, neverTried, exCaps, activityLabel } from './brain.js';
@@ -177,6 +177,11 @@ export function exerciseBrief(e, s) {
   const row = (ic, q, t) => h`<div class="w3"><span class="w3i">${ic}</span><div class="grow"><b>${q}</b><p>${t}</p></div></div>`;
   return h`<div class="card flat brief">${row('🧐', 'C’est quoi ?', exWhat(e))}${use ? row('🎯', 'À quoi ça sert ?', use) : ''}${here ? row('💡', 'Pourquoi ici ?', here) : ''}</div>`;
 }
+ACT.catRevert = async (el) => {
+  const s = getSeance(el.dataset.id), e = s?.origin?.kind === 'cat' ? CATALOG.find((x) => x.id === s.origin.id) : null; if (!e) return;
+  if (!(await ask('Remettre les exercices de la séance prête ? Tes changements dans cette séance seront perdus.', { ok: 'Revenir à l’originale', danger: true }))) return;
+  saveSeance({ ...s, exercises: buildSession(e).exercises }); render(); toast('Revenue à l’originale.');
+};
 ACT.sWhy = () => {
   const e = editing(); if (!e) return; const cur = e.s.notes.find((n) => n.title === 'Pourquoi')?.text || '';
   openSheet(h`<form data-submit="sWhyGo" class="stack"><h2 style="margin:0">💡 Mon pourquoi</h2><p class="small muted">Pourquoi tu fais cette séance ? Une phrase suffit.</p>
@@ -351,7 +356,8 @@ function vEditor(s, mode) {
     <h1 style="margin:.3em 0 0">${s.emoji || ''} ${s.name || 'Séance sans nom'}</h1>
     ${shared || !s.exercises.length ? '' : h`<p class="tiny muted">🔁 « Adapter » fait une version pour cette fois (durée, matériel, douleur, échauffement, intensité) sans toucher à cette séance. Pour la changer pour de bon, modifie-la ci-dessous.</p>`}
     ${shared ? h`<div class="card flat warn-b small">Tu modifies une contribution de la bibliothèque commune${S.sharedDraft.admin ? ' en tant qu’administrateur' : ''}. Les copies déjà faites par d’autres ne changeront pas.</div>` : ''}
-    ${s.origin ? h`<p class="tiny muted">Copie indépendante de « ${s.origin.author || 'bibliothèque'} » (${s.origin.kind === 'common' ? 'commune' : s.origin.kind === 'link' ? 'lien partagé' : 'publique'}) du ${fmtDay(s.origin.copiedAt)} : modifiable librement, l’original n’est jamais modifié.</p>` : ''}
+    ${s.origin?.kind === 'cat' && CATALOG.some((x) => x.id === s.origin.id) ? h`<div class="card flat stack" id="mine-ver"><p class="small"><b>✨ Ma version</b> de « ${CATALOG.find((x) => x.id === s.origin.id).name} » (séance prête). L’originale ne change jamais.</p><div class="row wrapf"><button class="btn sm" data-act="catOpen" data-id="${s.origin.id}">Voir l’originale</button><button class="btn sm" data-act="catRevert" data-id="${s.id}">↩ Revenir à l’originale</button></div></div>` : ''}
+    ${s.origin && s.origin.kind !== 'cat' ? h`<p class="tiny muted">Copie indépendante de « ${s.origin.author || 'bibliothèque'} » (${s.origin.kind === 'common' ? 'commune' : s.origin.kind === 'link' ? 'lien partagé' : 'publique'}) du ${fmtDay(s.origin.copiedAt)} : modifiable librement, l’original n’est jamais modifié.</p>` : ''}
     ${empty ? '' : sessionBrief(s, { edit: !shared })}
     ${empty ? '' : checkCard(s, { fix: !shared && !!getSeance(s.id) })}${empty || shared ? '' : fuelCard(s, { minutes: sessionMinutes(s) })}
     <div class="card"><div class="row"><input type="text" data-change="sEmoji" value="${s.emoji}" maxlength="4" class="emoji-in" aria-label="Emoji"><input type="text" data-change="sName" value="${s.name}" maxlength="100" aria-label="Nom de la séance"></div>
