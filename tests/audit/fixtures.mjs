@@ -233,6 +233,15 @@ export async function pageAnomalies(p) {
       // 8.61.0 : le sommaire collant des pages d'administration (nav.adm-toc, position sticky sur grand écran) est une
       // barre fixe du même genre : seulement quand il est vraiment collant (sinon un recouvrement reste un défaut).
       { const toc = top.closest('nav.adm-toc'); if (toc && ['sticky', 'fixed'].includes(getComputedStyle(toc).position)) continue; }
+      // 25/12 : les boutons « Retour / Suivant » du questionnaire restent collés en bas de l'écran. On ne les écarte pas
+      // d'office : on fait défiler jusqu'au choix, qui doit alors être vraiment libre (sinon c'est un défaut).
+      { const nav = top.closest('.setup-nav');
+        if (nav && getComputedStyle(nav).position === 'sticky') {
+          const sy = scrollY; el.scrollIntoView({ block: 'center', behavior: 'instant' });
+          const b = el.getBoundingClientRect(), t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+          const libre = !!t && (el === t || el.contains(t)); scrollTo({ top: sy, behavior: 'instant' });
+          if (libre) continue;
+        } }
       out.push(`recouvert : ${el.tagName.toLowerCase()}[${el.dataset.act || el.name || el.innerText.trim().slice(0, 25)}] sous ${top.tagName.toLowerCase()}${top.id ? '#' + top.id : ''}.${String(top.className || '').split(' ')[0]}`);
     }
     for (const m of text.matchAll(/undefined|\bNaN\b|\[object Object\]|Invalid Date|null null/g)) out.push(`texte cassé : « ${text.slice(Math.max(0, m.index - 30), m.index + 25).replace(/\s+/g, ' ')} »`);
