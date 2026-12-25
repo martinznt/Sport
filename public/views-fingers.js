@@ -46,7 +46,7 @@ function sheet(from = '') {
 /** Une carte pour la page « Douleurs à ménager » (Profil). */
 export function fingersCard() {
   const rem = reminders(fingerEntries());
-  return h`<section class="card stack"><div class="row between wrapf"><h3 style="margin:0">🖐 Doigt par doigt</h3><button class="btn sm pri" data-act="fgOpen">Ouvrir les mains</button></div>
+  return h`<section class="card stack"><div class="row between wrapf" data-choice-group="fingers-open"><h3 style="margin:0">🖐 Doigt par doigt</h3><button class="btn sm pri" data-act="fgOpen">Ouvrir les mains</button></div>
     <p class="tiny muted">Gêne, douleur ou peau abîmée : touche le doigt exact. Les rappels s’affichent sur les exercices qui sollicitent les doigts.</p>
     ${rem.length ? rem.map((r) => h`<p class="small ${r.consult ? 'warn-t' : ''}">${r.text}</p>`) : h`<p class="small muted">Aucun doigt à signaler 👍</p>`}</section>`;
 }
