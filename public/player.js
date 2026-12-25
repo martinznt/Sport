@@ -10,7 +10,7 @@ import { agendaEvents, occurrenceChange } from './agenda.js';
 //  - temps actif   = durée réelle − temps de repos effectivement passé ;
 //  - temps de pause = somme des pauses (jamais compté comme temps actif) ;
 //  - une série chronométrée mise en pause ne compte pas le temps de pause dans sa durée.
-import { h, raw, $, toast, ask, fmtDur, mmss, rng, buzzOk, tag, openSheet, closeSheet, askText, chip, restoreUserDetails } from './ui.js';
+import { h, raw, $, toast, ask, fmtDur, mmss, rng, buzzOk, tag, openSheet, closeSheet, sheetOpen, askText, chip, restoreUserDetails } from './ui.js';
 import { keepScreenOn } from './wakelock.js';
 import { S, ACT, CHG, INPUT, render, getSeance, saveSeance, addHistory, saveEvent, putItem, ctx, go, saveSettings, ls, item, adminSite } from './state.js';
 import { normalizeSession, uid, exKey, parseKg, norm } from './shared.js';
@@ -28,6 +28,7 @@ import { beep } from './sound.js';
 import { exWhat, exUse, exWhyHere } from './explain.js';
 import { FEELS, nextSetAdvice, restTip, toSupersets, mergeLog, snapshot, canResume, playerSnapshotKey } from './live.js';
 import { adaptSession } from './adapt.js';
+import { adjustSet, setButtons, setText } from './setedit.js';
 import { AVOID_ZONES } from './intentions.js';
 import { isMine } from './choices.js';
 import { addField, onChoice, myZonesOn, withMyMinutes } from './views-choices.js';
@@ -223,10 +224,26 @@ function partLeft(p) {
   const nextPart = p.s.exercises[j]?.part;
   return ` · ${ex.part.replace(/^\S+\s/, '')} : encore ~${Math.max(1, Math.round(mins))} min${nextPart ? `, puis ${nextPart}` : ''}`;
 }
+/** S06 : ce que je viens de faire, à corriger d'un toucher pendant le repos (la dernière série s'ouvre toute seule). */
+function setButtonsHtml(i, j, ex, set) {
+  return h`<div class="chips setedit">${setButtons(ex, set, S.settings).map(([f, d, t]) => h`<button type="button" class="chip" data-act="pSetAdj" data-i="${i}" data-j="${j}" data-f="${f}" data-d="${d}">${t}</button>`)}</div>`;
+}
+function lastSetCard(p, ex, last) {
+  const j = p.log[p.i].sets.length - 1;
+  return h`<div class="card flat setcard" id="lastset"><div class="tiny muted">Tu as fait</div><b class="setnow">${setText(last, ex, S.settings)}</b>${setButtonsHtml(p.i, j, ex, last)}</div>`;
+}
+/** S06 : toutes les séries faites, à corriger quand on veut (fiche « Outils de la séance »). */
+function allSetsSheet(p) {
+  const rows = p.log.map((l, i) => ({ l, i, ex: p.s.exercises[i] })).filter((x) => x.l.sets.length);
+  openSheet(h`<div class="stack"><h2 style="margin:0">✍️ Mes séries</h2><p class="tiny muted">Touche pour corriger ce que tu as fait. C’est ce qui sera enregistré.</p>
+    ${rows.length ? rows.map(({ l, i, ex }) => h`<div class="card flat"><b>${ex.emoji || ''} ${ex.name}</b>${l.sets.map((s, j) => h`<div class="setrowedit"><span class="small">Série ${j + 1} : <b>${setText(s, ex, S.settings)}</b></span>${setButtonsHtml(i, j, ex, s)}</div>`)}</div>`) : h`<p class="muted">Aucune série faite pour le moment.</p>`}
+    <button class="btn" data-act="closeSheet">Fermer</button></div>`);
+}
 function vRest(p) {
   const ex = cur(), last = p.log[p.i]?.sets?.at(-1), mins = Math.floor(clock.real(p) / 60000);
   return h`<div class="center"><div class="muted">Repos</div></div><div class="timer rest" id="ptimer">${mmss(Math.max(0, Math.ceil((p.paused ? p.remaining : p.end - Date.now()) / 1000)))}</div><div class="bar"><i id="pbar2" style="width:0%"></i></div>
     <div class="center muted">Ensuite : <b>${ex.name} — série ${p.set + 1}/${ex.sets}</b>${p.feelText ? h`<div class="small acc-t">${p.feelText}</div>` : ''}</div>
+    ${last ? lastSetCard(p, ex, last) : ''}
     ${last ? h`<div class="feelrow"><span class="tiny muted">La série d’avant :</span><div class="chips" role="radiogroup" aria-label="Ressenti de la série">${FEELS.map(([v, e, l]) => h`<button type="button" role="radio" aria-checked="${last.feel === v}" class="chip ${last.feel === v ? 'on' : ''}" data-act="pFeel" data-v="${v}">${e} ${l}</button>`)}</div></div>` : ''}
     <div class="grid2"><button class="btn big" data-act="pRestAdd">+ 30 s</button><button class="btn pri big" data-act="pRestSkip">Passer le repos</button></div>
     <p class="small center resttip">${restTip(ex, { minutes: mins, restSec: ex.rest, k: p.set + p.i })}</p>
@@ -301,6 +318,15 @@ Object.assign(ACT, {
 const setupId = (ex) => 'es-' + String(ex?.libId || exKey(ex?.name || '')).replace(/[^\w.-]/g, '_').slice(0, 60);
 const isBarbell = (ex) => (ex.needs || byId(ex.libId)?.needs || []).includes('barbell') || (/\b(barre|squat|soulevé de terre|développé couché|rowing barre)\b/i.test(ex.name || '') && !/haltère|machine|traction|kettlebell/i.test(ex.name || ''));
 Object.assign(ACT, {
+  pSetAdj: (el) => {
+    const p = S.player; if (!ownsPlayer(p)) return;
+    const i = Number(el.dataset.i), j = Number(el.dataset.j), set = p.log[i]?.sets?.[j]; if (!set) return;
+    p.log[i].sets[j] = adjustSet(set, el.dataset.f, Number(el.dataset.d), S.settings);
+    // La charge corrigée devient la charge proposée pour la série suivante du même exercice.
+    if (el.dataset.f === 'load' && i === p.i && j === p.log[i].sets.length - 1) p.load = p.log[i].sets[j].load;
+    buzz(20); const open = sheetOpen(); draw(); if (open) allSetsSheet(p);
+  },
+  pSets: () => { const p = S.player; if (ownsPlayer(p)) allSetsSheet(p); },
   pFeel: (el) => {
     const p = S.player, last = p?.log[p.i]?.sets?.at(-1); if (!last) return;
     const v = Number(el.dataset.v); last.feel = v;
@@ -310,6 +336,7 @@ Object.assign(ACT, {
   pTools: () => {
     const p = S.player; if (!p) return;
     openSheet(h`<div class="stack"><h2 style="margin:0">⋯ Outils de la séance</h2><div class="setmenu">
+      <button class="setrow" data-act="pSets"><span class="sic">✍️</span><span class="grow"><b>Corriger mes séries</b><small>Poids, répétitions ou durée de ce que j’ai déjà fait</small></span><span class="chev">›</span></button>
       <button class="setrow" data-act="pHurt"><span class="sic">🩹</span><span class="grow"><b>J’ai mal</b><small>La suite de la séance ménage la zone (pour cette fois)</small></span><span class="chev">›</span></button>
       <button class="setrow" data-act="pTime"><span class="sic">⏱</span><span class="grow"><b>Il me reste peu de temps</b><small>La suite tient dans le temps qu’il te reste</small></span><span class="chev">›</span></button>
       <button class="setrow" data-act="pSwap"><span class="sic">🔄</span><span class="grow"><b>Remplacer cet exercice</b><small>Machine prise, matériel absent : un exercice qui travaille la même chose</small></span><span class="chev">›</span></button>

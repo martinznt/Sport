@@ -971,3 +971,8 @@ body.eltpick #main{padding-top:80px}body.eltpick #main [data-block],body.eltpick
 .set-account-name .tag{display:inline-block;width:auto;vertical-align:middle}
 /* Pas de « ? » ni de mot tout seul sur la dernière ligne. */
 h1,h2,h3,.btn,.chip{text-wrap:balance}p,small,li,.small,.tiny{text-wrap:pretty}
+
+/* S06 : corriger une série pendant la séance */
+.setcard{display:grid;gap:6px;text-align:center}.setnow{font-size:1.5rem;line-height:1.2}
+.setedit{justify-content:center}.setedit .chip{min-height:44px;min-width:56px}
+.setrowedit{display:grid;gap:4px;padding:8px 0;border-top:1px solid var(--line,#272b31)}
