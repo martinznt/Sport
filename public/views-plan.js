@@ -95,7 +95,7 @@ function listView(nodes, p) {
     const all = walk(r);
     if (p.filter && !all.some((x) => matches(x, p.filter))) return '';
     const body = [[r, 0], ...(kids.get(r.id) || []).flatMap((c) => sub(c, 1))].filter(([x]) => matches(x, p.filter) || x === r && !p.filter);
-    return h`<details class="plan-rub"${p.filter || r.id === 'R-01' || all.some((x) => x.id === p.sel) ? ' open' : ''}><summary><span class="plan-row-id">${r.id}</span><b>${r.titre}</b><span class="plan-rub-n">${all.length - 1}</span></summary>
+    return h`<details class="plan-rub"${p.filter || all.some((x) => x.id === p.sel) ? ' open' : ''}><summary><span class="plan-row-id">${r.id}</span><b>${r.titre}</b><span class="plan-rub-n">${all.length - 1}</span></summary>
       <div class="plan-rub-body">${body.map(([x, d]) => rowOf(x, d, p, steps))}</div></details>`;
   }).filter((x) => x !== '');
   return h`<div class="plan-listview" data-plan-list>${blocks.length ? blocks : h`<p class="plan-hint small muted">Rien ne correspond à cette recherche.</p>`}</div>`;
