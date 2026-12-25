@@ -40,17 +40,16 @@ try {
   const rows = (sel) => page.locator(sel).evaluateAll((bs) => bs.map((b) => [b.dataset.id, b.querySelector('b').textContent.trim()]));
 
   await step('Affichage : 6 rubriques, dans l’ordre du plan, et rien d’autre à toucher', async () => {
-    await goTo('#/settings/display', '#main .setmenu [data-act=setSub][data-id=dTheme]');
-    assert.deepEqual(await rows('#main .setmenu [data-act=setSub]'), DISPLAY);
-    const r = await checkPage(page, 'Affichage'); assert.equal(r.total, 7, 'seulement les 7 rubriques');
+    await goTo('#/settings/display', '#main [data-display-band] [data-act=dispBand][data-id=dTheme]');
+    assert.deepEqual(await page.locator('#main [data-display-band] [data-act=dispBand]').evaluateAll((bs) => bs.map((b) => [b.dataset.id, b.querySelector('b').textContent.trim()])), DISPLAY, 'bandeau : les 7 rubriques dans l’ordre');
+    assert.ok(await page.locator('#main [data-display-band-body=dTheme] [data-act=a11ySize]').count() >= 1, 'le réglage s’ouvre sous le bandeau');
   });
   await step('Affichage : chaque rubrique ouvre sa page, avec « ‹ Affichage » pour revenir, au plus 7 choix par groupe', async () => {
     const want = { dMien: ['[data-mien=dessins]', '[data-mien=moments]'], dTheme: ['[data-act=appear][data-k=mode]', '[data-act=a11ySize]'], dA11y: ['[data-act=a11ySet][data-k=easy]', '[data-act=a11ySet][data-k=cb]'], dColors: ['[data-act=appear][data-k=vibe]', '[data-act=appearColor]', 'input[name=season]'],
       dHelp: ['select[name=helpLevel]', 'select[name=units]', 'select[name=pace]'], session: ['input[name=voice]', 'input[name=defaultRest]'], dLayout: ['[data-act=layEditAt]', '[data-act=layReset]'] };
     for (const [id, title] of DISPLAY) {
-      await goTo('#/settings/display', `#main [data-act=setSub][data-id=${id}]`); await page.click(`#main [data-act=setSub][data-id=${id}]`);
-      await page.waitForFunction((t) => document.querySelector('#main .subhead') && document.querySelector('#main h1')?.textContent.includes(t), title);
-      assert.match(await page.locator('#main .subhead').innerText(), /Affichage/, `${id} : retour vers Affichage`);
+      await goTo('#/settings/display', `#main [data-act=dispBand][data-id=${id}]`); await page.click(`#main [data-act=dispBand][data-id=${id}]`);
+      await page.waitForSelector(`#main [data-display-band-body=${id}]`);
       for (const s of want[id]) assert.ok(await page.locator(`#main ${s}`).count() >= 1, `${id} : ${s}`);
       await checkPage(page, title);
     }
@@ -90,7 +89,7 @@ try {
   await step('anciennes adresses : Préférences mène à « Mes préférences », Affichage et Mon corps s’ouvrent', async () => {
     await goTo('#/profile/prefs', '#main .subhead'); await page.waitForFunction(() => location.hash === '#/profile/bPrefs');
     assert.match(await page.locator('#main h1').innerText(), /Mes préférences/);
-    await goTo('#/settings/display', '#main [data-act=setSub][data-id=dColors]'); await goTo('#/profile/body', '#main [data-act=profSub][data-id=bPain]');
+    await goTo('#/settings/display', '#main [data-act=dispBand][data-id=dColors]'); await goTo('#/profile/body', '#main [data-act=profSub][data-id=bPain]');
   });
   await step('Notifications : le lien « Icône des notifications » ne mène plus à une page où elle n’est pas', async () => {
     await goTo('#/settings/notifs', '#main [data-act=notifOpen]');

@@ -22,7 +22,7 @@ try {
   const image = async (f, arg) => ({ name: 'photo.png', mimeType: 'image/png', buffer: Buffer.from((await p.evaluate(f, arg)).split(',')[1], 'base64') });
 
   await step('le sommaire : rien n’est changé d’avance, chaque page tient dans l’écran', async () => {
-    await aller('#/settings/display'); await p.click('[data-act=setSub][data-id=dMien]'); await p.waitForSelector('[data-mien]'); assert.equal(await p.locator('[data-mien]').count(), 5); await shot('mien');
+    await aller('#/settings/display'); await p.click('[data-act=dispBand][data-id=dMien]'); await p.waitForSelector('[data-mien]'); assert.equal(await p.locator('[data-mien]').count(), 5); await shot('mien');
     assert.deepEqual(await serveur(), { dessins: {}, ecritures: {}, choix: {} }); assert.deepEqual(await p.evaluate(() => ['data-une-main', 'data-teinte', 'data-ecriture'].filter((a) => document.documentElement.hasAttribute(a))), []);
     for (const k of ['dessins', 'ecriture', 'photos', 'main', 'moments']) { await aller('#/settings/dMien'); await p.click(`[data-mien="${k}"]`); await p.waitForSelector(`[data-co-page="${k}"]`); await large(k); await shot(`mien-${k}`); }
   });
