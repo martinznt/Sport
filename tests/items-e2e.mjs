@@ -50,6 +50,12 @@ try {
     await page.waitForSelector('.site-reglage', { state: 'detached' }); await fresh(); assert.equal(await mem.locator('.site-reglage').count(), 0);
     assert.equal(await mem.evaluate(() => [...document.documentElement.attributes].some((x) => x.name.startsWith('data-aj-'))), false, 'plus d’attribut');
   });
+  await step('un texte dans une rubrique des Paramètres : il n’apparaît que là', async () => {
+    await page.evaluate(() => { location.hash = '#/settings/display'; }); await page.waitForSelector('#adminbar'); await menu(); await page.click('[data-act=addItem][data-id=texte]');
+    assert.match(await page.locator('[data-add-form] .small').first().innerText(), /Page :/); await page.fill('[data-item-body]', 'Mot pour la rubrique Affichage.'); await page.check('[name=level][value=comptes]'); await page.click('[data-save-item]');
+    await page.waitForSelector('.site-texte:has-text("rubrique Affichage")'); await page.evaluate(() => { location.hash = '#/settings/account'; }); await page.waitForSelector('#adminbar');
+    assert.equal(await page.locator('.site-texte:has-text("rubrique Affichage")').count(), 0, 'pas dans une autre rubrique'); await page.evaluate(() => { location.hash = '#/settings/display'; }); await page.waitForSelector('.site-texte:has-text("rubrique Affichage")');
+  });
   assert.deepEqual([...page.errors, ...mem.errors], []); console.log(`${count} étapes OK`);
 } finally { await browser.close(); await srv.close?.(); }
 process.exit(0);
