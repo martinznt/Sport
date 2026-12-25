@@ -14,5 +14,5 @@ t('au-delà de 2 semaines : conseil de consulter', () => { const r = reminders([
 t('la peau abîmée a son conseil et reste « non prouvé »', () => assert.match(reminders([mk('g', 'index', 'peau', 1)], NOW)[0].advice, /non prouvé/));
 t('niveau de douleur pour le suivi existant', () => { assert.equal(painLevel('gene'), 3); assert.equal(painLevel('douleur'), 5); assert.equal(painLevel('peau'), 0); });
 t('stateOf retrouve le bon doigt de la bonne main', () => { const l = [mk('d', 'index', 'gene'), mk('g', 'index', 'peau')]; assert.equal(stateOf(l, 'g', 'index').state, 'peau'); assert.ok(!stateOf(l, 'g', 'pouce')); });
-t('côté : gauche, droite ou les deux', () => { assert.equal(sideOf([mk('d', 'index', 'gene')]), 'd'); assert.equal(sideOf([mk('d', 'index', 'gene'), mk('g', 'index', 'gene')]), ''); assert.ok(fingerLabel('d', 'index').length > 5); });
+t('côté : gauche, droite ou les deux', () => { assert.equal(sideOf([mk('d', 'index', 'gene')]), 'droite'); assert.equal(sideOf([mk('d', 'index', 'gene'), mk('g', 'index', 'gene')]), 'deux'); assert.ok(fingerLabel('d', 'index').length > 5); });
 console.log(`\n${n} contrôles doigt par doigt OK`);
