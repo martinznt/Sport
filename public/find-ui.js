@@ -8,7 +8,7 @@ import { LIBRARY } from './library.js';
 import { visibleEx, visibleSessions } from './sportprefs.js';
 import { actOff, pageOff } from './access.js';
 
-const GROUPS = [['feature', 'Fonctions'], ['setting', 'Paramètres'], ['seance', 'Mes séances'], ['catalog', 'Carnet de séances'], ['exercise', 'Exercices']];
+const GROUPS = [['feature', 'Fonctions'], ['setting', 'Paramètres'], ['seance', 'Mes séances'], ['catalog', 'Séances toutes prêtes'], ['exercise', 'Exercices']];
 /** Ce qui vient du compte ou du catalogue : mes séances, les séances prêtes, les exercices. */
 function dynamicIndex() {
   const mine = (S.seances?.items || []).filter((s) => !s.archived).map((s) => ({ kind: 'seance', icon: s.emoji || '📋', title: s.name, sub: 'Mes séances', keys: s.activity || '', act: 'openSeance', id: s.id }));

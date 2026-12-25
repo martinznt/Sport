@@ -393,7 +393,10 @@ export const NEWS = [
     ['profile','equipment','#gear','🧵 Mon matériel','Une fiche par objet : son âge, ses sorties, « Contrôlé ». L’app ne fixe jamais de date limite : c’est la notice du fabricant qui fait foi.'],
   ] },
   { v:'8.75.0', pour: 'admin', date:'2026-12-25', title:'Mots « Profil et progrès » partout', why:'Petits textes corrigés après le regroupement de Progrès et Profil.', steps:[] },
-  { v:'8.76.0', pour: 'tous', date:'2026-12-25', title:'Plus rapide pour une première séance', why:'Sur un compte neuf, l’accueil montre tout de suite « Créer une séance » et « Séances toutes prêtes », sans carte vide. Les courbes de ton profil s’ouvrent seulement si tu les demandes.', steps:[
+  { v:'8.76.0', pour: 'tous', date:'2026-12-25', title:'Trouver une séance plus vite', why:'« Carnet de séances » s’appelle maintenant « Séances toutes prêtes », pour ne plus le confondre avec ton carnet d’escalade. Si tu n’as pas encore de séance à toi, elles sont en premier.', steps:[
+    ['library','home','[data-act=libSub][data-id=catalog]','📖 Séances toutes prêtes','Choisis un sport, un niveau, puis lance. Rien à remplir avant.'],
+  ] },
+  { v:'8.77.0', pour: 'tous', date:'2026-12-25', title:'Profil plus court, courbes à la demande', why:'Les courbes de ton profil s’ouvrent seulement si tu les demandes : le dernier chiffre d’abord.', steps:[
     ['profile','bMeasures','#main h1','📈 Voir la courbe','Le dernier poids d’abord ; la courbe s’ouvre d’un toucher.'],
   ] },
 ];

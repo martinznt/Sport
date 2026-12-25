@@ -24,7 +24,7 @@ async function seedHistory(audit) {
 }
 /** 8.35 : interface unique ; les chiffres détaillés s'ouvrent par « 📊 Voir tous mes chiffres » sur le Résumé. */
 async function details(page, selector) {
-  await go(page, 'progress/summary', '#main');
+  await go(page, 'profile/training', '#main');
   if (!(await page.locator(selector).count())) await page.click('[data-act=progDetails]');
   await page.waitForSelector(selector);
 }

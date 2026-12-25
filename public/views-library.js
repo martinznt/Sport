@@ -96,7 +96,7 @@ const LIB_INFO = {
   climbplan: ['✨', 'Créer une séance', () => draftText() || 'Tous sports : l’app choisit, te guide, ou tu composes'],
   gym: ['🏋️', 'Ma salle de sport', () => 'Tes machines, la séance du jour, tes charges et réglages'],
   stretch: ['🧘', 'Étirements', () => 'Une séance d’étirement adaptée à ta séance : muscles, lieu, délai, durée'],
-  catalog: ['📖', 'Carnet de séances', () => catCountLine()], // rangement n° 2 : le même nombre que dans le carnet
+  catalog: ['📖', 'Séances toutes prêtes', () => catCountLine()], // rangement n° 2 : le même nombre que sur la page ouverte
   exercises: ['💪', 'Exercices', () => `${LIBRARY.filter((x) => x.role === 'main').length} exercices, et le top pour toi`],
   common: ['🌍', 'Séances partagées', () => 'Séances partagées par les membres (non vérifiées)'],
   search: ['🔍', 'Chercher une séance ou un exercice', () => 'Une séance, un exercice, une capacité…'],
@@ -105,6 +105,8 @@ const LIB_INFO = {
 registerPaths('Séances', 'library', Object.entries(LIB_INFO).map(([id, [, label]]) => [label, id]));
 const LIB_GROUPS = [['Mes séances', ['seances', 'phases', 'gym'], () => tip('lib-mine', 'mes séances')], ['Trouver une séance', ['catalog', 'common', 'search'], () => tip('lib-ready', 'les séances prêtes')],
   ['Exercices et étirements', ['exercises', 'stretch']]];
+/** 25/12 (Martin : trouver vite une séance, sans rien remplir) : tant qu'on n'a aucune séance à soi, « Trouver une séance » vient en premier. */
+const libGroups = () => (S.seances.items.some((s) => !s.archived) ? LIB_GROUPS : [LIB_GROUPS[1], LIB_GROUPS[0], LIB_GROUPS[2]]);
 /** Bibliothèque : créer une séance, puis la liste des rubriques (même format que les paramètres). */
 function vLibHome() {
   // Interface simple : les mêmes rubriques et les mêmes noms qu'en avancé (LIB_INFO), juste moins nombreuses.
@@ -113,7 +115,7 @@ function vLibHome() {
   // De grandes rubriques visibles, chacune avec ses petites fonctions ; « Créer une séance » en tête (avant, elle n'était que sur l'Accueil).
   if (!advancedUI() && !S.lay && !savedLayouts().library) return h`<h1>Séances</h1><p class="small muted pagehelp">Créer une séance, retrouver les tiennes, ou en prendre une toute prête.</p><div data-choice-group="create">${draftBanner()}<button class="btn pri big" data-act="newChoose">＋ Créer une séance</button></div>
 
-    ${/* Rangement n° 2, étape 3 (§3.3) : 3 groupes ; la recherche va avec « Trouver une séance », les étirements avec les exercices. */ ''}${LIB_GROUPS.map(([t, ids, tp]) => [t, ids.filter((k) => !actOff('libSub', k)), tp]).filter(([, ids]) => ids.length).map(([t, ids, tp]) => h`<div data-library-group="${t}" data-choice-group="${t}"><span class="kicker">${t}${tp ? tp() : ''}</span>${libRows(ids)}</div>`)}`;
+    ${/* Rangement n° 2, étape 3 (§3.3) : 3 groupes ; la recherche va avec « Trouver une séance », les étirements avec les exercices. */ ''}${libGroups().map(([t, ids, tp]) => [t, ids.filter((k) => !actOff('libSub', k)), tp]).filter(([, ids]) => ids.length).map(([t, ids, tp]) => h`<div data-library-group="${t}" data-choice-group="${t}"><span class="kicker">${t}${tp ? tp() : ''}</span>${libRows(ids)}</div>`)}`;
   // Chaque élément se déplace, se masque ou se colore avec ✏️ « Organiser » (mise en page de la Bibliothèque).
   const row = (k) => () => { const [ic, t, d] = LIB_INFO[k]; return menuRow(['libSub', k, ic, t, d()]); };
   return h`<h1>Séances</h1><p class="tiny muted pagehelp">Tes séances, et tout pour en créer : par l’app, guidée, prête à l’emploi ou à la main.</p>${composePage('library', {
@@ -256,7 +258,7 @@ export const CREATE_GROUPS = () => [
   ['Avec l’app', [['cpNew', '', '✨', 'Pas à pas (6 étapes)', 'Sport, lieu et durée déjà remplis : tu choisis le but, l’app te guide.'],
     ['advancedCreate', '', '🎛️', 'Je règle chaque étape', 'Séance sur mesure : objectifs, format et exercices, étape par étape.'],
     ['expressOpen', '', '💬', 'Décrire mon envie', 'Écris-la avec tes mots (« 30 min tirage et gainage ») : l’app prépare la séance.']]],
-  ['Partir d’une séance', [['libSub', 'catalog', '📖', 'Séance prête du carnet', 'Des séances expliquées et sourcées, à lancer tout de suite.'],
+  ['Partir d’une séance', [['libSub', 'catalog', '📖', 'Séance toute prête', 'Des séances expliquées et sourcées, à lancer tout de suite.'],
     ['libSub', 'common', '🌍', 'Séance partagée', 'Les séances que les membres ont partagées.'],
     ['mergeOpen', '', '🔀', 'Fusionner deux séances', 'Une nouvelle séance faite de 2 à 4 des tiennes ; les originales ne changent pas.'],
     ['libSub', 'seances', '📂', 'Une de mes séances', 'La relancer, la modifier ou la dupliquer.']]],

@@ -49,7 +49,7 @@ export const BASE_PLAN = {
       page(P(), 'Séance sur mesure', route('library', 'generate'), 'views-gen.js', [['FN-016', 'Générateur de séance']]),
       page(P(), 'Ma salle de sport', route('library', 'gym'), 'views-gym.js'),
       page(P(), 'Étirements', route('library', 'stretch'), 'views-stretch.js'),
-      page(P(), 'Carnet de séances', route('library', 'catalog'), 'views-catalog.js'),
+      page(P(), 'Séances toutes prêtes', route('library', 'catalog'), 'views-catalog.js'),
       page(P(), 'Exercices', route('library', 'exercises'), 'views-library.js'),
       page(P(), 'Séances partagées', route('library', 'common'), 'views-library.js'),
       page(P(), 'Chercher une séance ou un exercice', route('library', 'search'), 'views-library.js'),

@@ -60,7 +60,11 @@ try {
   let line;
   await step('Séances : 3 groupes, Mes séances · Trouver une séance · Exercices et étirements', async () => {
     await goTo('#/library/home', '#main [data-library-group]');
-    assert.deepEqual(await groupsOf('data-library-group'), LIBRARY.map(([g, ids]) => [g, ids.map((k) => 'libSub/' + k)]));
+    const avec = LIBRARY.map(([g, ids]) => [g, ids.map((k) => 'libSub/' + k)]), garde = () => page.evaluate(async () => { window.__sienne = (await import('/state.js')).S.seances.items; });
+    const pose = (l) => page.evaluate(async (l) => { const { S, render } = await import('/state.js'); if (l === 'vraies') S.seances.items = window.__sienne; else S.seances.items = l; render(); }, l);
+    await garde(); await pose([{ id: 's-a-moi', name: 'À moi', exercises: [] }]); assert.deepEqual(await groupsOf('data-library-group'), avec);
+    // 25/12 : sans aucune séance à soi, « Trouver une séance » vient en premier (rien à remplir pour commencer).
+    await pose([]); assert.deepEqual(await groupsOf('data-library-group'), [avec[1], avec[0], avec[2]]); await pose('vraies');
     await checkPage(page, 'Séances');
     line = (await page.locator('#main [data-act=libSub][data-id=catalog] small').innerText()).trim();
     assert.match(line, /^\d+ séances pour toi · \d+ en tout$/, 'le carnet annonce le même nombre que ce qu’il montre');

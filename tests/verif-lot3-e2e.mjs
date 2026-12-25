@@ -86,12 +86,12 @@ try {
   await step('C-09 : un administrateur renomme un bloc d’une page pour tout le monde', async () => {
     await goTo(A.page, '#/library/home'); await A.page.evaluate(async () => { const { ACT } = await import('/state.js'); ACT.layEditAt({ dataset: { to: 'library/home' } }); });
     await A.page.waitForSelector('[data-act=layName][data-id=r-catalog]');
-    await A.page.click('[data-act=layName][data-id=r-catalog]'); await A.page.fill('#dialog.open #dlg-in', 'Séances toutes prêtes'); await A.page.click('#dialog.open [data-dlg="1"]');
+    await A.page.click('[data-act=layName][data-id=r-catalog]'); await A.page.fill('#dialog.open #dlg-in', 'Mon livre de séances'); await A.page.click('#dialog.open [data-dlg="1"]');
     await A.page.click('[data-act=layPreview]'); await A.page.click('[data-act=laySave]');
     await A.page.click('[data-act=scopePick][data-id=all]');
-    await A.page.waitForFunction(async () => { const { globalLayout } = await import('/global.js'); return globalLayout().pages?.library?.some((e) => e.id === 'r-catalog' && e.name === 'Séances toutes prêtes'); }, null, { timeout: 8000 });
+    await A.page.waitForFunction(async () => { const { globalLayout } = await import('/global.js'); return globalLayout().pages?.library?.some((e) => e.id === 'r-catalog' && e.name === 'Mon livre de séances'); }, null, { timeout: 8000 });
     const m = await open('LotTrois'); await goTo(m.page, '#/library/home');
-    assert.ok((await rows(m.page)).includes('Séances toutes prêtes'), 'le membre voit le nouveau nom'); await m.ctx.close();
+    assert.ok((await rows(m.page)).includes('Mon livre de séances'), 'le membre voit le nouveau nom'); await m.ctx.close();
   });
   await step('C-30 : « Remettre la mise en page d’origine pour tout le monde », avec confirmation', async () => {
     await goTo(A.page, '#/library/home'); await A.page.evaluate(async () => { const { ACT } = await import('/state.js'); ACT.layEditAt({ dataset: { to: 'library/home' } }); });
@@ -99,7 +99,7 @@ try {
     await A.page.click('#dialog.open [data-dlg="1"]'); await A.page.click('#dialog.open [data-dlg="1"]');
     await A.page.waitForFunction(async () => { const { globalLayout } = await import('/global.js'); return !Object.keys(globalLayout().pages || {}).length; }, null, { timeout: 8000 });
     const m = await open('LotTrois'); await goTo(m.page, '#/library/home');
-    assert.ok(!(await rows(m.page)).includes('Séances toutes prêtes'), 'nom d’origine revenu'); await m.ctx.close();
+    assert.ok(!(await rows(m.page)).includes('Mon livre de séances') && (await rows(m.page)).includes('Séances toutes prêtes'), 'nom d’origine revenu'); await m.ctx.close();
   });
   assert.deepEqual(A.errors, []); await A.ctx.close();
   console.log(`\n${count} étapes rangement (lot 3) E2E OK`);

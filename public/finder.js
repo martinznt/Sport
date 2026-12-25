@@ -66,7 +66,7 @@ export const FEATURE_INDEX = [
   E('feature', '🧗', 'Séance d’escalade (cotation, styles)', 'Séances', 'library/climbplan', 'escalade bloc voie objectif cotation u8 style devers reglette dalle dynamique pyramide structurer parties echauffement projet', {}),
   E('feature', '🔀', 'Fusionner des séances', 'Séances', '', 'fusionner combiner melanger regrouper assembler deux seances conseil', { act: 'mergeOpen', to: 'library/seances' }),
   E('feature', '💡', 'Proposer une amélioration', 'Aider l’app', '', 'idee suggestion demande modification ameliorer proposer administrateur', { act: 'ideaNew' }),
-  E('feature', '📖', 'Carnet de séances', 'Séances', 'library/catalog', 'carnet seances pretes types catalogue sourcees toutes faites programme niveau debutant intermediaire avance', {}),
+  E('feature', '📖', 'Séances toutes prêtes', 'Séances', 'library/catalog', 'carnet seances pretes types catalogue sourcees toutes faites programme niveau debutant intermediaire avance', {}),
   E('feature', '💪', 'Exercices', 'Séances', 'library/exercises', 'exercice catalogue muscles liste', {}),
   E('feature', '🏆', 'Top exercices pour toi', 'Séances', 'library/best', 'meilleurs exercices classement top', {}),
   E('feature', '🌍', 'Séances partagées', 'Séances', 'library/common', 'communaute partage publiees commune', {}),

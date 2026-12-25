@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Client, makeEnv, ok, done } from './helpers.mjs';
+import { MEMBER_ROUTES, ADMIN_ROUTES } from './audit/routes.mjs';
 import { cleanAdds } from '../public/site-adds.js';
 import { sanitizeComments } from '../public/site-comments.js';
 import { REMPLACE, BASE_PLAN, PLAN_ETATS, sanitizeOverlay, emptyOverlay, buildNodes, diffPlan, layoutNodes, newPlanId, planToMarkdown, PARCOURS, OVERLAY_LIMITS } from '../public/site-plan.js';
@@ -34,6 +35,10 @@ await ok('S23 : boutons, éléments posés, rangements et commentaires de l’an
   const a = cleanAdds({ buttons: [{ id: 'b-aaaa1', label: 'Mon lien', to: '#/library/home', page: '#/progress/records', where: 'bas' }], items: [{ id: 'i-bbbb2', kind: 'texte', body: 'Une astuce', page: '#/progress/summary' }] });
   assert.equal(a.buttons[0].page, '#/profile/perfs'); assert.equal(a.items[0].page, '#/profile/training');
   assert.equal(sanitizeComments({ list: [{ id: 'c-abcd1', page: '#/progress/journal', note: 'À revoir' }] }).list[0].page, '#/profile/journal');
+});
+await ok('l’audit visite toutes les pages du plan (aucune page nouvelle oubliée)', () => {
+  const vues = new Set([...MEMBER_ROUTES, ...ADMIN_ROUTES]), oubli = BASE_PLAN.rubriques.flatMap((r) => r.pages).map((p) => p.route?.slice(2)).filter((r) => r && !vues.has(r));
+  assert.deepEqual(oubli, []);
 });
 await ok('les parcours ne citent que des pages qui existent', () => {
   const ids = new Set(buildNodes(null).map((n) => n.id));

@@ -40,7 +40,7 @@ try {
     for (const [g, rows] of seen.home) assert.ok(rows.length >= 2 && rows.length <= 7, `${g} : ${rows.length} choix`);
     for (const n of (await visibleChoices(page, '#sheet [data-create-group]'))) assert.ok(n <= 7, `${n} choix visibles dans un groupe`);
     const all = seen.home.flatMap(([, r]) => r).join(' | ');
-    for (const w of ['Séance express', 'Séance du jour', 'Pas à pas', 'Je règle chaque étape', 'Décrire mon envie', 'Séance prête du carnet', 'Séance partagée', 'Fusionner deux séances', 'Page blanche', 'Coller un texte', 'Séance à plusieurs']) assert.ok(all.includes(w), w);
+    for (const w of ['Séance express', 'Séance du jour', 'Pas à pas', 'Je règle chaque étape', 'Décrire mon envie', 'Séance toute prête', 'Séance partagée', 'Fusionner deux séances', 'Page blanche', 'Coller un texte', 'Séance à plusieurs']) assert.ok(all.includes(w), w);
   });
   await step('Séances et Journal : le même bouton ouvre exactement le même choix', async () => {
     await goTo('#/library/home', '#main [data-act=newChoose]'); seen.library = await openChoice();

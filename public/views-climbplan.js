@@ -274,7 +274,7 @@ export function vClimbPlan() {
   return h`<div class="steps"><div class="row between" data-choice-group="etapes"><b>Étape ${k}/${list.length} · ${title}</b>${st > 1 ? h`<button class="btn sm ghost" data-act="cpRestart">Recommencer</button>` : ''}</div>
       <div class="meter"><i style="width:${Math.round((k / list.length) * 100)}%"></i></div><p class="tiny muted stephelp">ℹ️ ${STEP_HELP[st]}</p></div>
     ${body}
-    <div class="stepdock" data-choice-group="navigation">${prevN ? h`<button class="btn" data-act="cpStep" data-d="-1">‹ Retour</button>` : h`<span></span>`}${nextN ? h`<button class="btn pri" data-act="cpStep" data-d="1" ${st === SI.why && isClimb(c.sport) && c.aim === 'grade' && climbTarget(c) == null ? 'disabled' : ''}>${NEXT[nextN] || 'Suivant ›'}</button>` : ''}</div>
+    <div class="stepdock" data-choice-group="navigation">${prevN ? h`<button class="btn" data-act="cpStep" data-d="-1">‹ Retour</button>` : h`<span></span>`}${nextN ? h`<button class="btn${st === 1 ? '' : ' pri'}" data-act="cpStep" data-d="1" ${st === SI.why && isClimb(c.sport) && c.aim === 'grade' && climbTarget(c) == null ? 'disabled' : ''}>${NEXT[nextN] || 'Suivant ›'}</button>` : ''}</div>
     ${st > 1 ? chooseBar() : ''}`;
 }
 /* « Plus de contrôle » (dans L'essentiel) : combien l'app aide, et qui décide de l'ossature. */

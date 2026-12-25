@@ -12,7 +12,7 @@ export const AUDIENCES = [WHO_LEVELS[0], WHO_LEVELS[1], WHO_LEVELS[3], WHO_LEVEL
 const KEYS = AUDIENCES.map((a) => a[0]);
 export const ADD_TABS = { home: 'Accueil', library: 'Séances', progress: 'Profil et progrès', profile: 'Profil et progrès', settings: 'Paramètres' };
 /** Endroits du site proposés comme destination. */
-export const DESTINATIONS = [['#/home/dash', 'Accueil'], ['#/home/cal', 'Calendrier et programme'], ['#/library/seances', 'Mes séances'], ['#/library/catalog', 'Carnet de séances'], ['#/library/exercises', 'Exercices'], ['#/library/stretch', 'Étirements'], ['#/library/gym', 'Ma salle de sport'], ['#/library/common', 'Séances partagées'], ['#/profile/training', 'Mes progrès'], ['#/profile/perfs', 'Records'], ['#/profile/journal', 'Journal'], ['#/profile/climbing', 'Carnet d’escalade'], ['#/profile/goals', 'Objectifs'], ['#/settings/main', 'Paramètres'], ['#/settings/news', 'Nouveautés et aide']];
+export const DESTINATIONS = [['#/home/dash', 'Accueil'], ['#/home/cal', 'Calendrier et programme'], ['#/library/seances', 'Mes séances'], ['#/library/catalog', 'Séances toutes prêtes'], ['#/library/exercises', 'Exercices'], ['#/library/stretch', 'Étirements'], ['#/library/gym', 'Ma salle de sport'], ['#/library/common', 'Séances partagées'], ['#/profile/training', 'Mes progrès'], ['#/profile/perfs', 'Records'], ['#/profile/journal', 'Journal'], ['#/profile/climbing', 'Carnet d’escalade'], ['#/profile/goals', 'Objectifs'], ['#/settings/main', 'Paramètres'], ['#/settings/news', 'Nouveautés et aide']];
 export const ADD_ICONS = ['⭐', '📚', '💪', '🧗', '🏃', '🚴', '📅', '💡', '❤️', '🔥', '🎁', '💬', '🔗', '🎯'];
 export const ADD_LIMITS = { buttons: 40, label: 40, note: 90, see: 120 };
 

@@ -62,7 +62,7 @@ try {
     for (const id of ['seances', 'gym', 'catalog', 'stretch', 'common', 'exercises', 'search']) assert.ok(await p.locator(`#main [data-act=libSub][data-id=${id}]`).isVisible(), id);
     assert.deepEqual(await p.locator('#main .kicker').evaluateAll((k) => k.map((x) => x.firstChild.textContent.trim())), ['Mes séances', 'Trouver une séance', 'Exercices et étirements']); // 8.54.0 : rangement n° 2, §3.3
     await p.click('#main [data-act=newChoose]'); await p.waitForSelector('#sheet.open');
-    assert.match(await p.locator('#sheet').innerText(), /Séance express[\s\S]*Séance du jour[\s\S]*Pas à pas[\s\S]*Décrire mon envie[\s\S]*Séance prête du carnet[\s\S]*Page blanche/);
+    assert.match(await p.locator('#sheet').innerText(), /Séance express[\s\S]*Séance du jour[\s\S]*Pas à pas[\s\S]*Décrire mon envie[\s\S]*Séance toute prête[\s\S]*Page blanche/);
     await p.evaluate(async () => (await import('/ui.js')).closeSheet());
   });
   await step('Planning : outils visibles en deux rubriques, fiche du jour sans bloc à dérouler', async () => {

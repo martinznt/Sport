@@ -63,7 +63,7 @@ test('F05 beaucoup de données : 1 500 séances faites et 200 rendez-vous, pages
   const t0 = Date.now(); await page.reload(); await loaded(page); await synced(page); const loadMs = Date.now() - t0;
   expect(await page.evaluate(async () => (await import('/state.js')).S.history.length)).toBe(1500);
   const timings = {};
-  for (const route of ['home/dash', 'home/cal', 'progress/summary', 'progress/history', 'progress/journal', 'profile/analyse']) {
+  for (const route of ['home/dash', 'home/cal', 'profile/training', 'progress/history', 'profile/journal', 'profile/analyse']) {
     const t = Date.now(); await go(page, route, '#main'); await page.waitForLoadState('networkidle'); timings[route] = Date.now() - t;
     expect(await page.locator('#main').innerText()).not.toMatch(/n’a pas pu s’afficher|NaN|undefined/);
   }
@@ -78,7 +78,7 @@ test('F06 clics rapides : double clic sur « Supprimer », onglets enchaînés :
   await page.click(`#main [data-act=sDelete][data-id="${s.id}"]`); await page.locator('#dialog.open [data-dlg="1"]').dblclick();
   await expect(page.locator('#toast')).toContainText('Séance supprimée'); await synced(page);
   expect((await audit.users.AuditAlice.get('/api/sync')).data.items).toHaveLength(0);
-  for (let i = 0; i < 3; i++) for (const id of ['library', 'progress', 'profile', 'settings', 'home']) await page.click(`[data-act=tab][data-id=${id}]`, { delay: 0 }); // 8.61.0 : Paramètres = bouton ⚙ de l'en-tête
+  for (let i = 0; i < 3; i++) for (const id of ['library', 'profile', 'settings', 'home']) await page.click(`[data-act=tab][data-id=${id}]`, { delay: 0 }); // 8.61.0 : Paramètres = bouton ⚙ de l'en-tête
   await expect.poll(() => page.evaluate(async () => (await import('/state.js')).S.tab)).toBe('home');
 });
 
