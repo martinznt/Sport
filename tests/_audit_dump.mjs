@@ -8,7 +8,7 @@ await c.post('/api/items', { changes: [
   { c: 'activity', id: 'act-strength', u: now, d: { preset: 'strength', label: 'Musculation', archived: false } },
   { c: 'activity', id: 'act-boulder', u: now, d: { preset: 'climbing_boulder', label: 'Bloc', archived: false } },
 ] });
-const srv = await startServer(env), b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block' })).newPage();
+const srv = await startServer(env), b = await chromium.launch(process.env.PW_EXEC ? { executablePath: process.env.PW_EXEC } : {}), p = await (await b.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block' })).newPage();
 await p.goto(srv.base); await p.click('[data-act=authPick][data-id=login]'); await p.fill('[name=username]', 'Martin'); await p.fill('[name=password]', 'motdepasse1'); await p.click('form[data-submit=login] button[type=submit]');
 await p.waitForSelector('nav.tabs'); await p.waitForTimeout(1500);
 const dump = async (hash) => { await p.evaluate((x) => { location.hash = x; }, hash); await p.waitForTimeout(700);

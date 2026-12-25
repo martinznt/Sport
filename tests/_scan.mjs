@@ -7,7 +7,7 @@ const env = makeEnv({ EDIT_PASSWORD: 'secret-admin-de-test' });
 const member = new Client(env), admin = new Client(env);
 await member.register('ScanM'); await admin.register('ScanA');
 await admin.post('/api/admin/activate', { password: 'secret-admin-de-test' });
-const srv = await startServer(env), browser = await chromium.launch();
+const srv = await startServer(env), browser = await chromium.launch(process.env.PW_EXEC ? { executablePath: process.env.PW_EXEC } : {});
 const out = {};
 for (const who of ['ScanM', 'ScanA']) {
   const ctx = await browser.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block' }), page = await ctx.newPage();

@@ -15,7 +15,7 @@ await account.post('/api/items', { changes: [
   ...['strength','running','conditioning','climbing_boulder','calisthenics','climbing_route'].map((p) => ({ c: 'activity', id: 'act-' + p, u: now, d: { preset: p, label: '', archived: false } })),
   { c: 'env', id: 'env-salle', u: now, d: { name: 'Salle', type: 'salle', equipment: EQ != null ? EQ.split(',').filter(Boolean) : ['mat','dumbbells','barbell','rack','bench','machines','cable','pullup_bar','kettlebell','bands','wall','hangboard'], isDefault: true } },
 ] });
-const srv = await startServer(env), browser = await chromium.launch();
+const srv = await startServer(env), browser = await chromium.launch(process.env.PW_EXEC ? { executablePath: process.env.PW_EXEC } : {});
 const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' })).newPage(), errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 await page.goto(srv.base); await page.click('[data-act=authPick][data-id=login]'); await page.fill('[name=username]', 'Essai'); await page.fill('[name=password]', 'motdepasse1'); await page.click('form[data-submit=login] button[type=submit]');
