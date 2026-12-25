@@ -391,16 +391,16 @@ function vWhy() {
   if (aim === 'grade') {
     const levels = levelsOf(kind), sys = sysOf(kind), max = sys ? knownMax(x, sys, kind) : null;
     const t = climbTarget(c), advice = t == null ? '' : goalAdvice(t, max, levels); c.targetShown = t;
-    detail = h`<div class="card stack"><span class="kicker">À la fin, je veux avoir réussi</span>
+    detail = h`<div class="card stack" data-choice-group="cible-cotation"><span class="kicker">À la fin, je veux avoir réussi</span>
       ${t == null ? h`<p class="small muted">Ton maximum n’est pas renseigné. Choisis la cotation que tu veux atteindre ; aucune cible n’est supposée.</p>` : ''}
-      ${levels.length <= 16 ? h`<div class="chips">${levels.map((l, i) => chip(i === t, l.label, `data-act="cpTarget" data-id="${i}"`))}</div>` : h`<select data-change="cpTargetSel"><option value="" ${t == null ? 'selected' : ''}>Choisir ma cotation cible</option>${levels.map((l, i) => h`<option value="${i}" ${i === t ? 'selected' : ''}>${l.label}</option>`)}</select>`}
+      ${levels.length <= 16 ? h`${chunks(levels.map((l, i) => [l, i]), 7).map((g) => h`<div class="chips" data-choice-group="cotation">${g.map(([l, i]) => chip(i === t, l.label, `data-act="cpTarget" data-id="${i}"`))}</div>`)}` : h`<select data-change="cpTargetSel"><option value="" ${t == null ? 'selected' : ''}>Choisir ma cotation cible</option>${levels.map((l, i) => h`<option value="${i}" ${i === t ? 'selected' : ''}>${l.label}</option>`)}</select>`}
       <span class="kicker">En <span class="tiny muted">(un ou plusieurs styles, ou aucun)</span></span>
-      <div class="chips">${climbStyles().sort((a, b) => a.label.localeCompare(b.label, 'fr')).map((st) => chip(c.styles.includes(st.id), st.label, `data-act="cpStyle" data-id="${st.id}"`))}<input class="chipin" data-change="styleQuick" data-target="cp" maxlength="40" placeholder="＋ Autre style" aria-label="Ajouter un style"></div>
+      ${chunks(climbStyles().sort((a, b) => a.label.localeCompare(b.label, 'fr')), 6).map((g) => h`<div class="chips" data-choice-group="styles">${g.map((st) => chip(c.styles.includes(st.id), st.label, `data-act="cpStyle" data-id="${st.id}"`))}</div>`)}<div class="chips" data-choice-group="style-ajoute"><input class="chipin" data-change="styleQuick" data-target="cp" maxlength="40" placeholder="＋ Autre style" aria-label="Ajouter un style"></div>
       ${advice ? h`<p class="small ${/ambitieux/.test(advice) ? 'warn-t' : 'muted'}">${advice}</p>` : h`<p class="tiny muted">Note ton maximum dans <button class="linkish acc-t" data-act="allGo" data-to="progress/records">Records et mesures</button> pour un conseil sur l’objectif.</p>`}</div>`;
   } else if (aim === 'target') {
     const ts = sportTargets(c.sport, x), mid = ts.some((t) => t.id === c.tMetric) ? c.tMetric : ts[0].id, t = ts.find((y) => y.id === mid), known = bestPerf(x, mid);
     const val = Number.isFinite(c.tValue) && c.tMetric === mid ? c.tValue : null, pace = val != null ? paceOf(mid, val) : null;
-    detail = h`<div class="card stack"><label>Ma performance visée<select data-change="cpTMetric" data-pick="yes" data-add="metricNew" data-add-label="Créer une mesure">${ts.map((y) => h`<option value="${y.id}" ${y.id === mid ? 'selected' : ''}>${y.label}</option>`)}</select></label>
+    detail = h`<div class="card stack" data-choice-group="cible-performance"><label>Ma performance visée<select data-change="cpTMetric" data-pick="yes" data-add="metricNew" data-add-label="Créer une mesure">${ts.map((y) => h`<option value="${y.id}" ${y.id === mid ? 'selected' : ''}>${y.label}</option>`)}</select></label>
       <label>Valeur visée<span class="unitbox"><input type="number" inputmode="decimal" step="any" value="${val ?? ''}" data-change="cpTValue" placeholder="${known ?? ''}" aria-label="Valeur visée"><em>${t.unit === 'reps' ? 'rép.' : t.unit}</em></span></label>
       <p class="tiny muted">${known != null ? `Ta meilleure perf notée : ${known} ${t.unit === 'reps' ? 'rép.' : t.unit}.` : 'Aucune perf notée pour l’instant.'}${pace ? ` Allure visée : ${fmtPace(pace)}.` : ''}</p>
       ${val != null ? h`<p class="small ${/ambitieux/.test(targetAdvice(mid, val, known, x)) ? 'warn-t' : 'muted'}">${targetAdvice(mid, val, known, x)}</p>` : h`<p class="tiny muted">Écris ta cible : la séance est construite pour l’atteindre (échauffement, montée, spécifique, objectif).</p>`}</div>`;
@@ -415,7 +415,7 @@ function vWhy() {
       ${chunks(AVOID_ZONES, 6).map((g) => h`<div class="chips" data-choice-group="zones">${g.map(([k, l]) => chip((c.zones || []).includes(k), l, `data-act="cpZone" data-id="${k}"`))}</div>`)}<div class="chips" data-choice-group="zone-ajoutee">${addField('zone', 'cpZone')}</div>
       ${(c.painZones || []).filter((z) => (c.zones || []).includes(z)).length ? h`<p class="tiny warn-t">🩹 Pré-coché d’après tes douleurs notées (${c.painZones.filter((z) => (c.zones || []).includes(z)).map((z) => ZONE_LABEL[z]).join(', ')}). Décoche si c’est passé.</p>` : ''}
       <p class="tiny muted">Les exercices qui les chargent fort sont écartés de cette séance.${(c.zones || []).some(isMine) ? ' Tes zones ajoutées sont rappelées sur chaque exercice : l’app ne sait pas lesquels les chargent.' : ''}</p>${goHint('Pour toutes tes séances, règle-les une fois dans', 'Profil › Mon corps et mes préférences', 'profile/body')}</div>
-    ${aim === 'goals' && stepOn(SI.why, c) ? '' : h`<div class="card stack">${wordsField(false)}</div>`}`;
+    ${aim === 'goals' && stepOn(SI.why, c) ? '' : h`<div class="card stack" data-choice-group="mes-mots">${wordsField(false)}</div>`}`;
 }
 function aimsCard() {
   const c = CP(), l = c.aims || [], n = l.length, eq = !!c.equal && n > 1, T = tiers(l), tieN = (i) => T.filter((x) => x === T[i]).length;
@@ -575,7 +575,7 @@ function vStructure() {
   const fit = total !== c.minutes ? fitDurations(ph, c.minutes) : null;
   const tr = transitions(ph, ctx().envs, baseEnv(c)), bu = budget(ph, c.minutes, tr, {places:resolvePlaces(ph,ctx().envs,baseEnv(c)),aims:c.aims||[]}), nf = Object.keys(c.filters || {}).length;
   const issues = tr.flatMap((t) => t.issues.map((x) => ({ ...x, to: t.to })));
-  return h`${aimsMode(c) ? momentsCard() : ''}${(c.planErrors || []).length ? h`<div class="card warn-b"><b>Les horaires ne permettent pas cette structure</b>${c.planErrors.map((e) => h`<p class="small">${e}</p>`)}</div>` : ''}<div class="card stack"><div class="row between wrapf"><b>${fmtMin(bu.needed || total)} au total</b><span class="tiny muted">${ph.length} phase${ph.length > 1 ? 's' : ''} · ${acts.length > 1 ? `${acts.length} activités` : actLabel(acts[0] || c.sport)}${bu.travel ? ` · 🚗 ${bu.travel} min de déplacement` : ''}</span></div>
+  return h`${aimsMode(c) ? momentsCard() : ''}${(c.planErrors || []).length ? h`<div class="card warn-b"><b>Les horaires ne permettent pas cette structure</b>${c.planErrors.map((e) => h`<p class="small">${e}</p>`)}</div>` : ''}<div class="card stack" data-choice-group="duree-totale"><div class="row between wrapf"><b>${fmtMin(bu.needed || total)} au total</b><span class="tiny muted">${ph.length} phase${ph.length > 1 ? 's' : ''} · ${acts.length > 1 ? `${acts.length} activités` : actLabel(acts[0] || c.sport)}${bu.travel ? ` · 🚗 ${bu.travel} min de déplacement` : ''}</span></div>
       <p class="tiny ${bu.over ? 'warn-t' : 'muted'}">⏱ ${bu.text}</p>
       ${organizationView(bu.organization)}
       ${bu.over ? h`<details class="how mini" open><summary>Ce qui pourrait être sacrifié</summary>${bu.sacrifice.map((x, k) => h`<div class="row between wrapf"><span class="small">${x.text} <span class="tiny muted">— ${x.compromise}</span></span><button class="btn sm" data-act="cpSacrifice" data-id="${k}">Appliquer</button></div>`)}</details>` : ''}
@@ -588,7 +588,7 @@ function vStructure() {
     ${compact ? h`<div class="setmenu">${ph.map((p) => h`<div class="setrow"><span class="sic">${ROLES[p.role][0]}</span><span class="grow"><b>${phaseName(p)}</b><small>${actLabel(p.activity)} · ${fmtMin(p.minutes)}</small>${phaseObjectives(p).length ? h`<small>Objectifs associés : ${phaseObjectiveText(p)}</small>` : ''}</span></div>`)}</div>
         <button class="btn" data-act="cpEditStruct">✏️ Modifier la structure</button>` : vPhases()}`;
 }
-const organizationView=(o)=>h`<div class="cp-organization"><p class="tiny muted cp-org-summary">${o.summary}</p><details class="how mini cp-org-details" ${advancedUI()?'open':''}><summary>Organisation et consignes : ce qui est connu</summary><ul class="clean tight tiny">${o.facts.map((t)=>h`<li>${t}</li>`)}</ul><p class="tiny muted">${o.unknown.join(' ')}</p></details></div>`;
+const organizationView=(o)=>h`<div class="cp-organization" data-choice-group="organisation"><p class="tiny muted cp-org-summary">${o.summary}</p><details class="how mini cp-org-details" ${advancedUI()?'open':''}><summary>Organisation et consignes : ce qui est connu</summary><ul class="clean tight tiny">${o.facts.map((t)=>h`<li>${t}</li>`)}</ul><p class="tiny muted">${o.unknown.join(' ')}</p></details></div>`;
 /** Étape 3 : le moment de chaque objectif (auto, début, milieu, fin) et ce que l'app en déduit, expliqué. */
 function momentsCard() {
   const c = CP(), l = c.aims || [];
@@ -637,10 +637,10 @@ function vImprove() {
   if (!c.built) return h`<div class="card"><p class="small">🎲 Surprise sans structure : rien à améliorer ici. Continue pour valider.</p></div>`;
   const list = suggestionsNow();
   return h`<p class="small muted">L’app relit toute ta séance et te propose des améliorations. Rien n’est changé sans ton accord.</p>
-    <div class="row wrapf"><button class="btn sm" data-act="cpEditAi">✍️ Modifier en l’écrivant</button></div>${memoryCard()}
+    <div class="row wrapf" data-choice-group="ecrire"><button class="btn sm" data-act="cpEditAi">✍️ Modifier en l’écrivant</button></div>${memoryCard()}
     ${(c.hist || []).length ? h`<button class="btn sm" data-act="cpUndo">↶ Revenir à la structure précédente</button>` : ''}
     ${(c.changes || []).length ? h`<div class="card flat ok-b"><b class="small">✓ Déjà appliqué</b><ul class="clean tight small">${c.changes.map((t) => h`<li>${t}</li>`)}</ul></div>` : ''}
-    ${list.length ? list.map((x) => h`<div class="card sugg"><b>${x.title}</b>${x.problem ? h`<p class="tiny muted">Problème : ${x.problem}</p>` : ''}<p class="small">${x.text}</p>
+    ${list.length ? list.map((x) => h`<div class="card sugg" data-choice-group="suggestion"><b>${x.title}</b>${x.problem ? h`<p class="tiny muted">Problème : ${x.problem}</p>` : ''}<p class="small">${x.text}</p>
         ${x.benefit ? h`<p class="tiny"><span class="ok-t">＋ ${x.benefit}</span>${x.compromise ? h` · <span class="warn-t">− ${x.compromise}</span>` : ''}</p>` : ''}<details class="how mini"><summary>Pourquoi ?</summary>${whyList(x.why)}</details>
         ${x.blocked ? h`<p class="tiny warn-t">🔒 ${x.blocked}</p>` : ''}${ignoredCount(decisionsNow(), x.id) >= 2 ? h`<p class="tiny muted">Tu l’as déjà ignorée ${ignoredCount(decisionsNow(), x.id)} fois.</p>` : ''}
         <div class="row wrapf">${x.patch ? h`<button class="btn sm pri" data-act="cpSugApply" data-id="${x.id}" ${x.blocked ? 'disabled' : ''}>Appliquer</button>` : ''}<button class="btn sm" data-act="cpSugEdit" data-id="${x.id}">Modifier</button><button class="btn sm ghost" data-act="cpSugIgnore" data-id="${x.id}">Ignorer</button></div></div>`)
@@ -712,8 +712,8 @@ function vValidate() {
       ${sug.length ? h`<p class="small warn-t">⚠️ Points d’attention : ${sug.map((x) => x.title).join(' ; ')}</p>` : ''}
       ${appDecides.length ? h`<p class="tiny muted">🤖 Laissé à l’app : les exercices de ${appDecides.join(', ')}.</p>` : ''}
       ${unusualCard()}
-      <div class="row wrapf"><button class="btn sm" data-act="cpEditAi">✍️ Modifier en l’écrivant</button><button class="btn sm" data-act="cpStepTo" data-id="3">✏️ Changer la structure</button></div>
-      <button class="btn pri big" data-act="cpGenerate">✅ Générer la séance</button></div>
+      <div class="row wrapf" data-choice-group="ecrire"><button class="btn sm" data-act="cpEditAi">✍️ Modifier en l’écrivant</button><button class="btn sm" data-act="cpStepTo" data-id="3">✏️ Changer la structure</button></div>
+      <button class="btn pri big" data-act="cpGenerate" data-choice-group="generer">✅ Générer la séance</button></div>
     ${routinesCard()}
     ${stretchHint()}`;
 }
@@ -911,10 +911,10 @@ function vPhases() {
         ${p.type === 'work' ? h`<div class="tiny muted">${workLine(p)}</div>` : ''}
         ${p.type === 'climb' ? h`<div class="tiny muted">${rangeText(p)}${p.styles?.length ? ' · ' + p.styles.map((id) => ctx().styles[id]?.label || id).join(', ') : ''}${p.stylesOut?.length ? ' · sans ' + p.stylesOut.map((id) => ctx().styles[id]?.label || id).join(', ').toLowerCase() : ''} · ${st ? `${st.emoji} ${st.name}` : 'structure au choix'}${p.attemptsMax ? ` · ${p.attemptsMax} essais max` : ''}${p.adapt ? ' · adapté à avant' : ''}</div>` : ''}
         ${L?.notes.length ? h`<div class="tiny acc-t">↳ ${L.notes[0]}</div>` : ''}</div>
-        <div class="row tight wrapf cpbtns"><label class="row tight grow"><span class="unitbox"><input type="number" min="${p.type === 'pause' ? 1 : 5}" max="300" step="5" value="${p.minutes}" data-change="cpPartMinRow" data-i="${i}" style="width:70px" aria-label="Durée de la phase"><em>min</em></span></label><button class="btn sm ic" data-act="cpUp" data-i="${i}" ${i ? '' : 'disabled'} aria-label="Monter">↑</button><button class="btn sm ic" data-act="cpDown" data-i="${i}" ${i < c.parts.length - 1 ? '' : 'disabled'} aria-label="Descendre">↓</button><button class="btn sm" data-act="cpEdit" data-i="${i}">Régler</button><button class="btn sm ic danger" data-act="cpDel" data-i="${i}" aria-label="Retirer">✕</button></div></div>`; })}
+        <div class="row tight wrapf cpbtns" data-choice-group="phase"><label class="row tight grow"><span class="unitbox"><input type="number" min="${p.type === 'pause' ? 1 : 5}" max="300" step="5" value="${p.minutes}" data-change="cpPartMinRow" data-i="${i}" style="width:70px" aria-label="Durée de la phase"><em>min</em></span></label><button class="btn sm ic" data-act="cpUp" data-i="${i}" ${i ? '' : 'disabled'} aria-label="Monter">↑</button><button class="btn sm ic" data-act="cpDown" data-i="${i}" ${i < c.parts.length - 1 ? '' : 'disabled'} aria-label="Descendre">↓</button><button class="btn sm" data-act="cpEdit" data-i="${i}">Régler</button><button class="btn sm ic danger" data-act="cpDel" data-i="${i}" aria-label="Retirer">✕</button></div></div>`; })}
     <span class="kicker">Ajouter une phase</span>
-    <div class="chips">${chip(false, '🪨 Bloc', 'data-act="cpAdd" data-id="climb" data-k="bloc"')}${chip(false, '🧗 Voie', 'data-act="cpAdd" data-id="climb" data-k="voie"')}${chip(false, '⏸️ Pause', 'data-act="cpAdd" data-id="pause"')}${sports.map((id) => h`${sportFamily(id) ? chip(false, `${sportLabel(id)} : ${WORK_HINT[sportFamily(id)]}`, `data-act="cpAdd" data-id="work" data-k="${id}"`) : ''}${chip(false, `${sportLabel(id)} : exercices`, `data-act="cpAdd" data-id="main" data-k="${id}"`)}`)}${Object.entries(CLIMB_PARTS).filter(([k]) => k !== 'climb').map(([k, [e, l]]) => chip(false, `${e} ${l}`, `data-act="cpAdd" data-id="${k}"`))}</div>
-    <div class="row wrapf"><button class="btn sm ghost" data-act="cpExample">↺ Structure proposée</button><button class="btn sm" data-act="cpDnaSave">💾 Enregistrer la structure</button><button class="btn sm" data-act="cpDnaOpen">📂 Mes structures</button><button class="btn sm" data-act="cpModOpen">🧩 Insérer un module</button></div>
+    ${chunks([chip(false, '🪨 Bloc', 'data-act="cpAdd" data-id="climb" data-k="bloc"'), chip(false, '🧗 Voie', 'data-act="cpAdd" data-id="climb" data-k="voie"'), chip(false, '⏸️ Pause', 'data-act="cpAdd" data-id="pause"'), ...sports.flatMap((id) => [sportFamily(id) ? chip(false, `${sportLabel(id)} : ${WORK_HINT[sportFamily(id)]}`, `data-act="cpAdd" data-id="work" data-k="${id}"`) : '', chip(false, `${sportLabel(id)} : exercices`, `data-act="cpAdd" data-id="main" data-k="${id}"`)]), ...Object.entries(CLIMB_PARTS).filter(([k]) => k !== 'climb').map(([k, [e, l]]) => chip(false, `${e} ${l}`, `data-act="cpAdd" data-id="${k}"`))].filter((x) => x), 6).map((g) => h`<div class="chips" data-choice-group="ajouter-phase">${g}</div>`)}
+    <div class="row wrapf" data-choice-group="structures"><button class="btn sm ghost" data-act="cpExample">↺ Structure proposée</button><button class="btn sm" data-act="cpDnaSave">💾 Enregistrer la structure</button><button class="btn sm" data-act="cpDnaOpen">📂 Mes structures</button><button class="btn sm" data-act="cpModOpen">🧩 Insérer un module</button></div>
     <p class="tiny muted"><em>Touche « Régler » pour tout changer d’une phase. Ce que tu modifies toi-même est gardé si l’app recalcule.</em></p>
     </div>`;
 }
@@ -1031,12 +1031,12 @@ function forYou() {
   if (own.length) out.push(`🩹 Rappel sur chaque exercice : ${own.join(', ')} (ajouté par toi ; l’app ne sait pas quels exercices les chargent).`);
   out.push(`📊 Niveau : ${['débutant', 'intermédiaire', 'avancé'][lv.level] || 'débutant'} — ${lv.how}.`);
   if (c.forme && c.forme !== 'ok') out.push(`💡 Ta forme du jour (${FORMES.find(([k]) => k === c.forme)?.[2]?.toLowerCase() || c.forme}) est prise en compte.`);
-  return h`<details class="card flat acc-b" open><summary><b class="small">✨ Faite pour toi</b></summary><ul class="clean tight small">${out.map((t) => h`<li>${t}</li>`)}</ul>
+  return h`<details class="card flat acc-b" data-choice-group="pour-toi" open><summary><b class="small">✨ Faite pour toi</b></summary><ul class="clean tight small">${out.map((t) => h`<li>${t}</li>`)}</ul>
     ${a.total && a.coverage < 50 ? h`<p class="tiny muted">L’app ne connaît que ${a.known} des ${a.total} repères utiles ${a.envies.length ? 'pour tes objectifs' : 'pour toi'} : <button class="linkish acc-t" data-act="allGo" data-to="progress/bilan">quelques tests</button> rendront tes séances plus justes.</p>` : ''}</details>`;
 }
 function vResult(final = false) {
   const c = CP(), s = c.result, sp = c.aim === 'surprise' && c.reasons?.length && c.help !== 'free', help = c.help || 'auto';
-  const exLi = (e, i) => h`<li><button class="btn sm ghost ic exdrop" data-act="cpExDrop" data-id="${e.id}" aria-label="Retirer ${e.name}" title="Retirer">✕</button><button class="linkish" data-act="cpExInfo" data-id="${e.id}"><b>${e.name}</b> <span class="tiny muted">ⓘ</span></button>${e.sets > 1 ? ` × ${e.sets}` : ''}${!final && e.libId && i >= 0 ? h` <button class="btn sm ghost" data-act="cpAlt" data-i="${i}" data-id="${e.libId}" aria-label="Alternatives à ${e.name}">↔ Alternatives</button>` : ''}${dose(e) ? h`<div class="tiny acc-t">${dose(e)}</div>` : ''}${e.note ? h`<div class="tiny muted">${e.note}</div>` : ''}</li>`;
+  const exLi = (e, i) => h`<li data-choice-group="exercice"><button class="btn sm ghost ic exdrop" data-act="cpExDrop" data-id="${e.id}" aria-label="Retirer ${e.name}" title="Retirer">✕</button><button class="linkish" data-act="cpExInfo" data-id="${e.id}"><b>${e.name}</b> <span class="tiny muted">ⓘ</span></button>${e.sets > 1 ? ` × ${e.sets}` : ''}${!final && e.libId && i >= 0 ? h` <button class="btn sm ghost" data-act="cpAlt" data-i="${i}" data-id="${e.libId}" aria-label="Alternatives à ${e.name}">↔ Alternatives</button>` : ''}${dose(e) ? h`<div class="tiny acc-t">${dose(e)}</div>` : ''}${e.note ? h`<div class="tiny muted">${e.note}</div>` : ''}</li>`;
   const byPart = c.built ? c.built.map((p, i) => ({ p, i, label: partLabel(p, i, c.built), title: `${ROLES[p.role]?.[0] || ''} ${phaseName(p)}`, sub: actLabel(p.activity) })) : [...new Set(s.exercises.map((e) => e.part))].map((label) => ({ p: null, i: -1, label, title: label }));
   return h`<div class="card stack" id="cpresult"><h2 style="margin:0">${s.emoji} ${s.name}</h2>
     ${final && s.exercises.length ? h`<div class="row wrapf"><button class="btn pri" data-act="cpPlay">▶ Lancer maintenant</button><span class="tiny muted">Le détail et « Enregistrer » sont plus bas.</span></div>` : ''}
@@ -1045,9 +1045,9 @@ function vResult(final = false) {
     ${ctx().history.find((x) => x.data?.exercises?.length && x.data?.activity === s.activity) ? comparisonView(sessionFromHistory(ctx().history.find((x) => x.data?.exercises?.length && x.data?.activity === s.activity)), s) : ''}
     <p class="muted small">~${fmtMin(sessionMinutes(s))} · ${byPart.length} parties · ${help === 'guide' ? 'coche ce que tu veux dans chaque partie' : help === 'free' ? 'ajoute tes exercices dans chaque partie' : 'change le temps ou les exercices de chaque partie si tu veux'}</p>
     ${byPart.map(({ p, i, label, title, sub }) => { const ex = s.exercises.filter((e) => (p?.id && e.phase ? e.phase === p.id : e.part === label));
-      return h`<div class="rpart"><div class="row"><b class="grow">${title}${sub ? h`<small class="tiny muted"> · ${sub}</small>` : ''}</b>${p ? h`<span class="unitbox"><input type="number" min="5" max="180" step="5" value="${p.minutes}" data-change="cpBMin" data-i="${i}" style="width:64px" aria-label="Durée de la partie"><em>min</em></span>` : ''}</div>
+      return h`<div class="rpart"><div class="row" data-choice-group="phase-duree"><b class="grow">${title}${sub ? h`<small class="tiny muted"> · ${sub}</small>` : ''}</b>${p ? h`<span class="unitbox"><input type="number" min="5" max="180" step="5" value="${p.minutes}" data-change="cpBMin" data-i="${i}" style="width:64px" aria-label="Durée de la partie"><em>min</em></span>` : ''}</div>
         ${ex.length ? h`<ul class="clean tight small">${ex.map((e) => exLi(e, i))}</ul>` : h`<p class="tiny muted">${p?.type === 'pause' ? 'Pause.' : 'Rien pour l’instant.'}</p>`}
-        ${final || !p || p.type === 'pause' || p.noEx ? '' : help === 'guide' ? guideList(i) : h`<button class="btn sm" data-act="cpOpts" data-i="${i}">${help === 'free' ? '＋ Choisir les exercices' : '🧭 Options classées'}</button>`}
+        ${final || !p || p.type === 'pause' || p.noEx ? '' : help === 'guide' ? guideList(i) : h`<button class="btn sm" data-choice-group="options" data-act="cpOpts" data-i="${i}">${help === 'free' ? '＋ Choisir les exercices' : '🧭 Options classées'}</button>`}
         ${p ? phaseActions(p) : ''}</div>`; })}
     ${final ? h`<p class="small ok-t">✅ Séance générée d’après ta structure validée.</p><div class="grid2"><button class="btn pri big" data-act="cpPlay" ${s.exercises.length ? '' : 'disabled'}>▶ Lancer</button><button class="btn big" data-act="cpSave" ${s.exercises.length ? '' : 'disabled'}>💾 Enregistrer</button></div>
       <button class="btn sm ghost" data-act="cpUngen">✏️ Modifier encore</button>${s.exercises.length ? checkCard({ ...s, durationMin: c.minutes }) : ''}` : h`<p class="tiny muted">Aperçu : la séance sera générée à la dernière étape, après les améliorations.</p>`}
@@ -1094,7 +1094,7 @@ ACT.cpNoEx = (el) => {
 };
 CHG.cpNoExText = (el) => { const c = CP(); eachPhase(el.dataset.id, (p) => { p.noteText = String(el.value || '').slice(0, 600); }); c.builtFor = structSig(c); if (c.built) rebuild(); keep(); };
 /** Sous chaque phase (structure finale, séance générée) : retirer, ou « pas d'exercices » avec sa consigne. */
-const phaseActions = (p) => h`<div class="row tight wrapf phacts">${p.type !== 'pause' ? h`<button class="btn sm ghost" data-act="cpNoEx" data-id="${p.id}">${p.noEx ? '💪 Remettre des exercices' : '📝 Pas d’exercices, juste une consigne'}</button>` : ''}<button class="btn sm ghost" data-act="cpPhaseDrop" data-id="${p.id}" aria-label="Retirer la phase ${phaseName(p)}">✕ Retirer la phase</button></div>
+const phaseActions = (p) => h`<div class="row tight wrapf phacts" data-choice-group="phase-actions">${p.type !== 'pause' ? h`<button class="btn sm ghost" data-act="cpNoEx" data-id="${p.id}">${p.noEx ? '💪 Remettre des exercices' : '📝 Pas d’exercices, juste une consigne'}</button>` : ''}<button class="btn sm ghost" data-act="cpPhaseDrop" data-id="${p.id}" aria-label="Retirer la phase ${phaseName(p)}">✕ Retirer la phase</button></div>
   ${p.noEx ? h`<label class="tiny">Ce qui s’affichera pendant cette phase <span class="muted">(proposé par l’app, change-le comme tu veux)</span><textarea data-change="cpNoExText" data-id="${p.id}" maxlength="600" rows="3">${p.noteText || noExText(p)}</textarea></label>` : ''}`;
 /* Alternatives à un exercice : ce qui reste identique et ce qui change (remplacement intelligent existant). */
 ACT.cpAlt = (el) => {
@@ -1353,9 +1353,9 @@ function whatIfCard() {
   const c = CP(), ph = c.built || []; if (!ph.length) return '';
   const w = c.wi || {}, i = Math.min(ph.length - 1, Number(w.i) || 0), p = ph[i];
   const CH = [['m-15', '−15 min'], ['m+15', '+15 min'], ['int-', 'Moins intense'], ['int+', 'Plus intense'], ['rm', 'Retirer'], ['tech', '＋ 15 min de technique avant']];
-  return h`<div class="card stack"><h3 style="margin:0">🔮 Et si… ?</h3>
+  return h`<div class="card stack" data-choice-group="et-si"><h3 style="margin:0">🔮 Et si… ?</h3>
     <select data-change="cpWiPhase" aria-label="Phase à simuler">${ph.map((x, k) => h`<option value="${k}" ${k === i ? 'selected' : ''}>Phase ${k + 1} : ${phaseName(x)} (${fmtMin(x.minutes)})</option>`)}</select>
-    <div class="chips">${CH.map(([k, l]) => chip(w.ch === k, l, `data-act="cpWi" data-id="${k}"`))}${ctx().envs.length ? chip(w.ch === 'place', '📍 Autre lieu', 'data-act="cpWi" data-id="place"') : ''}</div>
+    <div class="chips" data-choice-group="et-si-choix">${CH.map(([k, l]) => chip(w.ch === k, l, `data-act="cpWi" data-id="${k}"`))}${ctx().envs.length ? chip(w.ch === 'place', '📍 Autre lieu', 'data-act="cpWi" data-id="place"') : ''}</div>
     ${w.ch === 'place' ? h`<select data-change="cpWiEnv" aria-label="Autre lieu"><option value="">Choisir…</option>${ctx().envs.map((e) => h`<option value="${e.id}" ${w.env === e.id ? 'selected' : ''}>${e.name}</option>`)}</select>` : ''}
     ${w.res ? h`<div class="card flat">${w.res.blocked ? h`<p class="small warn-t">🔒 ${w.res.blocked}</p>` : h`<ul class="clean tight small">${w.res.changes.map((t) => h`<li>${t}</li>`)}</ul>
       <p class="tiny muted">${w.res.disclaimer}</p><button class="btn sm pri" data-act="cpWiApply">Appliquer ce changement</button>`}</div>` : h`<p class="tiny muted">Choisis une phase et un changement : l’app décrit ce que ça change, sans rien modifier.</p>`}

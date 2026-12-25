@@ -38,7 +38,7 @@ export const icon = (name, fallback = '') => ICONS[name] ? h`<svg width="22" hei
 /** 8.47.0 (C-32) : le texte des petits messages passe par ce crochet (l'appli y branche les deux unités). */
 let hintText = (t) => t;
 export const setHintText = (fn) => { hintText = typeof fn === 'function' ? fn : (t) => t; };
-export const goHint = (text, path, to) => h`<p class="gohint"><em>${hintText(text)} <button type="button" class="linkish acc-t" data-act="pathGo" data-to="${to}">${path}</button>.</em></p>`;
+export const goHint = (text, path, to) => h`<p class="gohint" data-choice-group="aide"><em>${hintText(text)} <button type="button" class="linkish acc-t" data-act="pathGo" data-to="${to}">${path}</button>.</em></p>`;
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 

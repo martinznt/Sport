@@ -15,7 +15,7 @@ try {
   await page.goto(srv.base); await page.click('[data-act=authPick][data-id=login]'); await page.fill('[name=username]', 'PlanningDuree'); await page.fill('[name=password]', 'motdepasse1'); await page.click('form[data-submit=login] button[type=submit]');
   await page.waitForSelector('nav.tabs'); await page.waitForFunction(async () => { const { S } = await import('/state.js'); return S.loaded && S.sync === 'ok'; });
   await page.evaluate(async () => (await import('/state.js')).go('home', 'cal')); await page.waitForSelector('[data-date-grid] .cal');
-  await step('par défaut : le mois', async () => { const n = await cells(); assert.ok(n >= 28 && n <= 31, 'jours du mois : ' + n); assert.equal(await page.locator('[data-choice-group=duree] [data-act=calRange]').count(), 3); });
+  await step('par défaut : le mois', async () => { const n = await cells(); assert.ok(n >= 28 && n <= 31, 'jours du mois : ' + n); assert.equal(await page.locator('[data-act=calRange]').count(), 3); });
   await step('« Une semaine » : 7 jours, et ‹ › change de semaine', async () => {
     await page.click('[data-act=calRange][data-v=week]'); await page.waitForFunction(() => document.querySelectorAll('[data-date-grid] .cal button.d').length === 7); const a = await page.locator('[data-date-grid] .row b').first().innerText();
     await page.click('[data-act=calShift][data-id="1"]'); const b = await page.locator('[data-date-grid] .row b').first().innerText(); assert.notEqual(a, b);

@@ -387,7 +387,7 @@ function rangeGrid() {
 }
 function rangePicker() {
   const mode = S.calRange || 'month', goalW = weeksForGoal(activeProgram(), activeGoals(ctx()), ymd(new Date()));
-  return h`<div data-choice-group="duree"><span class="kicker">Combien de temps je regarde ?</span><div class="chips" role="group" aria-label="Durée du planning">${RANGES.map(([k, l]) => chip(mode === k, l, `data-act="calRange" data-v="${k}"`))}</div>
+  return h`<div><span class="kicker">Combien de temps je regarde ?</span><div class="chips" role="group" aria-label="Durée du planning">${RANGES.map(([k, l]) => chip(mode === k, l, `data-act="calRange" data-v="${k}"`))}</div>
     ${mode === 'weeks' ? h`<div class="row wrapf"><label class="small">Semaines<input type="number" inputmode="numeric" min="${MIN_WEEKS}" max="${MAX_WEEKS}" value="${S.calWeeks || 6}" data-change="calWeeks" style="width:5em" aria-label="Nombre de semaines"></label>${goalW ? h`<button class="btn sm" data-act="calGoalWeeks" data-v="${goalW}">Selon mon objectif (${goalW})</button>` : ''}</div>` : ''}</div>`;
 }
 ACT.calRange = (el) => { S.calRange = ['week', 'weeks'].includes(el.dataset.v) ? el.dataset.v : 'month'; if (!S.calAnchor) S.calAnchor = ymd(new Date()); render(); };
