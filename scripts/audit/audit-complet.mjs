@@ -38,14 +38,22 @@ async function charge(page) {
   await page.waitForTimeout(200);
 }
 
+/** Ouvre une page ; si elle n'arrive pas, dit quelles demandes étaient encore en attente (sinon l'échec n'apprend rien). */
+async function ouvrir(page, adresse) {
+  const attente = new Set(); page.on('request', (r) => attente.add(r.url())); for (const e of ['requestfinished', 'requestfailed']) page.on(e, (r) => attente.delete(r.url()));
+  try { await page.goto(adresse); } catch (e) { console.error(`Page jamais arrivée (${moteur}, ${taille}). Demandes en attente : ${[...attente].join(' ') || 'aucune'}`); throw e; }
+}
 async function parcours(role, theme) {
+  // Navigateur neuf à chaque parcours : dans un Firefox déjà utilisé, la première page du parcours suivant n'arrivait parfois
+  // jamais (audits des 24 et 25/12), sans lien avec le site : Chrome, Safari et les autres parcours Firefox passent.
+  await navigateur.close(); navigateur = await lancer(moteur);
   const ctx = await navigateur.newContext(optionsContexte(moteur, taille, { colorScheme: theme === 'dark' ? 'dark' : 'light' }));
   await ctx.addInitScript((t) => { try { if (!localStorage.getItem('sea:appearance')) localStorage.setItem('sea:appearance', JSON.stringify({ mode: t })); } catch (e) { /* vide */ } }, theme);
   const page = await ctx.newPage(), suivi = surveiller(page);
   const routes = role === 'invité' ? [''] : role === 'utilisateur' ? MEMBER_ROUTES : [...MEMBER_ROUTES, ...ADMIN_ROUTES];
   try {
     if (role !== 'invité') await ctx.addCookies([{ name: 'session', value: comptes[role === 'utilisateur' ? 'utilisateur' : 'administrateur'].jar.session, url: srv.base, httpOnly: true, sameSite: 'Lax' }]);
-    await page.goto(srv.base + '/');
+    await ouvrir(page, srv.base + '/');
     if (role === 'invité') await page.waitForSelector('[data-act=authPick], form[data-submit=login]', { timeout: 20000 }); else {
       await charge(page);
       if (theme === 'light' && role === 'utilisateur') { // données d'exemple : aucune page ne reste vide (comme la démo du site)
@@ -71,14 +79,13 @@ async function parcours(role, theme) {
 
 for (const role of ['invité', 'utilisateur', 'administrateur']) for (const theme of themes) await parcours(role, theme);
 
-// Thème « système » : le site doit suivre le réglage de l'appareil, en direct. Navigateur neuf : après six longs parcours, Firefox
-// gardait des connexions ouvertes et la page suivante n'arrivait plus (audits de nuit du 24 et du 25/12).
+// Thème « système » : le site doit suivre le réglage de l'appareil, en direct. Navigateur neuf, comme à chaque parcours.
 await navigateur.close(); navigateur = await lancer(moteur);
 for (const scheme of ['light', 'dark']) {
   const ctx = await navigateur.newContext(optionsContexte(moteur, taille, { colorScheme: scheme }));
   const page = await ctx.newPage();
   await ctx.addCookies([{ name: 'session', value: comptes.utilisateur.jar.session, url: srv.base, httpOnly: true, sameSite: 'Lax' }]);
-  await page.goto(srv.base + '/'); await charge(page);
+  await ouvrir(page, srv.base + '/'); await charge(page);
   const mode = await page.evaluate(() => document.documentElement.dataset.mode);
   lignes.push({ page: 'theme-systeme', taille, theme: 'système/' + scheme, role: 'utilisateur', moteur, defauts: mode === scheme ? [] : [{ type: 'theme-systeme', detail: `l'appareil est en ${scheme} mais le site affiche ${mode}` }] });
   await ctx.close();
