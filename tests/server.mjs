@@ -33,7 +33,10 @@ export async function startServer(env = makeEnv(), port = 0) {
     if (r === 'drop') { req.socket.destroy(); return; }
     const headers = {}; for (const [k, v] of r.headers) if (k !== 'set-cookie') headers[k] = v;
     const sc = r.headers.getSetCookie?.() || []; if (sc.length) headers['set-cookie'] = sc;
-    res.writeHead(r.status, headers); res.end(Buffer.from(await r.arrayBuffer()));
+    const body = Buffer.from(await r.arrayBuffer());
+    // cut(req) → true : l'en-tête part, puis la connexion est coupée au milieu du fichier.
+    if (state.cut?.(request)) { res.writeHead(r.status, { ...headers, 'content-length': body.length }); res.write(body.subarray(0, body.length >> 1), () => req.socket.destroy()); return; }
+    res.writeHead(r.status, headers); res.end(body);
   });
   await new Promise((ok) => server.listen(port, ok));
   state.server = server; state.base = `http://localhost:${server.address().port}`;

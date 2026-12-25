@@ -28,6 +28,8 @@ jobs:
         shell: bash
         # L'installation reste parfois bloquée côté runner (téléchargement ou paquets) : 3 essais de 5 min au plus.
         run: |
+          # Un essai coupé laisse parfois « apt-get » finir seul et garder son verrou : l'essai suivant l'attend (25/12).
+          echo 'DPkg::Lock::Timeout "240";' | sudo tee /etc/apt/apt.conf.d/99-attendre-verrou > /dev/null
           for i in 1 2 3; do
             if timeout -k 15 300 npx --no-install playwright install --with-deps chromium; then exit 0; fi
             echo "::warning title=Navigateur de test::installation interrompue ou en échec (essai $i/3)"
