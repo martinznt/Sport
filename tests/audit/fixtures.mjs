@@ -45,6 +45,8 @@ export const test = base.extend({
   audit: [async ({ page, context, envExtra }, use, testInfo) => {
     const env = makeEnv(envExtra), users = await makeAccounts(env, ['AuditAlice', 'AuditBob']);
     const srv = await startServer(env), hits = [];
+    // Si un essai échoue sur une page qui n'arrive pas : ce que le serveur a reçu en dernier, et ce qu'il n'a pas encore rendu.
+    const recues = [], enCours = new Set(); srv.server.prependListener('request', (q, r) => { const x = `${q.method} ${q.url}`; recues.push(x); enCours.add(r); r.nom = x; r.on('close', () => enCours.delete(r)); });
     const events = { console: [], pageerrors: [], failedRequests: [], httpErrors: [] };
     page.on('console', (m) => { if (m.type() === 'error') events.console.push(m.text().slice(0, 300)); });
     page.on('pageerror', (e) => events.pageerrors.push(String(e.message).slice(0, 300)));
@@ -74,6 +76,7 @@ export const test = base.extend({
     await audit.loginAs('AuditAlice');
     try { await use(audit); }
     finally {
+      if (testInfo.status !== testInfo.expectedStatus) console.log(`[serveur] ${testInfo.title.slice(0, 60)} — dernières demandes : ${recues.slice(-8).join(' ; ')} — pas rendues : ${[...enCours].map((r) => r.nom).join(' ; ') || 'aucune'}`);
       await testInfo.attach('evenements-navigateur.json', { body: JSON.stringify(events, null, 2), contentType: 'application/json' });
       try { fs.mkdirSync(COVERAGE_DIR, { recursive: true }); fs.writeFileSync(path.join(COVERAGE_DIR, `${testInfo.testId}-${testInfo.project.name}-${testInfo.retry}.json`), JSON.stringify({ test: testInfo.title, project: testInfo.project.name, hits })); } catch { /* couverture facultative */ }
       srv.server.closeAllConnections(); await new Promise((r) => srv.server.close(r));

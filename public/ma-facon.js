@@ -62,7 +62,7 @@ export function poserBlocs() {
 export const pageMien = () => PAGES_MIEN.find(([k]) => k === S.param);
 export function vMien() {
   const p = pageMien(), sic = { dessins: '✏️', ecriture: '📝', photos: '📷', main: '👋', moments: '🏠' };
-  if (!p) return h`<p class="small muted pagehelp">L’appli, à ta main. Rien n’est changé tant que tu n’as rien choisi.</p><nav class="setmenu" aria-label="À ma façon">${PAGES_MIEN.map(([k, nom, quoi]) => h`<button type="button" class="setrow" data-act="mienPage" data-id="${k}" data-mien="${k}"><span class="sic" aria-hidden="true">${sic[k]}</span><span class="grow"><b>${nom}</b><small>${quoi}</small></span><span class="chev">›</span></button>`)}</nav>`;
+  if (!p) return h`<p class="small muted pagehelp">L’appli, à ta main. Rien n’est changé tant que tu n’as rien choisi.</p><nav class="setmenu" data-choice-group="mien" aria-label="À ma façon">${PAGES_MIEN.map(([k, nom, quoi]) => h`<button type="button" class="setrow" data-act="mienPage" data-id="${k}" data-mien="${k}"><span class="sic" aria-hidden="true">${sic[k]}</span><span class="grow"><b>${nom}</b><small>${quoi}</small></span><span class="chev">›</span></button>`)}</nav>`;
   return bloc(`mien-${p[0]}`, (boite) => monterMien(boite, {
     page: p[0], sansTitre: true, etat: monEtat, changer, dire: (t) => toast(t),
     dessins: Object.entries(NOMS).filter(([k]) => (k.startsWith('menu-') ? ICONS[k.slice(5)] : DESSINS[k])).map(([k, nom]) => ({ cle: k, nom, formes: formes(k) })),
