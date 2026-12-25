@@ -7,7 +7,7 @@ const CSS = `
 .cj{display:grid;gap:14px}.cj-l{list-style:none;margin:0;padding:0;display:grid;gap:8px}.cj-l li{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:10px;align-items:start;padding:10px 12px;border:1px solid var(--cl);border-left-width:6px;border-radius:var(--cr);background:var(--cb)}
 .cj-l li.s-autre{border-left-style:double}.cj-l li.fait{opacity:.65}.cj-l b{overflow-wrap:anywhere}.cj-h{font-variant-numeric:tabular-nums;font-weight:700}.cj-site{display:block;color:var(--cm);font-size:.85rem}
 .cj-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}.cj-2 .cj-l li{grid-template-columns:1fr;gap:2px;padding:8px}.cj-2 h3{margin-bottom:6px}
-.cj-t{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:8px;text-align:center}.cj-now{border-top:2px solid var(--ca);color:var(--cm);font-size:.88rem;padding-top:4px}
+.cj details.co-c>*+*{margin-top:10px}.cj-t{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:8px;text-align:center}.cj-now{border-top:2px solid var(--ca);color:var(--cm);font-size:.88rem;padding-top:4px}
 `;
 let pose = false;
 const jourLong = (k) => { const t = jourDe(k).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); return t[0].toUpperCase() + t.slice(1); };
