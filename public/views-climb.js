@@ -1,6 +1,6 @@
 // views-climb.js — le carnet d'escalade : ajout rapide d'un bloc / d'une voie, pyramide de cotations, projets
 // (essais, photo avec les prises dessinées au doigt, réussite fêtée), test de doigts mensuel, journal.
-import { fmtQty } from './units.js';
+import { fmtQty, qtyOut, qtyIn } from './units.js';
 import { h, raw, $, toast, openSheet, closeSheet, ask, seg, chip, fmtDay, relDate, buzzOk, mmss, ymd } from './ui.js';
 import { S, ACT, SUBMIT, CHG, INPUT, ctx, render, putItem, delItem, item, itemsOf, go } from './state.js';
 import { setReturn } from './nav.js';
@@ -300,10 +300,10 @@ ACT.fingerLoad = () => {
 ACT.fingerLoadGo = () => {
   closeSheet();
   startTimer({ name: 'Test 10 s avec lest', work: 10, rest: 0, reps: 1, sets: 1, setRest: 0 }, {
-    onDone: () => openSheet(h`<form data-submit="fingerLoadSave" class="stack"><h2>Tenu 10 s ?</h2><label>Charge ajoutée (kg, négatif si tu as été aidé)<input type="number" name="kg" step="0.5" min="-80" max="150" inputmode="decimal" required autofocus></label><button class="btn pri" type="submit">Enregistrer</button><button class="btn" type="button" data-act="closeSheet">Je n’ai pas tenu</button></form>`),
+    onDone: () => openSheet(h`<form data-submit="fingerLoadSave" class="stack"><h2>Tenu 10 s ?</h2><label>Charge ajoutée (${qtyOut(0, 'kg', S.settings).u}, négatif si tu as été aidé)<input type="number" name="kg" step="0.5" min="-180" max="330" inputmode="decimal" required autofocus></label><button class="btn pri" type="submit">Enregistrer</button><button class="btn" type="button" data-act="closeSheet">Je n’ai pas tenu</button></form>`),
   });
 };
-SUBMIT.fingerLoadSave = (f) => { const kg = Number(new FormData(f).get('kg')); if (!Number.isFinite(kg)) return; closeSheet(); savePerf('suspension_lestee', kg, 'kg'); };
+SUBMIT.fingerLoadSave = (f) => { const kg = qtyIn(String(new FormData(f).get('kg')).replace(',', '.'), 'kg', S.settings); if (!Number.isFinite(kg)) return; closeSheet(); /* SP5 : saisi dans l'unité choisie, enregistré en kg */ savePerf('suspension_lestee', kg, 'kg'); };
 function savePerf(metricId, value, unit) {
   const before = fingerTest(ctx().perfs), list = metricId === 'suspension_lestee' ? before.load : before.time, prev = list.at(-1)?.value;
   putItem('perf', 'pf-' + uid().slice(0, 14), { metricId, value, unit, date: Date.now(), source: 'measured', note: 'Test de doigts' });

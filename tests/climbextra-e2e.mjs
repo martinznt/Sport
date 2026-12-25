@@ -57,5 +57,16 @@ try {
     await page.click('#sheet [data-act=duoMode][data-v=over]'); await page.waitForSelector('#sheet #duostage.over'); await page.click('#sheet [data-act=duoLine]'); assert.equal(await page.locator('.duoline').count(), 1);
     await page.click('#sheet [data-act=duoRate][data-v="0.25"]'); assert.equal(await page.evaluate(() => document.getElementById('vA').playbackRate), 0.25); assert.equal(sent, 0); await noOverflow();
   });
+  await step('SP5 : en « livres et miles », la saisie du test d’endurance se fait en lb et s’enregistre en kg', async () => {
+    await page.evaluate(async () => { const { S } = await import('/state.js'); S.settings.units = 'imperial'; (await import('/ui.js')).closeSheet(); const { ACT } = await import('/state.js'); ACT.endoOpen(); }); await page.waitForSelector('#endoV');
+    assert.match(await page.locator('#sheet').innerText(), /en lb/);
+    for (const v of [88, 84, 80, 66, 57, 48, 44, 42, 42]) { await page.fill('#endoV', String(v)); await page.click('#sheet [data-act=endoAdd]'); }
+    await page.click('#sheet [data-act=endoSave]'); const t = await page.evaluate(async () => (await import('/state.js')).itemsOf('fingertest').sort((a, b) => b.date - a.date)[0]);
+    assert.ok(Math.abs(t.endKg - 19.3) < 0.3, 'force de fin ≈ 19,3 kg, reçu ' + t.endKg);
+  });
+  await step('SP5 : test de doigts avec lest, 22 lb saisies = 10 kg enregistrés', async () => {
+    const v = await page.evaluate(async () => { const { SUBMIT, itemsOf } = await import('/state.js'); await import('/views-climb.js'); const f = document.createElement('form'); f.innerHTML = '<input name="kg" value="22">'; SUBMIT.fingerLoadSave(f); return itemsOf('perf').filter((p) => p.metricId === 'suspension_lestee').map((p) => p.value); });
+    assert.equal(v.length, 1); assert.ok(Math.abs(v[0] - 9.98) < 0.05, 'reçu ' + v[0]);
+  });
   assert.deepEqual(errors, []); console.log(`\n${count} étapes escalade (S01–S05) E2E OK`);
 } finally { await browser.close(); }

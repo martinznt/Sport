@@ -3,7 +3,7 @@ import { h, raw, toast, openSheet, closeSheet, buzzOk, mmss, ymd } from './ui.js
 import { S, ACT, SUBMIT, CHG, INPUT, ctx, render, putItem, item, itemsOf } from './state.js';
 import { THIRDS, READ_SECONDS, readScore, cleanThird, thirdOfY, urgentProjects, leftText, typicalLifespan, parseMoves, moveMove, MOVE_KINDS, CYCLE, endForce, enduranceRatio, retestDue, enduranceAdvice } from './climbextra.js';
 import { sourcesLine } from './srcui.js';
-import { bothUnits } from './units.js';
+import { bothUnits, qtyOut, qtyIn } from './units.js';
 
 const DAY = 86400000, reopen = (id) => ACT.projOpen({ dataset: { id } });
 const proj = (id) => item('project', id);
@@ -107,14 +107,14 @@ function endoDraw() {
   openSheet(h`<div class="stack"><h2 style="margin:0">🔥 Test d’endurance des doigts</h2>
     <p class="small">Adultes entraînés et échauffés seulement. ${CYCLE.cycles} fois : <b>${CYCLE.work} secondes</b> de serrage, <b>${CYCLE.rest} secondes</b> de repos (4 minutes). Arrête tout de suite si un doigt fait mal.</p>
     <div class="chips" role="group" aria-label="Avec ou sans matériel"><button type="button" class="chip ${dyn ? 'on' : ''}" data-act="endoMode" data-v="dyn">Avec dynamomètre</button><button type="button" class="chip ${dyn ? '' : 'on'}" data-act="endoMode" data-v="hang">Sans matériel (suspensions)</button></div>
-    ${dyn ? h`<p class="small">Serre le dynamomètre et note le chiffre de chaque serrage (en kg). Touche « Noter » après chacun.</p><div class="row"><input id="endoV" type="number" inputmode="decimal" min="1" max="200" step="0.5" aria-label="Force du serrage en kg" class="grow"><button class="btn pri" data-act="endoAdd">Noter</button></div>
-       <p class="small" id="endoList">${endo.values.length ? endo.values.join(' · ') : 'Aucun serrage noté.'}</p><button class="btn pri big" data-act="endoSave" ${endo.values.length >= 6 ? '' : 'disabled'}>Enregistrer le test</button><p class="tiny muted">Au moins 6 serrages pour calculer la force de fin.</p>`
+    ${dyn ? h`<p class="small">Serre le dynamomètre et note le chiffre de chaque serrage (en ${qtyOut(0, 'kg', S.settings).u}). Touche « Noter » après chacun.</p><div class="row"><input id="endoV" type="number" inputmode="decimal" min="1" max="200" step="0.5" aria-label="Force du serrage en ${qtyOut(0, 'kg', S.settings).u}" class="grow"><button class="btn pri" data-act="endoAdd">Noter</button></div>
+       <p class="small" id="endoList">${endo.values.length ? endo.values.map((v) => qtyOut(v, 'kg', S.settings).v).join(' · ') : 'Aucun serrage noté.'}</p><button class="btn pri big" data-act="endoSave" ${endo.values.length >= 6 ? '' : 'disabled'}>Enregistrer le test</button><p class="tiny muted">Au moins 6 serrages pour calculer la force de fin.</p>`
       : h`<p class="small">Fais des suspensions de ${CYCLE.work} s sur une réglette, ${CYCLE.rest} s de repos, jusqu’à ne plus pouvoir tenir. Combien de cycles ?</p><div class="row"><input id="endoC" type="number" inputmode="numeric" min="1" max="${CYCLE.cycles}" aria-label="Nombre de cycles" class="grow"><button class="btn pri" data-act="endoSave">Enregistrer</button></div><p class="tiny muted">Moins précis que le dynamomètre : c’est écrit, et c’est normal.</p>`}
     ${sourcesLine(['balas2024'])}<p class="tiny muted">Petite étude (12 grimpeurs) : à prendre comme un repère personnel, à refaire toujours pareil.</p></div>`);
   document.getElementById('endoV')?.focus();
 }
 ACT.endoMode = (el) => { endo.mode = el.dataset.v === 'hang' ? 'hang' : 'dyn'; endo.values = []; endoDraw(); };
-ACT.endoAdd = () => { const i = document.getElementById('endoV'), v = Math.round(Number(String(i?.value).replace(',', '.')) * 10) / 10; if (!(v > 0 && v <= 200)) { toast('Écris la force en kg.'); return; } endo.values.push(v); endoDraw(); };
+ACT.endoAdd = () => { const i = document.getElementById('endoV'), v = qtyIn(String(i?.value).replace(',', '.'), 'kg', S.settings); if (!(v > 0 && v <= 200)) { toast('Écris la force du serrage (en ' + qtyOut(0, 'kg', S.settings).u + ').'); return; } endo.values.push(v); endoDraw(); };
 ACT.endoSave = () => {
   const hang = endo.mode === 'hang', now = Date.now();
   if (hang) { const c = Math.round(Number(document.getElementById('endoC')?.value) || 0); if (c < 1 || c > CYCLE.cycles) { toast('Écris le nombre de cycles (1 à ' + CYCLE.cycles + ').'); return; } putItem('fingertest', 'ft-' + now.toString(36), { mode: 'hang', date: now, values: [], endKg: 0, cycles: c, note: '' }); }
