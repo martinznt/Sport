@@ -32,7 +32,7 @@ await ok('serveur : réservé à l’administrateur ; un essai n’est jamais en
   const env = makeEnv({ EDIT_PASSWORD: 'secret-admin-de-test' }), adm = new Client(env), mem = new Client(env), vis = new Client(env); await adm.register('ChefAjout'); await mem.register('MembreAjout');
   assert.equal((await mem.post('/api/admin/site-adds', { op: 'bouton', button: btn })).status, 403); assert.equal((await adm.post('/api/admin/activate', { password: 'secret-admin-de-test' })).status, 200);
   const r = await adm.post('/api/admin/site-adds', { op: 'bouton', button: btn }); assert.equal(r.status, 200, JSON.stringify(r.data)); const b = r.data.adds.buttons[0];
-  assert.deepEqual((await mem.get('/api/global')).data.adds, { buttons: [], hide: [] }); assert.equal((await adm.get('/api/global')).data.adds.buttons.length, 1);
+  assert.deepEqual((await mem.get('/api/global')).data.adds, { buttons: [], items: [], hide: [], values: {} }); assert.equal((await adm.get('/api/global')).data.adds.buttons.length, 1);
   await Promise.all([adm.post('/api/admin/site-adds', { op: 'bouton', button: { ...b, level: 'comptes' } }), adm.post('/api/admin/site-adds', { op: 'voir', key: 'bloc:home.gen', name: 'Séance du jour', level: 'admin' })]);
   const seen = (await mem.get('/api/global')).data.adds; assert.equal(seen.buttons[0].label, 'Nos défis'); assert.deepEqual(seen.hide, ['bloc:home.gen']); assert.equal(seen.see, undefined);
   assert.equal((await vis.get('/api/global')).data.adds.buttons.length, 0); assert.equal((await adm.post('/api/admin/site-adds', { op: 'voir', key: 'btn:tab:home', level: 'admin' })).status, 400);

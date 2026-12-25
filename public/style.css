@@ -971,3 +971,21 @@ body.eltpick #main{padding-top:80px}body.eltpick #main [data-block],body.eltpick
 .set-account-name .tag{display:inline-block;width:auto;vertical-align:middle}
 /* Pas de « ? » ni de mot tout seul sur la dernière ligne. */
 h1,h2,h3,.btn,.chip{text-wrap:balance}p,small,li,.small,.tiny{text-wrap:pretty}
+
+/* Éléments posés par l'administrateur (« Modifier le site », 25/12) : réglage, texte, schéma. */
+.site-item-txt{display:grid;gap:4px;min-width:0}.site-item-txt small{display:block;color:var(--muted)}
+.site-reglage{display:flex;align-items:center;gap:12px;padding:10px 14px;cursor:pointer}
+.site-reglage-ctl{flex:none;min-height:var(--tap)}
+input.site-reglage-ctl[type=checkbox]{width:52px;height:30px;margin:0;accent-color:var(--accent)}
+select.site-reglage-ctl{max-width:55%;padding:6px 10px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--card2);color:var(--text)}
+.site-texte{display:flex;padding:10px 14px}.site-texte p{margin:0}
+.site-texte.tone-astuce{border-left:4px solid var(--accent)}.site-texte.tone-attention{border-left:4px solid var(--warn);background:color-mix(in srgb,var(--warn) 12%,var(--card))}
+.site-schema{display:grid;gap:10px;padding:12px 14px}.site-schema figcaption{display:grid;gap:2px}.site-schema figcaption small{color:var(--muted)}
+.site-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;align-items:stretch;gap:22px}
+.site-steps li{position:relative;display:grid;gap:2px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--card2);text-align:center}
+.site-steps li small{color:var(--muted)}
+.site-steps li:not(:last-child)::after{content:'↓';position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);width:24px;height:22px;line-height:22px;text-align:center;color:var(--accent);font-weight:700}
+.site-schema.dir-droite .site-steps{flex-direction:row;overflow-x:auto;gap:28px;padding-bottom:4px}
+.site-schema.dir-droite .site-steps li{min-width:120px;flex:none}
+.site-schema.dir-droite .site-steps li:not(:last-child)::after{content:'→';left:auto;right:-28px;bottom:auto;top:50%;transform:translateY(-50%);width:28px;height:24px}
+@media print{.site-item{display:none}}

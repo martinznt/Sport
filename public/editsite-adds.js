@@ -4,7 +4,7 @@ import { h, raw, openSheet, closeSheet, toast, ask } from './ui.js';
 import { S, ACT, CHG, SUBMIT, api, render } from './state.js';
 import { FEATURES } from './layout.js';
 import { ACCESS_BY_KEY, levelsFor, defaultLevel, keysForAct } from './access-map.js';
-import { AUDIENCES, DESTINATIONS, ADD_ICONS, ADD_TABS, canRestrict, keyOfButton } from './site-adds.js';
+import { AUDIENCES, DESTINATIONS, ADD_ICONS, ADD_TABS, canRestrict, keyOfButton, TONES } from './site-adds.js';
 import { adds, setAdds } from './views-adds.js';
 
 // Blocs de l'accueil simple (les autres noms viennent de la mise en page).
@@ -17,7 +17,7 @@ async function send(body, done) {
   if (navigator.onLine === false) { toast('Il faut Internet pour ce changement : il s’applique à tout le monde.', 4500, 'bad'); return null; }
   try { const r = await api('POST', '/api/admin/site-adds', body); setAdds(S.user.id, r.adds); render(); toast(done, 4000); return r; } catch (e) { toast(e.message, 4500, 'bad'); return null; }
 }
-const who = (now, name) => h`<fieldset class="stack" style="border:0;padding:0;margin:0"><legend><b>Qui le voit</b></legend><div class="whobox">${AUDIENCES.map(([k, n, why]) => h`<label class="chk"><input type="radio" name="${name}" value="${k}"${raw(name === 'who' ? ' data-change="addWho"' : '')}${k === now ? ' checked' : ''}> <span><b>${n}</b><br><span class="tiny muted">${why}</span></span></label>`)}</div></fieldset>`;
+const who = (now, name, only = ['tous', 'comptes', 'admin']) => h`<fieldset class="stack" style="border:0;padding:0;margin:0"><legend><b>Qui le voit</b></legend><div class="whobox">${AUDIENCES.filter(([k]) => only.includes(k)).map(([k, n, why]) => h`<label class="chk"><input type="radio" name="${name}" value="${k}"${raw(name === 'who' ? ' data-change="addWho"' : name === 'level' ? ' data-change="whoPick"' : '')}${k === now ? ' checked' : ''}> <span><b>${n}</b><br><span class="tiny muted">${why}</span></span></label>`)}</div></fieldset>`;
 
 /* ───────── Un bouton neuf, ou un bouton ajouté que l'on change ───────── */
 function vForm() {
@@ -30,24 +30,86 @@ function vForm() {
     <label>Petite phrase (facultatif)<input name="note" maxlength="90" value="${f.note || ''}"></label>
     <fieldset style="border:0;padding:0;margin:0"><legend><b>Dessin</b></legend><div class="row wrapf">${ADD_ICONS.map((k) => h`<label class="chip iconpick"><input type="radio" name="icon" value="${k}"${k === f.icon ? ' checked' : ''} aria-label="Dessin ${k}"> ${k}</label>`)}</div></fieldset>
     <label>Place<select name="where"><option value="haut"${f.where === 'haut' ? ' selected' : ''}>En haut de la page</option>${f.after ? h`<option value="apres"${f.where === 'apres' ? ' selected' : ''}>Après « ${f.afterName || 'l’élément choisi'} »</option>` : ''}<option value="bas"${f.where === 'bas' ? ' selected' : ''}>En bas de la page</option></select></label>
-    ${who(f.level, 'level')}
+    ${whoFull(f)}
     <div class="grid2"><button class="btn pri">${f.id ? 'Garder' : 'Ajouter ce bouton'}</button><button type="button" class="btn" data-act="closeSheet">Annuler</button></div>
     ${f.id ? h`<button type="button" class="btn danger" data-act="addRemove">Retirer ce bouton</button>` : ''}</form>`;
 }
 ACT.addNew = (el) => {
   if (!isAdmin()) return; const page = host.page(); if (!page.startsWith('#/')) { toast('On ne peut pas poser de bouton pendant une séance. Garde plutôt une idée.', 4500); return; }
   const p = el.dataset.after ? A().pick : null;
-  A().form = { icon: '⭐', page, where: p ? 'apres' : 'bas', after: p?.key || '', afterName: p?.name || '', level: 'admin' }; openSheet(vForm());
+  A().form = { icon: '⭐', page, where: p ? 'apres' : 'bas', after: p?.key || '', afterName: p?.name || '', level: 'admin', roles: [], people: [] }; openSheet(vForm()); fillWho(A().form); fillWho(A().form);
 };
 CHG.addTo = (el) => { const u = el.form.querySelector('[data-add-url]'); u.hidden = el.value !== 'autre'; if (!u.hidden) u.querySelector('input').focus(); };
 SUBMIT.addSave = async (f) => {
   const d = Object.fromEntries(new FormData(f)), b = A().form; const to = d.to === 'autre' ? d.url : d.to;
-  const r = await send({ op: 'bouton', button: { id: b.id, page: b.page, after: b.after, label: d.label, note: d.note, icon: d.icon, where: d.where, level: d.level, to } }, b.id ? 'Bouton changé' : d.level === 'admin' ? 'Bouton ajouté. Seuls les administrateurs le voient pour l’instant.' : 'Bouton ajouté');
+  const fdm = new FormData(f), r = await send({ op: 'bouton', button: { id: b.id, page: b.page, after: b.after, label: d.label, note: d.note, icon: d.icon, where: d.where, level: d.level, roles: fdm.getAll('roles'), people: fdm.getAll('people'), to } }, b.id ? 'Bouton changé' : d.level === 'admin' ? 'Bouton ajouté. Seuls les administrateurs le voient pour l’instant.' : 'Bouton ajouté');
   if (r) { A().form = null; closeSheet(); ACT.eltOff(); }
 };
 ACT.addRemove = async () => {
   const b = A().form; if (!b?.id || !(await ask('Retirer ce bouton ?', { ok: 'Retirer', detail: `« ${b.label} » disparaît pour tout le monde. La page où il mène ne change pas.` }))) return;
   if (await send({ op: 'retirer', id: b.id }, 'Bouton retiré')) { closeSheet(); ACT.eltOff(); }
+};
+
+/* ───────── Un réglage, un texte ou un schéma (25/12) ───────── */
+const KIND = { reglage: 'réglage', texte: 'texte', schema: 'schéma' };
+const LINES = (t) => String(t || '').split('\n').map((x) => x.trim()).filter(Boolean);
+/** Rôles et comptes que l'on peut nommer (lus une fois). */
+async function people() {
+  if (A().people) return A().people;
+  try { const r = await api('GET', '/api/admin/acces'); A().people = { roles: (r.roles || []).map((x) => ({ id: x.id, name: x.name })), users: (r.users || []).filter((u) => !u.blocked).map((u) => ({ id: u.id, name: u.username })) }; } catch { A().people = { roles: [], users: [] }; }
+  return A().people;
+}
+/** Qui voit : les 4 choix, et pour « Personnes choisies » les rôles et les comptes à cocher. */
+export const whoFull = (f) => h`<div class="stack" data-who-picker>${who(f.level, 'level', AUDIENCES.map(([k]) => k))}
+  <div class="stack" data-who-list${f.level === 'choisis' ? '' : ' hidden'}><p class="tiny muted">Chargement des rôles et des comptes…</p></div></div>`;
+async function fillWho(f) {
+  const box = document.querySelector('[data-who-list]'); if (!box) return; const p = await people(); if (!document.body.contains(box)) return;
+  const chk = (name, id, label, on) => h`<label class="chk"><input type="checkbox" name="${name}" value="${id}"${raw(on ? ' checked' : '')} data-pick-${name === 'roles' ? 'role' : 'person'}="${id}"> <span>${label}</span></label>`;
+  box.innerHTML = h`<b>Rôles</b>${p.roles.length ? p.roles.map((r) => chk('roles', r.id, r.name, (f.roles || []).includes(r.id))) : h`<p class="tiny muted">Aucun rôle créé pour l’instant.</p>`}<b>Personnes</b>${p.users.length ? p.users.map((u) => chk('people', u.id, u.name, (f.people || []).includes(u.id))) : h`<p class="tiny muted">Aucun compte pour l’instant.</p>`}`.s;
+}
+CHG.whoPick = (el) => { const box = document.querySelector('[data-who-list]'); if (box) box.hidden = el.value !== 'choisis'; };
+const placeSel = (f) => h`<label>Place<select name="where"><option value="haut"${f.where === 'haut' ? ' selected' : ''}>En haut de la page</option>${f.after ? h`<option value="apres"${f.where === 'apres' ? ' selected' : ''}>Après « ${f.afterName || 'l’élément choisi'} »</option>` : ''}<option value="bas"${f.where === 'bas' ? ' selected' : ''}>En bas de la page</option></select></label>`;
+function vItemForm() {
+  const f = A().form, k = f.kind;
+  const body = k === 'reglage' ? h`<label>Nom du réglage<input name="label" maxlength="40" value="${f.label || ''}" required data-add-label></label>
+      <label>Petite phrase sous le nom (facultatif)<input name="note" maxlength="90" value="${f.note || ''}"></label>
+      <fieldset class="stack" style="border:0;padding:0;margin:0"><legend><b>Genre</b></legend><div class="row wrapf"><label class="chip"><input type="radio" name="type" value="onoff" data-change="itemType"${f.type !== 'choix' ? ' checked' : ''}> Interrupteur (oui / non)</label><label class="chip"><input type="radio" name="type" value="choix" data-change="itemType"${f.type === 'choix' ? ' checked' : ''}> Un choix dans une liste</label></div></fieldset>
+      <div class="stack" data-item-choix${f.type === 'choix' ? '' : ' hidden'}><label>Les choix (un par ligne, 2 à 8)<textarea name="optionsText" rows="4" maxlength="300" data-item-options>${f.optionsText || ''}</textarea></label><label>Numéro du choix de départ (1 = le premier)<input name="defIndex" type="number" min="1" max="8" value="${Number(f.def || 0) + 1}"></label></div>
+      <label data-item-onoff${f.type === 'choix' ? ' hidden' : ''}>Au départ<select name="defOnoff"><option value="off"${f.def !== 'on' ? ' selected' : ''}>Coupé</option><option value="on"${f.def === 'on' ? ' selected' : ''}>Allumé</option></select></label>
+      <p class="tiny muted">Chaque personne règle pour elle. Le réglage est retenu sur son compte, et un code ajouté ensuite peut le lire.</p>`
+    : k === 'texte' ? h`<label>Titre (facultatif)<input name="label" maxlength="40" value="${f.label || ''}" data-add-label></label>
+      <label>Le texte<textarea name="body" rows="5" maxlength="600" required data-item-body>${f.body || ''}</textarea></label>
+      <label>Genre<select name="tone">${TONES.map(([t, n]) => h`<option value="${t}"${(f.tone || 'note') === t ? ' selected' : ''}>${n}</option>`)}</select></label>`
+    : h`<label>Titre du schéma<input name="label" maxlength="40" value="${f.label || ''}" required data-add-label></label>
+      <label>Petite phrase (facultatif)<input name="note" maxlength="90" value="${f.note || ''}"></label>
+      <label>Les cases (une par ligne, 2 à 12)<textarea name="stepsText" rows="6" maxlength="1500" data-item-steps>${f.stepsText || ''}</textarea><span class="tiny muted">Pour une explication sous la case, écris « | » puis la phrase. Exemple : Pétrir | 10 minutes</span></label>
+      <label>Sens des flèches<select name="dir"><option value="bas"${f.dir !== 'droite' ? ' selected' : ''}>Vers le bas</option><option value="droite"${f.dir === 'droite' ? ' selected' : ''}>Vers la droite</option></select></label>`;
+  return h`<form data-submit="itemSave" class="stack" data-add-form data-item-kind="${k}"><h2 style="margin:0">${f.id ? `Changer ce ${KIND[k]}` : `➕ Ajouter un ${KIND[k]}`}</h2>
+    <p class="small muted">Page : <b>${host.label(f.page)}</b></p>${body}${placeSel(f)}${whoFull(f)}
+    <div class="grid2"><button class="btn pri" data-save-item>${f.id ? 'Garder' : `Ajouter ce ${KIND[k]}`}</button><button type="button" class="btn" data-act="closeSheet">Annuler</button></div>
+    ${f.id ? h`<button type="button" class="btn danger" data-act="itemRemove" data-remove-item>Retirer ce ${KIND[k]}</button>` : ''}</form>`;
+}
+CHG.itemType = (el) => { const f = el.form; f.querySelector('[data-item-choix]').hidden = el.value !== 'choix'; f.querySelector('[data-item-onoff]').hidden = el.value === 'choix'; };
+const openItem = () => { openSheet(vItemForm()); fillWho(A().form); };
+ACT.addItem = (el) => {
+  if (!isAdmin()) return; const page = host.page(); if (!page.startsWith('#/')) { toast('On ne peut rien poser pendant une séance. Garde plutôt une idée.', 4500); return; }
+  const p = el.dataset.after ? A().pick : null;
+  A().form = { kind: el.dataset.id, type: 'onoff', def: 'off', tone: 'note', dir: 'bas', page, where: p ? 'apres' : 'bas', after: p?.key || '', afterName: p?.name || '', level: 'admin', roles: [], people: [] }; openItem();
+};
+/** La fiche d'un élément ajouté → le formulaire (pour la changer). */
+export const formFromItem = (it) => ({ ...it, roles: it.roles || [], people: it.people || [], optionsText: (it.options || []).join('\n'), stepsText: (it.steps || []).map((x) => (x.note ? `${x.t} | ${x.note}` : x.t)).join('\n') });
+SUBMIT.itemSave = async (form) => {
+  const fd = new FormData(form), d = Object.fromEntries(fd), b = A().form, k = b.kind;
+  const item = { id: b.id, kind: k, page: b.page, where: d.where, after: b.after, label: d.label || '', note: d.note || '', level: d.level, roles: fd.getAll('roles'), people: fd.getAll('people') };
+  if (k === 'reglage') Object.assign(item, { type: d.type, options: LINES(d.optionsText), def: d.type === 'choix' ? String(Math.max(0, Number(d.defIndex || 1) - 1)) : d.defOnoff });
+  else if (k === 'texte') Object.assign(item, { body: d.body || '', tone: d.tone });
+  else Object.assign(item, { dir: d.dir, steps: LINES(d.stepsText).map((l) => { const [t, ...n] = l.split('|'); return { t: t.trim(), note: n.join('|').trim() }; }) });
+  const r = await send({ op: 'element', item }, b.id ? 'Changé' : d.level === 'admin' ? 'Ajouté. Seuls les administrateurs le voient pour l’instant.' : 'Ajouté');
+  if (r) { A().form = null; closeSheet(); ACT.eltOff(); }
+};
+ACT.itemRemove = async () => {
+  const b = A().form; if (!b?.id || !(await ask(`Retirer ce ${KIND[b.kind]} ?`, { ok: 'Retirer', detail: `« ${b.label || 'Ce texte'} » disparaît pour tout le monde.` }))) return;
+  if (await send({ op: 'retirer-element', id: b.id }, 'Retiré')) { closeSheet(); ACT.eltOff(); }
 };
 
 /* ───────── Choisir un élément ───────── */
@@ -73,7 +135,10 @@ export function describe(node) {
 document.addEventListener('click', (e) => {
   if (!S.eltMode || e.target.closest('#eltbar, #adminbar, #sheet, #dialog, #toast')) return;
   e.preventDefault(); e.stopPropagation(); const p = describe(e.target);
-  if (p.added) { const b = adds().buttons.find((x) => x.id === p.added); if (b) { A().form = { ...b }; openSheet(vForm()); } return; }
+  if (p.added) {
+    const it = adds().items.find((x) => x.id === p.added); if (it) { A().form = { ...formFromItem(it), afterName: '' }; openItem(); return; }
+    const b = adds().buttons.find((x) => x.id === p.added); if (b) { A().form = { ...b, roles: b.roles || [], people: b.people || [] }; openSheet(vForm()); fillWho(A().form); } return;
+  }
   A().pick = p; showPick();
 }, true);
 async function showPick() {
@@ -81,7 +146,7 @@ async function showPick() {
     ${p.key && canRestrict(p.key) ? h`${who(level, 'who')}<p class="tiny muted">Le changement compte tout de suite, pour tout le monde. Toi, tu continues à voir l’élément.</p>` : h`<p class="small" data-who-always>${p.key ? 'Cet élément est indispensable : tout le monde le voit.' : 'Cet endroit suit la page où il se trouve : il n’a pas de réglage à lui.'}</p>`}
     ${fn ? h`<div class="card flat stack" data-who-function="${p.fn}"><b>Fonction : ${fn.name}</b><p class="tiny muted">Ici on ouvre ou ferme vraiment la fonction, partout dans le site.</p>${levels ? h`<div class="row wrapf">${levelsFor(p.fn).map(([k, n]) => h`<button class="chip${k === (levels[p.fn] || defaultLevel(p.fn)) ? ' on' : ''}" aria-pressed="${k === (levels[p.fn] || defaultLevel(p.fn))}" data-act="eltFn" data-id="${k}">${n}</button>`)}</div>` : h`<p class="tiny muted">Chargement…</p>`}</div>` : ''}
     <form data-submit="eltIdea" class="row"><input class="input grow" name="note" maxlength="600" placeholder="Une idée pour cet élément…" aria-label="Une idée pour cet élément" required><button class="btn">💡 Noter</button></form>
-    <div class="row wrapf">${p.key ? h`<button class="btn" data-act="addNew" data-after="1">➕ Ajouter un bouton après</button>` : ''}${p.block ? h`<button class="btn" data-act="eltBlock">Choisir tout le bloc « ${p.blockName} »</button>` : ''}<button class="btn" data-act="setSub" data-id="acces">Qui a accès à quoi (tout le site)</button></div>
+    <div class="row wrapf">${p.key ? h`<button class="btn" data-act="addNew" data-after="1">➕ Ajouter un bouton après</button><button class="btn" data-act="addItem" data-id="reglage" data-after="1">➕ Un réglage après</button><button class="btn" data-act="addItem" data-id="texte" data-after="1">➕ Un texte après</button><button class="btn" data-act="addItem" data-id="schema" data-after="1">➕ Un schéma après</button>` : ''}${p.block ? h`<button class="btn" data-act="eltBlock">Choisir tout le bloc « ${p.blockName} »</button>` : ''}<button class="btn" data-act="setSub" data-id="acces">Qui a accès à quoi (tout le site)</button></div>
     <button class="btn ghost" data-act="closeSheet">Fermer</button></div>`;
   openSheet(body(null)); if (!fn) return;
   try { const r = await api('GET', '/api/admin/acces'); if (A().pick === p && document.querySelector('[data-elt-sheet]')) openSheet(body(r.levels || {})); } catch (e) { toast(e.message, 4500, 'bad'); }

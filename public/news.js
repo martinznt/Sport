@@ -360,6 +360,9 @@ export const NEWS = [
     ['settings','dColors','[data-choice-group=dessins]','✏️ Des dessins au trait','Les petits dessins sont au trait partout. Tu préférais les émojis ? Le choix est ici, « Petits dessins ».'],
     ['settings','dHelp','input[name=mots]','📖 Mots expliqués','Un mot souligné, comme « gainage » ou « arquée », s’explique quand tu le touches : le geste, et d’où vient l’explication.'],
   ] },
+  { v:'8.68.0', pour: 'admin', date:'2026-12-25', title:'Modifier le site : réglages, textes et schémas', why:'Tu peux poser sur une page autre chose qu’un bouton, et choisir pour qui : tout le monde, des rôles, des personnes.', steps:[
+    ['settings','main','[data-act=siteEnter]','✏️ Réglage, texte, schéma','Administrateur : dans « Modifier le site », ajoute un réglage, un texte ou un schéma sur la page, pour les personnes que tu nommes.'],
+  ] },
 ];
 
 // Ordre croissant des versions : « la plus récente » et « la dernière version » en dépendent.

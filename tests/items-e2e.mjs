@@ -1,0 +1,55 @@
+// tests/items-e2e.mjs — 25/12 : « Modifier le site » : poser un réglage, un texte et un schéma, pour qui on veut (360 px).
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import { makeEnv, startServer } from './server.mjs';
+import { Client } from './helpers.mjs';
+
+const env = makeEnv({ EDIT_PASSWORD: 'secret-admin-de-test' });
+const admin = new Client(env); await admin.register('ChefItem');
+const member = new Client(env); await member.register('MembreItem');
+assert.equal((await admin.post('/api/admin/activate', { password: 'secret-admin-de-test' })).status, 200);
+const srv = await startServer(env), browser = await chromium.launch(process.env.PW_EXEC ? { executablePath: process.env.PW_EXEC } : {});
+const DEF = 8000; let count = 0; const step = async (name, fn) => { await fn(); count++; console.log('  ✓', name); };
+const login = async (page, user) => {
+  await page.goto(srv.base); await page.click('[data-act=authPick][data-id=login]'); await page.fill('[name=username]', user); await page.fill('[name=password]', 'motdepasse1'); await page.click('form [type=submit], form .btn.pri');
+  await page.waitForSelector('nav.tabs'); await page.waitForFunction(async () => (await import('/state.js')).S.loaded);
+  await page.evaluate(async () => { const { S, putItem } = await import('/state.js'); putItem('config', 'main', { setupDone: true, tourDone: true, asked: ['acts', 'place', 'minutes', 'perWeek', 'goal', 'level', 'equip', 'name', 'weight', 'height', 'age', 'sex', 'hr', 'injuries', 'sleep', 'tips', 'notify'] }); });
+};
+try {
+  const mk = async () => { const c = await browser.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block', hasTouch: true }), p = await c.newPage(); p.setDefaultTimeout(DEF); p.errors = []; p.on('pageerror', (e) => p.errors.push(e.message)); return p; };
+  const page = await mk(), mem = await mk(); await login(page, 'ChefItem'); await login(mem, 'MembreItem');
+  const shot = (p, n) => (process.env.SHOT ? p.screenshot({ path: `${process.env.SHOT}/${n}.png`, fullPage: true }) : null), fits = async (p, n) => assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= 360), n);
+  const fresh = async () => { await mem.evaluate(async () => { location.hash = '#/home/dash'; await (await import('/content.js')).loadGlobal(); (await import('/state.js')).render(); }); await mem.waitForSelector('[data-block^="home."]'); };
+  const menu = async () => { await page.click('#adminbar [data-act=editMenu]'); await page.waitForSelector('[data-edit-menu]'); };
+  await page.evaluate(() => { location.hash = '#/settings/main'; }); await page.click('[data-site-admin] [data-act=siteEnter]'); await page.waitForSelector('#adminbar');
+  await step('un réglage « choix dans une liste » : refus clairs, puis posé en essai', async () => {
+    await menu(); await page.click('[data-act=addItem][data-id=reglage]'); await page.waitForSelector('[data-add-form][data-item-kind=reglage]');
+    await page.fill('[data-add-label]', 'Taille du texte'); await page.check('[name=type][value=choix]'); await page.fill('[data-item-options]', 'Petit'); await page.click('[data-save-item]');
+    await page.waitForFunction(() => /deux possibilités/.test(document.body.innerText)); assert.equal(await page.inputValue('[data-add-label]'), 'Taille du texte', 'rien de perdu');
+    await page.fill('[data-item-options]', 'Petit\nMoyen\nGrand'); await page.fill('[name=defIndex]', '2'); assert.equal(await page.locator('[name=level]:checked').inputValue(), 'admin', 'un essai d’abord');
+    await page.check('[name=level][value=choisis]'); await page.waitForSelector('[data-who-list]:not([hidden]) b:has-text("Personnes")'); await shot(page, 'items-form'); await fits(page, 'formulaire réglage');
+    await page.check('[name=level][value=comptes]'); await page.click('[data-save-item]'); await page.waitForSelector('.site-reglage:has-text("Taille du texte")');
+  });
+  await step('un texte et un schéma', async () => {
+    await menu(); await page.click('[data-act=addItem][data-id=texte]'); await page.fill('[data-item-body]', 'Pense à boire de l’eau.'); await page.selectOption('[name=tone]', 'attention'); await page.check('[name=level][value=comptes]'); await page.click('[data-save-item]'); await page.waitForSelector('.site-texte.tone-attention');
+    await menu(); await page.click('[data-act=addItem][data-id=schema]'); await page.fill('[data-add-label]', 'Ma séance type'); await page.fill('[data-item-steps]', 'Échauffement | 10 min\nTravail\nRetour au calme'); await page.selectOption('[name=dir]', 'droite'); await page.check('[name=level][value=comptes]'); await page.click('[data-save-item]');
+    await page.waitForSelector('.site-schema li:has-text("Retour au calme")'); assert.equal(await page.locator('.site-schema li').count(), 3); await shot(page, 'items-admin'); await fits(page, 'page avec éléments');
+  });
+  await step('le membre les voit, règle le sien ; la valeur reste après rechargement et pose un attribut', async () => {
+    await fresh(); await mem.waitForSelector('.site-reglage'); assert.equal(await mem.locator('.site-texte, .site-schema').count(), 2); assert.equal(await mem.locator('.site-add.essai').count(), 0);
+    assert.equal(await mem.locator('select.site-reglage-ctl').inputValue(), '1', 'départ choisi par l’administrateur'); await mem.locator('.site-reglage').scrollIntoViewIfNeeded(); await shot(mem, 'items-membre'); await fits(mem, 'membre');
+    const attr = await mem.evaluate(() => [...document.documentElement.attributes].find((x) => x.name.startsWith('data-aj-'))?.name); assert.match(attr, /^data-aj-i-[a-z0-9]{8,10}$/);
+    const saved = mem.waitForResponse((r) => r.url().endsWith('/api/site-adds/valeur')); await mem.selectOption('select.site-reglage-ctl', '2'); await saved;
+    assert.equal(await mem.evaluate((n) => document.documentElement.getAttribute(n), attr), '2');
+    await mem.reload(); await mem.waitForSelector('nav.tabs'); await mem.waitForSelector('.site-reglage'); assert.equal(await mem.locator('select.site-reglage-ctl').inputValue(), '2');
+    assert.equal(await page.locator('select.site-reglage-ctl').inputValue(), '1', 'le réglage de l’un n’est pas celui de l’autre');
+  });
+  await step('l’administrateur change le réglage, puis le retire', async () => {
+    await menu(); await page.click('[data-act=eltOn]'); await page.waitForSelector('#eltbar'); await page.locator('.site-reglage b').click(); await page.waitForSelector('[data-item-kind=reglage]');
+    assert.equal(await page.inputValue('[data-add-label]'), 'Taille du texte'); await page.click('[data-remove-item]'); await page.click('#dialog .btn.pri, #dialog [data-ok]');
+    await page.waitForSelector('.site-reglage', { state: 'detached' }); await fresh(); assert.equal(await mem.locator('.site-reglage').count(), 0);
+    assert.equal(await mem.evaluate(() => [...document.documentElement.attributes].some((x) => x.name.startsWith('data-aj-'))), false, 'plus d’attribut');
+  });
+  assert.deepEqual([...page.errors, ...mem.errors], []); console.log(`${count} étapes OK`);
+} finally { await browser.close(); await srv.close?.(); }
+process.exit(0);
