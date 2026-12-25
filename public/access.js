@@ -7,7 +7,12 @@ import { ACCESS_ITEMS, ACCESS_BY_KEY, SITE_KEY, isBlocked, keyForPage, keysForAc
 const KEY = 'sea:access';
 let now = ls.get(KEY, null) || { id: '', keys: [] };
 const me = () => (S.user?.guest ? 'guest' : S.user?.id || '');
-const keys = () => (now.id === me() ? now.keys : []);
+/** SP10 « Voir comme » : l'administrateur regarde les écrans avec les accès d'une personne. Seuls les écrans changent : ses données restent les siennes (rien de la personne n'est lu) et rien n'est gardé après un rechargement. */
+let preview = null;
+export const previewing = () => preview;
+export const previewStart = (name, list) => { preview = { name: String(name || '').slice(0, 40), keys: (Array.isArray(list) ? list : []).filter((k) => k === SITE_KEY || ACCESS_BY_KEY.has(k)) }; };
+export const previewStop = () => { preview = null; };
+const keys = () => (preview ? preview.keys : now.id === me() ? now.keys : []);
 /** Fonctions fermées pour cette personne, données par le serveur (gardées pour le mode hors connexion). Vrai si ça a changé. */
 export function setAccess(id, list) {
   const next = { id: id || 'guest', keys: Array.isArray(list) ? list.filter((k) => k === SITE_KEY || ACCESS_BY_KEY.has(k)) : [] };
@@ -24,6 +29,10 @@ export const openRows = (rows) => rows.filter((r) => !r || !actOff(r[0], r[1] ||
 
 /** Feuille de style qui retire les boutons des fonctions fermées, où qu'ils soient dans le site. */
 export function syncAccessStyle() {
+  let ban = document.getElementById('viewas-banner');
+  if (preview && !ban) { ban = document.createElement('div'); ban.id = 'viewas-banner'; ban.setAttribute('role', 'status'); ban.className = 'viewas-banner'; ban.style.cssText = 'position:sticky;top:0;z-index:60;background:#111;color:#fff;padding:8px 12px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:14px'; document.body.prepend(ban); }
+  if (preview && ban) { const t = `👁 Tu vois les écrans de ${preview.name}. Tes données restent les tiennes.`; if (ban.dataset.t !== t) { ban.dataset.t = t; ban.innerHTML = ''; const sp = document.createElement('span'); sp.textContent = t; const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm'; b.dataset.act = 'viewAsStop'; b.textContent = 'Revenir à mon compte'; ban.append(sp, b); } }
+  if (!preview && ban) ban.remove();
   let el = document.getElementById('acces-off');
   const css = ACCESS_ITEMS.flatMap((i) => i.acts || []).filter((a, i, all) => all.indexOf(a) === i).filter((a) => actOff(...a.split(':')))
     .map((a) => { const [act, id] = a.split(':'); return `[data-act="${act}"]${id ? `[data-id="${id}"]` : ''}`; }).join(',');
