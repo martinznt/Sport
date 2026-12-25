@@ -46,7 +46,7 @@ try {
   });
   await step('Plan du site : la fiche de la page propose « Ranger dans un autre menu »', async () => {
     await page.evaluate(async () => { await (await import('/content.js')).loadGlobal(); }); await page.evaluate(() => { location.hash = '#/settings/main'; }); await page.click('[data-site-admin] [data-act=siteEnter]'); await page.waitForSelector('#adminbar');
-    await page.evaluate(() => { location.hash = '#/settings/plan'; }); await page.waitForSelector('[data-plan] [data-plan-list]');
+    await page.evaluate(() => { location.hash = '#/settings/plan'; }); await page.waitForSelector('[data-plan] [data-plan-list]', { timeout: 8000 });
     await page.evaluate(async () => { const { S } = await import('/state.js'); const { buildNodes } = await import('/site-plan.js'); const n = buildNodes(S.admin.plan.overlay).find((x) => x.route === '#/profile/goals'); S.admin.plan.sel = n.id; (await import('/state.js')).render(); });
     await page.waitForSelector('[data-plan-range]'); await fits(page, 'fiche avec le rangement'); assert.match(await page.locator('[data-plan-range]').innerText(), /menu d’origine/);
     await page.selectOption('[data-plan-range-to]', '#/progress/summary'); await page.click('[data-act=planRange][data-mode=essai]');
@@ -64,6 +64,20 @@ try {
     await page.click('[data-act=modeleEnvoi]'); await page.click('#dialog [data-dlg="1"]'); await page.waitForFunction(() => /pas encore relié à GitHub/.test(document.body.innerText));
     await page.reload(); await page.waitForSelector('[data-act=modeleOpen]'); await page.click('[data-act=modeleOpen]'); await page.waitForSelector('[data-act=modeleOpenProjet]');
     assert.match(await page.locator('[data-act=modeleOpenProjet]').first().innerText(), /Mon projet/);
+  });
+  await step('Réfléchir au site : trois touches rapides pendant un enregistrement lent, rien ne se perd', async () => {
+    await page.click('[data-act=modeleOpenProjet]'); await page.waitForSelector('[data-act=modelePick]');
+    if (!(await page.locator('[data-modele-liste]').count())) await page.click('[data-act=modelePick]');
+    await page.waitForSelector('[data-modele-liste]');
+    await page.route('**/api/admin/modele', async (route) => { if (route.request().method() === 'PUT') await new Promise((r) => setTimeout(r, 700)); await route.continue(); });
+    const before = await page.locator('[data-modele-groupe] [data-act=modeleRetirer]').count();
+    const free = page.locator('[data-modele-liste] button[aria-pressed=false]:not([disabled])'); assert.ok(await free.count() >= 3, 'au moins trois rubriques libres');
+    for (let i = 0; i < 3; i++) await page.locator('[data-modele-liste] button[aria-pressed=false]:not([disabled])').first().click();
+    await page.waitForTimeout(2500);
+    const now = await page.locator('[data-modele-groupe] [data-act=modeleRetirer]').count(); assert.equal(now, before + 3, `les trois rubriques sont toujours là (avant ${before}, après ${now})`);
+    await page.unroute('**/api/admin/modele');
+    const saved = await page.evaluate(async () => (await (await fetch('/api/admin/modele')).json()).modele.projets[0].groupes[0].items.length);
+    assert.equal(saved, before + 3, 'le serveur a gardé la dernière version');
   });
   assert.deepEqual([...page.errors, ...mem.errors], []); console.log(`${count} étapes OK`);
 } finally { await browser.close(); await srv.close?.(); }

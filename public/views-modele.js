@@ -16,14 +16,22 @@ async function load() {
   catch (e) { m.error = e.message || 'Impossible d’ouvrir « Réfléchir au site ».'; }
   m.loading = false; render();
 }
+/* Un seul envoi à la fois : si Martin touche trois rubriques vite, la dernière version part après la fin de l'envoi en cours,
+   et la réponse du serveur ne remplace jamais ce qui a changé entre-temps. */
 async function save() {
-  const m = M(); m.busy = true;
-  try { const d = await api('PUT', '/api/admin/modele', { modele: m.data }); m.data = sanitizeModele(d.modele); }
-  catch (e) { toast(e.message || 'Rien n’a été enregistré.', 4500, 'bad'); }
-  m.busy = false; render();
+  const m = M();
+  if (m.saving) { m.dirty = true; render(); return; }
+  m.saving = true;
+  try {
+    do {
+      m.dirty = false; const sent = JSON.stringify(m.data);
+      try { const d = await api('PUT', '/api/admin/modele', { modele: JSON.parse(sent) }); if (!m.dirty && JSON.stringify(m.data) === sent) m.data = sanitizeModele(d.modele); }
+      catch (e) { toast(e.message || 'Rien n’a été enregistré.', 4500, 'bad'); m.dirty = false; }
+    } while (m.dirty);
+  } finally { m.saving = false; render(); }
 }
 const proj = () => M().data.projets.find((p) => p.id === M().sel) || null;
-const edit = (fn) => { const p = proj(); if (!p) return; fn(p); p.etat = p.etat === 'envoye' ? 'brouillon' : p.etat; delete p.envoye; save(); };
+const edit = (fn) => { const p = proj(); if (!p) return; fn(p); p.etat = p.etat === 'envoye' ? 'brouillon' : p.etat; delete p.envoye; render(); save(); };
 
 export function vModele() {
   const m = M();
@@ -57,7 +65,7 @@ export function vModele() {
     <label class="plan-field"><span>Ce que tu veux, avec tes mots</span><textarea class="input" rows="4" maxlength="${MODELE_LIMITS.note}" placeholder="Pourquoi ces rubriques vont ensemble, ce que tu veux voir…" data-change="modeleNote">${p.note}</textarea></label>
     ${p.etat === 'envoye' && p.envoye ? h`<p class="small" data-modele-envoye>✅ Envoyé à Claude${p.envoye.url ? h` : <a href="${p.envoye.url}" target="_blank" rel="noopener noreferrer">voir la demande</a>` : ''}. Il la lit, la code en essai pour toi seul, et prépare la version. <b>La mise en ligne reste ton geste</b> dans « 🚀 Mises en ligne ».</p>` : ''}
     ${problem ? h`<p class="small muted">${problem}</p>` : ''}
-    <div class="row wrapf"><button type="button" class="btn pri" data-act="modeleEnvoi"${problem || m.busy ? ' disabled' : ''}>🔗 Envoyer à Claude</button><button type="button" class="btn" data-act="modeleCopie"${problem ? ' disabled' : ''}>📋 Copier la demande</button><button type="button" class="btn" data-act="modeleListe">← Mes projets</button><button type="button" class="btn danger" data-act="modeleSuppr">🗑️ Supprimer ce projet</button></div>
+    <div class="row wrapf"><button type="button" class="btn pri" data-act="modeleEnvoi"${problem || m.busy || m.saving ? ' disabled' : ''}>🔗 Envoyer à Claude</button><button type="button" class="btn" data-act="modeleCopie"${problem ? ' disabled' : ''}>📋 Copier la demande</button><button type="button" class="btn" data-act="modeleListe">← Mes projets</button><button type="button" class="btn danger" data-act="modeleSuppr">🗑️ Supprimer ce projet</button></div>
     ${m.github ? '' : h`<p class="tiny muted">L’envoi par GitHub n’est pas encore relié à ce site : il faut ajouter une fois la clé GitHub (secrets du site). En attendant, « Copier la demande » et donne-la à Claude.</p>`}
   </section>`;
 }
@@ -85,7 +93,7 @@ ACT.modeleCopie = async () => {
   try { await navigator.clipboard.writeText(requestText(p, titleOf)); toast('Demande copiée. Donne-la à Claude.', 4000); } catch { toast('Copie impossible ici : utilise « Envoyer à Claude ».', 4500, 'bad'); }
 };
 ACT.modeleEnvoi = async () => {
-  const p = proj(), m = M(); if (!p || envoiProblem(p) || m.busy) return;
+  const p = proj(), m = M(); if (!p || envoiProblem(p) || m.busy || m.saving) return;
   if (!(await ask('Envoyer à Claude ?', { ok: 'Envoyer', detail: 'Ta demande est déposée pour Claude. Rien ne change sur le site tant que tu n’as pas mis en ligne.' }))) return;
   if (navigator.onLine === false) { toast('Il faut Internet pour envoyer.', 4500, 'bad'); return; }
   m.busy = true; render();
