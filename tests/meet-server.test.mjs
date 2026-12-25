@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import { Client, makeEnv, ok, done } from './helpers.mjs';
 console.log('Quand se retrouver (S12)');
-const env = makeEnv(), A = new Client(env), B = new Client(env), C = new Client(env);
-await A.register('alice'); await B.register('bruno'); await C.register('chloe');
+const env = makeEnv(), A = new Client(env), B = new Client(env), C = new Client(env), D = new Client(env);
+await A.register('alice'); await B.register('bruno'); await C.register('chloe'); await D.register('dana');
 const save = (c, share, vis = 'public') => c.post('/api/social/profile', { visibility: vis, bio: '', shareStats: false, shareRecords: false, shareSessions: false, share });
 const AV = '000001000000000000000000'.slice(0, 21);
 await ok('le créneau libre partagé arrive chez un suiveur, avec le nom de la salle', async () => {
@@ -20,4 +20,24 @@ await ok('profil privé : jamais visible', async () => {
   await save(A, { avail: AV, place: 'Bloc Club' }, 'private');
   const f = (await B.get('/api/social/feed')).data.people; assert.ok(!f.some((x) => x.username === 'alice'));
 });
+await ok('S02 groupe : les dates de fermeture partagées arrivent (nom, secteur, jour seulement)', async () => {
+  await save(A, { closings: [{ n: 'Dévers jaune', s: 'Dévers', d: '2026-12-31', photo: 'secret', note: 'secret' }, { n: '', d: '2026-12-31' }, { n: 'Mauvaise date', d: 'demain' }] });
+  const p = (await B.get('/api/social/feed')).data.people.find((x) => x.username === 'alice'); assert.deepEqual(p.closings, [{ n: 'Dévers jaune', s: 'Dévers', d: '2026-12-31' }]);
+});
+await ok('S12 : alice et bruno se suivent → proposition reçue, visible seulement par bruno', async () => {
+  assert.equal((await A.post('/api/social/follow', { username: 'bruno' })).status, 200); await B.post('/api/social/follow/accept', { username: 'alice' }).catch(() => {});
+  const r = await A.post('/api/social/meet', { usernames: ['bruno'], day: '2026-12-29', time: '18:30', place: 'Bloc Club', title: 'Séance à plusieurs' });
+  if (r.status !== 200) { console.log('  (suivi mutuel non établi par cette route : voir ci-dessous)', r.data); }
+  assert.equal(r.status, 200); assert.equal(r.data.sent, 1);
+  const mine = (await B.get('/api/social/meets')).data.meets; assert.equal(mine.length, 1); assert.deepEqual([mine[0].from, mine[0].day, mine[0].time, mine[0].answer], ['alice', '2026-12-29', '18:30', 0]);
+  assert.equal((await A.get('/api/social/meets')).data.meets.length, 0);
+});
+await ok('S12 : une personne non partenaire ne reçoit rien ; une réponse d’un autre compte est refusée ; « oui » est enregistré', async () => {
+  assert.equal((await A.post('/api/social/meet', { usernames: ['dana'], day: '2026-12-29', time: '18:30' })).status, 403);
+  const id = (await B.get('/api/social/meets')).data.meets[0].id;
+  assert.equal((await A.post('/api/social/meet/answer', { id, answer: 'yes' })).status, 404);
+  assert.equal((await B.post('/api/social/meet/answer', { id, answer: 'yes' })).status, 200);
+  assert.equal((await B.get('/api/social/meets')).data.meets[0].answer, 1);
+});
+await ok('S12 : date invalide refusée', async () => assert.equal((await A.post('/api/social/meet', { usernames: ['bruno'], day: 'demain' })).status, 400));
 await done();

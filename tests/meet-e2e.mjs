@@ -30,7 +30,7 @@ try {
     const me = (await A.get('/api/social/me')).data.profile.share; assert.match(me.avail, /^[01]{21}$/); assert.equal(me.avail[1 * 3 + 2], '1'); assert.ok(!JSON.stringify(me).includes('18:00'));
   });
   await step('« Proposer » met la séance dans mon agenda', async () => {
-    await page.click('#meet [data-act=meetPropose]'); await page.waitForFunction(async () => (await import('/state.js')).S.events.some((e) => e.title === 'Séance à plusieurs'));
+    await page.click('#meet [data-act=meetPropose]'); await page.waitForSelector('#sheet [data-act=meetSend]'); await page.click('#sheet [data-act=meetSend]'); await page.waitForFunction(async () => (await import('/state.js')).S.events.some((e) => e.title === 'Séance à plusieurs'));
     const e = await page.evaluate(async () => (await import('/state.js')).S.events.find((x) => x.title === 'Séance à plusieurs')); assert.equal(e.time, '18:30'); assert.equal(new Date(e.date + 'T12:00:00Z').getUTCDay(), 2);
   });
   assert.deepEqual(errors, []); console.log(`\n${count} étapes « quand se retrouver » E2E OK`);

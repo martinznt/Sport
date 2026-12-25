@@ -76,6 +76,9 @@ export const SCHEMA = [
   // 8.30 : encouragements entre partenaires (abonnés l'un à l'autre, acceptés des deux côtés) : messages tout faits uniquement.
   "CREATE TABLE IF NOT EXISTS cheers (id TEXT PRIMARY KEY, from_id TEXT NOT NULL, to_id TEXT NOT NULL, msg TEXT NOT NULL, created_at INTEGER NOT NULL, seen INTEGER NOT NULL DEFAULT 0, FOREIGN KEY(from_id) REFERENCES users(id) ON DELETE CASCADE, FOREIGN KEY(to_id) REFERENCES users(id) ON DELETE CASCADE)",
   "CREATE INDEX IF NOT EXISTS idx_cheers_to ON cheers(to_id, created_at)",
+  // S12 : proposition de rendez-vous envoyée à un partenaire (abonnés l'un à l'autre). Rien n'entre dans son agenda sans son « oui ».
+  "CREATE TABLE IF NOT EXISTS meet_invites (id TEXT PRIMARY KEY, from_id TEXT NOT NULL, to_id TEXT NOT NULL, day TEXT NOT NULL, time TEXT NOT NULL DEFAULT '', place TEXT NOT NULL DEFAULT '', title TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL, answer INTEGER NOT NULL DEFAULT 0, FOREIGN KEY(from_id) REFERENCES users(id) ON DELETE CASCADE, FOREIGN KEY(to_id) REFERENCES users(id) ON DELETE CASCADE)",
+  "CREATE INDEX IF NOT EXISTS idx_meet_to ON meet_invites(to_id, day)",
   // 8.30 : idées publiées par les administrateurs (texte écrit par eux, jamais le nom de qui a proposé) et votes.
   "CREATE TABLE IF NOT EXISTS ideas (id TEXT PRIMARY KEY, title TEXT NOT NULL, detail TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'open', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)",
   "CREATE TABLE IF NOT EXISTS idea_votes (idea_id TEXT NOT NULL, user_id TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY(idea_id, user_id), FOREIGN KEY(idea_id) REFERENCES ideas(id) ON DELETE CASCADE, FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE)",

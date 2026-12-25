@@ -33,4 +33,13 @@ t('S04 force de fin = moyenne des 3 derniers serrages ; rapport fin / début', (
 t('S04 nouveau test conseillé après 8 semaines', () => { assert.equal(X.retestDue([], NOW), 'jamais'); assert.equal(X.retestDue([{ date: NOW - 30 * D }], NOW), 'non'); assert.equal(X.retestDue([{ date: NOW - 60 * D }], NOW), 'oui'); });
 t('S04 conseil : deux unités et « pratique de terrain »', () => { const a = X.enduranceAdvice([{ date: NOW, endKg: 20 }]); assert.match(a, /20 kg \(44,1 lb\)|20 kg \(44.1 lb\)/); assert.match(a, /non prouvé/); assert.equal(X.enduranceAdvice([]), ''); });
 t('S01 pastille sur la photo → tiers (haut de la photo = haut de la voie)', () => { assert.equal(X.thirdOfY(0.1), 'haut'); assert.equal(X.thirdOfY(0.5), 'milieu'); assert.equal(X.thirdOfY(0.9), 'bas'); });
+t('S02 groupe : seuls nom, secteur et jour de fermeture sont partagés, triés du plus urgent', () => {
+  const NOW = Date.UTC(2026, 11, 25, 12), D = 86400000;
+  const ps = [{ id: 'a', name: 'Dévers jaune', status: 'active', sector: 'Dévers', openedAt: NOW - 20 * D, closesAt: NOW + 5 * D, photo: 'x', moves: [{ k: 1 }] }, { id: 'b', name: 'Mur bleu', status: 'active', sector: 'Dalle', openedAt: NOW - 10 * D, closesAt: NOW + 12 * D }, { id: 'c', name: 'Sans date', status: 'active' }];
+  const r = X.closingsOf(ps, NOW, 0);
+  assert.deepEqual(r.map((x) => x.n), ['Dévers jaune', 'Mur bleu']);
+  assert.deepEqual(Object.keys(r[0]).sort(), ['d', 'n', 's']);
+  assert.match(r[0].d, /^\d{4}-\d{2}-\d{2}$/); assert.equal(X.daysUntil(r[0].d, NOW), 5);
+  assert.equal(X.daysUntil('2020-01-01', NOW), 0);
+});
 console.log(`\n${n} contrôles escalade OK`);

@@ -18,6 +18,13 @@ export function urgentProjects(projects = [], now = Date.now(), fallback = 0) {
   return projects.filter((p) => p.status === 'active' && !p.board).map((p) => ({ p, left: daysLeft(p, now, typical, fallback), typical }))
     .sort((a, b) => (a.left == null) - (b.left == null) || (a.left ?? 0) - (b.left ?? 0));
 }
+/** S02 « groupe » : ce que je choisis de montrer (nom, secteur, jour de fermeture estimé). Jamais la photo, ni la méthode. */
+export function closingsOf(projects = [], now = Date.now(), fallback = 0) {
+  const ymd = (t) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  return urgentProjects(projects, now, fallback).filter((x) => x.left != null).slice(0, 8).map(({ p, left }) => ({ n: String(p.name || 'Projet').slice(0, 60), s: String(p.sector || '').slice(0, 40), d: ymd(now + Math.max(0, left) * 86400000) }));
+}
+/** Jours restants d'un jour de fermeture partagé (0 si passé). */
+export const daysUntil = (day, now = Date.now()) => Math.max(0, Math.round((Date.parse(day + 'T12:00:00') - now) / 86400000));
 export const leftText = (left) => (left == null ? 'date d’ouverture à noter' : left <= 0 ? 'peut être démonté à tout moment' : left === 1 ? 'encore ~1 jour' : `encore ~${left} jours`);
 
 /* ───────── S01 : lire la voie ───────── */

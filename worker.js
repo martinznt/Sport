@@ -1150,6 +1150,7 @@ async function deleteAccount(request, env, auth, secure) {
     .concat([
       db(env, 'DELETE FROM follows WHERE follower_id=? OR followee_id=?', id, id),
       db(env, 'DELETE FROM cheers WHERE from_id=? OR to_id=?', id, id),
+      db(env, 'DELETE FROM meet_invites WHERE from_id=? OR to_id=?', id, id),
       db(env, 'DELETE FROM idea_votes WHERE user_id=?', id),
       db(env, 'UPDATE common_exercises SET created_by=NULL WHERE created_by=?', id),
       db(env, "DELETE FROM shared_sessions WHERE owner_id=? AND scope IN ('public','link')", id),
@@ -2222,6 +2223,8 @@ function cleanShare(s) {
     activities: ids(s.activities, 20), goals: ids(s.goals, 30), perfs: ids(s.perfs, 60),
     // S12 : seulement « libre / pris » par période (21 cases) et le nom de la salle habituelle. Jamais l'heure exacte ni le détail.
     avail: /^[01]{21}$/.test(String(s.avail || '')) ? String(s.avail) : '', place: str(s.place, 40),
+    // S02 « groupe » : seulement le nom, le secteur et la date de fermeture des projets que la personne choisit de montrer.
+    closings: (Array.isArray(s.closings) ? s.closings : []).slice(0, 8).map((c) => ({ n: str(c?.n, 60), s: str(c?.s, 40), d: /^\d{4}-\d{2}-\d{2}$/.test(String(c?.d || '')) ? String(c.d) : '' })).filter((c) => c.n && c.d),
     caps: (Array.isArray(s.caps) ? s.caps : []).slice(0, 30).map((c) => ({ id: cleanId(c?.id), label: str(c?.label, 60), status: str(c?.status, 40) })).filter((c) => c.id),
   };
 }
@@ -2288,6 +2291,32 @@ async function social(request, env, url, u) {
     if (await limited(env, 'cheer:' + u.id, 30, DAY) || await limited(env, `cheer:${u.id}:${other.id}`, 3, DAY)) return fail('Assez d’encouragements pour aujourd’hui 🙂', 429);
     await db(env, 'INSERT INTO cheers(id,from_id,to_id,msg,created_at,seen) VALUES(?,?,?,?,?,0)', uid(), u.id, other.id, msg, Date.now()).run();
     return json({ ok: true });
+  }
+  // S12 : proposer un rendez-vous à ses partenaires ; chacun répond « oui » ou « non » (rien n'entre dans son agenda sans lui).
+  if (p === 'meet' && m === 'POST') {
+    const b = await readJson(request, 4000), day = String(b?.day || ''), time = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(b?.time || '')) ? String(b.time) : '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return fail('Date invalide.');
+    const names = (Array.isArray(b?.usernames) ? b.usernames : []).slice(0, 12).map((x) => str(x, 40)).filter(Boolean);
+    if (!names.length) return fail('Choisis au moins une personne.');
+    if (await limited(env, 'meet:' + u.id, 10, DAY)) return fail('Assez de propositions pour aujourd’hui.', 429);
+    let sent = 0;
+    for (const nm of names) {
+      const other = await db(env, 'SELECT id FROM users WHERE lower(username)=lower(?)', nm).first();
+      if (!other || other.id === u.id || !(await mutual(env, u.id, other.id))) continue;
+      await db(env, 'INSERT INTO meet_invites(id,from_id,to_id,day,time,place,title,created_at,answer) VALUES(?,?,?,?,?,?,?,?,0)', uid(), u.id, other.id, day, time, str(b?.place, 40), str(b?.title, 60) || 'Séance à plusieurs', Date.now()).run(); sent++;
+    }
+    return sent ? json({ ok: true, sent }) : fail('Tu peux proposer seulement à un partenaire : vous vous suivez tous les deux.', 403);
+  }
+  if (p === 'meets' && m === 'GET') {
+    const from = new Date(Date.now() - DAY).toISOString().slice(0, 10);
+    const r = (await db(env, 'SELECT i.id,i.day,i.time,i.place,i.title,i.answer,us.username FROM meet_invites i JOIN users us ON us.id=i.from_id WHERE i.to_id=? AND i.day>=? ORDER BY i.day, i.time LIMIT 30', u.id, from).all()).results || [];
+    return json({ ok: true, meets: r.map((x) => ({ id: x.id, from: x.username, day: x.day, time: x.time, place: x.place, title: x.title, answer: x.answer })) });
+  }
+  if (p === 'meet/answer' && m === 'POST') {
+    const b = await readJson(request, 1000), a = b?.answer === 'yes' ? 1 : b?.answer === 'no' ? 2 : 0;
+    if (!a) return fail('Réponse inconnue.');
+    const r = await db(env, 'UPDATE meet_invites SET answer=? WHERE id=? AND to_id=?', a, str(b?.id, 60), u.id).run();
+    return r.meta?.changes ? json({ ok: true }) : fail('Proposition introuvable.', 404);
   }
   if (p === 'cheers' && m === 'GET') {
     const since = Date.now() - 60 * DAY;
@@ -2393,7 +2422,7 @@ async function cardFor(env, viewerId, targetId, username, tz) {
     username, visibility: prof.visibility, bio: prof.bio || '',
     stats: prof.share_stats ? { sessions7: s.sessions7, sessions30: s.sessions30, minutes30: s.minutes30, streak: s.streak, weekly: s.weekly, lastAt: s.lastAt } : null,
     records: prof.share_records ? s.records : null, recent: prof.share_sessions ? s.recent : null,
-    avail: share.avail || '', place: share.place || '',
+    avail: share.avail || '', place: share.place || '', closings: Array.isArray(share.closings) ? share.closings : [],
     activities, goals, perfs, caps: (share.caps || []).map((c) => ({ label: c.label || CAPACITIES[c.id]?.label || c.id, status: c.status })),
     sessions: pub.results.map((x) => sharedSummary(x, viewerId)),
   };

@@ -11,6 +11,7 @@ import { sportState, setSportState, hiddenSports, showAllSports, setShowAllSport
 import { V1_HIDDEN_NATIVE } from './v1.js';
 import { registerPaths } from './pathlinks.js';
 import { hoursText, cleanSlots } from './planning.js';
+import { closingsOf, daysUntil, leftText } from './climbextra.js';
 import { availFromSlots, commonSlots, topPlace, myPlace, nextDayOf, periodTime, cellName, DAYS, PERIODS } from './meet.js';
 import { composePage, savedLayouts } from './layout.js';
 import { shareButton } from './content.js';
@@ -928,7 +929,7 @@ SUBMIT.avoidSave = (f) => { const d = Object.fromEntries(new FormData(f)), on = 
 /* ═════════ Profil public et communauté ═════════ */
 export async function loadSocial() {
   const so = S.social; so.error = ''; so.loading = true; render();
-  try { so.me = await api('GET', '/api/social/me'); so.feed = await api('GET', '/api/social/feed?tz=' + new Date().getTimezoneOffset()); await loadCheers(); const [mine, links] = await Promise.all([api('GET', '/api/shared?scope=public&mine=1'), api('GET', '/api/shared?scope=link&mine=1')]); so.mine = mine.items; so.links = links.items; }
+  try { so.me = await api('GET', '/api/social/me'); so.feed = await api('GET', '/api/social/feed?tz=' + new Date().getTimezoneOffset()); await loadCheers(); try { so.meets = (await api('GET', '/api/social/meets')).meets; } catch { so.meets = so.meets || []; } const [mine, links] = await Promise.all([api('GET', '/api/shared?scope=public&mine=1'), api('GET', '/api/shared?scope=link&mine=1')]); so.mine = mine.items; so.links = links.items; }
   catch (e) { so.error = e.offline ? 'Connexion requise pour le partage.' : e.message; }
   so.loading = false; render();
 }
@@ -951,6 +952,7 @@ function vPublic() {
       <details class="how mini share"><summary>Capacités partagées</summary><div class="chips">${states.map((s) => h`<label class="chip ${(sh.caps || []).some((x) => x.id === s.capId) ? 'on' : ''}"><input type="checkbox" class="hidden" name="caps" value="${s.capId}" ${(sh.caps || []).some((x) => x.id === s.capId) ? 'checked' : ''} data-change="chipToggle">${s.label}</label>`)}</div></details>
       <details class="how mini share" ${sh.avail ? 'open' : ''}><summary>Mes créneaux libres (pour se retrouver)</summary><label class="chk"><input type="checkbox" name="shareAvail" ${sh.avail ? 'checked' : ''}> Montrer « libre » ou « pris » par période (matin, midi, soir), d’après mes disponibilités. Jamais l’heure exacte ni le détail.</label>
         <label class="chk"><input type="checkbox" name="sharePlace" ${sh.place ? 'checked' : ''}> Dire aussi la salle où je vais le plus souvent</label></details>
+      <details class="how mini share" ${(sh.closings || []).length ? 'open' : ''}><summary>Mes blocs qui vont disparaître</summary><label class="chk"><input type="checkbox" name="shareClosings" ${(sh.closings || []).length ? 'checked' : ''}> Montrer à mes partenaires le nom, le secteur et le jour de fermeture estimé de mes projets en salle (jamais la photo ni ma méthode).</label></details>
       <button class="btn pri" type="submit">Enregistrer mes choix de partage</button>
       <p class="tiny muted">Lien public (si visibilité publique) : ${location.origin}/#/profile/public/${S.user.username}</p></form>
     <div class="card"><h3>Mes séances publiques</h3>${(so.mine || []).length ? so.mine.map((x) => h`<div class="item"><div class="grow"><b>${x.title}</b><div class="tiny muted">${x.exerciseCount} exercices · modifiée ${relDate(x.updatedAt)}</div></div><button class="btn danger sm" data-act="pubDel" data-id="${x.id}">Retirer</button></div>`) : h`<p class="muted small">Publie une séance depuis son écran (bouton « Partager »).</p>`}</div>
@@ -958,7 +960,7 @@ function vPublic() {
     ${so.me.pending.length ? h`<div class="card"><h3>Demandes d’abonnement</h3>${so.me.pending.map((r) => h`<div class="item"><div class="grow"><b>${r.username}</b></div><button class="btn pri sm" data-act="socRespond" data-id="${r.id}" data-accept="1">Accepter</button><button class="btn sm" data-act="socRespond" data-id="${r.id}" data-accept="">Refuser</button></div>`)}</div>` : ''}
     ${cheersCard()}
     <div class="card"><h3>Trouver quelqu’un</h3><input type="search" data-input="socSearch" placeholder="Pseudo (2 lettres minimum)" aria-label="Chercher un pseudo" autocomplete="off"><div id="socResults"></div></div>
-    ${meetCard()}
+    ${meetCard()}${meetsInCard()}
     <h2>Profils suivis</h2>${so.feed?.people?.length ? so.feed.people.map(vPerson) : empty('Tu ne suis personne, ou ils n’ont rien partagé.')}`;
 }
 const mySlots = () => cleanSlots(item('config', 'availability')?.slots);
@@ -971,15 +973,37 @@ function meetCard() {
     ${r.cells ? h`<details class="how mini"><summary>La semaine, case par case</summary><div class="meetgrid" role="table" aria-label="Nombre de personnes libres">${[0, 1, 2].map((p) => h`<div class="mrow" role="row">${DAYS.map((d, di) => h`<span class="mc n${Math.min(4, r.cells[di * 3 + p])}" role="cell" aria-label="${d} ${PERIODS[p][1]} : ${r.cells[di * 3 + p]} libre${r.cells[di * 3 + p] > 1 ? 's' : ''}">${r.cells[di * 3 + p]}</span>`)}</div>`)}</div><p class="tiny muted">Lignes : matin, midi, soir. Colonnes : lundi à dimanche. Plus foncé = plus de monde.</p></details>` : ''}
     ${place ? h`<p class="small">📍 Salle la plus fréquentée du groupe : <b>${place}</b></p>` : ''}</div>`;
 }
+/* S12 : « Proposer » ouvre la liste des partenaires libres à ce moment ; chacun reçoit la proposition et répond (rien n'entre dans son agenda sans lui). */
+const meetWho = (i) => (S.social.feed?.people || []).filter((u) => u.mutual && u.avail && u.avail[i] === '1');
 ACT.meetPropose = (el) => {
-  const i = Number(el.dataset.i), day = nextDayOf(Math.floor(i / 3), ymd(new Date())), time = periodTime(i), title = 'Séance à plusieurs';
-  saveEvent({ id: uid(), date: day, title, time, completed: false, recurrence: null, meta: { status: 'planned', place: topPlace([myPlace(mySlots(), ctx().envs), ...(S.social.feed?.people || []).map((u) => u.place)]) } });
-  const text = `${title} : ${cellName(i)} (${day} à ${time.replace(':', ' h ')}). Ça vous va ?`; render(); toast('Ajouté à ton agenda. Envoie le message aux autres.', 5000);
-  (navigator.share ? navigator.share({ text }) : navigator.clipboard?.writeText(text)).catch(() => {});
+  const i = Number(el.dataset.i), day = nextDayOf(Math.floor(i / 3), ymd(new Date())), time = periodTime(i), who = meetWho(i), place = topPlace([myPlace(mySlots(), ctx().envs), ...(S.social.feed?.people || []).map((u) => u.place)]);
+  S.meetDraft = { i, day, time, place };
+  openSheet(h`<div class="stack" data-meet-sheet><h2 style="margin:0">📅 Proposer ce moment</h2><p class="small"><b>${cellName(i)}</b> (${day} à ${time.replace(':', ' h ')})${place ? ' · ' + place : ''}</p>
+    <div data-choice-group="meet-who">${who.length ? h`<p class="tiny muted">Seuls tes partenaires libres à ce moment sont proposés. Chacun choisit « oui » ou « non » : rien n’est ajouté chez lui sans son accord.</p>${who.map((u) => h`<label class="chk"><input type="checkbox" name="meetTo" value="${u.username}" checked> ${u.username}</label>`)}` : h`<p class="small muted">Aucun partenaire (abonnés tous les deux) n’est noté libre à ce moment. Tu peux quand même l’ajouter à ton agenda.</p>`}</div>
+    <div data-choice-group="meet-go"><button class="btn pri" data-act="meetSend">${who.length ? 'Envoyer la proposition et l’ajouter à mon agenda' : 'Ajouter à mon agenda'}</button></div></div>`);
+};
+ACT.meetSend = async () => {
+  const d = S.meetDraft; if (!d) return; const names = [...document.querySelectorAll('#sheet [name=meetTo]:checked')].map((x) => x.value);
+  saveEvent({ id: uid(), date: d.day, title: 'Séance à plusieurs', time: d.time, completed: false, recurrence: null, meta: { status: 'planned', place: d.place } });
+  let sent = 0; if (names.length) { try { sent = (await api('POST', '/api/social/meet', { usernames: names, day: d.day, time: d.time, place: d.place, title: 'Séance à plusieurs' })).sent; } catch (e) { toast(e.offline ? 'Hors connexion : ajouté chez toi seulement.' : e.message, 4500, 'bad'); } }
+  closeSheet(); render(); toast(sent ? `Proposition envoyée à ${sent} personne(s) et ajoutée à ton agenda.` : 'Ajouté à ton agenda.', 5000);
+};
+/** Propositions reçues : « Oui » ajoute le rendez-vous à MON agenda (c'est mon choix), « Non » le refuse. */
+function meetsInCard() {
+  const list = (S.social.meets || []).filter((x) => x.answer === 0); if (!list.length) return '';
+  return h`<div class="card stack" id="meets-in"><h3 style="margin:0">📅 Propositions reçues</h3>${list.map((x) => h`<div class="stack" data-choice-group="meet-in"><div><b>${x.from}</b> propose : ${x.title}<div class="tiny muted">${x.day}${x.time ? ' à ' + x.time.replace(':', ' h ') : ''}${x.place ? ' · ' + x.place : ''}</div></div><div class="row wrapf"><button class="btn sm pri" data-act="meetAnswer" data-id="${x.id}" data-v="yes">Oui, l’ajouter à mon agenda</button><button class="btn sm" data-act="meetAnswer" data-id="${x.id}" data-v="no">Non merci</button></div></div>`)}</div>`;
+}
+ACT.meetAnswer = async (el) => {
+  const x = (S.social.meets || []).find((m) => m.id === el.dataset.id); if (!x) return;
+  try { await api('POST', '/api/social/meet/answer', { id: x.id, answer: el.dataset.v }); x.answer = el.dataset.v === 'yes' ? 1 : 2; }
+  catch (e) { return toast(e.offline ? 'Connexion requise pour répondre.' : e.message, 4000, 'bad'); }
+  if (el.dataset.v === 'yes') { saveEvent({ id: uid(), date: x.day, title: x.title, time: x.time, completed: false, recurrence: null, meta: { status: 'planned', place: x.place } }); toast('Ajouté à ton agenda.'); } else toast('Refusé.');
+  render();
 };
 function vPerson(u) {
   return h`<div class="card"><div class="row"><div class="ico">👤</div><div class="grow"><b>${u.username}</b>${u.bio ? h`<div class="small">${u.bio}</div>` : ''}</div>${u.mutual ? h`<button class="btn sm" data-act="cheerOpen" data-user="${u.username}">💌 Encourager</button>` : ''}<button class="btn sm" data-act="socUnfollow" data-user="${u.username}">Ne plus suivre</button></div>
     ${u.activities?.length ? h`<p class="small">${u.activities.map((a) => a.emoji + ' ' + a.label).join(' · ')}</p>` : ''}${u.goals?.length ? h`<p class="small">🎯 ${u.goals.map((g) => g.label).join(', ')}</p>` : ''}${u.perfs?.length ? h`<p class="small">📏 ${u.perfs.map((p) => `${p.label} : ${p.text}`).join(' · ')}</p>` : ''}${u.caps?.length ? h`<p class="small">🧭 ${u.caps.map((x) => `${x.label} (${x.status})`).join(', ')}</p>` : ''}
+    ${(u.closings || []).length ? h`<p class="small">⏳ ${u.closings.slice(0, 3).map((c) => `${c.n}${c.s ? ' (' + c.s + ')' : ''} : ${leftText(daysUntil(c.d))}`).join(' · ')}</p>` : ''}
     ${u.stats ? h`<p class="small">${u.stats.sessions30} séance(s) sur 30 jours · ${u.stats.minutes30} min</p>` : ''}
     ${u.sessions?.length ? h`<b class="small">Séances publiques</b>${u.sessions.map((x) => h`<div class="item"><div class="grow"><b>${x.title}</b><div class="tiny muted">${x.exerciseCount} exercices</div></div><button class="btn sm" data-act="pubCopy" data-id="${x.id}">Enregistrer</button></div>`)}` : ''}</div>`;
 }
@@ -987,7 +1011,7 @@ ACT.socReload = () => loadSocial();
 SUBMIT.socSave = async (f) => {
   const fd = new FormData(f), d = Object.fromEntries(fd), c = ctx();
   const caps = fd.getAll('caps').map((id) => { const s = capacityState(id, c); return { id, label: s.label, status: STATUS_WORD[s.status] }; });
-  try { await api('POST', '/api/social/profile', { visibility: d.visibility, bio: d.bio, shareStats: !!d.shareStats, shareRecords: !!d.shareRecords, shareSessions: !!d.shareSessions, share: { activities: fd.getAll('activities'), goals: fd.getAll('goals'), perfs: fd.getAll('perfs'), caps, avail: d.shareAvail ? availFromSlots(mySlots()) : '', place: d.shareAvail && d.sharePlace ? myPlace(mySlots(), c.envs) : '' } }); buzzOk(); toast('Choix de partage enregistrés'); loadSocial(); }
+  try { await api('POST', '/api/social/profile', { visibility: d.visibility, bio: d.bio, shareStats: !!d.shareStats, shareRecords: !!d.shareRecords, shareSessions: !!d.shareSessions, share: { activities: fd.getAll('activities'), goals: fd.getAll('goals'), perfs: fd.getAll('perfs'), caps, avail: d.shareAvail ? availFromSlots(mySlots()) : '', closings: d.shareClosings ? closingsOf(itemsOf('project'), Date.now(), Number(S.settings.projectLife) || 0) : [], place: d.shareAvail && d.sharePlace ? myPlace(mySlots(), c.envs) : '' } }); buzzOk(); toast('Choix de partage enregistrés'); loadSocial(); }
   catch (e) { toast(e.offline ? 'Connexion requise.' : e.message, 4000, 'bad'); }
 };
 INPUT.socSearch = (el) => {
