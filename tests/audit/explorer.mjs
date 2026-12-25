@@ -86,6 +86,7 @@ export async function explorer({ page, context, audit, info, name }) {
       document.querySelector('#textbar [data-act=textModeOff]')?.click();
       const st = await import('/state.js'); for (const k of ['textMode', 'pick', 'lay', 'sel']) if (st.S[k]) st.S[k] = null;
       for (let i = 0; i < 3 && document.querySelector('#dialog.open'); i++) document.querySelector('#dialog.open [data-dlg="0"]')?.click() || document.querySelector('#dialog .back')?.click();
+      for (const d of document.querySelectorAll('dialog[open]')) d.querySelector('[data-mot-close]')?.click() ?? d.close(); // « Les mots du sport » : refermée par son bouton
       const ui = await import('/ui.js'); for (let i = 0; i < 3 && document.querySelector('#sheet.open'); i++) ui.closeSheet();
       const m = await import('/state.js'); if (location.hash !== '#/' + route) location.hash = '#/' + route; else m.render();
     }, route).catch(() => {});

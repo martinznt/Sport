@@ -29,7 +29,7 @@ async function compte(nom, admin) {
   return c;
 }
 const comptes = { utilisateur: await compte('EssaiUtilisateur', false), administrateur: await compte('EssaiAdmin', true) };
-const navigateur = await lancer(moteur);
+let navigateur = await lancer(moteur);
 const lignes = [];
 
 async function charge(page) {
@@ -71,7 +71,9 @@ async function parcours(role, theme) {
 
 for (const role of ['invité', 'utilisateur', 'administrateur']) for (const theme of themes) await parcours(role, theme);
 
-// Thème « système » : le site doit suivre le réglage de l'appareil, en direct.
+// Thème « système » : le site doit suivre le réglage de l'appareil, en direct. Navigateur neuf : après six longs parcours, Firefox
+// gardait des connexions ouvertes et la page suivante n'arrivait plus (audits de nuit du 24 et du 25/12).
+await navigateur.close(); navigateur = await lancer(moteur);
 for (const scheme of ['light', 'dark']) {
   const ctx = await navigateur.newContext(optionsContexte(moteur, taille, { colorScheme: scheme }));
   const page = await ctx.newPage();

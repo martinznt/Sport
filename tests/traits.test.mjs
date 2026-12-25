@@ -22,6 +22,11 @@ ok('les émojis qui servent d’icône dans le site ont tous leur dessin (sinon 
     for (const [e] of readFileSync(new URL('../public/' + f, import.meta.url), 'utf8').matchAll(/\p{Extended_Pictographic}/gu)) if (!(e in EMOJI) && !voulus.has(e)) oublies[e] = f;
   assert.deepEqual(oublies, {}, 'à ajouter dans scripts/traits.mjs');
 });
+ok('un bouton qui ne montre qu’un signe a toujours un nom pour les lecteurs d’écran', () => {
+  const nus = []; for (const f of readdirSync(new URL('../public/', import.meta.url)).filter((x) => x.endsWith('.js') && x !== 'sw.js'))
+    for (const [b] of readFileSync(new URL('../public/' + f, import.meta.url), 'utf8').matchAll(/<button[^>]*>\s*[^A-Za-zÀ-ÿ0-9<${]{1,5}<\/button>/g)) if (!/aria-label=|title=/.test(b)) nus.push(`${f} : ${b}`);
+  assert.deepEqual(nus, []);
+});
 ok('pluriels : jamais « séance(s) »', () => {
   assert.equal(plurals('1 séance(s) enregistrée(s)'), '1 séance enregistrée'); assert.equal(plurals('3 bloc(s)/voie(s)'), '3 blocs/voies');
   assert.equal(plurals('0 séance(s) · 12 minute(s)'), '0 séance · 12 minutes'); assert.equal(plurals('2,5 séance(s) par semaine'), '2,5 séances par semaine');

@@ -47,7 +47,8 @@ function dialog(html, label) {
   const d = document.createElement('dialog'), back = document.activeElement; d.id = 'mot-dlg'; d.setAttribute('aria-label', label); d.innerHTML = html.s;
   d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-mot-close]')) d.close(); });
   d.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); d.close(); } }); // sinon Échap fermerait aussi la fiche dessous
-  d.addEventListener('close', () => { d.remove(); if (back?.isConnected) back.focus({ preventScroll: true }); });
+  const parti = () => d.close(); addEventListener('hashchange', parti); // changer de page ferme la fenêtre : elle ne reste jamais par-dessus la suivante
+  d.addEventListener('close', () => { removeEventListener('hashchange', parti); d.remove(); if (back?.isConnected) back.focus({ preventScroll: true }); });
   document.body.append(d); d.showModal(); d.scrollTop = 0; return d;
 }
 export function openMot(id) {

@@ -14,6 +14,7 @@ globalThis.fetch = async (url, init = {}) => {
   if ((m = u.match(/\/branches\/([\w-]+)$/))) return j({ commit: { sha: GH[m[1]], commit: { committer: { date: '2026-12-17T10:00:00Z' } } } });
   if (u.includes('/compare/')) return j({ ahead_by: 1, behind_by: 0, commits: [{ sha: s('c'), parents: [{}], commit: { message: 'Créer une séance en un seul bouton', committer: { date: '2026-12-17T11:00:00Z' } } }] });
   if (u.includes('/actions/runs?head_sha=')) return j({ workflow_runs: [{ path: '.github/workflows/tests.yml', status: 'completed', conclusion: 'success' }] });
+  if (u.includes('/actions/workflows/tests.yml/runs')) return j({ workflow_runs: [{ id: 77, path: '.github/workflows/tests.yml', status: 'in_progress', conclusion: null, event: 'push', head_branch: 'main', head_sha: s('c'), run_started_at: '2026-12-25T09:00:00Z', pull_requests: [] }] });
   if (u.endsWith('/git/refs/heads/en-ligne')) { const b = JSON.parse(init.body); GH.patches.push(b); GH['en-ligne'] = b.sha; return j({}); }
   return new Response('{}', { status: 404 });
 };
@@ -34,6 +35,12 @@ try {
     const t = await page.locator('[data-release]').innerText();
     assert.match(t, /En ligne maintenant/); assert.match(t, /Version aaaaaaa/); assert.match(t, /Nouvelle version prête : 1 changement/); assert.match(t, /Tests réussis/); assert.match(t, /Créer une séance en un seul bouton/);
     assert.equal(GH.patches.length, 0, 'rien de mis en ligne en ouvrant la page');
+  });
+  await step('les tests en cours ont leur lien exact, assez grand pour le doigt', async () => {
+    const a = page.locator('[data-release-tests] a[data-test-state=running]');
+    assert.equal(await a.getAttribute('href'), 'https://github.com/martinznt/Sport/actions/runs/77'); assert.match(await a.innerText(), /En cours/);
+    assert.ok((await a.boundingBox()).height >= 44); assert.equal(await page.locator('[data-tests-all]').getAttribute('href'), 'https://github.com/martinznt/Sport/actions/workflows/tests.yml');
+    if (process.env.SHOT) await page.locator('[data-release]').screenshot({ path: process.env.SHOT });
   });
   await step('« Mettre en ligne » demande une confirmation ; « Annuler » ne change rien', async () => {
     await page.click('[data-act=releasePublish]'); await page.waitForSelector('#dialog.open'); await page.click('#dialog [data-dlg="0"]');
