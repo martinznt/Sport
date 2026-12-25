@@ -28,13 +28,15 @@
     root.dataset.easy = a.easy === 'on' ? 'on' : 'off'; root.dataset.cb = a.cb === 'on' ? 'on' : 'off'; root.dataset.big = a.big === 'on' ? 'on' : 'off'; root.dataset.contrast = a.contrast === 'on' ? 'on' : 'off';
     // Teinte du thème sombre (11/12, comme le Livre de recettes) : noir, marron ou ardoise.
     root.dataset.tint = /^(noir|marron|ardoise)$/.test(a.tint || '') ? a.tint : 'noir';
+    // « Sobre » = la base sans le style « Carnet de montagne » (titres, fond de carte) : mêmes couleurs et mêmes teintes (25/12).
+    root.dataset.carnet = (a.vibe || 'classique') === 'classique' || !/^(sobre|chaleureux|muscu|nature|minimal|neon)$/.test(a.vibe) ? 'on' : 'off';
     root.dataset.vibe = /^(classique|chaleureux|muscu|nature|minimal|neon)$/.test(a.vibe || '') ? a.vibe : 'classique';
     // Couleur choisie à la main (par-dessus l'ambiance) : prioritaire sur la couleur de l'ambiance.
     // En thème clair, une couleur choisie à la main est foncée juste assez pour rester lisible (4,5 pour 1 au moins,
     // WCAG 1.4.3) sur le fond clair le plus foncé du site (#e9e9e9) et sous un texte blanc (constat C-02, 16/12/2026).
     if (/^#[0-9a-f]{6}$/i.test(a.accent || '')) root.style.setProperty('--accent', dark ? a.accent : readable(a.accent)); else root.style.removeProperty('--accent');
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', dark ? ({ marron: '#140f0b', ardoise: '#0e1418' }[root.dataset.tint] || '#000000') : '#f5f5f7');
+    if (meta) meta.setAttribute('content', dark ? ({ marron: '#140f0b', ardoise: '#0e1418' }[root.dataset.tint] || '#000000') : root.dataset.carnet === 'on' ? '#f7f4ee' : '#f5f5f7');
   }
   function save(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) { /* stockage indisponible */ } apply(a); }
   window.__sea = { load: load, apply: apply, save: save, DEFAULTS: DEFAULTS };

@@ -363,6 +363,10 @@ export const NEWS = [
   { v:'8.67.1', pour: 'admin', date:'2026-12-25', title:'Voir les tests en cours, choisir plusieurs versions d’une idée', why:'Un lien par test en cours là où tu mets le site à jour, et un questionnaire d’idées plus clair. La recherche a un nom pour les lecteurs d’écran, et la fenêtre « Mots du sport » se ferme quand tu changes de page.', steps:[
     ['','','','🚀 Tests en cours','Dans l’administration, page « Mises en ligne » : chaque test a son lien et son résultat.'],
   ] },
+  { v:'8.71.0', pour: 'tous', date:'2026-12-25', title:'Un nouveau style, et des boutons plus faciles à toucher', why:'Le site prend l’allure d’un carnet de montagne, avec une carte en fond. Les boutons sont plus grands et mieux rangés. L’ancien style reste disponible : « Sobre ».', steps:[
+    ['settings','dColors','[data-choice-group=vibe]','🗺️ Carnet de montagne','Des titres de carnet et une carte en fond. Tu préfères un fond uni ? Choisis « Sobre » ici.'],
+    ['library','seances','','▶️ Une séance en un geste','« Lancer » est en premier, sur toute la largeur. « Ouvrir », « Planifier », « Adapter » et « À plusieurs » sont rangés dessous.'],
+  ] },
 ];
 
 // Ordre croissant des versions : « la plus récente » et « la dernière version » en dépendent.

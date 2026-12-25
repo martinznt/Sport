@@ -21,7 +21,9 @@ try {
   await page.evaluate(() => { location.hash = '#/settings/dTheme'; }); await page.waitForSelector('[data-act=appear][data-k=mode][data-v=light]');
   await page.click('[data-act=appear][data-k=mode][data-v=light]'); await page.waitForFunction(() => document.documentElement.dataset.mode === 'light');
   assert.equal(await page.locator('[data-act=appear][data-k=tint]').count(), 0, 'en clair, pas de choix de teinte sombre');
-  assert.equal(await bg(), '#f5f5f7');
+  assert.equal(await bg(), '#f7f4ee', 'fond clair du style « Carnet de montagne » (8.71.0) ; #f5f5f7 avant et en « Sobre »');
+  assert.equal(await page.evaluate(() => document.querySelector('meta[name=theme-color]').content), '#f7f4ee', 'la barre du téléphone suit le fond');
+  await page.evaluate(() => window.__sea.save({ ...window.__sea.load(), vibe: 'sobre' })); assert.equal(await bg(), '#f5f5f7');
   assert.deepEqual(errors, []);
   console.log('  ✓ Noir, Marron, Ardoise en sombre ; gardée au rechargement ; masquée en clair\n\n1 étape teinte du sombre E2E OK');
 } finally { await browser.close(); await srv.close?.(); }

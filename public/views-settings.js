@@ -44,7 +44,7 @@ import { vSources } from './views-catalog.js';
 import { CAPACITIES, ACTIVITIES } from './model.js';
 
 export const APPEAR_KEYS = ['mode', 'palette', 'accent', 'shape', 'radius', 'size', 'density', 'motion', 'vibe', 'easy', 'cb', 'big', 'contrast', 'tint'];
-export const VIBES = [['classique', 'Classique', 'Sobre et lisible'], ['chaleureux', 'Chaleureux', 'Tons chauds, tout en douceur'], ['muscu', 'Salle de muscu', 'Noir, rouge, énergique'], ['nature', 'Grand air', 'Vert forêt, esprit falaise'], ['minimal', 'Minimal', 'Épuré, sans effets'], ['neon', 'Néon', 'Sombre et lumineux']];
+export const VIBES = [['classique', 'Carnet de montagne', 'Titres de carnet, fond de carte'], ['sobre', 'Sobre', 'Fond uni, sans dessin'], ['chaleureux', 'Chaleureux', 'Tons chauds, tout en douceur'], ['muscu', 'Salle de muscu', 'Noir, rouge, énergique'], ['nature', 'Grand air', 'Vert forêt, esprit falaise'], ['minimal', 'Minimal', 'Épuré, sans effets'], ['neon', 'Néon', 'Sombre et lumineux']];
 /** 12 couleurs nommées (23/12, idée reprise de Recettes), en deux groupes de 7 choix au plus : [palette, couleur, nom].
     Sans palette : couleur posée par-dessus. Claires pour le mode sombre ; en clair, boot.js les fonce juste assez pour rester lisibles. */
 const COLOR_GROUPS = [
@@ -198,7 +198,7 @@ function vDA11y() {
 }
 /** Couleurs et ambiance. */
 function vDColors() {
-  const { a, tog } = prefs(), classic = (a.vibe || 'classique') === 'classique';
+  const { a, tog } = prefs(), classic = ['classique', 'sobre'].includes(a.vibe || 'classique');
   return h`${ownLookNote()}<div class="card"><h3>Ambiance</h3><div class="vibes" data-choice-group="vibe">${VIBES.map(([id, n, d]) => h`<button type="button" class="vibe ${(a.vibe || 'classique') === id ? 'on' : ''}" data-act="appear" data-k="vibe" data-v="${id}" data-vibe-preview="${id}"><span class="vprev"><i></i><i></i><i></i></span><b>${n}</b><small>${d}</small></button>`)}</div></div>
     <div class="card"><h3>Couleur</h3>${COLOR_GROUPS.map(([g, title, list]) => h`<p class="small muted">${title}</p><div class="palette" data-choice-group="${g}">${list.map(([id, c, n]) => { const on = a.accent ? a.accent === c : classic && a.palette === id; return h`<button type="button" class="swb ${on ? 'on' : ''}" aria-pressed="${on ? 'true' : 'false'}" data-act="appearColor" data-id="${id}" data-v="${c}"><span class="sw" style="background:${c}" aria-hidden="true"></span><small>${n}</small></button>`; })}</div>`)}
       ${classic ? '' : h`<div class="row" data-choice-group="accent-none"><button type="button" class="sw none ${a.accent ? '' : 'on'}" title="Couleur de l’ambiance" aria-label="Couleur de l’ambiance" data-act="appearColor" data-v="">∅</button><span class="small muted">Garder la couleur de l’ambiance</span></div>`}</div>
@@ -291,7 +291,7 @@ function vNotifs() {
 ACT.notifSoundTest = () => { const v = S.settings.notifSound || 'doux'; if (v !== 'aucun') { beep(880, 160, v); setTimeout(() => beep(1175, 220, v), 220); } };
 /** Couleur : en ambiance « Classique », c'est la palette ; dans les autres ambiances, une couleur par-dessus (∅ = celle de l'ambiance). */
 ACT.appearColor = (el) => {
-  const a = window.__sea.load(), classic = (a.vibe || 'classique') === 'classique';
+  const a = window.__sea.load(), classic = ['classique', 'sobre'].includes(a.vibe || 'classique');
   const patch = classic ? (el.dataset.id ? { palette: el.dataset.id, accent: '' } : { palette: 'gres', accent: el.dataset.v || '' }) : { accent: el.dataset.v || '' };
   saveAppear({ ...a, ...patch });
 };
