@@ -148,8 +148,8 @@ export function fatigueCard() {
     <p class="tiny muted">Depuis quand chaque zone a travaillé, d’après tes séances enregistrées. Un repère, pas un avis médical.</p>
     <div class="painwrap">${raw(fatigueMapSvg(list, Object.fromEntries(list.map((z) => [z.zone, z.label]))))}</div>
     ${list.map((z) => h`<div class="fatrow"><div class="row between"><b>${z.label}</b><span class="small ${z.state === 'charge' ? 'warn-t' : 'muted'}">${z.text}${note(z.zone)}</span></div><div class="fatbar" role="img" aria-label="${z.label} : ${z.state === 'charge' ? 'encore chargé' : z.state === 'repos' ? 'en train de récupérer' : 'reposé'}"><i class="fb-${z.state}" style="width:${z.pct}%"></i></div></div>`)}
-    <div class="chips" role="group" aria-label="Comment je me sens">${list.map((z) => h`<button type="button" class="chip" data-act="painTap" data-id="${z.zone}">Comment vont mes ${z.label.toLowerCase()} ?</button>`)}</div>
-    <button class="btn pri" data-act="fatSession">${loaded.length ? 'Une séance qui évite ' + loaded.map((z) => ({ fingers: 'les doigts', shoulders: 'les épaules', elbows: 'les coudes', back: 'le dos et le ventre', knees: 'les jambes' }[z])).join(' et ') : 'Générer une séance'}</button></section>`;
+    <div class="chips" data-choice-group="pain-feel" role="group" aria-label="Comment je me sens">${list.map((z) => h`<button type="button" class="chip" data-act="painTap" data-id="${z.zone}">Comment vont mes ${z.label.toLowerCase()} ?</button>`)}</div>
+    <div data-choice-group="fat-session"><button class="btn pri" data-act="fatSession">${loaded.length ? 'Une séance qui évite ' + loaded.map((z) => ({ fingers: 'les doigts', shoulders: 'les épaules', elbows: 'les coudes', back: 'le dos et le ventre', knees: 'les jambes' }[z])).join(' et ') : 'Générer une séance'}</button></div></section>`;
 }
 ACT.fatSession = async () => { const lz = loadedZones(zoneRecency(ctx().history, ctx().now)), { openGenerator } = await import('./views-library.js'); openGenerator({ autoPlan: true, avoidZones: lz.length ? lz : undefined }); };
 export function painCard() {

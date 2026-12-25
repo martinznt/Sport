@@ -65,12 +65,12 @@ try {
     line = (await page.locator('#main [data-act=libSub][data-id=catalog] small').innerText()).trim();
     assert.match(line, /^\d+ séances pour toi · \d+ en tout$/, 'le carnet annonce le même nombre que ce qu’il montre');
   });
-  await step('Carnet : filtres fermés, un seul nombre, d’abord le choix du sport (6 tuiles)', async () => {
+  await step('Carnet : filtres fermés, un seul nombre, d’abord le choix du sport (5 tuiles, natation cachée)', async () => {
     await page.click('#main [data-act=libSub][data-id=catalog]'); await page.waitForSelector('#main [data-cat-step=sport]');
     assert.equal((await page.locator('#main [data-cat-count]').innerText()).trim(), line, 'même phrase que sur Séances');
     assert.equal(await page.locator('#main [data-act=catF]').count(), 0, 'filtres fermés');
     assert.equal((await page.locator('#main').innerText()).match(/\d+\s+séances?\b/g)?.length, 1, 'un seul nombre de séances à l’écran');
-    assert.equal(await page.locator('#main [data-cat-step=sport] [data-act=catPick][data-k=sport]').count(), 6);
+    assert.equal(await page.locator('#main [data-cat-step=sport] [data-act=catPick][data-k=sport]').count(), 5); // la natation est cachée pour l'instant (8.68.0)
     await checkPage(page, 'Carnet › sport');
   });
   await step('Carnet : puis le niveau (3, ou tous), puis la liste ; « ‹ Autre sport » revient au choix', async () => {
