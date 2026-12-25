@@ -13,6 +13,9 @@
 .pagetour + h1{min-height:44px;margin-bottom:0;padding-right:calc(8.6rem + 34px);display:flex;align-items:center}
 .subhead>.btn.ghost:first-child{white-space:normal;text-align:left;line-height:1.15;min-height:44px;padding:8px 14px 8px 10px;font-size:.92rem;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--text)}
 .pagetour + .subhead{padding-right:calc(8.6rem + 34px);min-height:44px}
+/* La place gardée pour l'aide (8.6rem + 34px) est aussi sa largeur maximale : avec une police large, son texte passe sur deux lignes au lieu de recouvrir le retour. */
+.pagetour:has(+ :is(.subhead,.seance-top,h1)) .btn{max-width:calc(8.6rem + 26px);white-space:normal;line-height:1.15;padding-block:4px}
+.subhead>.btn.ghost:first-child{max-width:100%;overflow-wrap:anywhere}
 /* Petit écran ou grand texte : l'aide garde sa ligne, rien ne se serre. */
 html:is([data-size=l],[data-size=xl]) .pagetour:has(+ :is(.subhead,.seance-top,h1)){margin-bottom:0}
 html:is([data-size=l],[data-size=xl]) .pagetour + :is(.subhead,.seance-top,h1){margin-top:0;padding-right:0}

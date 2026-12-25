@@ -61,6 +61,20 @@ try {
     }
     await page.setViewportSize({ width: 360, height: 800 }); await look({ size: 'm' }); assert.deepEqual(wrong, []);
   });
+  // GitHub, 25/12 : avec une police un peu plus large (chaque téléphone a la sienne), « Visite de cette page » passait sur le bouton retour.
+  await step('police large du téléphone : retour, aide et titre ne se touchent pas, à 340 et 360 px', async () => {
+    const css = await page.addStyleTag({ content: 'body,button,h1{font-family:"DejaVu Sans",Verdana,sans-serif!important;letter-spacing:.03em!important}' }), touche = [];
+    for (const w of [340, 360]) {
+      await page.setViewportSize({ width: w, height: 800 });
+      for (const r of ['settings/help', 'settings/updates', 'settings/bug', 'settings/dColors', 'library/seance/fin-1', 'home/dash', 'progress/stats']) {
+        await go(r); const bad = await page.evaluate(() => { const t = document.querySelector('main .pagetour .btn'); if (!t) return ''; const a = t.getBoundingClientRect(), hit = (b) => b.width && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+          const R = document.createRange(), h = document.querySelector('main .pagetour + h1'); if (h) R.selectNodeContents(h);
+          return [[...document.querySelectorAll('main :is(.subhead .btn,.seance-top .btn)')].some((e) => hit(e.getBoundingClientRect())) && 'retour', h && [...R.getClientRects()].some(hit) && 'titre', t.scrollWidth > t.clientWidth + 1 && 'texte coupé', a.height < 43.5 && 'petit', document.documentElement.scrollWidth > innerWidth && 'dépasse'].filter(Boolean).join(); });
+        if (bad) touche.push(`${r} ${w} : ${bad}`);
+      }
+    }
+    await css.evaluate((e) => e.remove()); await page.setViewportSize({ width: 360, height: 800 }); assert.deepEqual(touche, []);
+  });
   const style = () => page.evaluate(() => { const b = getComputedStyle(document.body, '::before'), h = getComputedStyle(document.querySelector('main h1')); return { map: b.content !== 'none' && b.display !== 'none' && /courbes/.test(b.maskImage || b.webkitMaskImage), font: /^"?Titres/.test(h.fontFamily) }; });
   await step('« Carnet de montagne » au départ ; « Sobre » le retire et reste choisi après rechargement', async () => {
     await go('settings/dColors'); assert.deepEqual(await style(), { map: true, font: true }); assert.ok(await page.evaluate(async () => { await document.fonts.load('600 20px Titres'); return document.fonts.check('600 20px Titres'); }));
