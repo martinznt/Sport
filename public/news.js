@@ -400,7 +400,7 @@ export const NEWS = [
     ['profile','bMeasures','#main h1','📈 Voir la courbe','Le dernier poids d’abord ; la courbe s’ouvre d’un toucher.'],
   ] },
   { v:'8.77.1', pour: 'admin', date:'2026-12-25', title:'Un ancien lien ouvre toujours la bonne page', why:'Un ancien lien de Progrès, par exemple Records, pouvait ouvrir « Mon entraînement » si la page se redessinait au même moment.', steps:[
-    ['profile','perfs','','🏆 Records et mesures','Les anciens liens mènent toujours ici.'],
+    ['profile','perfs','','🔗 Anciens liens réparés','Un ancien lien vers Records mène toujours ici.'],
   ] },
 ];
 
