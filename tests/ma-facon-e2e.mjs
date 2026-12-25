@@ -95,6 +95,10 @@ try {
     await p.waitForFunction(async () => (await import('/state.js')).itemsOf('media').some((m) => m.ref === 'h0' && m.hasPhoto)); await p.waitForSelector('.mthumb'); assert.match(await p.locator('.mthumb').evaluate((x) => getComputedStyle(x).filter), /sepia/, 'la teinte s’applique');
     await p.evaluate(() => { navigator.mediaDevices.getUserMedia = async () => { throw new Error('non'); }; }); await p.click('[data-act=photoCadre][data-pour=mediaPhoto]'); await p.waitForSelector('text=le navigateur ne l’a pas ouvert'); await p.keyboard.press('Escape'); assert.equal(await p.locator('#co-cadre').count(), 0);
   });
+  await step('la visite des nouveautés 8.70.0 montre un vrai élément à chaque étape', async () => {
+    const etapes = await p.evaluate(async () => (await import('/news.js')).NEWS.find((n) => n.v === '8.70.0').steps); assert.equal(etapes.length, 3);
+    for (const [page, sous, sel, titre] of etapes) { await aller(`#/${page}/${sous}`); await p.waitForSelector(sel); assert.match(await p.locator(sel).first().innerText(), new RegExp(titre.replace(/^\S+ /, '').slice(0, 9)), titre); }
+  });
   assert.deepEqual(errors, [], 'aucune erreur dans la page');
 } finally { await browser.close(); await srv.close?.(); }
 console.log(`${count} étapes « À ma façon » OK`);

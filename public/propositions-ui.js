@@ -197,8 +197,8 @@ export function repondreAilleurs(site, o, id, patch) { const m = memoire.get(`${
     Le bloc est remis si la page se redessine, et disparaît dès qu'on change de page. */
 let enCours = null;
 export function apercuDansLeSite(x, lettre, o) {
-  enCours?.(); let L = lettre || 'A', bloc = null, vu = false, prevu = false;
-  const obs = new MutationObserver(() => { if (prevu) return; prevu = true; requestAnimationFrame(() => { prevu = false; verifier(); }); });
+  enCours?.(); let L = lettre || 'A', bloc = null, vu = false;
+  const obs = new MutationObserver(() => verifier()); // tout de suite, sans attendre l'image suivante : la page n'est jamais sans le bloc
   const fin = () => { obs.disconnect(); clearTimeout(limite); bloc?.remove(); bloc = null; if (enCours === fin) enCours = null; };
   const limite = setTimeout(() => { if (!vu) fin(); }, 15000);
   const faire = () => blocApercu(x, L, { version: (l) => { L = l; const n = faire(); bloc.replaceWith(n); bloc = n; }, repondre: (d, l) => { o.reponse(d, l); fin(); o.retour(); }, retour: () => { fin(); o.retour(); } });
