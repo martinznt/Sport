@@ -164,7 +164,7 @@ function goalRow(s, row) {
   return row('🏁', 'Pour mon objectif', h`<span class="goalline">${g.text}</span>${g.ids.length ? sourcesLine(g.ids, { claim: 'Règles appliquées aux exercices de cette séance' }) : h`<span class="tiny muted"> Pratique de terrain, non prouvé : à vérifier.</span>`}`,
     h`<button type="button" class="btn sm" data-act="goalLineOff" aria-label="Masquer cette phrase">Masquer</button>`);
 }
-ACT.goalLineOff = () => { S.settings.goalLine = false; saveSettings(); toast('Phrase masquée. Tu peux la remettre dans Réglages › Pendant la séance.'); render(); };
+ACT.goalLineOff = () => { S.settings.goalLine = false; saveSettings(); toast('Phrase masquée. Tu peux la remettre dans Paramètres › Pendant la séance.'); render(); };
 export function sessionBrief(s, { edit = false, minutes = 0 } = {}) {
   const why = sessionWhy(s, (id) => INTENTIONS[id]?.label || id), use = sessionUse(s);
   const row = (ic, q, t, extra = '') => h`<div class="w3"><span class="w3i">${ic}</span><div class="grow"><b>${q}</b><p>${t}</p></div>${extra}</div>`;

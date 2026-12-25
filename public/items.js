@@ -123,7 +123,7 @@ export const SCHEMAS = {
     // 8.30 : coordonnées d'une falaise (facultatives) pour les conditions météo.
     lat: ['n', -90, 90, null], lon: ['n', -180, 180, null] },
   // Préférence explicite ou confirmée : aime / neutre / évite (jamais une suppression automatique).
-  pref: { key: ['s', 80], label: ['s', 80], value: ['e', ['aime', 'neutre', 'evite'], 'neutre'], until: ['n', 0, 4e12, 0], source: ['e', ['explicit', 'habit', 'questionnaire'], 'explicit'], reason: ['s', 200] },
+  pref: { key: ['s', 80], label: ['s', 80], value: ['e', ['aime', 'neutre', 'evite'], 'neutre'], until: ['n', 0, 4e12, null], source: ['e', ['explicit', 'habit', 'questionnaire'], 'explicit'], reason: ['s', 200] },
   // Niveau déclaré par l'utilisateur pour une capacité (-1 = « je ne sais pas »).
   capdecl: { capId: ['id'], level: ['e', [-1, 0, 1, 2], -1], note: ['s', 200] },
   lab: {

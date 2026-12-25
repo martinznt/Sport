@@ -34,7 +34,7 @@ export function projectExtras(p) {
         <button class="btn sm ghost" data-act="mvUp" data-id="${p.id}" data-i="${i}" aria-label="Monter ce mouvement">↑</button><button class="btn sm ghost" data-act="mvDown" data-id="${p.id}" data-i="${i}" aria-label="Descendre ce mouvement">↓</button>
         <button class="btn sm ghost ${m.fall ? 'on' : ''}" data-act="mvFall" data-id="${p.id}" data-i="${i}" aria-pressed="${!!m.fall}">${m.fall ? '🪂 Je tombe ici' : 'Je tombe ici ?'}</button><button class="btn sm ghost" data-act="mvDel" data-id="${p.id}" data-i="${i}" aria-label="Retirer ce mouvement">✕</button></div>`)}
       <label class="small">Écris ou dicte ta méthode<textarea id="mvText" rows="3" maxlength="600" placeholder="Départ assis, main droite réglette, talon gauche sur l’arête, jeté vers le bac"></textarea></label>
-      <div class="row wrapf"><button class="btn sm" data-act="mvDictate" data-id="${p.id}">🎤 Dicter</button><button class="btn sm pri" data-act="mvAdd" data-id="${p.id}">Ranger en cartes</button></div>
+      <div class="row wrapf"><button class="btn sm" data-act="mvDictate" data-id="${p.id}">🎙 Dicter</button><button class="btn sm pri" data-act="mvAdd" data-id="${p.id}">Ranger en cartes</button></div>
       <label class="small">La prochaine fois, je veux essayer<input maxlength="200" value="${p.nextTry || ''}" data-change="pxNext" data-id="${p.id}" placeholder="Ex. talon plus haut"></label>
       ${(p.moves || []).length ? h`<div class="row wrapf"><button class="btn sm" data-act="mvReplay" data-id="${p.id}">▶ Relire juste avant l’essai</button><button class="btn sm" data-act="mvShare" data-id="${p.id}">Envoyer à un ami</button></div>` : ''}</div></details>`;
 }
@@ -98,7 +98,7 @@ export function climbExtraCards() {
       ${tests.length ? h`<label class="chk"><input type="checkbox" data-change="endBase" ${endBaseOn() ? 'checked' : ''}> Rappeler mon test dans mes séances d’endurance des doigts <span class="tiny muted">(un repère écrit sur l’exercice, rien n’est changé d’office)</span></label>` : ''}
       <button class="btn" data-act="endoOpen">Faire le test</button></section>
     <section class="card stack" id="duo"><h3 style="margin:0">🎬 Deux essais côte à côte</h3>
-      <p class="tiny muted">Choisis deux vidéos du même bloc. Elles restent sur ton téléphone : rien n’est envoyé.</p><button class="btn" data-act="duoOpen">Comparer deux essais</button></section>`;
+      <p class="tiny muted">Choisis deux vidéos du même bloc. Elles restent sur ton téléphone : rien n’est envoyé.</p><button class="btn" data-act="twoVideosOpen">Comparer deux essais</button></section>`;
 }
 ACT.urgentTrain = (el) => { const p = proj(el.dataset.id); if (!p) return; ACT.projTrain({ dataset: { id: p.id } }); };
 
@@ -128,14 +128,14 @@ ACT.endoSave = () => {
 /* ───────── S05 : deux essais côte à côte (tout reste sur le téléphone) ───────── */
 const duo = { a: '', b: '', mode: 'side', rate: 0.5, op: 50, line: false, note: '' };
 const url = (f) => (f && /^video\//.test(f.type) ? URL.createObjectURL(f) : '');
-ACT.duoOpen = () => { for (const u of [duo.a, duo.b]) if (u) URL.revokeObjectURL(u); Object.assign(duo, { a: '', b: '', mode: 'side', rate: 0.5, op: 50, line: false }); duoDraw(); };
+ACT.twoVideosOpen = () => { for (const u of [duo.a, duo.b]) if (u) URL.revokeObjectURL(u); Object.assign(duo, { a: '', b: '', mode: 'side', rate: 0.5, op: 50, line: false }); duoDraw(); };
 function duoDraw() {
   const ready = duo.a && duo.b;
   openSheet(h`<div class="stack duo"><h2 style="margin:0">🎬 Deux essais côte à côte</h2><p class="tiny muted">Rien n’est envoyé : les vidéos restent sur ton téléphone et disparaissent quand tu fermes.</p>
-    <div class="grid2"><label class="btn filebtn">${duo.a ? '✓ Essai 1' : '📹 Essai 1'}<input type="file" accept="video/*" data-change="duoFile" data-k="a" class="hidden"></label><label class="btn filebtn">${duo.b ? '✓ Essai 2' : '📹 Essai 2'}<input type="file" accept="video/*" data-change="duoFile" data-k="b" class="hidden"></label></div>
+    <div class="grid2"><label class="btn filebtn">${duo.a ? '✓ Essai 1' : '🎬 Essai 1'}<input type="file" accept="video/*" data-change="duoFile" data-k="a" class="hidden"></label><label class="btn filebtn">${duo.b ? '✓ Essai 2' : '🎬 Essai 2'}<input type="file" accept="video/*" data-change="duoFile" data-k="b" class="hidden"></label></div>
     ${ready ? h`<div class="chips" role="group" aria-label="Façon de comparer"><button type="button" class="chip ${duo.mode === 'side' ? 'on' : ''}" data-act="duoMode" data-v="side">L’une à côté de l’autre</button><button type="button" class="chip ${duo.mode === 'over' ? 'on' : ''}" data-act="duoMode" data-v="over">Superposées</button></div>
       <div class="duostage ${duo.mode}" id="duostage"><video id="vA" src="${duo.a}" playsinline muted preload="auto"></video><video id="vB" src="${duo.b}" playsinline muted preload="auto" style="${duo.mode === 'over' ? `opacity:${duo.op / 100}` : ''}"></video>${duo.line ? h`<i class="duoline"></i>` : ''}</div>
-      <div class="row wrapf"><button class="btn pri" data-act="duoPlay">▶ Lancer les deux</button><button class="btn" data-act="duoReset">⏮ Au début</button></div>
+      <div class="row wrapf"><button class="btn pri" data-act="duoPlay">▶ Lancer les deux</button><button class="btn" data-act="duoReset">↺ Au début</button></div>
       <div class="chips" role="group" aria-label="Vitesse">${[[0.25, '×0,25'], [0.5, '×0,5'], [1, '×1']].map(([r, l]) => h`<button type="button" class="chip ${duo.rate === r ? 'on' : ''}" data-act="duoRate" data-v="${r}">${l}</button>`)}</div>
       ${duo.mode === 'over' ? h`<label class="small">Transparence : <output id="duoOp">${duo.op}</output> %<input type="range" min="10" max="90" step="5" value="${duo.op}" data-input="duoOpLive" aria-label="Transparence de l’essai 2"></label>` : ''}
       <button class="btn sm ${duo.line ? 'on' : ''}" data-act="duoLine" aria-pressed="${duo.line}">${duo.line ? 'Retirer le trait' : '➖ Poser un trait vertical'}</button>

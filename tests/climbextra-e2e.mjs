@@ -50,7 +50,7 @@ try {
   });
   await step('S05 : deux vidéos, côte à côte puis superposées, rien n’est envoyé', async () => {
     let sent = 0; page.on('request', (r) => { if (/video|blob/.test(r.url()) === false && r.method() === 'POST' && /duo|video/i.test(r.url())) sent++; });
-    await page.evaluate(async () => { (await import('/state.js')).ACT.duoOpen(); }); await page.waitForSelector('#sheet .duo');
+    await page.evaluate(async () => { (await import('/state.js')).ACT.twoVideosOpen(); }); await page.waitForSelector('#sheet .duo');
     const mp4 = { name: 'a.mp4', mimeType: 'video/mp4', buffer: Buffer.from('00') };
     await page.setInputFiles('#sheet input[data-change=duoFile][data-k=a]', mp4); await page.waitForSelector('#sheet input[data-k=b]', { state: 'attached' }); await page.setInputFiles('#sheet input[data-change=duoFile][data-k=b]', mp4);
     await page.waitForSelector('#sheet #duostage.side'); assert.equal(await page.locator('#sheet #duostage video').count(), 2);

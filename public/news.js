@@ -360,6 +360,11 @@ export const NEWS = [
     ['settings','dColors','[data-choice-group=dessins]','✏️ Des dessins au trait','Les petits dessins sont au trait partout. Tu préférais les émojis ? Le choix est ici, « Petits dessins ».'],
     ['settings','dHelp','input[name=mots]','📖 Mots expliqués','Un mot souligné, comme « gainage » ou « arquée », s’explique quand tu le touches : le geste, et d’où vient l’explication.'],
   ] },
+  { v:'8.68.0', pour: 'tous', date:'2026-12-25', title:'Le planning à ta mesure, ce qui est fatigué, rendez-vous à plusieurs', why:'Le planning se regarde sur une semaine, un mois ou plusieurs semaines. Une carte dit ce qui est encore fatigué. Tu peux noter un bloc pendant la séance, décaler une séance manquée et proposer un moment aux partenaires. La natation est masquée pour l’instant (elle revient d’un toucher dans Profil).', steps:[
+    ['home','cal','[data-act=calRange][data-v=week]','📅 Une semaine, un mois, plusieurs semaines','Choisis combien de temps tu regardes. « Plusieurs semaines » se règle selon ton objectif.'],
+    ['profile','bPain','#fatcard','🧍 Ce qui est encore fatigué','Depuis quand chaque zone a travaillé : doigts, épaules, coudes, dos et ventre, jambes. Un repère, pas un avis médical.'],
+    ['profile','climbing','','🧗 Dans le Carnet d’escalade','Tes blocs qui vont disparaître, le test d’endurance des doigts, la comparaison de deux essais et la lecture de voie sont dans le Carnet.'],
+  ] },
 ];
 
 // Ordre croissant des versions : « la plus récente » et « la dernière version » en dépendent.
