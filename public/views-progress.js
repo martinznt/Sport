@@ -40,9 +40,12 @@ export const PROGRESS_TO_PROFILE = { summary: 'training', journal: 'journal', hi
  *  « Mon parcours » n'est plus une carte à part : ses lignes sont dans « Mon suivi » et « Me motiver ». */
 function progressGroups() {
   const c = ctx(), st = storyRows(), sub = (k) => ['progSub', k, ...SUB_INFO[k].slice(0, 2), SUB_INFO[k][2](c)];
-  const groups = [['Mon suivi', [sub('journal'), sub('records'), st.baOpen, st.photosOpen]], ['Comprendre', [sub('bilan'), sub('analyse')]],
-    ['Me motiver', [sub('annee'), st.seasonOpen, st.letterOpen, st.yearOpen, st.reportOpen]]];
-  return groups.map(([t, rows]) => h`<div data-progress-group="${t}" data-choice-group="${t}"><span class="kicker">${t}</span>${menuList(rows)}</div>`);
+  // S23 (suite) : Journal, Records, Bilan et Analyse sont déjà dans le menu de Profil : pas de doublon ici.
+  // « Me motiver » (5 lignes) se déplie à la demande : simple d'abord.
+  const groups = [['Mon suivi', [st.baOpen, st.photosOpen]], ['Me motiver', [sub('annee'), st.seasonOpen, st.letterOpen, st.yearOpen, st.reportOpen]]];
+  return groups.map(([t, rows]) => t === 'Me motiver'
+    ? h`<details class="how" data-progress-group="${t}" data-choice-group="${t}"><summary>🌟 ${t} : saison, lettre, année, rapport</summary>${menuList(rows)}</details>`
+    : h`<div data-progress-group="${t}" data-choice-group="${t}"><span class="kicker">${t}</span>${menuList(rows)}</div>`);
 }
 /** Ancienne adresse « progress/… » : on va à la page de Profil qui la remplace (avec le même repère). */
 export function vProgress() {

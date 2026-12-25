@@ -397,7 +397,7 @@ function vGoals() {
     ${goalsPicker()}
     ${doneGoals(c.goals).length || doneProjects().length ? doneList(c.goals, 5) : ''}
     ${nArch ? menuList([['goalFilter', 'archived', '🗄️', `Objectifs archivés (${nArch})`, 'Mis de côté, gardés dans l’historique']]) : ''}
-    <div class="card flat"><h3>Figures proposées</h3><div class="chips">${Object.entries(SKILLS).map(([id, s]) => chip(false, `${s.emoji} ${s.label}`, `data-act="goalNewSkill" data-id="${id}"`))}</div></div>`;
+    <div class="card flat"><details class="how" data-detail="figures"><summary><b>Figures proposées</b> · choisir une figure à viser</summary><div class="chips">${Object.entries(SKILLS).map(([id, s]) => chip(false, `${s.emoji} ${s.label}`, `data-act="goalNewSkill" data-id="${id}"`))}</div></details></div>`;
 }
 /** Objectifs réussis, datés (aussi affichés dans Progrès). */
 export function doneList(goals, max = 0) {
@@ -513,8 +513,9 @@ SUBMIT.weighSave = (f) => { const typed = Number(String(new FormData(f).get('kg'
 /* ═════════ Objectifs du moment (plusieurs) et objectif écrit, analysé par l'assistant ═════════ */
 function goalsPicker() {
   const cur = item('config', 'main')?.goals || (item('config', 'main')?.goal ? [item('config', 'main').goal] : []);
-  return h`<section class="card"><h3>Ce que je veux en ce moment${tip('envies', 'mes envies')}</h3><p class="tiny muted"><em>Tes envies générales : coche-en autant que tu veux, elles orientent les séances proposées.</em></p><div class="chips">${GOALS.map(([k, l]) => chip(cur.includes(k), l, `data-act="goalsToggle" data-id="${k}"`))}</div>
-    <button class="btn" data-act="goalWrite">✍️ Écrire mon objectif avec mes mots</button></section>`;
+  // Simple d'abord : les envies générales se choisissent à la demande (une ligne de résumé, rien à remplir d'avance).
+  return h`<section class="card"><details class="how" data-detail="envies"${cur.length ? ' open' : ''}><summary><b>Ce que je veux en ce moment</b>${cur.length ? ` · ${cur.length} choisie${cur.length > 1 ? 's' : ''}` : ' · facultatif'}</summary><p class="tiny muted"><em>Tes envies générales : coche-en autant que tu veux, elles orientent les séances proposées.</em>${tip('envies', 'mes envies')}</p><div class="chips">${GOALS.map(([k, l]) => chip(cur.includes(k), l, `data-act="goalsToggle" data-id="${k}"`))}</div>
+    <button class="btn" data-act="goalWrite">✍️ Écrire mon objectif avec mes mots</button></details></section>`;
 }
 ACT.goalsToggle = (el) => {
   const m = item('config', 'main') || {}, cur = new Set(m.goals || (m.goal ? [m.goal] : [])), k = el.dataset.id;

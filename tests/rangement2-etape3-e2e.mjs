@@ -27,7 +27,8 @@ const checkPage = async (page, label) => {
   assert.deepEqual(r.loose, [], `${label} : choix hors groupe`);
   for (const [g, n] of r.groups) assert.ok(n <= 7, `${label} › ${g} : ${n} choix visibles`);
 };
-const PROGRESS = [['Mon suivi', ['progSub/journal', 'progSub/records', 'baOpen', 'photosOpen']], ['Comprendre', ['progSub/bilan', 'progSub/analyse']],
+// S23 (suite) : Journal, Records, Bilan et Analyse sont dans le menu de Profil ; ici il ne reste que le suivi propre et « Me motiver ».
+const PROGRESS = [['Mon suivi', ['baOpen', 'photosOpen']],
   ['Me motiver', ['progSub/annee', 'seasonOpen', 'letterOpen', 'yearOpen', 'reportOpen']]];
 const LIBRARY = [['Mes séances', ['seances', 'phases', 'gym']], ['Trouver une séance', ['catalog', 'common', 'search']], ['Exercices et étirements', ['exercises', 'stretch']]];
 

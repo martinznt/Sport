@@ -48,6 +48,17 @@ try {
     assert.equal(await d.evaluate((e) => e.open), false, 'la courbe est repliée'); assert.match(await p.locator('#main').innerText(), /Dernière pesée/);
     assert.equal(await d.locator('svg').first().isVisible(), false); await d.locator('summary').click(); assert.equal(await d.locator('svg').first().isVisible(), true); await ctx.close();
   });
+  await step('Profil pour une personne nouvelle : Objectifs et Mon entraînement courts, envies et figures repliées, pas de doublon avec le menu de Profil', async () => {
+    const { ctx, p } = await neuf('NeufProfil');
+    await p.evaluate(() => { location.hash = '#/profile/goals'; }); await p.waitForSelector('[data-detail=envies]');
+    assert.equal(await p.locator('[data-detail=envies]').evaluate((e) => e.open), false); assert.equal(await p.locator('[data-detail=figures]').evaluate((e) => e.open), false);
+    assert.equal(await p.locator('[data-act=goalsToggle]:visible').count(), 0, 'aucune case d’envie à l’écran tant qu’on ne le demande pas');
+    assert.ok((await p.evaluate(() => document.documentElement.scrollHeight)) < 1300, 'Objectifs tient en moins de deux écrans');
+    await p.click('[data-detail=envies] summary'); assert.ok(await p.locator('[data-act=goalsToggle]:visible').count() >= 5);
+    await p.evaluate(() => { location.hash = '#/profile/training'; }); await p.waitForSelector('#main [data-progress-group]');
+    for (const id of ['journal', 'records', 'bilan', 'analyse']) assert.equal(await p.locator(`#main [data-act=progSub][data-id=${id}]`).count(), 0, `« ${id} » n’est pas répété (il est dans le menu de Profil)`);
+    assert.equal(await p.locator('[data-progress-group="Me motiver"]').evaluate((e) => e.open), false); await ctx.close();
+  });
   console.log(`\n${n} parcours « personne nouvelle » OK`);
 } finally { await browser.close(); await srv.close?.(); }
 process.exit(0);
