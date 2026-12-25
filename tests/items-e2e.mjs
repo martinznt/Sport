@@ -75,6 +75,18 @@ try {
     await page.waitForSelector('button.site-add-do[data-id=copier]'); await fresh(); await mem.waitForSelector('button.site-add-do[data-id=copier]');
     await mem.click('button.site-add-do[data-id=copier]'); await mem.waitForFunction(() => /Lien copié|Copie impossible/.test(document.querySelector('.site-add-do b')?.textContent || '')); assert.equal(await mem.evaluate(() => location.hash), '#/home/dash');
   });
+  await step('séance en cours : un texte posé est dans « Notes du site » (replié), un réglage est refusé', async () => {
+    const no = await admin.post('/api/admin/site-adds', { op: 'element', item: { kind: 'reglage', page: 'player', label: 'Grand écran', type: 'onoff', level: 'tous' } });
+    assert.equal(no.status, 400); assert.match(JSON.stringify(no.data), /texte ou un schéma/);
+    const ok = await admin.post('/api/admin/site-adds', { op: 'element', item: { kind: 'texte', page: 'player', where: 'haut', body: 'Boire entre les séries.', tone: 'astuce', level: 'tous' } });
+    assert.equal(ok.status, 200);
+    await fresh();
+    const id = await mem.evaluate(async () => { const { saveSeance } = await import('/state.js'); const { normalizeSession } = await import('/shared.js'); const s = saveSeance(normalizeSession({ id: 'sx-notes-1', name: 'Séance notes', emoji: '🏋️', exercises: [{ name: 'Squat', mode: 'reps', sets: 3, repsMin: 8, repsMax: 8 }] })); return s.id; });
+    await mem.evaluate((x) => { location.hash = `#/library/seance/${x}`; }, id); await mem.click('#main [data-act=play]'); await mem.waitForSelector('#player.open');
+    await mem.waitForSelector('#player details[data-player-notes]'); assert.equal(await mem.locator('#player details[data-player-notes]').evaluate((d) => d.open), false, 'replié');
+    assert.equal(await mem.locator('#player [data-player-notes] .site-texte').isVisible(), false, 'rien devant l’exercice');
+    await mem.click('#player [data-player-notes] summary'); await mem.waitForSelector('#player .site-texte:has-text("Boire entre")'); await fits(mem, 'séance avec notes');
+  });
   assert.deepEqual([...page.errors, ...mem.errors], []); console.log(`${count} étapes OK`);
 } finally { await browser.close(); await srv.close?.(); }
 process.exit(0);

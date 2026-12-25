@@ -58,6 +58,9 @@ export function whoText(who, names = {}) {
 
 const clampIndex = (v, n) => { const i = Number.parseInt(v, 10); return Number.isInteger(i) && i >= 0 && i < n ? i : 0; };
 /** Un élément posé. `pageOk(page)` : cette page existe-t-elle ? `afterOk(id)` : l'élément repère existe-t-il ? */
+/** Écrans de travail (cuisine, séance) : seuls un texte ou un schéma, rangés dans une liste repliée « Notes du site », jamais devant l'étape ou le chrono. */
+export const FOCUS_PAGES = ['cook', 'player'];
+export const isFocusPage = (p) => FOCUS_PAGES.includes(p);
 export function cleanItem(raw, { pageOk = () => true, afterOk = () => true } = {}) {
   if (!raw || typeof raw !== 'object' || !ITEM_KINDS.some(([k]) => k === raw.kind)) return null;
   const it = {
@@ -66,6 +69,7 @@ export function cleanItem(raw, { pageOk = () => true, afterOk = () => true } = {
     where: ['haut', 'bas', 'apres'].includes(raw.where) ? raw.where : 'bas', after: '',
     label: text(raw.label, ITEM_LIMITS.label), note: text(raw.note, ITEM_LIMITS.note), ...cleanWho(raw),
   };
+  if (isFocusPage(it.page)) { if (it.kind === 'reglage') return null; it.where = 'bas'; }
   if (it.where === 'apres') { if (typeof raw.after === 'string' && raw.after && afterOk(raw.after)) it.after = raw.after; else it.where = 'bas'; }
   if (!it.id || !it.page) return null;
   if (it.kind === 'reglage') {
@@ -97,6 +101,7 @@ export function itemProblem(raw, opts) {
   if (!raw || typeof raw !== 'object' || !ITEM_KINDS.some(([k]) => k === raw.kind)) return 'Choisis ce que tu poses : un réglage, un texte ou un schéma.';
   if (!(typeof raw.page === 'string' && (opts?.pageOk || (() => true))(raw.page))) return 'On ne peut pas poser cela sur cette page.';
   if (raw.kind === 'reglage') {
+    if (isFocusPage(raw.page)) return 'Pendant la cuisine ou la séance, on ne pose qu’un texte ou un schéma, pour ne rien cacher à l’écran.';
     if (text(raw.label, 60).length < 2) return 'Écris le nom du réglage.';
     if (raw.type === 'choix' && new Set((Array.isArray(raw.options) ? raw.options : []).map((o) => text(o, ITEM_LIMITS.option)).filter(Boolean)).size < 2) return 'Un choix demande au moins deux possibilités.';
   } else if (raw.kind === 'texte') {

@@ -43,7 +43,7 @@ export async function flush() {
     const w = waiting(); delete w[id]; ls.set(WAIT, w);
   }
 }
-addEventListener('online', flush);
+if (typeof addEventListener === 'function') addEventListener('online', flush);
 export const blockHidden = (page, id) => adds().hide.includes(`bloc:${page}.${id}`);
 const WHO = { admin: 'Vu par les administrateurs seulement', comptes: 'Vu avec un compte' };
 const ACTION_TXT = { copier: 'Lien copié', erreur: 'Copie impossible ici' };
@@ -71,6 +71,12 @@ export const vItem = (it) => {
   if (it.kind === 'texte') return h`<aside class="setrow site-add site-item site-texte tone-${it.tone || 'note'}${draft}" data-add-id="${it.id}" data-kind="texte"><div class="grow site-item-txt">${it.label ? h`<b>${it.label}</b>` : ''}${lines(it.body)}${who}</div></aside>`;
   return h`<figure class="site-add site-item site-schema dir-${it.dir || 'bas'}${draft}" data-add-id="${it.id}" data-kind="schema"><figcaption><b>${it.label}</b>${it.note ? h`<small>${it.note}</small>` : ''}${who}</figcaption><ol class="site-steps">${it.steps.map((st) => h`<li><b>${st.t}</b>${st.note ? h`<small>${st.note}</small>` : ''}</li>`)}</ol></figure>`;
 };
+/** Notes posées pour la séance en cours : une liste repliée en bas de l'écran, jamais devant l'exercice ni le chrono. */
+export function playerNotes() {
+  const a = adds(), rank = (x) => { const i = (a.order || []).indexOf(x.id); return i < 0 ? 1e6 : i; };
+  const l = a.items.filter((x) => x.page === 'player').sort((x, y) => rank(x) - rank(y));
+  return l.length ? h`<details class="card flat pl-notes" data-player-notes><summary>Notes du site (${l.length})</summary>${l.map(vItem)}</details>` : '';
+}
 /** Après chaque affichage : feuille de style des éléments réservés, puis boutons de la page. */
 export function paintAdds(root) {
   applyValues();

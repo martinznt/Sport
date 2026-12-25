@@ -86,7 +86,7 @@ function vItemForm() {
       <label>Les cases (une par ligne, 2 à 12)<textarea name="stepsText" rows="6" maxlength="1500" data-item-steps>${f.stepsText || ''}</textarea><span class="tiny muted">Pour une explication sous la case, écris « | » puis la phrase. Exemple : Pétrir | 10 minutes</span></label>
       <label>Sens des flèches<select name="dir"><option value="bas"${f.dir !== 'droite' ? ' selected' : ''}>Vers le bas</option><option value="droite"${f.dir === 'droite' ? ' selected' : ''}>Vers la droite</option></select></label>`;
   return h`<form data-submit="itemSave" class="stack" data-add-form data-item-kind="${k}"><h2 style="margin:0">${f.id ? `Changer ce ${KIND[k]}` : `➕ Ajouter un ${KIND[k]}`}</h2>
-    <p class="small muted">Page : <b>${host.label(f.page)}</b></p>${body}${placeSel(f)}${whoFull(f)}
+    <p class="small muted">Page : <b>${host.label(f.page)}</b></p>${body}${k === 'reglage' ? h`<p class="small muted" data-item-limits>Bon à savoir : un réglage posé ne change encore rien tout seul, on le branche ensuite dans le code. Pour un compte partagé ou un visiteur, le choix reste sur cet appareil.</p>` : ''}${placeSel(f)}${whoFull(f)}
     <div class="grid2"><button class="btn pri" data-save-item>${f.id ? 'Garder' : `Ajouter ce ${KIND[k]}`}</button><button type="button" class="btn" data-act="closeSheet">Annuler</button></div>
     ${f.id ? h`<div class="row wrapf"><button type="button" class="btn" data-act="addMove" data-id="-1" data-move-up>⬆ Monter</button><button type="button" class="btn" data-act="addMove" data-id="1" data-move-down>⬇ Descendre</button></div>` : ''}
     ${f.id ? h`<button type="button" class="btn danger" data-act="itemRemove" data-remove-item>Retirer ce ${KIND[k]}</button>` : ''}</form>`;
@@ -94,9 +94,10 @@ function vItemForm() {
 CHG.itemType = (el) => { const f = el.form; f.querySelector('[data-item-choix]').hidden = el.value !== 'choix'; f.querySelector('[data-item-onoff]').hidden = el.value === 'choix'; };
 const openItem = () => { openSheet(vItemForm()); fillWho(A().form); };
 ACT.addItem = (el) => {
-  if (!isAdmin()) return; const page = host.page(); if (!page.startsWith('#/')) { toast('On ne peut rien poser pendant une séance. Garde plutôt une idée.', 4500); return; }
+  if (!isAdmin()) return; const page = host.page(); if (!page.startsWith('#/') && page !== 'player') { toast('On ne peut rien poser sur cette page. Garde plutôt une idée.', 4500); return; }
+  if (page === 'player' && el.dataset.id === 'reglage') { toast('Pendant la séance, on ne pose qu’un texte ou un schéma, pour ne rien cacher.', 4500); return; }
   const p = el.dataset.after ? A().pick : null;
-  A().form = { kind: el.dataset.id, type: 'onoff', def: 'off', tone: 'note', dir: 'bas', page, where: p ? 'apres' : 'bas', after: p?.key || '', afterName: p?.name || '', level: 'admin', roles: [], people: [] }; openItem();
+  A().form = { kind: el.dataset.id, type: 'onoff', def: 'off', tone: 'note', dir: 'bas', page, where: p && page !== 'player' ? 'apres' : 'bas', after: p?.key || '', afterName: p?.name || '', level: 'admin', roles: [], people: [] }; openItem();
 };
 /** La fiche d'un élément ajouté → le formulaire (pour la changer). */
 export const formFromItem = (it) => ({ ...it, roles: it.roles || [], people: it.people || [], optionsText: (it.options || []).join('\n'), stepsText: (it.steps || []).map((x) => (x.note ? `${x.t} | ${x.note}` : x.t)).join('\n') });

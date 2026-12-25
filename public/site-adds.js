@@ -49,7 +49,7 @@ export function cleanAdds(raw) {
   return { buttons, see, items, order: cleanOrder(r.order, [...buttons.map((b) => b.id), ...items.map((i) => i.id)]) };
 }
 /** Éléments posés : pages permises (« #/onglet/rubrique ») et repère « après tel élément ». */
-const ITEM_OPTS = { pageOk: (p) => PAGE.test(p), afterOk: (k) => knownKey(k) };
+const ITEM_OPTS = { pageOk: (p) => PAGE.test(p) || p === 'player', afterOk: (k) => knownKey(k) };
 /** Une modification demandée par l'administrateur → nouvel enregistrement, ou une erreur en français. */
 export function changeAdds(prev, op, newId = '') {
   if (op?.op === 'deplacer') {

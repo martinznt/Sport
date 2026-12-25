@@ -21,6 +21,7 @@ import { exCaps, exMuscles, entryActivity, activeGoals, goalCaps, goalLabel } fr
 import { warmupFor, alternatives, replaceExercise } from './generator.js';
 import { plates, withFingerWarm } from './sports.js';
 import { loadOut, fmtLoad, fmtLoadText, loadStepKg } from './units.js';
+import { playerNotes } from './views-adds.js';
 import { hrSupported, hrConnect, hrConnected, hrNow, onHr } from './hr.js';
 import { celebrate } from './fx.js';
 import { figure } from './anim.js';
@@ -180,7 +181,7 @@ function draw(anim = false) {
     ${warm ? h`<div class="card flat row warmnote"><span class="grow small">On commence par ${p.warmAdded > 1 ? `${p.warmAdded} exercices` : 'un exercice'} d’échauffement.</span><button class="btn sm" data-act="pSkipWarm">Passer</button></div>` : ''}
     ${big && p.phase !== 'done' ? h`<p class="tiny muted center">Touche l’écran n’importe où pour valider</p>` : ''}
     <div class="bar"><i style="width:${pct}%"></i></div>${p.paused ? h`<div class="card flat center warn-b">⏸ En pause : le temps de pause n’est pas compté</div>` : ''}${p.phase === 'rest' ? vRest(p) : vSet(p)}
-    <div class="row wrapf center-row"><button class="btn" data-act="pPause">${p.paused ? '▶ Reprendre' : '⏸ Pause'}</button></div>${nextBar(p)}</div>`.s;
+    <div class="row wrapf center-row"><button class="btn" data-act="pPause">${p.paused ? '▶ Reprendre' : '⏸ Pause'}</button></div>${nextBar(p)}${playerNotes()}</div>`.s;
   tick(); duoHook?.('draw');
 }
 function stepper(k, value, unit, label) { return h`<div class="center"><div class="muted small">${label}</div><div class="stepper"><button data-act="pAdj" data-k="${k}" data-d="-1" aria-label="Moins">−</button><b>${value}<span class="small muted"> ${unit}</span></b><button data-act="pAdj" data-k="${k}" data-d="1" aria-label="Plus">+</button></div></div>`; }
