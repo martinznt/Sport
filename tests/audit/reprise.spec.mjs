@@ -183,11 +183,14 @@ test('A27 connexion lente : la dernière modification gagne sans effacer la sais
 });
 test.describe('avec le Service Worker', () => {
   test.use({ serviceWorkers: 'allow' });
-  test('A28 hors ligne : modification, rechargement et resynchronisation', async ({ page, context }) => {
+  test('A28 hors ligne : modification, rechargement et resynchronisation', async ({ page, context, audit, browserName }) => {
+    // WebKit piloté par Playwright refuse de recharger une page en mode « hors ligne » (« internal error »), avant même le
+    // Service Worker : là, c'est le serveur qui ne répond plus. Pour le site, la coupure est la même.
+    const couper = (oui) => { if (browserName !== 'webkit') return context.setOffline(oui); audit.srv.fail = oui ? () => 'drop' : null; };
     await manual(page, '8 squats', 'Avant hors ligne'); await synced(page); await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 15000 });
-    await context.setOffline(true); await page.fill('input[data-change=sName]', 'Après hors ligne'); await page.press('input[data-change=sName]', 'Tab'); await page.waitForTimeout(400);
+    await couper(true); await page.fill('input[data-change=sName]', 'Après hors ligne'); await page.press('input[data-change=sName]', 'Tab'); await page.waitForTimeout(400);
     await page.reload(); await page.waitForSelector('input[data-change=sName]'); await expect(page.locator('input[data-change=sName]')).toHaveValue('Après hors ligne');
-    await context.setOffline(false); await synced(page); await page.reload(); await loaded(page); await expect(page.locator('input[data-change=sName]')).toHaveValue('Après hors ligne');
+    await couper(false); await synced(page); await page.reload(); await loaded(page); await expect(page.locator('input[data-change=sName]')).toHaveValue('Après hors ligne');
   });
 });
 test('A29 un texte écrit par l’utilisateur s’affiche sans exécuter de HTML', async ({ page }) => {

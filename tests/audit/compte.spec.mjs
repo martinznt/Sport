@@ -70,6 +70,7 @@ test('R05 signalement de bug : trop court bloqué ; envoyé, il apparaît dans �
   expect(await page.locator('form[data-submit=bugSend] [name=description]:invalid').count(), 'description trop courte bloquée').toBe(1);
   await page.fill('form[data-submit=bugSend] [name=description]', 'Le bouton Enregistrer de la séance ne répond pas après un rechargement.');
   await page.click('form[data-submit=bugSend] button[type=submit]'); await toastSeen(page, /Signalement enregistré/); await synced(page);
+  await expect.poll(async () => (await audit.users.AuditAlice.get('/api/bugs/mine')).data.reports.length, { timeout: 8000 }).toBeGreaterThan(0);
   const mine = (await audit.users.AuditAlice.get('/api/bugs/mine')).data.reports;
   expect(mine).toHaveLength(1); expect(mine[0].description).toContain('Le bouton Enregistrer'); expect(mine[0].description, 'aucune donnée d’entraînement jointe').not.toContain('Nom secret de séance');
   await expect(page.locator('#main')).toContainText('Le bouton Enregistrer', { timeout: 8000 });

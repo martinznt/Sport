@@ -401,7 +401,7 @@ function partOptsSheet(part, block) {
     ${adv.notes.length ? h`${adv.notes.map((n) => h`<p class="small acc-t">↳ ${n}</p>`)}<button class="btn sm" data-act="partReorder" data-part="${part}" data-block="${block}">↕️ Mettre dans l’ordre conseillé</button>` : h`<p class="small muted">L’ordre de cette partie est déjà bon.</p>`}
     <span class="kicker">D’autres exercices qui vont bien ici</span>
     <div class="optlist">${opts.length ? opts.map((o) => h`<div class="optrow"><span class="grow"><b>${o.lib.emoji} ${o.lib.name}</b><small>Travaille : ${o.works.join(', ')}</small><small class="tip">💡 ${o.tips[0]}</small></span>
-      <button class="btn sm ic" data-act="libInfoOpt" data-id="${o.id}" aria-label="C’est quoi ?">ⓘ</button><button class="btn sm pri" data-act="partAdd" data-id="${o.id}" data-part="${part}" data-block="${block}">＋</button></div>`) : h`<p class="tiny muted">Rien de plus à proposer avec ton matériel.</p>`}</div>
+      <button class="btn sm ic" data-act="libInfoOpt" data-id="${o.id}" aria-label="C’est quoi ?">ⓘ</button><button class="btn sm pri" data-act="partAdd" data-id="${o.id}" data-part="${part}" data-block="${block}" aria-label="Ajouter cet élément">＋</button></div>`) : h`<p class="tiny muted">Rien de plus à proposer avec ton matériel.</p>`}</div>
     <button class="btn" data-act="closeSheet">Fermer</button></div>`, { wide: true });
 }
 ACT.partOpts = (el) => partOptsSheet(el.dataset.part, el.dataset.block);
@@ -843,7 +843,7 @@ function vSearch() {
   const classic = q ? classicSearch(q, { seances: S.seances.items, history: S.history, personal: S.personal, common: S.shared.common || [], goals: c.goals.map((g) => ({ ...g, label: goalLabel(g) })) }).filter(okEx) : [];
   const smart = q && S.search.smart ? smartSearch(q, c, { seances: S.seances.items }).map((g) => ({ ...g, results: g.results.filter(okEx) })) : [];
   const row = (r) => h`<button class="item pick" data-act="searchOpen" data-kind="${r.kind}" data-id="${r.id}"><div class="grow"><b>${r.label}</b><div class="tiny muted">${r.detail}</div></div></button>`;
-  return h`<form data-submit="search" class="row"><input type="search" name="q" value="${q}" placeholder="Ex. front lever, séances sans matériel, records de tirage…" aria-label="Rechercher" class="grow"><button class="btn pri" type="submit">🔎</button></form>
+  return h`<form data-submit="search" class="row"><input type="search" name="q" value="${q}" placeholder="Ex. front lever, séances sans matériel, records de tirage…" aria-label="Rechercher" class="grow"><button class="btn pri" type="submit" aria-label="Rechercher">🔎</button></form>
     <label class="chk"><input type="checkbox" data-change="searchSmart" ${S.search.smart ? 'checked' : ''}> Recherche intelligente (capacités, figures, muscles, matériel, styles)</label>
     ${q ? h`${smart.map((g) => h`<div class="card"><h3>${g.title}</h3><p class="tiny muted">${g.why}</p>${g.results.length ? g.results.slice(0, 15).map(row) : h`<p class="small muted">Aucun résultat.</p>`}</div>`)}
       <div class="card"><h3>Résultats texte (${classic.length})</h3>${classic.length ? classic.map(row) : h`<p class="small muted">Aucun résultat.</p>`}</div>` : h`<p class="muted small">Cherche dans tes séances, ton historique, tes exercices, tes objectifs, le catalogue et la bibliothèque commune.</p>`}`;

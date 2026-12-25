@@ -131,6 +131,7 @@ Tu reprends un de mes sites web. Je ne suis pas développeur : réponds en fran�
 - 2026-12-12 — S18 : Administration comme le Livre de recettes (6 réglages = 6 pages avec sommaire, carte par compte avec blocage d’accès, nouveau mot de passe et renommage, signalements et demandes ensemble, « Montrer », éditeur de page à glisser au doigt) (8.43.0).
 - 2026-12-11 — S17 : ergonomie complète (barre du bas pleine largeur, plus de blocs à dérouler, Administration en 6 rubriques, « Pour commencer », bulles « ? », « Trouver mon objectif », barre du bas réglable par les admins) ; analyse et sources : `docs/passation/ERGONOMIE_2026-12-11.md` (8.42.0).
 - 2026-12-24 — 8.67.0 (PR #69) : « Qui a accès à quoi », bouton ajouté par l'admin, mots expliqués, fonctions reprises de Recettes, dessins au trait, analyse (`docs/verification/ANALYSE_24_12.md`), « Propositions » (34 idées, 20 pour Sport). Tests : unitaires sans échec ; navigateur 62 fichiers, 59 verts du premier coup, 3 relancés verts après réparation.
+- 2026-12-25 — 8.67.1 : liens vers les tests dans « Mises en ligne », questionnaire à plusieurs réponses, défauts trouvés par l'audit de nuit réparés (boutons d'un seul signe sans nom, fenêtre d'un mot qui restait par-dessus la page suivante, jour du plan caché sous le panneau). Les deux audits de nuit deviennent rouges quand un essai échoue (avant, ils restaient verts).
 
 ## Vérification indépendante
 

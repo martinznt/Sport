@@ -6,11 +6,12 @@ import { S, ACT, api, render, accountToken, accountMatches } from './state.js';
 import { adminShows } from './admin-pages.js';
 
 const CI = { ok: ['✅', 'Tests réussis'], running: ['⏳', 'Tests en cours'], failed: ['❌', 'Tests échoués : ne pas mettre en ligne'], none: ['❔', 'Aucun test trouvé'] };
+const TEST = { ok: ['✅', 'Réussis'], running: ['⏳', 'En cours'], failed: ['❌', 'Échoués'], blocked: ['⚠️', 'Pas lancés par GitHub'], cancelled: ['❔', 'Arrêtés'] };
 const KIND = { publish: '🚀 Mise en ligne', rollback: '↩️ Annulation' };
 
 async function loadRelease() {
   const token = accountToken(), admin = S.admin;
-  try { const r = await api('GET', '/api/admin/release'); if (!accountMatches(token) || S.admin !== admin) return; admin.release = r; admin.releaseError = ''; }
+  try { const r = await api('GET', '/api/admin/release'); if (!accountMatches(token) || S.admin !== admin) return; admin.release = r; admin.releaseError = ''; followTests(r); }
   catch (e) { if (!accountMatches(token) || S.admin !== admin) return; admin.release = false; admin.releaseError = e.offline ? 'Connexion requise pour voir les versions.' : e.message; }
   if (adminShows('release')) render();
 }
@@ -24,6 +25,23 @@ function setupCard(repo) {
     <p class="tiny muted">La clé reste chez Cloudflare : elle n’est jamais envoyée aux téléphones ni affichée.</p></div>`;
 }
 
+/** « Tests » : un lien par test actuel. Sans la clé ou si GitHub ne répond pas : le lien vers la page des tests. */
+function testsCard(r) {
+  const list = r.tests || [];
+  return h`<div class="card flat stack" data-release-tests><b>Tests</b>
+    ${list.length ? h`<div class="setmenu">${list.map((t) => { const [ic, txt] = TEST[t.state] || TEST.cancelled; return h`<a class="setrow" href="${t.url}" target="_blank" rel="noopener" data-test-state="${t.state}"><span class="grow"><b>${t.pr ? `Demande n° ${t.pr}` : 'Dernière version fusionnée'}</b>${t.title ? h`<small>${t.title}</small>` : ''}<small>${ic} ${txt}${t.at ? ` · lancés le ${fmtDateTime(t.at)}` : ''}</small></span><span class="chev">›</span></a>`; })}</div>`
+      : h`<p class="small muted">${!r.configured ? 'Avec la clé, les tests en cours s’affichent ici.' : r.tests ? 'Aucun test récent.' : 'GitHub ne donne pas la liste pour le moment.'}</p>`}
+    ${list.some((t) => t.state === 'running') ? h`<p class="tiny muted">Cette page se met à jour toute seule pendant les tests.</p>` : ''}
+    ${list.some((t) => t.state === 'blocked') ? h`<p class="tiny muted">« Pas lancés » : GitHub n’a démarré aucun test, le plus souvent parce que sa limite gratuite est atteinte.</p>` : ''}
+    <a class="btn sm" href="https://github.com/${r.repo}/actions/workflows/tests.yml" target="_blank" rel="noopener" data-tests-all>Tous les tests sur GitHub</a></div>`;
+}
+/** Pendant des tests : relecture chaque minute, seulement si la page est affichée. */
+let again = 0;
+function followTests(r) {
+  clearTimeout(again); if (!r?.tests?.some((t) => t.state === 'running')) return;
+  again = setTimeout(() => { if (!document.querySelector('[data-release-tests]')) return; if (document.hidden || S.admin.releaseBusy) followTests(S.admin.release); else loadRelease(); }, 60000);
+}
+
 export function vRelease() {
   if (S.admin.release === undefined) { S.admin.release = null; loadRelease(); }
   const r = S.admin.release, busy = S.admin.releaseBusy;
@@ -32,10 +50,10 @@ export function vRelease() {
   if (r === null) return h`<section class="card stack">${head}${skeleton(2)}</section>`;
   if (!r) return h`<section class="card stack">${head}<p class="err small">${S.admin.releaseError || 'Lecture impossible.'}</p></section>`;
   const hist = r.history?.length ? h`<details class="how mini"><summary>Historique (${r.history.length})</summary><ul class="clean tight small">${r.history.map((e) => h`<li>${KIND[e.kind] || e.kind} · ${fmtDateTime(e.at)} · ${e.from} → <b>${e.to}</b>${e.by ? ` · ${e.by}` : ''}${e.kind === 'publish' && e.from ? h` <button class="btn sm ghost" data-act="releaseBackTo" data-id="${e.from}">Revenir à ${e.from}</button>` : ''}</li>`)}</ul></details>` : '';
-  if (!r.configured) return h`<section class="card stack" data-release>${head}${setupCard(r.repo)}${hist}</section>`;
+  if (!r.configured) return h`<section class="card stack" data-release>${head}${setupCard(r.repo)}${testsCard(r)}${hist}</section>`;
   const n = r.next, ci = n ? CI[n.ci] || CI.none : null;
   const gh = `https://github.com/${r.repo}`;
-  const links = h`<div class="row wrapf small" data-release-links><a href="${gh}/pulls" target="_blank" rel="noopener">🔗 Demandes à fusionner (GitHub)</a>${n ? h` · <a href="${gh}/compare/${r.live.sha}...${n.sha}" target="_blank" rel="noopener">🔗 Voir ces changements</a> · <a href="${gh}/commit/${n.sha}/checks" target="_blank" rel="noopener">🔗 Voir les tests</a>` : ''}</div>`;
+  const links = h`<div class="row wrapf small" data-release-links><a href="${gh}/pulls" target="_blank" rel="noopener">🔗 Demandes à fusionner (GitHub)</a>${n ? h` · <a href="${gh}/compare/${r.live.sha}...${n.sha}" target="_blank" rel="noopener">🔗 Voir ces changements</a> · <a href="${gh}/commit/${n.sha}/checks" target="_blank" rel="noopener">🔗 Tests de cette version</a>` : ''}</div>`;
   return h`<section class="card stack" data-release>${head}
     <div class="card flat"><b>En ligne maintenant</b><p class="small">Version ${r.live.short}${r.live.date ? ` · ${fmtDateTime(r.live.date)}` : ''}</p></div>
     ${n ? h`<div class="card flat stack" data-release-next><b>Nouvelle version prête : ${n.ahead} changement${n.ahead > 1 ? 's' : ''}</b>
@@ -44,6 +62,7 @@ export function vRelease() {
         <button class="btn pri" data-act="releasePublish" data-id="${n.sha}" ${n.ci !== 'ok' || busy ? 'disabled' : ''}>${busy === 'publish' ? 'Mise en ligne…' : '🚀 Mettre en ligne'}</button>
         ${n.ci !== 'ok' ? h`<p class="tiny muted">Le bouton s’active quand les tests sont réussis.</p>` : ''}</div>`
       : h`<p class="small muted" data-release-none>Aucune nouvelle version en attente : le site est à jour.</p>`}
+    ${testsCard(r)}
     ${links}
     ${r.canRollback ? h`<button class="btn" data-act="releaseRollback" ${busy ? 'disabled' : ''}>${busy === 'rollback' ? 'Annulation…' : `↩️ Annuler la dernière mise en ligne (revenir à ${r.rollbackTo})`}</button>` : ''}
     <p class="tiny muted">Après un choix, le vrai site change en quelques minutes (Cloudflare reconstruit la version).</p>

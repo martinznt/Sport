@@ -22,7 +22,7 @@ test('P01 pesée complète 72,5 kg et 15 % de gras, taille 178 cm : IMC 22,9, ma
 
 test('P02 valeurs impossibles refusées avec un message clair, rien n’est enregistré', async ({ page }) => {
   await setInterface(page); await go(page, 'profile/bMeasures', '[data-act=weighFull]');
-  for (const [field, value, message] of [['body_weight', '500', 'Poids entre 25 et 300 kg.'], ['masse_grasse', '95', 'Masse grasse entre 2 et 70 %.'], ['body_weight', '-3', 'Poids entre 25 et 300 kg.']]) {
+  for (const [field, value, message] of [['body_weight', '500', 'Poids entre 25 et 300 kg (55,1 et 661 lb).'], ['masse_grasse', '95', 'Masse grasse entre 2 et 70 %.'], ['body_weight', '-3', 'Poids entre 25 et 300 kg (55,1 et 661 lb).']]) {
     await page.click('[data-act=weighFull]'); await page.fill(`#sheet [name=${field}]`, value); await page.click('#sheet form[data-submit=bodySaveMany] button');
     await expect(page.locator('#toast')).toContainText(message); await page.evaluate(async () => (await import('/ui.js')).closeSheet());
   }

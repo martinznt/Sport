@@ -220,6 +220,8 @@ export async function pageAnomalies(p) {
     for (const el of main.querySelectorAll('button, a[href], input:not([type=hidden]), select, textarea, [role=button]')) {
       if (!visible(el)) continue; const r = el.getBoundingClientRect(); if (r.bottom <= 0 || r.top >= H || r.right <= 0 || r.left >= W) continue;
       const x = Math.min(W - 1, Math.max(0, r.left + r.width / 2)), y = Math.min(H - 1, Math.max(0, r.top + r.height / 2)), top = document.elementFromPoint(x, y);
+      // 25/12 : une ligne dont moins d'un point dépasse en bas de l'écran : le point visé tombait dans la ligne du dessus, pas dans la sienne.
+      if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
       if (!top || el.contains(top) || top.contains(el) || (el.labels && [...el.labels].some((l) => l.contains(top))) || el.closest('label')?.contains(top)) continue;
       if (top.closest('nav.tabs, header.top')) continue; // un défilement l'écarte
       // 8.61.0 : dans une zone à défilement (tableau du Plan du site…), un contrôle dont le centre est hors du cadre est

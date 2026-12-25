@@ -921,7 +921,8 @@ html[data-help=none] .help-bubble,html[data-help=none] .help-bubble-text{display
 
 /* Plan sur téléphone : la fiche choisie reste visible en bas de l'écran pendant qu'on parcourt la liste (comme dans le Livre de recettes).
    Collante dans sa zone : elle ne recouvre jamais les boutons du haut (Annuler, Zoom, Copier…). */
-@media (max-width:899px){.plan.has-sel .plan-panel{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));max-height:42vh;overflow:auto;background:var(--card);border-top:2px solid var(--accent);padding:12px 14px;z-index:5;box-shadow:0 -6px 18px rgba(0,0,0,.35)}}
+@media (max-width:899px){.plan.has-sel :is(.plan-row,.plan-enter,.plan-node,.plan-rub>summary){scroll-margin-block:130px calc(42vh + 80px)}/* jamais caché sous la barre du haut ni sous la fiche */
+ .plan.has-sel .plan-panel{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));max-height:42vh;overflow:auto;background:var(--card);border-top:2px solid var(--accent);padding:12px 14px;z-index:5;box-shadow:0 -6px 18px rgba(0,0,0,.35)}}
 [data-edit-quick] .grow{flex:1;min-width:0}
 
 /* Site admin : ✕ (ou ←) et ✏️ dans la barre du haut ; rien ne flotte sur la page. Le trait de couleur sous la barre rappelle le mode. */

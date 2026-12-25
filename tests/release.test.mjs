@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import worker from '../worker.js';
 import { Client, makeEnv, ok, done } from './helpers.mjs';
-import { ciState, releaseWatch } from '../server/release.js';
+import { ciState, currentTests, releaseWatch } from '../server/release.js';
 
 const s = (c) => c.repeat(40);
 const GH = { 'en-ligne': s('a'), main: s('c'), checks: { [s('c')]: 'success' }, patches: [], calls: 0 };
@@ -23,6 +23,8 @@ globalThis.fetch = async (url, init = {}) => {
       { sha: s('c'), parents: [{}, {}], commit: { message: 'Merge pull request #60', committer: { date: '2026-12-17T12:00:00Z' } } }] });
   }
   if ((m = u.match(/\/actions\/runs\?head_sha=(\w+)/))) { const c = GH.checks[m[1]]; return j({ workflow_runs: c ? [{ path: '.github/workflows/tests.yml', status: c === 'running' ? 'in_progress' : 'completed', conclusion: c === 'running' ? null : c }, { path: '.github/workflows/autre.yml', status: 'completed', conclusion: 'failure' }] : [] }); }
+  if (u.includes('/actions/workflows/tests.yml/runs')) return j({ workflow_runs: GH.runs || [] });
+  if ((m = u.match(/\/actions\/runs\/(\d+)\/jobs/))) return j({ jobs: [{ steps: GH.sansEtape?.includes(Number(m[1])) ? [] : [{ name: 'test' }] }] });
   if (u.endsWith('/git/refs/heads/en-ligne') && init.method === 'PATCH') { const b = JSON.parse(init.body); GH.patches.push(b); GH['en-ligne'] = b.sha; return j({ object: { sha: b.sha } }); }
   return j({ message: 'Not Found' }, 404);
 };
@@ -54,6 +56,16 @@ await ok('l’admin voit la version en ligne, la version prête, ses changements
   assert.equal(r.data.live.sha, s('a')); assert.equal(r.data.next.sha, s('c')); assert.equal(r.data.next.ci, 'ok'); assert.equal(r.data.next.ahead, 2);
   assert.deepEqual(r.data.next.changes.map((c) => c.title), ['Lot 8 : créer une séance en un seul bouton'], 'la fusion est écartée');
   assert.doesNotMatch(JSON.stringify(r.data), /jeton-de-test/); assert.equal(r.data.canRollback, false);
+});
+const run = (id, o = {}) => ({ id, path: '.github/workflows/tests.yml', status: 'completed', conclusion: 'success', head_branch: 'main', head_sha: s('c'), event: 'push', run_started_at: '2026-12-25T09:00:00Z', pull_requests: [], ...o });
+const pull = (n, sha = s('d')) => ({ event: 'pull_request', head_branch: 'x', head_sha: sha, display_title: `Demande ${n}`, pull_requests: [{ number: n, head: { sha }, base: { ref: 'main' } }] });
+await ok('tests actuels : le dernier de main et de chaque demande ouverte, avec son adresse exacte', () => {
+  const l = currentTests([run(10), run(12, { status: 'in_progress', conclusion: null }), run(11, pull(70)), run(9, { ...pull(70), conclusion: 'failure' }), run(8, { event: 'pull_request', head_branch: 'finie' }), run(20, { path: '.github/workflows/audit.yml' })], 'martinznt/Sport');
+  assert.deepEqual(l.map((t) => [t.pr, t.state, t.url]), [[0, 'running', 'https://github.com/martinznt/Sport/actions/runs/12'], [70, 'ok', 'https://github.com/martinznt/Sport/actions/runs/11']]);
+});
+await ok('page : « échoués » et « pas lancés par GitHub » ne se confondent pas', async () => {
+  GH.runs = [run(30, { conclusion: 'failure' }), run(31, { ...pull(71), conclusion: 'failure' })]; GH.sansEtape = [31];
+  assert.deepEqual((await A.get('/api/admin/release')).data.tests.map((t) => t.state), ['failed', 'blocked']); GH.runs = [];
 });
 await ok('rien n’est mis en ligne tant que l’admin n’a pas appuyé (aucune écriture sur GitHub)', async () => {
   assert.equal(GH.patches.length, 0); assert.equal(GH['en-ligne'], s('a'));

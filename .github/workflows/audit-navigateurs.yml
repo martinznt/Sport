@@ -1,7 +1,8 @@
 # audit-navigateurs — les tests principaux de l'audit sur les 3 moteurs de navigateur : Chromium (Chrome, Edge, Android),
 # Firefox, et WebKit (le moteur de Safari / iPhone). Firefox et WebKit ne sont pas installables dans l'environnement de Claude :
 # ils tournent ici, sur les serveurs gratuits de GitHub. Déclenché à la main et sur chaque demande de fusion.
-# Les résultats (rapport HTML, traces des échecs) restent sur GitHub (artefacts de l'exécution). Ne bloque rien : continue-on-error.
+# Les résultats (rapport HTML, traces des échecs) restent sur GitHub (artefacts de l'exécution). Un défaut trouvé met l'exécution en rouge
+# (25/12) sans arrêter les autres moteurs.
 name: audit-navigateurs
 on:
   # 18/12 : pas sur chaque demande de fusion (la suite tests/audit, ancienne, n'est pas encore à jour du rangement n° 2) :
@@ -20,7 +21,6 @@ jobs:
   moteurs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    continue-on-error: true
     strategy:
       fail-fast: false
       matrix:
