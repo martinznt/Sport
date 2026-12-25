@@ -86,6 +86,8 @@ ACT.mvReplay = (el) => {
 };
 
 /* ───────── Cartes du carnet : S02 blocs qui disparaissent, S04 endurance des doigts, S05 deux essais ───────── */
+const endBaseOn = () => !!(item('config', 'sports') || {}).endBase;
+CHG.endBase = (el) => { putItem('config', 'sports', { ...(item('config', 'sports') || {}), endBase: !!el.checked }); toast(el.checked ? 'Ton test sera rappelé dans tes séances d’endurance des doigts.' : 'Rappel du test retiré.'); render(); };
 export function climbExtraCards() {
   const list = urgentProjects(itemsOf('project'), Date.now(), fallbackDays()).filter((x) => x.left != null).slice(0, 5), tests = itemsOf('fingertest'), due = retestDue(tests);
   return h`${list.length ? h`<section class="card stack" id="urgent"><h3 style="margin:0">⏳ Mes blocs, avant qu’ils disparaissent</h3>
@@ -93,6 +95,7 @@ export function climbExtraCards() {
     <section class="card stack" id="enduro"><h3 style="margin:0">🔥 Endurance des doigts</h3>
       <p class="tiny muted">${tests.length ? enduranceAdvice(tests.map((t) => ({ date: t.date, endKg: t.endKg, cycles: t.cycles }))) : 'Un test de 4 minutes : 7 secondes de serrage, 3 de repos. L’app garde la force de la fin, celle qui dure.'}</p>
       ${due === 'oui' ? h`<p class="small warn-t">Ça fait plus de 8 semaines : tu peux refaire le test.</p>` : ''}
+      ${tests.length ? h`<label class="chk"><input type="checkbox" data-change="endBase" ${endBaseOn() ? 'checked' : ''}> Rappeler mon test dans mes séances d’endurance des doigts <span class="tiny muted">(un repère écrit sur l’exercice, rien n’est changé d’office)</span></label>` : ''}
       <button class="btn" data-act="endoOpen">Faire le test</button></section>
     <section class="card stack" id="duo"><h3 style="margin:0">🎬 Deux essais côte à côte</h3>
       <p class="tiny muted">Choisis deux vidéos du même bloc. Elles restent sur ton téléphone : rien n’est envoyé.</p><button class="btn" data-act="duoOpen">Comparer deux essais</button></section>`;

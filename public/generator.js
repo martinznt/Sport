@@ -9,6 +9,7 @@
 // Aucune performance n'est inventée ; chaque choix important est expliqué (faits / inférences / manques / exclusions).
 // Pur JavaScript, sans DOM.
 
+import { applyEnduranceTest } from './endbase.js';
 import { recentKeys, recentScore } from './variety.js';
 import { normalizeEx, normalizeSession, uid, exKey, clamp } from './shared.js';
 import { LIBRARY, byId, FOCUS } from './library.js';
@@ -491,6 +492,7 @@ export function generateFromPlan(plan, ctx) {
   for (const d of plan.distribution) { const st = capacityState(d.capId, ctx); for (const m of st.missing.slice(0, 1)) missing.push(`${d.label} : ${m}`); }
   const now = ctx.now || Date.now();
   const name = plan.goalLabel ? `${plan.goalLabel} — ${plan.minutes} min` : `${plan.activityLabel} — ${plan.light ? 'séance légère' : plan.mode === 'strengths' ? 'points forts' : 'axes de progrès'} ${plan.minutes} min`;
+  exercises = applyEnduranceTest(exercises, ctx.fingertests || [], !!ctx.config?.sports?.endBase, ctx.settings).exercises; // S04 : seulement si la personne l'a choisi
   const session = normalizeSession({
     id: uid(), name, emoji: ACTIVITIES[plan.activityId]?.emoji || ctx.activities[plan.activityId]?.emoji || '🎯', goal: plan.goalId ? 'goal' : plan.mode, source: 'generated',
     durationMin: sessionMinutes({ exercises }), objectives: [plan.intentionText], activity: plan.activityId, sports: (plan.parts || []).map((p) => p.activity).filter((a) => a && a !== plan.activityId), intentions: plan.intentions,
