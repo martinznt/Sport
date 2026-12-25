@@ -274,7 +274,7 @@ function vPerfs() {
     ${rem.length ? h`<div class="card flat"><h3>📏 À mesurer pour tes objectifs</h3><p class="tiny muted">Pour savoir où tu en es de tes objectifs chiffrés.</p>${rem.map((t) => h`<div class="item"><div class="grow"><b class="small">${t.label}</b><div class="tiny muted">${t.unknown ? 'tu ne sais pas encore' : t.age != null ? `il y a ${t.age} j` : 'jamais mesuré'} · pour ${t.why}</div>${t.test ? h`<details class="how mini"><summary>Comment faire le test ?</summary><p class="tiny">${t.test}</p></details>` : ''}</div><button class="btn sm pri" data-act="perfAdd" data-id="${t.metricId}">Noter</button></div>`)}</div>` : ''}
     ${own.length ? h`<div class="card"><h3>📐 Mes mesures personnalisées</h3><p class="tiny muted">Celles que tu as créées. Touche ✎ pour changer leur nom, leur unité ou ce qu’elles montrent.</p>${own.map((m) => h`<div class="item"><div class="grow"><b>${m.label}</b><div class="tiny muted">${m.unit || 'sans unité'} · ${m.activityId ? activityLabel(m.activityId, c) : 'tous sports'} · ${(m.caps || []).map((x) => capL(x.id)).join(', ') || 'suivi seulement'}</div></div><button class="btn sm pri" data-act="perfAdd" data-id="${m.id}">Noter</button><button class="btn sm ic" data-act="metricEdit" data-id="${m.id}" aria-label="Modifier ${m.label}">✎</button></div>`)}</div>` : ''}
     ${groups.size ? [...groups.entries()].map(([mid, list]) => { const m = c.metrics[mid] || { label: mid, unit: '' }; const t = metricTrend(mid, c); const pts = list.filter((p) => !p.unknown && p.value != null).sort((a, b) => a.date - b.date).map((p) => ({ v: p.value })); return h`<div class="card"><div class="row between"><h3>${m.label}</h3><button class="btn sm" data-act="perfAdd" data-id="${mid}" aria-label="Ajouter une performance">＋</button></div>
-      ${m.tiers ? h`<p class="tiny muted">${metricTierText(m)}</p>` : ''}${t ? h`<p class="small">${t.dir > 0 ? '📈' : t.dir < 0 ? '📉' : '➖'} ${t.text}</p>` : ''}${pts.length >= 2 ? lineChart(pts, m.unit) : ''}
+      ${m.tiers ? h`<p class="tiny muted">${metricTierText(m)}</p>` : ''}${t ? h`<p class="small">${t.dir > 0 ? '📈' : t.dir < 0 ? '📉' : '➖'} ${t.text}</p>` : ''}${pts.length >= 2 ? h`<details class="how mini" data-detail="courbe-mesure"><summary>📈 Voir la courbe</summary>${lineChart(pts, m.unit)}</details>` : ''}
       ${list.slice(0, 8).map((p) => h`<div class="item"><div class="grow"><b>${perfText(p, c)}</b> ${tag(({ measured: 'mesuré', declared: 'déclaré', imported: 'importé', session: 'relevé en séance' })[p.source] || p.source, SOURCE_TAG[({ measured: 'mesuré', declared: 'déclaré' })[p.source]] || '')}${p.styles?.length ? h`<div class="tiny muted">${p.styles.map((s) => c.styles[s]?.label || s).join(', ')}</div>` : ''}<div class="tiny muted">${fmtDay(p.date)}${p.note ? ' · ' + p.note : ''}</div></div><button class="btn sm ic" data-act="perfEdit" data-id="${p.id}" aria-label="Modifier">✎</button><button class="btn danger sm ic" data-act="perfDel" data-id="${p.id}" aria-label="Supprimer">✕</button></div>`)}</div>`; })
       : empty(`Aucun résultat noté pour l’instant. Touche « ＋ Noter un résultat » en haut (tractions max, ${bothUnits('5 km', S.settings)}, suspension…) ou fais les tests guidés de ton bilan physique.`)}`;
 }
@@ -397,7 +397,7 @@ function vGoals() {
     ${goalsPicker()}
     ${doneGoals(c.goals).length || doneProjects().length ? doneList(c.goals, 5) : ''}
     ${nArch ? menuList([['goalFilter', 'archived', '🗄️', `Objectifs archivés (${nArch})`, 'Mis de côté, gardés dans l’historique']]) : ''}
-    <div class="card flat"><h3>Figures proposées</h3><div class="chips">${Object.entries(SKILLS).map(([id, s]) => chip(false, `${s.emoji} ${s.label}`, `data-act="goalNewSkill" data-id="${id}"`))}</div></div>`;
+    <div class="card flat"><details class="how" data-detail="figures"><summary><b>Figures proposées</b> · choisir une figure à viser</summary><div class="chips">${Object.entries(SKILLS).map(([id, s]) => chip(false, `${s.emoji} ${s.label}`, `data-act="goalNewSkill" data-id="${id}"`))}</div></details></div>`;
 }
 /** Objectifs réussis, datés (aussi affichés dans Progrès). */
 export function doneList(goals, max = 0) {
@@ -434,7 +434,7 @@ function vBodyHub() {
 function weightCard() {
   const weights = ctx().perfs.filter((p) => p.metricId === 'body_weight' && Number.isFinite(p.value)).sort((x, y) => x.date - y.date);
   return h`<section class="card"><div class="row between" data-choice-group="weight"><h3>⚖️ Mon poids</h3><button class="btn sm pri" data-act="weighIn">＋ Pesée</button></div>
-      ${weights.length >= 2 ? lineChart(weights.slice(-30).map((p) => ({ v: qtyOut(p.value, 'kg', S.settings).v, t: p.date })), qtyOut(0, 'kg', S.settings).u) : ''}
+      ${weights.length >= 2 ? h`<details class="how mini" data-detail="courbe-poids"><summary>📈 Voir la courbe</summary>${lineChart(weights.slice(-30).map((p) => ({ v: qtyOut(p.value, 'kg', S.settings).v, t: p.date })), qtyOut(0, 'kg', S.settings).u)}</details>` : ''}
       ${weights.length ? h`<p class="small">Dernière pesée : <b>${fmtQty(weights.at(-1).value, 'kg', S.settings)}</b> (${fmtDay(weights.at(-1).date)})${weights.length >= 2 ? h` · ${(() => { const d = Math.round((weights.at(-1).value - weights[0].value) * 10) / 10; return d > 0 ? `+${fmtQty(d, 'kg', S.settings)}` : fmtQty(d, 'kg', S.settings); })()} depuis le ${fmtDay(weights[0].date)}` : ''}</p>` : h`<p class="small muted">Note ton poids de temps en temps (même heure, même conditions) pour voir la tendance.</p>`}</section>`;
 }
 /** Composition et mensurations : dernières valeurs, évolution, indices calculés (avec leurs limites), saisie en une fois. */
@@ -513,8 +513,9 @@ SUBMIT.weighSave = (f) => { const typed = Number(String(new FormData(f).get('kg'
 /* ═════════ Objectifs du moment (plusieurs) et objectif écrit, analysé par l'assistant ═════════ */
 function goalsPicker() {
   const cur = item('config', 'main')?.goals || (item('config', 'main')?.goal ? [item('config', 'main').goal] : []);
-  return h`<section class="card"><h3>Ce que je veux en ce moment${tip('envies', 'mes envies')}</h3><p class="tiny muted"><em>Tes envies générales : coche-en autant que tu veux, elles orientent les séances proposées.</em></p><div class="chips">${GOALS.map(([k, l]) => chip(cur.includes(k), l, `data-act="goalsToggle" data-id="${k}"`))}</div>
-    <button class="btn" data-act="goalWrite">✍️ Écrire mon objectif avec mes mots</button></section>`;
+  // Simple d'abord : les envies générales se choisissent à la demande (une ligne de résumé, rien à remplir d'avance).
+  return h`<section class="card"><details class="how" data-detail="envies"${cur.length ? ' open' : ''}><summary><b>Ce que je veux en ce moment</b>${cur.length ? ` · ${cur.length} choisie${cur.length > 1 ? 's' : ''}` : ' · facultatif'}</summary><p class="tiny muted"><em>Tes envies générales : coche-en autant que tu veux, elles orientent les séances proposées.</em>${tip('envies', 'mes envies')}</p><div class="chips">${GOALS.map(([k, l]) => chip(cur.includes(k), l, `data-act="goalsToggle" data-id="${k}"`))}</div>
+    <button class="btn" data-act="goalWrite">✍️ Écrire mon objectif avec mes mots</button></details></section>`;
 }
 ACT.goalsToggle = (el) => {
   const m = item('config', 'main') || {}, cur = new Set(m.goals || (m.goal ? [m.goal] : [])), k = el.dataset.id;

@@ -27,7 +27,8 @@ const checkPage = async (page, label) => {
   assert.deepEqual(r.loose, [], `${label} : choix hors groupe`);
   for (const [g, n] of r.groups) assert.ok(n <= 7, `${label} › ${g} : ${n} choix visibles`);
 };
-const PROGRESS = [['Mon suivi', ['progSub/journal', 'progSub/records', 'baOpen', 'photosOpen']], ['Comprendre', ['progSub/bilan', 'progSub/analyse']],
+// S23 (suite) : Journal, Records, Bilan et Analyse sont dans le menu de Profil ; ici il ne reste que le suivi propre et « Me motiver ».
+const PROGRESS = [['Mon suivi', ['baOpen', 'photosOpen']],
   ['Me motiver', ['progSub/annee', 'seasonOpen', 'letterOpen', 'yearOpen', 'reportOpen']]];
 const LIBRARY = [['Mes séances', ['seances', 'phases', 'gym']], ['Trouver une séance', ['catalog', 'common', 'search']], ['Exercices et étirements', ['exercises', 'stretch']]];
 
@@ -50,7 +51,7 @@ try {
     });
   }
   await step('Progrès › Mon analyse : « Pourquoi ces conseils » est dedans', async () => {
-    await page.click('#main [data-act=progSub][data-id=analyse]'); await page.waitForSelector('#main [data-act=profSub][data-id=understand]');
+    await page.click('nav.tabs [data-id=profile]'); await page.click('#main [data-act=profSub][data-id=analyse]'); await page.waitForSelector('#main [data-act=profSub][data-id=understand]');
   });
   await step('H-14 : #/progress ouvre toujours Mon entraînement (S23), même après une sous-page', async () => {
     await goTo('#/progress/records', '#main .subhead');

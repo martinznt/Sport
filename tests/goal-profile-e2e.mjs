@@ -29,7 +29,7 @@ p.on('request',(request)=>{const path=new URL(request.url()).pathname;if(path===
 let count=0;
 const step=async(name,fn)=>{await fn();count++;console.log('  ✓',name);};
 const login=async(name)=>{if(await p.locator('[data-act=authPick][data-id=login]').count())await p.click('[data-act=authPick][data-id=login]');await p.waitForSelector('form[data-submit=login]');await p.fill('[name=username]',name);await p.fill('[name=password]','motdepasse1');await p.click('form[data-submit=login] button[type=submit]');await p.waitForSelector('nav.tabs');await p.waitForFunction(async()=>(await import('/views-setup.js')).mainConfig().setupDone);};
-const openGoal=async()=>{await p.evaluate(()=>location.hash='#/profile/goals');await p.waitForSelector('[data-act=goalWrite]');await p.locator('[data-act=goalWrite]').first().click();await p.waitForSelector('[data-submit=goalAi]');};
+const openGoal=async()=>{await p.evaluate(()=>location.hash='#/profile/goals');await p.waitForSelector('[data-detail=envies] summary');if(!(await p.locator('[data-detail=envies]').evaluate((e)=>e.open)))await p.click('[data-detail=envies] summary');await p.locator('[data-act=goalWrite]').first().click();await p.waitForSelector('[data-submit=goalAi]');};
 const submit=async()=>{await p.fill('[data-submit=goalAi] [name=text]','Me renforcer pour grimper');await p.click('[data-submit=goalAi] button[type=submit]');};
 const resetQuota=async()=>env.DB.prepare("DELETE FROM system_state WHERE key LIKE 'ai:gemini-minute:%' OR key LIKE 'ai:gemini-input:%' OR key LIKE 'rl:ai-%'").run();
 const proof={status:'ok',basis:'request',sources:['request','app/model']};

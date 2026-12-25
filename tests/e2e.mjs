@@ -8,6 +8,9 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { startServer, makeEnv } from './server.mjs';
 import worker from '../worker.js';
+// S23 (suite) : « Ce que je veux en ce moment » est replié tant qu'aucune envie n'est choisie.
+const envies = async (P) => { if (!(await P.locator('[data-detail=envies]').evaluate((e) => e.open))) await P.click('[data-detail=envies] summary'); await P.waitForTimeout(100); };
+
 const require = createRequire(import.meta.url);
 let chromium;
 try { ({ chromium } = require('playwright')); } catch { ({ chromium } = require('/opt/node22/lib/node_modules/playwright')); }
@@ -289,7 +292,7 @@ await step('mon corps et mes objectifs : profil corporel, objectifs multiples, o
   await a.sub('profSub', 'body'); await a.sub('profSub', 'bForm');
   await a.click('[data-act=bodySet][data-k=breath][data-v=souvent]'); await a.sub('profSub', 'body'); await A.waitForSelector('text=vite essoufflé');
   await a.sub('profSub', 'bMeasures'); await a.click('[data-act=weighIn]'); await A.fill('#sheet input[name=kg]', '71.5'); await a.click('#sheet button[type=submit]'); await A.waitForSelector('text=71,5 kg'); // 16/12 lot 1 (C-04) : virgule française, comme le reste du site
-  await a.sub('profSub', 'goals'); await a.click('[data-act=goalsToggle][data-id=poids]'); await a.click('[data-act=goalsToggle][data-id=climb]');
+  await a.sub('profSub', 'goals'); await envies(A); await a.click('[data-act=goalsToggle][data-id=poids]'); await envies(A); await a.click('[data-act=goalsToggle][data-id=climb]');
   await A.waitForSelector('[data-act=goalsToggle][data-id=poids].on');
   await a.click('[data-act=goalWrite]'); await A.fill('#sheet textarea[name=text]', 'Courir 10 km sans m’arrêter'); await a.click('#sheet button[type=submit]');
   await A.waitForSelector('#sheet form[data-submit=goalFicheSave]', { timeout: 15000 }); assert.match(await a.text('#sheet'), /Endurance/i);
@@ -298,10 +301,10 @@ await step('mon corps et mes objectifs : profil corporel, objectifs multiples, o
   await a.click('#sheet form[data-submit=goalFicheSave] button[type=submit]'); await A.waitForSelector('text=Courir 10 km sans m’arrêter (modifié)');
   await poll(async () => { const it = (await a.api('GET', '/api/items?since=0')).data.items; return it.some((i) => i.c === 'config' && i.id === 'body' && i.d.age === 34 && i.d.breath === 'souvent') && it.some((i) => i.c === 'config' && i.id === 'main' && (i.d.goals || []).includes('poids')); }, 12000, 'profil corporel et objectifs sur le serveur');
   await a.sub('profSub', 'body'); await a.sub('profSub', 'bForm'); await a.click('[data-act=bodySet][data-k=breath][data-v=souvent]'); // on remet comme avant pour la suite
-  await a.sub('profSub', 'goals'); await a.click('[data-act=goalsToggle][data-id=poids]');
+  await a.sub('profSub', 'goals'); await envies(A); await a.click('[data-act=goalsToggle][data-id=poids]');
 });
 await step('objectif complexe : front lever (arbre, blocages, chemins)', async () => {
-  await a.sub('profSub', 'goals'); await a.click('[data-act=goalNewSkill][data-id=front_lever]');
+  await a.sub('profSub', 'goals'); await a.click('[data-detail=figures] summary'); await a.click('[data-act=goalNewSkill][data-id=front_lever]');
   await A.waitForSelector('text=Capacités requises');
   await a.click('details.setsec[data-id=tree] > summary'); await A.waitForSelector('ol.tree');
   await a.click('details.setsec[data-id=blockers] > summary'); await A.waitForSelector('text=Qu’est-ce qui me bloque');
@@ -809,7 +812,7 @@ await step('8.28 : « L’essentiel » puis ⚡ Proposer ma séance ; envies →
   await a.click('[data-act=cpQuick]'); await A.waitForSelector('#cpresult'); assert.match(await a.text('.steps b'), /Étape 4\/6/);
   await a.click('[data-act=cpQuickGo]'); await A.waitForSelector('#cpresult [data-act=cpSave]'); assert.match(await a.text('.steps b'), /Étape 6\/6/);
   // Envies → tests utiles ; bilan guidé : un test, une valeur, enregistrée comme mesurée.
-  await a.tab('profile'); await a.sub('profSub', 'goals'); await a.click('[data-act=goalsToggle][data-id=force]');
+  await a.tab('profile'); await a.sub('profSub', 'goals'); await envies(A); await a.click('[data-act=goalsToggle][data-id=force]');
   await a.sub('profSub', 'bilan'); await A.waitForSelector('[data-act=bilanRun]');
   const bt = await a.text('#main'); assert.match(bt, /Devenir plus fort[\s\S]*Pour savoir : ta poussée/); assert.match(bt, /Pour savoir : ton tirage/); assert.doesNotMatch(bt, /il y a -\d/, 'jamais d’âge négatif');
   await a.click('[data-act=bilanRun]'); await A.waitForSelector('#sheet #bilanVal'); assert.match(await a.text('#sheet'), /Comment faire/);
@@ -817,7 +820,7 @@ await step('8.28 : « L’essentiel » puis ⚡ Proposer ma séance ; envies →
   await A.fill('#sheet #bilanVal', '9'); await a.click('#sheet [data-act=bilanSave]'); await A.waitForSelector('#sheet [data-act=bilanStop]'); await a.click('#sheet [data-act=bilanStop]');
   await A.waitForFunction((l) => [...document.querySelectorAll('#main .item')].some((x) => x.textContent.includes(l) && /mesuré/.test(x.textContent)), label);
   assert.match(await a.text('#main'), /Objectifs précis possibles/);
-  await a.sub('profSub', 'goals'); await a.click('[data-act=goalsToggle][data-id=force]'); // on revient à « aucune envie » pour la suite du parcours
+  await a.sub('profSub', 'goals'); await envies(A); await a.click('[data-act=goalsToggle][data-id=force]'); // on revient à « aucune envie » pour la suite du parcours
 });
 await step('V1 : séance structurée (bloc → pause → voie), but ponctuel, propositions expliquées, amélioration appliquée, génération, séance faite, journal', async () => {
   const goalsN = async () => (await a.api('GET', '/api/items?since=0')).data.items.filter((i) => i.c === 'goal' && !i.deleted).length;
@@ -867,7 +870,7 @@ await step('V1 : séance structurée (bloc → pause → voie), but ponctuel, pr
   }
   await a.click('#player [data-act=qDiff][data-v="3"]'); await a.click('#player [data-act=pSave]'); await A.waitForSelector('#player:not(.open)', { state: 'attached' });
   await poll(async () => (await a.api('GET', '/api/history')).data.history.some((x) => x.sessionName === name), 12000, 'séance structurée dans l’historique du serveur');
-  await a.tab('profile'); await a.sub('profSub', 'training'); await a.sub('progSub', 'journal'); await a.click('[data-act=jFilter][data-id=session]'); await A.waitForSelector(`#main :text("${name}")`);
+  await a.tab('profile'); await a.sub('profSub', 'journal'); await a.click('[data-act=jFilter][data-id=session]'); await A.waitForSelector(`#main :text("${name}")`);
 });
 await step('publication dans la bibliothèque commune (données personnelles retirées)', async () => {
   await a.tab('library'); await a.sub('libSub', 'seances'); await A.locator('.card:has-text("Tirage maison") [data-act=openSeance]').click(); await A.waitForSelector('[data-act=sPublish]', { state: 'attached' });
@@ -1222,7 +1225,7 @@ await step('modifications hors ligne (séance, performance, note), fermeture pui
   await a.click('[data-act=newChoose]'); await a.click('#sheet [data-act=newSeance]'); await A.waitForSelector('input[data-change=sName]'); await A.fill('input[data-change=sName]', 'Créée hors ligne'); await A.press('input[data-change=sName]', 'Tab');
   await a.tab('profile'); await a.sub('profSub', 'perfs'); await a.click('[data-act=perfAdd]');
   await pickSel(A, '#sheet select[name=metricId]', 'max_pompes'); await A.waitForSelector('#sheet input[name=value]'); await A.fill('#sheet input[name=value]', '25'); await a.click('#sheet button[type=submit]');
-  await a.tab('profile'); await a.sub('profSub', 'training'); await a.sub('progSub', 'journal'); await A.fill('form[data-submit=jnote] textarea', 'Note écrite hors ligne'); await a.click('form[data-submit=jnote] button');
+  await a.tab('profile'); await a.sub('profSub', 'journal'); await A.fill('form[data-submit=jnote] textarea', 'Note écrite hors ligne'); await a.click('form[data-submit=jnote] button');
   await A.waitForSelector('.syncbadge.offline');
   // Brouillon de structure (créateur, étape 4) : gardé hors ligne, même après rechargement.
   await cpFresh(); await cpTo(3); await A.waitForSelector('.cpart'); const nPh = await a.count('.cpart');
@@ -1406,7 +1409,7 @@ await step('8.30 : forme du jour (check-in), mon parcours (saison, lettre scell�
   await g.click('#sheet [data-act=ciPick][data-k=sleep][data-v="8"]'); await g.click('#sheet [data-act=ciPick][data-k=energy][data-v="4"]'); await g.click('#sheet form[data-submit=checkinSave] button.pri');
   await G.waitForSelector('#sheet.open', { state: 'detached' }).catch(() => {});
   assert.equal(await G.evaluate(async () => (await import('/state.js')).itemsOf('wellness').length), 1, 'check-in enregistré');
-  await g.tab('profile'); await g.sub('profSub', 'training'); await G.waitForSelector('#main [data-act=seasonOpen]'); await g.noOverflow('progrès + mon parcours');
+  await g.tab('profile'); await g.sub('profSub', 'training'); await g.click('#main [data-progress-group="Me motiver"] summary'); await G.waitForSelector('#main [data-act=seasonOpen]'); await g.noOverflow('progrès + mon parcours');
   await g.click('#main [data-act=seasonOpen]'); await g.click('#sheet [data-act=seasonGo]'); assert.equal(await G.evaluate(async () => (await import('/state.js')).itemsOf('season').length), 1);
   await g.click('#main [data-act=letterOpen]'); await G.fill('#sheet textarea[name=text]', 'Salut moi <b>du futur</b>'); await g.click('#sheet form[data-submit=letterSave] button.pri');
   await G.waitForSelector('#sheet [data-act=letterRead]'); await g.click('#sheet [data-act=letterRead]'); assert.match(await g.text('#sheet'), /Lettre scellée/, 'pas lisible avant la date');

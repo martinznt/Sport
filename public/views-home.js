@@ -78,8 +78,10 @@ function simpleHome() {
   // Une seule carte à la fois : la bienvenue, sinon la petite question (elle complète le profil d'un toucher), sinon le
   // rappel « profil incomplet », puis les premiers pas. Les autres restent dans « Tout l’accueil ».
   const welcome = item('config', 'main')?.setupLater ? '' : setupCard();
+  // Personne nouvelle (aucune séance faite) : « Créer une séance » passe avant « Ma prochaine séance », visible sans défiler.
+  const neuf = !ctx().history.length;
   const begin = welcome || questionCard() || setupCard() || startCard(setupDone());
-  return h`${B('hero', hero())}${B('now', String(now).trim() ? now : '')}${B('next', nextCard(date))}${blockHidden('home', 'create') ? '' : creationChoices(activeProgram()?.id)}${B('shortcuts', shortcutsCard())}${B('begin', begin)}${B('install', installCard())}`;
+  return h`${B('hero', hero())}${B('now', String(now).trim() ? now : '')}${neuf ? '' : B('next', nextCard(date))}${blockHidden('home', 'create') ? '' : creationChoices(activeProgram()?.id)}${neuf ? B('next', nextCard(date)) : ''}${B('shortcuts', shortcutsCard())}${B('begin', begin)}${B('install', installCard())}`;
 }
 /** « Ma prochaine séance » : la première chose prévue aujourd'hui (ou le programme), le reste est dans le Planning. */
 function nextCard(date) {
