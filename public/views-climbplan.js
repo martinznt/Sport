@@ -2,7 +2,7 @@ import { comparisonView, advancedUI } from './views-experience.js';
 import { bothUnits } from './units.js';
 import { tip } from './tips.js';
 import { checkCard } from './views-check.js';
-import { proposable } from './sportprefs.js';
+import { proposable, shownSport } from './sportprefs.js';
 import { sessionFromHistory } from './live.js';
 // views-climbplan.js — « Structurer ma séance d'escalade » : par objectif de fin de séance, ou partie par partie.
 import { h, raw, chip, chipGroups, openSheet, closeSheet, toast, ask, askText, seg, goHint, whenReleased } from './ui.js';
@@ -201,6 +201,8 @@ function sysSelect(kind) {
  * Structure d'abord (phases, verrous), puis propositions expliquées, améliorations au choix, et génération
  * seulement après la validation finale. */
 const STEPS = [['base', 'L’essentiel'], ['why', 'Tes objectifs'], ['structure', 'Ta structure'], ['content', 'Propositions par phase'], ['improve', 'Améliorations'], ['validate', 'Structure finale']];
+/* S4-2 : au plus 7 choix par groupe (même règle que l'étape 1). */
+const chunks = (list, n = 7) => { const out = []; for (let i = 0; i < list.length; i += n) out.push(list.slice(i, i + n)); return out; };
 const SI = { base: 1, why: 2, structure: 3, content: 4, improve: 5, validate: 6 };
 const NSTEPS = STEPS.length;
 /** Ce que fait chaque étape, en une phrase (affichée en haut de l'étape). */
@@ -244,7 +246,7 @@ ACT.cpExMode = (el) => { const c = CP(), free = el.dataset.id === 'free'; c.help
 /** Bas de chaque étape : les mêmes choix, en court, pour revenir sur une décision sans revenir en arrière. */
 function chooseBar() {
   const ch = chooseOf();
-  return h`<div class="choosebar"><span class="tiny muted">Je choisis moi-même :</span><div class="chips">${Object.entries(CHOOSE).map(([k, [ic, l]]) => chip(!!ch[k], `${ic} ${l}`, `data-act="cpChooseChip" data-id="${k}"`))}</div></div>`;
+  return h`<div class="choosebar" data-choice-group="je-choisis"><span class="tiny muted">Je choisis moi-même :</span><div class="chips">${Object.entries(CHOOSE).map(([k, [ic, l]]) => chip(!!ch[k], `${ic} ${l}`, `data-act="cpChooseChip" data-id="${k}"`))}</div></div>`;
 }
 function setChoice(k, on) {
   const c = CP(), ch = chooseOf(c); if (!CHOOSE[k]) return;
@@ -406,19 +408,19 @@ function vWhy() {
     detail = h`<div class="setmenu">${Object.entries(AIMS).map(([k, [ic, t, d]]) => h`<button class="setrow" data-act="cpSurAim" data-id="${k}"><span class="sic">${ic}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">${(c.surAim || 'any') === k ? '✓' : ''}</span></button>`)}</div>`;
   }
   const one = aim !== 'goals' && aim !== 'none' && sportsOf(c).length > 1 ? h`<p class="tiny warn-t">Ce mode construit la séance sur ton sport principal (${sportLabel(c.sport)}) seulement.</p>` : '';
-  return h`${goHint('🎯 Ici, c’est pour cette séance. Tes objectifs sur plusieurs semaines sont dans', 'Profil › Objectifs', 'profile/goals')}${aim === 'goals' ? h`${aimsCard()}${addCard()}` : h`<div class="card flat stack"><div class="row between wrapf"><span class="small">Mode choisi : <b>${AIM_NAME[aim]}</b>${(c.aims || []).length ? ' · tes objectifs classés sont gardés' : ''}</span><button class="btn sm" data-act="cpAim" data-id="goals">‹ Mes objectifs classés</button></div>${one}</div>${detail}`}
+  return h`<div data-choice-group="aide">${goHint('🎯 Ici, c’est pour cette séance. Tes objectifs sur plusieurs semaines sont dans', 'Profil › Objectifs', 'profile/goals')}</div>${aim === 'goals' ? h`${aimsCard()}${addCard()}` : h`<div class="card flat stack" data-choice-group="mode"><div class="row between wrapf"><span class="small">Mode choisi : <b>${AIM_NAME[aim]}</b>${(c.aims || []).length ? ' · tes objectifs classés sont gardés' : ''}</span><button class="btn sm" data-act="cpAim" data-id="goals">‹ Mes objectifs classés</button></div>${one}</div>${detail}`}
     <span class="kicker">Ou une autre façon de construire la séance</span>
-    <div class="setmenu">${OTHER.map(([k, ic, t, d]) => h`<button class="setrow" data-act="cpAim" data-id="${k}"><span class="sic">${ic}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">${aim === k ? '✓' : '›'}</span></button>`)}</div>
-    <div class="card stack"><span class="kicker">🛡️ À ménager pour cette séance <span class="tiny muted">(facultatif)</span></span>
-      <div class="chips">${AVOID_ZONES.map(([k, l]) => chip((c.zones || []).includes(k), l, `data-act="cpZone" data-id="${k}"`))}${addField('zone', 'cpZone')}</div>
+    <div class="setmenu" data-choice-group="autres-facons">${OTHER.map(([k, ic, t, d]) => h`<button class="setrow" data-act="cpAim" data-id="${k}"><span class="sic">${ic}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">${aim === k ? '✓' : '›'}</span></button>`)}</div>
+    <div class="card stack" data-choice-group="a-menager"><span class="kicker">🛡️ À ménager pour cette séance <span class="tiny muted">(facultatif)</span></span>
+      ${chunks(AVOID_ZONES, 6).map((g) => h`<div class="chips" data-choice-group="zones">${g.map(([k, l]) => chip((c.zones || []).includes(k), l, `data-act="cpZone" data-id="${k}"`))}</div>`)}<div class="chips" data-choice-group="zone-ajoutee">${addField('zone', 'cpZone')}</div>
       ${(c.painZones || []).filter((z) => (c.zones || []).includes(z)).length ? h`<p class="tiny warn-t">🩹 Pré-coché d’après tes douleurs notées (${c.painZones.filter((z) => (c.zones || []).includes(z)).map((z) => ZONE_LABEL[z]).join(', ')}). Décoche si c’est passé.</p>` : ''}
       <p class="tiny muted">Les exercices qui les chargent fort sont écartés de cette séance.${(c.zones || []).some(isMine) ? ' Tes zones ajoutées sont rappelées sur chaque exercice : l’app ne sait pas lesquels les chargent.' : ''}</p>${goHint('Pour toutes tes séances, règle-les une fois dans', 'Profil › Mon corps et mes préférences', 'profile/body')}</div>
     ${aim === 'goals' && stepOn(SI.why, c) ? '' : h`<div class="card stack">${wordsField(false)}</div>`}`;
 }
 function aimsCard() {
   const c = CP(), l = c.aims || [], n = l.length, eq = !!c.equal && n > 1, T = tiers(l), tieN = (i) => T.filter((x) => x === T[i]).length;
-  return h`<div class="card stack"><h3 style="margin:0">🎯 Tes objectifs${eq ? ', sans hiérarchie' : ', du plus au moins important'}</h3>
-    ${n ? h`<div class="aimlist">${l.map((a, i) => h`<div class="aimrow"><span class="rank ${!eq && tieN(i) > 1 ? 'tie' : ''}" aria-label="${eq ? 'Objectif' : rankWord(l, i)}">${eq ? '•' : T[i] + 1}${!eq && tieN(i) > 1 ? '=' : ''}</span><span class="grow aimtxt"><b>${a.emoji} ${a.label}</b><small>${[!eq && T[i] === 0 ? (tieN(i) > 1 ? 'n°1 ex æquo : le plus de temps, à égalité' : 'le plus important : le plus de temps') : !eq && tieN(i) > 1 ? `${rankWord(l, i)} : même part que les autres n°${T[i] + 1}` : '', SRC[a.source] || '', a.summary || ''].filter(Boolean).join(' · ')}</small></span>
+  return h`<div class="card stack" data-choice-group="objectifs"><h3 style="margin:0">🎯 Tes objectifs${eq ? ', sans hiérarchie' : ', du plus au moins important'}</h3>
+    ${n ? h`<div class="aimlist">${l.map((a, i) => h`<div class="aimrow" data-choice-group="objectif"><span class="rank ${!eq && tieN(i) > 1 ? 'tie' : ''}" aria-label="${eq ? 'Objectif' : rankWord(l, i)}">${eq ? '•' : T[i] + 1}${!eq && tieN(i) > 1 ? '=' : ''}</span><span class="grow aimtxt"><b>${a.emoji} ${a.label}</b><small>${[!eq && T[i] === 0 ? (tieN(i) > 1 ? 'n°1 ex æquo : le plus de temps, à égalité' : 'le plus important : le plus de temps') : !eq && tieN(i) > 1 ? `${rankWord(l, i)} : même part que les autres n°${T[i] + 1}` : '', SRC[a.source] || '', a.summary || ''].filter(Boolean).join(' · ')}</small></span>
         <span class="aimbtns">${!eq && i > 0 && (c.fineAims || l.some((x) => x.tie)) ? h`<button class="btn sm ic ${a.tie ? 'pri' : ''}" data-act="cpAimTie" data-i="${i}" aria-pressed="${!!a.tie}" aria-label="${a.tie ? 'Séparer de l’objectif au-dessus' : 'Même importance que l’objectif au-dessus'}" title="${a.tie ? 'Séparer de l’objectif au-dessus' : 'Même importance que l’objectif au-dessus'}">=</button>` : ''}<button class="btn sm ic" data-act="cpAimUp" data-i="${i}" ${i ? '' : 'disabled'} aria-label="Monter ${a.label}">↑</button><button class="btn sm ic" data-act="cpAimDown" data-i="${i}" ${i < n - 1 ? '' : 'disabled'} aria-label="Descendre ${a.label}">↓</button><button class="btn sm ic danger" data-act="cpAimDel" data-i="${i}" aria-label="Retirer ${a.label}">✕</button></span></div>`)}</div>
       <p class="tiny muted"><em>${eq ? 'Tous aussi importants : chacun a autant de temps.' : n > 1 ? 'Le n°1 compte le plus : la séance s’organise autour de lui. ↑ ↓ pour changer l’ordre, ✕ pour retirer.' : 'La séance s’organise autour de cet objectif. ✕ pour le retirer.'}</em></p>
       ${n > 1 ? h`<details class="how mini" ${c.fineAims ? 'open' : ''}><summary data-act="cpFineAims">Importance de chaque but <span class="tiny muted">(même importance, sans classement, autres chemins)</span></summary><div class="stack tight">
@@ -433,15 +435,15 @@ const phaseObjectiveText = (p) => phaseObjectives(p).map((a) => `${a.equal || CP
 function addCard() {
   const c = CP(), x = ctx(), sps = sportsOf(c), sp = addSport(c), cat = aimCatalog(sp, x.activities, extraIntents()), has = (k) => (c.aims || []).some((a) => a.key === k);
   const goals = activeGoals(x), short = sportShort(sp, x.activities).toLowerCase();
-  return h`<details class="card fold addaim" ${!(c.aims || []).length || c.addOpen ? 'open' : ''}><summary><span>＋ Ajouter un objectif</span></summary>
+  return h`<details class="card fold addaim" data-choice-group="ajouter" ${!(c.aims || []).length || c.addOpen ? 'open' : ''}><summary><span>＋ Ajouter un objectif</span></summary>
     <p class="tiny muted">Ajoute-en autant que tu veux. Si le temps manque, chacun a une part plus courte (et c’est dit à l’étape 3).</p>
-    ${sps.length > 1 ? h`<span class="kicker">Pour quel sport ?</span><div class="chips">${sps.map((id) => chip(id === sp, sportLabel(id), `data-act="cpAddFor" data-id="${id}"`))}</div>` : ''}
+    ${sps.length > 1 ? h`<span class="kicker">Pour quel sport ?</span><div class="chips" data-choice-group="pour-quel-sport">${sps.map((id) => chip(id === sp, sportLabel(id), `data-act="cpAddFor" data-id="${id}"`))}</div>` : ''}
     <span class="kicker">1 · Ce que tu veux travailler en ${short}</span>
-    <div class="setmenu">${cat.families.map((a) => h`<button class="setrow" data-act="cpAimAdd" data-k="${a.key}" data-sp="${sp}"><span class="sic">${a.emoji}</span><span class="grow"><b>${a.label}</b><small>${a.help}</small></span><span class="chev">${has(a.key) ? '✓' : '＋'}</span></button>`)}</div>
+    ${chunks(cat.families).map((g) => h`<div class="setmenu" data-choice-group="familles">${g.map((a) => h`<button class="setrow" data-act="cpAimAdd" data-k="${a.key}" data-sp="${sp}"><span class="sic">${a.emoji}</span><span class="grow"><b>${a.label}</b><small>${a.help}</small></span><span class="chev">${has(a.key) ? '✓' : '＋'}</span></button>`)}</div>`)}
     ${cat.precise.length ? h`<details class="how mini" ${cat.precise.some((a) => has(a.key)) ? 'open' : ''}><summary><b>2 · Ou plus précis</b> <span class="tiny muted">(${cat.precise.length} choix : technique de pieds, doigts, seuil…)</span></summary>
-    <div class="chips">${cat.precise.map((a) => chip(has(a.key), `${a.emoji} ${a.label.replace(/ · [^·]+$/, '')}`, `data-act="cpAimAdd" data-k="${a.key}" data-sp="${sp}"`))}</div></details>` : ''}
-    ${goals.length ? h`<span class="kicker">3 · Un de tes objectifs du profil</span><div class="chips">${goals.map((g) => chip((c.aims || []).some((a) => a.goalId === g.id), `🎯 ${goalLabel(g)}`, `data-act="cpAimGoal" data-id="${g.id}"`))}</div>` : ''}
-    ${wordsField(true, goals.length ? 4 : 3)}
+    ${chunks(cat.precise, 6).map((g) => h`<div class="chips" data-choice-group="precis">${g.map((a) => chip(has(a.key), `${a.emoji} ${a.label.replace(/ · [^·]+$/, '')}`, `data-act="cpAimAdd" data-k="${a.key}" data-sp="${sp}"`))}</div>`)}</details>` : ''}
+    ${goals.length ? h`<span class="kicker">3 · Un de tes objectifs du profil</span><div class="chips" data-choice-group="objectifs-profil">${goals.map((g) => chip((c.aims || []).some((a) => a.goalId === g.id), `🎯 ${goalLabel(g)}`, `data-act="cpAimGoal" data-id="${g.id}"`))}</div>` : ''}
+    <div data-choice-group="mes-mots">${wordsField(true, goals.length ? 4 : 3)}</div>
     ${S.cpAiDraft ? aiDraftCard() : ''}</details>`;
 }
 /** Un seul champ « avec tes mots » : il sert d'intention à cette séance et, si tu le demandes, devient un objectif classé
@@ -1206,7 +1208,7 @@ ACT.cpUnmine = (el) => upd(Number(el.dataset.i), (p) => { const k = el.dataset.k
 const mine = (p, k) => { p.locks = { ...(p.locks || {}), [k]: 'user' }; };
 const ROLE_FAMILY = { technique: ['technique'], endurance: ['endurance'], force: ['force'], puissance: ['puissance'], perf: ['performance'], mobilite: ['mobilite'], recup: ['mobilite'], prep: ['technique', 'endurance'] };
 function linkType(p, i) {
-  const acts = [...new Set([...Object.keys(ctx().activities), ...Object.keys(ACTIVITIES)])];
+  const acts = [...new Set([...Object.keys(ctx().activities), ...Object.keys(ACTIVITIES)])].filter((id) => shownSport(id));
   return h`${fieldHead('Activité', p, i, 'activity')}<select data-change="cpPhAct" data-i="${i}" aria-label="Activité de la phase">${acts.map((a) => h`<option value="${a}" ${p.activity === a ? 'selected' : ''}>${actLabel(a)}</option>`)}<option value="pause" ${p.type === 'pause' ? 'selected' : ''}>⏸️ Pause</option></select>
     ${p.type === 'climb' ? h`<div class="chips">${[['bloc', '🪨 Bloc'], ['voie', '🧗 Voie']].map(([k, l]) => chip(p.kind === k, l, `data-act="cpPart" data-i="${i}" data-k="kind" data-v="${k}"`))}</div>` : ''}`;
 }

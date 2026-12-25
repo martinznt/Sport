@@ -2,7 +2,7 @@
 // (classement par catégorie, adapté à ton profil) et la liste des sources scientifiques citées.
 import { h, raw, chip, openSheet, closeSheet, toast, fmtDur, subHead, seg, ask, medicalNote } from './ui.js';
 import { LIBRARY } from './library.js';
-import { visibleEx, visibleSessions } from './sportprefs.js';
+import { visibleEx, visibleSessions, shownSport } from './sportprefs.js';
 import { S, ACT, ctx, render, saveSeance, item, putItem, go } from './state.js';
 import { buildProgram, DAY_NAMES, defaultDays, ymd } from './program.js';
 import { activeProgram } from './views-program.js';
@@ -92,7 +92,7 @@ export function vCatalog() {
       ${act.length && !open ? h`<div class="chips" data-choice-group="active-filters">${act.map(([k, l]) => h`<button type="button" class="chip on" data-act="catDrop" data-k="${k}" aria-label="Retirer le filtre ${l}">${l} ✕</button>`)}</div>` : ''}
       ${open ? h`<span class="kicker">Pour qui ?</span><div class="chips">${chip(f.perso !== false, '✨ Adapté à moi', 'data-act="catPerso" data-id="1"')}${chip(f.perso === false, '📚 Tout le carnet', 'data-act="catPerso" data-id="0"')}</div>
         <p class="tiny muted">${f.perso !== false ? 'Trié d’après ton sport, tes objectifs, tes points faibles, ton niveau et ton matériel.' : 'Toutes les séances, sans tri d’après ton profil ni filtre de matériel.'}</p>
-        <span class="kicker">Sport</span>${row('sport', SPORTS_F)}
+        <span class="kicker">Sport</span>${row('sport', SPORTS_F.filter(([v]) => !v || shownSport(v)))}
         ${f.sport ? h`<span class="kicker">Ce que tu veux travailler</span><div class="chips">${chip(!f.cap, 'Tout', 'data-act="catF" data-k="cap" data-v=""')}${capsFor(f.sport).map((c) => { const n = catFiltered({ ...f, cap: c }, p).length; return n || f.cap === c ? chip(f.cap === c, `${CAPACITIES[c].label} · ${n}`, `data-act="catF" data-k="cap" data-v="${c}"`) : ''; })}</div>` : h`<p class="tiny muted">Choisis un sport pour cibler ce que tu veux travailler (technique de pieds, force des doigts, seuil, gainage…).</p>`}
         <span class="kicker">Niveau</span>${row('level', LEVELS_F)}
         <span class="kicker">Objectif</span><div class="chips">${chip(!f.goal, 'Tous objectifs', 'data-act="catF" data-k="goal" data-v=""')}${Object.entries(GOAL_L).map(([k, l]) => chip(f.goal === k, l, `data-act="catF" data-k="goal" data-v="${k}"`))}</div>
@@ -116,7 +116,7 @@ const countLine = (list, f) => `${list.length} séance${list.length > 1 ? 's' : 
 export const catCountLine = () => countLine(catFiltered(S.catF || { sport: '', goal: '', time: '', level: '', view: 'book', onlyEq: true }, profileNeeds()), S.catF || {});
 /** Les étapes du carnet : quel sport (6), puis quel niveau (3, ou tous). */
 function bookStep(step) {
-  if (step === 'sport') return h`<span class="kicker">Quel sport ?</span><div class="grid2" data-cat-step="sport" data-choice-group="sport">${SPORTS_F.filter(([v]) => v).map(([v, l]) => h`<button class="btn big" data-act="catPick" data-k="sport" data-v="${v}">${l}</button>`)}</div>`;
+  if (step === 'sport') return h`<span class="kicker">Quel sport ?</span><div class="grid2" data-cat-step="sport" data-choice-group="sport">${SPORTS_F.filter(([v]) => v && shownSport(v)).map(([v, l]) => h`<button class="btn big" data-act="catPick" data-k="sport" data-v="${v}">${l}</button>`)}</div>`;
   return h`<div class="row wrapf" data-choice-group="back"><button class="btn sm ghost" data-act="catPick" data-k="sport" data-v="">‹ Autre sport</button></div>
     <span class="kicker">Quel niveau ?</span><div class="setmenu" data-cat-step="level" data-choice-group="level">${LEVEL_W.map(([ic, t, d], i) => h`<button class="setrow" data-act="catPick" data-k="level" data-v="${i}"><span class="sic">${ic}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">›</span></button>`)}
       <button class="setrow" data-act="catPick" data-k="level" data-v="all"><span class="sic">📚</span><span class="grow"><b>Tous les niveaux</b></span><span class="chev">›</span></button></div>`;

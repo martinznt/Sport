@@ -15,6 +15,11 @@ export const neverSports = () => new Set([...(cfg().never || []), ...v1Off()]);
 export const hiddenSports = () => { const c = cfg(), never = new Set(c.never || []); return new Set([...(c.neverHide || []).filter((x) => never.has(x)), ...v1Off()]); };
 /** Coche ou décoche « Afficher aussi la natation et les sports libres » (Profil › Mes sports). */
 export const setShowAllSports = (on) => putItem('config', 'sports', { ...cfg(), showAllSports: !!on });
+/** Natation « pour l'instant » (Martin, 25/12) : un sport masqué ne se propose nulle part, mais reste dans les données. */
+export const shownSport = (id, current = '') => id === current || !hiddenSports().has(id);
+/** Capacités qui n'existent que pour un sport masqué (rien n'est supprimé : elles reviennent avec le sport). */
+const CAPS_OF_SPORT = { swimming: ['technique_nage'] };
+export const shownCap = (id) => !Object.entries(CAPS_OF_SPORT).some(([sp, caps]) => caps.includes(id) && hiddenSports().has(sp));
 /** Exercice masqué : tous ses sports sont masqués (un exercice sans sport noté reste visible). */
 export const exHidden = (x, hide = hiddenSports()) => hide.size > 0 && Array.isArray(x?.acts) && x.acts.length > 0 && x.acts.every((a) => hide.has(a));
 /** Séance prête masquée : son sport est masqué. */

@@ -7,7 +7,7 @@ import { goalPace } from './goalpace.js';
 import { h, subHead, menuList, raw, $, toast, openSheet, closeSheet, ask, seg, chip, tag, empty, howBox, meter, fmtDay, relDate, numberField, buzzOk, lineChart, skeleton, SOURCE_TAG, ymd, goHint, medicalNote } from './ui.js';
 import { openGoalWizard } from './views-goalwizard.js';
 import './views-goalfinder.js';
-import { sportState, setSportState, hiddenSports, showAllSports, setShowAllSports } from './sportprefs.js';
+import { sportState, setSportState, hiddenSports, showAllSports, setShowAllSports, shownSport } from './sportprefs.js';
 import { V1_HIDDEN_NATIVE } from './v1.js';
 import { registerPaths } from './pathlinks.js';
 import { hoursText, cleanSlots } from './planning.js';
@@ -568,7 +568,7 @@ function goalFiche(d) {
     ${d.source === 'local' ? h`<p class="tiny muted">Fiche préparée sur ton appareil à partir de tes mots. Les capacités suggérées restent des estimations à corriger.</p>` : h`<p class="tiny muted">Proposition de l’assistant à relire.</p>${aiEvidence(d)}`}
     <label>Nom court<input name="label" maxlength="80" required value="${d.label}"></label>
     <label>Description<textarea name="summary" maxlength="300" rows="2">${d.summary || ''}</textarea></label>
-    <label>Sport<select name="activityId"><option value="">— aucun en particulier —</option>${Object.entries(ACTIVITIES).map(([id, a]) => h`<option value="${id}" ${d.activityId === id ? 'selected' : ''}>${a.emoji} ${a.label}</option>`)}</select></label>
+    <label>Sport<select name="activityId"><option value="">— aucun en particulier —</option>${Object.entries(ACTIVITIES).filter(([id]) => shownSport(id, d.activityId)).map(([id, a]) => h`<option value="${id}" ${d.activityId === id ? 'selected' : ''}>${a.emoji} ${a.label}</option>`)}</select></label>
     <span class="kicker">Capacités à travailler <span class="tiny muted">(et leur importance)</span></span>
     <div class="stack tight">${capsAll.map((id) => { const w = d.caps.find((c) => c.id === id)?.w || 0; return h`<label class="row between"><span class="small">${capL(id)}</span><select name="cap:${id}" aria-label="Importance de ${capL(id)}">${[[0, '—'], [0.4, 'un peu'], [0.6, 'moyen'], [0.8, 'beaucoup'], [1, 'essentiel']].map(([v, l]) => h`<option value="${v}" ${Math.abs(w - v) < 0.11 && (v || !w) ? 'selected' : ''}>${l}</option>`)}</select></label>`; })}</div>
     <label>Mesure suivie <span class="tiny muted">(facultatif)</span><select name="metricId" data-pick="yes"><option value="">— aucune —</option>${metricOptions(mets, d.metricId)}</select></label>
@@ -780,7 +780,7 @@ export function metricGroup(id, m) {
 function metricOptions(list, selected) {
   const by = new Map(METRIC_GROUPS.map(([k]) => [k, []]));
   for (const [id, x] of list) by.get(metricGroup(id, x))?.push([id, x]);
-  return h`${METRIC_GROUPS.filter(([k]) => by.get(k).length).map(([k, l]) => h`<optgroup label="${l}">${by.get(k).sort((a, b) => a[1].label.localeCompare(b[1].label, 'fr')).map(([id, x]) => h`<option value="${id}" ${id === selected ? 'selected' : ''}>${x.label}</option>`)}</optgroup>`)}`;
+  return h`${METRIC_GROUPS.filter(([k]) => by.get(k).length && (k !== 'natation' || shownSport('swimming'))).map(([k, l]) => h`<optgroup label="${l}">${by.get(k).sort((a, b) => a[1].label.localeCompare(b[1].label, 'fr')).map(([id, x]) => h`<option value="${id}" ${id === selected ? 'selected' : ''}>${x.label}</option>`)}</optgroup>`)}`;
 }
 /** Contexte d'une mesure : le lieu précis (salle ou falaise) et le secteur. */
 function perfContext(d) {

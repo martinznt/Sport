@@ -7,9 +7,10 @@ import { uid } from './shared.js';
 import { EQUIPMENT, ACTIVITIES } from './model.js';
 import { LIBRARY, byId } from './library.js';
 import { WHEN, EFFORT, ROUTINE_PRESETS, sprayAdvice, isSpray } from './routines.js';
+import { shownSport } from './sportprefs.js';
 
 const NEEDS = ['band', 'wall', 'spraywall', 'boardwall', 'hangboard', 'campus', 'bar', 'mat', 'weights', 'kettlebell', 'pool'].filter((k) => EQUIPMENT[k]);
-const sportsAll = () => { const x = ctx(); return [...new Set([...Object.keys(x.activities), ...Object.keys(ACTIVITIES)])].filter((id) => x.activities[id] || ACTIVITIES[id]); };
+const sportsAll = () => { const x = ctx(); return [...new Set([...Object.keys(x.activities), ...Object.keys(ACTIVITIES)])].filter((id) => (x.activities[id] || ACTIVITIES[id]) && shownSport(id)); };
 const sportName = (id) => { const a = ctx().activities[id] || ACTIVITIES[id]; return a ? `${a.emoji || ''} ${a.label || id}`.trim() : id; };
 export const myRoutines = () => itemsOf('routine').sort((a, b) => Object.keys(WHEN).indexOf(a.when) - Object.keys(WHEN).indexOf(b.when) || String(a.label).localeCompare(String(b.label)));
 const sub = (r) => [`${r.minutes || 10} min`, EFFORT[r.effort] || 'Moyen', (r.sports || []).length ? r.sports.map((s) => sportName(s).replace(/^\S+\s/, '')).join(', ') : 'tous les sports',

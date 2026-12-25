@@ -49,7 +49,7 @@ export const INTENT_OF = { climb: 'specifique', force: 'force', endurance: 'endu
 const BLOC_CHOICES = ['4', '5', '5+', '6A', '6A+', '6B', '6B+', '6C', '7A', '7A+', '7B', '7C', '8A'];
 
 const STEPS = [
-  { id: 'acts', multi: true, other: 'sport', q: 'Quels sports pratiques-tu ?', help: 'Choisis-en un ou plusieurs. Le tien n’y est pas ? Écris-le dans « ＋ Un autre sport ».', opts: () => [...Object.entries(ACTIVITIES).map(([id, a]) => [id, `${a.emoji} ${a.label}`]), ...ownSports()] },
+  { id: 'acts', multi: true, other: 'sport', q: 'Quels sports pratiques-tu ?', help: 'Choisis-en un ou plusieurs. Le tien n’y est pas ? Écris-le dans « ＋ Un autre sport ».', opts: () => [...Object.entries(ACTIVITIES).filter(([id]) => showAllSports() || !V1_HIDDEN_NATIVE.includes(id)).map(([id, a]) => [id, `${a.emoji} ${a.label}`]), ...ownSports()] },
   { id: 'level', q: 'Comment décrirais-tu ton niveau ?', help: 'Une première idée suffit : l’app ajustera avec tes séances et tes mesures.', opts: () => LEVELS },
   { id: 'perWeek', other: 'count', q: 'Combien de séances par semaine aimerais-tu faire ?', opts: (a = {}) => [['1', '1'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5 ou plus'], ...(Number(a.perWeek) > 5 ? [[a.perWeek, a.perWeek]] : [])] },
   { id: 'climbPerWeek', q: 'Et combien de fois grimpes-tu par semaine ?', help: 'En salle ou en falaise, en moyenne. Ça aide l’app à doser le travail des doigts et la récupération.', when: (a) => (a.acts || []).some((x) => x.startsWith('climbing')), opts: () => [['0', 'Pas en ce moment'], ['1', '1 fois'], ['2', '2 fois'], ['3', '3 fois'], ['4', '4 fois ou plus']] },
