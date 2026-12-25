@@ -1,7 +1,7 @@
 // views-lot2.js — idées Sport S14 à S22 (25/12/2026). Règle de Martin : simple d'abord, le détail seulement si on le demande,
 // rien à remplir d'avance. Chaque idée est un bouton qui ouvre une feuille ; rien n'est affiché de force.
 import { h, toast, openSheet, closeSheet } from './ui.js';
-import { S, ACT, SUBMIT, render, putItem, item, itemsOf, delItem, ctx, saveEvent } from './state.js';
+import { S, ACT, SUBMIT, api, render, putItem, item, itemsOf, delItem, ctx, saveEvent } from './state.js';
 import { gymCompare, gymSentence, gymOverall, SIDES, sideGap, gapHistory, testValue, fingerPct, pctSeries, drawTwists, weekKey, CROWD, slotOf, calmSlot, calmText, GEAR_KINDS, gearAge, IFTHEN_READY, planKept, rainSwap, MIN_SENDS } from './lot2.js';
 import { bothUnits, qtyIn } from './units.js';
 
@@ -22,7 +22,7 @@ export function lot2Card() {
 ACT.lotGyms = () => {
   const cmp = gymCompare(itemsOf('ascent').map((x) => x.data || x));
   const body = !cmp.enough ? h`<p class="small">Pas encore de comparaison : il faut au moins ${MIN_SENDS} réussites dans chacune de deux salles (tes propres chiffres, rien n’est converti).</p>
-      ${cmp.places.length ? h`<div class="setmenu">${cmp.places.map((p) => h`<div class="setrow"><span class="grow"><b>${p.place}</b><small>${p.sends} réussite${p.sends > 1 ? 's' : ''} sur ${MIN_SENDS}</small></span></div>`)}</div>` : h`<p class="tiny muted">Note le nom de la salle quand tu enregistres un bloc ou une voie.</p>`}`
+      ${cmp.places.length ? h`<div class="setmenu">${cmp.places.map((p) => h`<div class="setrow"><span class="grow"><b>${p.place}</b><small>${Math.min(p.sends, MIN_SENDS)} sur ${MIN_SENDS} réussites</small></span></div>`)}</div>` : h`<p class="tiny muted">Note le nom de la salle quand tu enregistres un bloc ou une voie.</p>`}`
     : h`<div class="grid2">${cmp.ready.map((p) => h`<div class="stack"><b>${p.place}</b>${p.rows.map((r) => bar(r.grade, r.pct, `${r.done} sur ${r.total}`))}</div>`)}</div>
       ${gymSentence(cmp, cmp.ready[0].place) ? h`<p class="note small">${gymSentence(cmp, cmp.ready[0].place)}</p>` : ''}
       <details><summary class="small">Mon niveau, toutes salles ensemble</summary>${gymOverall(cmp).map((x) => bar(x.place, x.pct, `${x.pct} % de réussite`))}<p class="tiny muted">Un repère, pas une conversion de cotation.</p></details>`;
@@ -58,7 +58,7 @@ ACT.lotSides = () => sheetSides();
 ACT.lotPct = () => {
   const ser = pctSeries(tests(), []), last = ser[ser.length - 1];
   sheet('📈 Mes doigts en % de mon poids', h`${last ? h`<div class="stack"><div style="font-size:2rem"><b>${last.pct} %</b></div><p class="small">de ton poids, avec ${kg(last.weight)} ce jour-là.</p>${ser.length > 1 ? h`<details><summary class="small">La courbe</summary>${curve(ser.map((x) => x.pct + ' %'))}</details>` : ''}</div>`
-    : h`<p class="small">${bodyKg() ? 'Ajoute une force maximale de tes doigts pour voir le pourcentage.' : 'Il faut ton poids : Profil › Mon corps. Puis une force maximale ci-dessous.'}</p>`}
+    : h`<p class="small">${bodyKg() ? 'Ajoute une force maximale de tes doigts pour voir le pourcentage.' : 'Il faut ton poids (dans Profil › Mon corps et mes préférences), puis une force maximale ci-dessous.'}</p>`}
     <details><summary class="small">Ajouter ma force</summary>${entryForm()}</details>
     <details><summary class="small">Une séance de 10 minutes à faible charge ?</summary><p class="small">Chauffe-toi 5 minutes, puis suspends-toi à faible charge, par petites séries, pour 10 minutes en tout. Note comment tu te sens. Adultes entraînés et échauffés seulement ; arrête dès qu’il y a une douleur.</p></details>
     ${sourcesLine(['Gilmore et al., 2024 (Sports Medicine – Open) : 526 grimpeurs ; étude non randomisée, auto-déclarée', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11576708/'])}`);
@@ -115,7 +115,7 @@ ACT.lotGearFall = () => { for (const g of gearList().filter((x) => x.kind === 'c
 const plans = () => itemsOf('ifthen').map((x) => ({ ...(x.data || x), id: x.id })).sort((a, b) => b.date - a.date);
 export function ifThenCard() {
   const ask = plans().find((p) => !p.outcome && Date.now() - p.date > 20 * 3600000);
-  return h`<section class="card stack" id="ifthen"><h3 style="margin:0">🪜 Si… alors…</h3>
+  return h`<section class="card stack" id="ifthen" data-choice-group="si-alors"><h3 style="margin:0">🪜 Si… alors…</h3>
     ${ask ? h`<p class="small">« ${ask.si}, ${ask.alors} » : ça a marché ?</p><div class="row wrapf" data-choice-group="bilan-plan">${[['oui', 'Oui'], ['moitie', 'À moitié'], ['non', 'Non']].map(([k, n]) => h`<button class="btn sm" data-act="lotPlanRes" data-id="${ask.id}" data-v="${k}">${n}</button>`)}</div>` : ''}
     <button class="btn" data-act="lotPlans">Mes plans</button></section>`;
 }
@@ -140,3 +140,24 @@ export function rainBlock(env, conditions) {
 }
 ACT.lotRainMove = (el) => { const e = S.events.find((x) => x.id === el.dataset.id); if (e) { saveEvent({ ...e, date: el.dataset.day }); toast('Sortie déplacée.'); } closeSheet(); render(); };
 ACT.lotRainGym = () => { closeSheet(); ACT.genOpen?.(); };
+
+/* ───── S21 : un coach qui lit mon carnet (lien secret en lecture seule, ce que je coche, ses notes) ───── */
+export function coachCard() { return h`<section class="card stack" id="coach"><h3 style="margin:0">🤝 Mon coach</h3><p class="tiny muted">Un lien secret en lecture seule : tu choisis ce qui est visible, tu l’arrêtes quand tu veux.</p><button class="btn" data-act="lotCoach">Partager mon carnet</button></section>`; }
+const COACH = [['seances', 'Séances', true], ['blocs', 'Blocs et voies', true], ['tests', 'Tests', false], ['poids', 'Poids', false], ['douleurs', 'Douleurs', false]];
+let coachUrl = '';
+async function sheetCoach() {
+  let info; try { info = await api('GET', '/api/coach'); } catch (e) { return toast('Indisponible : ' + (e.message || 'réessaie plus tard')); }
+  const on = info.active ? info.scope : COACH.filter((x) => x[2]).map((x) => x[0]);
+  sheet('🤝 Mon coach', h`${info.active ? h`<p class="small">Partage actif jusqu’au ${new Date(info.expiresAt).toLocaleDateString('fr-FR')}. Voit : ${info.scope.length ? info.scope.map((k) => COACH.find((x) => x[0] === k)?.[1].toLowerCase()).join(', ') : 'rien'}.</p>` : ''}
+    ${coachUrl ? h`<div class="note small stack"><b>Ton lien (montré une seule fois)</b><input readonly value="${coachUrl}" aria-label="Lien secret"><button class="btn sm" data-act="lotCoachCopy">Copier</button></div>` : ''}
+    <form class="stack" data-submit="lotCoachMake"><div class="stack" data-choice-group="coach-voir">${COACH.map(([k, n]) => h`<label class="chk"><input type="checkbox" name="s" value="${k}" ${on.includes(k) ? 'checked' : ''}> ${n}</label>`)}</div>
+      <label class="chk"><input type="checkbox" name="w" ${info.canWrite ? 'checked' : ''}> Il peut écrire une note</label>
+      <p class="tiny muted">Poids et douleurs ne sont jamais montrés si tu ne les coches pas. Le lien vaut 30 jours.</p><button class="btn pri">${info.active ? 'Nouveau lien' : 'Créer le lien'}</button></form>
+    ${info.notes?.length ? h`<details open><summary class="small">Notes de ton coach (${info.notes.length})</summary><div class="setmenu">${info.notes.map((n) => h`<div class="setrow"><span class="grow"><b>${n.ref || 'Note'}</b><small>${n.text}</small></span></div>`)}</div></details>` : ''}
+    ${info.active ? h`<button class="btn sm" data-act="lotCoachStop">Arrêter le partage</button>` : ''}
+    ${sourcesLine(['KAYA, 29/07/2026 : un « carnet intelligent » partageable avec un coach (annonce de l’entreprise)', 'https://blog.kayaclimb.com/introducing-the-kaya-smart-logbook-climb-smarter-and-train-better/'])}`);
+}
+ACT.lotCoach = () => { coachUrl = ''; return sheetCoach(); };
+SUBMIT.lotCoachMake = async (f) => { const v = new FormData(f); const r = await api('POST', '/api/coach', { scope: v.getAll('s'), canWrite: v.get('w') === 'on' }); coachUrl = r.url; await sheetCoach(); };
+ACT.lotCoachStop = async () => { await api('DELETE', '/api/coach'); coachUrl = ''; toast('Partage arrêté.'); await sheetCoach(); };
+ACT.lotCoachCopy = async () => { try { await navigator.clipboard.writeText(coachUrl); toast('Lien copié.'); } catch { toast('Sélectionne le lien et copie-le.'); } };

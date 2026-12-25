@@ -44,7 +44,7 @@ try {
   await step('Planning : calendrier, Organiser ma semaine, Agenda et partage, Programme ; au plus 7 choix par groupe', async () => {
     await goTo('#/home/cal', '#main .cal');
     const r = await checkPage(page, 'Planning');
-    assert.deepEqual(r.groups.map(([g]) => g), ['calendrier', 'semaine', 'agenda', 'programme']);
+    assert.deepEqual(r.groups.map(([g]) => g), ['calendrier', 'semaine', 'agenda', 'si-alors', 'programme']);
     assert.equal(await page.locator('#main .cal button.d').count() >= 28, true, 'le mois entier reste affiché');
   });
   await step('Étirements : zones en 2 groupes (haut du corps, tronc et jambes), aucune zone perdue', async () => {

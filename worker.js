@@ -37,6 +37,7 @@ import { APP_ICON_LIMITS, listCustomAppIcons, startAppIconUpload, uploadAppIconP
 import { searchAdmin } from './server/admin-search.js';
 import { cleanExternal, externalOf } from './public/external.js';
 import { stravaRoute } from './server/strava.js';
+import { coachInfo, coachCreate, coachStop, coachPublic } from './server/coach.js';
 import { ACCESS_COLS, accessOf, loadAccess, accessAdminView, saveAccess, myRoles, enterRole, leaveRole, forgetAccess } from './server/access.js';
 import { ACCESS_BY_KEY, SITE_KEY, isBlocked, keyForApi, guestBlocks } from './public/access-map.js';
 import { sanitizeOverlay, buildNodes } from './public/site-plan.js';
@@ -50,7 +51,7 @@ import { countRequest, impactReport } from './server/impact.js';
 import { fetchPublicPage, UrlError, PER_HOUR } from './server/import-url.js';
 import { releaseStatus, publishRelease, rollbackRelease, releaseWatch, ReleaseError } from './server/release.js';
 
-const APP_VERSION = '8.72.0';
+const APP_VERSION = '8.74.0';
 const SESSION_DAYS = 365;           // on reste connecté 1 an (renouvelé à l'usage)
 const PBKDF2_ITERATIONS = 100000;   // maximum autorisé sur Workers
 const DAY = 86400000;
@@ -96,7 +97,7 @@ export default {
     const url = new URL(request.url);
     if (!(url.pathname === '/api/version' && url.searchParams.has('expected'))) announceSoon(env, ctx);
     try {
-      const res = url.pathname.startsWith('/api/') ? await handleApi(request, env, url) : url.pathname.startsWith('/app-icons-custom/') ? await serveCustomAppIcon(request,env) : url.pathname.startsWith('/ical/') ? await icalFeed(request, env, url) : await serveAsset(request, env, url);
+      const res = url.pathname.startsWith('/api/') ? await handleApi(request, env, url) : url.pathname.startsWith('/app-icons-custom/') ? await serveCustomAppIcon(request,env) : url.pathname.startsWith('/ical/') ? await icalFeed(request, env, url) : url.pathname.startsWith('/coach/') ? (await ensureSchema(env), await coachPublic(request, env, url, SECURITY_HEADERS)) : await serveAsset(request, env, url);
       // Page « Énergie et eau » : une requête et sa taille, en totaux (jamais qui). Après la réponse, sans la ralentir.
       if (ctx?.waitUntil && env.DB) { const known = res.headers.get('Content-Length'); if (known == null && res.body && url.pathname.startsWith('/api/')) { const copy = res.clone(); ctx.waitUntil(copy.arrayBuffer().then((b) => countRequest(env, b.byteLength)).catch(() => null)); } else ctx.waitUntil(countRequest(env, Number(known) || 0)); }
       // En-têtes de sécurité sur toutes les réponses (API, icônes, abonnement agenda…), sans remplacer ceux déjà choisis.
@@ -663,6 +664,9 @@ async function routeAuthed(request, env, url, auth, secure) {
   // « À ma façon » (25/12/2026) : mes dessins, mes écritures, mes choix. Le serveur réunit ce qu'il a et ce qui arrive (le plus récent gagne).
   if (p === '/api/mien' && (m === 'GET' || m === 'PUT')) return mienRoute(request, env, u, m);
   if (p === '/api/mien/agenda' && m === 'POST') return agendaLien(env, u, url);
+  if (p === '/api/coach' && m === 'GET') return json(await coachInfo(env, u.id));
+  if (p === '/api/coach' && m === 'POST') return json(await coachCreate(env, u.id, await request.json().catch(() => ({})), url.origin));
+  if (p === '/api/coach' && m === 'DELETE') { await coachStop(env, u.id); return json({ ok: true }); }
   if (p === '/api/weather' && m === 'GET') return weatherGet(url, env, u);
   if (p === '/api/ical' && m === 'GET') { const r = await db(env, 'SELECT created_at FROM ical_feeds WHERE user_id=?', u.id).first(); return json({ ok: true, active: !!r, created_at: r?.created_at || null }); }
   if (p === '/api/ical' && m === 'POST') return icalCreate(env, u, url);
@@ -1187,7 +1191,7 @@ async function deleteAccount(request, env, auth, secure) {
     } catch { stravaRemoval = { stravaRevoked: false, notice: 'La révocation sur Strava n’a pas été confirmée : retire aussi cette application dans les réglages Strava.' }; }
   }
   // Données privées supprimées ; contributions à la bibliothèque commune conservées de façon anonyme (auteur : compte supprimé).
-  await env.DB.batch(['sessions', 'user_data', 'calendar_events', 'history', 'user_exercises', 'profiles', 'user_items', 'op_log', 'bug_reports', 'push_subs', 'proposals', 'ical_feeds', 'attachments'].map((t) => db(env, `DELETE FROM ${t} WHERE user_id=?`, id))
+  await env.DB.batch(['sessions', 'user_data', 'calendar_events', 'history', 'user_exercises', 'profiles', 'user_items', 'op_log', 'bug_reports', 'push_subs', 'proposals', 'ical_feeds', 'coach_links', 'coach_notes', 'attachments'].map((t) => db(env, `DELETE FROM ${t} WHERE user_id=?`, id))
     .concat([
       db(env, 'DELETE FROM follows WHERE follower_id=? OR followee_id=?', id, id),
       db(env, 'DELETE FROM cheers WHERE from_id=? OR to_id=?', id, id),

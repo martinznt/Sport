@@ -383,6 +383,10 @@ export const NEWS = [
   { v:'8.72.0', pour: 'admin', date:'2026-12-25', title:'Ranger une page dans un autre menu', why:'Dans le Plan du site, une page peut vraiment changer de menu : d’abord en essai pour toi seul, puis pour tous, et tu peux annuler.', steps:[
     ['settings','main','[data-act=siteEnter]','🔀 Ranger dans un autre menu','Administrateur : dans « Plan du site », ouvre une page (par exemple Objectifs) puis « Ranger dans un autre menu ». L’ancienne adresse marche toujours.'],
   ] },
+  { v:'8.74.0', pour: 'tous', date:'2026-12-25', title:'Mes repères, mon matériel, mon coach', why:'Neuf petites aides, toutes à la demande : tu les ignores si tu veux juste trouver une séance.', steps:[
+    ['profile','climbing','#reperes','🧭 Mes repères','Mes salles, gauche et droite, mes doigts en % du poids, une contrainte au sort, le monde dans ma salle. Chaque bouton ouvre une feuille ; rien ne s’affiche tout seul.'],
+    ['profile','equipment','#gear','🧵 Mon matériel','Une fiche par objet : son âge, ses sorties, « Contrôlé ». L’app ne fixe jamais de date limite : c’est la notice du fabricant qui fait foi.'],
+  ] },
 ];
 
 // Ordre croissant des versions : « la plus récente » et « la dernière version » en dépendent.

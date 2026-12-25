@@ -1,7 +1,7 @@
 import { advancedUI, memoryView } from './views-experience.js';
 // views-profile.js — Profil : comprendre mon profil, carte d'entraînement et graphe, activités et catégories,
 // performances, escalade (cotations, styles, maxima, journal), objectifs complexes, matériel, préférences, profil public.
-import { gearCard } from './views-lot2.js';
+import { gearCard, coachCard } from './views-lot2.js';
 import { fmtQty, qtyOut, qtyIn, loadIn, bothUnits, bodyIn } from './units.js';
 import { tip } from './tips.js';
 import { goalPace } from './goalpace.js';
@@ -944,7 +944,7 @@ function vPublic() {
   const p = so.me.profile, sh = p.share || {};
   const sel = (key, id) => (sh[key] || []).includes(id);
   const states = profileCapacities(c).filter((s) => s.level != null);
-  return h`<form data-submit="socSave" class="card public-settings"><h3>Mon profil public</h3><p class="tiny muted">Privé par défaut. Seules les informations cochées ici sont visibles, et uniquement selon la visibilité choisie.</p>
+  return h`${coachCard()}<form data-submit="socSave" class="card public-settings"><h3>Mon profil public</h3><p class="tiny muted">Privé par défaut. Seules les informations cochées ici sont visibles, et uniquement selon la visibilité choisie.</p>
       <label>Visibilité<select name="visibility"><option value="private" ${p.visibility === 'private' ? 'selected' : ''}>Privé (personne)</option><option value="followers" ${p.visibility === 'followers' ? 'selected' : ''}>Abonnés acceptés</option><option value="public" ${p.visibility === 'public' ? 'selected' : ''}>Public</option></select></label>
       <label>Présentation<textarea name="bio" maxlength="500">${p.bio}</textarea></label>
       <label class="chk"><input type="checkbox" name="shareStats" ${p.shareStats ? 'checked' : ''}> Statistiques (séances, régularité)</label><label class="chk"><input type="checkbox" name="shareRecords" ${p.shareRecords ? 'checked' : ''}> Records des séances</label><label class="chk"><input type="checkbox" name="shareSessions" ${p.shareSessions ? 'checked' : ''}> Dernières séances réalisées</label>
