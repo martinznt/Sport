@@ -3,7 +3,7 @@
 // Un bouton neuf n'est vu que des administrateurs : c'est un essai. Cacher un élément change l'affichage seulement ; fermer vraiment
 // une fonction se fait dans « Qui a accès à quoi ».
 
-import { WHO_LEVELS, cleanWho, whoSees, viewerOf, cleanItems, changeItems, viewItems } from './site-items.js';
+import { WHO_LEVELS, cleanWho, whoSees, viewerOf, cleanItems, changeItems, viewItems, cleanOrder, moveInOrder } from './site-items.js';
 export * from './site-items.js';
 
 /** Qui voit : [clé, nom, explication]. Pour cacher un élément du site : seulement les 3 premiers choix « simples ». */
@@ -44,13 +44,19 @@ export function cleanButton(raw) {
 export function cleanAdds(raw) {
   const r = raw && typeof raw === 'object' ? raw : {}, ids = new Set(), buttons = [], see = {};
   for (const x of Array.isArray(r.buttons) ? r.buttons : []) { const b = cleanButton(x); if (b && !ids.has(b.id) && buttons.length < ADD_LIMITS.buttons) { ids.add(b.id); buttons.push(b); } }
-  for (const [k, v] of Object.entries(r.see && typeof r.see === 'object' ? r.see : {}).slice(0, ADD_LIMITS.see)) if (canRestrict(k) && (v?.level === 'comptes' || v?.level === 'admin')) see[k] = { level: v.level, name: text(v.name, 60) || k };
-  return { buttons, see, items: cleanItems(r.items, ITEM_OPTS) };
+  for (const [k, v] of Object.entries(r.see && typeof r.see === 'object' ? r.see : {}).slice(0, ADD_LIMITS.see)) if (canRestrict(k) && (v?.level === 'comptes' || v?.level === 'admin' || v?.level === 'choisis')) see[k] = { ...(v.level === 'choisis' ? cleanWho(v) : { level: v.level }), name: text(v.name, 60) || k };
+  const items = cleanItems(r.items, ITEM_OPTS);
+  return { buttons, see, items, order: cleanOrder(r.order, [...buttons.map((b) => b.id), ...items.map((i) => i.id)]) };
 }
 /** Éléments posés : pages permises (« #/onglet/rubrique ») et repère « après tel élément ». */
 const ITEM_OPTS = { pageOk: (p) => PAGE.test(p), afterOk: (k) => knownKey(k) };
 /** Une modification demandée par l'administrateur → nouvel enregistrement, ou une erreur en français. */
 export function changeAdds(prev, op, newId = '') {
+  if (op?.op === 'deplacer') {
+    const cur = cleanAdds(prev), all = [...cur.buttons, ...cur.items], me = all.find((x) => x.id === op.id); if (!me) return { error: 'Cet ajout n’existe plus.' };
+    const o = moveInOrder(cur.order, all.filter((x) => x.page === me.page && x.where === me.where && (x.after || '') === (me.after || '')).map((x) => x.id), me.id, op.dir);
+    return { adds: o ? { ...cur, order: o } : cur };
+  }
   if (op?.op === 'element' || op?.op === 'retirer-element') { const r = changeItems(cleanAdds(prev).items, op, { ...ITEM_OPTS, newId: newId.replace(/^b-/, 'i-') }); return r.error ? r : { adds: { ...cleanAdds(prev), items: r.items }, id: r.id || '' }; }
   const cur = cleanAdds(prev), fail = (error) => ({ error });
   if (op?.op === 'bouton') {
@@ -66,15 +72,17 @@ export function changeAdds(prev, op, newId = '') {
   if (op?.op === 'voir') {
     if (!knownKey(op.key)) return fail('Cet élément n’existe pas (ou plus) dans le site.');
     if (!canRestrict(op.key)) return fail('Cet élément est indispensable : tout le monde doit le voir.');
-    if (!['tous', 'comptes', 'admin'].includes(op.level)) return fail('Pour un élément du site, choisis : tout le monde, avec un compte, ou administrateurs.');
-    const see = { ...cur.see }; if (op.level === 'tous') delete see[op.key]; else { if (!see[op.key] && Object.keys(see).length >= ADD_LIMITS.see) return fail('Trop d’éléments réservés : remets-en un pour tout le monde.'); see[op.key] = { level: op.level, name: text(op.name, 60) || op.key }; }
+    if (!['tous', 'comptes', 'admin', 'choisis'].includes(op.level)) return fail('Choix inconnu.');
+    const see = { ...cur.see }; if (op.level === 'tous') delete see[op.key]; else { if (!see[op.key] && Object.keys(see).length >= ADD_LIMITS.see) return fail('Trop d’éléments réservés : remets-en un pour tout le monde.'); see[op.key] = { ...(op.level === 'choisis' ? cleanWho(op) : { level: op.level }), name: text(op.name, 60) || op.key }; }
     return { adds: { ...cur, see } };
   }
   return fail('Demande inconnue.');
 }
-const sees = (level, who) => { const v = viewerOf(who); return level === 'tous' || v.kind === 'admin' || (level === 'comptes' && v.kind === 'comptes'); };
+/** Cet élément du site est-il vu par cette personne ? `level` : « comptes », « admin », ou { level: 'choisis', roles, people }. */
+const sees = (level, who) => { const v = viewerOf(who); if (level && typeof level === 'object') return whoSees(level, v); return level === 'tous' || v.kind === 'admin' || (level === 'comptes' && v.kind === 'comptes'); };
 /** Ce que reçoit une personne (`who` : « admin », « comptes », « visiteur », ou { kind, user, roles }). L'administrateur reçoit tout. */
 export function viewAdds(raw, who) {
   const a = cleanAdds(raw), v = viewerOf(who), admin = v.kind === 'admin';
-  return { buttons: a.buttons.filter((b) => whoSees(b, v)).map((b) => { if (admin) return b; const { level, roles, people, ...x } = b; return x; }), items: viewItems(a.items, v, ITEM_OPTS), hide: Object.entries(a.see).filter(([, x]) => !sees(x.level, v)).map(([k]) => k), ...(admin ? { see: a.see } : {}) };
+  const shown = new Set([...a.buttons.filter((b) => whoSees(b, v)).map((b) => b.id), ...viewItems(a.items, v, ITEM_OPTS).map((i) => i.id)]);
+  return { order: a.order.filter((id) => shown.has(id)), buttons: a.buttons.filter((b) => whoSees(b, v)).map((b) => { if (admin) return b; const { level, roles, people, ...x } = b; return x; }), items: viewItems(a.items, v, ITEM_OPTS), hide: Object.entries(a.see).filter(([, x]) => !sees(x.level === 'choisis' ? x : x.level, v)).map(([k]) => k), ...(admin ? { see: a.see } : {}) };
 }

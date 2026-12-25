@@ -144,3 +144,18 @@ export function cleanValues(raw, items) {
 export const valueOf = (item, values) => { const v = values && Object.hasOwn(values, item.id) ? cleanValue(item, values[item.id]) : null; return v ?? defaultValue(item); };
 /** Nom de l'attribut posé sur la page : <html data-aj-i-abcd="on">. Le code ajouté plus tard s'en sert. */
 export const attrOf = (id) => `data-aj-${String(id).toLowerCase()}`;
+
+/* ── Ordre des ajouts (boutons, réglages, textes, schémas mêlés) ── */
+/** Ordre gardé, sans doublon ni inconnu ; les nouveaux ajouts viennent à la fin. */
+export function cleanOrder(raw, ids) {
+  const have = new Set(ids); const out = [];
+  for (const x of Array.isArray(raw) ? raw : []) if (have.has(x) && !out.includes(x)) out.push(x);
+  for (const id of ids) if (!out.includes(id)) out.push(id);
+  return out;
+}
+/** Monte ou descend un ajout parmi ceux de son groupe (même page, même place). Renvoie le nouvel ordre, ou null s'il ne peut pas bouger. */
+export function moveInOrder(order, group, id, dir) {
+  const g = order.filter((x) => group.includes(x)); const i = g.indexOf(id); const j = i + (dir < 0 ? -1 : 1);
+  if (i < 0 || j < 0 || j >= g.length) return null;
+  const o = [...order]; const a = o.indexOf(id); const b = o.indexOf(g[j]); [o[a], o[b]] = [o[b], o[a]]; return o;
+}

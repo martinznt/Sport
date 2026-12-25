@@ -6,7 +6,7 @@ import { cleanTarget, selectorOf, knownKey, whoText, valueOf, cleanValue, attrOf
 
 const KEY = 'sea:ajouts', me = () => (S.user && !S.user.guest ? S.user.id : 'guest');
 let now = ls.get(KEY, null) || { id: '', buttons: [], items: [], hide: [], values: {} };
-const NONE = { buttons: [], items: [], hide: [], see: {}, values: {} };
+const NONE = { buttons: [], items: [], order: [], hide: [], see: {}, values: {} };
 export const adds = () => (now.id === me() ? { ...NONE, ...now } : NONE);
 // Réglages changés hors connexion : ils attendent le retour du réseau (la valeur de l'appareil gagne en attendant).
 const WAIT = 'sea:ajouts-attente', waiting = () => ls.get(WAIT, {}) || {};
@@ -22,7 +22,7 @@ export function applyValues() {
 export function setAdds(id, view) {
   if (!view || !Array.isArray(view.buttons)) return false;
   const items = view.items || [], mine = now.id === (id || 'guest') ? Object.fromEntries(Object.entries(now.values || {}).filter(([k]) => items.some((i) => i.id === k && i.kind === 'reglage'))) : {};
-  const next = { id: id || 'guest', buttons: view.buttons, items, hide: (view.hide || []).filter(knownKey), see: view.see || {}, values: { ...mine, ...(view.values || {}), ...waiting() } };
+  const next = { id: id || 'guest', buttons: view.buttons, items, order: view.order || [], hide: (view.hide || []).filter(knownKey), see: view.see || {}, values: { ...mine, ...(view.values || {}), ...waiting() } };
   if (JSON.stringify(next) === JSON.stringify(now)) { applyValues(); return false; }
   now = next; ls.set(KEY, now); applyValues(); flush(); return true;
 }
@@ -68,7 +68,8 @@ export function paintAdds(root) {
   if (css || el) { if (!el) { el = document.createElement('style'); el.id = 'ajouts-off'; document.head.append(el); } el.textContent = css ? `${css}{display:none!important}` : ''; }
   if (!root || S.lay) return;
   const here = `#/${S.tab}/${S.sub[S.tab] || ''}`;
-  for (const b of [...a.buttons, ...a.items]) {
+  const rank = (x) => { const i = (a.order || []).indexOf(x.id); return i < 0 ? 1e6 : i; };
+  for (const b of [...a.buttons, ...a.items].sort((x, y) => rank(x) - rank(y))) {
     if (b.page !== here || root.querySelector(`[data-add-id="${b.id}"]`)) continue;
     const t = document.createElement('template'); t.innerHTML = (b.kind ? vItem(b) : vButton(b)).s; const node = t.content.firstElementChild;
     const mark = b.where === 'apres' ? root.querySelector(b.after.startsWith('bloc:') ? `[data-block="${b.after.slice(5)}"]` : selectorOf(b.after) || ':not(*)') : null;

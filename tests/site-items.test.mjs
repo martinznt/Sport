@@ -26,7 +26,7 @@ await ok('pour qui : rôle, personne, compte, visiteur, administrateur', () => {
   assert.equal(JSON.stringify(viewAdds(a, lea).items[0]).includes('"roles"'), false); assert.deepEqual(viewAdds(a, 'admin').items[0].people, ['u-paul']);
   const b = changeAdds(null, { op: 'bouton', button: { label: 'Nos défis', to: '#/library/common', page: '#/home/dash', ...who } }, 'b-cccc1').adds;
   assert.deepEqual([lea, zoe].map((v) => viewAdds(b, v).buttons.length), [1, 0], 'les boutons aussi se donnent à des personnes choisies');
-  assert.match(changeAdds(null, { op: 'voir', key: 'bloc:home.gen', level: 'choisis' }).error, /choisis/, 'cacher un élément du site : 3 choix simples');
+  assert.match(changeAdds(null, { op: 'voir', key: 'bloc:home.gen', level: 'x' }).error, /Choix inconnu/);
 });
 await ok('valeurs d’un réglage : seulement celles permises', () => {
   const it = cleanAdds(changeAdds(null, { op: 'element', item: reglage }, 'b-dddd1').adds).items[0];
@@ -52,5 +52,24 @@ await ok('serveur : chacun son réglage, rôle et personne ouvrent, un essai n�
   assert.equal((await adm.get('/api/global')).data.adds.values[it.id], undefined, 'celle d’un autre n’est jamais envoyée');
   assert.equal((await adm.post('/api/admin/site-adds', { op: 'retirer-element', id: it.id })).status, 200); assert.deepEqual((await lea.get('/api/global')).data.adds.values, {});
   assert.match(readFileSync(new URL('../public/site-items.js', import.meta.url), 'utf8'), /MÊME FICHIER/);
+});
+await ok('cacher un élément du site à des personnes choisies', () => {
+  const a = changeAdds(null, { op: 'voir', key: 'bloc:home.gen', name: 'Séance du jour', level: 'choisis', roles: ['b-cuisiniers', '<x>'], people: ['u-paul'] }).adds;
+  assert.deepEqual(a.see['bloc:home.gen'], { level: 'choisis', roles: ['b-cuisiniers'], people: ['u-paul'], name: 'Séance du jour' });
+  const hide = (w) => viewAdds(a, w).hide;
+  assert.deepEqual([hide({ kind: 'comptes', user: 'u-lea', roles: ['b-cuisiniers'] }), hide({ kind: 'comptes', user: 'u-paul', roles: [] }), hide({ kind: 'comptes', user: 'u-zoe', roles: [] }), hide('visiteur'), hide('admin')], [[], [], ['bloc:home.gen'], ['bloc:home.gen'], []]);
+  assert.deepEqual(cleanAdds(a).see, a.see); assert.deepEqual(changeAdds(a, { op: 'voir', key: 'bloc:home.gen', level: 'tous' }).adds.see, {});
+});
+await ok('réordonner les ajouts : seulement parmi ceux de la même page et de la même place', () => {
+  const t = (k, where = 'bas') => ({ kind: 'texte', page: '#/home/dash', body: `Texte ${k}`, where }); let a = null, n = 0;
+  for (const [k, item] of [['a', t('a')], ['b', t('b')], ['c', t('c', 'haut')]]) a = changeAdds(a, { op: 'element', item }, `b-${k}${k}${k}${k}${++n}`).adds;
+  a = changeAdds(a, { op: 'bouton', button: { label: 'Un bouton', to: '#/library/common', page: '#/home/dash', where: 'bas' } }, 'b-bout1').adds;
+  const order = () => cleanAdds(a).order.join(',');
+  assert.equal(order(), 'i-aaaa1,i-bbbb2,i-cccc3,b-bout1');
+  a = changeAdds(a, { op: 'deplacer', id: 'i-bbbb2', dir: -1 }).adds; assert.equal(order(), 'i-bbbb2,i-aaaa1,i-cccc3,b-bout1');
+  a = changeAdds(a, { op: 'deplacer', id: 'b-bout1', dir: -1 }).adds; assert.equal(order(), 'i-bbbb2,b-bout1,i-cccc3,i-aaaa1');
+  assert.equal(changeAdds(a, { op: 'deplacer', id: 'i-cccc3', dir: -1 }).adds.order.join(','), order());
+  assert.match(changeAdds(a, { op: 'deplacer', id: 'i-inconnu', dir: 1 }).error, /n’existe plus/);
+  assert.deepEqual(viewAdds(a, 'admin').order, cleanAdds(a).order);
 });
 done();

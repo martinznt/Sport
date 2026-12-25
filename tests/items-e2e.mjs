@@ -56,6 +56,18 @@ try {
     await page.waitForSelector('.site-texte:has-text("rubrique Affichage")'); await page.evaluate(() => { location.hash = '#/settings/account'; }); await page.waitForSelector('#adminbar');
     assert.equal(await page.locator('.site-texte:has-text("rubrique Affichage")').count(), 0, 'pas dans une autre rubrique'); await page.evaluate(() => { location.hash = '#/settings/display'; }); await page.waitForSelector('.site-texte:has-text("rubrique Affichage")');
   });
+  await step('monter un ajout, et cacher un élément du site à des personnes choisies', async () => {
+    await page.evaluate(() => { location.hash = '#/home/dash'; }); await page.waitForSelector('[data-block^="home."]');
+    for (const t of ['Premier mot', 'Deuxième mot']) { await menu(); await page.click('[data-act=addItem][data-id=texte]'); await page.fill('[data-item-body]', t); await page.check('[name=level][value=comptes]'); await page.click('[data-save-item]'); await page.waitForSelector(`.site-texte:has-text("${t}")`); }
+    const firstMot = () => page.evaluate(() => [...document.querySelectorAll('.site-texte')].find((x) => /mot/.test(x.textContent))?.textContent || '');
+    assert.match(await firstMot(), /Premier/); await menu(); await page.click('[data-act=eltOn]'); await page.locator('.site-texte:has-text("Deuxième")').click(); await page.waitForSelector('[data-item-kind=texte]');
+    await page.click('[data-move-up]'); await page.waitForFunction(() => /Deuxième/.test([...document.querySelectorAll('.site-texte')].find((x) => /mot/.test(x.textContent))?.textContent || '')); await page.click('#sheet [data-act=closeSheet]:visible >> nth=-1');
+    await fresh(); await mem.waitForFunction(() => /Deuxième/.test([...document.querySelectorAll('.site-texte')].find((x) => /mot/.test(x.textContent))?.textContent || ''));
+    await page.locator('[data-block="home.create"]').locator('[data-act=newChoose]').click(); await page.waitForSelector('[data-elt-sheet]'); if (await page.locator('[data-act=eltBlock]').count()) await page.click('[data-act=eltBlock]');
+    await page.check('[name=who][value=choisis]'); await page.waitForSelector('[data-see-choisis] [data-who-list] b:has-text("Personnes")'); await page.click('[data-save-see]');
+    await page.waitForFunction(async () => (await import('/views-adds.js')).adds().see['bloc:home.create']?.level === 'choisis'); await fresh();
+    assert.equal(await mem.locator('[data-block="home.create"]').count(), 0, 'caché : personne nommée'); assert.equal(await page.locator('[data-block="home.create"]').count(), 1, 'l’administrateur le voit toujours');
+  });
   assert.deepEqual([...page.errors, ...mem.errors], []); console.log(`${count} étapes OK`);
 } finally { await browser.close(); await srv.close?.(); }
 process.exit(0);

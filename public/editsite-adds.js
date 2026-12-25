@@ -32,6 +32,7 @@ function vForm() {
     <label>Place<select name="where"><option value="haut"${f.where === 'haut' ? ' selected' : ''}>En haut de la page</option>${f.after ? h`<option value="apres"${f.where === 'apres' ? ' selected' : ''}>Après « ${f.afterName || 'l’élément choisi'} »</option>` : ''}<option value="bas"${f.where === 'bas' ? ' selected' : ''}>En bas de la page</option></select></label>
     ${whoFull(f)}
     <div class="grid2"><button class="btn pri">${f.id ? 'Garder' : 'Ajouter ce bouton'}</button><button type="button" class="btn" data-act="closeSheet">Annuler</button></div>
+    ${f.id ? h`<div class="row wrapf"><button type="button" class="btn" data-act="addMove" data-id="-1" data-move-up>⬆ Monter</button><button type="button" class="btn" data-act="addMove" data-id="1" data-move-down>⬇ Descendre</button></div>` : ''}
     ${f.id ? h`<button type="button" class="btn danger" data-act="addRemove">Retirer ce bouton</button>` : ''}</form>`;
 }
 ACT.addNew = (el) => {
@@ -87,6 +88,7 @@ function vItemForm() {
   return h`<form data-submit="itemSave" class="stack" data-add-form data-item-kind="${k}"><h2 style="margin:0">${f.id ? `Changer ce ${KIND[k]}` : `➕ Ajouter un ${KIND[k]}`}</h2>
     <p class="small muted">Page : <b>${host.label(f.page)}</b></p>${body}${placeSel(f)}${whoFull(f)}
     <div class="grid2"><button class="btn pri" data-save-item>${f.id ? 'Garder' : `Ajouter ce ${KIND[k]}`}</button><button type="button" class="btn" data-act="closeSheet">Annuler</button></div>
+    ${f.id ? h`<div class="row wrapf"><button type="button" class="btn" data-act="addMove" data-id="-1" data-move-up>⬆ Monter</button><button type="button" class="btn" data-act="addMove" data-id="1" data-move-down>⬇ Descendre</button></div>` : ''}
     ${f.id ? h`<button type="button" class="btn danger" data-act="itemRemove" data-remove-item>Retirer ce ${KIND[k]}</button>` : ''}</form>`;
 }
 CHG.itemType = (el) => { const f = el.form; f.querySelector('[data-item-choix]').hidden = el.value !== 'choix'; f.querySelector('[data-item-onoff]').hidden = el.value === 'choix'; };
@@ -142,16 +144,17 @@ document.addEventListener('click', (e) => {
   A().pick = p; showPick();
 }, true);
 async function showPick() {
-  const p = A().pick, level = adds().see?.[p.key]?.level || 'tous', fn = ACCESS_BY_KEY.get(p.fn), body = (levels) => h`<div class="stack" data-elt-sheet><h2 style="margin:0">${p.name || 'Élément choisi'}</h2>
-    ${p.key && canRestrict(p.key) ? h`${who(level, 'who')}<p class="tiny muted">Le changement compte tout de suite, pour tout le monde. Toi, tu continues à voir l’élément.</p>` : h`<p class="small" data-who-always>${p.key ? 'Cet élément est indispensable : tout le monde le voit.' : 'Cet endroit suit la page où il se trouve : il n’a pas de réglage à lui.'}</p>`}
+  const p = A().pick, seeNow = adds().see?.[p.key], level = A().seeChoisis === p.key ? 'choisis' : seeNow?.level || 'tous', fn = ACCESS_BY_KEY.get(p.fn), body = (levels) => h`<div class="stack" data-elt-sheet><h2 style="margin:0">${p.name || 'Élément choisi'}</h2>
+    ${p.key && canRestrict(p.key) ? h`${who(level, 'who', AUDIENCES.map(([k]) => k))}${level === 'choisis' ? h`<div class="stack" data-see-choisis><div class="stack" data-who-list><p class="tiny muted">Chargement des rôles et des comptes…</p></div><button type="button" class="btn pri" data-act="seeSave" data-save-see>Garder ce choix</button></div>` : ''}<p class="tiny muted">Le changement compte tout de suite, pour tout le monde. Toi, tu continues à voir l’élément.</p>` : h`<p class="small" data-who-always>${p.key ? 'Cet élément est indispensable : tout le monde le voit.' : 'Cet endroit suit la page où il se trouve : il n’a pas de réglage à lui.'}</p>`}
     ${fn ? h`<div class="card flat stack" data-who-function="${p.fn}"><b>Fonction : ${fn.name}</b><p class="tiny muted">Ici on ouvre ou ferme vraiment la fonction, partout dans le site.</p>${levels ? h`<div class="row wrapf">${levelsFor(p.fn).map(([k, n]) => h`<button class="chip${k === (levels[p.fn] || defaultLevel(p.fn)) ? ' on' : ''}" aria-pressed="${k === (levels[p.fn] || defaultLevel(p.fn))}" data-act="eltFn" data-id="${k}">${n}</button>`)}</div>` : h`<p class="tiny muted">Chargement…</p>`}</div>` : ''}
     <form data-submit="eltIdea" class="row"><input class="input grow" name="note" maxlength="600" placeholder="Une idée pour cet élément…" aria-label="Une idée pour cet élément" required><button class="btn">💡 Noter</button></form>
     <div class="row wrapf">${p.key ? h`<button class="btn" data-act="addNew" data-after="1">➕ Ajouter un bouton après</button><button class="btn" data-act="addItem" data-id="reglage" data-after="1">➕ Un réglage après</button><button class="btn" data-act="addItem" data-id="texte" data-after="1">➕ Un texte après</button><button class="btn" data-act="addItem" data-id="schema" data-after="1">➕ Un schéma après</button>` : ''}${p.block ? h`<button class="btn" data-act="eltBlock">Choisir tout le bloc « ${p.blockName} »</button>` : ''}<button class="btn" data-act="setSub" data-id="acces">Qui a accès à quoi (tout le site)</button></div>
     <button class="btn ghost" data-act="closeSheet">Fermer</button></div>`;
-  openSheet(body(null)); if (!fn) return;
-  try { const r = await api('GET', '/api/admin/acces'); if (A().pick === p && document.querySelector('[data-elt-sheet]')) openSheet(body(r.levels || {})); } catch (e) { toast(e.message, 4500, 'bad'); }
+  openSheet(body(null)); if (level === 'choisis') fillWho({ roles: seeNow?.roles || [], people: seeNow?.people || [] });
+  if (!fn) return;
+  try { const r = await api('GET', '/api/admin/acces'); if (A().pick === p && document.querySelector('[data-elt-sheet]')) openSheet(body(r.levels || {})); if (level === 'choisis') fillWho({ roles: seeNow?.roles || [], people: seeNow?.people || [] }); } catch (e) { toast(e.message, 4500, 'bad'); }
 }
-CHG.addWho = async (el) => { const p = A().pick, name = AUDIENCES.find(([k]) => k === el.value)[1]; if (!await send({ op: 'voir', key: p.key, name: p.name, level: el.value }, `${p.name} : ${name.toLowerCase()}`)) showPick(); };
+CHG.addWho = async (el) => { const p = A().pick, name = AUDIENCES.find(([k]) => k === el.value)[1]; if (el.value === 'choisis') { A().seeChoisis = p.key; showPick(); return; } A().seeChoisis = null; if (!await send({ op: 'voir', key: p.key, name: p.name, level: el.value }, `${p.name} : ${name.toLowerCase()}`)) showPick(); };
 ACT.eltBlock = () => { const p = A().pick; A().pick = { key: p.block, name: p.blockName, fn: '' }; showPick(); };
 ACT.eltFn = async (el) => {
   const p = A().pick, l = el.dataset.id, fn = ACCESS_BY_KEY.get(p.fn);
@@ -160,3 +163,11 @@ ACT.eltFn = async (el) => {
 };
 SUBMIT.eltIdea = async (f) => { const note = String(new FormData(f).get('note') || '').trim(); if (note && await host.idea(note, A().pick.name)) { closeSheet(); toast('Idée notée sur cet élément'); } };
 export const tabName = (page) => ADD_TABS[page.split('/')[1]] || page;
+
+ACT.seeSave = async () => {
+  const p = A().pick, box = document.querySelector('[data-elt-sheet]'); if (!p || !box) return;
+  const pick = (n) => [...box.querySelectorAll(`[name=${n}]:checked`)].map((x) => x.value);
+  if (await send({ op: 'voir', key: p.key, name: p.name, level: 'choisis', roles: pick('roles'), people: pick('people') }, `${p.name} : personnes choisies`)) { A().seeChoisis = null; showPick(); }
+};
+/** Monte ou descend l'ajout ouvert dans sa fiche. */
+ACT.addMove = async (el) => { const b = A().form; if (b?.id && await send({ op: 'deplacer', id: b.id, dir: Number(el.dataset.id) }, Number(el.dataset.id) < 0 ? 'Monté' : 'Descendu')) { A().form = { ...b }; } };
