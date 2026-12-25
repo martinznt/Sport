@@ -194,5 +194,11 @@ ACT.slideChoice = (el) => { slideCtx.choice = el.dataset.k; slideSheet(); };
 ACT.slideApply = () => {
   const e = at(slideCtx.id, slideCtx.date), p = e && slideCtx.choice ? propose(slideCtx.choice, e, S.events, { isFinger: isFingerEvent, after: today() }) : null; if (!p) return;
   const base = S.events.find((x) => x.id === e.sourceId);
-  saveEvent(occurrenceChange(base, e.occurrenceDate, { ...p.patch, meta: { ...e.meta, ...p.patch.meta } })); closeSheet(); render(); toast(p.text);
+  saveEvent(occurrenceChange(base, e.occurrenceDate, { ...p.patch, meta: { ...e.meta, ...p.patch.meta } })); closeSheet(); render(); toast(p.text, 4500);
+  icalNote().then((t) => t && setTimeout(() => toast(t, 5500), 4600));
 };
+/** S08 « agenda » : l'abonnement agenda du téléphone suit le changement tout seul ; sinon on dit comment l'activer. */
+async function icalNote() {
+  if (S.user?.guest) return '';
+  try { const st = await api('GET', '/api/ical'); return st.active ? '📡 Ton agenda du téléphone suivra ce changement tout seul (abonnement actif).' : '📡 Pour voir aussi ce changement dans l’agenda du téléphone : Planning › Abonnement agenda.'; } catch { return ''; }
+}

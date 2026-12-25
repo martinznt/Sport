@@ -27,6 +27,7 @@ try {
   });
   await step('« Prendre la nouvelle » décale la séance d’un jour', async () => {
     await page.click('#sheet [data-act=slideApply]'); await page.waitForFunction(() => !document.querySelector('#sheet.open'));
+    await page.waitForFunction(() => /agenda du téléphone/.test(document.querySelector('#toast')?.textContent || ''), null, { timeout: 15000 }); // S08 agenda : on dit si l'abonnement suit le changement
     const [t, d] = (await dayOf())[0]; assert.equal(t, 'Bloc du soir'); assert.equal(d, await page.evaluate(async (x) => (await import('/agenda.js')).shiftDay(x, 1), ds));
   });
   await step('« Version de 20 min » garde le jour et règle 20 min', async () => {
