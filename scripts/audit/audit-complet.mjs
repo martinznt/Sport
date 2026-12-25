@@ -43,6 +43,8 @@ async function ouvrir(page, adresse) {
   const attente = new Set(); page.on('request', (r) => attente.add(r.url())); for (const e of ['requestfinished', 'requestfailed']) page.on(e, (r) => attente.delete(r.url()));
   try { await page.goto(adresse); } catch (e) { console.error(`Page jamais arrivée (${moteur}, ${taille}). Demandes en attente : ${[...attente].join(' ') || 'aucune'}`); throw e; }
 }
+/** Une page figée ne répond plus jamais (25/12 : le Plan du site, 70 min d'attente muette). Au bout de 60 s, l'audit s'arrête et dit laquelle. */
+function avecLimite(promesse, quoi, ms = 60000) { let t; return Promise.race([promesse, new Promise((_, non) => { t = setTimeout(() => non(new Error(`Page figée (${moteur}, ${taille}) : ${quoi}`)), ms); })]).finally(() => clearTimeout(t)); }
 async function parcours(role, theme) {
   // Navigateur neuf à chaque parcours : dans un Firefox déjà utilisé, la première page du parcours suivant n'arrivait parfois
   // jamais (audits des 24 et 25/12), sans lien avec le site : Chrome, Safari et les autres parcours Firefox passent.
@@ -65,16 +67,16 @@ async function parcours(role, theme) {
     let n = 0;
     for (const route of routes) {
       if (limite && ++n > limite) break;
-      if (role !== 'invité') { await page.evaluate((r) => { location.hash = '#/' + r; }, route); await page.waitForTimeout(350); await page.evaluate(() => document.querySelectorAll('#main details').forEach((d) => { d.open = true; })).catch(() => {}); }
+      if (role !== 'invité') { await avecLimite(page.evaluate((r) => { location.hash = '#/' + r; }, route), `avant ${route}, ${theme}, ${role}`); await page.waitForTimeout(350); await avecLimite(page.evaluate(() => document.querySelectorAll('#main details').forEach((d) => { d.open = true; })).catch(() => {}), `${route}, ${theme}, ${role}`); }
       const nom = role === 'invité' ? 'connexion' : route;
-      const defauts = await examiner(page, axeSrc, { zone: 'body' }).catch((e) => [{ type: 'examen-impossible', detail: String(e.message).slice(0, 120) }]);
+      const defauts = await avecLimite(examiner(page, axeSrc, { zone: 'body' }), `${nom}, ${theme}, ${role}`).catch((e) => [{ type: 'examen-impossible', detail: String(e.message).slice(0, 120) }]);
       const ev = suivi.vider();
       for (const [k, v] of Object.entries(ev)) if (v.length) defauts.push({ type: 'navigateur:' + k, detail: v.slice(0, 3).join(' | ') });
       const fichier = `${slug(nom)}-${taille}-${theme}-${role}.png`;
       if (captures === 'all' || (captures === 'echecs' && defauts.length)) await page.screenshot({ path: path.join(sortie, 'captures', moteur + '-' + fichier) }).catch(() => {});
       lignes.push({ page: nom, taille, theme, role, moteur, defauts });
     }
-  } finally { await ctx.close(); }
+  } finally { await avecLimite(ctx.close(), 'fermeture', 20000).catch(() => {}); }
 }
 
 for (const role of ['invité', 'utilisateur', 'administrateur']) for (const theme of themes) await parcours(role, theme);
