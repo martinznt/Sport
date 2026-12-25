@@ -4,6 +4,7 @@
 import { normalizeEx } from '../public/shared.js';
 import { cleanParts } from '../public/format.js';
 
+import { cleanAppearance } from '../public/appeardef.js';
 export const KINDS = ['exercise', 'catalog', 'intent', 'format', 'grading', 'style', 'text', 'announce', 'layout', 'faq', 'source', 'hint', 'appicon', 'defaults', 'block', 'tabs'];
 export const ID_OK = /^[\w-]{1,64}$/;
 const str = (v, n) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n);
@@ -55,13 +56,18 @@ export function cleanGlobal(kind, d) {
   }
   if (kind === 'defaults') { // S8 : réglages des nouveaux comptes (liste fermée ; revérifiés par cleanSettings à l'inscription)
     const s = d.settings && typeof d.settings === 'object' ? d.settings : {}, out = {};
-    for (const k of ['sound', 'vibration', 'voice', 'keepAwake', 'handsFree', 'autoWarm', 'season', 'bigMode', 'showLayEdit', 'mots', 'twoUnits', 'goalLine']) if (k in s) out[k] = !!s[k];
+    for (const k of ['sound', 'vibration', 'voice', 'keepAwake', 'handsFree', 'autoWarm', 'season', 'bigMode', 'showLayEdit', 'mots', 'twoUnits', 'goalLine', 'redMode', 'platesLb']) if (k in s) out[k] = !!s[k];
+    if (['bip', 'cloche', 'bois', 'doux'].includes(s.soundStyle)) out.soundStyle = s.soundStyle;
+    if (['aucun', 'bip', 'cloche', 'bois', 'doux'].includes(s.notifSound)) out.notifSound = s.notifSound;
+    if (['simple', 'advanced'].includes(s.interfaceMode)) out.interfaceMode = s.interfaceMode;
+    if ('volume' in s) out.volume = int(s.volume, 0, 100, 60);
     if (['full', 'light', 'none'].includes(s.helpLevel)) out.helpLevel = s.helpLevel;
     if (['metric', 'imperial'].includes(s.units)) out.units = s.units;
     if (['pace', 'speed'].includes(s.pace)) out.pace = s.pace;
     if ('defaultMinutes' in s) out.defaultMinutes = int(s.defaultMinutes, 5, 300, 30);
     if ('defaultRest' in s) out.defaultRest = int(s.defaultRest, 0, 600, 60);
-    return { settings: out };
+    const appearance = cleanAppearance(d.appearance);
+    return { settings: out, ...(Object.keys(appearance).length ? { appearance } : {}), ...(d.langEn ? { langEn: true } : {}) }; // langEn : l'anglais (bêta) est proposé à tous, coupé par défaut
   }
   if (kind === 'tabs') { // 11/12 soir : barre du bas pour tous (ordre, noms, icônes) ; les 4 onglets restent toujours présents
     const IDS = ['home', 'library', 'progress', 'profile'], order = ids(d.order, 4).filter((x) => IDS.includes(x));

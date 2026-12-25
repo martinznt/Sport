@@ -43,6 +43,7 @@ import { vAssistant } from './views-assistant.js';
 import { vSources } from './views-catalog.js';
 import { CAPACITIES, ACTIVITIES } from './model.js';
 
+import { APPEAR_OPTS } from './appeardef.js';
 export const APPEAR_KEYS = ['mode', 'palette', 'accent', 'shape', 'radius', 'size', 'density', 'motion', 'vibe', 'easy', 'cb', 'big', 'contrast', 'tint'];
 export const VIBES = [['classique', 'Classique', 'Sobre et lisible'], ['chaleureux', 'Chaleureux', 'Tons chauds, tout en douceur'], ['muscu', 'Salle de muscu', 'Noir, rouge, énergique'], ['nature', 'Grand air', 'Vert forêt, esprit falaise'], ['minimal', 'Minimal', 'Épuré, sans effets'], ['neon', 'Néon', 'Sombre et lumineux']];
 /** 12 couleurs nommées (23/12, idée reprise de Recettes), en deux groupes de 7 choix au plus : [palette, couleur, nom].
@@ -215,9 +216,9 @@ function vDHelp() {
       <label class="chk"><input type="checkbox" data-change="pref" name="twoUnits" ${st.twoUnits !== false ? 'checked' : ''}> Montrer aussi l’autre unité (« 20 kg (44,1 lb) »)</label>
       <label>Course : allure ou vitesse<select data-change="pref" name="pace"><option value="pace" ${st.pace !== 'speed' ? 'selected' : ''}>Allure (min/km ou min/mi)</option><option value="speed" ${st.pace === 'speed' ? 'selected' : ''}>Vitesse (km/h ou mph)</option></select></label>
       <p class="tiny muted">Seul l’affichage change : tes séances restent enregistrées en kg et km, rien n’est perdu si tu changes d’avis.</p>
-      ${/* 8.47.0 (C-51, réponse de Martin) : le choix « English » est caché tant que la traduction n'est pas complète ;
-         qui l'avait déjà choisi garde la liste pour revenir au français. */ ''}<p class="small" data-lang-note>Langue : français. La version anglaise sera proposée quand sa traduction sera complète.</p>
-      ${st.lang === 'en' ? h`<label>Langue<select data-change="pref" name="lang"><option value="fr">Français</option><option value="en" selected>English (bêta : traduction partielle)</option></select></label>` : ''}</div>
+      ${/* 25/12 (SP8, réponse de Martin) : l'anglais est une option coupée par défaut, que l'administrateur peut allumer (Administration › Apparence) ;
+         qui l'avait déjà choisi garde la liste pour revenir au français. */ ''}<p class="small" data-lang-note>Langue : français.</p>
+      ${st.lang === 'en' || langEnOn() ? h`<label>Langue<select data-change="pref" name="lang"><option value="fr">Français</option><option value="en" selected>English (bêta : traduction partielle)</option></select></label>` : ''}</div>
     ${motsSetting()}`;
 }
 /** Organiser mes écrans. */
@@ -784,19 +785,32 @@ CHG.userBlock = async (el) => {
   catch (e) { el.checked = !el.checked; toast(e.message || 'Impossible d’enregistrer.', 4500, 'bad'); }
 };
 const DEF_KEYS = [['helpLevel', 'Niveau d’aide', [['full', 'Complet'], ['light', 'Léger'], ['none', 'Aucun']]], ['units', 'Unités', [['metric', 'kg et km'], ['imperial', 'lb et miles']]], ['pace', 'Course', [['pace', 'Allure'], ['speed', 'Vitesse']]]];
+const DEF_BOOLS = [['sound', 'Bips pour les chronos'], ['vibration', 'Vibration à la fin du repos'], ['voice', 'Coach vocal'], ['handsFree', 'Mains libres'], ['autoWarm', 'Échauffement de 5 min ajouté aux séances'], ['keepAwake', 'Écran toujours allumé pendant la séance'], ['bigMode', 'Grand affichage'], ['redMode', 'Mode rouge pour la nuit'], ['platesLb', 'Disques en livres'], ['season', 'Décor de saison sur l’accueil']];
+/** L'administrateur propose l'anglais (bêta) à tous ? Coupé par défaut. */
+const langEnOn = () => !!globalItems().find((g) => g.kind === 'defaults' && g.id === 'settings' && !g.hidden)?.data?.langEn;
 function defaultsCard() {
-  const d = globalItems().find((g) => g.kind === 'defaults' && g.id === 'settings' && !g.hidden)?.data?.settings || {};
+  const dd = globalItems().find((g) => g.kind === 'defaults' && g.id === 'settings' && !g.hidden)?.data || {}, d = dd.settings || {}, ap = dd.appearance || {}, val = (k) => (k in d ? d[k] : DEFAULT_SETTINGS[k]);
+  const sel = (k, l, opts, cur) => h`<label>${l}<select name="${k}">${opts.map(([v, t]) => h`<option value="${v}" ${cur === v ? 'selected' : ''}>${t}</option>`)}</select></label>`;
   return h`<form class="card stack" id="new-account-defaults" data-submit="defaultsSave"><h3>🆕 Réglages des nouveaux comptes</h3>
     <p class="tiny muted">Appliqués une seule fois, à la création d’un compte. Chacun peut ensuite tout changer dans ses Paramètres ; les comptes existants ne changent pas.</p>
-    ${DEF_KEYS.map(([k, l, opts]) => h`<label>${l}<select name="${k}">${opts.map(([v, t]) => h`<option value="${v}" ${(d[k] || opts[0][0]) === v ? 'selected' : ''}>${t}</option>`)}</select></label>`)}
+    ${DEF_KEYS.map(([k, l, opts]) => sel(k, l, opts, d[k] || opts[0][0]))}
     <label>Durée proposée d’une séance (min)<input type="number" name="defaultMinutes" min="5" max="300" value="${d.defaultMinutes || 30}"></label>
-    <label class="chk"><input type="checkbox" name="season" ${d.season ? 'checked' : ''}> Décor de saison sur l’accueil</label>
-    <label class="chk"><input type="checkbox" name="keepAwake" ${d.keepAwake ? 'checked' : ''}> Écran toujours allumé pendant la séance</label>
+    <details class="how mini" open><summary>▶️ Pendant la séance</summary><div class="stack tight">
+      <label>Repos par défaut (secondes)<input type="number" name="defaultRest" min="0" max="600" value="${val('defaultRest')}"></label>
+      ${DEF_BOOLS.map(([k, l]) => h`<label class="chk"><input type="checkbox" name="${k}" ${val(k) ? 'checked' : ''}> ${l}</label>`)}
+      ${sel('soundStyle', 'Son des chronos', [['bip', 'Bip'], ['cloche', 'Cloche'], ['bois', 'Bois'], ['doux', 'Doux']], val('soundStyle'))}
+      ${sel('notifSound', 'Son des notifications', [['aucun', 'Aucun'], ['doux', 'Doux'], ['bip', 'Bip'], ['cloche', 'Cloche'], ['bois', 'Bois']], val('notifSound'))}
+      <label>Volume (0 à 100)<input type="number" name="volume" min="0" max="100" value="${val('volume')}"></label>
+      ${sel('interfaceMode', 'Affichage des écrans', [['simple', 'Simple'], ['advanced', 'Avancé']], val('interfaceMode'))}</div></details>
+    <label class="chk"><input type="checkbox" name="langEn" ${dd.langEn ? 'checked' : ''}> Proposer l’anglais (bêta, traduction partielle) dans les Paramètres de chacun</label>
+    <details class="how mini" open><summary>🎨 Apparence</summary><div class="stack tight">${APPEAR_OPTS.map(([k, l, opts]) => sel('ap_' + k, l, opts, ap[k] || window.__sea?.DEFAULTS?.[k] || opts[0][0]))}</div></details>
     <button class="btn pri" type="submit">Enregistrer pour les nouveaux comptes</button></form>`;
 }
 SUBMIT.defaultsSave = async (f) => {
-  const v = new FormData(f), settings = { helpLevel: v.get('helpLevel'), units: v.get('units'), pace: v.get('pace'), defaultMinutes: Number(v.get('defaultMinutes')) || 30, season: v.get('season') === 'on', keepAwake: v.get('keepAwake') === 'on' };
-  try { await api('PUT', '/api/admin/global/defaults/settings', { data: { settings } }); const { loadGlobal } = await import('./content.js'); await loadGlobal(); render(); toast('Réglages enregistrés pour les prochains comptes'); }
+  const v = new FormData(f), settings = { helpLevel: v.get('helpLevel'), units: v.get('units'), pace: v.get('pace'), defaultMinutes: Number(v.get('defaultMinutes')) || 30, defaultRest: Number(v.get('defaultRest')) || 0,
+    soundStyle: v.get('soundStyle'), notifSound: v.get('notifSound'), volume: Number(v.get('volume')) || 0, interfaceMode: v.get('interfaceMode'), ...Object.fromEntries(DEF_BOOLS.map(([k]) => [k, v.get(k) === 'on'])) };
+  const appearance = Object.fromEntries(APPEAR_OPTS.map(([k]) => [k, v.get('ap_' + k)]));
+  try { await api('PUT', '/api/admin/global/defaults/settings', { data: { settings, appearance, langEn: v.get('langEn') === 'on' } }); const { loadGlobal } = await import('./content.js'); await loadGlobal(); render(); toast('Réglages enregistrés pour les prochains comptes'); }
   catch (e) { toast(e.message || 'Impossible d’enregistrer.', 4500, 'bad'); }
 };
 ACT.usersReload = () => { S.admin.users = null; loadUsers(); };
