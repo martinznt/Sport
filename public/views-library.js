@@ -5,6 +5,7 @@ import { bothUnits } from './units.js';
 const U2 = (t) => bothUnits(t, S.settings);
 import { tip } from './tips.js';
 import { goalSentence } from './goalsense.js';
+import { VARIETY, compareWithRecent, compareText } from './variety.js';
 import { checkCard, fuelCard } from './views-check.js';
 import { visibleEx, exHidden } from './sportprefs.js';
 import { registerPaths } from './pathlinks.js';
@@ -656,7 +657,7 @@ ACT.genPlan = () => {
   if (g.mode === 'goal' && !g.goalId) { toast('Choisis un objectif (ou une autre orientation).'); return; }
   const o = genOptions();
   own.set('sea:gen-last', { minutes: g.minutes, parts: o.parts, fmtId: g.fmtId || '' });
-  g.plan = planSession({ activityId: g.activityId, mode: g.mode, goalId: g.mode === 'goal' ? g.goalId : '', capId: g.capId || '', minutes: g.minutes, intentions: g.intentions, envId: g.envId, priorities: g.priorities, seed: g.seed ?? Math.floor(Math.random() * 1e9), ...o }, ctx());
+  g.plan = planSession({ activityId: g.activityId, mode: g.mode, goalId: g.mode === 'goal' ? g.goalId : '', capId: g.capId || '', minutes: g.minutes, intentions: g.intentions, envId: g.envId, priorities: g.priorities, variety: g.variety || '', seed: g.seed ?? Math.floor(Math.random() * 1e9), ...o }, ctx());
   g.boost = o.boost;
   g.seed = g.plan.seed; g.result = null; render(); setTimeout(() => $('#genplan')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
 };
@@ -676,6 +677,7 @@ function vPlan(p) {
     <p class="small">🧰 <b>Matériel nécessaire :</b> ${p.neededEquipment?.length ? p.neededEquipment.join(', ') : 'aucun'}</p>
     ${p.missing.length ? h`<p class="small warn-t">⚠ ${p.missing[0]}</p>` : ''}
     <details class="how mini"><summary>Pourquoi ces choix ?</summary><ul class="small">${p.distribution.map((d) => h`<li><b>${d.label}</b> : ${d.reasons.join(' · ')}</li>`)}${p.blocks.map((b) => h`<li><b>${b.label}</b> : ${b.reason}</li>`)}<li>${p.difficulty.text}</li>${p.constraints.map((x) => h`<li>${x}</li>`)}${p.missing.slice(1).map((x) => h`<li>${x}</li>`)}</ul></details>
+    <b class="small">Par rapport à tes dernières séances</b><div class="chips" role="group" aria-label="Nouveauté">${VARIETY.map(([k, l]) => chip((S.gen.variety || 'some') === k, l, `data-act="genVar" data-v="${k}"`))}</div>
     ${sourcesLine(['who2020', 'acsm2026', 'soligard2008'])}<button class="btn pri big" data-act="genDo">Générer la séance</button></div>`;
 }
 ACT.prio = (el) => {
@@ -685,11 +687,13 @@ ACT.prio = (el) => {
   if (d === '0') pr[id] = 0; else if (d === 'add') pr[id] = 1.5; else pr[id] = Math.max(0.2, Math.min(3, (pr[id] || 1) + Number(d) * 0.5));
   g.priorities = pr; ACT.genPlan();
 };
+ACT.genVar = (el) => { S.gen.variety = el.dataset.v; ACT.genPlan(); };
 ACT.genDo = () => { const g = S.gen; if (!g.plan) return; g.result = generateFromPlan(g.plan, ctx()); if (g.boost) g.result = { ...g.result, session: boostSession(g.result.session, g.boost) }; g.saved = false; g.swaps = []; buzzOk(); render(); setTimeout(() => $('#genresult')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30); };
 function vGenResult(r) {
   const s = r.session;
   return h`<div id="genresult" class="card"><div class="row"><div class="ico acc">${s.emoji}</div><div class="grow"><h3>${s.name}</h3><div class="muted small">~${sessionMinutes(s)} min ${levelTag(r.meta.level)}</div></div></div>
     ${sessionBrief(s)}
+    ${(() => { const t = compareText(compareWithRecent(s, S.history)); return t ? h`<p class="small" id="varline">🔁 ${t}</p>` : ''; })()}
     ${howBox({ ...s.explain, note: 'Faits = données de ton profil et de ton historique ; estimations = ce que l’application en déduit. Aucune performance n’est inventée.' }, { open: false, title: 'Pourquoi cette séance ?' })}
     ${blocksOf(s, 'gen')}
     <div class="row wrapf"><button class="btn pri" data-act="play" data-gen="1">▶ Lancer</button><button class="btn" data-act="genSave" ${S.gen.saved ? 'disabled' : ''}>${S.gen.saved ? '✓ Enregistrée' : '💾 Enregistrer'}</button><button class="btn" data-act="genAgain">🔁 Autre proposition</button></div></div>`;
