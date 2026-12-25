@@ -83,12 +83,18 @@ export const SCHEMAS = {
   project: {
     kind: ['e', ['bloc', 'voie'], 'bloc'], name: ['s', 80], grade: ['obj', GRADE_SNAPSHOT], gradeText: ['s', 20], place: ['s', 80],
     status: ['e', ['active', 'done', 'archived', 'wish'], 'active'], tries: ['list', { date: ['n', 0, 9e15, 0], n: ['n', 1, 99, 1] }, 200],
-    holds: ['list', { x: ['n', 0, 1, 0], y: ['n', 0, 1, 0], t: ['e', ['main', 'pied', 'depart', 'top', 'chute'], 'main'] }, 120],
+    holds: ['list', { x: ['n', 0, 1, 0], y: ['n', 0, 1, 0], t: ['e', ['main', 'pied', 'depart', 'top', 'chute', 'repos', 'dur'], 'main'] }, 120],
     hasPhoto: ['b'], startedAt: ['n', 0, 9e15, 0], doneAt: ['n', 0, 9e15, 0], note: ['s', 300],
     // 8.30 : point le plus haut atteint (%), sections, pourquoi on tombe ; pan maison (photo + prises) et blocs générés.
     high: ['n', 0, 100, 0], sections: ['list', { name: ['s', 40], done: ['b'] }, 12], fallWhy: ['strs', 6, 20],
+    // S01 à S03 : date d'ouverture du bloc dans la salle, secteur, lectures (prévu / réel), méthode en cartes, ce que je veux essayer ensuite.
+    openedAt: ['n', 0, 9e15, 0], closesAt: ['n', 0, 9e15, 0], archivedAt: ['n', 0, 9e15, 0], sector: ['s', 40],
+    reads: ['list', { date: ['n', 0, 9e15, 0], secs: ['n', 0, 3600, 0], planRest: ['s', 8], planHard: ['s', 8], realRest: ['s', 8], realHard: ['s', 8] }, 40],
+    moves: ['list', { kind: ['e', ['depart', 'main', 'pied', 'saut', 'autre'], 'autre'], text: ['s', 60], fall: ['b'] }, 30], nextTry: ['s', 200],
     board: ['b'], problems: ['list', { name: ['s', 40], idx: ['strs', 20, 4], level: ['s', 10] }, 30],
   },
+  // S04 : test d'endurance des doigts (7 s de serrage, 3 s de repos). dyn = dynamomètre (valeurs en kg), hang = suspensions (nombre de cycles).
+  fingertest: { mode: ['e', ['dyn', 'hang'], 'dyn'], date: ['n', 0, 9e15, 0], values: ['list', { v: ['n', 0, 500, 0] }, 40], endKg: ['n', 0, 500, 0], cycles: ['n', 0, 99, 0], note: ['s', 200] },
   // Programme sur plusieurs semaines : calendrier des séances (générées au moment de les faire).
   program: {
     name: ['s', 80], goal: ['e', ['climb', 'force', 'endurance', 'mobilite', 'forme', 'poids', 'goal'], 'forme'], goalId: ['id'], activityId: ['s', 40],

@@ -989,3 +989,8 @@ h1,h2,h3,.btn,.chip{text-wrap:balance}p,small,li,.small,.tiny{text-wrap:pretty}
 .fatmap .fz{stroke:currentColor;stroke-width:1.5}.fatmap .fz3{fill:rgba(220,90,70,.75)}.fatmap .fz2{fill:rgba(209,187,130,.65)}.fatmap .fz1{fill:rgba(120,160,130,.35)}
 .fatrow{display:grid;gap:4px}.fatbar{height:10px;border-radius:99px;background:var(--bg2,#181b1f);overflow:hidden;border:1px solid var(--line,#272b31)}
 .fatbar i{display:block;height:100%}.fb-charge{background:rgba(220,90,70,.8)}.fb-repos{background:rgba(209,187,130,.8)}.fb-repose{background:rgba(120,160,130,.6)}
+
+/* S01–S05 : escalade */
+.movecard{align-items:center;gap:6px;flex-wrap:wrap}.movecard.fell{border-left:3px solid #c084fc;padding-left:6px}
+.replay h2.big{font-size:1.6rem;line-height:1.25}.duostage{position:relative;display:grid;gap:4px}.duostage.side{grid-template-columns:1fr 1fr}.duostage video{width:100%;background:#000;border-radius:8px;max-height:46vh}
+.duostage.over{display:block}.duostage.over video:nth-child(2){position:absolute;inset:0;height:100%;object-fit:contain}.duoline{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#ff5;box-shadow:0 0 0 1px #000;pointer-events:none}

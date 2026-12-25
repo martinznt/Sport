@@ -14,10 +14,11 @@ import { FALL_WHY, fallTraining } from './sports.js';
 import { addField, onChoice } from './views-choices.js';
 import { climbTools } from './views-sports.js';
 import { openWizard } from './views-climbplan.js';
+import { projectExtras, climbExtraCards } from './views-climbextra.js';
 
 const C = () => (S.carnet ||= { kind: 'bloc', period: 'year', hold: 'main' });
 const PERIODS = [['3m', '3 mois', 90], ['year', '1 an', 365], ['all', 'Tout', 0]];
-const HOLD = { main: ['Main', '#f5b642'], pied: ['Pied', '#5fa8d3'], depart: ['Départ', '#5cb87a'], top: ['Top', '#ef6f5e'], chute: ['Là où je tombe', '#c084fc'] };
+const HOLD = { main: ['Main', '#f5b642'], pied: ['Pied', '#5fa8d3'], depart: ['Départ', '#5cb87a'], top: ['Top', '#ef6f5e'], chute: ['Là où je tombe', '#c084fc'], repos: ['Repos prévu', '#7bd88f'], dur: ['Passage dur prévu', '#ff9f43'] };
 const esc = (s) => String(s ?? '').replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]);
 
 /** Système de cotation proposé pour un type (le dernier utilisé, sinon la référence). */
@@ -33,7 +34,7 @@ export function vCarnet() {
   return h`<section class="card carnet-hero"><h2>🧗 Mon carnet</h2>
       <div class="grid2"><button class="btn pri big" data-act="ascQuick">＋ Bloc ou voie</button><button class="btn big" data-act="projNew">📌 Nouveau projet</button></div></section>
     <div class="setmenu">${[['goProjects', '', '📌', 'Mes projets', nProj ? `${nProj} en cours · rangés avec tes objectifs` : 'Rangés avec tes objectifs'], ['allGo', 'progress/records', '🏆', 'Pyramide, maxima et test de doigts', 'Dans Records et mesures']].map(([act, to, ic, t, d]) => h`<button class="setrow" data-act="${act}" ${to ? raw(`data-to="${to}"`) : ''}><span class="sic">${ic}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">›</span></button>`)}</div>
-    ${climbTools()}
+    ${climbTools()}${climbExtraCards()}
     <section class="card"><div class="row between wrapf"><h3>Mes blocs et voies</h3><button class="btn sm ghost" data-act="jOpenClimb">Tout le journal ›</button></div>
       ${c.ascents.length ? h`${c.ascents.slice(0, 6).map(ascRow)}${c.ascents.length > 6 ? h`<details class="how mini"><summary>Tout voir (${c.ascents.length})</summary>${c.ascents.slice(6, 200).map(ascRow)}</details>` : ''}` : h`<p class="small muted">Rien pour l’instant.</p>`}</section>
     `;
@@ -223,6 +224,7 @@ ACT.projOpen = (el) => {
       <p class="tiny muted">Marque l’endroit sur la photo (type « Là où je tombe »), puis la raison : l’app propose quoi travailler.</p>
       <div class="chips">${Object.entries(FALL_WHY).map(([k, [ic, l]]) => chip((p.fallWhy || []).includes(k), `${ic} ${l}`, `data-act="projWhy" data-id="${p.id}" data-v="${k}"`))}${addField('fall', 'projWhy', { i: p.id })}</div>
       ${(p.fallWhy || []).length ? h`<ul class="clean tight small">${fallTraining(p.fallWhy).tips.map((t) => h`<li>${t}</li>`)}</ul><button class="btn sm pri" data-act="projTrain" data-id="${p.id}">✨ Séance ciblée pour ce projet</button>` : ''}</details>
+    ${projectExtras(p)}
     ${p.status === 'active' ? h`<div class="grid2"><button class="btn big" data-act="projTry" data-id="${p.id}">＋1 essai</button><button class="btn pri big" data-act="projDone" data-id="${p.id}">✓ Réussi !</button></div>` : h`<p class="ok-t">🎉 Réussi le ${fmtDay(p.doneAt)}</p>`}
     <div class="row wrapf"><button class="btn sm ghost" data-act="projArchive" data-id="${p.id}">${p.status === 'archived' ? 'Réactiver' : 'Mettre de côté'}</button><button class="btn sm ghost danger" data-act="projDel" data-id="${p.id}">Supprimer</button><span class="grow"></span><button class="btn" data-act="closeSheet">Fermer</button></div></div>`, { wide: true });
 };
@@ -248,7 +250,7 @@ CHG.projPhoto = async (el) => {
   try { putItem('photo', p.id, await compressPhoto(el.files?.[0])); putItem('project', p.id, { ...p, hasPhoto: true }); } catch (e) { toast(e.message); }
   ACT.projOpen(el); render();
 };
-ACT.projArchive = (el) => { const p = item('project', el.dataset.id); if (p) { putItem('project', p.id, { ...p, status: p.status === 'archived' ? 'active' : 'archived' }); closeSheet(); render(); } };
+ACT.projArchive = (el) => { const p = item('project', el.dataset.id); if (p) { putItem('project', p.id, { ...p, status: p.status === 'archived' ? 'active' : 'archived', archivedAt: p.status === 'archived' ? 0 : Date.now() }); closeSheet(); render(); } };
 ACT.projDel = async (el) => { const p = item('project', el.dataset.id); if (p && (await ask(`Supprimer le projet « ${p.name} » ?`, { danger: true, ok: 'Supprimer' }))) { delItem('project', p.id); if (p.hasPhoto) delItem('photo', p.id); closeSheet(); render(); } };
 
 /** Réduit une photo (JPEG ~500 px) pour qu'elle tienne dans le compte et se synchronise vite. */
