@@ -9,6 +9,7 @@ import { S, ACT, CHG, api, render, go } from './state.js';
 import { adminShows } from './admin-pages.js';
 import { adds, setAdds } from './views-adds.js';
 import { rowKeyOfRoute, RANGER_MENUS } from './site-adds.js';
+import { vModele, modeleOpen } from './views-modele.js';
 import { currentPageKey, commentsFor, loadComments, enterPage } from './editsite.js';
 import { COMMENT_TAGS } from './site-comments.js';
 import { PLAN_ETATS, planIdOfKey, buildNodes, layoutNodes, countByEtat, sanitizeOverlay, newPlanId, newCopyId, comparePlans, OVERLAY_LIMITS, diffPlan, planToMarkdown, PARCOURS, NODE_W, NODE_H } from './site-plan.js';
@@ -183,6 +184,7 @@ function panel(n, nodes, p) {
 }
 
 export function vPlan() {
+  if (modeleOpen()) return vModele();
   const p = P();
   if (!S.admin.edit?.loaded) loadComments().then(() => { if (adminShows('plan')) render(); });
   if (!p.loaded && !p.error && !p.loading) { p.loading = true; load().finally(() => { p.loading = false; }); }
@@ -194,6 +196,7 @@ export function vPlan() {
   return h`<section class="card stack plan${p.full ? ' plan-full' : ''}${p.mode === 'liste' ? ' mode-liste' : ''}${sel ? ' has-sel' : ''}" data-plan>
     <div class="row between wrapf"><h3>🗺️ Plan du site</h3><span class="plan-save small muted" role="status">${SAVE_TXT[p.save] || ''}</span></div>
     <p class="small">Toutes les rubriques, pages et fonctionnalités du site. Pour réfléchir à ce qui change : rien ici ne modifie le vrai site.</p>
+    <button type="button" class="btn pri" data-act="modeleOpen">🧠 Réfléchir et réunir des rubriques</button>
     <div class="row wrapf">
       <button type="button" class="btn${p.mode === 'liste' ? ' pri' : ''}" data-act="planMode" data-mode="liste" aria-pressed="${p.mode === 'liste'}">Liste</button>
       <button type="button" class="btn${p.mode === 'tableau' ? ' pri' : ''}" data-act="planMode" data-mode="tableau" aria-pressed="${p.mode === 'tableau'}">Tableau</button>

@@ -53,6 +53,18 @@ try {
     await page.waitForFunction(() => /En essai dans « Progrès »/.test(document.querySelector('[data-plan-range]')?.innerText || ''));
     await page.click('[data-act=planRange][data-mode=annuler]'); await page.waitForFunction(() => /menu d’origine/.test(document.querySelector('[data-plan-range]')?.innerText || ''));
   });
+  await step('Réfléchir au site : nouveau projet, deux rubriques de menus différents, une forme, avant / après, envoi expliqué, projet gardé', async () => {
+    await page.evaluate(() => { location.hash = '#/settings/plan'; }); await page.waitForSelector('[data-act=modeleOpen]'); await page.click('[data-act=modeleOpen]');
+    await page.waitForSelector('[data-act=modeleNew]'); await page.click('[data-act=modeleNew]'); await page.waitForSelector('[data-modele-liste]');
+    await page.click('[data-modele-liste] button:has-text("Objectifs")'); await page.click('[data-modele-liste] button:has-text("Journal")');
+    await page.waitForFunction(() => /Ce qu'il contient \(2\)/.test(document.querySelector('[data-modele]')?.innerText || ''));
+    await page.click('[data-act=modeleForme][data-forme=bandeau]'); await page.waitForFunction(() => /🎗️/.test(document.querySelector('[data-modele-impact]')?.innerText || ''));
+    const imp = await page.locator('[data-modele-impact]').innerText(); assert.match(imp, /Progrès : \d+ → \d+/); assert.match(imp, /« Mon suivi » : 2 rubriques/);
+    await fits(page, 'Réfléchir au site');
+    await page.click('[data-act=modeleEnvoi]'); await page.click('#dialog [data-dlg="1"]'); await page.waitForFunction(() => /pas encore relié à GitHub/.test(document.body.innerText));
+    await page.reload(); await page.waitForSelector('[data-act=modeleOpen]'); await page.click('[data-act=modeleOpen]'); await page.waitForSelector('[data-act=modeleOpenProjet]');
+    assert.match(await page.locator('[data-act=modeleOpenProjet]').first().innerText(), /Mon projet/);
+  });
   assert.deepEqual([...page.errors, ...mem.errors], []); console.log(`${count} étapes OK`);
 } finally { await browser.close(); await srv.close?.(); }
 process.exit(0);
