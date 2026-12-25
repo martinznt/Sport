@@ -43,6 +43,14 @@ try {
     await page.setViewportSize({ width: 320, height: 568 }); await go('settings/help'); const y = await page.evaluate(() => { const b = document.querySelector('main .subhead .btn'); scrollTo(0, document.body.scrollHeight); b.focus(); b.scrollIntoView({ block: 'nearest' }); return [b.getBoundingClientRect().top, document.querySelector('header.top').getBoundingClientRect().bottom]; });
     assert.ok(y[0] >= y[1], String(y)); await page.setViewportSize({ width: 360, height: 800 });
   });
+  await step('compte tout neuf : une séance prête et un programme en un toucher, les questions facultatives après', async () => {
+    const neuf = new Client(env); await neuf.register('ToutNeuf'); const c2 = await browser.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block', locale: 'fr-FR' }), p = await c2.newPage();
+    await p.goto(srv.base); await p.click('[data-act=authPick][data-id=login]'); await p.fill('[name=username]', 'ToutNeuf'); await p.fill('[name=password]', 'motdepasse1'); await p.click('form[data-submit=login] [type=submit]'); await p.waitForSelector('[data-home-block=begin]');
+    const ordre = await p.evaluate(() => [...document.querySelectorAll('#main [data-home-block]')].map((e) => e.dataset.homeBlock)); assert.ok(ordre.indexOf('create') < ordre.indexOf('shortcuts') && ordre.indexOf('shortcuts') < ordre.indexOf('begin'), String(ordre));
+    assert.match(await p.locator('[data-home-block=begin]').innerText(), /sans rien remplir/);
+    await p.click('[data-home-block=create] [data-act=progNew]'); await p.waitForSelector('#sheet [data-act=pwSave]:not([disabled])'); await p.keyboard.press('Escape'); // déjà rempli : un seul toucher suffit
+    await p.evaluate(async () => (await import('/ui.js')).closeSheet()); await p.click('[data-home-block=create] [data-id=catalog]'); await p.waitForFunction(() => location.hash === '#/library/catalog'); await p.waitForSelector('#main .item, #main .card'); await c2.close();
+  });
   await step('onglet actif bien visible, raccourcis de l’accueil en tuiles', async () => {
     await go('home/dash'); const on = await page.evaluate(() => { const g = (s) => getComputedStyle(document.querySelector(s)).backgroundColor; return [g('nav.tabs button.on'), g('nav.tabs button:not(.on)')]; }); assert.notEqual(on[0], on[1]); assert.ok(!/, 0(\.\d+)?\)$/.test(on[0]), on[0]);
     const y = await page.evaluate(() => [...document.querySelectorAll('[data-home-block=shortcuts] .grid2 .btn')].map((e) => Math.round(e.getBoundingClientRect().y))); assert.equal(y.length, 5); assert.equal(y[0], y[1]); assert.equal(y[2], y[3]);

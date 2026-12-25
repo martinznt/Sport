@@ -378,6 +378,7 @@ export const NEWS = [
   ] },
   { v:'8.71.0', pour: 'tous', date:'2026-12-25', title:'Un nouveau style, et des boutons plus faciles à toucher', why:'Le site prend l’allure d’un carnet de montagne, avec une carte en fond. Les boutons sont plus grands et mieux rangés. L’ancien style reste disponible : « Sobre ».', steps:[
     ['settings','dColors','[data-choice-group=vibe]','🗺️ Carnet de montagne','Des titres de carnet et une carte en fond. Tu préfères un fond uni ? Choisis « Sobre » ici.'],
+    ['home','dash','[data-home-block=create]','📚 Trouver sans rien remplir','Une séance toute prête ou un programme, en un toucher depuis l’accueil. Les questions sur toi sont facultatives, tout en bas.'],
     ['library','seances','','▶️ Une séance en un geste','« Lancer » est en premier, sur toute la largeur. « Ouvrir », « Planifier », « Adapter » et « À plusieurs » sont rangés dessous.'],
   ] },
   { v:'8.72.0', pour: 'admin', date:'2026-12-25', title:'Ranger une page dans un autre menu', why:'Dans le Plan du site, une page peut vraiment changer de menu : d’abord en essai pour toi seul, puis pour tous, et tu peux annuler.', steps:[

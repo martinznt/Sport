@@ -275,7 +275,7 @@ export function setupCard() {
   if (setupDone() || mainConfig().setupHidden) return '';
   if (!mainConfig().setupLater) {
     return h`<section class="card acc-b welcome"><h2 style="margin:0">Bienvenue${S.user?.guest ? '' : ' ' + S.user.username} 👋</h2>
-      <p>Pour que l’app te propose des séances qui te correspondent, dis-lui en quelques mots qui tu es. <b>Environ 2 minutes.</b></p>
+      <p>Tu peux déjà t’entraîner sans rien remplir. Si tu veux des séances plus proches de toi, réponds à quelques questions, maintenant ou un autre jour. <b>Environ 2 minutes.</b></p>
       <button class="btn pri big" data-act="setupStart" data-id="quiz">Répondre aux questions</button>
       <div class="row wrapf"><button class="btn" data-act="setupStart" data-id="form">Remplir la fiche d’un coup</button><button class="btn ghost" data-act="setupSkip">Plus tard</button></div></section>`;
   }
