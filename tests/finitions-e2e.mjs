@@ -39,6 +39,10 @@ try {
     await go('library/seances'); const w = await page.evaluate(() => [...document.querySelector('.seance-acts').querySelectorAll('.btn')].map((e) => Math.round(e.getBoundingClientRect().width)));
     assert.ok(w[0] > w[1] * 1.9, String(w)); assert.ok(w.slice(1).every((x) => Math.abs(x - w[1]) <= 1), String(w));
   });
+  await step('un bouton atteint au clavier ne se cache pas sous la barre du haut', async () => {
+    await page.setViewportSize({ width: 320, height: 568 }); await go('settings/help'); const y = await page.evaluate(() => { const b = document.querySelector('main .subhead .btn'); scrollTo(0, document.body.scrollHeight); b.focus(); b.scrollIntoView({ block: 'nearest' }); return [b.getBoundingClientRect().top, document.querySelector('header.top').getBoundingClientRect().bottom]; });
+    assert.ok(y[0] >= y[1], String(y)); await page.setViewportSize({ width: 360, height: 800 });
+  });
   await step('onglet actif bien visible, raccourcis de l’accueil en tuiles', async () => {
     await go('home/dash'); const on = await page.evaluate(() => { const g = (s) => getComputedStyle(document.querySelector(s)).backgroundColor; return [g('nav.tabs button.on'), g('nav.tabs button:not(.on)')]; }); assert.notEqual(on[0], on[1]); assert.ok(!/, 0(\.\d+)?\)$/.test(on[0]), on[0]);
     const y = await page.evaluate(() => [...document.querySelectorAll('[data-home-block=shortcuts] .grid2 .btn')].map((e) => Math.round(e.getBoundingClientRect().y))); assert.equal(y.length, 4); assert.equal(y[0], y[1]); assert.equal(y[2], y[3]);
