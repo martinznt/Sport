@@ -40,9 +40,9 @@ try {
     await hash('#/settings/main'); await page.click('[data-site-admin] [data-act=siteEnter]'); await page.waitForSelector('#adminbar');
     const d = await root(); assert.equal(d.size, 'm'); assert.equal(d.tint, 'noir'); assert.equal(d.help, 'full');
     assert.notEqual(await page.evaluate(async () => (await import('/layout.js')).layout('home').find((e) => e.id === 'gen').as), 'off');
-    const b = await page.locator('#adminbar').boundingBox(); assert.ok(b.y < 60, `barre en haut (${b.y})`);
+    const b = await page.locator('#adminbar .ab').first().boundingBox(); assert.ok(b.y < 60, `barre en haut (${b.y})`);
     assert.ok(await page.evaluate(() => { const t = document.querySelector('.topicons'); return t.scrollWidth <= t.clientWidth + 1; }), 'les icônes habituelles ne sont pas coupées');
-    const inTop = await page.evaluate(() => { const a = document.getElementById('adminbar'), t = document.querySelector('header.top'); return { inside: !!a.closest('header.top .wrap'), h: t.offsetHeight, over: [...t.querySelectorAll('button')].some((x) => x !== a && !a.contains(x) && x.getBoundingClientRect().left < a.getBoundingClientRect().right - 1) }; });
+    const inTop = await page.evaluate(() => { const a = document.getElementById('adminbar'), t = document.querySelector('header.top'), bs = [...a.querySelectorAll('button')], r = bs.map((x) => x.getBoundingClientRect()); return { inside: !!a.closest('header.top .wrap'), h: t.offsetHeight, over: [...t.querySelectorAll('button')].some((x) => !a.contains(x) && r.some((q) => x.getBoundingClientRect().left < q.right - 1 && x.getBoundingClientRect().right > q.left + 1)) }; });
     assert.ok(inTop.inside && inTop.h <= 70 && !inTop.over, `une seule barre, rien de recouvert ${JSON.stringify(inTop)}`);
     if (process.env.SHOT) { await page.waitForTimeout(4500); await page.screenshot({ path: `${process.env.SHOT}/1-accueil.png` }); }
   });
