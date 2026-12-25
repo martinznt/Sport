@@ -84,6 +84,8 @@ export async function explorer({ page, context, audit, info, name }) {
       if (document.querySelector('#tour')) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       // Mode « Modifier les textes » : sortie par son bouton (sinon la barre restait affichée et recouvrait d'autres boutons).
       document.querySelector('#textbar [data-act=textModeOff]')?.click();
+      // 25/12 : même chose pour « Touche l'endroit à changer » : sans son bouton « Annuler », la barre restait posée.
+      document.querySelector('#pickbar [data-act=pickCancel]')?.click();
       const st = await import('/state.js'); for (const k of ['textMode', 'pick', 'lay', 'sel']) if (st.S[k]) st.S[k] = null;
       for (let i = 0; i < 3 && document.querySelector('#dialog.open'); i++) document.querySelector('#dialog.open [data-dlg="0"]')?.click() || document.querySelector('#dialog .back')?.click();
       for (const d of document.querySelectorAll('dialog[open]')) d.querySelector('[data-mot-close]')?.click() ?? d.close(); // « Les mots du sport » : refermée par son bouton
