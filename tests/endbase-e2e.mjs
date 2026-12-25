@@ -18,7 +18,7 @@ try {
   await step('le test est lu par l’application (ctx.fingertests)', async () => assert.equal(await page.evaluate(async () => (await import('/state.js')).ctx().fingertests.length), 1));
   await step('sans la case : aucune phrase ajoutée', async () => assert.equal(await notes(), ''));
   await step('la case « Rappeler mon test… » du Carnet est cochable et garde le choix', async () => {
-    await page.evaluate(() => { location.hash = '#/profile/climbing'; }); await page.waitForSelector('[data-change=endBase]'); await page.check('[data-change=endBase]');
+    await page.evaluate(() => { location.hash = '#/profile/climbing'; }); await page.waitForSelector('#plus-escalade summary'); await page.click('#plus-escalade summary'); await page.waitForSelector('[data-change=endBase]'); await page.check('[data-change=endBase]');
     await page.waitForFunction(async () => !!(await import('/state.js')).ctx().config?.sports?.endBase);
   });
   await step('avec la case : le repère de ton test (deux unités) est écrit sur la suspension', async () => { const n = await notes(); assert.match(n, /21 kg \(46,3 lb\)|21 kg \(46\.3 lb\)/); });

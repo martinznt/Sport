@@ -1,6 +1,7 @@
 import { advancedUI, memoryView } from './views-experience.js';
 // views-profile.js — Profil : comprendre mon profil, carte d'entraînement et graphe, activités et catégories,
 // performances, escalade (cotations, styles, maxima, journal), objectifs complexes, matériel, préférences, profil public.
+import { gearCard, coachCard } from './views-lot2.js';
 import { fmtQty, qtyOut, qtyIn, loadIn, bothUnits, bodyIn } from './units.js';
 import { tip } from './tips.js';
 import { goalPace } from './goalpace.js';
@@ -804,6 +805,7 @@ function vEquipment() {
   return h`<div class="row wrapf"><button class="btn pri" data-act="envNewGym">🏢 ＋ Salle d’escalade</button><button class="btn" data-act="envNewCrag">🌄 ＋ Falaise</button><button class="btn" data-act="envNew">＋ Autre lieu</button></div>
     ${groups.length ? groups.map((g) => h`<span class="kicker">${KIND_LABEL[g.kind][0]} ${KIND_LABEL[g.kind][1]}</span><div class="setmenu">${g.places.map(({ env: e, stats: st }) => h`<button class="setrow" data-act="placeOpen" data-id="${e.id}"><span class="sic">${KIND_LABEL[kindOfEnv(e)][0]}</span><span class="grow"><b>${e.name}</b>${c.defEnv?.id === e.id ? h` <span class="tag ok">par défaut</span>` : ''}<small>${placeLine(e, st)}</small></span><span class="chev">›</span></button>`)}</div>`)
       : empty('Aucun lieu pour l’instant. Ajoute ta salle, ta falaise ou ta maison : l’app adapte les séances à leur matériel et garde ce que tu y fais.')}
+    ${gearCard()}
     <div class="card"><h3>Indisponible aujourd’hui</h3><p class="tiny muted">Une barre prise, pas de poutre ? Décoche-le : les séances générées s’adaptent et expliquent les remplacements.</p>
       <div class="chips">${[...new Set(c.envs.flatMap((e) => e.equipment))].map((k) => chip(!un.has(k), EQUIPMENT[k] || k, `data-act="eqToggle" data-id="${k}"`))}</div>${un.size ? h`<button class="btn sm" data-act="eqReset">Tout est disponible</button>` : ''}</div>
     ${goHint('▶ Pour une séance faite pour un de ces lieux et son matériel, va dans', 'Séances › Créer une séance', 'library/climbplan')}`;
@@ -949,7 +951,7 @@ function vPublic() {
   const p = so.me.profile, sh = p.share || {};
   const sel = (key, id) => (sh[key] || []).includes(id);
   const states = profileCapacities(c).filter((s) => s.level != null);
-  return h`<form data-submit="socSave" class="card public-settings"><h3>Mon profil public</h3><p class="tiny muted">Privé par défaut. Seules les informations cochées ici sont visibles, et uniquement selon la visibilité choisie.</p>
+  return h`${coachCard()}<form data-submit="socSave" class="card public-settings"><h3>Mon profil public</h3><p class="tiny muted">Privé par défaut. Seules les informations cochées ici sont visibles, et uniquement selon la visibilité choisie.</p>
       <label>Visibilité<select name="visibility"><option value="private" ${p.visibility === 'private' ? 'selected' : ''}>Privé (personne)</option><option value="followers" ${p.visibility === 'followers' ? 'selected' : ''}>Abonnés acceptés</option><option value="public" ${p.visibility === 'public' ? 'selected' : ''}>Public</option></select></label>
       <label>Présentation<textarea name="bio" maxlength="500">${p.bio}</textarea></label>
       <label class="chk"><input type="checkbox" name="shareStats" ${p.shareStats ? 'checked' : ''}> Statistiques (séances, régularité)</label><label class="chk"><input type="checkbox" name="shareRecords" ${p.shareRecords ? 'checked' : ''}> Records des séances</label><label class="chk"><input type="checkbox" name="shareSessions" ${p.shareSessions ? 'checked' : ''}> Dernières séances réalisées</label>

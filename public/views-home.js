@@ -1,4 +1,5 @@
 import { advancedUI, creationChoices, applyInterfaceRequest } from './views-experience.js';
+import { ifThenCard } from './views-lot2.js';
 import { blockHidden } from './views-adds.js';
 import { tip } from './tips.js';
 import { occurrenceChange, agendaEvents } from './agenda.js';
@@ -407,6 +408,7 @@ function vCalendar() {
   return h`${planAlerts()}<div class="card" data-choice-group="calendrier" data-date-grid="1">${rangePicker()}${monthGrid()}<div class="legend small"><span><i class="lg done"></i> réalisée</span><span><i class="lg plan"></i> prévue</span>${activeProgram() ? h`<span><i class="lg prog"></i> programme</span>` : ''}</div></div>
     <div data-choice-group="semaine"><span class="kicker">Organiser ma semaine${tip('plan-week', 'organiser ma semaine')}</span>${planTools('week')}</div>
     <div data-choice-group="agenda"><span class="kicker">Agenda du téléphone et partage</span>${planTools('share')}</div>
+    ${ifThenCard()}
     ${activeProgram() ? h`<div data-choice-group="programme">${programCard()}</div>` : h`<section class="card prog" data-choice-group="programme"><b>📆 Un objectif sur plusieurs semaines ?</b><p class="small muted">4 questions, et ton calendrier se remplit tout seul.</p><button class="btn pri" data-act="progNew">Créer un programme</button></section>`}
     <div class="card"><h3>Ce mois-ci</h3><p class="small">${inMonth.length} séance(s) réalisée(s)${Object.keys(acts).length ? ' · ' + Object.entries(acts).map(([a, n]) => `${activityLabel(a, c)} ×${n}`).join(', ') : ''}.</p><p class="small muted">${reg.text}</p>
       ${activeGoals(c).length ? h`<p class="tiny muted">Objectifs suivis : ${activeGoals(c).map(goalLabel).join(', ')}.</p>` : ''}</div>`;

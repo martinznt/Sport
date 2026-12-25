@@ -45,6 +45,8 @@ export function surveiller(page) {
 /** Examine la page affichée : débordement, texte coupé, texte cassé, contraste et règles d'accessibilité (axe-core). */
 export async function examiner(page, axeSrc, { zone = 'body' } = {}) {
   const defauts = [];
+  // Un message en bas de l'écran qui apparaît ou s'efface n'a pas encore sa vraie couleur : on attend la fin de son fondu, puis on le mesure.
+  await page.evaluate(() => Promise.race([Promise.allSettled((document.querySelector('#toast')?.getAnimations?.() || []).map((a) => a.finished)), new Promise((r) => setTimeout(r, 1500))]).then(() => true)).catch(() => {});
   const mesure = await page.evaluate((zone) => {
     const vw = window.innerWidth, racine = document.querySelector(zone) || document.body, out = { debord: 0, coupes: [], casse: [] };
     out.debord = Math.max(0, document.documentElement.scrollWidth - Math.max(document.documentElement.clientWidth, 1));

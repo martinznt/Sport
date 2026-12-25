@@ -93,6 +93,7 @@ function doRender() {
   // l'endroit où l'on était.
   const route = S.user && S.loaded ? `${S.tab}/${S.sub[S.tab] || ''}/${S.param || ''}` : '', same = !!route && route === lastRoute;
   const keep = same ? { y: window.scrollY } : backTo && route && backTo.route === route && Date.now() - backTo.at < 120000 ? { y: backTo.y } : null;
+  const bandes = same ? [...document.querySelectorAll('#main [data-scroll-x]')].map((e) => e.scrollLeft) : []; // un bandeau qu'on a fait défiler ne revient pas au début
   if (route && !same && lastRoute) backTo = { route: lastRoute, y: window.scrollY, at: Date.now() };
   const pub = (location.hash || '').match(/^#\/profile\/public\/([^/]+)$/);
   const pl = pendingLink();
@@ -124,6 +125,7 @@ function doRender() {
   const moved = route && !same;
   lastRoute = route;
   restoreUserDetails($('#main'));
+  if (bandes.some(Boolean)) { const l = document.querySelectorAll('#main [data-scroll-x]'); if (l.length === bandes.length) l.forEach((e, i) => { e.scrollLeft = bandes[i]; }); }
   if (keep) { if (Math.abs(window.scrollY - keep.y) > 1) window.scrollTo(0, keep.y); }
   else if (moved) window.scrollTo(0, 0);
 }

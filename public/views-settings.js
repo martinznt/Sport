@@ -184,7 +184,7 @@ function vDisplay() {
   const list = BANDE(), cur = list.some(([k]) => k === S.dispBand) ? S.dispBand : list[0]?.[0], one = list.find(([k]) => k === cur), body = cur && DISPLAY_VIEWS?.[cur];
   if (!body) return h`<p class="small muted pagehelp">Choisis ce que tu veux régler.</p>${hubRows('display')}`;
   return h`<p class="small muted pagehelp">Fais défiler le bandeau, touche une rubrique : le réglage s’ouvre juste dessous.</p>
-    <div class="band" data-choice-group="display-band" role="tablist" aria-label="Rubriques d’affichage" data-display-band>${list.map(([k, ic, t]) => h`<button type="button" role="tab" class="chip band-chip${k === cur ? ' on' : ''}" aria-selected="${k === cur}" data-act="dispBand" data-id="${k}"><span aria-hidden="true">${icon(k, ic)}</span> <b>${t}</b></button>`)}</div>
+    <div class="band" data-scroll-x data-choice-group="display-band" role="tablist" aria-label="Rubriques d’affichage" data-display-band>${list.map(([k, ic, t]) => h`<button type="button" role="tab" class="chip band-chip${k === cur ? ' on' : ''}" aria-selected="${k === cur}" data-act="dispBand" data-id="${k}"><span aria-hidden="true">${icon(k, ic)}</span> <b>${t}</b></button>`)}</div>
     <p class="small muted">${one[3]}</p><div data-display-band-body="${cur}">${body()}</div>`;
 }
 ACT.dispBand = (el) => { S.dispBand = el.dataset.id; render(); };
@@ -844,7 +844,7 @@ async function loadMyBugs() {
   if (S.tab === 'settings' && S.sub.settings === 'bug') render();
 }
 function vBug() {
-  const pages = [['', '—'], ['accueil', 'Accueil'], ['progres', 'Progrès'], ['bibliotheque', 'Séances'], ['generateur', 'Générateur'], ['seance', 'Mode séance'], ['profil', 'Profil'], ['parametres', 'Paramètres'], ['synchronisation', 'Synchronisation / hors ligne']];
+  const pages = [['', '—'], ['accueil', 'Accueil'], ['progres', 'Profil et progrès'], ['bibliotheque', 'Séances'], ['generateur', 'Générateur'], ['seance', 'Mode séance'], ['profil', 'Profil'], ['parametres', 'Paramètres'], ['synchronisation', 'Synchronisation / hors ligne']];
   const previous = (window.__seaRoutes || []).filter((r) => !r.startsWith('#/settings/bug')).at(-1);
   const page = S.bugFrom?.owner === S.user?.id ? S.bugFrom.page : previous?.split('/').slice(1, 3).join('/') || 'settings/main';
   pages.unshift([page, `Page d’origine : ${page}`]);

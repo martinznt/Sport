@@ -37,7 +37,8 @@ export function rowKeyOfRoute(route) {
   const k = keyOfButton(ROW_ACT[m[1]], m[2]); return k && canRestrict(k) ? k : '';
 }
 /** Menus où l'on peut ranger une page : l'accueil de chaque onglet (adresse où le bouton est posé). */
-export const RANGER_MENUS = [['#/progress/summary', 'Progrès'], ['#/profile/home', 'Profil'], ['#/library/home', 'Séances']];
+// S23 : « #/progress/summary » (ancien menu Progrès) reste accepté pour les anciens rangements, mais n'est plus proposé.
+export const RANGER_MENUS = [['#/progress/summary', 'Profil et progrès'], ['#/profile/home', 'Profil et progrès'], ['#/library/home', 'Séances']];
 /** Sélecteur d'un bouton, fabriqué ici : la clé est déjà contrôlée. */
 export function selectorOf(k) { const m = BTN.exec(k); return m ? `[data-act="${m[1]}"]${m[2] ? `[data-id="${m[2]}"]` : ''}` : ''; }
 /** Clé du bouton touché. */
@@ -84,7 +85,7 @@ export function changeAdds(prev, op, newId = '') {
     if (!key) return fail('Cette page ne peut pas être rangée ailleurs.');
     if (op.mode === 'annuler') { const see = { ...cur.see }; delete see[key]; return { adds: { ...cur, buttons: cur.buttons.filter((b) => b.from !== route), see } }; }
     if (!['essai', 'tous'].includes(op.mode)) return fail('Choix inconnu.');
-    if (!RANGER_MENUS.some(([k]) => k === dest)) return fail('Choisis un menu : Progrès, Profil ou Séances.');
+    if (!RANGER_MENUS.some(([k]) => k === dest)) return fail('Choisis un menu : Profil et progrès ou Séances.');
     if (route.split('/')[1] === dest.split('/')[1]) return fail('Cette page est déjà dans ce menu.');
     const label = text(op.label, 60); if (label.length < 2) return fail('Cette page n’a pas de nom.');
     if (at < 0 && cur.buttons.length >= ADD_LIMITS.buttons) return fail(`${ADD_LIMITS.buttons} boutons ajoutés au plus : retire d’abord un ancien.`);
