@@ -104,7 +104,7 @@ try {
     await page.evaluate(async () => { const { S } = await import('/state.js'); delete S.admin.plan; location.hash = '#/settings/aEdit'; });
     await page.evaluate(() => { location.hash = '#/settings/plan'; }); await page.waitForSelector('[data-plan] [data-plan-list]');
     assert.doesNotMatch(await page.locator('[data-plan]').innerText(), /Connexion requise/);
-    await page.evaluate(() => document.querySelector('[data-plan-list] details.plan-rub:not([open])')?.setAttribute('open', '')); await page.click('[data-plan-list] [data-act=planSel][data-id=P-01]'); await page.fill('[data-change=planNote]', 'Idée sans réseau'); await page.dispatchEvent('[data-change=planNote]', 'change');
+    await page.locator('[data-plan-list] details.plan-rub:not([open]) > summary').first().click(); await page.click('[data-plan-list] [data-act=planSel][data-id=P-01]'); await page.fill('[data-change=planNote]', 'Idée sans réseau'); await page.dispatchEvent('[data-change=planNote]', 'change');
     await page.waitForFunction(() => /Gardé sur cet appareil/.test(document.querySelector('.plan-save')?.textContent || ''), null, { timeout: 8000 });
     await ctx.setOffline(false); await page.evaluate(() => window.dispatchEvent(new Event('online')));
     await page.waitForFunction(async () => (await (await fetch('/api/admin/plan')).json()).overlay.notes['P-01'] === 'Idée sans réseau');
