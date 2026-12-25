@@ -148,7 +148,7 @@ function commentBlock(n) {
 function rangeBlock(n) {
   if (n.kind !== 'page' || n.added || !rowKeyOfRoute(n.route)) return '';
   const mine = adds().buttons.find((b) => b.from === n.route), own = n.route.split('/')[1];
-  const menus = RANGER_MENUS.filter(([k]) => k.split('/')[1] !== own);
+  const menus = RANGER_MENUS.filter(([k]) => k !== '#/progress/summary' && k.split('/')[1] !== own);
   const state = !mine ? 'Cette page est dans son menu d’origine.' : mine.level === 'tous' ? `Rangée dans « ${(RANGER_MENUS.find(([k]) => k === mine.page) || [0, mine.page])[1]} » pour tout le monde. Son ancienne adresse marche toujours.` : `En essai dans « ${(RANGER_MENUS.find(([k]) => k === mine.page) || [0, mine.page])[1]} » : toi seul le vois. Les autres n’ont rien vu changer.`;
   return h`<section class="card flat plan-range" data-plan-range><b>🔀 Ranger dans un autre menu</b><p class="small muted">${state}</p>
     <label class="plan-field"><span>Menu</span><select class="input" data-plan-range-to aria-label="Menu où ranger cette page">${menus.map(([k, t]) => h`<option value="${k}"${mine?.page === k ? ' selected' : ''}>${t}</option>`)}</select></label>

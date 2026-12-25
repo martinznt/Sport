@@ -392,6 +392,7 @@ export const NEWS = [
     ['profile','climbing','#reperes','🧭 Mes repères','Mes salles, gauche et droite, mes doigts en % du poids, une contrainte au sort, le monde dans ma salle. Chaque bouton ouvre une feuille ; rien ne s’affiche tout seul.'],
     ['profile','equipment','#gear','🧵 Mon matériel','Une fiche par objet : son âge, ses sorties, « Contrôlé ». L’app ne fixe jamais de date limite : c’est la notice du fabricant qui fait foi.'],
   ] },
+  { v:'8.75.0', pour: 'admin', date:'2026-12-25', title:'Mots « Profil et progrès » partout', why:'Petits textes corrigés après le regroupement de Progrès et Profil.', steps:[] },
 ];
 
 // Ordre croissant des versions : « la plus récente » et « la dernière version » en dépendent.
