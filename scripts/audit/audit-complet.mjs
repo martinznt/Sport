@@ -71,6 +71,7 @@ async function parcours(role, theme) {
       const nom = role === 'invité' ? 'connexion' : route;
       const defauts = await avecLimite(examiner(page, axeSrc, { zone: 'body' }), `${nom}, ${theme}, ${role}`).catch((e) => [{ type: 'examen-impossible', detail: String(e.message).slice(0, 120) }]);
       const ev = suivi.vider();
+      if (/\/inexistant$/.test(route)) ev.http = ev.http.filter((x) => !/^404 GET .*\/inexistant$/.test(x)); // adresse volontairement fausse : la réponse « 404 » est la bonne
       for (const [k, v] of Object.entries(ev)) if (v.length) defauts.push({ type: 'navigateur:' + k, detail: v.slice(0, 3).join(' | ') });
       const fichier = `${slug(nom)}-${taille}-${theme}-${role}.png`;
       if (captures === 'all' || (captures === 'echecs' && defauts.length)) await page.screenshot({ path: path.join(sortie, 'captures', moteur + '-' + fichier) }).catch(() => {});

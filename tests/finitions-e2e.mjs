@@ -51,6 +51,11 @@ try {
     await p.click('[data-home-block=create] [data-act=progNew]'); await p.waitForSelector('#sheet [data-act=pwSave]:not([disabled])'); await p.keyboard.press('Escape'); // déjà rempli : un seul toucher suffit
     await p.evaluate(async () => (await import('/ui.js')).closeSheet()); await p.click('[data-home-block=create] [data-id=catalog]'); await p.waitForFunction(() => location.hash === '#/library/catalog'); await p.waitForSelector('#main .item, #main .card'); await c2.close();
   });
+  await step('Affichage : le bandeau de rubriques garde sa place quand on touche une rubrique ou un réglage', async () => {
+    await go('settings/display'); const pos = () => page.evaluate(() => { const b = document.querySelector('[data-display-band]'), o = b.querySelector('.on').getBoundingClientRect(); return { x: b.scrollLeft, vu: o.left >= 0 && o.right <= innerWidth + 1 }; });
+    await page.locator('[data-display-band] .band-chip').last().scrollIntoViewIfNeeded(); await page.locator('[data-display-band] .band-chip').last().click(); await page.waitForTimeout(150);
+    const a = await pos(); assert.ok(a.x > 50 && a.vu, JSON.stringify(a)); await page.evaluate(async () => (await import('/state.js')).render()); const b = await pos(); assert.ok(Math.abs(b.x - a.x) < 2 && b.vu, JSON.stringify([a, b]));
+  });
   await step('onglet actif bien visible, raccourcis de l’accueil en tuiles', async () => {
     await go('home/dash'); const on = await page.evaluate(() => { const g = (s) => getComputedStyle(document.querySelector(s)).backgroundColor; return [g('nav.tabs button.on'), g('nav.tabs button:not(.on)')]; }); assert.notEqual(on[0], on[1]); assert.ok(!/, 0(\.\d+)?\)$/.test(on[0]), on[0]);
     const y = await page.evaluate(() => [...document.querySelectorAll('[data-home-block=shortcuts] .grid2 .btn')].map((e) => Math.round(e.getBoundingClientRect().y))); assert.equal(y.length, 5); assert.equal(y[0], y[1]); assert.equal(y[2], y[3]);
