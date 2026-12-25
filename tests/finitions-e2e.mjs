@@ -5,7 +5,7 @@ import { makeEnv, startServer } from './server.mjs';
 import { Client } from './helpers.mjs';
 import { MEMBER_ROUTES } from './audit/routes.mjs';
 
-const wrong = [];
+const wrong = [], LARGE = 'body,button,h1{font-family:"DejaVu Sans",Verdana,sans-serif!important;letter-spacing:.03em!important}'; // certains téléphones ont une police plus large
 const env = makeEnv(), c = new Client(env); await c.register('Finitions');
 const srv = await startServer(env), browser = await chromium.launch(process.env.PW_EXEC ? { executablePath: process.env.PW_EXEC } : {});
 let count = 0; const step = async (name, fn) => { await fn(); count++; console.log('  ✓', name); };
@@ -63,7 +63,7 @@ try {
   });
   // GitHub, 25/12 : avec une police un peu plus large (chaque téléphone a la sienne), « Visite de cette page » passait sur le bouton retour.
   await step('police large du téléphone : retour, aide et titre ne se touchent pas, à 340 et 360 px', async () => {
-    const css = await page.addStyleTag({ content: 'body,button,h1{font-family:"DejaVu Sans",Verdana,sans-serif!important;letter-spacing:.03em!important}' }), touche = [];
+    const css = await page.addStyleTag({ content: LARGE }), touche = [];
     for (const w of [340, 360]) {
       await page.setViewportSize({ width: w, height: 800 });
       for (const r of ['settings/help', 'settings/updates', 'settings/bug', 'settings/dColors', 'library/seance/fin-1', 'home/dash', 'progress/stats']) {
@@ -104,8 +104,9 @@ try {
     assert.deepEqual(low, []);
   });
   await step('séance en cours : les boutons du haut sur une seule ligne, 44 px', async () => {
-    await go('library/seance/fin-1'); await page.click('.seance-top [data-act=play]'); await page.waitForSelector('.ptools .btn'); const b = await page.evaluate(() => [...document.querySelectorAll('.ptools .btn')].map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.y), r.height]; }));
-    assert.equal(b.length, 4); assert.ok(b.every(([y, h]) => y === b[0][0] && h >= 44), JSON.stringify(b));
+    await go('library/seance/fin-1'); await page.click('.seance-top [data-act=play]'); await page.waitForSelector('.ptools .btn');
+    const mesure = () => page.evaluate(() => [...document.querySelectorAll('.ptools .btn')].map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.y), r.height]; })), aligne = (b) => { assert.equal(b.length, 4); assert.ok(b.every(([y, h]) => y === b[0][0] && h >= 44), JSON.stringify(b)); };
+    aligne(await mesure()); const css = await page.addStyleTag({ content: LARGE }); aligne(await mesure()); await css.evaluate((e) => e.remove()); // police large : un texte sur deux lignes ne décale pas son bouton
   });
   await step('fiche d’une séance : « Visite de cette page » se touche vraiment, rien ne la recouvre', async () => {
     await page.reload(); await page.waitForSelector('nav.tabs'); await go('library/seance/fin-1'); await page.waitForSelector('.pagetour .btn');

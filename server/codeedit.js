@@ -176,3 +176,12 @@ export async function openPullRequest(o, fetchFn = fetch) {
   const pr = await api('/pulls', { method: 'POST', body: JSON.stringify({ title: o.title, head: branch, base, body: `${o.body || ''}\n\nValidation automatisée en attente : cette Pull Request est un brouillon. Vérifier la CI, le parcours navigateur et le diff avant de la rendre prête. Aucun déploiement automatique par l’application.`, draft: true, maintainer_can_modify: true }) });
   return { url: pr.html_url, number: pr.number, branch };
 }
+
+/** Une demande de Martin déposée comme « issue » GitHub (jeton avec le droit « Issues »). Rien n'est fusionné ni déployé. */
+export async function openIssue(o, fetchFn = fetch) {
+  if (!REPO_OK.test(String(o.repo || ''))) throw new Error('GITHUB_REPO doit être de la forme « propriétaire/dépôt ».');
+  const r = await fetchFn(`https://api.github.com/repos/${o.repo}/issues`, { method: 'POST', headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${o.token}`, 'User-Agent': 'seances-entrainement', 'Content-Type': 'application/json' }, body: JSON.stringify({ title: String(o.title || '').slice(0, 200), body: String(o.body || '').slice(0, 60000), labels: ['demande-de-martin'] }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(r.status === 401 || r.status === 403 || r.status === 404 ? 'GitHub refuse l’accès : le jeton doit avoir le droit « Issues » (lecture et écriture) sur ce dépôt.' : (d.message || 'GitHub a refusé la demande.'));
+  return { url: d.html_url, number: d.number };
+}
