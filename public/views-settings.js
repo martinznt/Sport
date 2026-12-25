@@ -20,7 +20,7 @@ import { vDevice, vTrash, vOffline } from './views-common.js';
 import { h, raw, icon, $, toast, openSheet, closeSheet, ask, seg, chip, tag, empty, fmtDateTime, fmtDay, relDate, buzzOk, skeleton, subHead, menuList, whenReleased } from './ui.js';
 import { shotField, shotsOf, shotsPayload, clearShots, shotsView } from './shots.js';
 import { isLocal } from './appareil.js';
-import { device, adminSite, S, ACT, SUBMIT, CHG, INPUT, APP_VERSION, ctx, go, render, api, queue, saveSettings, syncAll, retryFailed, discardFailed, restoreConflict, pendingCount, persistNow, clearLocal, DEFAULT_SETTINGS, putItem, itemsOf, addHistory, saveEvent, ls, own, writePending, persist, bump, syncSoon, accountToken, accountMatches } from './state.js';
+import { device, adminSite, S, ACT, SUBMIT, CHG, INPUT, APP_VERSION, ctx, go, render, api, queue, saveSettings, syncAll, retryFailed, discardFailed, restoreConflict, pendingCount, persistNow, clearLocal, DEFAULT_SETTINGS, putItem, itemsOf, addHistory, saveEvent, ls, own, writePending, persist, bump, syncSoon, accountToken, accountMatches, lireUneFois } from './state.js';
 import { uid, normalizeSession } from './shared.js';
 import { cleanItem, itemKey } from './items.js';
 import { planImport, deletedSince, checkBackup } from './backup.js';
@@ -564,7 +564,7 @@ const TOC_ROUTE = new Set(Object.keys(TOOL_HUB));
 const TOOL_ROLE = { users: ['users'], maintMode: ['technical'], bugs: ['technical'], members: ['content'], look: ['content'], studio: ['content'], changes: ['content'], assistant: ['content', 'intelligence'], lab: ['intelligence'], health: ['intelligence'], push: ['technical'], maint: ['technical'], code: ['technical'] };
 function vAdminHub(hub) {
   if (!S.user?.isAdmin) return h`<p class="small muted">Réservé aux administrateurs.</p>`;
-  if (hub === 'aInbox') { if (!S.admin.bugs && !S.admin.error && canRole('technical')) setTimeout(loadBugs, 0); if (!S.admin.props && !S.admin.propErr && canRole('content')) setTimeout(loadProps, 0); }
+  if (hub === 'aInbox') { if (!S.admin.bugs && !S.admin.error && canRole('technical')) lireUneFois(loadBugs); if (!S.admin.props && !S.admin.propErr && canRole('content')) lireUneFois(loadProps); }
   // Outils qui s'ouvrent ailleurs (sur la page à modifier, dans une fenêtre) : en tête de page.
   const quick = adminGroups()[HUB_KEY[hub]].filter((r) => r[0] !== 'setSub' || !HUB_SECTIONS[hub]().some(([id]) => id === r[1]));
   const secs = HUB_SECTIONS[hub]().map(([id, title, view]) => { let body = ''; try { body = view(); } catch (e) { console.error(e); body = h`<p class="small warn-t">« ${title} » n’a pas pu s’afficher : ${e.message}</p>`; } return [id, title, body]; }).filter(([, , body]) => body);
@@ -592,8 +592,8 @@ function rolesCard() {
 function vAdmin() {
   if (!S.user.isAdmin) return h`<form data-submit="adminOn" class="card" autocomplete="off"><h3>🛡️ Administration</h3><p class="small muted">Saisis le mot de passe administrateur pour activer les droits d’administration sur ton compte. Il est vérifié uniquement par le serveur.</p>
     <label>Mot de passe administrateur<input type="password" name="password" autocomplete="off" required></label><button class="btn pri" type="submit">Activer</button></form>`;
-  if (!S.admin.bugs && !S.admin.error && canRole('technical')) setTimeout(loadBugs, 0);
-  if (!S.admin.props && !S.admin.propErr && canRole('content')) setTimeout(loadProps, 0);
+  if (!S.admin.bugs && !S.admin.error && canRole('technical')) lireUneFois(loadBugs);
+  if (!S.admin.props && !S.admin.propErr && canRole('content')) lireUneFois(loadProps);
   const g = adminGroups(), n = (list) => list.length;
   // 12/12 (Martin) : 6 réglages, un par partie ; chacun ouvre UNE page avec un sommaire (comme le Livre de recettes).
   // Sources : NN/G, « Progressive Disclosure » (peu d'options d'abord, le reste à un 2e niveau évident) ; rien n'est caché derrière un bloc à déplier.
@@ -619,7 +619,7 @@ function vAdminIcons() {
 ACT.adminAdvanced = (el) => { S.admin.advancedOpen = !S.admin.advancedOpen; const panel = el.closest('details'); if (panel) panel.open = S.admin.advancedOpen; };
 function vAdminBugs() {
   const bugs = S.admin.bugs, f = S.admin.filter || 'open';
-  if (!bugs && !S.admin.error) setTimeout(loadBugs, 0);
+  if (!bugs && !S.admin.error) lireUneFois(loadBugs);
   return h`<div class="card"><div class="row between"><h3>🐞 Signalements</h3><button class="btn sm" data-act="bugsReload" aria-label="Actualiser">↻</button></div><div class="chips">${[['open', 'Ouverts'], ['in_progress', 'En cours'], ['done', 'Traités'], ['ignored', 'Ignorés / doublons'], ['all', 'Tous']].map(([k, l]) => chip(f === k, l, `data-act="bugFilter" data-id="${k}"`))}</div>
       <input id="bugq" type="search" aria-label="Rechercher un signalement" placeholder="🔎 Rechercher (titre, texte, page, auteur)" value="${S.admin.bugQ || ''}" data-input="bugQ">
       <div id="bugres">${S.admin.error ? h`<p class="err small">${S.admin.error}</p>` : !bugs ? skeleton(2) : bugList()}</div></div>`;
@@ -694,7 +694,7 @@ async function loadProps() {
   if (!refreshAdminSummary() && adminShows('members')) render();
 }
 function vAdminProposals() {
-  const p = S.admin.props; if (!p && !S.admin.propErr) setTimeout(loadProps, 0);
+  const p = S.admin.props; if (!p && !S.admin.propErr) lireUneFois(loadProps);
   const capL = (id) => CAPACITIES[id]?.label || id;
   return h`<div class="card"><div class="row between"><h3>📬 Propositions ${p?.length && (S.admin.propF || 'open') === 'open' ? tag(String(p.length), 'acc') : ''}</h3><button class="btn sm" data-act="propsReload" aria-label="Actualiser">↻</button></div>
     <div class="chips">${[['open', 'À traiter'], ['done', 'Traitées']].map(([k, l]) => chip((S.admin.propF || 'open') === k, l, `data-act="propF" data-id="${k}"`))}</div>
@@ -725,7 +725,7 @@ async function loadUsers() {
 }
 function vAdminUsers() {
   const u = S.admin.users, q = (S.admin.userQ || '').toLowerCase();
-  if (!u && !S.admin.usersErr) setTimeout(loadUsers, 0);
+  if (!u && !S.admin.usersErr) lireUneFois(loadUsers);
   const seen = (x) => x.lastSeen || x.lastLogin || 0, by = S.admin.userSort === 'created' ? (a, b) => (b.createdAt || 0) - (a.createdAt || 0) : (a, b) => seen(b) - seen(a);
   const list = u ? u.users.filter((x) => !q || x.username.toLowerCase().includes(q)).sort(by) : [];
   const since = (d) => (u ? u.users.filter((x) => seen(x) && Date.now() - seen(x) < d * 86400000).length : 0);

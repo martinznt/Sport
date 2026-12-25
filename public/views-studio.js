@@ -3,7 +3,7 @@
 // avant/après et journal. Laboratoire : analyser un problème (assistant) et voir les règles actuelles sur des exemples.
 // Rien n'est exécuté : l'assistant ne rédige que des brouillons validés par le serveur, publiés seulement sur confirmation.
 import { h, $, toast, openSheet, closeSheet, ask, askText, chip, tag, fmtDateTime, relDate, skeleton, menuList } from './ui.js';
-import { S, accountToken, accountMatches, ACT, SUBMIT, INPUT, CHG, go, render, api } from './state.js';
+import { S, accountToken, accountMatches, ACT, SUBMIT, INPUT, CHG, go, render, api, lireUneFois } from './state.js';
 import { aiEvidence, aiProposalReady } from './srcui.js';
 import { uid } from './shared.js';
 import { loadGlobal } from './content.js';
@@ -81,7 +81,7 @@ function studioRows(st) {
 export function vStudio() {
   if (!S.user?.isAdmin) return notAdmin();
   if (!canRole('content')) return roleNeeded('content');
-  const st = ST(); if (!st.sets && !st.err) setTimeout(loadSets, 0);
+  const st = ST(); if (!st.sets && !st.err) lireUneFois(loadSets);
   return h`<div class="card"><h3>Préparer une modification</h3><p class="small">Un brouillon regroupe les changements à publier ensemble. <b>Crée-le, vérifie son contenu, puis publie-le.</b> Tu peux ensuite annuler la publication.</p>
       ${menuList([
         ['studioNew', '', '＋', 'Nouveau brouillon', 'Question fréquente, annonce, texte de l’app ou style'],
@@ -103,7 +103,7 @@ export function vStudioSet() {
   if (!S.user?.isAdmin) return notAdmin();
   if (!canRole('content')) return roleNeeded('content');
   const st = ST(), d = st.cur;
-  if (!d || d.set?.id !== S.param) { if (S.param && (!d || d.set?.id !== S.param)) setTimeout(() => loadSet(S.param), 0); return skeleton(2); }
+  if (!d || d.set?.id !== S.param) { if (S.param && (!d || d.set?.id !== S.param)) lireUneFois(() => loadSet(S.param), loadSet, S.param); return skeleton(2); }
   if (d.error) return h`<div class="card"><p class="err">${d.error}</p></div>`;
   const c = d.set, last = d.tests[0];
   return h`<div class="card"><h2 style="margin:0">${c.title}</h2><div class="row wrapf tight">${tag(STATUS[c.status][1], STATUS[c.status][2])}${tag(SOURCE[c.source] || c.source)}</div>
@@ -204,7 +204,7 @@ SUBMIT.studioAiGo = async (f) => {
 async function loadAudit() { const st = ST(), token = accountToken(); try { const r = await api('GET', '/api/admin/audit?limit=200'); if (!ownsStudio(token, st)) return; st.audit = r.events; } catch (e) { if (!ownsStudio(token, st)) return; st.audit = { error: e.offline ? 'Connexion requise.' : e.message }; } render(); }
 export function vAudit() {
   if (!S.user?.isAdmin) return notAdmin();
-  const a = ST().audit; if (!a) setTimeout(loadAudit, 0);
+  const a = ST().audit; if (!a) lireUneFois(loadAudit);
   return h`<div class="card"><div class="row between"><h3>📜 Journal des changements</h3><button class="btn sm" data-act="auditReload" aria-label="Actualiser">↻</button></div><p class="tiny muted">Actions d’administration uniquement : contenu commun, rôles, signalements, propositions. Aucune donnée d’entraînement ni aucun secret n’y figure.</p>
     ${!a ? skeleton(3) : a.error ? h`<p class="err small">${a.error}</p>` : a.length ? a.map((e, k) => h`<div class="item audit-row"><div class="grow small"><b>${ACTION[e.action] || e.action}</b> · ${e.type ? (KIND[e.type] || e.type) + ' ' : ''}${e.target} <span class="tiny muted">· ${e.actor || '—'} · ${fmtDateTime(e.at)}</span></div>
       ${e.before !== undefined || e.after !== undefined || e.checks || e.changeSet ? h`<button class="btn sm ghost" data-act="auditShow" data-i="${k}">Avant / après</button>` : ''}</div>`) : h`<p class="small muted">Journal vide.</p>`}</div>`;

@@ -3,7 +3,7 @@
 // choix est enregistré dès qu'on le touche. Le serveur vérifie tout (server/access.js).
 // Et « Mes rôles » (Paramètres › Mon compte) : entrer dans un rôle avec son code.
 import { h, raw, toast, openSheet, closeSheet, ask, skeleton, chip, tag } from './ui.js';
-import { S, ACT, CHG, INPUT, SUBMIT, api, render, ls, accountToken, accountMatches } from './state.js';
+import { S, ACT, CHG, INPUT, SUBMIT, api, render, ls, accountToken, accountMatches, lireUneFois } from './state.js';
 import { ACCESS_GROUPS, ACCESS_BY_KEY, SITE_KEY, ROLE_PERMS, defaultLevel, levelsFor, decideFull, siteClosed, whoIs, own, blockedKeys } from './access-map.js';
 import { setAccess, previewStart, previewStop } from './access.js';
 
@@ -79,7 +79,7 @@ function byPerson(d) {
 }
 export function vAccess() {
   const a = A(), d = a.data;
-  if (!d && !a.error) setTimeout(load, 0);
+  if (!d && !a.error) lireUneFois(load);
   return h`<p class="small muted pagehelp">Chaque choix est enregistré tout de suite. Rien n’est jamais effacé : rouvrir une fonction la rend comme avant.</p>
     <div class="acc" data-access-map>${a.error ? h`<p class="err small">${a.error}</p><button class="btn" data-act="accReload">Réessayer</button>` : !d ? skeleton(3) : h`
     <div class="seg acc-views" role="group" aria-label="Voir les accès">${VIEWS.map(([k, n]) => h`<button type="button" class="${k === a.view ? 'on' : ''}" aria-pressed="${k === a.view}" data-act="accView" data-id="${k}">${n}</button>`)}</div>
@@ -146,7 +146,7 @@ async function loadMine() { const id = S.user?.id; try { const r = await api('GE
 /** Montrée seulement s'il existe un rôle à moi ou un rôle à code. */
 export function myRolesCard() {
   if (S.user.guest) return '';
-  if (S.myRoles?.id !== S.user.id) { setTimeout(loadMine, 0); return ''; }
+  if (S.myRoles?.id !== S.user.id) { lireUneFois(loadMine); return ''; }
   const { mine, withCode } = S.myRoles, left = withCode.filter((r) => !mine.some((x) => x.id === r.id));
   if (!mine.length && !left.length) return '';
   return h`<div class="card stack" data-my-roles><h3>🔑 Mes rôles</h3>${mine.map((r) => h`<div class="row between"><b>${r.name}</b>${r.byCode ? h`<button class="btn sm" data-act="roleLeave" data-id="${r.id}">Quitter</button>` : h`<span class="tiny muted">donné par l’administrateur</span>`}</div>`)}

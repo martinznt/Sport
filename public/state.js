@@ -483,6 +483,16 @@ let siteOwner = ''; try { siteOwner = sessionStorage.getItem(SITE_KEY) || ''; } 
 export const adminSite = () => !!S.user?.isAdmin && !S.user.guest && siteOwner === S.user.id;
 export function setAdminSite(on) { siteOwner = on && S.user?.isAdmin ? S.user.id : ''; try { if (siteOwner) sessionStorage.setItem(SITE_KEY, siteOwner); else sessionStorage.removeItem(SITE_KEY); } catch { /* ignore */ } }
 
+/** Une page qui attend ses données peut être redessinée plusieurs fois (synchronisation, réseau lent) : chaque dessin relançait
+ *  la même lecture, et chaque réponse redessinait la page. Une seule lecture à la fois, pour le même compte et le même état. */
+const lectures = new Map();
+export function lireUneFois(fn, cle = fn, detail = '') {
+  const a = lectures.get(cle), ici = { compte: S.user?.id, admin: S.admin, detail };
+  if (a && a.compte === ici.compte && a.admin === ici.admin && a.detail === detail) return;
+  lectures.set(cle, ici);
+  setTimeout(async () => { try { await fn(); } finally { if (lectures.get(cle) === ici) lectures.delete(cle); } }, 0);
+}
+
 /** Un lien mal encodé (« % » seul…) ne bloque jamais le démarrage : le paramètre illisible est ignoré. */
 export const safeDecode = (v) => { try { return decodeURIComponent(v); } catch { return ''; } };
 /** Anciennes adresses encore présentes dans des notifications déjà reçues (avant la 8.34.1). */
