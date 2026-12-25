@@ -2,7 +2,7 @@
 // Une réponse par idée : oui, oui en partie, plus tard, non ; la version choisie, les morceaux gardés, un commentaire, un texte réécrit.
 // Rien ici ne change le site : ce sont des choix, à coder ensuite.
 
-export const REPONSES = [['', 'À décider'], ['oui', 'Oui'], ['partie', 'Oui, seulement les morceaux cochés'], ['tard', 'Plus tard'], ['non', 'Non']];
+export const REPONSES = [['', 'À décider'], ['oui', 'Oui'], ['partie', 'Oui, les morceaux cochés'], ['tard', 'Plus tard'], ['non', 'Non']];
 export const REP_LABEL = Object.fromEntries(REPONSES);
 export const EFFORTS = ['', 'Petit', 'Moyen', 'Gros'];
 export const VUES = [['une', 'Une par une'], ['liste', 'Liste'], ['colonnes', 'Colonnes'], ['carte', 'Carte']];
@@ -74,7 +74,7 @@ export function resume(list) {
     const vers = x.v.length ? (x.r.vs || []).map((L) => [L, x.v[L.charCodeAt(0) - 65]]).filter((y) => y[1]) : [], parts = (x.r.parts || []).map((k) => x.parts.find(([p]) => p === k)?.[1]).filter(Boolean);
     return [`- ${x.r.p ? '★ ' : ''}**${x.id}** ${x.titre} (${SITE[x.s]})`, vers.length ? `  - Version${vers.length > 1 ? 's' : ''} : ${vers.map(([L, y]) => `${L} (${y[0]})`).join(', ')}` : '', x.r.d === 'partie' ? `  - Morceaux voulus : ${parts.length ? parts.join(', ') : 'à préciser'}` : '', x.de === 'mienne' && x.texte ? `  - ${x.texte.replace(/\n+/g, ' ')}` : '', x.r.q && x.de !== 'mienne' ? `  - Texte réécrit : ${x.r.q.replace(/\n+/g, ' ')}` : '', x.r.c ? `  - Commentaire : ${x.r.c.replace(/\n+/g, ' ')}` : ''].filter(Boolean).join('\n');
   };
-  for (const [k, l] of [['oui', 'Oui'], ['partie', 'Oui, seulement les morceaux cochés'], ['tard', 'Plus tard'], ['non', 'Non'], ['', 'Pas encore décidé']]) {
+  for (const [k, l] of [['oui', 'Oui'], ['partie', 'Oui, les morceaux cochés'], ['tard', 'Plus tard'], ['non', 'Non'], ['', 'Pas encore décidé']]) {
     const some = list.filter((x) => x.r.d === k); if (!some.length) continue;
     L.push(`## ${l} (${some.length})`, '', ...(k ? some.map(line) : [some.filter((x) => !x.r.c && !x.r.v).map((x) => x.id).join(', '), ...some.filter((x) => x.r.c || x.r.v).map(line)].filter(Boolean)), '');
   }

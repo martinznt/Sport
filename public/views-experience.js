@@ -13,10 +13,11 @@ export function interfaceChoice() { return ''; }
 // Un ancien lien ou une demande écrite « interface avancée » : expliqué, jamais un réglage caché.
 ACT.interfaceSet = () => { S.homeDetails = false; if (S.settings.interfaceMode) { delete S.settings.interfaceMode; saveSettings(); } render(); toast('L’app n’a plus qu’une interface, simple : tout y est, rangé dans des rubriques à déplier.', 5000); };
 export function applyInterfaceRequest(text) { if (!parseInterfaceRequest(text)) return false; ACT.interfaceSet(); return true; }
-export function creationChoices() {
+export function creationChoices(programme = '') {
+  // 25/12 (Martin) : trouver une séance ou un programme en un toucher, sans rien régler d'avance.
   // Rangement n° 2 (§3.2, plan validé par Martin le 17/12) : une seule carte pour créer, un seul bouton. Toutes les façons
   // (express, séance du jour, pas à pas, séance prête, page blanche…) sont dans le même choix qu'ailleurs.
-  return h`<section class="card stack create-card" data-home-block="create" data-block="home.create"><h3>Créer une séance${tip('create', 'créer une séance')}</h3><button class="btn pri big" data-act="newChoose">＋ Créer une séance</button><p class="tiny muted">Vite, avec l’app, à partir d’une séance prête, ou toi-même : tout est dans ce choix.</p></section>`;
+  return h`<section class="card stack create-card" data-home-block="create" data-block="home.create"><h3>Créer une séance${tip('create', 'créer une séance')}</h3><button class="btn pri big" data-act="newChoose">＋ Créer une séance</button><div class="grid2 trouver"><button class="btn" data-act="libSub" data-id="catalog">📚 Séances toutes prêtes</button>${programme ? h`<button class="btn" data-act="progOpen" data-id="${programme}">📆 Mon programme</button>` : h`<button class="btn" data-act="progNew">📆 Suivre un programme</button>`}</div><p class="tiny muted">Rien à remplir avant : tu choisis et tu commences. Les détails sont là si tu en veux.</p></section>`;
 }
 ACT.advancedCreate = () => openWizard({ auto: false });
 ACT.expressOpen = () => {

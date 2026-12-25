@@ -132,6 +132,7 @@ Tu reprends un de mes sites web. Je ne suis pas développeur : réponds en fran�
 - 2026-12-11 — S17 : ergonomie complète (barre du bas pleine largeur, plus de blocs à dérouler, Administration en 6 rubriques, « Pour commencer », bulles « ? », « Trouver mon objectif », barre du bas réglable par les admins) ; analyse et sources : `docs/passation/ERGONOMIE_2026-12-11.md` (8.42.0).
 - 2026-12-24 — 8.67.0 (PR #69) : « Qui a accès à quoi », bouton ajouté par l'admin, mots expliqués, fonctions reprises de Recettes, dessins au trait, analyse (`docs/verification/ANALYSE_24_12.md`), « Propositions » (34 idées, 20 pour Sport). Tests : unitaires sans échec ; navigateur 62 fichiers, 59 verts du premier coup, 3 relancés verts après réparation.
 - 2026-12-25 — 8.67.1 : liens vers les tests dans « Mises en ligne », questionnaire à plusieurs réponses, défauts trouvés par l'audit de nuit réparés (boutons d'un seul signe sans nom, fenêtre d'un mot qui restait par-dessus la page suivante, jour du plan caché sous le panneau). Les deux audits de nuit deviennent rouges quand un essai échoue (avant, ils restaient verts).
+- 2026-12-25 — 8.70.0 : idées communes C01 à C08 (mêmes fichiers que dans Recettes : `mien*.js`, `photo-cadre.js`, `accueil.js`, `journee*.js`, `repas.js`, `affiche.js`) : À ma façon, Ma journée, repas autour de la séance, Mon année en affiche, accueil selon le moment. Routes `/api/mien` et `/api/mien/agenda`.
 
 ## Vérification indépendante
 

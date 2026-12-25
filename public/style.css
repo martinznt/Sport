@@ -813,7 +813,7 @@ button.item.rowpick:last-child{border-bottom:0}
 .srcbadge{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:.82rem;font-weight:600;cursor:pointer;max-width:100%;flex-wrap:wrap}
 .srcicos{display:inline-flex}.srcicos .srcico+.srcico{margin-left:-5px}
 .srcico{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 4px;border-radius:7px;background:var(--c,#555);color:#fff;font-size:.62rem;font-weight:800;letter-spacing:-.02em;border:2px solid var(--card);flex:none}
-.srcquote{margin:0;padding:6px 10px;border-left:3px solid var(--acc);background:var(--card2);border-radius:6px;font-style:italic;overflow-wrap:anywhere}
+.srcquote{margin:0;padding:6px 10px;border-left:3px solid var(--accent);background:var(--card2);border-radius:6px;font-style:italic;overflow-wrap:anywhere}
 #sheet.redraw>.panel,#sheet.redraw>.back{animation:none}
 .phacts .btn{white-space:normal;max-width:100%;text-align:left;min-width:0}/* boutons des phases : passent à la ligne à 320 px */
 /* Organisation reprise du Livre de recettes : « ? » en haut à gauche, compte + ⚙ en haut à droite (zones ≥ 44 px). */
@@ -821,7 +821,7 @@ header.top .help-top,header.top .acct-top{min-width:44px;height:44px;border-radi
 header.top .help-top{margin-right:8px}
 header.top .acct-top{margin-left:6px;max-width:44vw}
 header.top .acct-top .acct-name{font-size:.82rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:24vw}
-header.top .acct-top.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+header.top .acct-top.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--card))}
 @media (max-width:380px){header.top .bt{display:none}}
 header.top .acctnav{display:flex;flex:none}
 header.top .brand{min-width:0;overflow:hidden}
@@ -835,7 +835,9 @@ header.top .brand{min-width:0;overflow:hidden}
 .xgo{min-height:56px}.xredo,.xtype{min-height:44px;text-align:left;white-space:normal}
 /* 11/12 : l'en-tête ne doit jamais élargir la page, quelle que soit la police du téléphone (vu avec une police plus large
    sur le serveur de tests : +3 px à 390 px sur Profil). Les icônes rétrécissent, puis défilent à l'intérieur de l'en-tête. */
-header.top .topicons{min-width:0;flex-shrink:1;overflow-x:auto;scrollbar-width:none}
+/* La marge intérieure laisse voir en entier la pastille rouge des notifications, qui dépasse du bouton (sinon elle était coupée en haut et à droite). */
+header.top .topicons{min-width:0;flex-shrink:1;overflow-x:auto;scrollbar-width:none;padding:5px 5px 0 0;margin-top:-5px}
+header.top .topicons{margin-right:-3px}
 header.top .topicons::-webkit-scrollbar{display:none}
 @media (max-width:430px){header.top .topicons{gap:2px}header.top .topicons .ti{width:36px}header.top .help-top,header.top .acct-top{min-width:38px}}
 
@@ -921,7 +923,7 @@ html[data-help=none] .help-bubble,html[data-help=none] .help-bubble-text{display
 
 /* Plan sur téléphone : la fiche choisie reste visible en bas de l'écran pendant qu'on parcourt la liste (comme dans le Livre de recettes).
    Collante dans sa zone : elle ne recouvre jamais les boutons du haut (Annuler, Zoom, Copier…). */
-@media (max-width:899px){.plan.has-sel :is(.plan-row,.plan-enter,.plan-node,.plan-rub>summary){scroll-margin-block:130px calc(42vh + 80px)}/* jamais caché sous la barre du haut ni sous la fiche */
+@media (max-width:999px){.plan.has-sel :is(.plan-row,.plan-enter,.plan-node,.plan-rub>summary){scroll-margin-block:130px calc(42vh + 80px)}/* jamais caché sous la barre du haut ni sous la fiche */
  .plan.has-sel .plan-panel{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));max-height:42vh;overflow:auto;background:var(--card);border-top:2px solid var(--accent);padding:12px 14px;z-index:5;box-shadow:0 -6px 18px rgba(0,0,0,.35)}}
 [data-edit-quick] .grow{flex:1;min-width:0}
 
@@ -930,6 +932,9 @@ html[data-help=none] .help-bubble,html[data-help=none] .help-bubble-text{display
 #adminbar .ab{width:40px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:1.1rem;font-weight:700;padding:0;cursor:pointer}#adminbar .ab.pen{border-color:var(--accent)}
 @media (max-width:380px){#adminbar{gap:2px;margin-right:2px}#adminbar .ab{width:36px}body.siteadmin header.top>.wrap{gap:2px}}
 body.siteadmin header.top{border-bottom:2px solid var(--accent)}
+/* Comme dans Recettes : ✕ à gauche, ✏️ au début des outils de droite (pas collé au ✕). */
+body.siteadmin header.top #adminbar{display:contents}body.siteadmin header.top #adminbar .ab{margin-right:0}
+body.siteadmin header.top #adminbar .ab.pen{order:1;margin-right:2px}body.siteadmin header.top .topicons,body.siteadmin header.top .syncbadge,body.siteadmin header.top .acctnav{order:2}
 /* Mode textes : la page descend sous le bandeau, qui ne cache donc aucun texte. */
 body.textedit #main{padding-top:92px}body.textedit:has(#player.open) #textbar{top:calc(8px + env(safe-area-inset-top))}body.textedit #player.open{padding-top:calc(92px + env(safe-area-inset-top))}
 .plan-line{display:flex;gap:6px;align-items:stretch}.plan-line .plan-row{flex:1;min-width:0}.plan-enter{flex:none;min-width:44px}
@@ -972,3 +977,71 @@ body.eltpick #main{padding-top:80px}body.eltpick #main [data-block],body.eltpick
 .set-account-name .tag{display:inline-block;width:auto;vertical-align:middle}
 /* Pas de « ? » ni de mot tout seul sur la dernière ligne. */
 h1,h2,h3,.btn,.chip{text-wrap:balance}p,small,li,.small,.tiny{text-wrap:pretty}
+/* Éléments posés par l'administrateur (« Modifier le site », 25/12) : réglage, texte, schéma. */
+.site-item-txt{display:grid;gap:4px;min-width:0}.site-item-txt small{display:block;color:var(--muted)}
+.site-reglage{display:flex;align-items:center;gap:12px;padding:10px 14px;cursor:pointer}
+.site-reglage-ctl{flex:none;min-height:var(--tap)}
+input.site-reglage-ctl[type=checkbox]{width:52px;height:30px;margin:0;accent-color:var(--accent)}
+select.site-reglage-ctl{max-width:55%;padding:6px 10px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--card2);color:var(--text)}
+.site-texte{display:flex;padding:10px 14px}.site-texte p{margin:0}
+.site-texte.tone-astuce{border-left:4px solid var(--accent)}.site-texte.tone-attention{border-left:4px solid var(--warn);background:color-mix(in srgb,var(--warn) 12%,var(--card))}
+.site-schema{display:grid;gap:10px;padding:12px 14px}.site-schema figcaption{display:grid;gap:2px}.site-schema figcaption small{color:var(--muted)}
+.site-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;align-items:stretch;gap:22px}
+.site-steps li{position:relative;display:grid;gap:2px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--card2);text-align:center}
+.site-steps li small{color:var(--muted)}
+.site-steps li:not(:last-child)::after{content:'↓';position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);width:24px;height:22px;line-height:22px;text-align:center;color:var(--accent);font-weight:700}
+.site-schema.dir-droite .site-steps{flex-direction:row;overflow-x:auto;gap:28px;padding-bottom:4px}
+.site-schema.dir-droite .site-steps li{min-width:120px;flex:none}
+.site-schema.dir-droite .site-steps li:not(:last-child)::after{content:'→';left:auto;right:-28px;bottom:auto;top:50%;transform:translateY(-50%);width:28px;height:24px}
+@media print{.site-item{display:none}}
+/* ═════════ « À ma façon » (25/12/2026) : ce que chacun règle pour soi. Sans choix, aucune de ces règles ne s'applique. ═════════ */
+/* La même teinte pour toutes mes photos : à l'affichage seulement. */
+html[data-teinte] :is(.mthumb,.proj-thumb img,.photo-wrap img,.pthumb img,.pcompare img){filter:var(--teinte)}
+/* Mon écriture : les notes, et les titres si c'est demandé. Un signe absent de ma feuille garde l'écriture du site. */
+html[data-ecriture] .ecrit{font-family:"Mon écriture",system-ui,sans-serif;font-size:1.15em}html[data-ecriture=titres] :is(#main h1,#main h2,#main h3,#sheet h2){font-family:"Mon écriture",system-ui,sans-serif}
+/* À une main (téléphone) : la barre du haut descend au-dessus des onglets. */
+@media (max-width:999px){
+  html[data-une-main] header.top{position:fixed;top:auto;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom));padding-top:0;border-bottom:0;border-top:1px solid var(--line);z-index:6;background:var(--card)}
+  html[data-une-main] body{padding-top:env(safe-area-inset-top);padding-bottom:calc(144px + env(safe-area-inset-bottom))}
+  html[data-une-main] :is(#toast,#updbar,#pickbar,#propbar){bottom:calc(138px + env(safe-area-inset-bottom))}
+  html[data-une-main=gauche] :is(header.top>.wrap,header.top .topicons){flex-direction:row-reverse}
+  html[data-une-main=gauche] nav.tabs{direction:rtl}html[data-une-main=gauche] nav.tabs>*{direction:ltr}
+  /* Pendant la séance, si c'est demandé : « Terminer », « Passer » et les réglages passent en bas. */
+  html[data-main-encours] #player .pl:has(>.pnext)>.row.between:first-child{order:9;position:sticky;bottom:0;margin:0 -16px;padding:8px 16px calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);z-index:3}
+  html[data-main-encours] #player .pl:has(>.pnext)>.ptools{order:7}html[data-main-encours] #player .pl>.pnext{order:8;position:static;box-shadow:none}
+  html[data-une-main=gauche][data-main-encours] #player .pl>.row{flex-direction:row-reverse}
+}
+.repas-de{margin-top:8px}.repas-de ul{margin:.4em 0 .6em}
+[data-vers-recettes]{color:inherit;text-decoration:none}
+/* Raccourcis de l'accueil : un nombre impair ne laisse pas de trou, le dernier prend toute la ligne. */
+[data-home-block=shortcuts] .grid2>.btn:last-child:nth-child(odd){grid-column:1/-1}
+
+/* S06 : corriger une série pendant la séance */
+.setcard{display:grid;gap:6px;text-align:center}.setnow{font-size:1.5rem;line-height:1.2}
+.setedit{justify-content:center}.setedit .chip{min-height:44px;min-width:56px}
+.setrowedit{display:grid;gap:4px;padding:8px 0;border-top:1px solid var(--line)}
+
+/* S10 : les mains, doigt par doigt */
+.fghand{display:flex;align-items:flex-end;justify-content:center;gap:6px;position:relative;padding:8px 4px 0;flex-wrap:wrap}
+.fghand .fg{flex:1 1 0;max-width:62px;min-width:44px;display:grid;align-content:space-between;justify-items:center;padding:6px 2px;border:2px solid var(--line);border-radius:99px 99px 14px 14px;background:var(--card2);color:inherit;font:inherit;font-size:.72rem;cursor:pointer}
+.fg-pouce{height:84px}.fg-index{height:108px}.fg-majeur{height:122px}.fg-annulaire{height:108px}.fg-auriculaire{height:84px}
+.fghand .fg.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.fghand .fg.gene{background:rgba(209,187,130,.28)}.fghand .fg.douleur{background:rgba(220,90,70,.34)}.fghand .fg.peau{background:rgba(150,150,150,.3)}
+.fgmark{font-size:1rem;min-height:1.1em}.fgpalm{flex-basis:100%;height:46px;border:2px solid var(--line);border-radius:14px 14px 40px 40px;background:var(--card2);margin-top:-2px}
+
+/* S09 : ce qui est encore fatigué */
+.fatmap .fz{stroke:currentColor;stroke-width:1.5}.fatmap .fz3{fill:rgba(220,90,70,.75)}.fatmap .fz2{fill:rgba(209,187,130,.65)}.fatmap .fz1{fill:rgba(120,160,130,.35)}
+.fatrow{display:grid;gap:4px}.fatbar{height:10px;border-radius:99px;background:var(--card2);overflow:hidden;border:1px solid var(--line)}
+.fatbar i{display:block;height:100%}.fb-charge{background:rgba(220,90,70,.8)}.fb-repos{background:rgba(209,187,130,.8)}.fb-repose{background:rgba(120,160,130,.6)}
+
+/* S01–S05 : escalade */
+.movecard{align-items:center;gap:6px;flex-wrap:wrap}.movecard.fell{border-left:3px solid #c084fc;padding-left:6px}
+.replay h2.big{font-size:1.6rem;line-height:1.25}.duostage{position:relative;display:grid;gap:4px}.duostage.side{grid-template-columns:1fr 1fr}.duostage video{width:100%;background:#000;border-radius:8px;max-height:46vh}
+.duostage.over{display:block}.duostage.over video:nth-child(2){position:absolute;inset:0;height:100%;object-fit:contain}.duoline{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#ff5;box-shadow:0 0 0 1px #000;pointer-events:none}
+
+/* S12 : quand se retrouver */
+.meetgrid{display:grid;gap:4px}.meetgrid .mrow{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.meetgrid .mc{display:grid;place-items:center;min-height:28px;border-radius:6px;background:var(--card2);border:1px solid var(--line);font-size:.78rem}
+.meetgrid .n1{background:rgba(140,170,200,.22)}.meetgrid .n2{background:rgba(140,170,200,.42)}.meetgrid .n3{background:rgba(140,170,200,.62)}.meetgrid .n4{background:rgba(140,170,200,.85);color:#000}
+
+/* Affichage : un bandeau de rubriques à faire défiler (25/12) */
+.band{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 10px;margin:0 -2px;-webkit-overflow-scrolling:touch}.band-chip{flex:none;scroll-snap-align:start;white-space:nowrap;min-height:44px;padding:8px 14px}.band-chip.on{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent)}

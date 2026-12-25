@@ -17,7 +17,7 @@ export const ICONS = {
 };
 // Symboles compris de tous : icône seule. Les autres ont leur mot dessous.
 const CLEAR = new Set(['search', 'notif', 'cal', 'all', 'timer']);
-const SHORT = { coach: 'Assistant', recap: 'Bilan', carnet: 'Carnet', gen: 'Séance', seances: 'Séances', progress: 'Progrès', program: 'Planning', streak: 'Série', badges: 'Badges' };
+const SHORT = { coach: 'Assistant', recap: 'Bilan', carnet: 'Carnet', gen: 'Séance', seances: 'Séances', progress: 'Profil et progrès', program: 'Planning', streak: 'Série', badges: 'Badges' };
 // Fonctions de chaque page. k = formes possibles, tile = s'affiche en tuile dans la grille de raccourcis.
 const F = (l, k, extra = {}) => ({ l, k, ...extra });
 export const FEATURES = {
@@ -41,7 +41,7 @@ export const FEATURES = {
   // 8.29 : la Bibliothèque et le Profil se personnalisent aussi (ordre, masquer, couleur), pas seulement leurs icônes.
   library: {
     search: F('Recherche', ['icon']), newbtn: F('Bouton « ＋ Créer une séance »', ['big'], { ic: '＋' }), draft: F('Séance en cours de création', ['big'], { ic: '📝' }),
-    'r-seances': F('Mes séances', ['big'], { row: 1, ic: '📋' }), 'r-gym': F('Ma salle de sport', ['big'], { row: 1, ic: '🏋️' }), 'r-stretch': F('Étirements', ['big'], { row: 1, ic: '🧘' }), 'r-catalog': F('Carnet de séances', ['big'], { row: 1, ic: '📖' }),
+    'r-seances': F('Mes séances', ['big'], { row: 1, ic: '📋' }), 'r-gym': F('Ma salle de sport', ['big'], { row: 1, ic: '🏋️' }), 'r-stretch': F('Étirements', ['big'], { row: 1, ic: '🧘' }), 'r-catalog': F('Séances toutes prêtes', ['big'], { row: 1, ic: '📖' }),
     'r-exercises': F('Exercices', ['big'], { row: 1, ic: '💪' }), 'r-common': F('Séances partagées', ['big'], { row: 1, ic: '🌍' }), 'r-phases': F('Mes phases', ['big'], { row: 1, ic: '🧩' }), 'r-search': F('Chercher une séance ou un exercice', ['big'], { row: 1, ic: '🔍' }),
     gen: F('Séance du jour', ['icon']), timer: F('Chrono', ['icon']), notif: F('Notifications', ['icon']), all: F('Toutes les fonctions', ['icon']), coach: F('Assistant', ['icon']),
   },
@@ -158,7 +158,7 @@ function blockPreview(page, e) {
 function editor(page) {
   const list = S.lay.list, feats = FEATURES[page], n = list.length;
   const FORM = { big: 'Grand', icon: 'Icône', off: 'Masqué' };
-  const name = { home: 'l’Accueil', progress: 'Progrès', library: 'Séances', profile: 'le Profil', settings: 'les Paramètres' }[page] || 'cette page';
+  const name = { home: 'l’Accueil', progress: 'Profil et progrès', library: 'Séances', profile: 'Profil et progrès', settings: 'les Paramètres' }[page] || 'cette page';
   return h`<section class="card editbar"><h2>Personnaliser ${name}</h2><p class="small">${page === 'settings' ? 'Choisis les raccourcis de l’en-tête des paramètres.' : 'Choisis les rubriques de la page principale de cet onglet et les raccourcis de son en-tête.'}</p>
     <ul class="clean tight small"><li><b>⠿ Glisser</b> : pose le doigt sur la poignée et fais glisser le bloc à sa nouvelle place (ou ↑ ↓)</li><li><b>Grand</b> : un bloc sur la page · <b>Icône</b> : un petit bouton en haut à droite · <b>Masqué</b> : n’apparaît plus (tu peux le remettre ici)</li><li><b>🎨</b> : la couleur</li></ul>
     <p class="tiny muted">Rien ne change tant que tu n’as pas enregistré. <b>👁 Aperçu</b> pour voir le résultat, <b>✕ Quitter</b> en haut pour sortir sans rien changer. <button class="linkish acc-t" data-act="layReset">Revenir à la mise en page de base</button>${isAdminUser() ? h` · <button class="linkish acc-t" data-act="layResetAll">Remettre la mise en page d’origine pour tout le monde</button>` : ''}</p></section>
@@ -258,9 +258,9 @@ ACT.layResetAll = async () => {
 
 /* ───────── Toutes les fonctions, triées ───────── */
 const ALL = [
-  ['S’entraîner', [['＋', 'Créer une séance', 'newChoose'], ['📚', 'Mes séances', 'goLib'], ['🔀', 'Fusionner des séances', 'mergeOpen'], ['📖', 'Carnet de séances', 'allGo', 'library/catalog'], ['⏱', 'Chrono (EMOM, AMRAP, Tabata…)', 'timerOpen'], ['👥', 'Séance à deux', 'duoJoinAsk'], ['💬', 'Assistant (questions, exercices avec tes mots)', 'coachOpen']]],
-  ['Escalade', [['🧗', 'Carnet (blocs, voies)', 'goCarnet'], ['📌', 'Projets (dans Objectifs)', 'goProjects'], ['✋', 'Test de doigts (Records et mesures)', 'allGo', 'progress/records']]],
-  ['Suivre mes progrès', [['📈', 'Résumé', 'goProgressTop'], ['📝', 'Journal (séances, blocs, notes)', 'allGo', 'progress/journal'], ['🏆', 'Records et mesures', 'allGo', 'progress/records'], ['🔎', 'Mon analyse', 'allGo', 'progress/analyse']]],
+  ['S’entraîner', [['＋', 'Créer une séance', 'newChoose'], ['📚', 'Mes séances', 'goLib'], ['🔀', 'Fusionner des séances', 'mergeOpen'], ['📖', 'Séances toutes prêtes', 'allGo', 'library/catalog'], ['⏱', 'Chrono (EMOM, AMRAP, Tabata…)', 'timerOpen'], ['👥', 'Séance à deux', 'duoJoinAsk'], ['💬', 'Assistant (questions, exercices avec tes mots)', 'coachOpen']]],
+  ['Escalade', [['🧗', 'Carnet (blocs, voies)', 'goCarnet'], ['📌', 'Projets (dans Objectifs)', 'goProjects'], ['✋', 'Test de doigts (Records et mesures)', 'allGo', 'profile/perfs']]],
+  ['Suivre mes progrès', [['📈', 'Résumé', 'goProgressTop'], ['📝', 'Journal (séances, blocs, notes)', 'allGo', 'profile/journal'], ['🏆', 'Records et mesures', 'allGo', 'profile/perfs'], ['🔎', 'Mon analyse', 'allGo', 'profile/analyse']]],
   ['Planifier', [['📅', 'Planning (calendrier, programme, rappels)', 'topCal'], ['🔔', 'Notifications', 'notifOpen']]],
   ['Profil', [['👤', 'Mon profil', 'allGo', 'profile/home'], ['🎯', 'Objectifs', 'allGo', 'profile/goals'], ['📍', 'Mes lieux (salles, matériel)', 'allGo', 'profile/equipment']]],
   ['Aider l’app', [['💡', 'Proposer une amélioration', 'ideaNew']]],

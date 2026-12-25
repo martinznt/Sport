@@ -37,7 +37,7 @@ export const ACCESS_GROUPS = [
   { id: 'entrainer', title: 'S’entraîner', items: [
     { key: 'play', name: 'Séance guidée', what: 'Le bouton « Commencer » et l’écran de séance, avec les chronos.', guest: true, acts: ['play', 'cpPlay', 'quickPlay', 'linkPlay'] },
     { key: 'timer', name: 'Chrono', what: 'EMOM, AMRAP, Tabata, compte à rebours.', guest: true, acts: ['timerOpen'] },
-    { key: 'catalog', name: 'Carnet de séances', what: 'Les séances prêtes, expliquées et sourcées.', guest: true, acts: ['libSub:catalog'], pages: ['library/catalog'] },
+    { key: 'catalog', name: 'Séances toutes prêtes', what: 'Les séances prêtes, expliquées et sourcées.', guest: true, acts: ['libSub:catalog'], pages: ['library/catalog'] },
     { key: 'exercises', name: 'Exercices', what: 'La liste des exercices et le top pour chacun.', guest: true, acts: ['libSub:exercises', 'libSub:best'], pages: ['library/exercises', 'library/best'] },
     { key: 'stretch', name: 'Étirements', what: 'Une séance d’étirement adaptée.', guest: true, acts: ['libSub:stretch'], pages: ['library/stretch'] },
     { key: 'gym', name: 'Ma salle de sport', what: 'Machines, charges et réglages.', guest: true, acts: ['libSub:gym'], pages: ['library/gym'] },
@@ -46,10 +46,13 @@ export const ACCESS_GROUPS = [
   ] },
   { id: 'organiser', title: 'Prévoir', items: [
     { key: 'calendar', name: 'Calendrier et programme', what: 'Prévoir ses séances et son programme sur plusieurs semaines.', guest: true, acts: ['topCal', 'topProgram', 'planSeance', 'autoWeek'], pages: ['home/cal'] },
+    { key: 'jour', name: 'Ma journée', what: 'Le sport et la cuisine le même jour, sur une ligne du temps.', guest: true, acts: ['topJour'], pages: ['home/jour'] },
+    { key: 'jour-relier', parent: 'jour', name: 'Relier Sport à Recettes', what: 'Une adresse secrète montre le planning d’un site dans l’autre.', api: [['POST', '/api/mien/agenda']] },
+    { key: 'repas', name: 'Repas et séance', what: 'Quoi manger autour d’une séance, et quelle séance avant un repas.', guest: true, pages: ['home/repas'] },
     { key: 'ical', name: 'Agenda du téléphone', what: 'Le lien qui affiche ses séances dans l’agenda du téléphone.', acts: ['icalOpen', 'icalNew'], api: [['POST', '/api/ical']] },
   ] },
   { id: 'suivre', title: 'Suivre ses progrès', items: [
-    { key: 'analyse', name: 'Mon analyse', what: 'Tendances, capacités, expériences et explications.', guest: true, acts: ['progSub:analyse'], pages: ['progress/analyse', 'progress/analyses', 'progress/map', 'progress/lab', 'progress/understand'] },
+    { key: 'analyse', name: 'Mon analyse', what: 'Tendances, capacités, expériences et explications.', guest: true, acts: ['progSub:analyse'], pages: ['profile/analyse', 'profile/analyses', 'profile/map', 'profile/lab', 'profile/understand'] },
     { key: 'climbing', name: 'Carnet d’escalade', what: 'Blocs, voies et projets.', guest: true, acts: ['profSub:climbing'], pages: ['profile/climbing'] },
     { key: 'strava', name: 'Applications connectées', what: 'Relier Strava et reprendre des activités.', acts: ['setSub:integrations'], pages: ['settings/integrations'], api: [['POST', '/api/integrations/strava'], ['GET', '/api/integrations/strava']] },
   ] },

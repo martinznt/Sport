@@ -1,5 +1,6 @@
 // views-propositions.js — « Propositions » (24/12/2026, demande de Martin) : toutes les idées à choisir, avec plusieurs versions, un essai
 // dans le vrai site, un commentaire et une réponse. Administrateurs seulement ; rien ici ne change le site. Même outil dans Recettes.
+import { adresseActuelle } from './catchup.js';
 import { h, toast } from './ui.js';
 import { S, api, go } from './state.js';
 import { loadComments, pageLabel } from './editsite.js';
@@ -13,7 +14,7 @@ const appel = async (method, body) => {
   try { return (await api(method, '/api/admin/propositions', body)).etat; } catch (e) { throw Object.assign(new Error(e.message), { horsLigne: !!e.offline || navigator.onLine === false }); }
 };
 function apercu(x, lettre) {
-  const [to] = x.ou.s || []; if (!to) return; const [tab, sub] = to.split('/');
+  const [to] = x.ou.s || []; if (!to) return; const [tab, sub] = adresseActuelle(`#/${to}`).slice(2).split('/'); // une page déménagée s’ouvre à sa nouvelle place
   apercuDansLeSite(x, lettre, {
     aller: () => go(tab, sub), encoreLa: () => S.tab === tab && S.sub[tab] === sub,
     place: (bloc) => { const main = document.getElementById('main'); if (!main) return false; const head = main.querySelector('h1'); if (head?.parentElement === main) head.after(bloc); else main.prepend(bloc); return true; },

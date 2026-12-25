@@ -1,4 +1,5 @@
 import { advancedUI, creationChoices, applyInterfaceRequest } from './views-experience.js';
+import { ifThenCard } from './views-lot2.js';
 import { blockHidden } from './views-adds.js';
 import { tip } from './tips.js';
 import { occurrenceChange, agendaEvents } from './agenda.js';
@@ -23,11 +24,13 @@ import { adaptDuration, alternatives, replaceExercise, BODY_WORDS } from './gene
 import { addExerciseToSession, findExerciseInSession } from './engine.js';
 import { blocksOf } from './views-library.js';
 import { startPlayer, resumeCard } from './player.js';
+import { vJournee, vMoment, vRepas, repasApres } from './ma-journee.js';
 import { expressCard } from './views-express.js';
 import { findHistory, sessionFromHistory } from './live.js';
 import { streakCard } from './views-motiv.js';
 import { composePage, savedLayouts } from './layout.js';
 import { programCard, fingerCard, activeProgram } from './views-program.js';
+import { RANGES, MIN_WEEKS, MAX_WEEKS, weekRows, shiftAnchor, rangeLabel, weeksForGoal, clampWeeks } from './calrange.js';
 import { programStatus } from './program.js';
 import { buildIcs } from './ics.js';
 import { vSetup, setupCard, setupDone, installCard, reinstallCard, questionCard } from './views-setup.js';
@@ -53,28 +56,32 @@ const doneOnDay = (date) => ctx().history.filter((x) => ymd(new Date(x.startedAt
 
 export function vHome() {
   if (S.sub.home === 'setup') return vSetup();
+  if (S.sub.home === 'jour') return h`${subHead('homeSub', 'dash', 'Accueil', '📅 Ma journée')}<p class="small muted pagehelp">Le sport et la cuisine au même endroit.</p>${vJournee()}`;
+  if (S.sub.home === 'repas') return h`${subHead('homeSub', 'dash', 'Accueil', '🍽 Je mange à telle heure')}<p class="small muted pagehelp">Quelle séance faire avant ? Pratique, ce n’est pas un avis médical.</p>${vRepas()}`;
   const sub = S.sub.home === 'cal' ? 'cal' : 'dash';
   if (sub === 'cal') return h`${subHead('homeSub', 'dash', 'Accueil', '📅 Planning')}<p class="tiny muted pagehelp">Touche un jour pour planifier une séance (avec son heure) ou un événement important. En dessous : ta semaine proposée automatiquement, un objectif daté, tes disponibilités, une pause, l’abonnement agenda.</p>${vCalendar()}`;
-  return vDash();
+  return h`${vMoment()}${vDash()}`;
 }
 /** Après « Enregistrer » : ce que la séance change pour la suite (15 min), sur l'accueil. */
 function loopCard() {
   const loop = S.lastLoop && Date.now() - S.lastLoop.at < 15 * 60000 ? S.lastLoop : null;
-  return loop ? h`<div class="card ok-b"><b>✓ Séance enregistrée</b>${loop.changes.length ? h`<ul class="small">${loop.changes.map((c) => h`<li>${c}</li>`)}</ul>` : h`<p class="small muted">Historique mis à jour.</p>`}<button class="btn sm" data-act="loopClose">OK</button></div>` : '';
+  return loop ? h`<div class="card ok-b"><b>✓ Séance enregistrée</b>${loop.changes.length ? h`<ul class="small">${loop.changes.map((c) => h`<li>${c}</li>`)}</ul>` : h`<p class="small muted">Historique mis à jour.</p>`}${repasApres()}<button class="btn sm" data-act="loopClose">OK</button></div>` : '';
 }
 function simpleHome() {
   const date = ymd(new Date());
   // Rangement n° 2 (§3.2, plan validé par Martin le 17/12) : au plus 7 blocs. Bonjour · ce qui est en cours · Ma prochaine
   // séance · ＋ Créer une séance · Pour commencer (une seule carte : bienvenue, petite question ou premiers pas) · Installer
   // l'application (tant qu'elle ne l'est pas) · Mes raccourcis, avec « Tout l’accueil ». Rien n'est supprimé : la séance express est dans « ＋ Créer une séance » › Vite,
-  // les autres cartes dans « Tout l’accueil » et le Planning.
+  // les autres cartes dans « Tout l’accueil » et le Planning. 25/12 (Martin) : « Pour commencer » passe après les raccourcis, ses questions sont facultatives.
   const B = (id, body) => (body && !blockHidden('home', id) ? h`<div class="home-block" data-home-block="${id}" data-block="home.${id}">${body}</div>` : '');
   const now = h`${loopCard()}${resumeCard()}${reinstallCard()}`;
   // Une seule carte à la fois : la bienvenue, sinon la petite question (elle complète le profil d'un toucher), sinon le
   // rappel « profil incomplet », puis les premiers pas. Les autres restent dans « Tout l’accueil ».
   const welcome = item('config', 'main')?.setupLater ? '' : setupCard();
+  // Personne nouvelle (aucune séance faite) : « Créer une séance » passe avant « Ma prochaine séance », visible sans défiler.
+  const neuf = !ctx().history.length;
   const begin = welcome || questionCard() || setupCard() || startCard(setupDone());
-  return h`${B('hero', hero())}${B('now', String(now).trim() ? now : '')}${B('next', nextCard(date))}${blockHidden('home', 'create') ? '' : creationChoices()}${B('begin', begin)}${B('install', installCard())}${B('shortcuts', shortcutsCard())}`;
+  return h`${B('hero', hero())}${B('now', String(now).trim() ? now : '')}${neuf ? '' : B('next', nextCard(date))}${blockHidden('home', 'create') ? '' : creationChoices(activeProgram()?.id)}${neuf ? B('next', nextCard(date)) : ''}${B('shortcuts', shortcutsCard())}${B('begin', begin)}${B('install', installCard())}`;
 }
 /** « Ma prochaine séance » : la première chose prévue aujourd'hui (ou le programme), le reste est dans le Planning. */
 function nextCard(date) {
@@ -87,7 +94,7 @@ function nextCard(date) {
 /** « Mes raccourcis » : les pages qu'on ouvre le plus, un toucher chacune (4 choix), et « Tout l’accueil » (le reste). */
 function shortcutsCard() {
   const b = (act, ic, t, id = '') => h`<button class="btn" data-act="${act}" ${id ? raw(`data-id="${id}"`) : ''}><span aria-hidden="true">${ic}</span> ${t}</button>`;
-  return h`<section class="card stack"><h3 style="margin:0">Mes raccourcis</h3><div class="grid2">${b('goLib', '📚', 'Mes séances')}${b('topCal', '📅', 'Planning')}${b('goProgressTop', '📈', 'Progrès')}${b('timerOpen', '⏱', 'Chrono')}</div><button class="btn ghost" data-act="homeDetails">Tout l’accueil : conseils, progression, commandes</button></section>`;
+  return h`<section class="card stack"><h3 style="margin:0">Mes raccourcis</h3><div class="grid2">${b('goLib', '📚', 'Mes séances')}${b('topCal', '📅', 'Planning')}${b('topJour', '🕒', 'Ma journée')}${b('goProgressTop', '📈', 'Profil et progrès')}${b('timerOpen', '⏱', 'Chrono')}</div><button class="btn ghost" data-act="homeDetails">Tout l’accueil : conseils, progression, commandes</button></section>`;
 }
 ACT.homeSimple = () => { S.homeDetails = false; render(); };
 ACT.homeDetails = () => { S.homeDetails = true; render(); };
@@ -172,8 +179,9 @@ ACT.npGo = () => {
 ACT.impactHide = () => { S.impactHidden = ctx().history[0]?.id || ''; render(); };
 ACT.goLib = () => go('library', 'seances');
 ACT.goCarnet = () => go('profile', 'climbing');
+ACT.topJour = () => go('home', 'jour');
 ACT.topCal = () => go('home', 'cal');
-ACT.goProgressTop = () => go('progress', 'summary');
+ACT.goProgressTop = () => go('profile', 'training');
 // Programme, calendrier et rappels : une seule page « Planning ».
 ACT.topProgram = () => ACT.topCal();
 /** « Je suis à : … » : changer de lieu d'un toucher (la séance du jour s'adapte à son matériel). */
@@ -364,25 +372,45 @@ ACT.cmdPick = (el) => { const o = S.cmdOptions?.[Number(el.dataset.i)]; closeShe
 /* ═════════ Calendrier visuel ═════════ */
 function miniMonth() { return monthGrid(true); }
 function monthGrid(mini = false) {
+  if (!mini && (S.calRange === 'week' || S.calRange === 'weeks')) return rangeGrid();
   if (!S.cal) { const d = new Date(); S.cal = { y: d.getFullYear(), m: d.getMonth() }; }
   const { y, m } = S.cal, first = new Date(y, m, 1), lead = (first.getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate(), today = ymd(new Date()), c = ctx();
   const cells = []; for (let i = 0; i < lead; i++) cells.push(null); for (let d = 1; d <= days; d++) cells.push(`${y}-${pad(m + 1)}-${pad(d)}`);
   return h`<div class="row between"><button class="btn sm" data-act="calMove" data-id="-1" aria-label="Mois précédent">‹</button><b>${MONTHS[m]} ${y}</b><button class="btn sm" data-act="calMove" data-id="1" aria-label="Mois suivant">›</button></div>
     <div class="cal">${JOURS.map((j) => h`<div class="h">${j}</div>`)}${cells.map((d) => {
       if (!d) return h`<div></div>`;
-      const done = c.history.filter((x) => ymd(new Date(x.startedAt)) === d), planned = eventsOn(d);
-      return h`<button class="d ${d === today ? 'today' : ''} ${done.length ? 'has-done' : ''}" data-act="calDay" data-id="${d}" aria-label="${d}${done.length ? ', ' + done.length + ' séance(s) réalisée(s)' : ''}${planned.length ? ', ' + planned.length + ' prévue(s)' : ''}">${Number(d.slice(8))}<span class="dots">${done.slice(0, 3).map(() => raw('<i class="done"></i>'))}${planned.slice(0, 2).map(() => raw('<i class="plan"></i>'))}${programOn(d).slice(0, 1).map(() => raw('<i class="prog"></i>'))}</span></button>`;
+      return dayCell(d, today, c);
     })}</div>`;
 }
+/** S4-1 : une semaine, ou plusieurs semaines (autant que l'objectif le demande) ; le mois reste le choix par défaut. */
+function dayCell(d, today, c) {
+  const done = c.history.filter((x) => ymd(new Date(x.startedAt)) === d), planned = eventsOn(d);
+  return h`<button class="d ${d === today ? 'today' : ''} ${done.length ? 'has-done' : ''}" data-act="calDay" data-id="${d}" aria-label="${d}${done.length ? ', ' + done.length + ' séance(s) réalisée(s)' : ''}${planned.length ? ', ' + planned.length + ' prévue(s)' : ''}">${Number(d.slice(8))}<span class="dots">${done.slice(0, 3).map(() => raw('<i class="done"></i>'))}${planned.slice(0, 2).map(() => raw('<i class="plan"></i>'))}${programOn(d).slice(0, 1).map(() => raw('<i class="prog"></i>'))}</span></button>`;
+}
+function rangeGrid() {
+  const c = ctx(), today = ymd(new Date()), anchor = S.calAnchor || today, rows = weekRows(S.calRange, anchor, S.calWeeks || 6);
+  return h`<div class="row between"><button class="btn sm" data-act="calShift" data-id="-1" aria-label="Avant">‹</button><b>${rangeLabel(rows)}</b><button class="btn sm" data-act="calShift" data-id="1" aria-label="Après">›</button></div>
+    <div class="cal">${JOURS.map((j) => h`<div class="h">${j}</div>`)}${rows.flat().map((d) => dayCell(d, today, c))}</div>`;
+}
+function rangePicker() {
+  const mode = S.calRange || 'month', goalW = weeksForGoal(activeProgram(), activeGoals(ctx()), ymd(new Date()));
+  return h`<div><span class="kicker">Combien de temps je regarde ?</span><div class="chips" role="group" aria-label="Durée du planning">${RANGES.map(([k, l]) => chip(mode === k, l, `data-act="calRange" data-v="${k}"`))}</div>
+    ${mode === 'weeks' ? h`<div class="row wrapf"><label class="small">Semaines<input type="number" inputmode="numeric" min="${MIN_WEEKS}" max="${MAX_WEEKS}" value="${S.calWeeks || 6}" data-change="calWeeks" style="width:5em" aria-label="Nombre de semaines"></label>${goalW ? h`<button class="btn sm" data-act="calGoalWeeks" data-v="${goalW}">Selon mon objectif (${goalW})</button>` : ''}</div>` : ''}</div>`;
+}
+ACT.calRange = (el) => { S.calRange = ['week', 'weeks'].includes(el.dataset.v) ? el.dataset.v : 'month'; if (!S.calAnchor) S.calAnchor = ymd(new Date()); render(); };
+ACT.calShift = (el) => { S.calAnchor = shiftAnchor(S.calRange, S.calAnchor || ymd(new Date()), Number(el.dataset.id), S.calWeeks || 6); render(); };
+CHG.calWeeks = (el) => { S.calWeeks = clampWeeks(el.value); render(); };
+ACT.calGoalWeeks = (el) => { S.calWeeks = clampWeeks(el.dataset.v); render(); };
 function vCalendar() {
   const c = ctx(), { y, m } = S.cal || { y: new Date().getFullYear(), m: new Date().getMonth() };
   const inMonth = c.history.filter((x) => { const d = new Date(x.startedAt); return d.getFullYear() === y && d.getMonth() === m; });
   const acts = {}; for (const x of inMonth) { const a = entryActivity(x, c); acts[a] = (acts[a] || 0) + 1; }
   const reg = regularity(c);
   // 8.61.0 (rangement n° 2, §3.8) : chaque bloc est un groupe ; le mois est un sélecteur de date (compté comme 1 choix).
-  return h`${planAlerts()}<div class="card" data-choice-group="calendrier" data-date-grid="1">${monthGrid()}<div class="legend small"><span><i class="lg done"></i> réalisée</span><span><i class="lg plan"></i> prévue</span>${activeProgram() ? h`<span><i class="lg prog"></i> programme</span>` : ''}</div></div>
+  return h`${planAlerts()}<div class="card" data-choice-group="calendrier" data-date-grid="1">${rangePicker()}${monthGrid()}<div class="legend small"><span><i class="lg done"></i> réalisée</span><span><i class="lg plan"></i> prévue</span>${activeProgram() ? h`<span><i class="lg prog"></i> programme</span>` : ''}</div></div>
     <div data-choice-group="semaine"><span class="kicker">Organiser ma semaine${tip('plan-week', 'organiser ma semaine')}</span>${planTools('week')}</div>
     <div data-choice-group="agenda"><span class="kicker">Agenda du téléphone et partage</span>${planTools('share')}</div>
+    ${ifThenCard()}
     ${activeProgram() ? h`<div data-choice-group="programme">${programCard()}</div>` : h`<section class="card prog" data-choice-group="programme"><b>📆 Un objectif sur plusieurs semaines ?</b><p class="small muted">4 questions, et ton calendrier se remplit tout seul.</p><button class="btn pri" data-act="progNew">Créer un programme</button></section>`}
     <div class="card"><h3>Ce mois-ci</h3><p class="small">${inMonth.length} séance(s) réalisée(s)${Object.keys(acts).length ? ' · ' + Object.entries(acts).map(([a, n]) => `${activityLabel(a, c)} ×${n}`).join(', ') : ''}.</p><p class="small muted">${reg.text}</p>
       ${activeGoals(c).length ? h`<p class="tiny muted">Objectifs suivis : ${activeGoals(c).map(goalLabel).join(', ')}.</p>` : ''}</div>`;

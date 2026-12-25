@@ -1,20 +1,23 @@
 import { advancedUI, memoryView } from './views-experience.js';
 // views-profile.js — Profil : comprendre mon profil, carte d'entraînement et graphe, activités et catégories,
 // performances, escalade (cotations, styles, maxima, journal), objectifs complexes, matériel, préférences, profil public.
+import { gearCard, coachCard } from './views-lot2.js';
 import { fmtQty, qtyOut, qtyIn, loadIn, bothUnits, bodyIn } from './units.js';
 import { tip } from './tips.js';
 import { goalPace } from './goalpace.js';
 import { h, subHead, menuList, raw, $, toast, openSheet, closeSheet, ask, seg, chip, tag, empty, howBox, meter, fmtDay, relDate, numberField, buzzOk, lineChart, skeleton, SOURCE_TAG, ymd, goHint, medicalNote } from './ui.js';
 import { openGoalWizard } from './views-goalwizard.js';
 import './views-goalfinder.js';
-import { sportState, setSportState, hiddenSports, showAllSports, setShowAllSports } from './sportprefs.js';
+import { sportState, setSportState, hiddenSports, showAllSports, setShowAllSports, shownSport } from './sportprefs.js';
 import { V1_HIDDEN_NATIVE } from './v1.js';
 import { registerPaths } from './pathlinks.js';
 import { hoursText, cleanSlots } from './planning.js';
+import { closingsOf, daysUntil, leftText } from './climbextra.js';
+import { availFromSlots, commonSlots, topPlace, myPlace, nextDayOf, periodTime, cellName, DAYS, PERIODS } from './meet.js';
 import { composePage, savedLayouts } from './layout.js';
 import { shareButton } from './content.js';
 import { openAssistant } from './views-ai.js';
-import { S, accountToken, accountMatches, ACT, SUBMIT, CHG, INPUT, ctx, go, render, putItem, delItem, item, itemsOf, saveSettings, saveSeance, api, newId } from './state.js';
+import { S, accountToken, accountMatches, ACT, SUBMIT, CHG, INPUT, ctx, go, render, putItem, delItem, item, itemsOf, saveSettings, saveSeance, saveEvent, api, newId } from './state.js';
 import { uid, normalizeEx, normalizeSession } from './shared.js';
 import { capOptionGroups, CAPACITIES, CAP_FAMILIES, MUSCLES, METRICS, ACTIVITIES, SKILLS, EQUIPMENT, EQUIPMENT_GROUPS, ENV_TYPES, ENV_TEMPLATES, BUILTIN_STYLES, GYM_AREAS, metricTierText, metricsForCap } from './model.js';
 import { BUILTIN_SYSTEMS, TEMPLATES as GRADE_TEMPLATES, systemFromTemplate, addLevel, moveLevel, removeLevel, renameLevel, setMapping, sortedLevels, gradeSnapshot, maximaSummary, snapshotText, REFERENCE, LEVEL_WORDS } from './grading.js';
@@ -36,21 +39,24 @@ import { strategies } from './strategy.js';
 import { assessment, conditionFacts, suggestedGoals, guidedTests, ENVIES, ZONE_WORD } from './assess.js';
 import { levelFor } from './generator.js';
 import { COMPOSITION, MEASURES, lastValue, evolution, indices, checkWeighIn } from './bodycomp.js';
-import { painCard } from './views-forme.js';
+import { painCard, fatigueCard } from './views-forme.js';
+import { fingersCard } from './views-fingers.js';
 import { sportTools } from './views-sports.js';
 import { cheersCard, loadCheers } from './views-community.js';
 import { vMine, mine, addField, onChoice, insertCheckChip } from './views-choices.js';
 import { isMine } from './choices.js';
 import { AVOID_ZONES } from './intentions.js';
 import { vRoutines } from './views-routines.js';
+import { progressPage } from './views-progress.js';
 import { PHYSIQUE, PHYSIQUE_SOURCES, physiqueGroups, physiqueMeasures, physiqueTrack, weeklySets, SETS_RANGE } from './physique.js';
 
-const SUBS = [['phases', 'Mes phases'], ['memory', 'Mémoire d’entraînement'], ['bilan', 'Mon bilan physique'], ['analyse', 'Mon analyse'], ['body', 'Mon corps'], ['bMeasures', 'Mes mesures'], ['bForm', 'Ma forme'], ['bChange', 'Ce que je veux changer'], ['bPrefs', 'Mes préférences'], ['bPain', 'Douleurs à ménager'], ['understand', 'Pourquoi ces conseils'], ['map', 'Mes capacités'], ['activities', 'Sports'], ['perfs', 'Mesures'], ['climbing', 'Carnet'], ['goals', 'Objectifs'], ['equipment', 'Matériel'], ['prefs', 'Préférences'], ['public', 'Partage'], ['mine', 'Mes ajouts']];
+const SUBS = [['phases', 'Mes phases'], ['memory', 'Mémoire d’entraînement'], ['bilan', 'Mon bilan physique'], ['analyse', 'Mon analyse'], ['body', 'Mon corps'], ['bMeasures', 'Mes mesures'], ['bForm', 'Ma forme'], ['bChange', 'Ce que je veux changer'], ['bPrefs', 'Mes préférences'], ['bPain', 'Douleurs à ménager'], ['understand', 'Pourquoi ces conseils'], ['map', 'Mes capacités'], ['activities', 'Sports'], ['perfs', 'Mesures'], ['climbing', 'Carnet'], ['goals', 'Objectifs'], ['equipment', 'Matériel'], ['prefs', 'Préférences'], ['public', 'Partage'], ['mine', 'Mes ajouts'], ['training', 'Mon entraînement'], ['journal', 'Journal'], ['history', 'Séance'], ['analyses', 'Tendances'], ['lab', 'Lab'], ['annee', 'Mon année']];
 const TILES = { bilan: ['🩺', 'Mon bilan physique', 'ce que l’app sait de ta condition, tests à faire'], analyse: ['🔎', 'Mon analyse', 'capacités, tendances, pourquoi ces conseils'], body: ['🫀', 'Mon corps et mes préférences', 'âge, forme, aime / évite, zones à ménager'], understand: ['🔎', 'Pourquoi ces conseils', 'ce que l’app sait de toi'], map: ['🗺️', 'Mes capacités', 'forces et points à travailler'], activities: ['🏅', 'Mes sports', 'et catégories'], perfs: ['🏆', 'Records et mesures', 'records, tests, maxima'],
-  climbing: ['🧗', 'Carnet', 'blocs, voies, pyramide'], goals: ['🎯', 'Objectifs', 'figures, projets d’escalade'], phases: ['🧩', 'Mes phases', 'échauffement, spray wall, no foot… proposées quand tu crées une séance'], equipment: ['📍', 'Mes lieux', 'salles, falaises, matériel, ce que tu y as fait'], prefs: ['❤️', 'Préférences', 'aime / évite'], public: ['🌍', 'Mon profil public', 'ce que je montre aux autres'], mine: ['✍️', 'Mes ajouts', 'mes propres choix dans les listes'] };
-registerPaths('Profil', 'profile', Object.entries(TILES).filter(([id]) => id !== 'prefs').map(([id, [, label]]) => [label, id]));
+  climbing: ['🧗', 'Carnet', 'blocs, voies, pyramide'], goals: ['🎯', 'Objectifs', 'figures, projets d’escalade'], phases: ['🧩', 'Mes phases', 'échauffement, spray wall, no foot… proposées quand tu crées une séance'], equipment: ['📍', 'Mes lieux', 'salles, falaises, matériel, ce que tu y as fait'], prefs: ['❤️', 'Préférences', 'aime / évite'], public: ['🌍', 'Mon profil public', 'ce que je montre aux autres'], mine: ['✍️', 'Mes ajouts', 'mes propres choix dans les listes'], training: ['🏋️', 'Mon entraînement', 'régularité, volume, bilans, ce qui progresse'], journal: ['📝', 'Journal', 'séances, blocs et voies, mesures, notes'] };
+registerPaths('Profil', 'profile', [...Object.entries(TILES).filter(([id]) => id !== 'prefs').map(([id, [, label]]) => [label, id]), ['Mon année', 'annee'], ['Tendances et diagnostics', 'analyses']]);
+registerPaths('Profil et progrès', 'profile', [...Object.entries(TILES).filter(([id]) => id !== 'prefs').map(([id, [, label]]) => [label, id]), ['Mon année', 'annee'], ['Tendances et diagnostics', 'analyses'], ['Mon entraînement', 'training']]);
 /** Tuiles rangées par thème : qui je suis, ce que je fais, pourquoi l'app conseille ça. */
-const GROUPS = [['Moi', ['body', 'activities', 'goals', 'equipment', 'mine']], ['Mes résultats', ['climbing']], ['Comprendre mes conseils', []], ['Partager', ['public']]];
+const GROUPS = [['Moi', ['goals', 'body', 'bilan', 'activities', 'equipment']], ['Mes résultats', ['climbing', 'perfs', 'training', 'journal']], ['Comprendre mes conseils', ['analyse']], ['Partager', ['public', 'mine']]];
 export function vProfile() {
   const sub = SUBS.some(([k]) => k === S.sub.profile) ? S.sub.profile : 'home';
   if (sub === 'home') return h`${vHub()}<section class="card"><h3>🧠 Ce que l’app a compris</h3><p class="small muted">Tes habitudes, leur origine et tes corrections.</p><button class="btn" data-act="profSub" data-id="memory">Ma mémoire d’entraînement</button></section>`;
@@ -62,7 +68,9 @@ export function vProfile() {
   if (part) return h`${subHead('profSub', 'body', 'Mon corps', `${part[1]} ${part[2]}`)}${BODY_VIEWS[sub]()}`;
   // Lot 3 de la vérification (17/12, rangement validé par Martin) : records, bilan et analyse sont dans Progrès,
   // « Mes phases » dans Séances. Les anciennes adresses y mènent.
-  const moved = { perfs: ['progress', 'records'], bilan: ['progress', 'bilan'], analyse: ['progress', 'analyse'], map: ['progress', 'map'], understand: ['progress', 'understand'], phases: ['library', 'phases'] };
+  const moved = { phases: ['library', 'phases'] };
+  // S23 (25/12, Martin) : plus d'onglet Progrès. Ses pages sont ici ; chaque rubrique garde sa progression avec elle.
+  if (['training', 'journal', 'history', 'analyses', 'lab', 'annee', 'perfs', 'bilan', 'analyse', 'map', 'understand'].includes(sub)) return progressPage(sub);
   if (moved[sub]) { S.sub.profile = 'home'; setTimeout(() => go(...moved[sub]), 0); return ''; }
   const views = { body: vBodyHub, activities: vActivities, climbing: () => vCarnet(), goals: vGoals, equipment: vEquipment, prefs: vPrefs, public: vPublic, mine: vMine };
   const [ic, title] = TILES[sub];
@@ -80,7 +88,7 @@ function completeCard(c, acts, goals, climbing) {
     [!acts.length, '🏅', 'Tes sports', 'profile/activities'],
     [!c.envs.length, '📍', 'Ton lieu (salle, falaise, maison…)', 'profile/equipment'],
     [c.envs.length && !c.envs.some((e) => e.equipment?.length), '🧰', 'Le matériel de ton lieu', 'profile/equipment'],
-    [climbing && !c.perfs.some((p) => ['max_bloc', 'max_voie'].includes(p.metricId) && !p.unknown), '📏', 'Ton niveau max en escalade', 'progress/records'],
+    [climbing && !c.perfs.some((p) => ['max_bloc', 'max_voie'].includes(p.metricId) && !p.unknown), '📏', 'Ton niveau max en escalade', 'profile/perfs'],
     [!goals.length && !envies.length, '🎯', 'Un objectif', 'profile/goals'],
     [!item('config', 'body')?.age && !item('config', 'body')?.weight, '🫀', 'Ton corps (âge, forme)', 'profile/bMeasures'],
   ], left = items.filter((x) => x[0]), done = items.length - left.length;
@@ -89,9 +97,12 @@ function completeCard(c, acts, goals, climbing) {
     <div class="setmenu">${left.map(([, ic, t, to]) => h`<button class="setrow" data-act="allGo" data-to="${to}"><span class="sic">${ic}</span><span class="grow"><b>${t}</b></span><span class="chev">›</span></button>`)}</div></section>`;
 }
 function vHub() {
-  if (!advancedUI() && !S.lay && !savedLayouts().profile) { const c = ctx(), climber = Object.keys(c.activities).some((a) => a.startsWith('climbing')), carnet = ['profSub','climbing','🧗','Carnet','Blocs, voies et projets d’escalade']; return h`<h1>Profil</h1><p class="small muted">${Object.values(c.activities).map((a) => a.label).join(' · ') || 'Mon entraînement'}</p>
-    <span class="kicker">Mon entraînement</span>${menuList([['profSub','activities','🏅','Mes sports','Les sports que je fais, mon niveau'],['profSub','goals','🎯','Objectifs','Ce que je veux réussir, avec une date'],['profSub','equipment','📍','Mes lieux','Salles, falaises, maison et leur matériel'],...(climber ? [carnet] : [])])}
-    <span class="kicker">Mon corps</span>${menuList([['profSub','body','❤️','Mon corps et mes préférences','Poids, âge, forme, aime / évite, zones à ménager']])}
+  if (!advancedUI() && !S.lay && !savedLayouts().profile) { const c = ctx(), climber = Object.keys(c.activities).some((a) => a.startsWith('climbing')); return h`<h1>Profil</h1>${Object.keys(c.activities).length ? h`<p class="small muted">${Object.values(c.activities).map((a) => a.label).join(' · ')}</p>` : ''}
+    <p class="tiny muted pagehelp">Chaque sujet a sa page, avec sa progression dedans.</p>
+    <span class="kicker">Mes objectifs et mon entraînement</span>${menuList([['profSub','goals','🎯','Objectifs et progression','Ce que je veux réussir, où j’en suis'],['profSub','training','🏋️','Mon entraînement','Régularité, volume, bilans, ce qui progresse'],['profSub','journal','📝','Journal','Séances, blocs et voies, notes']])}
+    <span class="kicker">Mon corps</span>${menuList([['profSub','body','❤️','Mon corps et mes préférences','Poids, âge, forme, mesures et courbes, zones à ménager'],['profSub','bilan','🩺','Mon bilan physique','Mes repères et les tests guidés']])}
+    <span class="kicker">Mes sports</span>${menuList([['profSub','activities','🏅','Mes sports','Les sports que je fais, mon niveau'],...(climber ? [['profSub','climbing','🧗','Carnet d’escalade','Blocs, voies, projets, pyramide']] : []),['profSub','perfs','🏆','Records et mesures','Mes records, mes tests'],['profSub','equipment','📍','Mes lieux','Salles, falaises, maison et leur matériel']])}
+    <span class="kicker">Comprendre mes conseils</span>${menuList([['profSub','analyse','🔎','Mon analyse','Capacités, tendances, pourquoi ces conseils']])}
     <span class="kicker">Mon partage et mes ajouts</span>${menuList([['profSub','public','🌍','Mon profil public','Je choisis ce que je montre aux autres'],['profSub','mine','✍️','Mes ajouts','Mes propres choix ajoutés aux listes']])}`; }
   const c = ctx(), acts = Object.values(c.activities), st = profileCapacities(c), sw = strengthsWeaknesses(st), goals = activeGoals(c);
   const known = st.filter((x) => x.level != null).length;
@@ -123,8 +134,8 @@ const statusTag = (s) => tag(STATUS_WORD[s.status], s.status === 'fort' ? 'ok' :
 /* ═════════ Comprendre mon profil ═════════ */
 /** Mon analyse : tout ce que l'app comprend de toi, au même endroit. */
 function vAnalyseHub() {
-  return menuList([['profSub', 'map', '🗺️', 'Mes capacités', 'Forces et points à travailler, muscles travaillés'], ['allGo', '', '🔍', 'Tendances et diagnostics', 'Peu travaillé, objectifs délaissés, pourquoi je stagne', 'progress/analyses'],
-    ['profSub', 'understand', '🔎', 'Pourquoi ces conseils', 'Ce que l’app sait de toi, et ce qui manque'], ['allGo', '', '🧪', 'Lab', 'Tester une idée sur quelques semaines', 'progress/lab']]);
+  return menuList([['profSub', 'map', '🗺️', 'Mes capacités', 'Forces et points à travailler, muscles travaillés'], ['allGo', '', '🔍', 'Tendances et diagnostics', 'Peu travaillé, objectifs délaissés, pourquoi je stagne', 'profile/analyses'],
+    ['profSub', 'understand', '🔎', 'Pourquoi ces conseils', 'Ce que l’app sait de toi, et ce qui manque'], ['allGo', '', '🧪', 'Lab', 'Tester une idée sur quelques semaines', 'profile/lab']]);
 }
 function vUnderstand() {
   const u = understandProfile(ctx());
@@ -132,7 +143,7 @@ function vUnderstand() {
   const list = (items) => h`<ul class="clean">${items.slice(0, 12).map((x) => h`<li>${x}</li>`)}</ul>${items.length > 12 ? h`<p class="tiny muted">… et ${items.length - 12} autre(s)</p>` : ''}`;
   const todo = testReminders(ctx()).slice(0, 3);
   return h`<div class="statgrid">${stats.map(([ic, l, items, cls]) => h`<button class="stat2 ${cls}" data-act="uOpen" data-id="${l}"><b>${items.length}</b><span>${ic} ${l}</span></button>`)}</div>
-    ${todo.length ? menuList([['allGo', '', '📏', `${todo.length} mesure${todo.length > 1 ? 's' : ''} à faire pour mieux te connaître`, 'Dans Records et mesures', 'progress/records']]) : ''}
+    ${todo.length ? menuList([['allGo', '', '📏', `${todo.length} mesure${todo.length > 1 ? 's' : ''} à faire pour mieux te connaître`, 'Dans Records et mesures', 'profile/perfs']]) : ''}
     ${stats.map(([ic, l, items]) => h`<details class="card fold" id="u-${l}"><summary><span>${ic} ${l}</span><em>${items.length}</em></summary>${items.length ? list(items) : h`<p class="small muted">Rien pour l’instant.</p>`}</details>`)}
     ${u.missing.length ? h`<details class="card fold"><summary><span>❔ Ce qui manque</span><em>${u.missing.length}</em></summary>${list(u.missing)}</details>` : ''}
     <details class="card fold"><summary><span>💡 Comment l’app décide</span></summary><ol class="small">${u.method.map((m) => h`<li>${m}</li>`)}</ol></details>`;
@@ -186,7 +197,7 @@ function vActivities() {
       ${!acts.some((a) => !a.preset && !a.archived) ? h`<p class="muted small">Basketball, cyclisme, tennis, ski… : crée ton activité avec ses propres catégories, mesures et exercices.</p>` : ''}</div>` : ''}
     ${Object.values(c.activities).map((a) => vActivityCard(a))}
     ${Object.keys(c.activities).some((a) => a.startsWith('climbing')) ? h`<span class="kicker">🧗 Escalade : cotations et styles</span>${climbSystemsStyles()}` : h`<details class="card how"><summary><b>🧗 Escalade : cotations et styles</b></summary>${climbSystemsStyles()}</details>`}
-    ${goHint('Pour suivre un chiffre à toi (détente, 40 km vélo…), crée une mesure dans', 'Progrès › Records et mesures', 'progress/records')}`;
+    ${goHint('Pour suivre un chiffre à toi (détente, 40 km vélo…), crée une mesure dans', 'Profil et progrès › Records et mesures', 'profile/perfs')}`;
 }
 function vActivityCard(a) {
   const c = ctx(), native = ACTIVITIES[a.id];
@@ -263,7 +274,7 @@ function vPerfs() {
     ${rem.length ? h`<div class="card flat"><h3>📏 À mesurer pour tes objectifs</h3><p class="tiny muted">Pour savoir où tu en es de tes objectifs chiffrés.</p>${rem.map((t) => h`<div class="item"><div class="grow"><b class="small">${t.label}</b><div class="tiny muted">${t.unknown ? 'tu ne sais pas encore' : t.age != null ? `il y a ${t.age} j` : 'jamais mesuré'} · pour ${t.why}</div>${t.test ? h`<details class="how mini"><summary>Comment faire le test ?</summary><p class="tiny">${t.test}</p></details>` : ''}</div><button class="btn sm pri" data-act="perfAdd" data-id="${t.metricId}">Noter</button></div>`)}</div>` : ''}
     ${own.length ? h`<div class="card"><h3>📐 Mes mesures personnalisées</h3><p class="tiny muted">Celles que tu as créées. Touche ✎ pour changer leur nom, leur unité ou ce qu’elles montrent.</p>${own.map((m) => h`<div class="item"><div class="grow"><b>${m.label}</b><div class="tiny muted">${m.unit || 'sans unité'} · ${m.activityId ? activityLabel(m.activityId, c) : 'tous sports'} · ${(m.caps || []).map((x) => capL(x.id)).join(', ') || 'suivi seulement'}</div></div><button class="btn sm pri" data-act="perfAdd" data-id="${m.id}">Noter</button><button class="btn sm ic" data-act="metricEdit" data-id="${m.id}" aria-label="Modifier ${m.label}">✎</button></div>`)}</div>` : ''}
     ${groups.size ? [...groups.entries()].map(([mid, list]) => { const m = c.metrics[mid] || { label: mid, unit: '' }; const t = metricTrend(mid, c); const pts = list.filter((p) => !p.unknown && p.value != null).sort((a, b) => a.date - b.date).map((p) => ({ v: p.value })); return h`<div class="card"><div class="row between"><h3>${m.label}</h3><button class="btn sm" data-act="perfAdd" data-id="${mid}" aria-label="Ajouter une performance">＋</button></div>
-      ${m.tiers ? h`<p class="tiny muted">${metricTierText(m)}</p>` : ''}${t ? h`<p class="small">${t.dir > 0 ? '📈' : t.dir < 0 ? '📉' : '➖'} ${t.text}</p>` : ''}${pts.length >= 2 ? lineChart(pts, m.unit) : ''}
+      ${m.tiers ? h`<p class="tiny muted">${metricTierText(m)}</p>` : ''}${t ? h`<p class="small">${t.dir > 0 ? '📈' : t.dir < 0 ? '📉' : '➖'} ${t.text}</p>` : ''}${pts.length >= 2 ? h`<details class="how mini" data-detail="courbe-mesure"><summary style="min-height:44px;display:flex;align-items:center">📈 Voir la courbe</summary>${lineChart(pts, m.unit)}</details>` : ''}
       ${list.slice(0, 8).map((p) => h`<div class="item"><div class="grow"><b>${perfText(p, c)}</b> ${tag(({ measured: 'mesuré', declared: 'déclaré', imported: 'importé', session: 'relevé en séance' })[p.source] || p.source, SOURCE_TAG[({ measured: 'mesuré', declared: 'déclaré' })[p.source]] || '')}${p.styles?.length ? h`<div class="tiny muted">${p.styles.map((s) => c.styles[s]?.label || s).join(', ')}</div>` : ''}<div class="tiny muted">${fmtDay(p.date)}${p.note ? ' · ' + p.note : ''}</div></div><button class="btn sm ic" data-act="perfEdit" data-id="${p.id}" aria-label="Modifier">✎</button><button class="btn danger sm ic" data-act="perfDel" data-id="${p.id}" aria-label="Supprimer">✕</button></div>`)}</div>`; })
       : empty(`Aucun résultat noté pour l’instant. Touche « ＋ Noter un résultat » en haut (tractions max, ${bothUnits('5 km', S.settings)}, suspension…) ou fais les tests guidés de ton bilan physique.`)}`;
 }
@@ -386,7 +397,7 @@ function vGoals() {
     ${goalsPicker()}
     ${doneGoals(c.goals).length || doneProjects().length ? doneList(c.goals, 5) : ''}
     ${nArch ? menuList([['goalFilter', 'archived', '🗄️', `Objectifs archivés (${nArch})`, 'Mis de côté, gardés dans l’historique']]) : ''}
-    <div class="card flat"><h3>Figures proposées</h3><div class="chips">${Object.entries(SKILLS).map(([id, s]) => chip(false, `${s.emoji} ${s.label}`, `data-act="goalNewSkill" data-id="${id}"`))}</div></div>`;
+    <div class="card flat"><details class="how" data-detail="figures"><summary style="min-height:44px;display:flex;align-items:center;gap:.3em"><b>Figures proposées</b> · choisir une figure à viser</summary><div class="chips">${Object.entries(SKILLS).map(([id, s]) => chip(false, `${s.emoji} ${s.label}`, `data-act="goalNewSkill" data-id="${id}"`))}</div></details></div>`;
 }
 /** Objectifs réussis, datés (aussi affichés dans Progrès). */
 export function doneList(goals, max = 0) {
@@ -412,7 +423,7 @@ const BODY_VIEWS = {
   bForm: () => BODY_FORM('form'),
   bChange: () => h`${BODY_FORM('change')}${silhouetteCard(bodyNow(), goalsNow())}`,
   bPrefs: () => vPrefsLikes(),
-  bPain: () => h`${painCard()}${avoidForm()}`,
+  bPain: () => h`${fatigueCard()}${painCard()}${fingersCard()}${avoidForm()}`,
 };
 function vBodyHub() {
   const adj = bodyAdjust(bodyNow(), goalsNow());
@@ -423,7 +434,7 @@ function vBodyHub() {
 function weightCard() {
   const weights = ctx().perfs.filter((p) => p.metricId === 'body_weight' && Number.isFinite(p.value)).sort((x, y) => x.date - y.date);
   return h`<section class="card"><div class="row between" data-choice-group="weight"><h3>⚖️ Mon poids</h3><button class="btn sm pri" data-act="weighIn">＋ Pesée</button></div>
-      ${weights.length >= 2 ? lineChart(weights.slice(-30).map((p) => ({ v: qtyOut(p.value, 'kg', S.settings).v, t: p.date })), qtyOut(0, 'kg', S.settings).u) : ''}
+      ${weights.length >= 2 ? h`<details class="how mini" data-detail="courbe-poids"><summary style="min-height:44px;display:flex;align-items:center">📈 Voir la courbe</summary>${lineChart(weights.slice(-30).map((p) => ({ v: qtyOut(p.value, 'kg', S.settings).v, t: p.date })), qtyOut(0, 'kg', S.settings).u)}</details>` : ''}
       ${weights.length ? h`<p class="small">Dernière pesée : <b>${fmtQty(weights.at(-1).value, 'kg', S.settings)}</b> (${fmtDay(weights.at(-1).date)})${weights.length >= 2 ? h` · ${(() => { const d = Math.round((weights.at(-1).value - weights[0].value) * 10) / 10; return d > 0 ? `+${fmtQty(d, 'kg', S.settings)}` : fmtQty(d, 'kg', S.settings); })()} depuis le ${fmtDay(weights[0].date)}` : ''}</p>` : h`<p class="small muted">Note ton poids de temps en temps (même heure, même conditions) pour voir la tendance.</p>`}</section>`;
 }
 /** Composition et mensurations : dernières valeurs, évolution, indices calculés (avec leurs limites), saisie en une fois. */
@@ -502,8 +513,9 @@ SUBMIT.weighSave = (f) => { const typed = Number(String(new FormData(f).get('kg'
 /* ═════════ Objectifs du moment (plusieurs) et objectif écrit, analysé par l'assistant ═════════ */
 function goalsPicker() {
   const cur = item('config', 'main')?.goals || (item('config', 'main')?.goal ? [item('config', 'main').goal] : []);
-  return h`<section class="card"><h3>Ce que je veux en ce moment${tip('envies', 'mes envies')}</h3><p class="tiny muted"><em>Tes envies générales : coche-en autant que tu veux, elles orientent les séances proposées.</em></p><div class="chips">${GOALS.map(([k, l]) => chip(cur.includes(k), l, `data-act="goalsToggle" data-id="${k}"`))}</div>
-    <button class="btn" data-act="goalWrite">✍️ Écrire mon objectif avec mes mots</button></section>`;
+  // Simple d'abord : les envies générales se choisissent à la demande (une ligne de résumé, rien à remplir d'avance).
+  return h`<section class="card"><details class="how" data-detail="envies"${cur.length ? ' open' : ''}><summary style="min-height:44px;display:flex;align-items:center;gap:.3em"><b>Ce que je veux en ce moment</b>${cur.length ? ` · ${cur.length} choisie${cur.length > 1 ? 's' : ''}` : ' · facultatif'}</summary><p class="tiny muted"><em>Tes envies générales : coche-en autant que tu veux, elles orientent les séances proposées.</em>${tip('envies', 'mes envies')}</p><div class="chips">${GOALS.map(([k, l]) => chip(cur.includes(k), l, `data-act="goalsToggle" data-id="${k}"`))}</div>
+    <button class="btn" data-act="goalWrite">✍️ Écrire mon objectif avec mes mots</button></details></section>`;
 }
 ACT.goalsToggle = (el) => {
   const m = item('config', 'main') || {}, cur = new Set(m.goals || (m.goal ? [m.goal] : [])), k = el.dataset.id;
@@ -566,7 +578,7 @@ function goalFiche(d) {
     ${d.source === 'local' ? h`<p class="tiny muted">Fiche préparée sur ton appareil à partir de tes mots. Les capacités suggérées restent des estimations à corriger.</p>` : h`<p class="tiny muted">Proposition de l’assistant à relire.</p>${aiEvidence(d)}`}
     <label>Nom court<input name="label" maxlength="80" required value="${d.label}"></label>
     <label>Description<textarea name="summary" maxlength="300" rows="2">${d.summary || ''}</textarea></label>
-    <label>Sport<select name="activityId"><option value="">— aucun en particulier —</option>${Object.entries(ACTIVITIES).map(([id, a]) => h`<option value="${id}" ${d.activityId === id ? 'selected' : ''}>${a.emoji} ${a.label}</option>`)}</select></label>
+    <label>Sport<select name="activityId"><option value="">— aucun en particulier —</option>${Object.entries(ACTIVITIES).filter(([id]) => shownSport(id, d.activityId)).map(([id, a]) => h`<option value="${id}" ${d.activityId === id ? 'selected' : ''}>${a.emoji} ${a.label}</option>`)}</select></label>
     <span class="kicker">Capacités à travailler <span class="tiny muted">(et leur importance)</span></span>
     <div class="stack tight">${capsAll.map((id) => { const w = d.caps.find((c) => c.id === id)?.w || 0; return h`<label class="row between"><span class="small">${capL(id)}</span><select name="cap:${id}" aria-label="Importance de ${capL(id)}">${[[0, '—'], [0.4, 'un peu'], [0.6, 'moyen'], [0.8, 'beaucoup'], [1, 'essentiel']].map(([v, l]) => h`<option value="${v}" ${Math.abs(w - v) < 0.11 && (v || !w) ? 'selected' : ''}>${l}</option>`)}</select></label>`; })}</div>
     <label>Mesure suivie <span class="tiny muted">(facultatif)</span><select name="metricId" data-pick="yes"><option value="">— aucune —</option>${metricOptions(mets, d.metricId)}</select></label>
@@ -778,7 +790,7 @@ export function metricGroup(id, m) {
 function metricOptions(list, selected) {
   const by = new Map(METRIC_GROUPS.map(([k]) => [k, []]));
   for (const [id, x] of list) by.get(metricGroup(id, x))?.push([id, x]);
-  return h`${METRIC_GROUPS.filter(([k]) => by.get(k).length).map(([k, l]) => h`<optgroup label="${l}">${by.get(k).sort((a, b) => a[1].label.localeCompare(b[1].label, 'fr')).map(([id, x]) => h`<option value="${id}" ${id === selected ? 'selected' : ''}>${x.label}</option>`)}</optgroup>`)}`;
+  return h`${METRIC_GROUPS.filter(([k]) => by.get(k).length && (k !== 'natation' || shownSport('swimming'))).map(([k, l]) => h`<optgroup label="${l}">${by.get(k).sort((a, b) => a[1].label.localeCompare(b[1].label, 'fr')).map(([id, x]) => h`<option value="${id}" ${id === selected ? 'selected' : ''}>${x.label}</option>`)}</optgroup>`)}`;
 }
 /** Contexte d'une mesure : le lieu précis (salle ou falaise) et le secteur. */
 function perfContext(d) {
@@ -794,6 +806,7 @@ function vEquipment() {
   return h`<div class="row wrapf"><button class="btn pri" data-act="envNewGym">🏢 ＋ Salle d’escalade</button><button class="btn" data-act="envNewCrag">🌄 ＋ Falaise</button><button class="btn" data-act="envNew">＋ Autre lieu</button></div>
     ${groups.length ? groups.map((g) => h`<span class="kicker">${KIND_LABEL[g.kind][0]} ${KIND_LABEL[g.kind][1]}</span><div class="setmenu">${g.places.map(({ env: e, stats: st }) => h`<button class="setrow" data-act="placeOpen" data-id="${e.id}"><span class="sic">${KIND_LABEL[kindOfEnv(e)][0]}</span><span class="grow"><b>${e.name}</b>${c.defEnv?.id === e.id ? h` <span class="tag ok">par défaut</span>` : ''}<small>${placeLine(e, st)}</small></span><span class="chev">›</span></button>`)}</div>`)
       : empty('Aucun lieu pour l’instant. Ajoute ta salle, ta falaise ou ta maison : l’app adapte les séances à leur matériel et garde ce que tu y fais.')}
+    ${gearCard()}
     <div class="card"><h3>Indisponible aujourd’hui</h3><p class="tiny muted">Une barre prise, pas de poutre ? Décoche-le : les séances générées s’adaptent et expliquent les remplacements.</p>
       <div class="chips">${[...new Set(c.envs.flatMap((e) => e.equipment))].map((k) => chip(!un.has(k), EQUIPMENT[k] || k, `data-act="eqToggle" data-id="${k}"`))}</div>${un.size ? h`<button class="btn sm" data-act="eqReset">Tout est disponible</button>` : ''}</div>
     ${goHint('▶ Pour une séance faite pour un de ces lieux et son matériel, va dans', 'Séances › Créer une séance', 'library/climbplan')}`;
@@ -905,7 +918,10 @@ function avoidForm() {
       <div data-choice-group="avoid-save">
       ${numberField('years', 'Années de pratique de l’escalade (facultatif)', S.settings.level?.years ?? '', { min: 0, max: 80, step: 0.5 })}<button class="btn pri" type="submit">Enregistrer</button></div></form>`;
 }
-const prefChips = (key, label, cur) => h`<div class="row tight">${[['aime', '👍'], ['neutre', '😐'], ['evite', '👎']].map(([v, e]) => h`<button class="btn sm ic ${cur === v ? 'pri' : ''}" data-act="prefSet" data-k="${key}" data-l="${label}" data-v="${v}" aria-label="${v}">${e}</button>`)}</div>`;
+/* S07 : « Ne plus le proposer pendant un mois » (jamais supprimé : la date de retour est écrite, un toucher le remet). */
+const banUntil = (key) => { const p = ctx().prefs[key]; return p?.until > Date.now() ? p.until : 0; };
+const prefChips = (key, label, cur) => h`<div class="row tight">${[['aime', '👍'], ['neutre', '😐'], ['evite', '👎']].map(([v, e]) => h`<button class="btn sm ic ${cur === v ? 'pri' : ''}" data-act="prefSet" data-k="${key}" data-l="${label}" data-v="${v}" aria-label="${v}">${e}</button>`)}<button class="btn sm ${banUntil(key) ? 'pri' : ''}" data-act="prefBan" data-k="${key}" data-l="${label}" aria-pressed="${!!banUntil(key)}" title="Ne plus le proposer pendant un mois">${banUntil(key) ? '⏸ Revient le ' + fmtDay(banUntil(key)) : '⏸ 1 mois'}</button></div>`;
+ACT.prefBan = (el) => { const on = !banUntil(el.dataset.k); putItem('pref', 'x-' + el.dataset.k.replace(/[^\w-]/g, '_').slice(0, 60), { key: el.dataset.k, label: el.dataset.l, value: on ? 'evite' : (ctx().prefs[el.dataset.k]?.value || 'neutre'), until: on ? Date.now() + 30 * 86400000 : 0, source: 'explicit' }); toast(on ? 'Cet exercice ne sera plus proposé pendant un mois.' : 'Cet exercice peut de nouveau être proposé.'); render(); };
 ACT.prefSet = (el) => { putItem('pref', 'x-' + el.dataset.k.replace(/[^\w-]/g, '_').slice(0, 60), { key: el.dataset.k, label: el.dataset.l, value: el.dataset.v, source: 'explicit' }); render(); };
 // Une zone écrite dans « ＋ Autre zone » : celle de l'app est cochée, sinon la zone ajoutée apparaît cochée (rien n'est
 // enregistré avant « Enregistrer », comme le reste du formulaire).
@@ -923,7 +939,7 @@ SUBMIT.avoidSave = (f) => { const d = Object.fromEntries(new FormData(f)), on = 
 /* ═════════ Profil public et communauté ═════════ */
 export async function loadSocial() {
   const so = S.social; so.error = ''; so.loading = true; render();
-  try { so.me = await api('GET', '/api/social/me'); so.feed = await api('GET', '/api/social/feed?tz=' + new Date().getTimezoneOffset()); await loadCheers(); const [mine, links] = await Promise.all([api('GET', '/api/shared?scope=public&mine=1'), api('GET', '/api/shared?scope=link&mine=1')]); so.mine = mine.items; so.links = links.items; }
+  try { so.me = await api('GET', '/api/social/me'); so.feed = await api('GET', '/api/social/feed?tz=' + new Date().getTimezoneOffset()); await loadCheers(); try { so.meets = (await api('GET', '/api/social/meets')).meets; } catch { so.meets = so.meets || []; } const [mine, links] = await Promise.all([api('GET', '/api/shared?scope=public&mine=1'), api('GET', '/api/shared?scope=link&mine=1')]); so.mine = mine.items; so.links = links.items; }
   catch (e) { so.error = e.offline ? 'Connexion requise pour le partage.' : e.message; }
   so.loading = false; render();
 }
@@ -936,7 +952,7 @@ function vPublic() {
   const p = so.me.profile, sh = p.share || {};
   const sel = (key, id) => (sh[key] || []).includes(id);
   const states = profileCapacities(c).filter((s) => s.level != null);
-  return h`<form data-submit="socSave" class="card public-settings"><h3>Mon profil public</h3><p class="tiny muted">Privé par défaut. Seules les informations cochées ici sont visibles, et uniquement selon la visibilité choisie.</p>
+  return h`${coachCard()}<form data-submit="socSave" class="card public-settings"><h3>Mon profil public</h3><p class="tiny muted">Privé par défaut. Seules les informations cochées ici sont visibles, et uniquement selon la visibilité choisie.</p>
       <label>Visibilité<select name="visibility"><option value="private" ${p.visibility === 'private' ? 'selected' : ''}>Privé (personne)</option><option value="followers" ${p.visibility === 'followers' ? 'selected' : ''}>Abonnés acceptés</option><option value="public" ${p.visibility === 'public' ? 'selected' : ''}>Public</option></select></label>
       <label>Présentation<textarea name="bio" maxlength="500">${p.bio}</textarea></label>
       <label class="chk"><input type="checkbox" name="shareStats" ${p.shareStats ? 'checked' : ''}> Statistiques (séances, régularité)</label><label class="chk"><input type="checkbox" name="shareRecords" ${p.shareRecords ? 'checked' : ''}> Records des séances</label><label class="chk"><input type="checkbox" name="shareSessions" ${p.shareSessions ? 'checked' : ''}> Dernières séances réalisées</label>
@@ -944,6 +960,9 @@ function vPublic() {
       <details class="how mini share"><summary>Objectifs partagés</summary><div class="chips">${c.goals.map((g) => h`<label class="chip ${sel('goals', g.id) ? 'on' : ''}"><input type="checkbox" class="hidden" name="goals" value="${g.id}" ${sel('goals', g.id) ? 'checked' : ''} data-change="chipToggle">${goalLabel(g)}</label>`)}</div></details>
       <details class="how mini share"><summary>Performances partagées</summary><div class="chips">${c.perfs.filter((x) => !x.unknown).slice(0, 40).map((x) => h`<label class="chip ${sel('perfs', x.id) ? 'on' : ''}"><input type="checkbox" class="hidden" name="perfs" value="${x.id}" ${sel('perfs', x.id) ? 'checked' : ''} data-change="chipToggle">${c.metrics[x.metricId]?.label || 'Perf'} : ${perfText(x, c)}</label>`)}</div></details>
       <details class="how mini share"><summary>Capacités partagées</summary><div class="chips">${states.map((s) => h`<label class="chip ${(sh.caps || []).some((x) => x.id === s.capId) ? 'on' : ''}"><input type="checkbox" class="hidden" name="caps" value="${s.capId}" ${(sh.caps || []).some((x) => x.id === s.capId) ? 'checked' : ''} data-change="chipToggle">${s.label}</label>`)}</div></details>
+      <details class="how mini share" ${sh.avail ? 'open' : ''}><summary>Mes créneaux libres (pour se retrouver)</summary><label class="chk"><input type="checkbox" name="shareAvail" ${sh.avail ? 'checked' : ''}> Montrer « libre » ou « pris » par période (matin, midi, soir), d’après mes disponibilités. Jamais l’heure exacte ni le détail.</label>
+        <label class="chk"><input type="checkbox" name="sharePlace" ${sh.place ? 'checked' : ''}> Dire aussi la salle où je vais le plus souvent</label></details>
+      <details class="how mini share" ${(sh.closings || []).length ? 'open' : ''}><summary>Mes blocs qui vont disparaître</summary><label class="chk"><input type="checkbox" name="shareClosings" ${(sh.closings || []).length ? 'checked' : ''}> Montrer à mes partenaires le nom, le secteur et le jour de fermeture estimé de mes projets en salle (jamais la photo ni ma méthode).</label></details>
       <button class="btn pri" type="submit">Enregistrer mes choix de partage</button>
       <p class="tiny muted">Lien public (si visibilité publique) : ${location.origin}/#/profile/public/${S.user.username}</p></form>
     <div class="card"><h3>Mes séances publiques</h3>${(so.mine || []).length ? so.mine.map((x) => h`<div class="item"><div class="grow"><b>${x.title}</b><div class="tiny muted">${x.exerciseCount} exercices · modifiée ${relDate(x.updatedAt)}</div></div><button class="btn danger sm" data-act="pubDel" data-id="${x.id}">Retirer</button></div>`) : h`<p class="muted small">Publie une séance depuis son écran (bouton « Partager »).</p>`}</div>
@@ -951,11 +970,50 @@ function vPublic() {
     ${so.me.pending.length ? h`<div class="card"><h3>Demandes d’abonnement</h3>${so.me.pending.map((r) => h`<div class="item"><div class="grow"><b>${r.username}</b></div><button class="btn pri sm" data-act="socRespond" data-id="${r.id}" data-accept="1">Accepter</button><button class="btn sm" data-act="socRespond" data-id="${r.id}" data-accept="">Refuser</button></div>`)}</div>` : ''}
     ${cheersCard()}
     <div class="card"><h3>Trouver quelqu’un</h3><input type="search" data-input="socSearch" placeholder="Pseudo (2 lettres minimum)" aria-label="Chercher un pseudo" autocomplete="off"><div id="socResults"></div></div>
+    ${meetCard()}${meetsInCard()}
     <h2>Profils suivis</h2>${so.feed?.people?.length ? so.feed.people.map(vPerson) : empty('Tu ne suis personne, ou ils n’ont rien partagé.')}`;
 }
+const mySlots = () => cleanSlots(item('config', 'availability')?.slots);
+/** S12 : les créneaux où le plus de monde est libre, d'après ce que chacun a choisi de partager (libre / pris seulement). */
+function meetCard() {
+  const so = S.social, mine = availFromSlots(mySlots()), others = (so.feed?.people || []).filter((u) => u.avail), r = commonSlots(mine, others), place = topPlace([myPlace(mySlots(), ctx().envs), ...others.map((u) => u.place)]);
+  if (!so.me?.profile?.share?.avail) return h`<div class="card" id="meet"><h3>📅 Quand se retrouver ?</h3><p class="small muted">Partage tes créneaux libres (cadre « Mes créneaux libres » plus haut) pour voir quand ton groupe est libre en même temps. Seul « libre / pris » est montré.</p></div>`;
+  return h`<div class="card stack" id="meet"><h3 style="margin:0">📅 Quand se retrouver ?</h3>
+    ${r.slots.length ? r.slots.map((s) => h`<div class="row between wrapf"><div><b>${s.name}</b><div class="tiny muted">${s.text}${s.who.length ? ' · avec ' + s.who.join(', ') : ''}</div></div><button class="btn sm pri" data-act="meetPropose" data-i="${s.i}">Proposer</button></div>`) : h`<p class="small muted">${r.total < 2 ? 'Personne d’autre n’a encore partagé ses créneaux.' : 'Aucun créneau commun pour l’instant.'}</p>`}
+    ${r.cells ? h`<details class="how mini"><summary>La semaine, case par case</summary><div class="meetgrid" role="table" aria-label="Nombre de personnes libres">${[0, 1, 2].map((p) => h`<div class="mrow" role="row">${DAYS.map((d, di) => h`<span class="mc n${Math.min(4, r.cells[di * 3 + p])}" role="cell" aria-label="${d} ${PERIODS[p][1]} : ${r.cells[di * 3 + p]} libre${r.cells[di * 3 + p] > 1 ? 's' : ''}">${r.cells[di * 3 + p]}</span>`)}</div>`)}</div><p class="tiny muted">Lignes : matin, midi, soir. Colonnes : lundi à dimanche. Plus foncé = plus de monde.</p></details>` : ''}
+    ${place ? h`<p class="small">📍 Salle la plus fréquentée du groupe : <b>${place}</b></p>` : ''}</div>`;
+}
+/* S12 : « Proposer » ouvre la liste des partenaires libres à ce moment ; chacun reçoit la proposition et répond (rien n'entre dans son agenda sans lui). */
+const meetWho = (i) => (S.social.feed?.people || []).filter((u) => u.mutual && u.avail && u.avail[i] === '1');
+ACT.meetPropose = (el) => {
+  const i = Number(el.dataset.i), day = nextDayOf(Math.floor(i / 3), ymd(new Date())), time = periodTime(i), who = meetWho(i), place = topPlace([myPlace(mySlots(), ctx().envs), ...(S.social.feed?.people || []).map((u) => u.place)]);
+  S.meetDraft = { i, day, time, place };
+  openSheet(h`<div class="stack" data-meet-sheet><h2 style="margin:0">📅 Proposer ce moment</h2><p class="small"><b>${cellName(i)}</b> (${day} à ${time.replace(':', ' h ')})${place ? ' · ' + place : ''}</p>
+    <div data-choice-group="meet-who">${who.length ? h`<p class="tiny muted">Seuls tes partenaires libres à ce moment sont proposés. Chacun choisit « oui » ou « non » : rien n’est ajouté chez lui sans son accord.</p>${who.map((u) => h`<label class="chk"><input type="checkbox" name="meetTo" value="${u.username}" checked> ${u.username}</label>`)}` : h`<p class="small muted">Aucun partenaire (abonnés tous les deux) n’est noté libre à ce moment. Tu peux quand même l’ajouter à ton agenda.</p>`}</div>
+    <div data-choice-group="meet-go"><button class="btn pri" data-act="meetSend">${who.length ? 'Envoyer la proposition et l’ajouter à mon agenda' : 'Ajouter à mon agenda'}</button></div></div>`);
+};
+ACT.meetSend = async () => {
+  const d = S.meetDraft; if (!d) return; const names = [...document.querySelectorAll('#sheet [name=meetTo]:checked')].map((x) => x.value);
+  saveEvent({ id: uid(), date: d.day, title: 'Séance à plusieurs', time: d.time, completed: false, recurrence: null, meta: { status: 'planned', place: d.place } });
+  let sent = 0; if (names.length) { try { sent = (await api('POST', '/api/social/meet', { usernames: names, day: d.day, time: d.time, place: d.place, title: 'Séance à plusieurs' })).sent; } catch (e) { toast(e.offline ? 'Hors connexion : ajouté chez toi seulement.' : e.message, 4500, 'bad'); } }
+  closeSheet(); render(); toast(sent ? `Proposition envoyée à ${sent} personne(s) et ajoutée à ton agenda.` : 'Ajouté à ton agenda.', 5000);
+};
+/** Propositions reçues : « Oui » ajoute le rendez-vous à MON agenda (c'est mon choix), « Non » le refuse. */
+function meetsInCard() {
+  const list = (S.social.meets || []).filter((x) => x.answer === 0); if (!list.length) return '';
+  return h`<div class="card stack" id="meets-in"><h3 style="margin:0">📅 Propositions reçues</h3>${list.map((x) => h`<div class="stack" data-choice-group="meet-in"><div><b>${x.from}</b> propose : ${x.title}<div class="tiny muted">${x.day}${x.time ? ' à ' + x.time.replace(':', ' h ') : ''}${x.place ? ' · ' + x.place : ''}</div></div><div class="row wrapf"><button class="btn sm pri" data-act="meetAnswer" data-id="${x.id}" data-v="yes">Oui, l’ajouter à mon agenda</button><button class="btn sm" data-act="meetAnswer" data-id="${x.id}" data-v="no">Non merci</button></div></div>`)}</div>`;
+}
+ACT.meetAnswer = async (el) => {
+  const x = (S.social.meets || []).find((m) => m.id === el.dataset.id); if (!x) return;
+  try { await api('POST', '/api/social/meet/answer', { id: x.id, answer: el.dataset.v }); x.answer = el.dataset.v === 'yes' ? 1 : 2; }
+  catch (e) { return toast(e.offline ? 'Connexion requise pour répondre.' : e.message, 4000, 'bad'); }
+  if (el.dataset.v === 'yes') { saveEvent({ id: uid(), date: x.day, title: x.title, time: x.time, completed: false, recurrence: null, meta: { status: 'planned', place: x.place } }); toast('Ajouté à ton agenda.'); } else toast('Refusé.');
+  render();
+};
 function vPerson(u) {
   return h`<div class="card"><div class="row"><div class="ico">👤</div><div class="grow"><b>${u.username}</b>${u.bio ? h`<div class="small">${u.bio}</div>` : ''}</div>${u.mutual ? h`<button class="btn sm" data-act="cheerOpen" data-user="${u.username}">💌 Encourager</button>` : ''}<button class="btn sm" data-act="socUnfollow" data-user="${u.username}">Ne plus suivre</button></div>
     ${u.activities?.length ? h`<p class="small">${u.activities.map((a) => a.emoji + ' ' + a.label).join(' · ')}</p>` : ''}${u.goals?.length ? h`<p class="small">🎯 ${u.goals.map((g) => g.label).join(', ')}</p>` : ''}${u.perfs?.length ? h`<p class="small">📏 ${u.perfs.map((p) => `${p.label} : ${p.text}`).join(' · ')}</p>` : ''}${u.caps?.length ? h`<p class="small">🧭 ${u.caps.map((x) => `${x.label} (${x.status})`).join(', ')}</p>` : ''}
+    ${(u.closings || []).length ? h`<p class="small">⏳ ${u.closings.slice(0, 3).map((c) => `${c.n}${c.s ? ' (' + c.s + ')' : ''} : ${leftText(daysUntil(c.d))}`).join(' · ')}</p>` : ''}
     ${u.stats ? h`<p class="small">${u.stats.sessions30} séance(s) sur 30 jours · ${u.stats.minutes30} min</p>` : ''}
     ${u.sessions?.length ? h`<b class="small">Séances publiques</b>${u.sessions.map((x) => h`<div class="item"><div class="grow"><b>${x.title}</b><div class="tiny muted">${x.exerciseCount} exercices</div></div><button class="btn sm" data-act="pubCopy" data-id="${x.id}">Enregistrer</button></div>`)}` : ''}</div>`;
 }
@@ -963,7 +1021,7 @@ ACT.socReload = () => loadSocial();
 SUBMIT.socSave = async (f) => {
   const fd = new FormData(f), d = Object.fromEntries(fd), c = ctx();
   const caps = fd.getAll('caps').map((id) => { const s = capacityState(id, c); return { id, label: s.label, status: STATUS_WORD[s.status] }; });
-  try { await api('POST', '/api/social/profile', { visibility: d.visibility, bio: d.bio, shareStats: !!d.shareStats, shareRecords: !!d.shareRecords, shareSessions: !!d.shareSessions, share: { activities: fd.getAll('activities'), goals: fd.getAll('goals'), perfs: fd.getAll('perfs'), caps } }); buzzOk(); toast('Choix de partage enregistrés'); loadSocial(); }
+  try { await api('POST', '/api/social/profile', { visibility: d.visibility, bio: d.bio, shareStats: !!d.shareStats, shareRecords: !!d.shareRecords, shareSessions: !!d.shareSessions, share: { activities: fd.getAll('activities'), goals: fd.getAll('goals'), perfs: fd.getAll('perfs'), caps, avail: d.shareAvail ? availFromSlots(mySlots()) : '', closings: d.shareClosings ? closingsOf(itemsOf('project'), Date.now(), Number(S.settings.projectLife) || 0) : [], place: d.shareAvail && d.sharePlace ? myPlace(mySlots(), c.envs) : '' } }); buzzOk(); toast('Choix de partage enregistrés'); loadSocial(); }
   catch (e) { toast(e.offline ? 'Connexion requise.' : e.message, 4000, 'bad'); }
 };
 INPUT.socSearch = (el) => {

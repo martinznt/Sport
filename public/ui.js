@@ -9,7 +9,7 @@ export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&a
 const val = (v) => (v instanceof Raw ? v.s : Array.isArray(v) ? v.map(val).join('') : v === false || v == null ? '' : esc(v));
 const ARIA_ATTR = /\saria-[a-z]+="$/;
 export const h = (strings, ...vals) => new Raw(strings.reduce((out, s, i) => out + s + (i < vals.length ? (typeof vals[i] === 'boolean' && ARIA_ATTR.test(s) ? String(vals[i]) : val(vals[i])) : ''), ''));
-const ICONS = {
+export const ICONS = {
   home: 'M3 10l9-7 9 7M5 9v12h5v-7h4v7h5V9',
   progress: 'M4 4v16h16M7 14l4-5 4 3 5-7',
   library: 'M12 5v15M12 5C9 3 6 3 3 4v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1',
@@ -32,13 +32,19 @@ const ICONS = {
   contrast: 'M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20M12 2v20M5 6h7M3 10h9M3 14h9M5 18h7',
   cb: 'M12 3a9 9 0 1 0 0 18h2a2 2 0 0 0 0-4h-1a2 2 0 0 1 0-4h3a5 5 0 0 0 5-5c0-3-5-5-9-5M7 10h.01M10 7h.01M15 7h.01',
 };
+/** Mes dessins (« À ma façon ») à la place de ceux du site : nom → contenu du dessin. Les icônes déjà affichées suivent. */
+let MIENNES = new Map();
+export function miennes(m) {
+  MIENNES = m; if (typeof document === 'undefined') return;
+  for (const s of document.querySelectorAll('svg[data-ic]')) s.innerHTML = h`${raw(m.get(s.dataset.ic) || `<path d="${ICONS[s.dataset.ic]}"></path>`)}`.s;
+}
 /** Icônes de navigation : dessin commun et libellé porté par le bouton. */
-export const icon = (name, fallback = '') => ICONS[name] ? h`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${ICONS[name]}"></path></svg>` : h`${fallback}`;
+export const icon = (name, fallback = '') => ICONS[name] ? h`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" data-ic="${name}">${raw(MIENNES.get(name) || `<path d="${ICONS[name]}"></path>`)}</svg>` : h`${fallback}`;
 /** Petit message en italique « Pour …, va dans [rubrique] › [page] » : le chemin est un lien qui y mène directement (8.35). */
 /** 8.47.0 (C-32) : le texte des petits messages passe par ce crochet (l'appli y branche les deux unités). */
 let hintText = (t) => t;
 export const setHintText = (fn) => { hintText = typeof fn === 'function' ? fn : (t) => t; };
-export const goHint = (text, path, to) => h`<p class="gohint"><em>${hintText(text)} <button type="button" class="linkish acc-t" data-act="pathGo" data-to="${to}">${path}</button>.</em></p>`;
+export const goHint = (text, path, to) => h`<p class="gohint" data-choice-group="aide"><em>${hintText(text)} <button type="button" class="linkish acc-t" data-act="pathGo" data-to="${to}">${path}</button>.</em></p>`;
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 

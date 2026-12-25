@@ -6,12 +6,16 @@ export const vnum = (v) => String(v || '0').split('.').map((x) => Number(x) || 0
 
 /** Pages regroupées depuis : une ancienne étape mène à la page qui les remplace (avec son titre en repère). */
 export const MOVED = {
-  'progress/history': ['progress', 'journal'], 'progress/timeline': ['progress', 'journal'],
-  'profile/prefs': ['profile', 'bPrefs'], 'library/generate': ['library', 'climbplan'],
-  // 8.46.0 (vérification, lot 3) : Records, Bilan et Analyse sont dans Progrès ; Mes phases dans Séances.
-  'profile/perfs': ['progress', 'records'], 'profile/bilan': ['progress', 'bilan'], 'profile/analyse': ['progress', 'analyse'],
-  'profile/map': ['progress', 'map'], 'profile/understand': ['progress', 'understand'], 'profile/phases': ['library', 'phases'],
+  'profile/prefs': ['profile', 'bPrefs'], 'library/generate': ['library', 'climbplan'], 'profile/phases': ['library', 'phases'],
+  // S23 (8.73.0) : l'onglet Progrès n'existe plus ; ses pages sont dans « Profil et progrès ».
+  'progress/summary': ['profile', 'training'], 'progress/journal': ['profile', 'journal'], 'progress/history': ['profile', 'journal'], 'progress/timeline': ['profile', 'journal'],
+  'progress/records': ['profile', 'perfs'], 'progress/bilan': ['profile', 'bilan'], 'progress/analyse': ['profile', 'analyse'], 'progress/map': ['profile', 'map'],
+  'progress/understand': ['profile', 'understand'], 'progress/analyses': ['profile', 'analyses'], 'progress/lab': ['profile', 'lab'], 'progress/annee': ['profile', 'annee'],
 };
+
+/** Adresse d'aujourd'hui d'une page déménagée (« #/progress/records » → « #/profile/perfs ») : ce que l'administrateur y a posé, noté ou commenté la suit. */
+const ANCIENNES = Object.fromEntries(Object.entries(MOVED).filter(([k]) => k.startsWith('progress/')).map(([k, v]) => [`#/${k}`, `#/${v.join('/')}`]));
+export const adresseActuelle = (page) => (Object.hasOwn(ANCIENNES, page) ? ANCIENNES[page] : page);
 
 /** Versions ratées : plus récentes que la dernière visitée, jusqu'à la version actuelle (la plus ancienne d'abord). */
 /** Les petites corrections (`pour: 'admin'`) n'en font jamais partie : l'utilisateur ne voit que de vrais changements utiles. */

@@ -27,7 +27,7 @@ try {
   await step('paramètres en un toucher : six rubriques et plus aucun choix d’interface (8.35)',async()=>{
     await p.getByRole('button',{name:'Paramètres',exact:true}).click();
     await p.waitForSelector('.setmain > .setmenu .setrow');
-    assert.equal(await p.locator('nav.tabs .ico svg').count(),4,'4 onglets en bas (Paramètres en haut à droite, comme le Livre de recettes)');
+    assert.equal(await p.locator('nav.tabs .ico svg').count(),3,'3 onglets en bas (Paramètres en haut à droite, comme le Livre de recettes)');
     assert.equal(await p.locator('.setmain > .setmenu .setrow').count(),7,'Mon compte, Notifications, Affichage, Données, Nouveautés et aide, Partager le site, Administration');
     assert.equal(await p.locator('[data-act=interfaceSet]').count(),0);
     assert.equal(await p.locator('#settings-more').count(),0,'plus rien à dérouler');
@@ -35,13 +35,13 @@ try {
     assert.equal((await api('/api/auth/me')).user.isAdmin,false);await p.click('nav [data-id=settings]');await p.waitForSelector('.setmain:not([hidden])');
   });
   await step('affichage : une seule taille du texte, couleurs facultatives et recherche précise',async()=>{
-    await p.click('[data-act=setSub][data-id=display]');await p.click('[data-act=setSub][data-id=dTheme]');await p.waitForSelector('[data-act=a11ySize]');assert.equal(await p.locator('[data-act=interfaceSet]').count(),0);
+    await p.click('[data-act=setSub][data-id=display]');await p.click('[data-act=dispBand][data-id=dTheme]');await p.waitForSelector('[data-act=a11ySize]');assert.equal(await p.locator('[data-act=interfaceSet]').count(),0);
     assert.equal((await p.locator('main').innerText()).match(/Taille du texte/g)?.length,1);
     assert.equal(await p.locator('[data-act=a11ySize]').count(),4);
     assert.equal(await p.locator('[data-k=density]').count(),0,'rangement n° 2 : l’espacement est dans Accessibilité, pas ici');
     await p.click('[data-act=a11ySize][data-v=l]');assert.equal(await p.locator('html').getAttribute('data-size'),'l');
     await p.click('[data-act=a11ySize][data-v=m]');
-    await p.click('[data-act=setSub][data-id=display]');await p.click('[data-act=setSub][data-id=dColors]');await p.waitForSelector('main h1:has-text("Couleurs et ambiance")');assert.equal(await p.locator('[data-act=appearColor]').first().isVisible(),true,'11/12 : couleurs visibles directement, sans rien déplier (rubrique Couleurs et ambiance)');
+    await p.click('[data-act=dispBand][data-id=dColors]');await p.waitForSelector('[data-display-band-body=dColors]');assert.equal(await p.locator('[data-act=appearColor]').first().isVisible(),true,'11/12 : couleurs visibles directement, sans rien déplier (rubrique Couleurs et ambiance)');
     await p.click('nav [data-id=settings]');await p.fill('[data-input=setFind]','espacement');await p.click('#setfindres [data-act=findGo]');
     await p.waitForSelector('[data-k=density].found');assert.match(await p.locator('main h1').innerText(),/Accessibilité/,'la recherche ouvre la bonne rubrique');
     await p.click('nav [data-id=settings]');await p.fill('[data-input=setFind]','gros boutons');await p.click('#setfindres [data-act=findGo]');
@@ -57,7 +57,7 @@ try {
     for(const [width,height] of [[320,568],[390,844],[1280,900]]) {
       await p.setViewportSize({width,height});
       for(const mode of ['dark','light']) {
-        await p.click('nav [data-id=settings]');await p.click('[data-act=setSub][data-id=display]');await p.click('[data-act=setSub][data-id=dTheme]');await p.click(`[data-act=appear][data-k=mode][data-v=${mode}]`);await p.click('nav [data-id=settings]');await p.click('[data-act=setSub][data-id=account]');await p.waitForSelector('[data-act=chpass]');
+        await p.click('nav [data-id=settings]');await p.click('[data-act=setSub][data-id=display]');await p.click('[data-act=dispBand][data-id=dTheme]');await p.click(`[data-act=appear][data-k=mode][data-v=${mode}]`);await p.click('nav [data-id=settings]');await p.click('[data-act=setSub][data-id=account]');await p.waitForSelector('[data-act=chpass]');
         const noOverflow=async state=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${width}px ${mode}, ${state}`);
         await noOverflow('Mon compte');
         assert.equal(await p.locator('.set-account-name').innerText(),'👤 SimpleAgendaMobileCompte');
@@ -68,7 +68,7 @@ try {
         await p.screenshot({path:`/tmp/escalade-settings-${width}-${mode}.png`,fullPage:true});
       }
     }
-    await p.setViewportSize({width:390,height:844});await p.click('nav [data-id=settings]');await p.click('[data-act=setSub][data-id=display]');await p.click('[data-act=setSub][data-id=dTheme]');
+    await p.setViewportSize({width:390,height:844});await p.click('nav [data-id=settings]');await p.click('[data-act=setSub][data-id=display]');await p.click('[data-act=dispBand][data-id=dTheme]');
     await p.click('[data-act=appear][data-k=mode][data-v=light]');assert.equal(await p.locator('html').getAttribute('data-mode'),'light');
     await p.screenshot({path:'/tmp/escalade-display-light.png',fullPage:true});
     await p.click('[data-act=appear][data-k=mode][data-v=dark]');
@@ -116,7 +116,7 @@ try {
   });
 
   await step('accueil, bibliothèque, moi et progrès lisibles à 320 et 390 px',async()=>{
-    for(const width of [320,390])for(const tab of ['home','library','profile','progress']){await p.setViewportSize({width,height:844});await p.click(`nav [data-id=${tab}]`);await p.waitForTimeout(100);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${width}px ${tab}`);assert.doesNotMatch(await p.locator('main').innerText(),/undefined|NaN|\[object Object\]|Cet écran n’a pas pu/);}
+    for(const width of [320,390])for(const tab of ['home','library','profile']){await p.setViewportSize({width,height:844});await p.click(`nav [data-id=${tab}]`);await p.waitForTimeout(100);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${width}px ${tab}`);assert.doesNotMatch(await p.locator('main').innerText(),/undefined|NaN|\[object Object\]|Cet écran n’a pas pu/);}
     await p.waitForTimeout(1200);await p.screenshot({path:'/tmp/escalade-simple-progress.png',fullPage:true});
   });
   await step('mémoire explicite et corrigeable, sans faux acquis',async()=>{

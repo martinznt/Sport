@@ -84,6 +84,8 @@ export async function explorer({ page, context, audit, info, name }) {
       if (document.querySelector('#tour')) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       // Mode « Modifier les textes » : sortie par son bouton (sinon la barre restait affichée et recouvrait d'autres boutons).
       document.querySelector('#textbar [data-act=textModeOff]')?.click();
+      // 25/12 : même chose pour « Touche l'endroit à changer » : sans son bouton « Annuler », la barre restait posée.
+      document.querySelector('#pickbar [data-act=pickCancel]')?.click();
       const st = await import('/state.js'); for (const k of ['textMode', 'pick', 'lay', 'sel']) if (st.S[k]) st.S[k] = null;
       for (let i = 0; i < 3 && document.querySelector('#dialog.open'); i++) document.querySelector('#dialog.open [data-dlg="0"]')?.click() || document.querySelector('#dialog .back')?.click();
       for (const d of document.querySelectorAll('dialog[open]')) d.querySelector('[data-mot-close]')?.click() ?? d.close(); // « Les mots du sport » : refermée par son bouton
@@ -112,7 +114,8 @@ export async function explorer({ page, context, audit, info, name }) {
     try { await loc.click({ timeout: 2500, ...(position ? { position } : {}) }); } catch (e) {
       // Élément qui n'est plus affiché : l'état a changé entre la collecte et le clic (ex. « 1 modification(s) en
       // attente » qui disparaît quand la synchronisation se termine). Ce n'est pas un bouton impossible à toucher.
-      if (/not visible|detached|not attached/.test(String(e.message)) && !(await loc.isVisible().catch(() => false))) return { outcome: 'disparu avant le clic', detail: 'plus affiché au moment du clic (état changé entre-temps)' };
+      // 25/12 (Safari) : la pastille « 3 à envoyer » s'efface juste avant le clic ; il n'y a alors plus aucun élément à viser.
+      if ((!(await loc.count().catch(() => 1)) || /not visible|detached|not attached/.test(String(e.message))) && !(await loc.isVisible().catch(() => false))) return { outcome: 'disparu avant le clic', detail: 'plus affiché au moment du clic (état changé entre-temps)' };
       // Preuve : capture et position de la fenêtre au moment de l'échec.
       // « position » (et non « where ») : le journal garde son champ « where » (page ou fenêtre de …).
       const position = await loc.evaluate((el) => { const r = el.getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2), panel = el.closest('.panel'); return { rect: [r.left, r.top, r.width, r.height].map(Math.round), dessus: top?.outerHTML.slice(0, 100) || '', defilement: panel ? panel.scrollTop : window.scrollY, hauteur: innerHeight }; }).catch(() => null);

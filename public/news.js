@@ -363,6 +363,42 @@ export const NEWS = [
   { v:'8.67.1', pour: 'admin', date:'2026-12-25', title:'Voir les tests en cours, choisir plusieurs versions d’une idée', why:'Un lien par test en cours là où tu mets le site à jour, et un questionnaire d’idées plus clair. La recherche a un nom pour les lecteurs d’écran, et la fenêtre « Mots du sport » se ferme quand tu changes de page.', steps:[
     ['','','','🚀 Tests en cours','Dans l’administration, page « Mises en ligne » : chaque test a son lien et son résultat.'],
   ] },
+  { v:'8.68.0', pour: 'tous', date:'2026-12-25', title:'Le planning à ta mesure, ce qui est fatigué, rendez-vous à plusieurs', why:'Le planning se regarde sur une semaine, un mois ou plusieurs semaines. Une carte dit ce qui est encore fatigué. Tu peux noter un bloc pendant la séance, décaler une séance manquée et proposer un moment aux partenaires. La natation est masquée pour l’instant (elle revient d’un toucher dans Profil).', steps:[
+    ['home','cal','[data-act=calRange][data-v=week]','📅 Une semaine, un mois, plusieurs semaines','Choisis combien de temps tu regardes. « Plusieurs semaines » se règle selon ton objectif.'],
+    ['profile','bPain','#fatcard','🧍 Ce qui est encore fatigué','Depuis quand chaque zone a travaillé : doigts, épaules, coudes, dos et ventre, jambes. Un repère, pas un avis médical.'],
+    ['profile','climbing','','🧗 Dans le Carnet d’escalade','Tes blocs qui vont disparaître, le test d’endurance des doigts, la comparaison de deux essais et la lecture de voie sont dans le Carnet.'],
+  ] },
+  { v:'8.69.0', pour: 'admin', date:'2026-12-25', title:'Modifier le site : réglages, textes et schémas', why:'Tu peux poser sur une page autre chose qu’un bouton, et choisir pour qui : tout le monde, des rôles, des personnes.', steps:[
+    ['settings','main','[data-act=siteEnter]','✏️ Réglage, texte, schéma','Administrateur : dans « Modifier le site », ajoute un réglage, un texte ou un schéma sur la page, pour les personnes que tu nommes.'],
+  ] },
+  { v:'8.70.0', pour: 'tous', date:'2026-12-25', title:'À ma façon, et le sport avec la cuisine', why:'Le site prend ta main : tes dessins, ton écriture, tes photos. Et ta journée montre le sport et la cuisine ensemble.', steps:[
+    ['settings','dMien','#main h1','✏️ À ma façon','Redessine les petits dessins au doigt, écris avec ton écriture, cadre tes photos, mets les boutons sous ton pouce. Tout se remet comme avant quand tu veux.'],
+    ['home','jour','#main h1','🕒 Ma journée','Tes séances et ta cuisine du jour ensemble. L’app te prévient si deux choses se chevauchent.'],
+    ['progress','annee','#main h1','🖼️ Mon année en affiche','Ton année de sport sur une affiche à imprimer ou à offrir.'],
+  ] },
+  { v:'8.71.0', pour: 'tous', date:'2026-12-25', title:'Un nouveau style, et des boutons plus faciles à toucher', why:'Le site prend l’allure d’un carnet de montagne, avec une carte en fond. Les boutons sont plus grands et mieux rangés. L’ancien style reste disponible : « Sobre ».', steps:[
+    ['settings','dColors','[data-choice-group=vibe]','🗺️ Carnet de montagne','Des titres de carnet et une carte en fond. Tu préfères un fond uni ? Choisis « Sobre » ici.'],
+    ['home','dash','[data-home-block=create]','📚 Trouver sans rien remplir','Une séance toute prête ou un programme, en un toucher depuis l’accueil. Les questions sur toi sont facultatives, tout en bas.'],
+    ['library','seances','','▶️ Une séance en un geste','« Lancer » est en premier, sur toute la largeur. « Ouvrir », « Planifier », « Adapter » et « À plusieurs » sont rangés dessous.'],
+  ] },
+  { v:'8.72.0', pour: 'admin', date:'2026-12-25', title:'Ranger une page dans un autre menu', why:'Dans le Plan du site, une page peut vraiment changer de menu : d’abord en essai pour toi seul, puis pour tous, et tu peux annuler.', steps:[
+    ['settings','main','[data-act=siteEnter]','🔀 Ranger dans un autre menu','Administrateur : dans « Plan du site », ouvre une page (par exemple Objectifs) puis « Ranger dans un autre menu ». L’ancienne adresse marche toujours.'],
+  ] },
+  { v:'8.73.0', pour: 'tous', date:'2026-12-25', title:'Profil et progrès : tout au même endroit', why:'L’onglet Progrès n’existe plus. Chaque sujet de ton profil contient sa progression : objectifs, corps, sports. Tes anciennes données et les anciennes adresses fonctionnent toujours.', steps:[
+    ['profile','home','#main h1','👤 Profil et progrès','Un sujet par rubrique, et tout ce qui s’y rapporte dedans : objectifs et entraînement, mon corps, mes sports, mes conseils.'],
+    ['profile','training','#main h1','🏋️ Mon entraînement','Ta série, tes chiffres et tes badges sont ici, avec le journal juste à côté.'],
+    ] },
+  { v:'8.74.0', pour: 'tous', date:'2026-12-25', title:'Mes repères, mon matériel, mon coach', why:'Neuf petites aides, toutes à la demande : tu les ignores si tu veux juste trouver une séance.', steps:[
+    ['profile','climbing','#reperes','🧭 Mes repères','Mes salles, gauche et droite, mes doigts en % du poids, une contrainte au sort, le monde dans ma salle. Chaque bouton ouvre une feuille ; rien ne s’affiche tout seul.'],
+    ['profile','equipment','#gear','🧵 Mon matériel','Une fiche par objet : son âge, ses sorties, « Contrôlé ». L’app ne fixe jamais de date limite : c’est la notice du fabricant qui fait foi.'],
+  ] },
+  { v:'8.75.0', pour: 'admin', date:'2026-12-25', title:'Mots « Profil et progrès » partout', why:'Petits textes corrigés après le regroupement de Progrès et Profil.', steps:[] },
+  { v:'8.76.0', pour: 'tous', date:'2026-12-25', title:'Trouver une séance plus vite', why:'« Carnet de séances » s’appelle maintenant « Séances toutes prêtes », pour ne plus le confondre avec ton carnet d’escalade. Si tu n’as pas encore de séance à toi, elles sont en premier.', steps:[
+    ['library','home','[data-act=libSub][data-id=catalog]','📖 Séances toutes prêtes','Choisis un sport, un niveau, puis lance. Rien à remplir avant.'],
+  ] },
+  { v:'8.77.0', pour: 'tous', date:'2026-12-25', title:'Profil plus court, courbes à la demande', why:'Les courbes de ton profil s’ouvrent seulement si tu les demandes : le dernier chiffre d’abord.', steps:[
+    ['profile','bMeasures','#main h1','📈 Voir la courbe','Le dernier poids d’abord ; la courbe s’ouvre d’un toucher.'],
+  ] },
 ];
 
 // Ordre croissant des versions : « la plus récente » et « la dernière version » en dépendent.

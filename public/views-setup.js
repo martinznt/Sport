@@ -49,7 +49,7 @@ export const INTENT_OF = { climb: 'specifique', force: 'force', endurance: 'endu
 const BLOC_CHOICES = ['4', '5', '5+', '6A', '6A+', '6B', '6B+', '6C', '7A', '7A+', '7B', '7C', '8A'];
 
 const STEPS = [
-  { id: 'acts', multi: true, other: 'sport', q: 'Quels sports pratiques-tu ?', help: 'Choisis-en un ou plusieurs. Le tien n’y est pas ? Écris-le dans « ＋ Un autre sport ».', opts: () => [...Object.entries(ACTIVITIES).map(([id, a]) => [id, `${a.emoji} ${a.label}`]), ...ownSports()] },
+  { id: 'acts', multi: true, other: 'sport', q: 'Quels sports pratiques-tu ?', help: 'Choisis-en un ou plusieurs. Le tien n’y est pas ? Écris-le dans « ＋ Un autre sport ».', opts: () => [...Object.entries(ACTIVITIES).filter(([id]) => showAllSports() || !V1_HIDDEN_NATIVE.includes(id)).map(([id, a]) => [id, `${a.emoji} ${a.label}`]), ...ownSports()] },
   { id: 'level', q: 'Comment décrirais-tu ton niveau ?', help: 'Une première idée suffit : l’app ajustera avec tes séances et tes mesures.', opts: () => LEVELS },
   { id: 'perWeek', other: 'count', q: 'Combien de séances par semaine aimerais-tu faire ?', opts: (a = {}) => [['1', '1'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5 ou plus'], ...(Number(a.perWeek) > 5 ? [[a.perWeek, a.perWeek]] : [])] },
   { id: 'climbPerWeek', q: 'Et combien de fois grimpes-tu par semaine ?', help: 'En salle ou en falaise, en moyenne. Ça aide l’app à doser le travail des doigts et la récupération.', when: (a) => (a.acts || []).some((x) => x.startsWith('climbing')), opts: () => [['0', 'Pas en ce moment'], ['1', '1 fois'], ['2', '2 fois'], ['3', '3 fois'], ['4', '4 fois ou plus']] },
@@ -59,7 +59,7 @@ const STEPS = [
   { id: 'skill', q: 'Quelle figure veux-tu réussir ?', when: (a) => (a.goals || []).includes('figure'), opts: () => Object.entries(SKILLS).map(([id, s]) => [id, `${s.emoji} ${s.label}`]) },
   { id: 'avoid', multi: true, other: 'zone', q: 'Y a-t-il une zone à ménager ?', help: 'L’app évitera les exercices qui la sollicitent fortement. Ce n’est pas un avis médical : en cas de douleur, consulte un professionnel.', opts: () => AVOID() },
   { id: 'body', q: 'Parle-nous un peu de toi', help: 'Facultatif : ça aide à doser l’intensité, les repos et le type d’exercices.' },
-  { id: 'marks', q: 'Quelques repères pour tes objectifs (facultatif)', help: 'Choisis selon tes objectifs. Si tu ne sais pas, touche « Je ne sais pas » ou passe : rien ne sera inventé. Tu pourras faire les tests guidés plus tard (Progrès › Mon bilan physique).' },
+  { id: 'marks', q: 'Quelques repères pour tes objectifs (facultatif)', help: 'Choisis selon tes objectifs. Si tu ne sais pas, touche « Je ne sais pas » ou passe : rien ne sera inventé. Tu pourras faire les tests guidés plus tard (Profil et progrès › Mon bilan physique).' },
 ];
 const visibleSteps = (a) => STEPS.filter((s) => !s.when || s.when(a));
 
@@ -275,7 +275,7 @@ export function setupCard() {
   if (setupDone() || mainConfig().setupHidden) return '';
   if (!mainConfig().setupLater) {
     return h`<section class="card acc-b welcome"><h2 style="margin:0">Bienvenue${S.user?.guest ? '' : ' ' + S.user.username} 👋</h2>
-      <p>Pour que l’app te propose des séances qui te correspondent, dis-lui en quelques mots qui tu es. <b>Environ 2 minutes.</b></p>
+      <p>Tu peux déjà t’entraîner sans rien remplir. Si tu veux des séances plus proches de toi, réponds à quelques questions, maintenant ou un autre jour. <b>Environ 2 minutes.</b></p>
       <button class="btn pri big" data-act="setupStart" data-id="quiz">Répondre aux questions</button>
       <div class="row wrapf"><button class="btn" data-act="setupStart" data-id="form">Remplir la fiche d’un coup</button><button class="btn ghost" data-act="setupSkip">Plus tard</button></div></section>`;
   }

@@ -27,8 +27,9 @@ const checkPage = async (page, label) => {
   assert.deepEqual(r.loose, [], `${label} : choix hors groupe`);
   for (const [g, n] of r.groups) assert.ok(n <= 7, `${label} › ${g} : ${n} choix visibles`);
 };
-const PROGRESS = [['Mon suivi', ['progSub/journal', 'progSub/records', 'baOpen', 'photosOpen']], ['Comprendre', ['progSub/bilan', 'progSub/analyse']],
-  ['Me motiver', ['seasonOpen', 'letterOpen', 'yearOpen', 'reportOpen']]];
+// S23 (suite) : Journal, Records, Bilan et Analyse sont dans le menu de Profil ; ici il ne reste que le suivi propre et « Me motiver ».
+const PROGRESS = [['Mon suivi', ['baOpen', 'photosOpen']],
+  ['Me motiver', ['progSub/annee', 'seasonOpen', 'letterOpen', 'yearOpen', 'reportOpen']]];
 const LIBRARY = [['Mes séances', ['seances', 'phases', 'gym']], ['Trouver une séance', ['catalog', 'common', 'search']], ['Exercices et étirements', ['exercises', 'stretch']]];
 
 try {
@@ -50,27 +51,31 @@ try {
     });
   }
   await step('Progrès › Mon analyse : « Pourquoi ces conseils » est dedans', async () => {
-    await page.click('#main [data-act=progSub][data-id=analyse]'); await page.waitForSelector('#main [data-act=profSub][data-id=understand]');
+    await page.click('nav.tabs [data-id=profile]'); await page.click('#main [data-act=profSub][data-id=analyse]'); await page.waitForSelector('#main [data-act=profSub][data-id=understand]');
   });
-  await step('H-14 : #/progress ouvre toujours l’accueil de Progrès, même après une sous-page', async () => {
+  await step('H-14 : #/progress ouvre toujours Mon entraînement (S23), même après une sous-page', async () => {
     await goTo('#/progress/records', '#main .subhead');
     await page.evaluate(() => { location.hash = '#/progress'; }); await page.waitForSelector('#main [data-progress-group]');
-    assert.equal((await page.locator('#main h1').innerText()).trim(), 'Progrès');
+    assert.equal((await page.locator('#main h1').innerText()).trim(), '🏋️ Mon entraînement');
   });
   let line;
   await step('Séances : 3 groupes, Mes séances · Trouver une séance · Exercices et étirements', async () => {
     await goTo('#/library/home', '#main [data-library-group]');
-    assert.deepEqual(await groupsOf('data-library-group'), LIBRARY.map(([g, ids]) => [g, ids.map((k) => 'libSub/' + k)]));
+    const avec = LIBRARY.map(([g, ids]) => [g, ids.map((k) => 'libSub/' + k)]), garde = () => page.evaluate(async () => { window.__sienne = (await import('/state.js')).S.seances.items; });
+    const pose = (l) => page.evaluate(async (l) => { const { S, render } = await import('/state.js'); if (l === 'vraies') S.seances.items = window.__sienne; else S.seances.items = l; render(); }, l);
+    await garde(); await pose([{ id: 's-a-moi', name: 'À moi', exercises: [] }]); assert.deepEqual(await groupsOf('data-library-group'), avec);
+    // 25/12 : sans aucune séance à soi, « Trouver une séance » vient en premier (rien à remplir pour commencer).
+    await pose([]); assert.deepEqual(await groupsOf('data-library-group'), [avec[1], avec[0], avec[2]]); await pose('vraies');
     await checkPage(page, 'Séances');
     line = (await page.locator('#main [data-act=libSub][data-id=catalog] small').innerText()).trim();
     assert.match(line, /^\d+ séances pour toi · \d+ en tout$/, 'le carnet annonce le même nombre que ce qu’il montre');
   });
-  await step('Carnet : filtres fermés, un seul nombre, d’abord le choix du sport (6 tuiles)', async () => {
+  await step('Carnet : filtres fermés, un seul nombre, d’abord le choix du sport (5 tuiles, natation cachée)', async () => {
     await page.click('#main [data-act=libSub][data-id=catalog]'); await page.waitForSelector('#main [data-cat-step=sport]');
     assert.equal((await page.locator('#main [data-cat-count]').innerText()).trim(), line, 'même phrase que sur Séances');
     assert.equal(await page.locator('#main [data-act=catF]').count(), 0, 'filtres fermés');
     assert.equal((await page.locator('#main').innerText()).match(/\d+\s+séances?\b/g)?.length, 1, 'un seul nombre de séances à l’écran');
-    assert.equal(await page.locator('#main [data-cat-step=sport] [data-act=catPick][data-k=sport]').count(), 6);
+    assert.equal(await page.locator('#main [data-cat-step=sport] [data-act=catPick][data-k=sport]').count(), 5); // la natation est cachée pour l'instant (8.68.0)
     await checkPage(page, 'Carnet › sport');
   });
   await step('Carnet : puis le niveau (3, ou tous), puis la liste ; « ‹ Autre sport » revient au choix', async () => {

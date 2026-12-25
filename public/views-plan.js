@@ -7,6 +7,9 @@
 import { h, toast, askText, ask, closeSheet } from './ui.js';
 import { S, ACT, CHG, api, render, go } from './state.js';
 import { adminShows } from './admin-pages.js';
+import { adds, setAdds } from './views-adds.js';
+import { rowKeyOfRoute, RANGER_MENUS } from './site-adds.js';
+import { vModele, modeleOpen } from './views-modele.js';
 import { currentPageKey, commentsFor, loadComments, enterPage } from './editsite.js';
 import { COMMENT_TAGS } from './site-comments.js';
 import { PLAN_ETATS, planIdOfKey, buildNodes, layoutNodes, countByEtat, sanitizeOverlay, newPlanId, newCopyId, comparePlans, OVERLAY_LIMITS, diffPlan, planToMarkdown, PARCOURS, NODE_W, NODE_H } from './site-plan.js';
@@ -92,7 +95,7 @@ function listView(nodes, p) {
     const all = walk(r);
     if (p.filter && !all.some((x) => matches(x, p.filter))) return '';
     const body = [[r, 0], ...(kids.get(r.id) || []).flatMap((c) => sub(c, 1))].filter(([x]) => matches(x, p.filter) || x === r && !p.filter);
-    return h`<details class="plan-rub"${p.filter || r.id === 'R-01' || all.some((x) => x.id === p.sel) ? ' open' : ''}><summary><span class="plan-row-id">${r.id}</span><b>${r.titre}</b><span class="plan-rub-n">${all.length - 1}</span></summary>
+    return h`<details class="plan-rub"${p.filter || all.some((x) => x.id === p.sel) ? ' open' : ''}><summary><span class="plan-row-id">${r.id}</span><b>${r.titre}</b><span class="plan-rub-n">${all.length - 1}</span></summary>
       <div class="plan-rub-body">${body.map(([x, d]) => rowOf(x, d, p, steps))}</div></details>`;
   }).filter((x) => x !== '');
   return h`<div class="plan-listview" data-plan-list>${blocks.length ? blocks : h`<p class="plan-hint small muted">Rien ne correspond à cette recherche.</p>`}</div>`;
@@ -141,6 +144,24 @@ function commentBlock(n) {
   const list = commentsFor(n.key);
   return list.length ? h`<div class="card flat stack" data-plan-comments><b class="small">💬 Tes commentaires sur cette page (${list.length})</b>${list.map((c) => h`<p class="small"><b>${TAG[c.tag]}</b> · ${c.note}</p>`)}</div>` : '';
 }
+/** « Ranger dans un autre menu » : un vrai changement du site (essai pour l'administrateur, puis pour tous), annulable. */
+function rangeBlock(n) {
+  if (n.kind !== 'page' || n.added || !rowKeyOfRoute(n.route)) return '';
+  const mine = adds().buttons.find((b) => b.from === n.route), own = n.route.split('/')[1];
+  const menus = RANGER_MENUS.filter(([k]) => k !== '#/progress/summary' && k.split('/')[1] !== own);
+  const state = !mine ? 'Cette page est dans son menu d’origine.' : mine.level === 'tous' ? `Rangée dans « ${(RANGER_MENUS.find(([k]) => k === mine.page) || [0, mine.page])[1]} » pour tout le monde. Son ancienne adresse marche toujours.` : `En essai dans « ${(RANGER_MENUS.find(([k]) => k === mine.page) || [0, mine.page])[1]} » : toi seul le vois. Les autres n’ont rien vu changer.`;
+  return h`<section class="card flat plan-range" data-plan-range><b>🔀 Ranger dans un autre menu</b><p class="small muted">${state}</p>
+    <label class="plan-field"><span>Menu</span><select class="input" data-plan-range-to aria-label="Menu où ranger cette page">${menus.map(([k, t]) => h`<option value="${k}"${mine?.page === k ? ' selected' : ''}>${t}</option>`)}</select></label>
+    <div class="row wrapf"><button type="button" class="btn pri" data-act="planRange" data-mode="essai" data-id="${n.id}">Essayer (moi seul)</button>
+      ${mine ? h`<button type="button" class="btn" data-act="planRange" data-mode="tous" data-id="${n.id}">Appliquer pour tous</button><button type="button" class="btn danger" data-act="planRange" data-mode="annuler" data-id="${n.id}">Annuler</button>` : ''}</div></section>`;
+}
+ACT.planRange = async (el) => {
+  const n = buildNodes(P().overlay).find((x) => x.id === el.dataset.id); if (!n) return;
+  const mode = el.dataset.mode, dest = document.querySelector('[data-plan-range-to]')?.value || adds().buttons.find((b) => b.from === n.route)?.page || '';
+  if (mode === 'tous' && !(await ask('Ranger pour tout le monde ?', { ok: 'Appliquer', detail: 'Tout le monde verra cette page dans le nouveau menu. Son ancienne adresse marche toujours, et tu peux annuler.' }))) return;
+  if (navigator.onLine === false) { toast('Il faut Internet pour ce changement : il s’applique à tout le monde.', 4500, 'bad'); return; }
+  try { const r = await api('POST', '/api/admin/site-adds', { op: 'ranger', route: n.route, dest, mode, label: n.titre }); setAdds(S.user.id, r.adds); render(); toast(mode === 'annuler' ? 'Remis comme avant.' : mode === 'tous' ? 'Rangé pour tout le monde.' : 'Essai en place : toi seul le vois.', 4000); } catch (e) { toast(e.message, 4500, 'bad'); }
+};
 function panel(n, nodes, p) {
   if (!n) return overview(p);
   const parents = nodes.filter((x) => x.id !== n.id && ((n.kind === 'page' && x.kind === 'rubrique') || (n.kind === 'fonction' && x.kind === 'page')));
@@ -151,6 +172,7 @@ function panel(n, nodes, p) {
     <label class="plan-field"><span>Nom</span><input class="input" type="text" maxlength="80" value="${n.titre}" aria-label="Nom de cette carte" data-change="planName" data-id="${n.id}"></label>
     ${n.titreBase ? h`<p class="small muted">Nom actuel du site : « ${n.titreBase} »</p>` : ''}
     ${commentBlock(n)}
+    ${rangeBlock(n)}
     <label class="plan-field"><span>État</span><select class="input" data-change="planEtat" data-id="${n.id}">${PLAN_ETATS.filter(([k]) => !n.added || k !== 'actuel').map(([k, t]) => h`<option value="${k}"${n.etat === k ? ' selected' : ''}>${t}</option>`)}</select></label>
     <label class="plan-field"><span>Note</span><textarea class="input" rows="4" maxlength="600" placeholder="Une idée, une question, ce qu’il faudrait changer…" data-change="planNote" data-id="${n.id}">${n.note || ''}</textarea></label>
     ${parents.length ? h`<label class="plan-field"><span>Ranger dans</span><select class="input" data-change="planMove" data-id="${n.id}">${parents.map((x) => h`<option value="${x.id}"${n.parent === x.id ? ' selected' : ''}>${x.id} · ${x.titre}</option>`)}</select></label>` : ''}
@@ -162,8 +184,9 @@ function panel(n, nodes, p) {
 }
 
 export function vPlan() {
+  if (modeleOpen()) return vModele();
   const p = P();
-  if (!S.admin.edit?.loaded) loadComments().then(() => { if (adminShows('plan')) render(); });
+  if (!S.admin.edit?.loaded && !S.admin.edit?.error && !p.comments) { p.comments = true; loadComments().finally(() => { p.comments = false; if (adminShows('plan')) render(); }); } // une seule demande à la fois, et pas de nouvel essai en boucle après une erreur
   if (!p.loaded && !p.error && !p.loading) { p.loading = true; load().finally(() => { p.loading = false; }); }
   if (p.error) return h`<section class="card stack" data-plan><h3>🗺️ Plan du site</h3><p class="err small">${p.error}</p><button class="btn" data-act="planReload">Réessayer</button></section>`;
   if (!p.loaded) return h`<section class="card stack" data-plan><h3>🗺️ Plan du site</h3><p class="small muted">Ouverture du plan…</p></section>`;
@@ -173,6 +196,7 @@ export function vPlan() {
   return h`<section class="card stack plan${p.full ? ' plan-full' : ''}${p.mode === 'liste' ? ' mode-liste' : ''}${sel ? ' has-sel' : ''}" data-plan>
     <div class="row between wrapf"><h3>🗺️ Plan du site</h3><span class="plan-save small muted" role="status">${SAVE_TXT[p.save] || ''}</span></div>
     <p class="small">Toutes les rubriques, pages et fonctionnalités du site. Pour réfléchir à ce qui change : rien ici ne modifie le vrai site.</p>
+    <button type="button" class="btn pri" data-act="modeleOpen">🧠 Réfléchir et réunir des rubriques</button>
     <div class="row wrapf">
       <button type="button" class="btn${p.mode === 'liste' ? ' pri' : ''}" data-act="planMode" data-mode="liste" aria-pressed="${p.mode === 'liste'}">Liste</button>
       <button type="button" class="btn${p.mode === 'tableau' ? ' pri' : ''}" data-act="planMode" data-mode="tableau" aria-pressed="${p.mode === 'tableau'}">Tableau</button>

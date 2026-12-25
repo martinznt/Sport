@@ -12,6 +12,8 @@ import { uid, exKey } from './shared.js';
 import { CAPACITIES, MUSCLES, METRICS } from './model.js';
 import { benchmarks, periodSummary, regularity, loadAnalysis, records, timeline, journal, diagnostics, atypicalSessions, undertrained, forgottenGoals, whyNoProgress, activeGoals, goalLabel, labReport, entryActivity, activityLabel, perfText, muscleVolume, achievements, capacityState, confWord } from './brain.js';
 import { anatomySvg } from './anatomy.js';
+import { vAnnee } from './ma-journee.js';
+import { boutonCadre } from './ma-facon.js';
 import { compressPhoto } from './views-climb.js';
 import { streakCard, badgesCard } from './views-motiv.js';
 import { composePage, savedLayouts } from './layout.js';
@@ -20,7 +22,7 @@ import { startPlayer } from './player.js';
 import { learnedCard } from './views-forme.js';
 import { storyRows } from './views-story.js';
 
-const SUBS = [['summary', '📊 Résumé'], ['history', '📋 Historique'], ['records', '🏆 Records'], ['timeline', '🕰️ Timeline'], ['journal', '📝 Journal'], ['analyses', '🔍 Analyses'], ['lab', '🧪 Lab'], ['bilan', '📋 Bilan'], ['analyse', '🔎 Analyse'], ['map', '🗺️ Capacités'], ['understand', '🔎 Pourquoi']];
+const SUBS = [['summary', '📊 Résumé'], ['history', '📋 Historique'], ['records', '🏆 Records'], ['timeline', '🕰️ Timeline'], ['journal', '📝 Journal'], ['analyses', '🔍 Analyses'], ['lab', '🧪 Lab'], ['bilan', '📋 Bilan'], ['annee', '🗓️ Mon année'], ['analyse', '🔎 Analyse'], ['map', '🗺️ Capacités'], ['understand', '🔎 Pourquoi']];
 // Lot 3 de la vérification (17/12, rangement validé par Martin, C-10 C-13 C-23 C-24 C-25) : records, bilan physique et
 // analyse sont rangés dans Progrès (avant : Profil). Les anciennes adresses du Profil mènent ici.
 const SUB_INFO = {
@@ -28,36 +30,45 @@ const SUB_INFO = {
   records: ['🏆', 'Records et mesures', () => 'Records, maxima, cotations, mesures, avec le lien vers le bilan physique'],
   bilan: ['📋', 'Mon bilan physique', () => 'Mes repères et les tests guidés'],
   analyse: ['🔎', 'Mon analyse', () => 'Capacités, tendances, pourquoi ces conseils, lab'],
+  annee: ['🖼️', 'Mon année en affiche', () => 'Tes 12 moments, à imprimer ou à offrir'],
   map: ['🗺️', 'Mes capacités', () => 'Forces et points à travailler'],
   understand: ['🔎', 'Pourquoi ces conseils', () => 'Ce que l’app sait de toi, et ce qui manque'],
 };
-registerPaths('Progrès', 'progress', Object.entries(SUB_INFO).map(([id, [, label]]) => [label, id]));
+/** S23 (25/12) : l'onglet Progrès n'existe plus. Chaque page de Progrès vit dans Profil ; les anciennes adresses « progress/… » y mènent. */
+export const PROGRESS_TO_PROFILE = { summary: 'training', journal: 'journal', history: 'history', timeline: 'journal', records: 'perfs', bilan: 'bilan', analyse: 'analyse', map: 'map', understand: 'understand', analyses: 'analyses', lab: 'lab', annee: 'annee' };
 /** Rangement n° 2, étape 3 (§3.4, plan validé par Martin le 17/12) : 3 groupes au lieu de 11 cartes au même niveau.
  *  « Mon parcours » n'est plus une carte à part : ses lignes sont dans « Mon suivi » et « Me motiver ». */
 function progressGroups() {
   const c = ctx(), st = storyRows(), sub = (k) => ['progSub', k, ...SUB_INFO[k].slice(0, 2), SUB_INFO[k][2](c)];
-  const groups = [['Mon suivi', [sub('journal'), sub('records'), st.baOpen, st.photosOpen]], ['Comprendre', [sub('bilan'), sub('analyse')]],
-    ['Me motiver', [st.seasonOpen, st.letterOpen, st.yearOpen, st.reportOpen]]];
-  return groups.map(([t, rows]) => h`<div data-progress-group="${t}" data-choice-group="${t}"><span class="kicker">${t}</span>${menuList(rows)}</div>`);
+  // S23 (suite) : Journal, Records, Bilan et Analyse sont déjà dans le menu de Profil : pas de doublon ici.
+  // « Me motiver » (5 lignes) se déplie à la demande : simple d'abord.
+  const groups = [['Mon suivi', [st.baOpen, st.photosOpen]], ['Me motiver', [sub('annee'), st.seasonOpen, st.letterOpen, st.yearOpen, st.reportOpen]]];
+  return groups.map(([t, rows]) => t === 'Me motiver'
+    ? h`<details class="how" data-progress-group="${t}" data-choice-group="${t}"><summary style="min-height:44px;display:flex;align-items:center">🌟 ${t} : saison, lettre, année, rapport</summary>${menuList(rows)}</details>`
+    : h`<div data-progress-group="${t}" data-choice-group="${t}"><span class="kicker">${t}</span>${menuList(rows)}</div>`);
 }
-/** Progrès : le résumé d'abord (l'essentiel), puis les 3 groupes ; chaque rubrique a sa page. */
+/** Ancienne adresse « progress/… » : on va à la page de Profil qui la remplace (avec le même repère). */
 export function vProgress() {
-  const sub = SUBS.some(([k]) => k === S.sub.progress) ? S.sub.progress : 'summary';
-  // Historique et frise ont rejoint le Journal (le détail d'une séance garde son adresse).
-  if ((sub === 'history' && !S.param) || sub === 'timeline') { S.jf = sub === 'history' ? 'session' : 'step'; setTimeout(() => go('progress', 'journal'), 0); return ''; }
-  if (sub === 'history') return h`${subHead('progSub', 'journal', 'Journal', '📋 Séance')}${vHistory()}`;
-  const views = { summary: vSummary, history: vHistory, journal: vJournal, analyses: vAnalyses, lab: vLab };
-  if (sub === 'summary') return h`<h1>Progrès</h1><p class="tiny muted pagehelp">Ce que tes séances ont changé : régularité, volume, records et ce qui progresse (ou pas).</p>${vSummary()}${progressGroups()}`;
-  // Tendances et Lab font partie de « Mon analyse ».
-  if (sub === 'analyses' || sub === 'lab') return h`${subHead('progSub', 'analyse', 'Mon analyse', sub === 'lab' ? '🧪 Lab' : '🔍 Tendances et diagnostics')}${views[sub]()}`;
-  const [ic, t] = SUB_INFO[sub];
-  if (['records', 'bilan', 'analyse', 'map', 'understand'].includes(sub)) {
-    const back = sub === 'map' || sub === 'understand' ? ['analyse', 'Mon analyse'] : ['summary', 'Progrès'];
-    return h`${subHead('progSub', back[0], back[1], `${ic} ${t}`)}${profilePart(sub)}${sub === 'bilan' ? medicalNote() : ''}`;
-  }
-  return h`${subHead('progSub', 'summary', 'Progrès', `${ic} ${t}`)}${views[sub]()}`;
+  const sub = SUBS.some(([k]) => k === S.sub.progress) ? S.sub.progress : 'summary', par = S.param;
+  if (sub === 'history' && !par) S.jf = 'session'; if (sub === 'timeline') S.jf = 'step';
+  S.sub.progress = 'summary'; setTimeout(() => go('profile', PROGRESS_TO_PROFILE[sub] || 'training', par || undefined), 0); return '';
 }
-ACT.progSub = (el) => { if (el.dataset.id === 'journal' && !el.dataset.keep) S.jf = S.jf || 'all'; return go('progress', el.dataset.id); };
+/** Pages de l'ancien Progrès, montrées dans Profil. sub : nom dans Profil (training, journal, history, analyses, lab, annee, perfs, bilan, analyse, map, understand). */
+export function progressPage(sub) {
+  const views = { history: vHistory, journal: vJournal, analyses: vAnalyses, lab: vLab, annee: vAnnee };
+  if (sub === 'history' && !S.param) { S.jf = 'session'; setTimeout(() => go('profile', 'journal'), 0); return ''; }
+  if (sub === 'history') return h`${subHead('profSub', 'journal', 'Journal', '📋 Séance')}${vHistory()}`;
+  if (sub === 'training') return h`${subHead('profSub', 'home', 'Profil', '🏋️ Mon entraînement')}<p class="tiny muted pagehelp">Ce que tes séances ont changé : régularité, volume, records et ce qui progresse (ou pas).</p>${vSummary()}${progressGroups()}`;
+  // Tendances et Lab font partie de « Mon analyse ».
+  if (sub === 'analyses' || sub === 'lab') return h`${subHead('profSub', 'analyse', 'Mon analyse', sub === 'lab' ? '🧪 Lab' : '🔍 Tendances et diagnostics')}${views[sub]()}`;
+  const key = sub === 'perfs' ? 'records' : sub, [ic, t] = SUB_INFO[key] || ['', ''];
+  if (['records', 'bilan', 'analyse', 'map', 'understand'].includes(key)) {
+    const back = key === 'map' || key === 'understand' ? ['analyse', 'Mon analyse'] : ['home', 'Profil'];
+    return h`${subHead('profSub', back[0], back[1], `${ic} ${t}`)}${profilePart(key)}${key === 'bilan' ? medicalNote() : ''}`;
+  }
+  return h`${subHead('profSub', 'training', 'Mon entraînement', `${ic} ${t}`)}${views[sub]()}`;
+}
+ACT.progSub = (el) => { if (el.dataset.id === 'journal' && !el.dataset.keep) S.jf = S.jf || 'all'; return go('profile', PROGRESS_TO_PROFILE[el.dataset.id] || el.dataset.id); };
 const pct = (x) => (x == null ? '—' : `${x > 0 ? '+' : ''}${x} %`);
 
 function vSummary() {
@@ -107,9 +118,9 @@ ACT.muscleDays = (el) => { S.muscleDays = Number(el.dataset.id); render(); };
 /* ═════════ Historique ═════════ */
 function vHistory() {
   if (S.param) { const e = S.history.find((x) => x.id === S.param); if (e) return vEntry(e); }
-  S.jf = 'session'; setTimeout(() => go('progress', 'journal'), 0); return '';
+  S.jf = 'session'; setTimeout(() => go('profile', 'journal'), 0); return '';
 }
-ACT.histOpen = (el) => go('progress', 'history', el.dataset.id);
+ACT.histOpen = (el) => go('profile', 'history', el.dataset.id);
 const FEEL_E = Object.fromEntries(FEELS.map(([v, e]) => [v, e]));
 ACT.histRedo = async(el) => { const e = S.history.find((x) => x.id === el.dataset.id); if (!e) return; if(isExternal(e)) return ACT.cpResume(); if(e.data?.quickLog && !e.data.exercises?.length){const {openWizard}=await import('./views-climbplan.js');openWizard({sport:e.data.activity,minutes:e.durationSeconds ? e.durationSeconds/60 : S.settings.defaultMinutes,envId:e.data.context?.env || ''});return;}startPlayer(sessionFromHistory(e, e.sessionId ? getSeance(e.sessionId) : null)); };
 function vEntry(e) {
@@ -121,8 +132,8 @@ function vEntry(e) {
       ${d.agenda?.planned ? h`<p class="tiny muted">Prévu : ${d.agenda.planned.title} · ${d.agenda.planned.date}${d.agenda.planned.time?' · '+d.agenda.planned.time:''}</p>`:''}
       ${d.context?.envName ? h`<p class="small">Lieu : ${d.context.envName}</p>` : ''}${d.aborted ? h`<p class="small warn-t">Séance interrompue avant la fin.</p>` : ''}
       ${q.felt?.length ? h`<p class="small">Muscles sentis : ${q.felt.map((m) => MUSCLES[m]?.label || m).join(', ')}</p>` : ''}${q.hardest ? h`<p class="small">Plus difficile : ${q.hardest}</p>` : ''}${q.easiest ? h`<p class="small">Plus facile : ${q.easiest}</p>` : ''}
-      ${d.rpe ? h`<p class="small">Ressenti : ${d.rpe}/5</p>` : ''}${d.note ? h`<p class="small">📝 ${d.note}</p>` : ''}${(q.answers || []).map((a) => h`<p class="small">${a.q} : ${a.a}</p>`)}${(d.swaps || []).length ? h`<p class="small">Remplacements : ${d.swaps.map((s) => `${s.from} → ${s.to}`).join(', ')}</p>` : ''}</div>
-    <div class="card">${(d.exercises || []).map((x) => h`<div class="item"><div class="grow"><b>${x.name}</b><div class="tiny muted">${(x.sets || []).map((s) => (s.seconds ? fmtDur(s.seconds) : `${s.reps}${s.load ? ' × ' + fmtLoad(s.load, S.settings) : ''}`) + (s.feel ? ' ' + (FEEL_E[s.feel] || '') : '')).join(' · ')}</div>${x.note ? h`<div class="tiny">📝 ${x.note}</div>` : ''}</div></div>`)}</div>
+      ${d.rpe ? h`<p class="small">Ressenti : ${d.rpe}/5</p>` : ''}${d.note ? h`<p class="small">📝 <span class="ecrit">${d.note}</span></p>` : ''}${(q.answers || []).map((a) => h`<p class="small">${a.q} : ${a.a}</p>`)}${(d.swaps || []).length ? h`<p class="small">Remplacements : ${d.swaps.map((s) => `${s.from} → ${s.to}`).join(', ')}</p>` : ''}</div>
+    <div class="card">${(d.exercises || []).map((x) => h`<div class="item"><div class="grow"><b>${x.name}</b><div class="tiny muted">${(x.sets || []).map((s) => (s.seconds ? fmtDur(s.seconds) : `${s.reps}${s.load ? ' × ' + fmtLoad(s.load, S.settings) : ''}`) + (s.feel ? ' ' + (FEEL_E[s.feel] || '') : '')).join(' · ')}</div>${x.note ? h`<div class="tiny">📝 <span class="ecrit">${x.note}</span></div>` : ''}</div></div>`)}</div>
     ${mediaCard(e)}
     <div class="row wrapf"><button class="btn pri" data-act="histRedo" data-id="${e.id}">${isExternal(e)?'Préparer une séance similaire':d.quickLog && !d.exercises?.length?'Préparer une séance similaire':'🔁 Refaire cette séance'}</button><button class="btn" data-act="histEdit" data-id="${e.id}">✎ Ressenti / note</button><button class="btn danger" data-act="histDel" data-id="${e.id}">🗑 Supprimer</button></div>`;
 }
@@ -130,8 +141,8 @@ function vEntry(e) {
 function mediaCard(e) {
   const list = itemsOf('media').filter((m) => m.ref === e.id);
   return h`<div class="card"><h3>📷 Photos, vidéos et notes</h3>${list.length ? list.map((m) => { const ph = m.hasPhoto ? item('photo', m.id) : null;
-      return h`<div class="item"><div class="grow">${ph?.data ? h`<img src="${ph.data}" alt="${m.note || 'Photo de la séance'}" class="mthumb">` : ''}<b class="small">${m.note || { photo: 'Photo', video: 'Vidéo', capture: 'Capture', note: 'Note' }[m.kind]}</b>${m.url && /^https:\/\//.test(m.url) ? h` <a class="small acc-t" href="${m.url}" target="_blank" rel="noopener noreferrer">Ouvrir la vidéo</a>` : ''}</div><button class="btn sm ic danger" data-act="mediaDel" data-id="${m.id}" aria-label="Retirer">✕</button></div>`; }) : h`<p class="small muted">Rien pour l’instant.</p>`}
-    <div class="row wrapf"><label class="btn sm filebtn">📷 Photo / capture<input type="file" accept="image/*" data-change="mediaPhoto" data-id="${e.id}" class="hidden"></label><button class="btn sm" data-act="mediaLink" data-id="${e.id}">🎬 Lien vidéo</button><button class="btn sm" data-act="mediaNote" data-id="${e.id}">📝 Note</button></div>
+      return h`<div class="item"><div class="grow">${ph?.data ? h`<img src="${ph.data}" alt="${m.note || 'Photo de la séance'}" class="mthumb">` : ''}<b class="small${m.note ? ' ecrit' : ''}">${m.note || { photo: 'Photo', video: 'Vidéo', capture: 'Capture', note: 'Note' }[m.kind]}</b>${m.url && /^https:\/\//.test(m.url) ? h` <a class="small acc-t" href="${m.url}" target="_blank" rel="noopener noreferrer">Ouvrir la vidéo</a>` : ''}</div><button class="btn sm ic danger" data-act="mediaDel" data-id="${m.id}" aria-label="Retirer">✕</button></div>`; }) : h`<p class="small muted">Rien pour l’instant.</p>`}
+    <div class="row wrapf"><label class="btn sm filebtn">📷 Photo / capture<input type="file" accept="image/*" data-change="mediaPhoto" data-id="${e.id}" class="hidden"></label>${boutonCadre('mediaPhoto', e.id)}<button class="btn sm" data-act="mediaLink" data-id="${e.id}">🎬 Lien vidéo</button><button class="btn sm" data-act="mediaNote" data-id="${e.id}">📝 Note</button></div>
     <p class="tiny muted">Visible seulement par toi. Les vidéos ne sont pas stockées : garde un lien (https).</p></div>`;
 }
 const mediaBase = (ref) => { const e = S.history.find((x) => x.id === ref); return { ref, refType: 'history', activity: e?.data?.activity || e?.data?.context?.phases?.[0]?.activity || '', date: Date.now() }; };
@@ -142,10 +153,10 @@ ACT.mediaDel = async (el) => { if (!(await ask('Retirer cet élément ?', { dang
 ACT.mediaView = (el) => { const ph = item('photo', el.dataset.id), m = item('media', el.dataset.id); if (ph?.data) openSheet(h`<img src="${ph.data}" alt="${m?.note || 'Photo'}" style="width:100%;border-radius:12px"><button class="btn" data-act="closeSheet">Fermer</button>`); };
 ACT.histEdit = (el) => { const e = S.history.find((x) => x.id === el.dataset.id); if (!e) return; openSheet(h`<h2 style="margin:0">Modifier</h2><form data-submit="histSave" class="stack"><input type="hidden" name="id" value="${e.id}"><label>Ressenti (1–5)<select name="rpe"><option value="0">—</option>${[1, 2, 3, 4, 5].map((v) => h`<option ${e.data?.rpe === v ? 'selected' : ''}>${v}</option>`)}</select></label><label>Note<textarea name="note" maxlength="600">${e.data?.note || ''}</textarea></label><button class="btn pri" type="submit">Enregistrer</button></form>`); };
 SUBMIT.histSave = (f) => { const d = Object.fromEntries(new FormData(f)), e = S.history.find((x) => x.id === d.id); if (!e) return; updateHistory({ ...e, data: { ...e.data, rpe: Number(d.rpe) || 0, note: d.note } }); closeSheet(); toast('Enregistré'); render(); };
-ACT.histDel = async (el) => { if (!(await ask('Supprimer cette séance de l’historique ?', { ok: 'Supprimer', danger: true }))) return; deleteHistory(el.dataset.id); go('progress', 'history'); };
+ACT.histDel = async (el) => { if (!(await ask('Supprimer cette séance de l’historique ?', { ok: 'Supprimer', danger: true }))) return; deleteHistory(el.dataset.id); go('profile', 'history'); };
 
 /* ═════════ Records ═════════ */
-/** Records des séances (dans Progrès › Records et mesures). */
+/** Records des séances (dans Profil et progrès › Records et mesures). */
 export function recordsCards() {
   const c = ctx(), r = records(c);
   const names = new Map(); for (const hh of c.history) for (const e of hh.data?.exercises || []) names.set(exKey(e.name), e.name);
@@ -169,7 +180,7 @@ function vJournal() {
     <div class="row"><button class="btn sm" data-act="newChoose">＋ Créer une séance</button></div>
     ${c.future.length ? h`<div class="card flat warn-b small">${c.future.length} séance(s) datée(s) dans le futur ne sont pas comptées comme réalisées (horloge ou import erroné).</div>` : ''}
     <div class="chips">${JF.map(([k, l]) => chip(f === k, l, `data-act="jFilter" data-id="${k}"`))}</div>
-    ${list.length ? list.slice(0, max).map((e) => { const inner = h`<span class="ico sm">${e.icon}</span><div class="grow"><div class="row between wrapf"><b>${e.title}</b><span class="tiny muted">${e.kind === 'step' ? fmtDay(e.t) : fmtDateTime(e.t)}</span></div>${e.text ? h`<div class="small">${e.text}</div>` : ''}${e.note ? h`<div class="small muted">« ${e.note} »</div>` : ''}${e.more?.length ? h`<div class="tiny muted">${e.more.join(' · ')}</div>` : ''}</div>`;
+    ${list.length ? list.slice(0, max).map((e) => { const inner = h`<span class="ico sm">${e.icon}</span><div class="grow"><div class="row between wrapf"><b>${e.title}</b><span class="tiny muted">${e.kind === 'step' ? fmtDay(e.t) : fmtDateTime(e.t)}</span></div>${e.text ? h`<div class="small${e.kind === 'note' ? ' ecrit' : ''}">${e.text}</div>` : ''}${e.note ? h`<div class="small muted ecrit">« ${e.note} »</div>` : ''}${e.more?.length ? h`<div class="tiny muted">${e.more.join(' · ')}</div>` : ''}</div>`;
         if (e.kind === 'media') return h`<div class="card journal media row">${inner}${e.media.hasPhoto ? h`<button class="btn sm" data-act="mediaView" data-id="${e.media.id}">Voir</button>` : ''}${e.media.url && /^https:\/\//.test(e.media.url) ? h`<a class="btn sm" href="${e.media.url}" target="_blank" rel="noopener noreferrer">Ouvrir</a>` : ''}${e.id ? h`<button class="btn sm ghost" data-act="histOpen" data-id="${e.id}">Séance</button>` : ''}</div>`;
         if (e.kind === 'note' && e.noteId) return h`<div class="card journal note row">${inner}<button class="btn sm ghost" data-act="jnoteEdit" data-id="${e.noteId}" aria-label="Modifier la note">✎</button></div>`;
         // Mesure ou bloc / voie : un toucher pour corriger (valeur, date, cotation…) ou supprimer.

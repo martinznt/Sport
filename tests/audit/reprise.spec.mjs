@@ -18,7 +18,7 @@ async function timer(p, format) {
   await go(p, 'home/dash', '#main [data-act=timerOpen]'); await p.locator('#main [data-act=timerOpen]').first().click(); await p.click('#sheet [data-act=timerFmt][data-id=' + format + ']');
 }
 async function addPhotos(p, n = 2) {
-  await go(p, 'progress/summary', '[data-act=photosOpen]'); await p.click('[data-act=photosOpen]');
+  await go(p, 'profile/training', '[data-act=photosOpen]'); await p.click('[data-act=photosOpen]');
   for (let i = 0; i < n; i++) { await p.locator('#sheet input[data-change=photoAdd]').setInputFiles(path.join(ROOT, 'public/icon-192.png')); await expect(p.locator('#sheet [data-act=photoPick]')).toHaveCount(i + 1); }
   return p.evaluate(async () => { const { S, idb } = await import('/state.js'); return { uid: S.user.id, photos: await idb.get('photos:' + S.user.id) }; });
 }
@@ -40,7 +40,7 @@ async function plan(p, date) {
 }
 
 test('A01 navigation principale, retour, rechargement et tactile', async ({ page, hasTouch, audit }) => {
-  for (const id of ['library', 'progress', 'profile', 'settings', 'home']) {
+  for (const id of ['library', 'profile', 'settings', 'home']) {
     // 8.61.0 : Paramètres = bouton ⚙ de l'en-tête (même action que les onglets).
     const b = page.locator('[data-act=tab][data-id=' + id + ']').first(); if (hasTouch) await b.tap(); else await b.click();
     await expect.poll(() => page.evaluate(async () => (await import('/state.js')).S.tab)).toBe(id); await noOverflow(page);
@@ -217,7 +217,7 @@ test('A33 mardi et vendredi : bilan voie et bloc, édition sans doublon, statist
   await openDay(page, d.tuesday); await page.click('[data-act=quickLog][data-id]'); await page.fill('[name=minutes-0]', '90'); await page.selectOption('[name=rpe-0]', '3'); await page.getByText('＋ Ajouter autre chose avant / après', { exact: true }).click(); await page.fill('[name=minutes-1]', '20'); await page.click('[data-submit=quickSave] button[type=submit]'); await synced(page);
   await page.reload(); await loaded(page); await openDay(page, d.tuesday); await page.click('[data-act=quickLog][data-id]'); await expect(page.locator('[name=minutes-0]')).toHaveValue('90'); await expect(page.locator('[name=minutes-1]')).toHaveValue('20'); await page.click('[data-submit=quickSave] button[type=submit]'); await synced(page);
   const history = await page.evaluate(async () => (await import('/state.js')).S.history); expect(history).toHaveLength(2); expect(history.reduce((s, h) => s + h.durationSeconds, 0)).toBe(6600); expect(history.find((h) => h.data.activity === 'climbing_boulder').data.quickLog.order).toBe('before');
-  await go(page, 'progress/summary'); await expect(page.locator('#main')).not.toContainText('NaN'); await noOverflow(page);
+  await go(page, 'profile/training'); await expect(page.locator('#main')).not.toContainText('NaN'); await noOverflow(page);
 });
 test('A34 récurrence : modifier une occurrence puis les suivantes garde les autres', async ({ page }) => {
   const d = await calendarDates(page); await plan(page, d.tuesday); await openDay(page, d.nextTuesday); await page.click('[data-act=agendaEdit]'); await page.fill('[name=place]', 'Lieu exceptionnel'); await page.click('[data-submit=agendaEditSave] button[type=submit]'); await synced(page); await page.reload(); await loaded(page);
@@ -243,7 +243,7 @@ test('A38 Organiser : éditeur, aperçu, enregistrement et persistance sur cinq 
   // Le bouton ✏️ « Organiser » en haut des pages n'est plus montré d'office : on l'active dans Affichage › Organiser mes écrans.
   await go(page, 'settings/dLayout', 'input[name=showLayEdit]'); await page.check('input[name=showLayEdit]');
   await expect.poll(() => page.evaluate(async () => !!(await import('/state.js')).S.settings.showLayEdit)).toBe(true);
-  for (const route of ['home/dash', 'library/seances', 'profile/perfs', 'progress/journal', 'settings/notifs']) {
+  for (const route of ['home/dash', 'library/seances', 'profile/perfs', 'profile/journal', 'settings/notifs']) {
     await go(page, route, '[data-act=layEdit]'); await page.click('[data-act=layEdit]'); await expect(page.locator('[data-act=layPreview]')).toBeVisible(); await page.locator('[data-act=layAs][data-v=off]').first().click(); await page.click('[data-act=layPreview]'); await expect(page.locator('[data-act=layBack]')).toBeVisible(); await page.click('[data-act=laySave]'); await confirm(page); await synced(page); await expect(page.locator('[data-act=layBack]')).toHaveCount(0); await page.reload(); await loaded(page); await noOverflow(page);
   }
   expect(await page.evaluate(async () => (await import('/state.js')).itemsOf('config').filter((x) => x.id === 'layout').length)).toBe(1);

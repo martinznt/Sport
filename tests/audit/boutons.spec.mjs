@@ -7,10 +7,9 @@
 // « suppression sans confirmation » sont listés pour être examinés un par un (pièce jointe explorateur.json).
 import { test, expect, loaded, synced, seedRealistic, setInterface } from './fixtures.mjs';
 import { CANDIDATES, explorer } from './explorer.mjs';
-import { MEMBER_ROUTES, ADMIN_ROUTES } from './routes.mjs';
+import { MEMBER_ROUTES, ADMIN_ROUTES, GROUPES } from './routes.mjs';
 
-const GROUPS = { accueil: 'home/', bibliotheque: 'library/', profil: 'profile/', progres: 'progress/', parametres: 'settings/' };
-const plans = [...Object.entries(GROUPS).map(([name, prefix]) => ({ name: `membre — ${name}`, role: 'membre', routes: MEMBER_ROUTES.filter((r) => r.startsWith(prefix) && !/inexistant/.test(r)) })),
+const plans = [...Object.entries(GROUPES).map(([name, dedans]) => ({ name: `membre — ${name}`, role: 'membre', routes: MEMBER_ROUTES.filter((r) => dedans(r) && !/inexistant/.test(r)) })),
   { name: 'administration', role: 'admin', routes: ADMIN_ROUTES.filter((r) => !/inexistant/.test(r)) }];
 
 for (const plan of plans) {

@@ -45,6 +45,8 @@ export const test = base.extend({
   audit: [async ({ page, context, envExtra }, use, testInfo) => {
     const env = makeEnv(envExtra), users = await makeAccounts(env, ['AuditAlice', 'AuditBob']);
     const srv = await startServer(env), hits = [];
+    // Si un essai échoue sur une page qui n'arrive pas : ce que le serveur a reçu en dernier, et ce qu'il n'a pas encore rendu.
+    const recues = [], enCours = new Set(); srv.server.prependListener('request', (q, r) => { const x = `${q.method} ${q.url}`; recues.push(x); enCours.add(r); r.nom = x; r.on('close', () => enCours.delete(r)); });
     const events = { console: [], pageerrors: [], failedRequests: [], httpErrors: [] };
     page.on('console', (m) => { if (m.type() === 'error') events.console.push(m.text().slice(0, 300)); });
     page.on('pageerror', (e) => events.pageerrors.push(String(e.message).slice(0, 300)));
@@ -74,6 +76,7 @@ export const test = base.extend({
     await audit.loginAs('AuditAlice');
     try { await use(audit); }
     finally {
+      if (testInfo.status !== testInfo.expectedStatus) console.log(`[serveur] ${testInfo.title.slice(0, 60)} — dernières demandes : ${recues.slice(-8).join(' ; ')} — pas rendues : ${[...enCours].map((r) => r.nom).join(' ; ') || 'aucune'}`);
       await testInfo.attach('evenements-navigateur.json', { body: JSON.stringify(events, null, 2), contentType: 'application/json' });
       try { fs.mkdirSync(COVERAGE_DIR, { recursive: true }); fs.writeFileSync(path.join(COVERAGE_DIR, `${testInfo.testId}-${testInfo.project.name}-${testInfo.retry}.json`), JSON.stringify({ test: testInfo.title, project: testInfo.project.name, hits })); } catch { /* couverture facultative */ }
       srv.server.closeAllConnections(); await new Promise((r) => srv.server.close(r));
@@ -230,6 +233,15 @@ export async function pageAnomalies(p) {
       // 8.61.0 : le sommaire collant des pages d'administration (nav.adm-toc, position sticky sur grand écran) est une
       // barre fixe du même genre : seulement quand il est vraiment collant (sinon un recouvrement reste un défaut).
       { const toc = top.closest('nav.adm-toc'); if (toc && ['sticky', 'fixed'].includes(getComputedStyle(toc).position)) continue; }
+      // 25/12 : les boutons « Retour / Suivant » du questionnaire restent collés en bas de l'écran. On ne les écarte pas
+      // d'office : on fait défiler jusqu'au choix, qui doit alors être vraiment libre (sinon c'est un défaut).
+      { const nav = top.closest('.setup-nav');
+        if (nav && getComputedStyle(nav).position === 'sticky') {
+          const sy = scrollY; el.scrollIntoView({ block: 'center', behavior: 'instant' });
+          const b = el.getBoundingClientRect(), t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+          const libre = !!t && (el === t || el.contains(t)); scrollTo({ top: sy, behavior: 'instant' });
+          if (libre) continue;
+        } }
       out.push(`recouvert : ${el.tagName.toLowerCase()}[${el.dataset.act || el.name || el.innerText.trim().slice(0, 25)}] sous ${top.tagName.toLowerCase()}${top.id ? '#' + top.id : ''}.${String(top.className || '').split(' ')[0]}`);
     }
     for (const m of text.matchAll(/undefined|\bNaN\b|\[object Object\]|Invalid Date|null null/g)) out.push(`texte cassé : « ${text.slice(Math.max(0, m.index - 30), m.index + 25).replace(/\s+/g, ' ')} »`);

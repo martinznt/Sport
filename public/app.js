@@ -4,6 +4,7 @@
 import { helpLevel } from './helplevel.js';
 import { setAccess, siteOff, pageOff, syncAccessStyle, guardActions, vClosed, vSiteClosed } from './access.js';
 import { paintAdds } from './views-adds.js';
+import { poserBlocs, suivreCompte } from './ma-facon.js';
 import { adminBar, siteDefaults, syncSiteView } from './editsite.js';
 import { canUpdateNow } from './update-gate.js';
 import { returnBar, hintsBar } from './nav.js';
@@ -29,6 +30,7 @@ import { vProgress } from './views-progress.js';
 import { vLibrary, blocksOf } from './views-library.js';
 import { vProfile } from './views-profile.js';
 import { vSettings, APPEAR_KEYS } from './views-settings.js';
+import { cleanAppearance } from './appeardef.js';
 import { syncAppIcon } from './app-icons.js';
 import { onVisible, bigTap, startPlayer } from './player.js';
 import { onTimerVisible } from './timer.js';
@@ -52,8 +54,8 @@ addEventListener('unhandledrejection', (e) => { window.__seaErrs = [...window.__
 import { setLang } from './i18n.js';
 
 import { advancedUI } from './views-experience.js';
-// Barre du bas à 4 onglets, Paramètres en haut à droite avec le compte, « ? » Nouveautés et aide en haut à gauche (comme le Livre de recettes).
-const TABS = [['home', '🏠', 'Accueil'], ['library', '📚', 'Séances'], ['progress', '📈', 'Progrès'], ['profile', '👤', 'Profil']];
+// Barre du bas à 3 onglets, Paramètres en haut à droite avec le compte, « ? » Nouveautés et aide en haut à gauche (comme le Livre de recettes).
+const TABS = [['home', '🏠', 'Accueil'], ['library', '📚', 'Séances'], ['profile', '👤', 'Profil et progrès']];
 /** 11/12 soir : la barre du bas telle que réglée par les administrateurs (Administration › Modifier le site › Barre du bas). */
 export function tabsShown(cfg = globalTabs()) {
   if (!cfg) return TABS.map(([id, ic, label]) => [id, ic, label, false]);
@@ -77,19 +79,21 @@ let lastRoute = '', backTo = null;
 /** 8.35 : lien d'un rappel « C'est l'heure de tes étirements » (#/play/<séance>) : la séance s'ouvre et se lance (les
  * séances de ce compte seulement ; sinon on le dit). */
 function playLink() {
-  const m = (location.hash || '').match(/^#\/play\/([\w-]{1,64})$/); if (!m || !S.user || !S.loaded) return;
+  const m = (location.hash || '').match(/^#\/play\/([\w-]{1,64})(?:\/([\w-]{1,64})\/(\d{4}-\d{2}-\d{2}))?$/); if (!m || !S.user || !S.loaded) return;
+  if (m[1] === 'reprendre') { history.replaceState(null, '', location.pathname + location.search + '#/home/dash'); parseHash(); setTimeout(() => ACT.pResume?.(), 0); return; }
   const s = S.seances.items.find((x) => x.id === m[1] && !x.deleted);
   history.replaceState(null, '', location.pathname + location.search + (s ? `#/library/seance/${s.id}` : '#/home/cal')); parseHash();
-  if (s && !S.player) setTimeout(() => startPlayer(s), 0); else if (!s) setTimeout(() => toast('Cette séance n’existe plus sur ce compte.', 4000), 0);
+  if (s && !S.player) setTimeout(() => startPlayer(s, m[2] ? { eventId: m[2], eventDate: m[3] } : {}), 0); else if (!s) setTimeout(() => toast('Cette séance n’existe plus sur ce compte.', 4000), 0);
 }
 function doRender() {
-  playLink();
+  suivreCompte(); playLink();
   const app = $('#app');
   // Même page redessinée (un choix, une case cochée…) : rubriques ouvertes et position gardées, jamais de remontée.
   // Autre page : on arrive en haut ; en revenant sur la page qu'on vient de quitter (liste → détail → liste), on retrouve
   // l'endroit où l'on était.
   const route = S.user && S.loaded ? `${S.tab}/${S.sub[S.tab] || ''}/${S.param || ''}` : '', same = !!route && route === lastRoute;
   const keep = same ? { y: window.scrollY } : backTo && route && backTo.route === route && Date.now() - backTo.at < 120000 ? { y: backTo.y } : null;
+  const bandes = same ? [...document.querySelectorAll('#main [data-scroll-x]')].map((e) => e.scrollLeft) : []; // un bandeau qu'on a fait défiler ne revient pas au début
   if (route && !same && lastRoute) backTo = { route: lastRoute, y: window.scrollY, at: Date.now() };
   const pub = (location.hash || '').match(/^#\/profile\/public\/([^/]+)$/);
   const pl = pendingLink();
@@ -115,11 +119,13 @@ function doRender() {
   app.innerHTML = h`<header class="top"><div class="wrap row between">${adminBar()}<button class="ti help-top" data-act="setSub" data-id="news" aria-label="Nouveautés et aide" title="Nouveautés et aide">?</button><span class="brand"><img src="/icon-192.png" alt="" width="26" height="26"><span class="bt"> Séances <em>entraînement</em></span></span><span class="grow"></span>${topIcons(S.tab)}${syncBadge()}<nav class="acctnav" aria-label="Compte et paramètres"><button class="ti acct-top ${S.tab === 'settings' ? 'on' : ''}" data-act="tab" data-id="settings" aria-label="Paramètres" title="Paramètres et mon compte"><span class="acct-name" aria-hidden="true">${S.user?.guest ? 'Invité' : S.user?.username || ''}</span><span aria-hidden="true">⚙</span></button></nav></div></header>
     <main class="wrap" id="main">${demoBar()}<div id="site-banner">${bannerBar()}</div>${layoutEditing() ? '' : h`${returnBar()}${advancedUI() ? hintsBar() : ''}${S.tab === 'home' && S.sub.home === 'setup' ? '' : pageTourBar()}`}${layoutPreviewBar()}${body}</main>
     <nav class="tabs" aria-label="Navigation principale">${tabsShown().map(([id, ic, label, custom]) => h`<button data-act="tab" data-id="${id}" class="${S.tab === id ? 'on' : ''}" aria-current="${S.tab === id ? 'page' : 'false'}"><span class="ico">${custom ? h`<span aria-hidden="true">${ic}</span>` : icon(id, ic)}</span><span class="lbl">${label}</span></button>`)}</nav>`.s;
+  poserBlocs();
   paintAdds($('#main'));
   linkPaths($('#main'));
   const moved = route && !same;
   lastRoute = route;
   restoreUserDetails($('#main'));
+  if (bandes.some(Boolean)) { const l = document.querySelectorAll('#main [data-scroll-x]'); if (l.length === bandes.length) l.forEach((e, i) => { e.scrollLeft = bandes[i]; }); }
   if (keep) { if (Math.abs(window.scrollY - keep.y) > 1) window.scrollTo(0, keep.y); }
   else if (moved) window.scrollTo(0, 0);
 }
@@ -229,6 +235,16 @@ async function transferGuest(user) {
   writePending(); await persistNow(); await moveLocal('guest', user.id); await clearLocal('guest');
   S.upgradeGuest = false;
 }
+/** SP2 : un compte tout neuf reçoit l'apparence choisie par les administrateurs, une seule fois ; il peut ensuite tout changer. */
+async function applySiteAppearance(user) {
+  try {
+    const { loadGlobal } = await import('./content.js'), { globalItems } = await import('./global.js'); await loadGlobal().catch(() => {});
+    const ap = cleanAppearance((globalItems().find((g) => g.kind === 'defaults' && g.id === 'settings' && !g.hidden)?.data || {}).appearance);
+    if (!Object.keys(ap).length) return;
+    const a = { ...window.__sea.DEFAULTS, ...ap, _t: 1, _owner: user.id }; window.__sea.save(a);
+    putItem('config', 'appearance', APPEAR_KEYS.reduce((o, k) => ({ ...o, [k]: String(a[k] ?? '') }), {}));
+  } catch { /* l'apparence par défaut de l'app reste */ }
+}
 async function enter(user, fresh) {
   S.user = user; S.expiredShown = false; S.prefill = ''; S.loaded = false;
   if (user.blocks) setAccess(user.id, user.blocks);
@@ -236,6 +252,7 @@ async function enter(user, fresh) {
   if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
   render();
   await loadLocal();
+  if (fresh) await applySiteAppearance(user);
   parseHash();
   if (fresh || !location.hash) go('home', 'dash'); else render();
   syncAll();

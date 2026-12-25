@@ -3,12 +3,15 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Client, makeEnv, ok, done } from './helpers.mjs';
-import { BASE_PLAN, PLAN_ETATS, sanitizeOverlay, emptyOverlay, buildNodes, diffPlan, layoutNodes, newPlanId, planToMarkdown, PARCOURS, OVERLAY_LIMITS } from '../public/site-plan.js';
+import { MEMBER_ROUTES, ADMIN_ROUTES } from './audit/routes.mjs';
+import { cleanAdds } from '../public/site-adds.js';
+import { sanitizeComments } from '../public/site-comments.js';
+import { REMPLACE, BASE_PLAN, PLAN_ETATS, sanitizeOverlay, emptyOverlay, buildNodes, diffPlan, layoutNodes, newPlanId, planToMarkdown, PARCOURS, OVERLAY_LIMITS } from '../public/site-plan.js';
 
 await ok('le plan de base : identifiants uniques, adresses du site, rubriques attendues', () => {
   const nodes = buildNodes(null);
   assert.equal(new Set(nodes.map((n) => n.id)).size, nodes.length, 'identifiants uniques');
-  assert.deepEqual(BASE_PLAN.rubriques.map((r) => r.titre), ['Accueil', 'Séances', 'Progrès', 'Profil', 'Paramètres', 'Administration']);
+  assert.deepEqual(BASE_PLAN.rubriques.map((r) => r.titre), ['Accueil', 'Séances', 'Mon entraînement (dans Profil et progrès)', 'Profil et progrès', 'Paramètres', 'Administration']);
   for (const p of BASE_PLAN.rubriques.flatMap((r) => r.pages)) { if (p.route) assert.match(p.route, /^#\/(home|library|progress|profile|settings)\/\w+$/, p.id); else assert.ok(['seance', 'player'].includes(p.key), `${p.id} sans adresse : fiche d’une séance ou séance en cours seulement`); }
   assert.ok(nodes.every((n) => n.etat === 'actuel'), 'tout est « Site actuel » au départ');
   assert.equal(PLAN_ETATS.length, 5);
@@ -16,10 +19,26 @@ await ok('le plan de base : identifiants uniques, adresses du site, rubriques at
 await ok('chaque page du plan existe vraiment dans le code (rubrique de Paramètres, Profil, Progrès)', () => {
   const settings = readFileSync(new URL('../public/views-settings.js', import.meta.url), 'utf8');
   for (const p of BASE_PLAN.rubriques.find((r) => r.titre === 'Paramètres').pages.filter((x) => x.route)) { const k = p.route.split('/')[2]; assert.ok(new RegExp(`\\['${k}'`).test(settings), `Paramètres › ${k}`); }
-  const prog = readFileSync(new URL('../public/views-progress.js', import.meta.url), 'utf8');
-  for (const p of BASE_PLAN.rubriques.find((r) => r.titre === 'Progrès').pages) assert.ok(prog.includes(`['${p.route.split('/')[2]}'`), p.route);
   const prof = readFileSync(new URL('../public/views-profile.js', import.meta.url), 'utf8');
-  for (const p of BASE_PLAN.rubriques.find((r) => r.titre === 'Profil').pages) assert.ok(prof.includes(`['${p.route.split('/')[2]}'`), p.route);
+  for (const p of BASE_PLAN.rubriques.filter((r) => /Profil et progrès/.test(r.titre)).flatMap((r) => r.pages)) assert.ok(prof.includes(`['${p.route.split('/')[2]}'`), p.route);
+});
+await ok('S23 : chaque page une seule fois ; les numéros ne changent pas ; ce qui était noté sur l’ancien Progrès suit la page', () => {
+  const pages = BASE_PLAN.rubriques.flatMap((r) => r.pages), routes = pages.map((p) => p.route).filter(Boolean);
+  assert.equal(new Set(routes).size, routes.length, 'une page = une ligne'); assert.ok(!routes.some((r) => r.startsWith('#/progress/')), 'plus d’adresse de l’ancien onglet');
+  assert.equal(pages.find((p) => p.id === 'P-17').route, '#/profile/training'); assert.equal(pages.find((p) => p.id === 'P-01').route, '#/home/dash');
+  const [vieux, garde] = Object.entries(REMPLACE).find(([, v]) => pages.find((p) => p.id === v).route === '#/profile/bilan');
+  const o = sanitizeOverlay({ added: [{ id: 'N-aaaa11', kind: 'fonction', parent: vieux, titre: 'Idée' }], notes: { [vieux]: 'ancienne note', [garde]: 'note gardée' }, etat: { [vieux]: 'valide' }, titres: { [vieux]: 'Mon bilan à moi' }, moved: { 'P-05': vieux } });
+  assert.equal(o.added[0].parent, garde); assert.equal(o.notes[garde], 'note gardée\nancienne note'); assert.equal(o.etat[garde], 'valide'); assert.equal(o.titres[garde], 'Mon bilan à moi'); assert.equal(o.moved['P-05'], garde); assert.equal(o.notes[vieux], undefined);
+  assert.deepEqual(sanitizeOverlay(o), o, 'relire ne change plus rien');
+});
+await ok('S23 : boutons, éléments posés, rangements et commentaires de l’ancien Progrès sont sur la page d’aujourd’hui', () => {
+  const a = cleanAdds({ buttons: [{ id: 'b-aaaa1', label: 'Mon lien', to: '#/library/home', page: '#/progress/records', where: 'bas' }], items: [{ id: 'i-bbbb2', kind: 'texte', body: 'Une astuce', page: '#/progress/summary' }] });
+  assert.equal(a.buttons[0].page, '#/profile/perfs'); assert.equal(a.items[0].page, '#/profile/training');
+  assert.equal(sanitizeComments({ list: [{ id: 'c-abcd1', page: '#/progress/journal', note: 'À revoir' }] }).list[0].page, '#/profile/journal');
+});
+await ok('l’audit visite toutes les pages du plan (aucune page nouvelle oubliée)', () => {
+  const vues = new Set([...MEMBER_ROUTES, ...ADMIN_ROUTES]), oubli = BASE_PLAN.rubriques.flatMap((r) => r.pages).map((p) => p.route?.slice(2)).filter((r) => r && !vues.has(r));
+  assert.deepEqual(oubli, []);
 });
 await ok('les parcours ne citent que des pages qui existent', () => {
   const ids = new Set(buildNodes(null).map((n) => n.id));

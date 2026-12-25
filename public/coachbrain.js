@@ -201,7 +201,7 @@ export function forecast(ctx, metricId, { target = null, deadline = null } = {},
 /* ───────── Prévention : zones, douleurs, reprise ───────── */
 export const ZONE_LABEL = { fingers: 'doigts', shoulders: 'épaules', elbows: 'coudes', wrists: 'poignets', back: 'dos', knees: 'genoux', ankles: 'chevilles', hips: 'hanches', neck: 'nuque', other: 'autre zone' };
 export const ZONE_EMOJI = { fingers: '✋', shoulders: '🦾', elbows: '💪', wrists: '🤚', back: '🔙', knees: '🦵', ankles: '🦶', hips: '🍑', neck: '🧣', other: '📍' };
-const ZONE_OF = (e) => { const lib = byId(e.libId) || {}; const z = []; if (lib.risk === 'finger' || lib.group === 'doigts') z.push('fingers'); if (lib.risk === 'shoulder' || lib.group === 'pousser' || lib.group === 'epaules') z.push('shoulders'); if (['legs', 'plyo', 'run'].includes(lib.kind)) z.push('knees'); return z; };
+export const ZONE_OF = (e) => { const lib = byId(e.libId) || {}; const z = []; if (lib.risk === 'finger' || lib.group === 'doigts') z.push('fingers'); if (lib.risk === 'shoulder' || lib.group === 'pousser' || lib.group === 'epaules') z.push('shoulders'); if (['legs', 'plyo', 'run'].includes(lib.kind)) z.push('knees'); return z; };
 /** Charge par zone : séries des 7 derniers jours comparées à la moyenne des 4 semaines précédentes. */
 export function zoneLoad(ctx, now = ctx.now || Date.now()) {
   const cnt = (from, to) => { const o = {}; for (const h of ctx.history || []) { if (h.startedAt <= now - to * DAY || h.startedAt > now - from * DAY) continue; for (const e of h.data?.exercises || []) { const n = (e.sets || []).filter((s) => s.done !== false).length; for (const z of ZONE_OF(e)) o[z] = (o[z] || 0) + n; } } return o; };

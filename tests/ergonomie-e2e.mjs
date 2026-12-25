@@ -22,7 +22,7 @@ try {
 
   await step('barre du bas : les 4 onglets se partagent TOUTE la largeur (plus de vide à droite)', async () => {
     const r = await p.evaluate(() => { const nav = document.querySelector('nav.tabs').getBoundingClientRect(); const b = [...document.querySelectorAll('nav.tabs button')].map((x) => x.getBoundingClientRect()); return { nav, b }; });
-    assert.equal(r.b.length, 4);
+    assert.equal(r.b.length, 3);
     assert.ok(r.nav.width >= 359, 'barre pleine largeur');
     assert.ok(r.b.at(-1).right >= r.nav.right - 8, `dernier onglet collé au bord droit (${r.b.at(-1).right} / ${r.nav.right})`);
     const w = r.b.map((x) => x.width); assert.ok(Math.max(...w) - Math.min(...w) < 2, 'onglets de même largeur');
@@ -62,7 +62,7 @@ try {
     for (const id of ['seances', 'gym', 'catalog', 'stretch', 'common', 'exercises', 'search']) assert.ok(await p.locator(`#main [data-act=libSub][data-id=${id}]`).isVisible(), id);
     assert.deepEqual(await p.locator('#main .kicker').evaluateAll((k) => k.map((x) => x.firstChild.textContent.trim())), ['Mes séances', 'Trouver une séance', 'Exercices et étirements']); // 8.54.0 : rangement n° 2, §3.3
     await p.click('#main [data-act=newChoose]'); await p.waitForSelector('#sheet.open');
-    assert.match(await p.locator('#sheet').innerText(), /Séance express[\s\S]*Séance du jour[\s\S]*Pas à pas[\s\S]*Décrire mon envie[\s\S]*Séance prête du carnet[\s\S]*Page blanche/);
+    assert.match(await p.locator('#sheet').innerText(), /Séance express[\s\S]*Séance du jour[\s\S]*Pas à pas[\s\S]*Décrire mon envie[\s\S]*Séance toute prête[\s\S]*Page blanche/);
     await p.evaluate(async () => (await import('/ui.js')).closeSheet());
   });
   await step('Planning : outils visibles en deux rubriques, fiche du jour sans bloc à dérouler', async () => {
@@ -102,19 +102,19 @@ try {
     assert.equal((await ctx.request.post(srv.base + '/api/admin/activate', { headers: { Origin: srv.base }, data: { password: 'secret-admin-de-test' } })).status(), 200);
     await p.reload(); await p.waitForSelector('nav.tabs'); await hash('#/settings/aEdit');
     await p.click('main [data-act=tabsEdit]'); await p.waitForSelector('#sheet form[data-submit=tabsSave]');
-    await p.selectOption('#sheet [name=pos-progress]', '1'); await p.selectOption('#sheet [name=pos-home]', '2');
-    await p.fill('#sheet [name=label-progress]', 'Mes progrès'); await p.fill('#sheet [name=icon-progress]', '🚀');
+    await p.selectOption('#sheet [name=pos-profile]', '1'); await p.selectOption('#sheet [name=pos-home]', '2');
+    await p.fill('#sheet [name=label-profile]', 'Mes progrès'); await p.fill('#sheet [name=icon-profile]', '🚀');
     await p.click('#sheet form[data-submit=tabsSave] button[type=submit]');
-    await p.waitForFunction(() => document.querySelector('nav.tabs button')?.dataset.id === 'progress');
-    assert.deepEqual(await p.locator('nav.tabs button').evaluateAll((b) => b.map((x) => x.dataset.id)), ['progress', 'home', 'library', 'profile']);
+    await p.waitForFunction(() => document.querySelector('nav.tabs button')?.dataset.id === 'profile');
+    assert.deepEqual(await p.locator('nav.tabs button').evaluateAll((b) => b.map((x) => x.dataset.id)), ['profile', 'home', 'library']);
     assert.match(await p.locator('nav.tabs button').first().innerText(), /🚀[\s\S]*Mes progrès/);
     const member = await browser.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block' }), m = await member.newPage();
     await member.request.post(srv.base + '/api/auth/register', { headers: { Origin: srv.base }, data: { username: 'MembreBarre', password: 'motdepasse1' } });
     await m.goto(srv.base); await m.waitForFunction(() => document.querySelector('nav.tabs button')?.textContent.includes('Mes progrès'));
     await member.close();
-    await hash('#/settings/aEdit'); await p.click('main [data-act=tabsEdit]'); await p.click('#sheet [data-act=tabsReset]'); await p.click('#dialog.open [data-dlg="1"]');
+    await hash('#/settings/aEdit'); await p.click('main [data-act=tabsEdit]'); await p.waitForSelector('#sheet form[data-submit=tabsSave]'); /* S23 : le serveur garde « progress » dans l'ordre enregistré ; l'éditeur doit s'ouvrir sans ce onglet disparu */ assert.equal(await p.locator('#sheet [name=pos-progress]').count(), 0); assert.equal(await p.locator('#sheet [name^=pos-]').count(), 3); await p.click('#sheet [data-act=tabsReset]'); await p.click('#dialog.open [data-dlg="1"]');
     await p.waitForFunction(() => document.querySelector('nav.tabs button')?.dataset.id === 'home');
-    assert.equal(await p.locator('nav.tabs .ico svg').count(), 4, 'icônes d’origine revenues');
+    assert.equal(await p.locator('nav.tabs .ico svg').count(), 3, 'icônes d’origine revenues');
   });
   assert.deepEqual(errors, []);
   console.log(`\n${n} parcours d’ergonomie OK`);

@@ -14,7 +14,7 @@ import { loadGlobal } from './content.js';
 
 const isAdmin = () => !!S.user?.isAdmin && !S.user?.guest;
 const TAG = Object.fromEntries(COMMENT_TAGS), STATUT = Object.fromEntries(COMMENT_STATUTS);
-const E = () => (S.admin.edit ||= { list: [], loaded: false, loading: false, error: '', page: '', element: '' });
+const E = () => (S.admin.edit ||= { list: [], loaded: false, error: '', page: '', element: '' });
 
 /** La page affichée : la séance en cours, la fiche d'une séance, ou l'adresse « #/onglet/rubrique ». */
 export function currentPageKey() {
@@ -32,10 +32,12 @@ const localKey = () => `sea:commentaires-admin:${S.user?.id || ''}`;
 function readLocal() { try { const v = JSON.parse(localStorage.getItem(localKey()) || 'null'); return v && typeof v === 'object' ? { list: sanitizeComments({ list: v.list }).list, pending: !!v.pending } : null; } catch { return null; } }
 function writeLocal(list, pending) { try { localStorage.setItem(localKey(), JSON.stringify({ list, pending })); } catch { /* stockage plein : pas grave */ } }
 const offlineErr = (err) => !!err && (err.offline || navigator.onLine === false);
-export async function loadComments(force = false) {
+/** Une lecture déjà en route est partagée : répondre « fini » tout de suite faisait redessiner le Plan du site sans fin (page bloquée, 25/12). */
+let reading = null;
+export function loadComments(force = false) { return reading ||= readComments(force).finally(() => { reading = null; }); }
+async function readComments(force) {
   const e = E(), owner = S.user?.id;
-  if ((e.loaded && !force) || e.loading) return;
-  e.loading = true;
+  if (e.loaded && !force) return;
   try {
     const r = await api('GET', '/api/admin/comments'), local = readLocal();
     if (S.user?.id === owner) {
@@ -45,7 +47,7 @@ export async function loadComments(force = false) {
   } catch (err) {
     const local = readLocal();
     if (local) { e.list = local.list; e.loaded = true; e.error = ''; e.device = local.pending; } else e.error = offlineErr(err) ? 'Connexion requise pour lire tes commentaires la première fois.' : err.message;
-  } finally { e.loading = false; }
+  }
 }
 async function flush() {
   const e = E();
@@ -117,7 +119,7 @@ function menu() {
     <p class="small muted">Page : <b>${pageLabel(key)}</b>. Ici, rien ne change tant que tu n’as pas enregistré.</p>
     <form data-submit="editQuick" class="row" data-edit-quick><input class="input grow" name="note" maxlength="${COMMENT_LIMITS.note}" placeholder="Une idée sur cette page…" aria-label="Une idée sur cette page" required><button class="btn pri">💡 Noter</button></form>
     <button class="btn" data-act="eltOn">👆 Choisir un élément : qui y a accès, une idée, un bouton à côté</button>
-    ${inPlayer || key === 'seance' ? '' : h`<button class="btn" data-act="addNew">➕ Ajouter un bouton sur cette page</button>`}
+    ${inPlayer ? h`<button class="btn" data-act="addItem" data-id="texte">➕ Ajouter un texte (en notes)</button><button class="btn" data-act="addItem" data-id="schema">➕ Ajouter un schéma (en notes)</button>` : key === 'seance' ? '' : h`<button class="btn" data-act="addNew">➕ Ajouter un bouton sur cette page</button><button class="btn" data-act="addItem" data-id="reglage">➕ Ajouter un réglage</button><button class="btn" data-act="addItem" data-id="texte">➕ Ajouter un texte</button><button class="btn" data-act="addItem" data-id="schema">➕ Ajouter un schéma</button>`}
     <button class="btn" data-act="editCommentNew">💬 Ajouter un commentaire détaillé</button>
     <button class="btn" data-act="editCommentsOpen">📋 Mes commentaires${n ? ` sur cette page (${n})` : ''}</button>
     <button class="btn" data-act="textModeHere">✏️ Modifier les textes de cette page</button>

@@ -3,6 +3,7 @@
 //    falaise (météo), matériel (bien choisir, quand changer), dynamomètre Bluetooth (expérimental) ;
 //  · Records et mesures : charges max estimées (1RM), disques sur la barre, allures et prévisions de course,
 //    compteur de longueurs, import d'une activité GPX / TCX.
+import { rainBlock } from './views-lot2.js';
 import { fmtLoad, bothUnits } from './units.js';
 import { h, raw, openSheet, closeSheet, toast, chip, menuList, fmtDay, buzzOk } from './ui.js';
 import { S, ACT, CHG, ctx, render, putItem, item, itemsOf, addHistory, api, go, accountToken, accountMatches, saveSettings } from './state.js';
@@ -12,6 +13,7 @@ import { compressPhoto } from './views-climb.js';
 import { openWizard } from './views-climbplan.js';
 import { startTimer } from './timer.js';
 import { sourcesLine } from './srcui.js';
+import { shownSport } from './sportprefs.js';
 
 const fr = (x) => String(Math.round(x * 10) / 10).replace('.', ',');
 
@@ -111,7 +113,7 @@ ACT.wxOpen = async () => {
   openSheet(h`<div class="stack"><h2 style="margin:0">🌤️ Conditions en falaise</h2><p class="small muted">Chargement…</p></div>`);
   for (const e of withGps) if (!WX[e.id] || Date.now() - WX[e.id].at > 3600000) { try { const r = await api('GET', `/api/weather?lat=${e.lat}&lon=${e.lon}`); WX[e.id] = { at: Date.now(), list: cragConditions(r.hourly) }; } catch (err) { WX[e.id] = { at: Date.now(), error: err.message || 'indisponible', list: [] }; } }
   openSheet(h`<div class="stack"><h2 style="margin:0">🌤️ Conditions en falaise</h2>
-    ${withGps.map((e) => h`<span class="kicker">📍 ${e.name}</span>${WX[e.id]?.error ? h`<p class="small warn-t">Météo indisponible : ${WX[e.id].error}</p>` : h`<div class="setmenu">${WX[e.id].list.map((x) => h`<div class="setrow"><span class="sic">${x.emoji}</span><span class="grow"><b>${new Date(x.day + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric' })} · ${x.slot}</b><small>${x.text}</small></span></div>`)}</div>`}`)}
+    ${withGps.map((e) => h`<span class="kicker">📍 ${e.name}</span>${WX[e.id]?.error ? h`<p class="small warn-t">Météo indisponible : ${WX[e.id].error}</p>` : h`${rainBlock(e, WX[e.id].list)}<div class="setmenu">${WX[e.id].list.map((x) => h`<div class="setrow"><span class="sic">${x.emoji}</span><span class="grow"><b>${new Date(x.day + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric' })} · ${x.slot}</b><small>${x.text}</small></span></div>`)}</div>`}`)}
     ${crags.filter((e) => !withGps.includes(e)).length ? h`<p class="small">Sans coordonnées : ${crags.filter((e) => !withGps.includes(e)).map((e) => e.name).join(', ')}. Ajoute-les dans Profil › Mes lieux (« Coordonnées GPS »).</p>` : ''}
     ${!crags.length ? h`<p class="small">Ajoute une falaise dans Profil › Mes lieux, avec ses coordonnées GPS (latitude, longitude).</p>` : ''}
     <p class="tiny muted">Repères : pluie dans les 24 h → rocher sûrement humide ; 3 à 16 °C et air sec → bonne adhérence. Sur le grès (Fontainebleau…), ne grimpe jamais sur un rocher humide : les prises cassent. Météo : Open-Meteo.com.</p></div>`, { wide: true });
@@ -166,7 +168,7 @@ export function sportTools() {
     ['rmOpen', '', '🏋️', 'Charges max estimées (1RM)', 'D’après tes séries, et le tableau des pourcentages'],
     ['platesOpen', '', '⚖️', 'Disques sur la barre', 'Quels disques mettre de chaque côté'],
     ['paceOpen', '', '🏃', 'Allures et prévisions de course', 'Depuis ta VMA ou un temps de course'],
-    ['lapsOpen', '', '🏊', 'Compteur de longueurs', 'Natation : distance et temps aux 100 m'],
+    ...(shownSport('swimming') ? [['lapsOpen', '', '🏊', 'Compteur de longueurs', 'Natation : distance et temps aux 100 m']] : []),
     ['allGo', '', '📥', 'Importer une activité (GPX, TCX)', 'Dans Paramètres › Données › Applications connectées', 'settings/integrations'],
   ])}`;
 }

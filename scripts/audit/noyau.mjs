@@ -45,6 +45,8 @@ export function surveiller(page) {
 /** Examine la page affichée : débordement, texte coupé, texte cassé, contraste et règles d'accessibilité (axe-core). */
 export async function examiner(page, axeSrc, { zone = 'body' } = {}) {
   const defauts = [];
+  // Un élément qui apparaît en fondu (message, carte de chiffres…) n’a pas encore sa vraie couleur : on attend la fin des animations qui finissent, puis on mesure.
+  await page.evaluate(() => Promise.race([Promise.allSettled(document.getAnimations().filter((x) => Number.isFinite(x.effect?.getComputedTiming?.().endTime)).map((a) => a.finished)), new Promise((r) => setTimeout(r, 1500))]).then(() => true)).catch(() => {});
   const mesure = await page.evaluate((zone) => {
     const vw = window.innerWidth, racine = document.querySelector(zone) || document.body, out = { debord: 0, coupes: [], casse: [] };
     out.debord = Math.max(0, document.documentElement.scrollWidth - Math.max(document.documentElement.clientWidth, 1));
@@ -67,6 +69,8 @@ export async function examiner(page, axeSrc, { zone = 'body' } = {}) {
   if (mesure.dehors.length) defauts.push({ type: 'bouton-hors-ecran', detail: mesure.dehors.join(' ; ') });
   try {
     if (!(await page.evaluate(() => !!window.axe))) await page.evaluate(axeSrc);
+    // Page jugée depuis le haut : certaines adresses descendent à leur section, et un bouton à moitié passé sous la barre du haut semblait trop petit.
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
     const r = await page.evaluate(async () => {
       const a = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } });
       return a.violations.map((v) => ({ id: v.id, impact: v.impact, n: v.nodes.length, cibles: v.nodes.slice(0, 3).map((n) => n.target.join(' ').slice(0, 80)), contrastes: v.id === 'color-contrast' ? v.nodes.slice(0, 3).map((n) => (n.any[0] && n.any[0].data ? `${n.any[0].data.contrastRatio}:1 (${n.any[0].data.fgColor} sur ${n.any[0].data.bgColor})` : '')) : undefined }));

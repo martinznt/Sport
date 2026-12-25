@@ -1,6 +1,7 @@
 // views-climb.js — le carnet d'escalade : ajout rapide d'un bloc / d'une voie, pyramide de cotations, projets
 // (essais, photo avec les prises dessinées au doigt, réussite fêtée), test de doigts mensuel, journal.
-import { fmtQty } from './units.js';
+import { boutonCadre } from './ma-facon.js';
+import { fmtQty, qtyOut, qtyIn } from './units.js';
 import { h, raw, $, toast, openSheet, closeSheet, ask, seg, chip, fmtDay, relDate, buzzOk, mmss, ymd } from './ui.js';
 import { S, ACT, SUBMIT, CHG, INPUT, ctx, render, putItem, delItem, item, itemsOf, go } from './state.js';
 import { setReturn } from './nav.js';
@@ -14,10 +15,12 @@ import { FALL_WHY, fallTraining } from './sports.js';
 import { addField, onChoice } from './views-choices.js';
 import { climbTools } from './views-sports.js';
 import { openWizard } from './views-climbplan.js';
+import { projectExtras, climbExtraCards } from './views-climbextra.js';
+import { lot2Card } from './views-lot2.js';
 
 const C = () => (S.carnet ||= { kind: 'bloc', period: 'year', hold: 'main' });
 const PERIODS = [['3m', '3 mois', 90], ['year', '1 an', 365], ['all', 'Tout', 0]];
-const HOLD = { main: ['Main', '#f5b642'], pied: ['Pied', '#5fa8d3'], depart: ['Départ', '#5cb87a'], top: ['Top', '#ef6f5e'], chute: ['Là où je tombe', '#c084fc'] };
+const HOLD = { main: ['Main', '#f5b642'], pied: ['Pied', '#5fa8d3'], depart: ['Départ', '#5cb87a'], top: ['Top', '#ef6f5e'], chute: ['Là où je tombe', '#c084fc'], repos: ['Repos prévu', '#7bd88f'], dur: ['Passage dur prévu', '#ff9f43'] };
 const esc = (s) => String(s ?? '').replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]);
 
 /** Système de cotation proposé pour un type (le dernier utilisé, sinon la référence). */
@@ -32,8 +35,8 @@ export function vCarnet() {
   const nProj = itemsOf('project').filter((p) => p.status === 'active' && !p.board).length;
   return h`<section class="card carnet-hero"><h2>🧗 Mon carnet</h2>
       <div class="grid2"><button class="btn pri big" data-act="ascQuick">＋ Bloc ou voie</button><button class="btn big" data-act="projNew">📌 Nouveau projet</button></div></section>
-    <div class="setmenu">${[['goProjects', '', '📌', 'Mes projets', nProj ? `${nProj} en cours · rangés avec tes objectifs` : 'Rangés avec tes objectifs'], ['allGo', 'progress/records', '🏆', 'Pyramide, maxima et test de doigts', 'Dans Records et mesures']].map(([act, to, ic, t, d]) => h`<button class="setrow" data-act="${act}" ${to ? raw(`data-to="${to}"`) : ''}><span class="sic">${ic}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">›</span></button>`)}</div>
-    ${climbTools()}
+    <div class="setmenu">${[['goProjects', '', '📌', 'Mes projets', nProj ? `${nProj} en cours · rangés avec tes objectifs` : 'Rangés avec tes objectifs'], ['allGo', 'profile/perfs', '🏆', 'Pyramide, maxima et test de doigts', 'Dans Records et mesures']].map(([act, to, ic, t, d]) => h`<button class="setrow" data-act="${act}" ${to ? raw(`data-to="${to}"`) : ''}><span class="sic">${ic}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">›</span></button>`)}</div>
+    ${climbTools()}${climbExtraCards()}${lot2Card()}
     <section class="card"><div class="row between wrapf"><h3>Mes blocs et voies</h3><button class="btn sm ghost" data-act="jOpenClimb">Tout le journal ›</button></div>
       ${c.ascents.length ? h`${c.ascents.slice(0, 6).map(ascRow)}${c.ascents.length > 6 ? h`<details class="how mini"><summary>Tout voir (${c.ascents.length})</summary>${c.ascents.slice(6, 200).map(ascRow)}</details>` : ''}` : h`<p class="small muted">Rien pour l’instant.</p>`}</section>
     `;
@@ -173,7 +176,7 @@ function projForm() {
     <label>Nom<input id="pj-name" maxlength="80" value="${q.name}" placeholder="Le toit rouge, la 6c de la falaise…"></label>
     <label>Niveau</label>${gradeChips(sys, q.levelId, 'pjGrade')}
     <label>Où ?<input id="pj-place" maxlength="80" value="${q.place}" placeholder="Salle, falaise… (facultatif)"></label>
-    <label class="btn filebtn">📷 ${q.photo ? 'Photo ajoutée ✓' : 'Ajouter une photo (facultatif)'}<input type="file" accept="image/*" capture="environment" data-change="pjPhoto" class="hidden"></label>
+    <label class="btn filebtn">📷 ${q.photo ? 'Photo ajoutée ✓' : 'Ajouter une photo (facultatif)'}<input type="file" accept="image/*" capture="environment" data-change="pjPhoto" class="hidden"></label>${boutonCadre('pjPhoto')}
     <button class="btn pri big" data-act="pjSave">${q.wish ? 'Ajouter à mes envies' : 'Créer le projet'}</button></div>`;
 }
 CHG.pjWish = (el) => { pjKeep(); S.pj.wish = el.checked; openSheet(projForm()); };
@@ -212,7 +215,7 @@ ACT.projOpen = (el) => {
       <div class="chips">${Object.entries(HOLD).map(([k, [l, col]]) => h`<button type="button" class="chip ${st.hold === k ? 'on' : ''}" data-act="holdType" data-v="${k}" data-id="${p.id}">${raw(`<span class="dot" style="background:${col}"></span>`)} ${l}</button>`)}</div>
       <p class="tiny muted">Touche la photo pour marquer une prise.${p.holds?.length ? '' : ' Commence par le départ.'}</p>
       <div class="row wrapf"><button class="btn sm" data-act="holdUndo" data-id="${p.id}" ${p.holds?.length ? '' : 'disabled'}>↶ Annuler la dernière</button><button class="btn sm ghost" data-act="photoDel" data-id="${p.id}">Retirer la photo</button></div>`
-      : h`<label class="btn filebtn">📷 Ajouter une photo<input type="file" accept="image/*" capture="environment" data-change="projPhoto" data-id="${p.id}" class="hidden"></label>`}
+      : h`<label class="btn filebtn">📷 Ajouter une photo<input type="file" accept="image/*" capture="environment" data-change="projPhoto" data-id="${p.id}" class="hidden"></label>${boutonCadre('projPhoto', p.id)}`}
     <div class="grid3"><div class="stat"><b>${s.attempts}</b><span>essais</span></div><div class="stat"><b>${s.sessions}</b><span>séances</span></div><div class="stat"><b>${s.days}</b><span>jours</span></div></div>
     ${p.place ? h`<p class="small muted">📍 ${p.place}</p>` : ''}
     <label class="small"><b>Point le plus haut atteint</b> : <output id="pjhi">${p.high || 0}</output> %<input type="range" min="0" max="100" step="5" value="${p.high || 0}" data-change="projHigh" data-input="projHighLive" data-id="${p.id}" aria-label="Point le plus haut atteint, en pourcentage"></label>
@@ -223,6 +226,7 @@ ACT.projOpen = (el) => {
       <p class="tiny muted">Marque l’endroit sur la photo (type « Là où je tombe »), puis la raison : l’app propose quoi travailler.</p>
       <div class="chips">${Object.entries(FALL_WHY).map(([k, [ic, l]]) => chip((p.fallWhy || []).includes(k), `${ic} ${l}`, `data-act="projWhy" data-id="${p.id}" data-v="${k}"`))}${addField('fall', 'projWhy', { i: p.id })}</div>
       ${(p.fallWhy || []).length ? h`<ul class="clean tight small">${fallTraining(p.fallWhy).tips.map((t) => h`<li>${t}</li>`)}</ul><button class="btn sm pri" data-act="projTrain" data-id="${p.id}">✨ Séance ciblée pour ce projet</button>` : ''}</details>
+    ${projectExtras(p)}
     ${p.status === 'active' ? h`<div class="grid2"><button class="btn big" data-act="projTry" data-id="${p.id}">＋1 essai</button><button class="btn pri big" data-act="projDone" data-id="${p.id}">✓ Réussi !</button></div>` : h`<p class="ok-t">🎉 Réussi le ${fmtDay(p.doneAt)}</p>`}
     <div class="row wrapf"><button class="btn sm ghost" data-act="projArchive" data-id="${p.id}">${p.status === 'archived' ? 'Réactiver' : 'Mettre de côté'}</button><button class="btn sm ghost danger" data-act="projDel" data-id="${p.id}">Supprimer</button><span class="grow"></span><button class="btn" data-act="closeSheet">Fermer</button></div></div>`, { wide: true });
 };
@@ -248,7 +252,7 @@ CHG.projPhoto = async (el) => {
   try { putItem('photo', p.id, await compressPhoto(el.files?.[0])); putItem('project', p.id, { ...p, hasPhoto: true }); } catch (e) { toast(e.message); }
   ACT.projOpen(el); render();
 };
-ACT.projArchive = (el) => { const p = item('project', el.dataset.id); if (p) { putItem('project', p.id, { ...p, status: p.status === 'archived' ? 'active' : 'archived' }); closeSheet(); render(); } };
+ACT.projArchive = (el) => { const p = item('project', el.dataset.id); if (p) { putItem('project', p.id, { ...p, status: p.status === 'archived' ? 'active' : 'archived', archivedAt: p.status === 'archived' ? 0 : Date.now() }); closeSheet(); render(); } };
 ACT.projDel = async (el) => { const p = item('project', el.dataset.id); if (p && (await ask(`Supprimer le projet « ${p.name} » ?`, { danger: true, ok: 'Supprimer' }))) { delItem('project', p.id); if (p.hasPhoto) delItem('photo', p.id); closeSheet(); render(); } };
 
 /** Réduit une photo (JPEG ~500 px) pour qu'elle tienne dans le compte et se synchronise vite. */
@@ -298,10 +302,10 @@ ACT.fingerLoad = () => {
 ACT.fingerLoadGo = () => {
   closeSheet();
   startTimer({ name: 'Test 10 s avec lest', work: 10, rest: 0, reps: 1, sets: 1, setRest: 0 }, {
-    onDone: () => openSheet(h`<form data-submit="fingerLoadSave" class="stack"><h2>Tenu 10 s ?</h2><label>Charge ajoutée (kg, négatif si tu as été aidé)<input type="number" name="kg" step="0.5" min="-80" max="150" inputmode="decimal" required autofocus></label><button class="btn pri" type="submit">Enregistrer</button><button class="btn" type="button" data-act="closeSheet">Je n’ai pas tenu</button></form>`),
+    onDone: () => openSheet(h`<form data-submit="fingerLoadSave" class="stack"><h2>Tenu 10 s ?</h2><label>Charge ajoutée (${qtyOut(0, 'kg', S.settings).u}, négatif si tu as été aidé)<input type="number" name="kg" step="0.5" min="-180" max="330" inputmode="decimal" required autofocus></label><button class="btn pri" type="submit">Enregistrer</button><button class="btn" type="button" data-act="closeSheet">Je n’ai pas tenu</button></form>`),
   });
 };
-SUBMIT.fingerLoadSave = (f) => { const kg = Number(new FormData(f).get('kg')); if (!Number.isFinite(kg)) return; closeSheet(); savePerf('suspension_lestee', kg, 'kg'); };
+SUBMIT.fingerLoadSave = (f) => { const kg = qtyIn(String(new FormData(f).get('kg')).replace(',', '.'), 'kg', S.settings); if (!Number.isFinite(kg)) return; closeSheet(); /* SP5 : saisi dans l'unité choisie, enregistré en kg */ savePerf('suspension_lestee', kg, 'kg'); };
 function savePerf(metricId, value, unit) {
   const before = fingerTest(ctx().perfs), list = metricId === 'suspension_lestee' ? before.load : before.time, prev = list.at(-1)?.value;
   putItem('perf', 'pf-' + uid().slice(0, 14), { metricId, value, unit, date: Date.now(), source: 'measured', note: 'Test de doigts' });
