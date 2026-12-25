@@ -2,7 +2,7 @@
 // (classement par catégorie, adapté à ton profil) et la liste des sources scientifiques citées.
 import { h, raw, chip, openSheet, closeSheet, toast, fmtDur, subHead, seg, ask, medicalNote } from './ui.js';
 import { LIBRARY } from './library.js';
-import { visibleEx, visibleSessions } from './sportprefs.js';
+import { visibleEx, visibleSessions, shownSport } from './sportprefs.js';
 import { S, ACT, ctx, render, saveSeance, item, putItem, go } from './state.js';
 import { buildProgram, DAY_NAMES, defaultDays, ymd } from './program.js';
 import { activeProgram } from './views-program.js';
@@ -92,7 +92,7 @@ export function vCatalog() {
       ${act.length && !open ? h`<div class="chips" data-choice-group="active-filters">${act.map(([k, l]) => h`<button type="button" class="chip on" data-act="catDrop" data-k="${k}" aria-label="Retirer le filtre ${l}">${l} ✕</button>`)}</div>` : ''}
       ${open ? h`<span class="kicker">Pour qui ?</span><div class="chips">${chip(f.perso !== false, '✨ Adapté à moi', 'data-act="catPerso" data-id="1"')}${chip(f.perso === false, '📚 Tout le carnet', 'data-act="catPerso" data-id="0"')}</div>
         <p class="tiny muted">${f.perso !== false ? 'Trié d’après ton sport, tes objectifs, tes points faibles, ton niveau et ton matériel.' : 'Toutes les séances, sans tri d’après ton profil ni filtre de matériel.'}</p>
-        <span class="kicker">Sport</span>${row('sport', SPORTS_F)}
+        <span class="kicker">Sport</span>${row('sport', SPORTS_F.filter(([v]) => !v || shownSport(v)))}
         ${f.sport ? h`<span class="kicker">Ce que tu veux travailler</span><div class="chips">${chip(!f.cap, 'Tout', 'data-act="catF" data-k="cap" data-v=""')}${capsFor(f.sport).map((c) => { const n = catFiltered({ ...f, cap: c }, p).length; return n || f.cap === c ? chip(f.cap === c, `${CAPACITIES[c].label} · ${n}`, `data-act="catF" data-k="cap" data-v="${c}"`) : ''; })}</div>` : h`<p class="tiny muted">Choisis un sport pour cibler ce que tu veux travailler (technique de pieds, force des doigts, seuil, gainage…).</p>`}
         <span class="kicker">Niveau</span>${row('level', LEVELS_F)}
         <span class="kicker">Objectif</span><div class="chips">${chip(!f.goal, 'Tous objectifs', 'data-act="catF" data-k="goal" data-v=""')}${Object.entries(GOAL_L).map(([k, l]) => chip(f.goal === k, l, `data-act="catF" data-k="goal" data-v="${k}"`))}</div>
@@ -116,7 +116,7 @@ const countLine = (list, f) => `${list.length} séance${list.length > 1 ? 's' : 
 export const catCountLine = () => countLine(catFiltered(S.catF || { sport: '', goal: '', time: '', level: '', view: 'book', onlyEq: true }, profileNeeds()), S.catF || {});
 /** Les étapes du carnet : quel sport (6), puis quel niveau (3, ou tous). */
 function bookStep(step) {
-  if (step === 'sport') return h`<span class="kicker">Quel sport ?</span><div class="grid2" data-cat-step="sport" data-choice-group="sport">${SPORTS_F.filter(([v]) => v).map(([v, l]) => h`<button class="btn big" data-act="catPick" data-k="sport" data-v="${v}">${l}</button>`)}</div>`;
+  if (step === 'sport') return h`<span class="kicker">Quel sport ?</span><div class="grid2" data-cat-step="sport" data-choice-group="sport">${SPORTS_F.filter(([v]) => v && shownSport(v)).map(([v, l]) => h`<button class="btn big" data-act="catPick" data-k="sport" data-v="${v}">${l}</button>`)}</div>`;
   return h`<div class="row wrapf" data-choice-group="back"><button class="btn sm ghost" data-act="catPick" data-k="sport" data-v="">‹ Autre sport</button></div>
     <span class="kicker">Quel niveau ?</span><div class="setmenu" data-cat-step="level" data-choice-group="level">${LEVEL_W.map(([ic, t, d], i) => h`<button class="setrow" data-act="catPick" data-k="level" data-v="${i}"><span class="sic">${ic}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">›</span></button>`)}
       <button class="setrow" data-act="catPick" data-k="level" data-v="all"><span class="sic">📚</span><span class="grow"><b>Tous les niveaux</b></span><span class="chev">›</span></button></div>`;
@@ -190,7 +190,7 @@ ACT.catOpen = (el) => {
     ${medicalNote()}
     <b class="small">Déroulé</b><ol class="small catex">${s.exercises.map((x, i) => h`<li><button class="linkish" data-act="catExInfo" data-id="${e.id}" data-i="${i}"><b>${x.emoji} ${x.name}</b> ⓘ</button> — ${x.sets > 1 ? `${x.sets} × ` : ''}${x.mode === 'time' ? fmtDur(x.secMax) : `${x.repsMax} rép.`}${x.rest ? ` · repos ${fmtDur(x.rest)}` : ''}</li>`)}</ol>
     ${miss.length ? h`<p class="small warn-t">Matériel à prévoir : ${miss.map((n) => EQUIPMENT[n] || n).join(', ')}</p>` : ''}
-    <div class="grid2"><button class="btn pri big" data-act="catPlay" data-id="${e.id}">▶ Lancer</button><button class="btn big" data-act="catSave" data-id="${e.id}">💾 Garder</button></div><div class="grid2">${adaptButton(e.id, 'cat', 'btn')}${groupButton(e.id, 'cat', 'btn')}</div><button class="btn" data-act="catProgram" data-id="${e.id}">📆 En faire un programme</button><p class="tiny muted">🔁 Adapter : la même séance pour cette fois, avec ta durée, ton matériel, une zone à ménager ou une autre intensité. 📆 Programme : cette séance 2 à 3 fois par semaine pendant 4 à 8 semaines, les charges progressent toutes seules.</p>${catalogEditButtons(e)}</div>`, { wide: true });
+    <div class="grid2"><button class="btn pri big" data-act="catPlay" data-id="${e.id}">▶ Lancer</button><button class="btn big" data-act="catSave" data-id="${e.id}">💾 Garder</button></div><button class="btn" data-act="catMine" data-id="${e.id}">✨ Ma version (je la modifie, l’originale ne change pas)</button><div class="grid2">${adaptButton(e.id, 'cat', 'btn')}${groupButton(e.id, 'cat', 'btn')}</div><button class="btn" data-act="catProgram" data-id="${e.id}">📆 En faire un programme</button><p class="tiny muted">🔁 Adapter : la même séance pour cette fois, avec ta durée, ton matériel, une zone à ménager ou une autre intensité. 📆 Programme : cette séance 2 à 3 fois par semaine pendant 4 à 8 semaines, les charges progressent toutes seules.</p>${catalogEditButtons(e)}</div>`, { wide: true });
 };
 ACT.catExInfo = (el) => { const e = CATALOG.find((x) => x.id === el.dataset.id); if (!e) return; const s = buildSession(e), x = s.exercises[+el.dataset.i]; if (x) openSheet(h`${exerciseSheet(x, h`<button class="btn" data-act="catOpen" data-id="${e.id}">‹ Retour à la séance</button>`, s)}`, { wide: true }); };
 /** 8.30 : une séance du carnet devient un programme (mêmes exercices ; charges qui progressent ; semaine légère toutes les 4). */
@@ -222,6 +222,12 @@ ACT.cprogSave = async () => {
   toast(`Programme créé : ${plan.sessions.length} séances.`, 4000);
 };
 ACT.catPlay = (el) => { const e = CATALOG.find((x) => x.id === el.dataset.id); if (!e) return; closeSheet(); startPlayer(buildSession(e), { fromGenerator: true }); };
+/** SP6 : « Ma version » — une copie à moi d'une séance prête, modifiable ; l'originale ne change jamais, et on peut y revenir. */
+ACT.catMine = (el) => {
+  const e = CATALOG.find((x) => x.id === el.dataset.id); if (!e) return;
+  const s = saveSeance({ ...buildSession(e), id: uid(), name: `Ma version : ${e.name}`.slice(0, 80), source: 'copy', origin: { kind: 'cat', id: e.id, author: 'Séances prêtes', copiedAt: Date.now() } });
+  closeSheet(); toast('C’est ta version : modifie-la, l’originale ne change pas.', 4500); go('library', 'seance', s.id);
+};
 ACT.catSave = (el) => { const e = CATALOG.find((x) => x.id === el.dataset.id); if (!e) return; saveSeance({ ...buildSession(e), id: uid() }); closeSheet(); toast('Ajoutée à Mes séances'); };
 
 /* ───────── Top exercices ───────── */

@@ -12,6 +12,7 @@ import { compressPhoto } from './views-climb.js';
 import { openWizard } from './views-climbplan.js';
 import { startTimer } from './timer.js';
 import { sourcesLine } from './srcui.js';
+import { shownSport } from './sportprefs.js';
 
 const fr = (x) => String(Math.round(x * 10) / 10).replace('.', ',');
 
@@ -166,7 +167,7 @@ export function sportTools() {
     ['rmOpen', '', '🏋️', 'Charges max estimées (1RM)', 'D’après tes séries, et le tableau des pourcentages'],
     ['platesOpen', '', '⚖️', 'Disques sur la barre', 'Quels disques mettre de chaque côté'],
     ['paceOpen', '', '🏃', 'Allures et prévisions de course', 'Depuis ta VMA ou un temps de course'],
-    ['lapsOpen', '', '🏊', 'Compteur de longueurs', 'Natation : distance et temps aux 100 m'],
+    ...(shownSport('swimming') ? [['lapsOpen', '', '🏊', 'Compteur de longueurs', 'Natation : distance et temps aux 100 m']] : []),
     ['allGo', '', '📥', 'Importer une activité (GPX, TCX)', 'Dans Paramètres › Données › Applications connectées', 'settings/integrations'],
   ])}`;
 }

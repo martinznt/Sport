@@ -4,8 +4,10 @@ import { bothUnits } from './units.js';
 /** 8.47.0 (C-32) : consignes écrites en kg avec l'équivalent en lb si « Livres et miles ». */
 const U2 = (t) => bothUnits(t, S.settings);
 import { tip } from './tips.js';
+import { goalSentence } from './goalsense.js';
+import { VARIETY, compareWithRecent, compareText } from './variety.js';
 import { checkCard, fuelCard } from './views-check.js';
-import { visibleEx, exHidden } from './sportprefs.js';
+import { visibleEx, exHidden, shownSport, shownCap } from './sportprefs.js';
 import { registerPaths } from './pathlinks.js';
 // views-library.js — Bibliothèque : mes séances (création, édition, modèles, archives), générateur avec simulation,
 // exercices (anatomie, capacités), bibliothèque commune (contributions, copies indépendantes), recherche.
@@ -17,7 +19,7 @@ import { h, raw, esc, $, goHint, toast, openSheet, closeSheet, ask, seg, chip, m
 import { linkSheet } from './share.js';
 import './duo.js';
 import './views-ai.js';
-import { S, ACT, SUBMIT, CHG, INPUT, ctx, go, render, getSeance, saveSeance, deleteSeance, keepInTrash, api, itemsOf, item, putItem, queue, newId, syncSoon, ls, own } from './state.js';
+import { S, ACT, SUBMIT, CHG, INPUT, ctx, saveSettings, go, render, getSeance, saveSeance, deleteSeance, keepInTrash, api, itemsOf, item, putItem, queue, newId, syncSoon, ls, own } from './state.js';
 import { cleanParts } from './format.js';
 import { vClimbPlan, savedDraft } from './views-climbplan.js';
 import { setReturn } from './nav.js';
@@ -37,7 +39,7 @@ import { boostSession } from './program.js';
 import { vGenerateForm, genOptions } from './views-gen.js';
 import { vCatalog, vBest, catCountLine } from './views-catalog.js';
 import { sourcesLine, exerciseSourcesBlock } from './srcui.js';
-import { CATALOG } from './catalog.js';
+import { CATALOG, buildSession } from './catalog.js';
 import { exerciseEditButtons, isAdmin as contentAdmin, shareButton } from './content.js';
 import { planSession, generateFromPlan, adaptDuration, alternatives, replaceExercise, rebuildForEquipment, newPossibilities, estimateLevel, LEVEL_LABEL, levelFor, BODY_WORDS } from './generator.js';
 import { availableEquipment, graphFromExercise, goalLabel, activeGoals, neverTried, exCaps, activityLabel } from './brain.js';
@@ -51,7 +53,7 @@ const actEmoji = (id) => ctx().activities[id]?.emoji || ACTIVITIES[id]?.emoji ||
 export function activityOptions() {
   const c = ctx(), out = [];
   for (const [id, a] of Object.entries(c.activities)) out.push([id, a.emoji || '🏅', a.label]);
-  for (const [id, a] of Object.entries(ACTIVITIES)) if (!c.activities[id]) out.push([id, a.emoji, a.label]);
+  for (const [id, a] of Object.entries(ACTIVITIES)) if (!c.activities[id] && shownSport(id)) out.push([id, a.emoji, a.label]);
   return out;
 }
 const BLOCKS = { warmup: '🔥 Échauffement', main: '💪 Corps de séance', cool: '🧘 Retour au calme' };
@@ -154,10 +156,19 @@ function seanceCard(s) {
 }
 const groupName = (by, k) => (by === 'place' ? placeName(k) : by === 'sport' ? (k === 'none' ? '🏷 Sans sport' : sportName(k)) : k === 'none' ? '🗂 Sans catégorie' : catName(k));
 /** « C'est quoi ? · À quoi ça sert ? · Pourquoi ? » d'une séance, en trois lignes courtes. */
+/** S11 : la phrase « pour ton objectif », avec sa source (ou « pratique de terrain ») et un bouton pour la masquer. */
+function goalRow(s, row) {
+  if (S.settings.goalLine === false) return '';
+  let g = null; try { g = goalSentence(s, ctx()); } catch { g = null; }
+  if (!g) return '';
+  return row('🏁', 'Pour mon objectif', h`<span class="goalline">${g.text}</span>${g.ids.length ? sourcesLine(g.ids, { claim: 'Règles appliquées aux exercices de cette séance' }) : h`<span class="tiny muted"> Pratique de terrain, non prouvé : à vérifier.</span>`}`,
+    h`<button type="button" class="btn sm" data-act="goalLineOff" aria-label="Masquer cette phrase">Masquer</button>`);
+}
+ACT.goalLineOff = () => { S.settings.goalLine = false; saveSettings(); toast('Phrase masquée. Tu peux la remettre dans Paramètres › Pendant la séance.'); render(); };
 export function sessionBrief(s, { edit = false, minutes = 0 } = {}) {
   const why = sessionWhy(s, (id) => INTENTIONS[id]?.label || id), use = sessionUse(s);
   const row = (ic, q, t, extra = '') => h`<div class="w3"><span class="w3i">${ic}</span><div class="grow"><b>${q}</b><p>${t}</p></div>${extra}</div>`;
-  return h`<div class="card brief">${row('🧐', 'C’est quoi ?', sessionWhat(s, (id) => sportName(id).replace(/^\S+\s/, ''), minutes))}${use ? row('🎯', 'À quoi ça sert ?', use) : ''}
+  return h`<div class="card brief">${row('🧐', 'C’est quoi ?', sessionWhat(s, (id) => sportName(id).replace(/^\S+\s/, ''), minutes))}${use ? row('🎯', 'À quoi ça sert ?', use) : ''}${goalRow(s, row)}
     ${why.text || edit ? row('💡', why.mine ? 'Mon pourquoi' : 'Pourquoi ?', why.text || h`<span class="muted">Écris pourquoi tu fais cette séance : ça aide à rester motivé.</span>`, edit ? h`<button class="btn sm ic" data-act="sWhy" aria-label="Écrire mon pourquoi">✎</button>` : '') : ''}</div>`;
 }
 /** Les trois questions pour un exercice (dans une séance, « Pourquoi ici ? » en plus). */
@@ -166,6 +177,11 @@ export function exerciseBrief(e, s) {
   const row = (ic, q, t) => h`<div class="w3"><span class="w3i">${ic}</span><div class="grow"><b>${q}</b><p>${t}</p></div></div>`;
   return h`<div class="card flat brief">${row('🧐', 'C’est quoi ?', exWhat(e))}${use ? row('🎯', 'À quoi ça sert ?', use) : ''}${here ? row('💡', 'Pourquoi ici ?', here) : ''}</div>`;
 }
+ACT.catRevert = async (el) => {
+  const s = getSeance(el.dataset.id), e = s?.origin?.kind === 'cat' ? CATALOG.find((x) => x.id === s.origin.id) : null; if (!e) return;
+  if (!(await ask('Remettre les exercices de la séance prête ? Tes changements dans cette séance seront perdus.', { ok: 'Revenir à l’originale', danger: true }))) return;
+  saveSeance({ ...s, exercises: buildSession(e).exercises }); render(); toast('Revenue à l’originale.');
+};
 ACT.sWhy = () => {
   const e = editing(); if (!e) return; const cur = e.s.notes.find((n) => n.title === 'Pourquoi')?.text || '';
   openSheet(h`<form data-submit="sWhyGo" class="stack"><h2 style="margin:0">💡 Mon pourquoi</h2><p class="small muted">Pourquoi tu fais cette séance ? Une phrase suffit.</p>
@@ -340,7 +356,8 @@ function vEditor(s, mode) {
     <h1 style="margin:.3em 0 0">${s.emoji || ''} ${s.name || 'Séance sans nom'}</h1>
     ${shared || !s.exercises.length ? '' : h`<p class="tiny muted">🔁 « Adapter » fait une version pour cette fois (durée, matériel, douleur, échauffement, intensité) sans toucher à cette séance. Pour la changer pour de bon, modifie-la ci-dessous.</p>`}
     ${shared ? h`<div class="card flat warn-b small">Tu modifies une contribution de la bibliothèque commune${S.sharedDraft.admin ? ' en tant qu’administrateur' : ''}. Les copies déjà faites par d’autres ne changeront pas.</div>` : ''}
-    ${s.origin ? h`<p class="tiny muted">Copie indépendante de « ${s.origin.author || 'bibliothèque'} » (${s.origin.kind === 'common' ? 'commune' : s.origin.kind === 'link' ? 'lien partagé' : 'publique'}) du ${fmtDay(s.origin.copiedAt)} : modifiable librement, l’original n’est jamais modifié.</p>` : ''}
+    ${s.origin?.kind === 'cat' && CATALOG.some((x) => x.id === s.origin.id) ? h`<div class="card flat stack" id="mine-ver"><p class="small"><b>✨ Ma version</b> de « ${CATALOG.find((x) => x.id === s.origin.id).name} » (séance prête). L’originale ne change jamais.</p><div class="row wrapf"><button class="btn sm" data-act="catOpen" data-id="${s.origin.id}">Voir l’originale</button><button class="btn sm" data-act="catRevert" data-id="${s.id}">↩ Revenir à l’originale</button></div></div>` : ''}
+    ${s.origin && s.origin.kind !== 'cat' ? h`<p class="tiny muted">Copie indépendante de « ${s.origin.author || 'bibliothèque'} » (${s.origin.kind === 'common' ? 'commune' : s.origin.kind === 'link' ? 'lien partagé' : 'publique'}) du ${fmtDay(s.origin.copiedAt)} : modifiable librement, l’original n’est jamais modifié.</p>` : ''}
     ${empty ? '' : sessionBrief(s, { edit: !shared })}
     ${empty ? '' : checkCard(s, { fix: !shared && !!getSeance(s.id) })}${empty || shared ? '' : fuelCard(s, { minutes: sessionMinutes(s) })}
     <div class="card"><div class="row"><input type="text" data-change="sEmoji" value="${s.emoji}" maxlength="4" class="emoji-in" aria-label="Emoji"><input type="text" data-change="sName" value="${s.name}" maxlength="100" aria-label="Nom de la séance"></div>
@@ -629,7 +646,7 @@ export function openGenerator(opts = {}) {
     if (last && Number(last.minutes) >= 5) { S.gen.minutes = Math.min(240, Number(last.minutes)); if (Array.isArray(last.parts) && last.parts.length) { S.gen.parts = cleanParts(last.parts); S.gen.fmtId = String(last.fmtId || 'custom').slice(0, 40); } S.gen.durOther = ![20, 30, 45, 60, 90, 120, 180].includes(S.gen.minutes) && !S.gen.parts; }
     if (!S.gen.intentions?.length && cfg.intent) S.gen.intentions = [{ id: cfg.intent, p: 2 }];
   }
-  Object.assign(S.gen, { plan: null, result: null, saved: false, priorities: {} }, opts);
+  Object.assign(S.gen, { plan: null, result: null, saved: false, priorities: {}, avoidZones: undefined }, opts);
   if (!S.gen.activityId) S.gen.activityId = Object.keys(ctx().activities)[0] || 'conditioning';
   go('library', 'generate');
   if (opts.autoPlan) { ACT.genPlan(); }
@@ -646,7 +663,7 @@ ACT.genPlan = () => {
   if (g.mode === 'goal' && !g.goalId) { toast('Choisis un objectif (ou une autre orientation).'); return; }
   const o = genOptions();
   own.set('sea:gen-last', { minutes: g.minutes, parts: o.parts, fmtId: g.fmtId || '' });
-  g.plan = planSession({ activityId: g.activityId, mode: g.mode, goalId: g.mode === 'goal' ? g.goalId : '', capId: g.capId || '', minutes: g.minutes, intentions: g.intentions, envId: g.envId, priorities: g.priorities, seed: g.seed ?? Math.floor(Math.random() * 1e9), ...o }, ctx());
+  g.plan = planSession({ activityId: g.activityId, mode: g.mode, goalId: g.mode === 'goal' ? g.goalId : '', capId: g.capId || '', minutes: g.minutes, intentions: g.intentions, envId: g.envId, priorities: g.priorities, variety: g.variety || '', ...(g.avoidZones ? { avoidZones: g.avoidZones } : {}), seed: g.seed ?? Math.floor(Math.random() * 1e9), ...o }, ctx());
   g.boost = o.boost;
   g.seed = g.plan.seed; g.result = null; render(); setTimeout(() => $('#genplan')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
 };
@@ -666,6 +683,7 @@ function vPlan(p) {
     <p class="small">🧰 <b>Matériel nécessaire :</b> ${p.neededEquipment?.length ? p.neededEquipment.join(', ') : 'aucun'}</p>
     ${p.missing.length ? h`<p class="small warn-t">⚠ ${p.missing[0]}</p>` : ''}
     <details class="how mini"><summary>Pourquoi ces choix ?</summary><ul class="small">${p.distribution.map((d) => h`<li><b>${d.label}</b> : ${d.reasons.join(' · ')}</li>`)}${p.blocks.map((b) => h`<li><b>${b.label}</b> : ${b.reason}</li>`)}<li>${p.difficulty.text}</li>${p.constraints.map((x) => h`<li>${x}</li>`)}${p.missing.slice(1).map((x) => h`<li>${x}</li>`)}</ul></details>
+    <b class="small">Par rapport à tes dernières séances</b><div class="chips" role="group" aria-label="Nouveauté">${VARIETY.map(([k, l]) => chip((S.gen.variety || 'some') === k, l, `data-act="genVar" data-v="${k}"`))}</div>
     ${sourcesLine(['who2020', 'acsm2026', 'soligard2008'])}<button class="btn pri big" data-act="genDo">Générer la séance</button></div>`;
 }
 ACT.prio = (el) => {
@@ -675,11 +693,13 @@ ACT.prio = (el) => {
   if (d === '0') pr[id] = 0; else if (d === 'add') pr[id] = 1.5; else pr[id] = Math.max(0.2, Math.min(3, (pr[id] || 1) + Number(d) * 0.5));
   g.priorities = pr; ACT.genPlan();
 };
+ACT.genVar = (el) => { S.gen.variety = el.dataset.v; ACT.genPlan(); };
 ACT.genDo = () => { const g = S.gen; if (!g.plan) return; g.result = generateFromPlan(g.plan, ctx()); if (g.boost) g.result = { ...g.result, session: boostSession(g.result.session, g.boost) }; g.saved = false; g.swaps = []; buzzOk(); render(); setTimeout(() => $('#genresult')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30); };
 function vGenResult(r) {
   const s = r.session;
   return h`<div id="genresult" class="card"><div class="row"><div class="ico acc">${s.emoji}</div><div class="grow"><h3>${s.name}</h3><div class="muted small">~${sessionMinutes(s)} min ${levelTag(r.meta.level)}</div></div></div>
     ${sessionBrief(s)}
+    ${(() => { const t = compareText(compareWithRecent(s, S.history)); return t ? h`<p class="small" id="varline">🔁 ${t}</p>` : ''; })()}
     ${howBox({ ...s.explain, note: 'Faits = données de ton profil et de ton historique ; estimations = ce que l’application en déduit. Aucune performance n’est inventée.' }, { open: false, title: 'Pourquoi cette séance ?' })}
     ${blocksOf(s, 'gen')}
     <div class="row wrapf"><button class="btn pri" data-act="play" data-gen="1">▶ Lancer</button><button class="btn" data-act="genSave" ${S.gen.saved ? 'disabled' : ''}>${S.gen.saved ? '✓ Enregistrée' : '💾 Enregistrer'}</button><button class="btn" data-act="genAgain">🔁 Autre proposition</button></div></div>`;
@@ -697,8 +717,8 @@ function vExercises() {
   const top = h`<button class="card pick row" data-act="libSub" data-id="best"><span class="catemoji">🏆</span><span class="grow"><b>Top exercices pour toi</b><small class="tiny muted" style="display:block">Les plus utiles par catégorie, selon ton profil</small></span><span class="chev">›</span></button>`;
   return h`${goHint('▶ Pour les mettre dans une séance, va dans', 'Séances › Mes séances', 'library/seances')}${top}${contentAdmin() ? h`<button class="btn" data-act="exNewGlobal">🌍 ＋ Exercice pour tout le monde</button>` : ''}<button class="card pick ai-cta" data-act="aiOpen" data-id="exercise"><span>🤖</span><div><b>Créer un exercice avec l’assistant</b><small>Écris « clipage », « pompes diamant »… elle prépare la fiche.</small></div></button>
     <input type="search" data-input="exQ" value="${q}" placeholder="Rechercher un exercice…" aria-label="Rechercher un exercice">
-    <div class="grid2"><select data-change="exAct" aria-label="Activité"><option value="">Toutes activités</option>${Object.entries(ACTIVITIES).map(([id, a]) => h`<option value="${id}" ${act === id ? 'selected' : ''}>${a.emoji} ${a.label}</option>`)}</select>
-    <select data-change="exCap" aria-label="Capacité"><option value="">Toutes capacités</option>${raw(capOptionGroups(Object.keys(CAPACITIES), cap))}</select></div>
+    <div class="grid2"><select data-change="exAct" aria-label="Activité"><option value="">Toutes activités</option>${Object.entries(ACTIVITIES).filter(([id]) => shownSport(id, act)).map(([id, a]) => h`<option value="${id}" ${act === id ? 'selected' : ''}>${a.emoji} ${a.label}</option>`)}</select>
+    <select data-change="exCap" aria-label="Capacité"><option value="">Toutes capacités</option>${raw(capOptionGroups(Object.keys(CAPACITIES).filter((k) => shownCap(k) || k === cap), cap))}</select></div>
     ${tried.length && !q ? h`<div class="card flat"><b class="small">🆕 Jamais essayé</b>${tried.map((t) => h`<div class="item"><div class="ico">${t.lib.emoji}</div><div class="grow"><b>${t.lib.name}</b><div class="tiny muted">${t.reason}</div></div><button class="btn sm" data-act="libInfo" data-id="${t.lib.id}">Voir</button></div>`)}</div>` : ''}
     <div class="card"><div class="row between"><h3>Mes exercices</h3><button class="btn sm" data-act="persNew">＋ Nouveau</button></div>${S.personal.filter((p) => match(p.name)).map((p) => h`<div class="item wraprow"><div class="ico">${p.data?.emoji || '💪'}</div><div class="grow"><b>${p.name}</b><div class="tiny muted">${exLine(normalizeEx(p.data))}</div></div><div class="row wrapf"><button class="btn sm" data-act="persInfo" data-id="${p.id}">Voir</button>${shareButton('exercise', p.id)}</div></div>`)}${S.personal.length ? '' : h`<p class="muted small">Aucun exercice personnel.</p>`}</div>
     <div class="card"><h3>Catalogue intégré (${lib.length})</h3>${lib.slice(0, S.exMore ? 200 : 15).map((x) => h`<div class="item"><div class="ico">${x.emoji}</div><div class="grow"><b>${x.name}</b><div class="tiny muted">${Object.entries(x.caps).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k]) => capL(k)).join(', ')} · difficulté ${x.diff}/5</div></div><button class="btn sm" data-act="libInfo" data-id="${x.id}">Voir</button></div>`)}${!S.exMore && lib.length > 15 ? h`<button class="btn ghost" data-act="exMore">Voir les ${lib.length - 15} autres exercices</button>` : ''}</div>
@@ -777,7 +797,7 @@ function vCommon() {
   return h`<p class="muted small">🌍 Séances partagées volontairement par les membres, classées automatiquement. Ce n’est pas le catalogue officiel (🗂 Séances prêtes, vérifiées et sourcées). Ta copie enregistrée est indépendante ; l’original ne change jamais.</p>
     <div class="row wrapf"><button class="btn pri sm" data-act="commonPublish">＋ Partager une de mes séances</button><button class="btn sm" data-act="commonReload">↻ Actualiser</button></div>
     <div class="chips">${[['', 'Tous niveaux'], ['debutant', 'Débutant'], ['intermediaire', 'Intermédiaire'], ['avance', 'Avancé']].map(([k, l]) => chip((f.level || '') === k, l, `data-act="cFilter" data-k="level" data-v="${k}"`))}${chip(!!f.noEq, 'Sans matériel', 'data-act="cFilter" data-k="noEq" data-v="1"')}${chip(f.max === 30, '≤ 30 min', 'data-act="cFilter" data-k="max" data-v="30"')}</div>
-    <select data-change="cAct" aria-label="Activité"><option value="">Toutes activités</option>${Object.entries(ACTIVITIES).map(([id, a]) => h`<option value="${id}" ${f.activity === id ? 'selected' : ''}>${a.emoji} ${a.label}</option>`)}</select>
+    <select data-change="cAct" aria-label="Activité"><option value="">Toutes activités</option>${Object.entries(ACTIVITIES).filter(([id]) => shownSport(id, f.activity)).map(([id, a]) => h`<option value="${id}" ${f.activity === id ? 'selected' : ''}>${a.emoji} ${a.label}</option>`)}</select>
     ${sh.loading && !sh.common ? skeleton(3) : sh.error ? h`<div class="card flat"><p class="err">${sh.error}</p><button class="btn" data-act="commonReload">Réessayer</button></div>`
       : list.length ? list.map((x) => h`<div class="card"><div class="row"><div class="ico">${x.emoji}</div><div class="grow"><b>${x.title}</b><div class="muted small">par ${x.author || 'compte supprimé'}${x.mine ? ' (toi)' : ''} · ${x.activity ? activityLabel(x.activity, ctx()) + ' · ' : ''}~${x.durationMin} min · ${x.exerciseCount} exercice(s)</div>
           <div class="row wrapf tight">${levelTag(x.level)}${x.needs.length ? tag(x.needs.map((k) => EQUIPMENT[k] || k).join(', ')) : tag('sans matériel', 'ok')}${x.gradeHint ? tag('🧗 ' + gradeHintText(x.gradeHint), 'info') : ''}</div>${x.caps.length ? h`<div class="tiny muted">Capacités : ${x.caps.map(capL).join(', ')}</div>` : ''}${metaTags(x.level?.meta)}</div></div>

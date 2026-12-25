@@ -30,6 +30,7 @@ import { vProgress } from './views-progress.js';
 import { vLibrary, blocksOf } from './views-library.js';
 import { vProfile } from './views-profile.js';
 import { vSettings, APPEAR_KEYS } from './views-settings.js';
+import { cleanAppearance } from './appeardef.js';
 import { syncAppIcon } from './app-icons.js';
 import { onVisible, bigTap, startPlayer } from './player.js';
 import { onTimerVisible } from './timer.js';
@@ -232,6 +233,16 @@ async function transferGuest(user) {
   writePending(); await persistNow(); await moveLocal('guest', user.id); await clearLocal('guest');
   S.upgradeGuest = false;
 }
+/** SP2 : un compte tout neuf reçoit l'apparence choisie par les administrateurs, une seule fois ; il peut ensuite tout changer. */
+async function applySiteAppearance(user) {
+  try {
+    const { loadGlobal } = await import('./content.js'), { globalItems } = await import('./global.js'); await loadGlobal().catch(() => {});
+    const ap = cleanAppearance((globalItems().find((g) => g.kind === 'defaults' && g.id === 'settings' && !g.hidden)?.data || {}).appearance);
+    if (!Object.keys(ap).length) return;
+    const a = { ...window.__sea.DEFAULTS, ...ap, _t: 1, _owner: user.id }; window.__sea.save(a);
+    putItem('config', 'appearance', APPEAR_KEYS.reduce((o, k) => ({ ...o, [k]: String(a[k] ?? '') }), {}));
+  } catch { /* l'apparence par défaut de l'app reste */ }
+}
 async function enter(user, fresh) {
   S.user = user; S.expiredShown = false; S.prefill = ''; S.loaded = false;
   if (user.blocks) setAccess(user.id, user.blocks);
@@ -239,6 +250,7 @@ async function enter(user, fresh) {
   if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
   render();
   await loadLocal();
+  if (fresh) await applySiteAppearance(user);
   parseHash();
   if (fresh || !location.hash) go('home', 'dash'); else render();
   syncAll();

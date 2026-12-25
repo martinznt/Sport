@@ -9,6 +9,8 @@ import { agendaEvents, occurrenceChange, splitSeries, exceptionId, validDay, day
 import { parseQuickActivities } from './experience.js';
 import { aiEvidence, aiProposalReady } from './srcui.js';
 import { slotsOn, toMin, DAY_LONG } from './planning.js';
+import { exCaps } from './brain.js';
+import { propose, weekBeforeAfter, CHOICES } from './slide.js';
 const zone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Paris';
 const DAYS = [[1,'Lundi'],[2,'Mardi'],[3,'Mercredi'],[4,'Jeudi'],[5,'Vendredi'],[6,'Samedi'],[0,'Dimanche']];
 const today = () => dayInZone(Date.now(), zone());
@@ -37,6 +39,7 @@ export function agendaDayCards(date) {
       <label class="tiny muted">Heure<input type="time" data-change="evTime" data-id="${e.id}" data-date="${date}" value="${e.time || ''}" aria-label="Heure de la séance"></label>
       ${s && !e.completed && status === 'planned' && date <= today() ? h`<button class="btn sm" data-act="play" data-id="${s.id}" data-event="${e.sourceId}" data-date="${e.on}">▶ Lancer</button>`:''}
       ${!s && status === 'planned' ? h`<button class="btn sm" data-act="agendaGenerate" data-id="${e.id}" data-date="${date}">Préparer une séance</button>`:''}
+      ${status === 'planned' ? h`<button class="btn sm" data-act="agendaSlide" data-id="${e.id}" data-date="${date}">Je n’ai pas pu</button>` : ''}
       <button class="btn sm" data-act="agendaEdit" data-id="${e.id}" data-date="${date}">Modifier / déplacer</button>
       ${date <= today() && !['missed','cancelled'].includes(status) ? h`<button class="btn sm ghost" data-act="agendaMiss" data-id="${e.id}" data-date="${date}">Pas faite</button>`:''}</div>${repasDe(e)}</div></article>`;
   });
@@ -174,3 +177,29 @@ ACT.quickAi = async (el) => {
     else toast(e.message, 5000, 'bad');
   } finally { if (accountMatches(token) && el?.isConnected) el.disabled = false; }
 };
+
+/* ═════════ S08 : « Je n'ai pas pu » : décaler, raccourcir ou laisser tomber, avec la semaine avant / après ═════════ */
+const isFingerEvent = (e) => { const s = getSeance(e.sessionId); return !!s && s.exercises.some((x) => x.risk === 'finger' || (exCaps(x, ctx())?.force_doigts || 0) >= 0.8); };
+const slideCtx = { id: '', date: '', choice: '' };
+function slideSheet() {
+  const e = at(slideCtx.id, slideCtx.date); if (!e) { closeSheet(); return; }
+  const p = slideCtx.choice ? propose(slideCtx.choice, e, S.events, { isFinger: isFingerEvent, after: today() }) : null, wk = p ? weekBeforeAfter(e, S.events, p) : null;
+  openSheet(h`<div class="stack slidesheet"><h2 style="margin:0">Je n’ai pas pu</h2><p class="small muted">${e.title || 'Séance'} · ${fmtDay(e.on)}. Choisis, tu verras la semaine avant de dire oui.</p>
+    <div class="chips" role="group" aria-label="Que faire de cette séance">${CHOICES.map(([k, l]) => h`<button type="button" class="chip ${slideCtx.choice === k ? 'on' : ''}" aria-pressed="${slideCtx.choice === k}" data-act="slideChoice" data-k="${k}">${l}</button>`)}</div>
+    ${slideCtx.choice && !p ? h`<p class="small warn-t">Aucun jour libre cette semaine pour la décaler. Essaie la version de 20 min ou laisse tomber.</p>` : ''}
+    ${p ? h`<p class="small"><b>${p.text}</b></p><div class="grid2 slidecols"><div class="card flat"><b>Avant</b>${wk.before.map((t) => h`<p class="tiny">${t}</p>`)}</div><div class="card flat"><b>Après</b>${wk.after.map((t) => h`<p class="tiny">${t}</p>`)}</div></div>
+      <div class="row wrapf"><button class="btn" data-act="closeSheet">Garder l’ancienne</button><button class="btn pri" data-act="slideApply">Prendre la nouvelle</button></div>` : ''}</div>`);
+}
+ACT.agendaSlide = (el) => { Object.assign(slideCtx, { id: el.dataset.id, date: el.dataset.date, choice: '' }); slideSheet(); };
+ACT.slideChoice = (el) => { slideCtx.choice = el.dataset.k; slideSheet(); };
+ACT.slideApply = () => {
+  const e = at(slideCtx.id, slideCtx.date), p = e && slideCtx.choice ? propose(slideCtx.choice, e, S.events, { isFinger: isFingerEvent, after: today() }) : null; if (!p) return;
+  const base = S.events.find((x) => x.id === e.sourceId);
+  saveEvent(occurrenceChange(base, e.occurrenceDate, { ...p.patch, meta: { ...e.meta, ...p.patch.meta } })); closeSheet(); render(); toast(p.text, 4500);
+  icalNote().then((t) => t && setTimeout(() => toast(t, 5500), 4600));
+};
+/** S08 « agenda » : l'abonnement agenda du téléphone suit le changement tout seul ; sinon on dit comment l'activer. */
+async function icalNote() {
+  if (S.user?.guest) return '';
+  try { const st = await api('GET', '/api/ical'); return st.active ? '📡 Ton agenda du téléphone suivra ce changement tout seul (abonnement actif).' : '📡 Pour voir aussi ce changement dans l’agenda du téléphone : Planning › Abonnement agenda.'; } catch { return ''; }
+}

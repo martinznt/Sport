@@ -1,5 +1,7 @@
 # État exact du site Sport (mis à jour à chaque tâche)
 
+**25/12/2026 (8.68.0, branche `claude/project-thread-lxi2xo`)** : idées S01 à S12, planning, « Pas à pas » rangé, natation masquée, « Voir comme » : voir `docs/verification/CHOIX_IDEES_SPORT.md` (ce qui est fait, ce qui ne l'est pas). Le reste de ce fichier date du 12/12.
+
 Dernière mise à jour : 12 décembre 2026, après-midi (Paris). Version 8.43.0. Branche : `claude/project-thread-empmj1`.
 
 ## ✅ Fait et vérifié (V)

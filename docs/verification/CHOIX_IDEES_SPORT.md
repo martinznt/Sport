@@ -1,0 +1,28 @@
+# Idées Sport S01 à S12 : ce qui est fait, ce qui ne l'est pas (8.68.0)
+
+Écrit le 25/12/2026 d'après les réponses de Martin (clé « choix/tous », cases cochées et commentaires).
+Règle suivie : « oui » = toute l'idée ; « en partie » = le cœur plus les morceaux cochés, et, après la remarque de Martin du 25/12
+(« le questionnaire n'était pas clair »), tous les morceaux d'une idée où il en avait coché.
+V = vérifié (test exécuté), R = rapporté (source lue), H = hypothèse.
+
+| Idée | Fait | Test | Limite honnête |
+|---|---|---|---|
+| S01 Lire la voie | Chrono de n'importe quelle durée (3 min proposées), 2 versions (photo / 3 questions), suivi des lectures justes | climbextra.test, climbextra-e2e (V) | Source : Sanchez et al. 2012 (moins d'arrêts, pas plus de réussites) |
+| S02 Blocs qui disparaissent | Liste urgente, plan des secteurs, durée de vie apprise, **partage au groupe** (nom, secteur, jour de fermeture, au choix) | climbextra.test, meet-server.test (V) | Le groupe = les partenaires qui se suivent tous les deux |
+| S03 Ma méthode | Cartes, points sur la photo, dictée, relecture avant l'essai, envoi à un ami | climbextra-e2e (V) | — |
+| S04 Test d'endurance | Test 4 min (dynamomètre ou suspensions 7/3), rappel toutes les 8 semaines, **case « Rappeler mon test dans mes séances »** | climbextra.test, endbase.test, endbase-e2e (V) | Le repère est écrit sur l'exercice ; aucune charge n'est changée (pratique de terrain, non prouvé). Branché sur la génération de séance ; essai complet non fait pour une séance d'escalade (H) |
+| S05 Deux essais côte à côte | Deux vidéos, côte à côte ou superposées, ralenti, trait, note | climbextra-e2e (V, avec de faux fichiers) | Le décodage de vraies vidéos n'est pas testé (H) |
+| S06 Tout corriger en séance | Dernière série et « Mes séries », **cotation du bloc** (noter / corriger) et **charge sur les suspensions** | setedit.test, setedit-e2e (V) | — |
+| S07 Jamais deux fois pareil | Comparaison avec les 3 dernières séances, 3 choix, **mettre un exercice de côté 1 mois** | variety.test, bannir-e2e (V) | — |
+| S08 La semaine qui glisse | « Je n'ai pas pu » : décaler / raccourcir / laisser tomber, avant-après, 48 h entre séances de doigts, **message sur l'agenda du téléphone** | slide.test, slide-e2e (V) | L'agenda du téléphone suit seul si l'abonnement est actif ; sinon on dit comment l'activer |
+| S09 Ce qui est fatigué | Carte du corps et barres, **5 zones** (doigts, épaules, coudes, dos et ventre, jambes), avis zone par zone, séance qui évite les zones chargées | fatigue.test (V) | Rattachement exercice → zone par famille d'exercice : pratique de terrain, non prouvé. Poignets, hanches, chevilles : pas de donnée sur les exercices |
+| S10 Doigt par doigt | Deux mains, gêne / douleur / peau abîmée, question après séance, suspensions écartées, résumé pour le kiné | fingers.test, fingers-e2e (V) | Repère, pas un avis médical |
+| S11 Pourquoi cette séance | Phrase sous la séance, source ou « pratique de terrain », masquable | goalsense.test, goalsense-e2e (V) | — |
+| S12 Quand se retrouver | Créneaux communs, salle du groupe, **proposition envoyée à chaque partenaire : il répond oui ou non, rien n'entre dans son agenda sans lui** | meet.test, meet-server.test, meet-e2e (V) | Il faut que les deux personnes se suivent |
+
+## Autres demandes de Martin le 25/12
+- Planning : 1 semaine, 1 mois (grille gardée) ou plusieurs semaines (2 à 26, « selon mon objectif ») : calrange.test, calrange-e2e (V).
+- « Pas à pas » : étapes 1 à 6 rangées en groupes de 7 choix au plus : pasapas-groupes-e2e (V).
+- Natation retirée de l'écran partout, rien supprimé, remise d'un toucher dans Profil › Mes sports : natation-masquee-e2e (V).
+- SP10 : les rôles libres avec mot de passe et le blocage d'une fonction pour un rôle existaient déjà depuis 8.67.0 (access-e2e). Ajouté : « Voir les écrans comme » une personne, sans lire ses données : voircomme-e2e (V).
+- SP4 : guide Turnstile écrit dans « Mes étapes et mes réponses » (aucune clé dans le code).

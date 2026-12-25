@@ -11,6 +11,7 @@ import { PART_TYPES, PRESETS, MAX_TOTAL, cleanParts, presetParts, scaleParts, to
 import { sourcesLine, aiEvidence, aiProposalReady } from './srcui.js';
 import { chooseScope, saveFormatGlobal, shareButton } from './content.js';
 import { intentsFor, MUSCLE_GROUPS, AVOID_ZONES, FORMES, FEELS, resolveFeel, keywordCaps } from './intentions.js';
+import { shownSport } from './sportprefs.js';
 
 const G = () => S.gen;
 const arr = (k) => (G()[k] ||= []);
@@ -69,7 +70,7 @@ const reset = () => { S.gen.plan = null; S.gen.result = null; };
 /** Sports proposés pour une partie : ceux du profil d'abord, puis les autres. */
 function sportsList(current) {
   const mine = Object.values(ctx().activities).map((a) => a.id);
-  return [...new Set([...mine, ...Object.keys(ACTIVITIES)])].filter((id) => id !== current).map((id) => [id, ACTIVITIES[id]?.emoji || ctx().activities[id]?.emoji || '🏅', ACTIVITIES[id]?.label || ctx().activities[id]?.label || id]);
+  return [...new Set([...mine, ...Object.keys(ACTIVITIES)])].filter((id) => id !== current && shownSport(id)).map((id) => [id, ACTIVITIES[id]?.emoji || ctx().activities[id]?.emoji || '🏅', ACTIVITIES[id]?.label || ctx().activities[id]?.label || id]);
 }
 CHG.gPartAct = (el) => editParts((p) => { const x = p[Number(el.dataset.i)]; if (!x) return; if (el.value) x.activity = el.value; else delete x.activity; });
 const setParts = (parts) => { const g = G(); g.parts = cleanParts(parts); g.minutes = Math.max(5, totalMinutes(g.parts)); reset(); render(); };

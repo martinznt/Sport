@@ -363,6 +363,11 @@ export const NEWS = [
   { v:'8.67.1', pour: 'admin', date:'2026-12-25', title:'Voir les tests en cours, choisir plusieurs versions d’une idée', why:'Un lien par test en cours là où tu mets le site à jour, et un questionnaire d’idées plus clair. La recherche a un nom pour les lecteurs d’écran, et la fenêtre « Mots du sport » se ferme quand tu changes de page.', steps:[
     ['','','','🚀 Tests en cours','Dans l’administration, page « Mises en ligne » : chaque test a son lien et son résultat.'],
   ] },
+  { v:'8.68.0', pour: 'tous', date:'2026-12-25', title:'Le planning à ta mesure, ce qui est fatigué, rendez-vous à plusieurs', why:'Le planning se regarde sur une semaine, un mois ou plusieurs semaines. Une carte dit ce qui est encore fatigué. Tu peux noter un bloc pendant la séance, décaler une séance manquée et proposer un moment aux partenaires. La natation est masquée pour l’instant (elle revient d’un toucher dans Profil).', steps:[
+    ['home','cal','[data-act=calRange][data-v=week]','📅 Une semaine, un mois, plusieurs semaines','Choisis combien de temps tu regardes. « Plusieurs semaines » se règle selon ton objectif.'],
+    ['profile','bPain','#fatcard','🧍 Ce qui est encore fatigué','Depuis quand chaque zone a travaillé : doigts, épaules, coudes, dos et ventre, jambes. Un repère, pas un avis médical.'],
+    ['profile','climbing','','🧗 Dans le Carnet d’escalade','Tes blocs qui vont disparaître, le test d’endurance des doigts, la comparaison de deux essais et la lecture de voie sont dans le Carnet.'],
+  ] },
   { v:'8.69.0', pour: 'admin', date:'2026-12-25', title:'Modifier le site : réglages, textes et schémas', why:'Tu peux poser sur une page autre chose qu’un bouton, et choisir pour qui : tout le monde, des rôles, des personnes.', steps:[
     ['settings','main','[data-act=siteEnter]','✏️ Réglage, texte, schéma','Administrateur : dans « Modifier le site », ajoute un réglage, un texte ou un schéma sur la page, pour les personnes que tu nommes.'],
   ] },

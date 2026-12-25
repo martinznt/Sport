@@ -79,6 +79,7 @@ export function buildContext(raw = {}) {
     now, tz, history, future, events: arr(raw.events).filter((e) => e && typeof e === 'object'), seances, seanceById, personal, personalByKey, settings: raw.settings || {},
     activities, categories, metrics, perfs, goals, gradesys, systems, styles, envs, defEnv, unavailable, config, prefs, capdecl,
     ascents: Object.values(get('ascent')).sort((a, b) => (b.date || 0) - (a.date || 0)),
+    fingertests: Object.values(get('fingertest')).sort((a, b) => (b.date || 0) - (a.date || 0)),
     swaps: Object.values(get('swap')), labs: Object.values(get('lab')), jnotes: Object.values(get('jnote')), pains: Object.values(get('pain')).sort((a, b) => (a.date || 0) - (b.date || 0)), wellness: Object.values(get('wellness')).sort((a, b) => (a.at || 0) - (b.at || 0)), programs: Object.values(get('program')), habitDecisions: Object.fromEntries(Object.values(get('habit')).map((h) => [h.key, h.decision])),
   };
 }

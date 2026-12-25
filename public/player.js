@@ -10,7 +10,7 @@ import { agendaEvents, occurrenceChange } from './agenda.js';
 //  - temps actif   = durée réelle − temps de repos effectivement passé ;
 //  - temps de pause = somme des pauses (jamais compté comme temps actif) ;
 //  - une série chronométrée mise en pause ne compte pas le temps de pause dans sa durée.
-import { h, raw, $, toast, ask, fmtDur, mmss, rng, buzzOk, tag, openSheet, closeSheet, askText, chip, restoreUserDetails } from './ui.js';
+import { h, raw, $, toast, ask, fmtDur, mmss, rng, buzzOk, tag, openSheet, closeSheet, sheetOpen, askText, chip, restoreUserDetails, ymd } from './ui.js';
 import { keepScreenOn } from './wakelock.js';
 import { S, ACT, CHG, INPUT, render, getSeance, saveSeance, addHistory, saveEvent, putItem, ctx, go, saveSettings, ls, item, adminSite } from './state.js';
 import { normalizeSession, uid, exKey, parseKg, norm } from './shared.js';
@@ -29,6 +29,8 @@ import { beep } from './sound.js';
 import { exWhat, exUse, exWhyHere } from './explain.js';
 import { FEELS, nextSetAdvice, restTip, toSupersets, mergeLog, snapshot, canResume, playerSnapshotKey } from './live.js';
 import { adaptSession } from './adapt.js';
+import { adjustSet, setButtons, setText } from './setedit.js';
+import { fingerCue } from './views-fingers.js';
 import { AVOID_ZONES } from './intentions.js';
 import { isMine } from './choices.js';
 import { addField, onChoice, myZonesOn, withMyMinutes } from './views-choices.js';
@@ -194,7 +196,7 @@ function cues(ex, sess) {
   // Zones ajoutées par la personne (Profil › Mes ajouts, ou choisies pour cette séance) : l'app ne sait pas quels
   // exercices les chargent, elle les rappelle donc sur chaque exercice.
   const spare = [...new Set([...(sess?.context?.spare || []), ...myZonesOn().map((x) => x.label)])];
-  const setup = h`${spare.length ? h`<p class="small warn-t">🩹 À ménager : ${spare.join(', ').toLowerCase()}. Si cet exercice gêne, passe-le ou remplace-le.</p>` : ''}${start ? h`<p class="small"><b>🧍 Départ :</b> ${start}</p>` : ''}${load ? h`<p class="small"><b>🏋️ Charge :</b> ${load}</p>` : ''}`;
+  const setup = h`${fingerCue(ex)}${spare.length ? h`<p class="small warn-t">🩹 À ménager : ${spare.join(', ').toLowerCase()}. Si cet exercice gêne, passe-le ou remplace-le.</p>` : ''}${start ? h`<p class="small"><b>🧍 Départ :</b> ${start}</p>` : ''}${load ? h`<p class="small"><b>🏋️ Charge :</b> ${load}</p>` : ''}`;
   if (!ex.ok.length && !ex.bad.length) return h`<div class="card cues">${setup}${brief}</div>`;
   return h`<div class="card cues">${setup}${ex.ok.length ? h`<b>📋 Consignes</b><ul>${ex.ok.map((c) => h`<li>${c}</li>`)}</ul>` : ''}${ex.bad.length ? h`<b class="small">⚠️ À éviter</b><ul class="bad">${ex.bad.map((c) => h`<li>${c}</li>`)}</ul>` : ''}${brief}</div>`;
 }
@@ -224,10 +226,33 @@ function partLeft(p) {
   const nextPart = p.s.exercises[j]?.part;
   return ` · ${ex.part.replace(/^\S+\s/, '')} : encore ~${Math.max(1, Math.round(mins))} min${nextPart ? `, puis ${nextPart}` : ''}`;
 }
+/** S06 : ce que je viens de faire, à corriger d'un toucher pendant le repos (la dernière série s'ouvre toute seule). */
+function setButtonsHtml(i, j, ex, set) {
+  return h`<div class="chips setedit">${setButtons(ex, set, S.settings).map(([f, d, t]) => h`<button type="button" class="chip" data-act="pSetAdj" data-i="${i}" data-j="${j}" data-f="${f}" data-d="${d}">${t}</button>`)}</div>`;
+}
+function lastSetCard(p, ex, last) {
+  const j = p.log[p.i].sets.length - 1;
+  return h`<div class="card flat setcard" id="lastset"><div class="tiny muted">Tu as fait</div><b class="setnow">${setText(last, ex, S.settings)}</b>${setButtonsHtml(p.i, j, ex, last)}</div>`;
+}
+/** S06 « cotation » : les blocs notés aujourd'hui (à corriger d'un toucher) et un bouton pour en noter un, sans quitter la séance. */
+function blocsSheet() {
+  const c = ctx(), day = ymd(new Date()), list = c.ascents.filter((a) => ymd(new Date(a.date)) === day);
+  openSheet(h`<div class="stack"><h2 style="margin:0">🧗 Mes blocs du jour</h2><p class="tiny muted">La séance reste ouverte. Touche un bloc pour changer sa cotation ou son résultat.</p>
+    ${list.length ? list.map((a) => h`<button class="setrow" data-act="ascEdit" data-id="${a.id}"><span class="grow"><b>${a.grade?.label || a.gradeText || '?'}</b> · ${a.name || (a.kind === 'voie' ? 'Voie' : 'Bloc')}<small>${({ onsight: 'à vue', flash: 'flash', send: 'réussi', work: 'travaillé', top: 'réussi', attempt: 'essayé', fail: 'raté' })[a.result] || a.result} · ${a.attempts || 1} essai(s)</small></span><span class="chev">›</span></button>`) : h`<p class="small muted">Aucun bloc noté aujourd’hui.</p>`}
+    <button class="btn pri" data-act="ascQuick">＋ Noter un bloc</button><button class="btn" data-act="closeSheet">Fermer</button></div>`);
+}
+/** S06 : toutes les séries faites, à corriger quand on veut (fiche « Outils de la séance »). */
+function allSetsSheet(p) {
+  const rows = p.log.map((l, i) => ({ l, i, ex: p.s.exercises[i] })).filter((x) => x.l.sets.length);
+  openSheet(h`<div class="stack"><h2 style="margin:0">✍️ Mes séries</h2><p class="tiny muted">Touche pour corriger ce que tu as fait. C’est ce qui sera enregistré.</p>
+    ${rows.length ? rows.map(({ l, i, ex }) => h`<div class="card flat"><b>${ex.emoji || ''} ${ex.name}</b>${l.sets.map((s, j) => h`<div class="setrowedit"><span class="small">Série ${j + 1} : <b>${setText(s, ex, S.settings)}</b></span>${setButtonsHtml(i, j, ex, s)}</div>`)}</div>`) : h`<p class="muted">Aucune série faite pour le moment.</p>`}
+    <button class="btn" data-act="closeSheet">Fermer</button></div>`);
+}
 function vRest(p) {
   const ex = cur(), last = p.log[p.i]?.sets?.at(-1), mins = Math.floor(clock.real(p) / 60000);
   return h`<div class="center"><div class="muted">Repos</div></div><div class="timer rest" id="ptimer">${mmss(Math.max(0, Math.ceil((p.paused ? p.remaining : p.end - Date.now()) / 1000)))}</div><div class="bar"><i id="pbar2" style="width:0%"></i></div>
     <div class="center muted">Ensuite : <b>${ex.name} — série ${p.set + 1}/${ex.sets}</b>${p.feelText ? h`<div class="small acc-t">${p.feelText}</div>` : ''}</div>
+    ${last ? lastSetCard(p, ex, last) : ''}
     ${last ? h`<div class="feelrow"><span class="tiny muted">La série d’avant :</span><div class="chips" role="radiogroup" aria-label="Ressenti de la série">${FEELS.map(([v, e, l]) => h`<button type="button" role="radio" aria-checked="${last.feel === v}" class="chip ${last.feel === v ? 'on' : ''}" data-act="pFeel" data-v="${v}">${e} ${l}</button>`)}</div></div>` : ''}
     <div class="grid2"><button class="btn big" data-act="pRestAdd">+ 30 s</button><button class="btn pri big" data-act="pRestSkip">Passer le repos</button></div>
     <p class="small center resttip">${restTip(ex, { minutes: mins, restSec: ex.rest, k: p.set + p.i })}</p>
@@ -235,6 +260,12 @@ function vRest(p) {
 }
 /* ───────── Questionnaire adaptatif post-séance ───────── */
 function doneExercises(p) { return p.log.map((l, i) => ({ ...l, ex: p.s.exercises[i] })).filter((l) => l.sets.length); }
+/** S10 : la question sur les doigts, visible tout de suite après la séance ; si quelque chose gêne, le schéma des mains. */
+function fingerQuiz(q) {
+  const a = q.answers.doigts, sore = a === 'Gêne ou douleur' || a === 'Peau abîmée';
+  return h`<b class="small">Tes doigts après la séance ?</b><div class="chips">${['Rien à signaler', 'Fatigués', 'Gêne ou douleur', 'Peau abîmée'].map((v) => h`<button type="button" class="chip ${a === v ? 'on' : ''}" data-act="qAns" data-k="doigts" data-v="${v}">${v}</button>`)}</div>
+    ${sore ? h`<button type="button" class="btn" data-act="fgOpen" data-from="quiz">🖐 Montrer où, sur les mains</button>${a === 'Gêne ou douleur' ? h`<p class="tiny warn-t">Noté. Le générateur évitera le travail intense des doigts dans les prochains jours. Si une douleur persiste, demande l’avis d’un professionnel de santé.</p>` : ''}` : ''}`;
+}
 function vQuiz(p) {
   const done = doneExercises(p), q = p.quiz, c = ctx();
   const sets = done.reduce((t, l) => t + l.sets.length, 0);
@@ -249,12 +280,13 @@ function vQuiz(p) {
     ${(() => { const g = goalsServed(done, c); return g.length ? h`<div class="card ok-b small">🎯 Cette séance a travaillé ce qui compte pour : <b>${g.join(', ')}</b></div>` : ''; })()}
     ${sets ? h`<div class="card"><h3>Questionnaire rapide</h3><p class="tiny muted">Tes réponses affinent ton profil, tes préférences et les prochaines séances. Tout est facultatif.</p>
       <b class="small">Difficulté globale</b><div class="chips">${[[1, '😌 Facile'], [2, '🙂 Bien'], [3, '😅 Costaud'], [4, '🥵 Dur'], [5, '💀 Très dur']].map(([v, l]) => h`<button type="button" class="chip ${q.difficulty === v ? 'on' : ''}" data-act="qDiff" data-v="${v}">${l}</button>`)}</div>
+      ${fingers ? fingerQuiz(q) : ''}
       <details class="how" ${advancedUI() ? 'open' : ''}><summary>Muscles sentis, exercices, ressenti</summary>
       ${muscles.length ? h`<b class="small">Quels muscles as-tu le plus sentis ?</b><div class="chips">${muscles.map((m) => h`<button type="button" class="chip ${q.felt.includes(m) ? 'on' : ''}" data-act="qFelt" data-v="${m}">${MUSCLES[m]?.label || m}</button>`)}</div>` : ''}
       ${done.length > 1 ? h`<b class="small">Exercice le plus difficile ?</b><div class="chips">${done.map((l) => h`<button type="button" class="chip ${q.hardest === l.name ? 'on' : ''}" data-act="qPick" data-k="hardest" data-v="${l.name}">${l.name}</button>`)}</div>
         <b class="small">Exercice le plus facile ?</b><div class="chips">${done.map((l) => h`<button type="button" class="chip ${q.easiest === l.name ? 'on' : ''}" data-act="qPick" data-k="easiest" data-v="${l.name}">${l.name}</button>`)}</div>` : ''}
       ${discoveries.map((l) => h`<b class="small">Nouveau pour toi : as-tu aimé « ${l.name} » ?</b><div class="chips">${[['aime', '👍 J’aime'], ['neutre', '😐 Neutre'], ['evite', '👎 À éviter']].map(([v, lab]) => h`<button type="button" class="chip ${q.likes[l.name] === v ? 'on' : ''}" data-act="qLike" data-n="${l.name}" data-v="${v}">${lab}</button>`)}</div>`)}
-      ${fingers ? h`<b class="small">Tes doigts après la séance ?</b><div class="chips">${['Rien à signaler', 'Fatigués', 'Gêne ou douleur'].map((v) => h`<button type="button" class="chip ${q.answers.doigts === v ? 'on' : ''}" data-act="qAns" data-k="doigts" data-v="${v}">${v}</button>`)}</div>${q.answers.doigts === 'Gêne ou douleur' ? h`<p class="tiny warn-t">Noté. Le générateur évitera le travail intense des doigts dans les prochains jours. Si une douleur persiste, demande l’avis d’un professionnel de santé.</p>` : ''}` : ''}
+
       </details><label><b class="small">Commentaire (facultatif)</b><textarea data-input="qComment" rows="3" maxlength="600" placeholder="Sensations, réussite, difficulté…">${q.comment}</textarea></label>
       ${stored ? h`<label class="chk"><input type="checkbox" data-change="qBase" ${p.useBase ? 'checked' : ''}> Utiliser mes valeurs réalisées comme nouvelle base de « ${stored.name} » <span class="tiny muted">(seulement quand elles sont supérieures ou égales à la prescription)</span></label>` : ''}
     </div>` : h`<p class="muted center">Aucune série réalisée : rien à enregistrer.</p>`}
@@ -302,6 +334,16 @@ Object.assign(ACT, {
 const setupId = (ex) => 'es-' + String(ex?.libId || exKey(ex?.name || '')).replace(/[^\w.-]/g, '_').slice(0, 60);
 const isBarbell = (ex) => (ex.needs || byId(ex.libId)?.needs || []).includes('barbell') || (/\b(barre|squat|soulevé de terre|développé couché|rowing barre)\b/i.test(ex.name || '') && !/haltère|machine|traction|kettlebell/i.test(ex.name || ''));
 Object.assign(ACT, {
+  pSetAdj: (el) => {
+    const p = S.player; if (!ownsPlayer(p)) return;
+    const i = Number(el.dataset.i), j = Number(el.dataset.j), set = p.log[i]?.sets?.[j]; if (!set) return;
+    p.log[i].sets[j] = adjustSet(set, el.dataset.f, Number(el.dataset.d), S.settings);
+    // La charge corrigée devient la charge proposée pour la série suivante du même exercice.
+    if (el.dataset.f === 'load' && i === p.i && j === p.log[i].sets.length - 1) p.load = p.log[i].sets[j].load;
+    buzz(20); const open = sheetOpen(); draw(); if (open) allSetsSheet(p);
+  },
+  pBlocs: () => { const p = S.player; if (ownsPlayer(p)) blocsSheet(); },
+  pSets: () => { const p = S.player; if (ownsPlayer(p)) allSetsSheet(p); },
   pFeel: (el) => {
     const p = S.player, last = p?.log[p.i]?.sets?.at(-1); if (!last) return;
     const v = Number(el.dataset.v); last.feel = v;
@@ -311,6 +353,8 @@ Object.assign(ACT, {
   pTools: () => {
     const p = S.player; if (!p) return;
     openSheet(h`<div class="stack"><h2 style="margin:0">⋯ Outils de la séance</h2><div class="setmenu">
+      <button class="setrow" data-act="pBlocs"><span class="sic">🧗</span><span class="grow"><b>Noter ou corriger un bloc</b><small>Cotation, résultat et essais du bloc que je viens de faire</small></span><span class="chev">›</span></button>
+      <button class="setrow" data-act="pSets"><span class="sic">✍️</span><span class="grow"><b>Corriger mes séries</b><small>Poids, répétitions ou durée de ce que j’ai déjà fait</small></span><span class="chev">›</span></button>
       <button class="setrow" data-act="pHurt"><span class="sic">🩹</span><span class="grow"><b>J’ai mal</b><small>La suite de la séance ménage la zone (pour cette fois)</small></span><span class="chev">›</span></button>
       <button class="setrow" data-act="pTime"><span class="sic">⏱</span><span class="grow"><b>Il me reste peu de temps</b><small>La suite tient dans le temps qu’il te reste</small></span><span class="chev">›</span></button>
       <button class="setrow" data-act="pSwap"><span class="sic">🔄</span><span class="grow"><b>Remplacer cet exercice</b><small>Machine prise, matériel absent : un exercice qui travaille la même chose</small></span><span class="chev">›</span></button>

@@ -9,6 +9,8 @@
 // Aucune performance n'est inventée ; chaque choix important est expliqué (faits / inférences / manques / exclusions).
 // Pur JavaScript, sans DOM.
 
+import { applyEnduranceTest } from './endbase.js';
+import { recentKeys, recentScore } from './variety.js';
 import { normalizeEx, normalizeSession, uid, exKey, clamp } from './shared.js';
 import { LIBRARY, byId, FOCUS } from './library.js';
 import { CAPACITIES, ACTIVITIES, INTENTIONS, EQUIPMENT } from './model.js';
@@ -121,6 +123,7 @@ export function candidates(activityId, ctx, { eq, level, light, noPlyo = false, 
   const ok = [], excluded = [];
   for (const x of base) {
     const why = [];
+    if ((ctx.prefs?.[exKey(x.name)]?.until || 0) > ctx.now) why.push('mis de côté pendant un mois, à ta demande');
     const miss = (x.needs || []).filter((n) => !eq.has(n));
     if (miss.length) why.push(`matériel indisponible (${miss.map((n) => EQUIPMENT[n] || n).join(', ')})`);
     const xl = exerciseLevel(x, ctx, level, { light, levelCap });
@@ -228,7 +231,7 @@ export function planSession(opts = {}, ctx) {
   const seed = Number.isFinite(opts.seed) ? opts.seed : Math.floor((ctx.now || Date.now()) % 2147483647);
   const plan = {
     activityId, activityLabel: ctx.activities[activityId]?.label || ACTIVITIES[activityId]?.label || activityId, minutes, light, mode, goalId: goal?.id || '', goalLabel: goal ? goalLabel(goal) : '',
-    intentions: opts.intentions || [], priorities: opts.priorities || {}, envId: env?.id || '', envName: env?.name || '', equipment: [...eq], level, levelHow, levelCap: bodyAdj.levelCap ?? null,
+    variety: ['same', 'some', 'new'].includes(opts.variety) ? opts.variety : '', intentions: opts.intentions || [], priorities: opts.priorities || {}, envId: env?.id || '', envName: env?.name || '', equipment: [...eq], level, levelHow, levelCap: bodyAdj.levelCap ?? null,
     distribution, blocks, difficulty: { value: est, text: `${est}/5 — intensité ${intensityWord} (niveau pris en compte : ${['débutant', 'intermédiaire', 'avancé'][level]}, ${levelHow})` },
     parts, avoidZones: opts.avoidZones || [], noPlyo: !!bodyAdj.noPlyo,
     constraints, missing, seed, capId: opts.capId || '', bodyReasons: bodyAdj.reasons, restFactor: bodyAdj.restFactor, circuit: !!bodyAdj.circuit, hypertrophy: !!bodyAdj.hypertrophy,
@@ -248,16 +251,18 @@ function selectMain(plan, ctx, pool, o = {}) {
   const targets = o.targets || Object.fromEntries(plan.distribution.map((d) => [d.capId, d.weight]));
   const B = o.mainMin ? { main: o.mainMin, maxN: Math.max(1, Math.min(12, Math.round(o.mainMin / 8))) } : budget(plan.minutes, plan.light);
   const skip = o.exclude || new Set();
-  const recent = new Set(); for (const h of ctx.history) if (ctx.now - h.startedAt < 3 * DAY) for (const e of h.data?.exercises || []) recent.add(exKey(e.name));
+  // S07 : sans choix de l'utilisateur, comportement d'avant (3 jours) ; avec un choix, on regarde ses 3 dernières séances.
+  const recent = plan.variety ? recentKeys(ctx.history) : new Set(); if (!plan.variety) for (const h of ctx.history) if (ctx.now - h.startedAt < 3 * DAY) for (const e of h.data?.exercises || []) recent.add(exKey(e.name));
   const everDone = new Set(); for (const h of ctx.history) for (const e of h.data?.exercises || []) everDone.add(exKey(e.name));
   const covered = {}, patterns = {}, groups = {}, items = [];
   const score = (x) => {
     let s = 0;
     for (const [c, w] of Object.entries(targets)) s += w * (x.caps?.[c] || 0) / (1 + (covered[c] || 0));
+    if (s <= 0 && plan.variety === 'same' && recent.has(exKey(x.name))) s = 0.05; // S07 : « refaire pareil » reprend aussi ce que les objectifs du moment n'auraient pas choisi
     if (s <= 0) return -Infinity;
     const pref = ctx.prefs[exKey(x.name)]?.value;
     if (pref === 'aime') s += 0.25; if (pref === 'evite') s -= 0.8;
-    if (recent.has(exKey(x.name))) s -= 0.2; if (!everDone.has(exKey(x.name))) s += 0.08;
+    if (recent.has(exKey(x.name))) s += plan.variety ? recentScore(plan.variety) : -0.2; if (!everDone.has(exKey(x.name))) s += 0.08;
     if (x.pattern && patterns[x.pattern]) s -= 0.35 * patterns[x.pattern];
     // Variété : un deuxième exercice de la même famille (gainage, tirer, pousser, jambes…) passe après les autres familles.
     if (x.group && groups[x.group]) s -= 0.3 * groups[x.group];
@@ -487,6 +492,7 @@ export function generateFromPlan(plan, ctx) {
   for (const d of plan.distribution) { const st = capacityState(d.capId, ctx); for (const m of st.missing.slice(0, 1)) missing.push(`${d.label} : ${m}`); }
   const now = ctx.now || Date.now();
   const name = plan.goalLabel ? `${plan.goalLabel} — ${plan.minutes} min` : `${plan.activityLabel} — ${plan.light ? 'séance légère' : plan.mode === 'strengths' ? 'points forts' : 'axes de progrès'} ${plan.minutes} min`;
+  exercises = applyEnduranceTest(exercises, ctx.fingertests || [], !!ctx.config?.sports?.endBase, ctx.settings).exercises; // S04 : seulement si la personne l'a choisi
   const session = normalizeSession({
     id: uid(), name, emoji: ACTIVITIES[plan.activityId]?.emoji || ctx.activities[plan.activityId]?.emoji || '🎯', goal: plan.goalId ? 'goal' : plan.mode, source: 'generated',
     durationMin: sessionMinutes({ exercises }), objectives: [plan.intentionText], activity: plan.activityId, sports: (plan.parts || []).map((p) => p.activity).filter((a) => a && a !== plan.activityId), intentions: plan.intentions,

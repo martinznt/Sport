@@ -83,12 +83,18 @@ export const SCHEMAS = {
   project: {
     kind: ['e', ['bloc', 'voie'], 'bloc'], name: ['s', 80], grade: ['obj', GRADE_SNAPSHOT], gradeText: ['s', 20], place: ['s', 80],
     status: ['e', ['active', 'done', 'archived', 'wish'], 'active'], tries: ['list', { date: ['n', 0, 9e15, 0], n: ['n', 1, 99, 1] }, 200],
-    holds: ['list', { x: ['n', 0, 1, 0], y: ['n', 0, 1, 0], t: ['e', ['main', 'pied', 'depart', 'top', 'chute'], 'main'] }, 120],
+    holds: ['list', { x: ['n', 0, 1, 0], y: ['n', 0, 1, 0], t: ['e', ['main', 'pied', 'depart', 'top', 'chute', 'repos', 'dur'], 'main'] }, 120],
     hasPhoto: ['b'], startedAt: ['n', 0, 9e15, 0], doneAt: ['n', 0, 9e15, 0], note: ['s', 300],
     // 8.30 : point le plus haut atteint (%), sections, pourquoi on tombe ; pan maison (photo + prises) et blocs générés.
     high: ['n', 0, 100, 0], sections: ['list', { name: ['s', 40], done: ['b'] }, 12], fallWhy: ['strs', 6, 20],
+    // S01 à S03 : date d'ouverture du bloc dans la salle, secteur, lectures (prévu / réel), méthode en cartes, ce que je veux essayer ensuite.
+    openedAt: ['n', 0, 9e15, 0], closesAt: ['n', 0, 9e15, 0], archivedAt: ['n', 0, 9e15, 0], sector: ['s', 40],
+    reads: ['list', { date: ['n', 0, 9e15, 0], secs: ['n', 0, 3600, 0], planRest: ['s', 8], planHard: ['s', 8], realRest: ['s', 8], realHard: ['s', 8] }, 40],
+    moves: ['list', { kind: ['e', ['depart', 'main', 'pied', 'saut', 'autre'], 'autre'], text: ['s', 60], fall: ['b'] }, 30], nextTry: ['s', 200],
     board: ['b'], problems: ['list', { name: ['s', 40], idx: ['strs', 20, 4], level: ['s', 10] }, 30],
   },
+  // S04 : test d'endurance des doigts (7 s de serrage, 3 s de repos). dyn = dynamomètre (valeurs en kg), hang = suspensions (nombre de cycles).
+  fingertest: { mode: ['e', ['dyn', 'hang'], 'dyn'], date: ['n', 0, 9e15, 0], values: ['list', { v: ['n', 0, 500, 0] }, 40], endKg: ['n', 0, 500, 0], cycles: ['n', 0, 99, 0], note: ['s', 200] },
   // Programme sur plusieurs semaines : calendrier des séances (générées au moment de les faire).
   program: {
     name: ['s', 80], goal: ['e', ['climb', 'force', 'endurance', 'mobilite', 'forme', 'poids', 'goal'], 'forme'], goalId: ['id'], activityId: ['s', 40],
@@ -117,7 +123,7 @@ export const SCHEMAS = {
     // 8.30 : coordonnées d'une falaise (facultatives) pour les conditions météo.
     lat: ['n', -90, 90, null], lon: ['n', -180, 180, null] },
   // Préférence explicite ou confirmée : aime / neutre / évite (jamais une suppression automatique).
-  pref: { key: ['s', 80], label: ['s', 80], value: ['e', ['aime', 'neutre', 'evite'], 'neutre'], source: ['e', ['explicit', 'habit', 'questionnaire'], 'explicit'], reason: ['s', 200] },
+  pref: { key: ['s', 80], label: ['s', 80], value: ['e', ['aime', 'neutre', 'evite'], 'neutre'], until: ['n', 0, 4e12, null], source: ['e', ['explicit', 'habit', 'questionnaire'], 'explicit'], reason: ['s', 200] },
   // Niveau déclaré par l'utilisateur pour une capacité (-1 = « je ne sais pas »).
   capdecl: { capId: ['id'], level: ['e', [-1, 0, 1, 2], -1], note: ['s', 200] },
   lab: {
@@ -147,6 +153,8 @@ export const SCHEMAS = {
     hr: ['n', 25, 220, null], period: ['b'], note: ['s', 300] },
   // 8.30 — réglages d'une machine ou d'un exercice (siège, dossier, prise…), affichés pendant la séance.
   exsetup: { key: ['s', 80], label: ['s', 80], setup: ['s', 160] },
+  // S10 — un doigt (id « f-d-annulaire ») : gêne, douleur ou peau abîmée, depuis quand ; sert aux rappels et à ménager les doigts.
+  finger: { hand: ['e', ['g', 'd'], 'g'], finger: ['e', ['pouce', 'index', 'majeur', 'annulaire', 'auriculaire'], 'index'], state: ['e', ['ok', 'gene', 'douleur', 'peau'], 'ok'], since: ['n', 0, 9e15, 0], date: ['n', 0, 9e15, 0], note: ['s', 200] },
   // 9.0 — « Mes moments » : un bloc que la personne aime faire dans ses séances (élastiques à l'échauffement, no foot
   // ou spray wall en fin de séance…). Proposé dans la structure et adapté à la séance (routines.js).
   routine: { label: ['s', 60], emoji: ['s', 8], when: ['e', ['warmup', 'start', 'middle', 'end', 'cool'], 'end'], sports: ['ids', 8], minutes: ['n', 3, 90, 10],
@@ -200,6 +208,8 @@ export const SCHEMAS = {
     never: ['strs', 20, 40], neverHide: ['strs', 20, 40],
     // Sport v1 : « Afficher aussi la natation et les sports libres » (masqués par défaut, jamais supprimés).
     showAllSports: ['b'],
+    // S04 « séance » : régler mes séances d'endurance des doigts sur mon test (choix de la personne, jamais d'office).
+    endBase: ['b'],
   },
 };
 export const COLLECTIONS = Object.keys(SCHEMAS);

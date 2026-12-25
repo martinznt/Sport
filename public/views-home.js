@@ -29,6 +29,7 @@ import { findHistory, sessionFromHistory } from './live.js';
 import { streakCard } from './views-motiv.js';
 import { composePage, savedLayouts } from './layout.js';
 import { programCard, fingerCard, activeProgram } from './views-program.js';
+import { RANGES, MIN_WEEKS, MAX_WEEKS, weekRows, shiftAnchor, rangeLabel, weeksForGoal, clampWeeks } from './calrange.js';
 import { programStatus } from './program.js';
 import { buildIcs } from './ics.js';
 import { vSetup, setupCard, setupDone, installCard, reinstallCard, questionCard } from './views-setup.js';
@@ -368,23 +369,42 @@ ACT.cmdPick = (el) => { const o = S.cmdOptions?.[Number(el.dataset.i)]; closeShe
 /* ═════════ Calendrier visuel ═════════ */
 function miniMonth() { return monthGrid(true); }
 function monthGrid(mini = false) {
+  if (!mini && (S.calRange === 'week' || S.calRange === 'weeks')) return rangeGrid();
   if (!S.cal) { const d = new Date(); S.cal = { y: d.getFullYear(), m: d.getMonth() }; }
   const { y, m } = S.cal, first = new Date(y, m, 1), lead = (first.getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate(), today = ymd(new Date()), c = ctx();
   const cells = []; for (let i = 0; i < lead; i++) cells.push(null); for (let d = 1; d <= days; d++) cells.push(`${y}-${pad(m + 1)}-${pad(d)}`);
   return h`<div class="row between"><button class="btn sm" data-act="calMove" data-id="-1" aria-label="Mois précédent">‹</button><b>${MONTHS[m]} ${y}</b><button class="btn sm" data-act="calMove" data-id="1" aria-label="Mois suivant">›</button></div>
     <div class="cal">${JOURS.map((j) => h`<div class="h">${j}</div>`)}${cells.map((d) => {
       if (!d) return h`<div></div>`;
-      const done = c.history.filter((x) => ymd(new Date(x.startedAt)) === d), planned = eventsOn(d);
-      return h`<button class="d ${d === today ? 'today' : ''} ${done.length ? 'has-done' : ''}" data-act="calDay" data-id="${d}" aria-label="${d}${done.length ? ', ' + done.length + ' séance(s) réalisée(s)' : ''}${planned.length ? ', ' + planned.length + ' prévue(s)' : ''}">${Number(d.slice(8))}<span class="dots">${done.slice(0, 3).map(() => raw('<i class="done"></i>'))}${planned.slice(0, 2).map(() => raw('<i class="plan"></i>'))}${programOn(d).slice(0, 1).map(() => raw('<i class="prog"></i>'))}</span></button>`;
+      return dayCell(d, today, c);
     })}</div>`;
 }
+/** S4-1 : une semaine, ou plusieurs semaines (autant que l'objectif le demande) ; le mois reste le choix par défaut. */
+function dayCell(d, today, c) {
+  const done = c.history.filter((x) => ymd(new Date(x.startedAt)) === d), planned = eventsOn(d);
+  return h`<button class="d ${d === today ? 'today' : ''} ${done.length ? 'has-done' : ''}" data-act="calDay" data-id="${d}" aria-label="${d}${done.length ? ', ' + done.length + ' séance(s) réalisée(s)' : ''}${planned.length ? ', ' + planned.length + ' prévue(s)' : ''}">${Number(d.slice(8))}<span class="dots">${done.slice(0, 3).map(() => raw('<i class="done"></i>'))}${planned.slice(0, 2).map(() => raw('<i class="plan"></i>'))}${programOn(d).slice(0, 1).map(() => raw('<i class="prog"></i>'))}</span></button>`;
+}
+function rangeGrid() {
+  const c = ctx(), today = ymd(new Date()), anchor = S.calAnchor || today, rows = weekRows(S.calRange, anchor, S.calWeeks || 6);
+  return h`<div class="row between"><button class="btn sm" data-act="calShift" data-id="-1" aria-label="Avant">‹</button><b>${rangeLabel(rows)}</b><button class="btn sm" data-act="calShift" data-id="1" aria-label="Après">›</button></div>
+    <div class="cal">${JOURS.map((j) => h`<div class="h">${j}</div>`)}${rows.flat().map((d) => dayCell(d, today, c))}</div>`;
+}
+function rangePicker() {
+  const mode = S.calRange || 'month', goalW = weeksForGoal(activeProgram(), activeGoals(ctx()), ymd(new Date()));
+  return h`<div><span class="kicker">Combien de temps je regarde ?</span><div class="chips" role="group" aria-label="Durée du planning">${RANGES.map(([k, l]) => chip(mode === k, l, `data-act="calRange" data-v="${k}"`))}</div>
+    ${mode === 'weeks' ? h`<div class="row wrapf"><label class="small">Semaines<input type="number" inputmode="numeric" min="${MIN_WEEKS}" max="${MAX_WEEKS}" value="${S.calWeeks || 6}" data-change="calWeeks" style="width:5em" aria-label="Nombre de semaines"></label>${goalW ? h`<button class="btn sm" data-act="calGoalWeeks" data-v="${goalW}">Selon mon objectif (${goalW})</button>` : ''}</div>` : ''}</div>`;
+}
+ACT.calRange = (el) => { S.calRange = ['week', 'weeks'].includes(el.dataset.v) ? el.dataset.v : 'month'; if (!S.calAnchor) S.calAnchor = ymd(new Date()); render(); };
+ACT.calShift = (el) => { S.calAnchor = shiftAnchor(S.calRange, S.calAnchor || ymd(new Date()), Number(el.dataset.id), S.calWeeks || 6); render(); };
+CHG.calWeeks = (el) => { S.calWeeks = clampWeeks(el.value); render(); };
+ACT.calGoalWeeks = (el) => { S.calWeeks = clampWeeks(el.dataset.v); render(); };
 function vCalendar() {
   const c = ctx(), { y, m } = S.cal || { y: new Date().getFullYear(), m: new Date().getMonth() };
   const inMonth = c.history.filter((x) => { const d = new Date(x.startedAt); return d.getFullYear() === y && d.getMonth() === m; });
   const acts = {}; for (const x of inMonth) { const a = entryActivity(x, c); acts[a] = (acts[a] || 0) + 1; }
   const reg = regularity(c);
   // 8.61.0 (rangement n° 2, §3.8) : chaque bloc est un groupe ; le mois est un sélecteur de date (compté comme 1 choix).
-  return h`${planAlerts()}<div class="card" data-choice-group="calendrier" data-date-grid="1">${monthGrid()}<div class="legend small"><span><i class="lg done"></i> réalisée</span><span><i class="lg plan"></i> prévue</span>${activeProgram() ? h`<span><i class="lg prog"></i> programme</span>` : ''}</div></div>
+  return h`${planAlerts()}<div class="card" data-choice-group="calendrier" data-date-grid="1">${rangePicker()}${monthGrid()}<div class="legend small"><span><i class="lg done"></i> réalisée</span><span><i class="lg plan"></i> prévue</span>${activeProgram() ? h`<span><i class="lg prog"></i> programme</span>` : ''}</div></div>
     <div data-choice-group="semaine"><span class="kicker">Organiser ma semaine${tip('plan-week', 'organiser ma semaine')}</span>${planTools('week')}</div>
     <div data-choice-group="agenda"><span class="kicker">Agenda du téléphone et partage</span>${planTools('share')}</div>
     ${activeProgram() ? h`<div data-choice-group="programme">${programCard()}</div>` : h`<section class="card prog" data-choice-group="programme"><b>📆 Un objectif sur plusieurs semaines ?</b><p class="small muted">4 questions, et ton calendrier se remplit tout seul.</p><button class="btn pri" data-act="progNew">Créer un programme</button></section>`}

@@ -4,8 +4,8 @@
 // Et « Mes rôles » (Paramètres › Mon compte) : entrer dans un rôle avec son code.
 import { h, raw, toast, openSheet, closeSheet, ask, skeleton, chip, tag } from './ui.js';
 import { S, ACT, CHG, INPUT, SUBMIT, api, render, ls, accountToken, accountMatches } from './state.js';
-import { ACCESS_GROUPS, ACCESS_BY_KEY, SITE_KEY, ROLE_PERMS, defaultLevel, levelsFor, decideFull, siteClosed, whoIs, own } from './access-map.js';
-import { setAccess } from './access.js';
+import { ACCESS_GROUPS, ACCESS_BY_KEY, SITE_KEY, ROLE_PERMS, defaultLevel, levelsFor, decideFull, siteClosed, whoIs, own, blockedKeys } from './access-map.js';
+import { setAccess, previewStart, previewStop } from './access.js';
 
 const VIEWS = [['fonction', 'Fonctions'], ['role', 'Rôles'], ['personne', 'Personnes']];
 const STATES = [['', 'Comme tout le monde'], ['oui', 'Ouverte'], ['non', 'Bloquée']];
@@ -71,6 +71,7 @@ function byPerson(d) {
   const line = (it) => row(it, select(stateOf(p, it.key), `${it.name}, pour ${u.username}`, `data-change="accPerson" data-id="${it.key}" data-user="${u.id}"`, [['', 'Selon ses rôles'], ...STATES.slice(1)]), verdict(d, it, who));
   return h`${d.users.length > 8 ? h`<input type="search" data-input="accQ" value="${A().q || ''}" placeholder="🔎 Chercher un pseudo" aria-label="Chercher une personne">` : ''}
     <label>Personne<select data-change="accPickPerson" id="acc-person">${d.users.map((x) => h`<option value="${x.id}" ${x.id === u.id ? 'selected' : ''} ${q && !x.username.toLowerCase().includes(q) ? 'hidden' : ''}>${x.username}${x.isAdmin ? ' (administrateur)' : ''}</option>`)}</select></label>
+    ${u.id !== S.user?.id ? h`<div data-choice-group="voir-comme"><button class="btn sm" data-act="viewAsStart" data-user="${u.id}">👁 Voir les écrans comme ${u.username}</button><p class="tiny muted">Tu vois ce qu’il peut ou ne peut pas ouvrir. Aucune de ses données n’est lue : tu gardes les tiennes. Un bandeau en haut permet de revenir.</p></div>` : ''}
     ${u.blocked ? h`<p class="small warn-t">Ce compte est bloqué : il ne peut pas se connecter.</p>` : ''}
     <p class="small muted">${u.isAdmin ? 'Un administrateur a toujours accès à tout, sauf à ce qui est fermé pour tout le monde.' : 'Bloquer son accès, changer son mot de passe ou son pseudo : sur sa carte.'} <button type="button" class="btn sm ghost" data-act="setSub" data-id="users">👥 Voir les comptes</button></p>
     <section class="acc-group"><h3>Ses rôles</h3>${d.roles.length ? h`<div class="chkgrid">${d.roles.map((r) => h`<label class="chk"><input type="checkbox" data-change="accGive" data-id="${r.id}" data-user="${u.id}" ${p.roles.includes(r.id) ? 'checked' : ''}> ${r.name}${codes[r.id] === r.pv && r.hasCode ? h` ${tag('entré avec le code')}` : ''}</label>`)}</div>` : h`<p class="small muted">Aucun rôle créé pour l’instant (vue « Rôles »).</p>`}</section>
@@ -84,6 +85,11 @@ export function vAccess() {
     <div class="seg acc-views" role="group" aria-label="Voir les accès">${VIEWS.map(([k, n]) => h`<button type="button" class="${k === a.view ? 'on' : ''}" aria-pressed="${k === a.view}" data-act="accView" data-id="${k}">${n}</button>`)}</div>
     ${a.view === 'fonction' ? byFeature(d) : a.view === 'role' ? byRole(d) : byPerson(d)}`}</div>`;
 }
+ACT.viewAsStart = (el) => {
+  const d = A().data, u = d?.users.find((x) => x.id === el.dataset.user); if (!u) return;
+  previewStart(u.username, blockedKeys(d.levels, whoIs(d, u.id, u.isAdmin))); location.hash = '#/home'; render(); toast(`Tu vois maintenant les écrans de ${u.username}.`);
+};
+ACT.viewAsStop = () => { previewStop(); render(); toast('Retour à ton compte.'); };
 ACT.accReload = () => { A().error = ''; A().data = null; render(); };
 ACT.accView = (el) => { A().view = el.dataset.id; render(); };
 ACT.accPickRole = (el) => { A().role = el.dataset.id; render(); };
