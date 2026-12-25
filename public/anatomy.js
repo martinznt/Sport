@@ -93,3 +93,13 @@ export function painMapSvg(marks = {}, labels = {}) {
   }
   return `<svg class="painmap" viewBox="0 0 120 252" role="img" aria-label="Carte des douleurs (vue de face)">${parts.join('')}</svg>`;
 }
+
+/** S09 : le corps de face ; les zones qui ont travaillé se remplissent (état : 'charge' | 'repos' | 'repose'). Aucune donnée libre dans le SVG. */
+export function fatigueMapSvg(zones = [], labels = {}) {
+  const parts = [`<path class="sil" d="${HALF}"/><path class="sil" d="${HALF}" transform="${MIRROR}"/><ellipse class="sil" cx="60" cy="17" rx="10" ry="12.5"/>`];
+  for (const z of zones) {
+    const pts = JOINTS[z.zone]; if (!pts) continue; const cls = z.state === 'charge' ? 'fz3' : z.state === 'repos' ? 'fz2' : 'fz1';
+    parts.push(`<g class="fzg"><title>${esc(labels[z.zone] || z.zone)} : ${esc(z.text)}</title>${pts.map(([x, y]) => `<circle class="fz ${cls}" cx="${x}" cy="${y}" r="8"/>`).join('')}</g>`);
+  }
+  return `<svg class="painmap fatmap" viewBox="0 0 120 252" role="img" aria-label="Carte de ce qui est encore fatigué (vue de face)">${parts.join('')}</svg>`;
+}

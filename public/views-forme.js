@@ -8,7 +8,8 @@ import { h, raw, openSheet, closeSheet, toast, ask, menuList, lineChart, fmtDay,
 import { S, ACT, SUBMIT, INPUT, ctx, render, putItem, delItem, item } from './state.js';
 import { uid } from './shared.js';
 import { readiness, plateaus, muscleBalance, learnedRules, zoneLoad, painTrend, activePains, painToUpdate, forecast, RETURN_STEPS, ZONE_LABEL, ZONE_EMOJI, HARD_DAY_CHECKLIST } from './coachbrain.js';
-import { painMapSvg, PAIN_ZONES } from './anatomy.js';
+import { painMapSvg, fatigueMapSvg, PAIN_ZONES } from './anatomy.js';
+import { zoneRecency, loadedZones } from './fatigue.js';
 import { sourcesLine } from './srcui.js';
 import { activeGoals, goalLabel } from './brain.js';
 import { openWizard } from './views-climbplan.js';
@@ -139,6 +140,18 @@ ACT.painDel = async (el) => {
 };
 ACT.painHealed = (el) => { const z = el.dataset.id; if (!ZONES_ALL.includes(z)) return; putItem('pain', 'pn-' + uid().slice(0, 14), { zone: z, level: 0, side: '', when: '', date: Date.now(), note: '', healed: true }); closeSheet(); buzzOk(); toast(`${ZONE_LABEL[z]} : noté comme passé. La zone n’est plus ménagée.`); render(); };
 /** Carte « Douleurs » de Profil › Mon corps et mes préférences. */
+/** S09 : ce qui est encore fatigué : le corps (zones qui se remplissent) et des barres, avec ce que j'en ai dit. Un repère, pas un avis médical. */
+export function fatigueCard() {
+  const c = ctx(), list = zoneRecency(c.history, c.now), tr = painTrend(c.pains, c.now), loaded = loadedZones(list);
+  const note = (z) => { const t = tr.find((x) => x.zone === z && !x.healed && x.last > 0); return t ? ` · tu as noté ${t.last}/10` : ''; };
+  return h`<section class="card stack" id="fatcard"><h3 style="margin:0">🧍 Ce qui est encore fatigué</h3>
+    <p class="tiny muted">Depuis quand chaque zone a travaillé, d’après tes séances enregistrées. Un repère, pas un avis médical.</p>
+    <div class="painwrap">${raw(fatigueMapSvg(list, Object.fromEntries(list.map((z) => [z.zone, z.label]))))}</div>
+    ${list.map((z) => h`<div class="fatrow"><div class="row between"><b>${z.label}</b><span class="small ${z.state === 'charge' ? 'warn-t' : 'muted'}">${z.text}${note(z.zone)}</span></div><div class="fatbar" role="img" aria-label="${z.label} : ${z.state === 'charge' ? 'encore chargé' : z.state === 'repos' ? 'en train de récupérer' : 'reposé'}"><i class="fb-${z.state}" style="width:${z.pct}%"></i></div></div>`)}
+    <div class="chips" role="group" aria-label="Comment je me sens">${list.map((z) => h`<button type="button" class="chip" data-act="painTap" data-id="${z.zone}">Comment vont mes ${z.label.toLowerCase()} ?</button>`)}</div>
+    <button class="btn pri" data-act="fatSession">${loaded.length ? 'Une séance qui évite ' + loaded.map((z) => ({ fingers: 'les doigts', shoulders: 'les épaules', knees: 'les jambes' }[z])).join(' et ') : 'Générer une séance'}</button></section>`;
+}
+ACT.fatSession = async () => { const lz = loadedZones(zoneRecency(ctx().history, ctx().now)), { openGenerator } = await import('./views-library.js'); openGenerator({ autoPlan: true, avoidZones: lz.length ? lz : undefined }); };
 export function painCard() {
   const c = ctx(), tr = painTrend(c.pains, c.now), active = tr.filter((t) => !t.healed && t.last > 0);
   const marks = Object.fromEntries(active.map((t) => [t.zone, { level: t.last, side: t.side }]));

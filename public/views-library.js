@@ -640,7 +640,7 @@ export function openGenerator(opts = {}) {
     if (last && Number(last.minutes) >= 5) { S.gen.minutes = Math.min(240, Number(last.minutes)); if (Array.isArray(last.parts) && last.parts.length) { S.gen.parts = cleanParts(last.parts); S.gen.fmtId = String(last.fmtId || 'custom').slice(0, 40); } S.gen.durOther = ![20, 30, 45, 60, 90, 120, 180].includes(S.gen.minutes) && !S.gen.parts; }
     if (!S.gen.intentions?.length && cfg.intent) S.gen.intentions = [{ id: cfg.intent, p: 2 }];
   }
-  Object.assign(S.gen, { plan: null, result: null, saved: false, priorities: {} }, opts);
+  Object.assign(S.gen, { plan: null, result: null, saved: false, priorities: {}, avoidZones: undefined }, opts);
   if (!S.gen.activityId) S.gen.activityId = Object.keys(ctx().activities)[0] || 'conditioning';
   go('library', 'generate');
   if (opts.autoPlan) { ACT.genPlan(); }
@@ -657,7 +657,7 @@ ACT.genPlan = () => {
   if (g.mode === 'goal' && !g.goalId) { toast('Choisis un objectif (ou une autre orientation).'); return; }
   const o = genOptions();
   own.set('sea:gen-last', { minutes: g.minutes, parts: o.parts, fmtId: g.fmtId || '' });
-  g.plan = planSession({ activityId: g.activityId, mode: g.mode, goalId: g.mode === 'goal' ? g.goalId : '', capId: g.capId || '', minutes: g.minutes, intentions: g.intentions, envId: g.envId, priorities: g.priorities, variety: g.variety || '', seed: g.seed ?? Math.floor(Math.random() * 1e9), ...o }, ctx());
+  g.plan = planSession({ activityId: g.activityId, mode: g.mode, goalId: g.mode === 'goal' ? g.goalId : '', capId: g.capId || '', minutes: g.minutes, intentions: g.intentions, envId: g.envId, priorities: g.priorities, variety: g.variety || '', ...(g.avoidZones ? { avoidZones: g.avoidZones } : {}), seed: g.seed ?? Math.floor(Math.random() * 1e9), ...o }, ctx());
   g.boost = o.boost;
   g.seed = g.plan.seed; g.result = null; render(); setTimeout(() => $('#genplan')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
 };
