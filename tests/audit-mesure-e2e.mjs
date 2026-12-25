@@ -15,3 +15,5 @@ try {
   assert.equal((await voir(`${ligne('cache', 60)}<div style="position:absolute;top:0;left:0;width:400px;height:60px;background:#fff"></div>`)).length, 1); console.log('  ✓ un bouton vraiment caché est trouvé');
 } finally { await browser.close(); }
 console.log('2 étapes OK');
+
+process.exit(0); // le serveur local garde le programme ouvert : on le ferme, sinon les essais suivants attendent

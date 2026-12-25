@@ -39,3 +39,5 @@ try {
   assert.deepEqual(errors, []);
 } finally { await browser.close(); }
 console.log('\n5 étapes réglages par défaut E2E OK');
+
+process.exit(0); // le serveur local garde le programme ouvert : on le ferme, sinon les essais suivants attendent

@@ -105,3 +105,5 @@ try {
   assert.deepEqual(errors, [], 'aucune erreur dans la page');
 } finally { await browser.close(); await srv.close?.(); }
 console.log(`${count} étapes « À ma façon » OK`);
+
+process.exit(0); // le serveur local garde le programme ouvert : on le ferme, sinon les essais suivants attendent

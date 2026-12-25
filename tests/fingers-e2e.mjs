@@ -53,3 +53,5 @@ try {
   });
   assert.deepEqual(errors, []); console.log(`\n${count} étapes doigt par doigt E2E OK`);
 } finally { await browser.close(); await srv.close?.(); }
+
+process.exit(0); // le serveur local garde le programme ouvert : on le ferme, sinon les essais suivants attendent
