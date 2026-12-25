@@ -113,6 +113,7 @@ export function vSettings() {
   const subs = S.user.guest ? SUBS.filter(([k]) => k !== 'sync' && k !== 'appareil' && !ADMIN_PARENT[k] && k !== 'admin') : SUBS;
   const sub = subs.some(([k]) => k === S.sub.settings) ? S.sub.settings : 'main';
   const views = { acces: adminOnly(vAccess, 'super'), plan: adminOnly(vPlan, 'content'), propositions: adminOnly(vPropositions, 'content'), aPeople: () => vAdminHub('aPeople'), aInbox: () => vAdminHub('aInbox'), aEdit: () => vAdminHub('aEdit'), aAI: () => vAdminHub('aAI'), aTech: () => vAdminHub('aTech'), main: vMain, account: vAccount, news: vNews, display: vDisplay, dTheme: vDTheme, dA11y: vDA11y, dColors: vDColors, dMien: vMien, dHelp: vDHelp, appareil: vDevice, corbeille: vTrash, impact: vImpact, horsligne: vOffline, dLayout: vDLayout, session: vSession, updates: vUpdates, notifs: vNotifs, help: vHelp, data: vData, integrations: vIntegrations, sync: vSync, admin: vAdmin, studio: vStudio, studioSet: vStudioSet, audit: vAudit, lab: vLab, health: vHealth, maint: vMaint, maintMode: adminOnly(vMaintMode, 'technical'), code: vCode, codeItem: vCodeItem, assistant: adminOnly(vAssistant), content: adminOnly(vAdminContent, 'content'), look: adminOnly(vAdminLook, 'content'), changes: adminOnly(vAdminChanges, 'content'), members: adminOnly(vAdminProposals, 'content'), bugs: adminOnly(vAdminBugs, 'technical'), users: adminOnly(vAdminUsers, 'users'), push: adminOnly(vAdminPush, 'technical'), release: adminOnly(vRelease, 'technical'), icons: adminOnly(vAdminIcons, 'content'), bug: () => (S.user.guest ? guestNeed('Envoyer un signalement') : vBug()) };
+  DISPLAY_VIEWS = views;
   if (sub === 'main') return h`<h1>Paramètres</h1><p class="tiny muted pagehelp">${S.user.guest ? 'Mode invité' : S.user.username}${S.user.isAdmin ? ' · administrateur' : ''}</p>${views.main()}`;
   if (TOOL_HUB[sub]) {
     const hub = TOOL_HUB[sub], need = TOOL_ROLE[sub], ok = !need || need.some((r) => canRole(r)); jumpTo(sub === 'look' ? 'tools' : sub);
@@ -176,11 +177,17 @@ function vUpdates() {
     ${all.map(card)}${admin}`;
 }
 /* ═════════ Affichage et mise en page ═════════ */
+let DISPLAY_VIEWS = null;
+/** Un bandeau à faire défiler : les rubriques d'Affichage se touchent d'un doigt, le réglage s'ouvre juste dessous (25/12, demande de Martin : pas de petites pages). */
+const BANDE = () => HUB.display || [];
 function vDisplay() {
-  // Rangement n° 2, étape 2 (§3.6) : la page d'Affichage ne montre plus que ses 6 rubriques ; chaque réglage est à sa place,
-  // rien n'est supprimé.
-  return h`<p class="small muted pagehelp">Choisis ce que tu veux régler.</p>${hubRows('display')}`;
+  const list = BANDE(), cur = list.some(([k]) => k === S.dispBand) ? S.dispBand : list[0]?.[0], one = list.find(([k]) => k === cur), body = cur && DISPLAY_VIEWS?.[cur];
+  if (!body) return h`<p class="small muted pagehelp">Choisis ce que tu veux régler.</p>${hubRows('display')}`;
+  return h`<p class="small muted pagehelp">Fais défiler le bandeau, touche une rubrique : le réglage s’ouvre juste dessous.</p>
+    <div class="band" data-choice-group="display-band" role="tablist" aria-label="Rubriques d’affichage" data-display-band>${list.map(([k, ic, t]) => h`<button type="button" role="tab" class="chip band-chip${k === cur ? ' on' : ''}" aria-selected="${k === cur}" data-act="dispBand" data-id="${k}"><span aria-hidden="true">${icon(k, ic)}</span> <b>${t}</b></button>`)}</div>
+    <p class="small muted">${one[3]}</p><div data-display-band-body="${cur}">${body()}</div>`;
 }
+ACT.dispBand = (el) => { S.dispBand = el.dataset.id; render(); };
 /** Dans le site admin, l'écran garde l'affichage par défaut : dire que ces réglages sont ceux du compte. */
 const ownLookNote = () => (adminSite() ? h`<p class="card small" data-own-look>Tu es dans le site admin : l’écran garde l’affichage par défaut. Ce que tu choisis ici est ton réglage à toi, visible quand tu quittes avec ✕.</p>` : '');
 /** Clair ou sombre et taille du texte. */
