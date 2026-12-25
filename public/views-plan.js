@@ -186,7 +186,7 @@ function panel(n, nodes, p) {
 export function vPlan() {
   if (modeleOpen()) return vModele();
   const p = P();
-  if (!S.admin.edit?.loaded) loadComments().then(() => { if (adminShows('plan')) render(); });
+  if (!S.admin.edit?.loaded && !S.admin.edit?.error && !p.comments) { p.comments = true; loadComments().finally(() => { p.comments = false; if (adminShows('plan')) render(); }); } // une seule demande à la fois, et pas de nouvel essai en boucle après une erreur
   if (!p.loaded && !p.error && !p.loading) { p.loading = true; load().finally(() => { p.loading = false; }); }
   if (p.error) return h`<section class="card stack" data-plan><h3>🗺️ Plan du site</h3><p class="err small">${p.error}</p><button class="btn" data-act="planReload">Réessayer</button></section>`;
   if (!p.loaded) return h`<section class="card stack" data-plan><h3>🗺️ Plan du site</h3><p class="small muted">Ouverture du plan…</p></section>`;
