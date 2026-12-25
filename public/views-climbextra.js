@@ -92,13 +92,14 @@ export function climbExtraCards() {
   const list = urgentProjects(itemsOf('project'), Date.now(), fallbackDays()).filter((x) => x.left != null).slice(0, 5), tests = itemsOf('fingertest'), due = retestDue(tests);
   return h`${list.length ? h`<section class="card stack" id="urgent"><h3 style="margin:0">⏳ Mes blocs, avant qu’ils disparaissent</h3>
       ${list.map(({ p, left }) => h`<div class="row between wrapf"><div><b>${p.name}</b><div class="tiny muted">${[p.sector, p.grade?.label].filter(Boolean).join(' · ')} · ${leftText(left)}</div></div><button class="btn sm ${left <= 7 ? 'pri' : ''}" data-act="urgentTrain" data-id="${p.id}">Dans ma séance</button></div>`)}</section>` : ''}
+    <details class="card how" id="plus-escalade"><summary><b>Plus : endurance des doigts, deux essais côte à côte</b></summary><div class="stack">
     <section class="card stack" id="enduro"><h3 style="margin:0">🔥 Endurance des doigts</h3>
       <p class="tiny muted">${tests.length ? enduranceAdvice(tests.map((t) => ({ date: t.date, endKg: t.endKg, cycles: t.cycles }))) : 'Un test de 4 minutes : 7 secondes de serrage, 3 de repos. L’app garde la force de la fin, celle qui dure.'}</p>
       ${due === 'oui' ? h`<p class="small warn-t">Ça fait plus de 8 semaines : tu peux refaire le test.</p>` : ''}
       ${tests.length ? h`<label class="chk"><input type="checkbox" data-change="endBase" ${endBaseOn() ? 'checked' : ''}> Rappeler mon test dans mes séances d’endurance des doigts <span class="tiny muted">(un repère écrit sur l’exercice, rien n’est changé d’office)</span></label>` : ''}
       <button class="btn" data-act="endoOpen">Faire le test</button></section>
     <section class="card stack" id="duo"><h3 style="margin:0">🎬 Deux essais côte à côte</h3>
-      <p class="tiny muted">Choisis deux vidéos du même bloc. Elles restent sur ton téléphone : rien n’est envoyé.</p><button class="btn" data-act="twoVideosOpen">Comparer deux essais</button></section>`;
+      <p class="tiny muted">Choisis deux vidéos du même bloc. Elles restent sur ton téléphone : rien n’est envoyé.</p><button class="btn" data-act="twoVideosOpen">Comparer deux essais</button></section></div></details>`;
 }
 ACT.urgentTrain = (el) => { const p = proj(el.dataset.id); if (!p) return; ACT.projTrain({ dataset: { id: p.id } }); };
 
