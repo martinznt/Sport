@@ -1040,3 +1040,6 @@ html[data-ecriture] .ecrit{font-family:"Mon écriture",system-ui,sans-serif;font
 /* S12 : quand se retrouver */
 .meetgrid{display:grid;gap:4px}.meetgrid .mrow{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.meetgrid .mc{display:grid;place-items:center;min-height:28px;border-radius:6px;background:var(--card2);border:1px solid var(--line);font-size:.78rem}
 .meetgrid .n1{background:rgba(140,170,200,.22)}.meetgrid .n2{background:rgba(140,170,200,.42)}.meetgrid .n3{background:rgba(140,170,200,.62)}.meetgrid .n4{background:rgba(140,170,200,.85);color:#000}
+
+/* Affichage : un bandeau de rubriques à faire défiler (25/12) */
+.band{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 10px;margin:0 -2px;-webkit-overflow-scrolling:touch}.band-chip{flex:none;scroll-snap-align:start;white-space:nowrap;min-height:44px;padding:8px 14px}.band-chip.on{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent)}

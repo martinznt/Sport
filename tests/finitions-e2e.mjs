@@ -5,7 +5,7 @@ import { makeEnv, startServer } from './server.mjs';
 import { Client } from './helpers.mjs';
 import { MEMBER_ROUTES } from './audit/routes.mjs';
 
-const wrong = [];
+const wrong = [], LARGE = 'body,button,h1{font-family:"DejaVu Sans",Verdana,sans-serif!important;letter-spacing:.03em!important}'; // certains téléphones ont une police plus large
 const env = makeEnv(), c = new Client(env); await c.register('Finitions');
 const srv = await startServer(env), browser = await chromium.launch(process.env.PW_EXEC ? { executablePath: process.env.PW_EXEC } : {});
 let count = 0; const step = async (name, fn) => { await fn(); count++; console.log('  ✓', name); };
@@ -43,6 +43,14 @@ try {
     await page.setViewportSize({ width: 320, height: 568 }); await go('settings/help'); const y = await page.evaluate(() => { const b = document.querySelector('main .subhead .btn'); scrollTo(0, document.body.scrollHeight); b.focus(); b.scrollIntoView({ block: 'nearest' }); return [b.getBoundingClientRect().top, document.querySelector('header.top').getBoundingClientRect().bottom]; });
     assert.ok(y[0] >= y[1], String(y)); await page.setViewportSize({ width: 360, height: 800 });
   });
+  await step('compte tout neuf : une séance prête et un programme en un toucher, les questions facultatives après', async () => {
+    const neuf = new Client(env); await neuf.register('ToutNeuf'); const c2 = await browser.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block', locale: 'fr-FR' }), p = await c2.newPage();
+    await p.goto(srv.base); await p.click('[data-act=authPick][data-id=login]'); await p.fill('[name=username]', 'ToutNeuf'); await p.fill('[name=password]', 'motdepasse1'); await p.click('form[data-submit=login] [type=submit]'); await p.waitForSelector('[data-home-block=begin]');
+    const ordre = await p.evaluate(() => [...document.querySelectorAll('#main [data-home-block]')].map((e) => e.dataset.homeBlock)); assert.ok(ordre.indexOf('create') < ordre.indexOf('shortcuts') && ordre.indexOf('shortcuts') < ordre.indexOf('begin'), String(ordre));
+    assert.match(await p.locator('[data-home-block=begin]').innerText(), /sans rien remplir/);
+    await p.click('[data-home-block=create] [data-act=progNew]'); await p.waitForSelector('#sheet [data-act=pwSave]:not([disabled])'); await p.keyboard.press('Escape'); // déjà rempli : un seul toucher suffit
+    await p.evaluate(async () => (await import('/ui.js')).closeSheet()); await p.click('[data-home-block=create] [data-id=catalog]'); await p.waitForFunction(() => location.hash === '#/library/catalog'); await p.waitForSelector('#main .item, #main .card'); await c2.close();
+  });
   await step('onglet actif bien visible, raccourcis de l’accueil en tuiles', async () => {
     await go('home/dash'); const on = await page.evaluate(() => { const g = (s) => getComputedStyle(document.querySelector(s)).backgroundColor; return [g('nav.tabs button.on'), g('nav.tabs button:not(.on)')]; }); assert.notEqual(on[0], on[1]); assert.ok(!/, 0(\.\d+)?\)$/.test(on[0]), on[0]);
     const y = await page.evaluate(() => [...document.querySelectorAll('[data-home-block=shortcuts] .grid2 .btn')].map((e) => Math.round(e.getBoundingClientRect().y))); assert.equal(y.length, 5); assert.equal(y[0], y[1]); assert.equal(y[2], y[3]);
@@ -60,6 +68,20 @@ try {
       }
     }
     await page.setViewportSize({ width: 360, height: 800 }); await look({ size: 'm' }); assert.deepEqual(wrong, []);
+  });
+  // GitHub, 25/12 : avec une police un peu plus large (chaque téléphone a la sienne), « Visite de cette page » passait sur le bouton retour.
+  await step('police large du téléphone : retour, aide et titre ne se touchent pas, à 340 et 360 px', async () => {
+    const css = await page.addStyleTag({ content: LARGE }), touche = [];
+    for (const w of [340, 360]) {
+      await page.setViewportSize({ width: w, height: 800 });
+      for (const r of ['settings/help', 'settings/updates', 'settings/bug', 'settings/dColors', 'library/seance/fin-1', 'home/dash', 'progress/stats']) {
+        await go(r); const bad = await page.evaluate(() => { const t = document.querySelector('main .pagetour .btn'); if (!t) return ''; const a = t.getBoundingClientRect(), hit = (b) => b.width && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+          const R = document.createRange(), h = document.querySelector('main .pagetour + h1'); if (h) R.selectNodeContents(h);
+          return [[...document.querySelectorAll('main :is(.subhead .btn,.seance-top .btn)')].some((e) => hit(e.getBoundingClientRect())) && 'retour', h && [...R.getClientRects()].some(hit) && 'titre', t.scrollWidth > t.clientWidth + 1 && 'texte coupé', a.height < 43.5 && 'petit', document.documentElement.scrollWidth > innerWidth && 'dépasse'].filter(Boolean).join(); });
+        if (bad) touche.push(`${r} ${w} : ${bad}`);
+      }
+    }
+    await css.evaluate((e) => e.remove()); await page.setViewportSize({ width: 360, height: 800 }); assert.deepEqual(touche, []);
   });
   const style = () => page.evaluate(() => { const b = getComputedStyle(document.body, '::before'), h = getComputedStyle(document.querySelector('main h1')); return { map: b.content !== 'none' && b.display !== 'none' && /courbes/.test(b.maskImage || b.webkitMaskImage), font: /^"?Titres/.test(h.fontFamily) }; });
   await step('« Carnet de montagne » au départ ; « Sobre » le retire et reste choisi après rechargement', async () => {
@@ -90,8 +112,9 @@ try {
     assert.deepEqual(low, []);
   });
   await step('séance en cours : les boutons du haut sur une seule ligne, 44 px', async () => {
-    await go('library/seance/fin-1'); await page.click('.seance-top [data-act=play]'); await page.waitForSelector('.ptools .btn'); const b = await page.evaluate(() => [...document.querySelectorAll('.ptools .btn')].map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.y), r.height]; }));
-    assert.equal(b.length, 4); assert.ok(b.every(([y, h]) => y === b[0][0] && h >= 44), JSON.stringify(b));
+    await go('library/seance/fin-1'); await page.click('.seance-top [data-act=play]'); await page.waitForSelector('.ptools .btn');
+    const mesure = () => page.evaluate(() => [...document.querySelectorAll('.ptools .btn')].map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.y), r.height]; })), aligne = (b) => { assert.equal(b.length, 4); assert.ok(b.every(([y, h]) => y === b[0][0] && h >= 44), JSON.stringify(b)); };
+    aligne(await mesure()); const css = await page.addStyleTag({ content: LARGE }); aligne(await mesure()); await css.evaluate((e) => e.remove()); // police large : un texte sur deux lignes ne décale pas son bouton
   });
   await step('fiche d’une séance : « Visite de cette page » se touche vraiment, rien ne la recouvre', async () => {
     await page.reload(); await page.waitForSelector('nav.tabs'); await go('library/seance/fin-1'); await page.waitForSelector('.pagetour .btn');

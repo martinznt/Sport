@@ -71,14 +71,14 @@ function simpleHome() {
   // Rangement n° 2 (§3.2, plan validé par Martin le 17/12) : au plus 7 blocs. Bonjour · ce qui est en cours · Ma prochaine
   // séance · ＋ Créer une séance · Pour commencer (une seule carte : bienvenue, petite question ou premiers pas) · Installer
   // l'application (tant qu'elle ne l'est pas) · Mes raccourcis, avec « Tout l’accueil ». Rien n'est supprimé : la séance express est dans « ＋ Créer une séance » › Vite,
-  // les autres cartes dans « Tout l’accueil » et le Planning.
+  // les autres cartes dans « Tout l’accueil » et le Planning. 25/12 (Martin) : « Pour commencer » passe après les raccourcis, ses questions sont facultatives.
   const B = (id, body) => (body && !blockHidden('home', id) ? h`<div class="home-block" data-home-block="${id}" data-block="home.${id}">${body}</div>` : '');
   const now = h`${loopCard()}${resumeCard()}${reinstallCard()}`;
   // Une seule carte à la fois : la bienvenue, sinon la petite question (elle complète le profil d'un toucher), sinon le
   // rappel « profil incomplet », puis les premiers pas. Les autres restent dans « Tout l’accueil ».
   const welcome = item('config', 'main')?.setupLater ? '' : setupCard();
   const begin = welcome || questionCard() || setupCard() || startCard(setupDone());
-  return h`${B('hero', hero())}${B('now', String(now).trim() ? now : '')}${B('next', nextCard(date))}${blockHidden('home', 'create') ? '' : creationChoices()}${B('begin', begin)}${B('install', installCard())}${B('shortcuts', shortcutsCard())}`;
+  return h`${B('hero', hero())}${B('now', String(now).trim() ? now : '')}${B('next', nextCard(date))}${blockHidden('home', 'create') ? '' : creationChoices(activeProgram()?.id)}${B('shortcuts', shortcutsCard())}${B('begin', begin)}${B('install', installCard())}`;
 }
 /** « Ma prochaine séance » : la première chose prévue aujourd'hui (ou le programme), le reste est dans le Planning. */
 function nextCard(date) {

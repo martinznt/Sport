@@ -1,7 +1,7 @@
 // tests/site-adds.test.mjs — « Modifier le site » : boutons ajoutés et qui voit chaque élément (24/12). Règles pures + routes.
 import assert from 'node:assert/strict';
 import { Client, makeEnv, ok, done } from './helpers.mjs';
-import { changeAdds, viewAdds, cleanAdds, cleanTarget, canRestrict, keyOfButton, selectorOf, DESTINATIONS, ADD_LIMITS } from '../public/site-adds.js';
+import { rowKeyOfRoute, changeAdds, viewAdds, cleanAdds, cleanTarget, canRestrict, keyOfButton, selectorOf, DESTINATIONS, ADD_LIMITS } from '../public/site-adds.js';
 import { readFileSync } from 'node:fs';
 const btn = { label: 'Nos défis', to: '#/library/common', page: '#/home/dash', icon: '🎯', where: 'apres', after: 'bloc:home.hero' };
 
@@ -37,5 +37,17 @@ await ok('serveur : réservé à l’administrateur ; un essai n’est jamais en
   const seen = (await mem.get('/api/global')).data.adds; assert.equal(seen.buttons[0].label, 'Nos défis'); assert.deepEqual(seen.hide, ['bloc:home.gen']); assert.equal(seen.see, undefined);
   assert.equal((await vis.get('/api/global')).data.adds.buttons.length, 0); assert.equal((await adm.post('/api/admin/site-adds', { op: 'voir', key: 'btn:tab:home', level: 'admin' })).status, 400);
   assert.match(readFileSync(new URL('../public/views-studio.js', import.meta.url), 'utf8'), /'site-adds': '/);
+});
+await ok('ranger une page dans un autre menu : essai pour l’administrateur, puis pour tous, puis annuler', () => {
+  assert.equal(rowKeyOfRoute('#/profile/goals'), 'btn:profSub:goals'); assert.equal(rowKeyOfRoute('#/settings/main'), ''); assert.equal(rowKeyOfRoute('#/home/dash'), '');
+  const base = { op: 'ranger', route: '#/profile/goals', dest: '#/progress/summary', label: 'Objectifs' };
+  const a = changeAdds({}, { ...base, mode: 'essai' }, 'b-abcd1234').adds;
+  assert.equal(a.buttons[0].level, 'admin'); assert.equal(a.buttons[0].from, '#/profile/goals'); assert.deepEqual(a.see, {});
+  const b = changeAdds(a, { ...base, mode: 'tous' }).adds;
+  assert.equal(b.buttons.length, 1); assert.equal(b.buttons[0].level, 'tous'); assert.equal(b.see['btn:profSub:goals'].level, 'admin');
+  const c = changeAdds(b, { ...base, mode: 'annuler' }).adds; assert.deepEqual(c.buttons, []); assert.deepEqual(c.see, {});
+  assert.match(changeAdds({}, { ...base, mode: 'essai', dest: '#/profile/home' }).error, /déjà dans ce menu/);
+  assert.match(changeAdds({}, { ...base, mode: 'essai', route: '#/settings/main' }).error, /ne peut pas être rangée/);
+  assert.match(changeAdds({}, { ...base, mode: 'essai', dest: '#/home/dash' }).error, /Choisis un menu/);
 });
 done();

@@ -13,6 +13,9 @@
 .pagetour + h1{min-height:44px;margin-bottom:0;padding-right:calc(8.6rem + 34px);display:flex;align-items:center}
 .subhead>.btn.ghost:first-child{white-space:normal;text-align:left;line-height:1.15;min-height:44px;padding:8px 14px 8px 10px;font-size:.92rem;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--text)}
 .pagetour + .subhead{padding-right:calc(8.6rem + 34px);min-height:44px}
+/* La place gardée pour l'aide (8.6rem + 34px) est aussi sa largeur maximale : avec une police large, son texte passe sur deux lignes au lieu de recouvrir le retour. */
+.pagetour:has(+ :is(.subhead,.seance-top,h1)) .btn{max-width:calc(8.6rem + 26px);white-space:normal;line-height:1.15;padding-block:4px}
+.subhead>.btn.ghost:first-child{max-width:100%;overflow-wrap:anywhere}
 /* Petit écran ou grand texte : l'aide garde sa ligne, rien ne se serre. */
 html:is([data-size=l],[data-size=xl]) .pagetour:has(+ :is(.subhead,.seance-top,h1)){margin-bottom:0}
 html:is([data-size=l],[data-size=xl]) .pagetour + :is(.subhead,.seance-top,h1){margin-top:0;padding-right:0}
@@ -65,7 +68,7 @@ html[data-carnet=on]:not([data-easy=on]) nav.tabs .lbl{font-size:min(.92rem,4.4v
 :is(.pathlink,.acc-t.linkish,.linkish,.srcbadge)::after{content:'';position:absolute;inset:-10px 0}
 /* Séance en cours : les petits boutons du haut sur une ligne régulière, faciles à toucher. */
 #player .btn.sm{min-height:44px}
-.pl .ptools{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr))}.pl .ptools .btn{padding:6px 4px;font-size:.84rem;white-space:normal}
+.pl .ptools{display:grid;align-items:stretch;grid-template-columns:repeat(auto-fit,minmax(76px,1fr))}.pl .ptools .btn{padding:6px 4px;font-size:.84rem;white-space:normal}
 main details.card:not([open]):not(.fold){padding-block:4px;gap:0}
 /* Un bouton atteint au clavier ou par un défilement automatique ne se cache jamais sous la barre du haut. */
 main :is(button,a,summary,input,select,textarea){scroll-margin-top:72px}
