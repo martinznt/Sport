@@ -994,3 +994,7 @@ h1,h2,h3,.btn,.chip{text-wrap:balance}p,small,li,.small,.tiny{text-wrap:pretty}
 .movecard{align-items:center;gap:6px;flex-wrap:wrap}.movecard.fell{border-left:3px solid #c084fc;padding-left:6px}
 .replay h2.big{font-size:1.6rem;line-height:1.25}.duostage{position:relative;display:grid;gap:4px}.duostage.side{grid-template-columns:1fr 1fr}.duostage video{width:100%;background:#000;border-radius:8px;max-height:46vh}
 .duostage.over{display:block}.duostage.over video:nth-child(2){position:absolute;inset:0;height:100%;object-fit:contain}.duoline{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#ff5;box-shadow:0 0 0 1px #000;pointer-events:none}
+
+/* S12 : quand se retrouver */
+.meetgrid{display:grid;gap:4px}.meetgrid .mrow{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.meetgrid .mc{display:grid;place-items:center;min-height:28px;border-radius:6px;background:var(--bg2,#181b1f);border:1px solid var(--line,#272b31);font-size:.78rem}
+.meetgrid .n1{background:rgba(140,170,200,.22)}.meetgrid .n2{background:rgba(140,170,200,.42)}.meetgrid .n3{background:rgba(140,170,200,.62)}.meetgrid .n4{background:rgba(140,170,200,.85);color:#000}

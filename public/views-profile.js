@@ -11,10 +11,11 @@ import { sportState, setSportState, hiddenSports, showAllSports, setShowAllSport
 import { V1_HIDDEN_NATIVE } from './v1.js';
 import { registerPaths } from './pathlinks.js';
 import { hoursText, cleanSlots } from './planning.js';
+import { availFromSlots, commonSlots, topPlace, myPlace, nextDayOf, periodTime, cellName, DAYS, PERIODS } from './meet.js';
 import { composePage, savedLayouts } from './layout.js';
 import { shareButton } from './content.js';
 import { openAssistant } from './views-ai.js';
-import { S, accountToken, accountMatches, ACT, SUBMIT, CHG, INPUT, ctx, go, render, putItem, delItem, item, itemsOf, saveSettings, saveSeance, api, newId } from './state.js';
+import { S, accountToken, accountMatches, ACT, SUBMIT, CHG, INPUT, ctx, go, render, putItem, delItem, item, itemsOf, saveSettings, saveSeance, saveEvent, api, newId } from './state.js';
 import { uid, normalizeEx, normalizeSession } from './shared.js';
 import { capOptionGroups, CAPACITIES, CAP_FAMILIES, MUSCLES, METRICS, ACTIVITIES, SKILLS, EQUIPMENT, EQUIPMENT_GROUPS, ENV_TYPES, ENV_TEMPLATES, BUILTIN_STYLES, GYM_AREAS, metricTierText, metricsForCap } from './model.js';
 import { BUILTIN_SYSTEMS, TEMPLATES as GRADE_TEMPLATES, systemFromTemplate, addLevel, moveLevel, removeLevel, renameLevel, setMapping, sortedLevels, gradeSnapshot, maximaSummary, snapshotText, REFERENCE, LEVEL_WORDS } from './grading.js';
@@ -945,6 +946,8 @@ function vPublic() {
       <details class="how mini share"><summary>Objectifs partagés</summary><div class="chips">${c.goals.map((g) => h`<label class="chip ${sel('goals', g.id) ? 'on' : ''}"><input type="checkbox" class="hidden" name="goals" value="${g.id}" ${sel('goals', g.id) ? 'checked' : ''} data-change="chipToggle">${goalLabel(g)}</label>`)}</div></details>
       <details class="how mini share"><summary>Performances partagées</summary><div class="chips">${c.perfs.filter((x) => !x.unknown).slice(0, 40).map((x) => h`<label class="chip ${sel('perfs', x.id) ? 'on' : ''}"><input type="checkbox" class="hidden" name="perfs" value="${x.id}" ${sel('perfs', x.id) ? 'checked' : ''} data-change="chipToggle">${c.metrics[x.metricId]?.label || 'Perf'} : ${perfText(x, c)}</label>`)}</div></details>
       <details class="how mini share"><summary>Capacités partagées</summary><div class="chips">${states.map((s) => h`<label class="chip ${(sh.caps || []).some((x) => x.id === s.capId) ? 'on' : ''}"><input type="checkbox" class="hidden" name="caps" value="${s.capId}" ${(sh.caps || []).some((x) => x.id === s.capId) ? 'checked' : ''} data-change="chipToggle">${s.label}</label>`)}</div></details>
+      <details class="how mini share" ${sh.avail ? 'open' : ''}><summary>Mes créneaux libres (pour se retrouver)</summary><label class="chk"><input type="checkbox" name="shareAvail" ${sh.avail ? 'checked' : ''}> Montrer « libre » ou « pris » par période (matin, midi, soir), d’après mes disponibilités. Jamais l’heure exacte ni le détail.</label>
+        <label class="chk"><input type="checkbox" name="sharePlace" ${sh.place ? 'checked' : ''}> Dire aussi la salle où je vais le plus souvent</label></details>
       <button class="btn pri" type="submit">Enregistrer mes choix de partage</button>
       <p class="tiny muted">Lien public (si visibilité publique) : ${location.origin}/#/profile/public/${S.user.username}</p></form>
     <div class="card"><h3>Mes séances publiques</h3>${(so.mine || []).length ? so.mine.map((x) => h`<div class="item"><div class="grow"><b>${x.title}</b><div class="tiny muted">${x.exerciseCount} exercices · modifiée ${relDate(x.updatedAt)}</div></div><button class="btn danger sm" data-act="pubDel" data-id="${x.id}">Retirer</button></div>`) : h`<p class="muted small">Publie une séance depuis son écran (bouton « Partager »).</p>`}</div>
@@ -952,8 +955,25 @@ function vPublic() {
     ${so.me.pending.length ? h`<div class="card"><h3>Demandes d’abonnement</h3>${so.me.pending.map((r) => h`<div class="item"><div class="grow"><b>${r.username}</b></div><button class="btn pri sm" data-act="socRespond" data-id="${r.id}" data-accept="1">Accepter</button><button class="btn sm" data-act="socRespond" data-id="${r.id}" data-accept="">Refuser</button></div>`)}</div>` : ''}
     ${cheersCard()}
     <div class="card"><h3>Trouver quelqu’un</h3><input type="search" data-input="socSearch" placeholder="Pseudo (2 lettres minimum)" aria-label="Chercher un pseudo" autocomplete="off"><div id="socResults"></div></div>
+    ${meetCard()}
     <h2>Profils suivis</h2>${so.feed?.people?.length ? so.feed.people.map(vPerson) : empty('Tu ne suis personne, ou ils n’ont rien partagé.')}`;
 }
+const mySlots = () => cleanSlots(item('config', 'availability')?.slots);
+/** S12 : les créneaux où le plus de monde est libre, d'après ce que chacun a choisi de partager (libre / pris seulement). */
+function meetCard() {
+  const so = S.social, mine = availFromSlots(mySlots()), others = (so.feed?.people || []).filter((u) => u.avail), r = commonSlots(mine, others), place = topPlace([myPlace(mySlots(), ctx().envs), ...others.map((u) => u.place)]);
+  if (!so.me?.profile?.share?.avail) return h`<div class="card" id="meet"><h3>📅 Quand se retrouver ?</h3><p class="small muted">Partage tes créneaux libres (cadre « Mes créneaux libres » plus haut) pour voir quand ton groupe est libre en même temps. Seul « libre / pris » est montré.</p></div>`;
+  return h`<div class="card stack" id="meet"><h3 style="margin:0">📅 Quand se retrouver ?</h3>
+    ${r.slots.length ? r.slots.map((s) => h`<div class="row between wrapf"><div><b>${s.name}</b><div class="tiny muted">${s.text}${s.who.length ? ' · avec ' + s.who.join(', ') : ''}</div></div><button class="btn sm pri" data-act="meetPropose" data-i="${s.i}">Proposer</button></div>`) : h`<p class="small muted">${r.total < 2 ? 'Personne d’autre n’a encore partagé ses créneaux.' : 'Aucun créneau commun pour l’instant.'}</p>`}
+    ${r.cells ? h`<details class="how mini"><summary>La semaine, case par case</summary><div class="meetgrid" role="table" aria-label="Nombre de personnes libres">${[0, 1, 2].map((p) => h`<div class="mrow" role="row">${DAYS.map((d, di) => h`<span class="mc n${Math.min(4, r.cells[di * 3 + p])}" role="cell" aria-label="${d} ${PERIODS[p][1]} : ${r.cells[di * 3 + p]} libre${r.cells[di * 3 + p] > 1 ? 's' : ''}">${r.cells[di * 3 + p]}</span>`)}</div>`)}</div><p class="tiny muted">Lignes : matin, midi, soir. Colonnes : lundi à dimanche. Plus foncé = plus de monde.</p></details>` : ''}
+    ${place ? h`<p class="small">📍 Salle la plus fréquentée du groupe : <b>${place}</b></p>` : ''}</div>`;
+}
+ACT.meetPropose = (el) => {
+  const i = Number(el.dataset.i), day = nextDayOf(Math.floor(i / 3), ymd(new Date())), time = periodTime(i), title = 'Séance à plusieurs';
+  saveEvent({ id: uid(), date: day, title, time, completed: false, recurrence: null, meta: { status: 'planned', place: topPlace([myPlace(mySlots(), ctx().envs), ...(S.social.feed?.people || []).map((u) => u.place)]) } });
+  const text = `${title} : ${cellName(i)} (${day} à ${time.replace(':', ' h ')}). Ça vous va ?`; render(); toast('Ajouté à ton agenda. Envoie le message aux autres.', 5000);
+  (navigator.share ? navigator.share({ text }) : navigator.clipboard?.writeText(text)).catch(() => {});
+};
 function vPerson(u) {
   return h`<div class="card"><div class="row"><div class="ico">👤</div><div class="grow"><b>${u.username}</b>${u.bio ? h`<div class="small">${u.bio}</div>` : ''}</div>${u.mutual ? h`<button class="btn sm" data-act="cheerOpen" data-user="${u.username}">💌 Encourager</button>` : ''}<button class="btn sm" data-act="socUnfollow" data-user="${u.username}">Ne plus suivre</button></div>
     ${u.activities?.length ? h`<p class="small">${u.activities.map((a) => a.emoji + ' ' + a.label).join(' · ')}</p>` : ''}${u.goals?.length ? h`<p class="small">🎯 ${u.goals.map((g) => g.label).join(', ')}</p>` : ''}${u.perfs?.length ? h`<p class="small">📏 ${u.perfs.map((p) => `${p.label} : ${p.text}`).join(' · ')}</p>` : ''}${u.caps?.length ? h`<p class="small">🧭 ${u.caps.map((x) => `${x.label} (${x.status})`).join(', ')}</p>` : ''}
@@ -964,7 +984,7 @@ ACT.socReload = () => loadSocial();
 SUBMIT.socSave = async (f) => {
   const fd = new FormData(f), d = Object.fromEntries(fd), c = ctx();
   const caps = fd.getAll('caps').map((id) => { const s = capacityState(id, c); return { id, label: s.label, status: STATUS_WORD[s.status] }; });
-  try { await api('POST', '/api/social/profile', { visibility: d.visibility, bio: d.bio, shareStats: !!d.shareStats, shareRecords: !!d.shareRecords, shareSessions: !!d.shareSessions, share: { activities: fd.getAll('activities'), goals: fd.getAll('goals'), perfs: fd.getAll('perfs'), caps } }); buzzOk(); toast('Choix de partage enregistrés'); loadSocial(); }
+  try { await api('POST', '/api/social/profile', { visibility: d.visibility, bio: d.bio, shareStats: !!d.shareStats, shareRecords: !!d.shareRecords, shareSessions: !!d.shareSessions, share: { activities: fd.getAll('activities'), goals: fd.getAll('goals'), perfs: fd.getAll('perfs'), caps, avail: d.shareAvail ? availFromSlots(mySlots()) : '', place: d.shareAvail && d.sharePlace ? myPlace(mySlots(), c.envs) : '' } }); buzzOk(); toast('Choix de partage enregistrés'); loadSocial(); }
   catch (e) { toast(e.offline ? 'Connexion requise.' : e.message, 4000, 'bad'); }
 };
 INPUT.socSearch = (el) => {
