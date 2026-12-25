@@ -26,6 +26,8 @@ nav.tabs button.on{background:var(--accent);color:var(--on-accent)}
 .setrow b{font-size:1.02rem}
 /* Boutons d'une séance : « Lancer » d'abord, sur toute la largeur ; les autres rangés deux par deux. */
 .seance-top{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* Le bloc passe à la hauteur de « Visite de cette page » : seul ce qui se touche prend le doigt, sinon il cachait ce bouton. */
+.seance-top{pointer-events:none}.seance-top>*{pointer-events:auto}
 .seance-top .btn{min-height:44px;margin:0}.seance-top>.btn:first-child{grid-column:1/-1;justify-self:start;width:52px;font-size:1.1rem;background:var(--card);border:1px solid var(--line)}
 .seance-top [data-act=play]{grid-column:1/-1;order:0;min-height:56px;font-size:1.1rem}.seance-top>.btn:not(:first-child):not([data-act=play]){order:1}
 .seance-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}

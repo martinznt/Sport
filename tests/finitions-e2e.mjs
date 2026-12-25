@@ -93,6 +93,11 @@ try {
     await go('library/seance/fin-1'); await page.click('.seance-top [data-act=play]'); await page.waitForSelector('.ptools .btn'); const b = await page.evaluate(() => [...document.querySelectorAll('.ptools .btn')].map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.y), r.height]; }));
     assert.equal(b.length, 4); assert.ok(b.every(([y, h]) => y === b[0][0] && h >= 44), JSON.stringify(b));
   });
+  await step('fiche d’une séance : « Visite de cette page » se touche vraiment, rien ne la recouvre', async () => {
+    await page.reload(); await page.waitForSelector('nav.tabs'); await go('library/seance/fin-1'); await page.waitForSelector('.pagetour .btn');
+    const dessus = await page.evaluate(() => { scrollTo(0, 0); const b = document.querySelector('.pagetour .btn'), r = b.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return b.contains(t) ? '' : t?.className || 'autre'; });
+    assert.equal(dessus, '', 'recouverte par : ' + dessus);
+  });
   await step('aucune erreur dans la page', async () => assert.deepEqual(errors, []));
 } catch (e) { console.error(e); process.exit(1); } finally { await browser.close(); await srv.close?.(); }
 console.log(`\n${count} étapes finitions E2E OK`); process.exit(0);
