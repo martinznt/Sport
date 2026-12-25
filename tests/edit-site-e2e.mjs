@@ -27,7 +27,7 @@ try {
     await page.waitForTimeout(1000); assert.equal(await page.locator('#editfab, #adminbar').count(), 0); await enter();
   });
   await step('le bouton ✏️ est sur l’accueil, Progrès, Séances et Profil, sans déborder', async () => {
-    for (const h of ['#/home/dash', '#/progress/summary', '#/library/home', '#/profile/phases']) {
+    for (const h of ['#/home/dash', '#/profile/training', '#/library/home', '#/profile/phases']) {
       await page.evaluate((x) => { location.hash = x; }, h); await page.waitForSelector('#adminbar [data-act=editMenu]');
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 360), h);
       const b = await fab().boundingBox(); assert.ok(b.x >= 0 && b.x + b.width <= 360 && b.height >= 40, `${h} : bouton visible et assez grand`);
@@ -79,9 +79,9 @@ try {
     await page.waitForSelector('[data-plan] [data-plan-comments]'); assert.match(await page.locator('[data-plan-comments]').innerText(), /minuteur plus gros/);
   });
   await step('« Modifier les textes de cette page » reste sur la page (pas de retour à l’accueil)', async () => {
-    await page.evaluate(async () => { const { S } = await import('/state.js'); document.getElementById('player').classList.remove('open'); S.player = null; document.body.classList.remove('noscroll'); location.hash = '#/progress/summary'; });
+    await page.evaluate(async () => { const { S } = await import('/state.js'); document.getElementById('player').classList.remove('open'); S.player = null; document.body.classList.remove('noscroll'); location.hash = '#/profile/training'; });
     await page.waitForSelector('#adminbar [data-act=editMenu]'); await fab().click(); await page.click('[data-act=textModeHere]');
-    await page.waitForSelector('#textbar'); assert.match(await page.evaluate(() => location.hash), /#\/progress\/summary/);
+    await page.waitForSelector('#textbar'); assert.match(await page.evaluate(() => location.hash), /#\/profile\/training/);
     await page.click('[data-act=textModeOff]'); await page.waitForSelector('#adminbar [data-act=editMenu]');
   });
   await step('hors connexion : le commentaire reste sur l’appareil, puis part au retour du réseau', async () => {

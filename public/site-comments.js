@@ -2,6 +2,8 @@
 // le Livre de recettes : « proposer des commentaires » partout, y compris sur une séance et pendant la séance).
 // Module pur partagé par le serveur (contrôle de ce qui est enregistré) et par l'écran. Un commentaire ne change jamais le vrai site :
 // c'est une note, rangée par page, qu'on peut copier pour la donner à Claude. Enregistrés par compte administrateur.
+import { adresseActuelle } from './catchup.js';
+
 export const COMMENT_TAGS = [['derange', 'Me dérange'], ['a-changer', 'À changer'], ['idee', 'Idée'], ['bien', 'C’est bien']];
 export const COMMENT_STATUTS = [['ouvert', 'Ouvert'], ['traite', 'Traité'], ['a-revoir', 'À revoir']];
 export const COMMENT_LIMITS = { comments: 200, note: 600, element: 80 };
@@ -16,7 +18,7 @@ export function sanitizeComments(o) {
   const out = emptyComments(), seen = new Set();
   for (const c of Array.isArray(o?.list) ? o.list : []) {
     if (!c || typeof c !== 'object' || out.list.length >= COMMENT_LIMITS.comments) continue;
-    const id = String(c.id || ''), page = String(c.page || ''), note = clean(c.note, COMMENT_LIMITS.note);
+    const id = String(c.id || ''), page = adresseActuelle(String(c.page || '')), note = clean(c.note, COMMENT_LIMITS.note);
     if (!/^c-[a-z0-9]{4,12}$/.test(id) || seen.has(id) || !PAGE_RE.test(page) || !note) continue;
     seen.add(id);
     const at = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(String(c.at)) ? String(c.at).slice(0, 24) : '';

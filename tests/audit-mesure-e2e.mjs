@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { pageAnomalies } from './audit/fixtures.mjs';
+import { examiner, lireAxe } from '../scripts/audit/noyau.mjs';
 
 const browser = await chromium.launch(process.env.PW_EXEC ? { executablePath: process.env.PW_EXEC } : {});
 try {
@@ -13,7 +14,10 @@ try {
   const ligne = (n, haut) => `<button data-act="${n}" style="display:block;width:100%;height:${haut}px;border:0">${n}</button>`;
   assert.deepEqual(await voir(ligne('dessus', 599.6) + ligne('dessous', 60)), []); console.log('  ✓ une ligne qui dépasse à peine n’est pas « recouverte »');
   assert.equal((await voir(`${ligne('cache', 60)}<div style="position:absolute;top:0;left:0;width:400px;height:60px;background:#fff"></div>`)).length, 1); console.log('  ✓ un bouton vraiment caché est trouvé');
+  // 25/12 : les cartes de chiffres de « Utilisateurs » apparaissent en fondu ; jugées trop tôt, leur texte semblait trop pâle.
+  const q = await browser.newPage(), fondu = async (couleur) => { await q.setContent(`<html lang="fr"><title>Essai</title><style>@keyframes r{from{opacity:0}}p{color:${couleur};animation:r 1s linear both}</style><main><h1>Essai</h1><p>Texte en fondu</p></main>`); return (await examiner(q, lireAxe())).map((x) => x.type); };
+  assert.deepEqual(await fondu('#555'), []); assert.deepEqual(await fondu('#aaa'), ['contraste']); console.log('  ✓ un texte en fondu est jugé une fois affiché, et un texte vraiment pâle est trouvé');
 } finally { await browser.close(); }
-console.log('2 étapes OK');
+console.log('3 étapes OK');
 
 process.exit(0); // le serveur local garde le programme ouvert : on le ferme, sinon les essais suivants attendent

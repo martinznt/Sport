@@ -29,7 +29,7 @@ try {
       const { ctx, page, errors } = await open(appearance);
       assert.equal(await page.evaluate(() => document.documentElement.dataset.mode), 'light', 'le thème clair est vraiment affiché');
       const bad = [];
-      for (const r of ['#/home', '#/library', '#/library/catalog', '#/progress', '#/profile', '#/settings']) { await hash(page, r); bad.push(...(await contrast(page, 'main')).map((x) => `${r} ${x}`)); }
+      for (const r of ['#/home', '#/library', '#/library/catalog', '#/profile/training', '#/profile', '#/settings']) { await hash(page, r); bad.push(...(await contrast(page, 'main')).map((x) => `${r} ${x}`)); }
       bad.push(...(await contrast(page, 'nav.tabs')).map((x) => `barre du bas ${x}`));
       assert.deepEqual(bad, []); assert.deepEqual(errors, []); await ctx.close();
     });
@@ -45,7 +45,7 @@ try {
       putItem('perf', 'bw-a', { metricId: 'body_weight', value: 70, unit: 'kg', date: Date.now() - 864e5 * 10, source: 'measured' });
       putItem('perf', 'bw-b', { metricId: 'body_weight', value: 71.5, unit: 'kg', date: Date.now() - 864e5, source: 'measured' });
       putItem('perf', 'sq-a', { metricId: 'squat_1rm', value: 107.5, unit: 'kg', date: Date.now() - 864e5, source: 'measured' }); });
-    for (const [r, want] of [['#/profile/bMeasures', /157,6 lb/], ['#/progress/records', /237 lb/], ['#/settings/data', /157,6 lb/]]) {
+    for (const [r, want] of [['#/profile/bMeasures', /157,6 lb/], ['#/profile/perfs', /237 lb/], ['#/settings/data', /157,6 lb/]]) {
       await hash(page, r); const t = await page.locator('main').innerText();
       assert.doesNotMatch(t.replace(/\([^()]*kg\)/g, ''), /\d\s?kg\b/, `${r} : les kg seulement entre parenthèses, après les lb (deux unités partout, 24/12)`); assert.match(t, want, `${r} : la valeur en lb`);
     }
@@ -61,7 +61,7 @@ try {
   await step('C-06, C-07 et Q7 : avertissement de santé visible (Coach, détail d’une séance prête, Carnet, Meilleures séances, Bilan)', async () => {
     const { ctx, page } = await open({ mode: 'dark' });
     const note = /pas un avis médical/i;
-    for (const r of ['#/library/catalog', '#/library/best', '#/progress/bilan']) { await hash(page, r); assert.ok(await page.locator('main .medical-note').isVisible(), `${r} : avertissement visible`); assert.match(await page.locator('main .medical-note').innerText(), note); }
+    for (const r of ['#/library/catalog', '#/library/best', '#/profile/bilan']) { await hash(page, r); assert.ok(await page.locator('main .medical-note').isVisible(), `${r} : avertissement visible`); assert.match(await page.locator('main .medical-note').innerText(), note); }
     await hash(page, '#/library/catalog'); await page.click('[data-act=catPick][data-k=sport][data-v=climbing]'); await page.click('[data-act=catPick][data-k=level][data-v=all]'); /* 8.54.0 : sport puis niveau */ await page.locator('[data-act=catOpen]').first().click(); await page.waitForSelector('#sheet.open .catd');
     assert.ok(await page.locator('#sheet.open .medical-note').isVisible(), 'détail d’une séance prête');
     await page.evaluate(async () => { const { closeSheet } = await import('/ui.js'); closeSheet(); (await import('/state.js')).ACT.coachOpen(); });

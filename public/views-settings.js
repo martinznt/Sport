@@ -71,7 +71,7 @@ const HUB = {
   // Rangement n° 2, étape 2 (§3.6, plan validé par Martin le 17/12) : Affichage en 6 rubriques, une page chacune.
   display: [['dTheme', '🌗', 'Clair ou sombre et taille du texte', 'Thème, teinte du sombre, taille du texte'], ['dA11y', '♿', 'Accessibilité', 'Lecture facile, gros boutons, contraste, daltonisme, espacement, animations'],
     ['dColors', '🎨', 'Couleurs et ambiance', 'Ambiance, couleur principale, décor de saison'], ['dMien', '✏️', 'À ma façon', 'Mes dessins, mon écriture, mes photos, à une main, mon accueil'], ['dHelp', '📏', 'Aide et unités', 'Niveau d’aide, kilos ou livres, allure ou vitesse, langue'],
-    ['session', '▶️', 'Pendant la séance', 'Voix, sons, vibration, repos et durée'], ['dLayout', '🧩', 'Organiser mes écrans', 'Ordre et contenu de l’accueil, de Progrès, Séances et Profil']],
+    ['session', '▶️', 'Pendant la séance', 'Voix, sons, vibration, repos et durée'], ['dLayout', '🧩', 'Organiser mes écrans', 'Ordre et contenu de l’accueil, de Séances, de Mon entraînement et du Profil']],
   data: [['sync', '🔄', 'Synchronisation', 'État de l’envoi de tes données'], ['integrations', '🔗', 'Applications connectées', 'Strava, montres et imports sportifs'], ['appareil', '📱', 'Sur cet appareil ou sur mon compte', 'Choisir les réglages qui te suivent partout'], ['corbeille', '🗑️', 'Corbeille', 'Reprendre ce que tu as supprimé depuis moins de 30 jours'], ['impact', '🌱', 'Énergie et eau', 'Ce que le site consomme, estimé avec ses sources']],
   news: [['updates', '🆕', 'Toutes les mises à jour', 'L’évolution de l’app depuis le début, avec une visite pour chacune'], ['help', '❓', 'Aide', 'Visite guidée, questions fréquentes, sources'], ['horsligne', '📴', 'Avec ou sans Internet', 'Ce qui marche sans connexion, et ce qui en demande'],
     ['bug', '🐞', 'Signaler un bug', 'Un problème ? Dis-le nous'], ['idea', '💡', 'Proposer une amélioration', 'Une idée, une modification ? Les administrateurs répondent', 'ideaNew'],
@@ -234,7 +234,7 @@ function vDHelp() {
 function vDLayout() {
   const { tog } = prefs();
   return h`<div class="card"><p class="small muted">Choisis les rubriques et leur ordre. Tu peux aussi utiliser le bouton « Organiser » sur chaque page.</p>
-      <div class="row wrapf" data-choice-group="layout-pages"><button class="btn" data-act="layEditAt" data-to="home/dash">Accueil</button><button class="btn" data-act="layEditAt" data-to="profile/training">Progrès</button><button class="btn" data-act="layEditAt" data-to="library/home">Séances</button><button class="btn" data-act="layEditAt" data-to="profile/home">Profil</button></div></div>
+      <div class="row wrapf" data-choice-group="layout-pages"><button class="btn" data-act="layEditAt" data-to="home/dash">Accueil</button><button class="btn" data-act="layEditAt" data-to="profile/training">Mon entraînement</button><button class="btn" data-act="layEditAt" data-to="library/home">Séances</button><button class="btn" data-act="layEditAt" data-to="profile/home">Profil</button></div></div>
     <div class="card stack" data-choice-group="layout-options">${tog(['showLayEdit', 'Afficher aussi le bouton ✏️ « Organiser » en haut des pages'])}
       <button class="btn ghost" data-act="layReset" data-scope="all">Revenir à la mise en page de base partout</button></div>`;
 }
@@ -844,7 +844,7 @@ async function loadMyBugs() {
   if (S.tab === 'settings' && S.sub.settings === 'bug') render();
 }
 function vBug() {
-  const pages = [['', '—'], ['accueil', 'Accueil'], ['progres', 'Progrès'], ['bibliotheque', 'Séances'], ['generateur', 'Générateur'], ['seance', 'Mode séance'], ['profil', 'Profil'], ['parametres', 'Paramètres'], ['synchronisation', 'Synchronisation / hors ligne']];
+  const pages = [['', '—'], ['accueil', 'Accueil'], ['progres', 'Profil et progrès'], ['bibliotheque', 'Séances'], ['generateur', 'Générateur'], ['seance', 'Mode séance'], ['profil', 'Mon corps et mes sports'], ['parametres', 'Paramètres'], ['synchronisation', 'Synchronisation / hors ligne']];
   const previous = (window.__seaRoutes || []).filter((r) => !r.startsWith('#/settings/bug')).at(-1);
   const page = S.bugFrom?.owner === S.user?.id ? S.bugFrom.page : previous?.split('/').slice(1, 3).join('/') || 'settings/main';
   pages.unshift([page, `Page d’origine : ${page}`]);
