@@ -87,6 +87,11 @@ try {
     assert.equal(await mem.locator('#player [data-player-notes] .site-texte').isVisible(), false, 'rien devant l’exercice');
     await mem.click('#player [data-player-notes] summary'); await mem.waitForSelector('#player .site-texte:has-text("Boire entre")'); await fits(mem, 'séance avec notes');
   });
+  await step('le ✏️ est au début des outils de droite, comme dans Recettes (pas collé au ✕), sans déborder', async () => {
+    await page.evaluate(() => { location.hash = '#/home/dash'; }); await page.waitForSelector('#adminbar .ab.pen');
+    const x = await page.evaluate(() => { const l = (e) => document.querySelector(e).getBoundingClientRect().left; return { quit: l('#adminbar .ab:not(.pen)'), pen: l('#adminbar .pen'), tools: l('.topicons') }; });
+    assert.ok(x.pen > x.quit + 80, 'le crayon n’est plus à côté du ✕ ' + JSON.stringify(x)); assert.ok(x.pen < x.tools, 'le crayon précède les autres outils'); await fits(page, 'barre du haut');
+  });
   assert.deepEqual([...page.errors, ...mem.errors], []); console.log(`${count} étapes OK`);
 } finally { await browser.close(); await srv.close?.(); }
 process.exit(0);

@@ -930,6 +930,9 @@ html[data-help=none] .help-bubble,html[data-help=none] .help-bubble-text{display
 #adminbar .ab{width:40px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:1.1rem;font-weight:700;padding:0;cursor:pointer}#adminbar .ab.pen{border-color:var(--accent)}
 @media (max-width:380px){#adminbar{gap:2px;margin-right:2px}#adminbar .ab{width:36px}body.siteadmin header.top>.wrap{gap:2px}}
 body.siteadmin header.top{border-bottom:2px solid var(--accent)}
+/* Comme dans Recettes : ✕ à gauche, ✏️ au début des outils de droite (pas collé au ✕). */
+body.siteadmin header.top #adminbar{display:contents}body.siteadmin header.top #adminbar .ab{margin-right:0}
+body.siteadmin header.top #adminbar .ab.pen{order:1;margin-right:2px}body.siteadmin header.top .topicons,body.siteadmin header.top .syncbadge,body.siteadmin header.top .acctnav{order:2}
 /* Mode textes : la page descend sous le bandeau, qui ne cache donc aucun texte. */
 body.textedit #main{padding-top:92px}body.textedit:has(#player.open) #textbar{top:calc(8px + env(safe-area-inset-top))}body.textedit #player.open{padding-top:calc(92px + env(safe-area-inset-top))}
 .plan-line{display:flex;gap:6px;align-items:stretch}.plan-line .plan-row{flex:1;min-width:0}.plan-enter{flex:none;min-width:44px}
