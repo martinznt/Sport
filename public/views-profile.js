@@ -907,7 +907,10 @@ function avoidForm() {
       <div data-choice-group="avoid-save">
       ${numberField('years', 'Années de pratique de l’escalade (facultatif)', S.settings.level?.years ?? '', { min: 0, max: 80, step: 0.5 })}<button class="btn pri" type="submit">Enregistrer</button></div></form>`;
 }
-const prefChips = (key, label, cur) => h`<div class="row tight">${[['aime', '👍'], ['neutre', '😐'], ['evite', '👎']].map(([v, e]) => h`<button class="btn sm ic ${cur === v ? 'pri' : ''}" data-act="prefSet" data-k="${key}" data-l="${label}" data-v="${v}" aria-label="${v}">${e}</button>`)}</div>`;
+/* S07 : « Ne plus le proposer pendant un mois » (jamais supprimé : la date de retour est écrite, un toucher le remet). */
+const banUntil = (key) => { const p = ctx().prefs[key]; return p?.until > Date.now() ? p.until : 0; };
+const prefChips = (key, label, cur) => h`<div class="row tight">${[['aime', '👍'], ['neutre', '😐'], ['evite', '👎']].map(([v, e]) => h`<button class="btn sm ic ${cur === v ? 'pri' : ''}" data-act="prefSet" data-k="${key}" data-l="${label}" data-v="${v}" aria-label="${v}">${e}</button>`)}<button class="btn sm ${banUntil(key) ? 'pri' : ''}" data-act="prefBan" data-k="${key}" data-l="${label}" aria-pressed="${!!banUntil(key)}" title="Ne plus le proposer pendant un mois">${banUntil(key) ? '⏸ Revient le ' + fmtDay(banUntil(key)) : '⏸ 1 mois'}</button></div>`;
+ACT.prefBan = (el) => { const on = !banUntil(el.dataset.k); putItem('pref', 'x-' + el.dataset.k.replace(/[^\w-]/g, '_').slice(0, 60), { key: el.dataset.k, label: el.dataset.l, value: on ? 'evite' : (ctx().prefs[el.dataset.k]?.value || 'neutre'), until: on ? Date.now() + 30 * 86400000 : 0, source: 'explicit' }); toast(on ? 'Cet exercice ne sera plus proposé pendant un mois.' : 'Cet exercice peut de nouveau être proposé.'); render(); };
 ACT.prefSet = (el) => { putItem('pref', 'x-' + el.dataset.k.replace(/[^\w-]/g, '_').slice(0, 60), { key: el.dataset.k, label: el.dataset.l, value: el.dataset.v, source: 'explicit' }); render(); };
 // Une zone écrite dans « ＋ Autre zone » : celle de l'app est cochée, sinon la zone ajoutée apparaît cochée (rien n'est
 // enregistré avant « Enregistrer », comme le reste du formulaire).

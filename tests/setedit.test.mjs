@@ -31,4 +31,11 @@ t('texte : « 8 × 40 kg », « 8 × 88,2 lb » (unité choisie), « 45 s »', (
   assert.equal(setText({ reps: 8, load: 40 }, { mode: 'reps' }, kg), '8 × 40 kg'); assert.match(setText({ reps: 8, load: 40 }, { mode: 'reps' }, lb), /^8 × 88,2 lb$/);
   assert.equal(setText({ reps: 12 }, { mode: 'reps' }, kg), '12'); assert.equal(setText({ seconds: 45 }, { mode: 'time' }, kg), '45 s');
 });
+t('S06 doigts : une suspension (temps tenu) peut recevoir une charge ajoutée, texte « 45 s × … »', () => {
+  const hang = { mode: 'time', risk: 'finger' }, b = setButtons(hang, { seconds: 45 }, {});
+  assert.deepEqual(b.map((x) => x[0]), ['seconds', 'seconds', 'load', 'load']);
+  assert.equal(adjustSet({ seconds: 45 }, 'load', 1, {}).load, 2.5);
+  assert.match(setText({ seconds: 45, load: 5 }, hang, {}), /^45 s × 5 kg/);
+  assert.deepEqual(setButtons({ mode: 'time' }, { seconds: 30 }, {}).map((x) => x[0]), ['seconds', 'seconds']);
+});
 console.log(`\n${n} vérifications S06 OK`);

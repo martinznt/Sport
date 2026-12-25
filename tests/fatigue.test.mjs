@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { zoneRecency, loadedZones } from '../public/fatigue.js';
 import { fatigueMapSvg } from '../public/anatomy.js';
 import { LIBRARY } from '../public/library.js';
+const pull = LIBRARY.find((x) => x.group === 'tirer' && x.role === 'main'), core = LIBRARY.find((x) => x.group === 'gainage' && x.role === 'main');
 let n = 0; const t = (name, fn) => { fn(); n++; console.log('  ✓', name); };
 const NOW = Date.UTC(2026, 11, 25, 12), H = 3600000;
 const finger = LIBRARY.find((x) => x.risk === 'finger' && x.role === 'main'), leg = LIBRARY.find((x) => x.kind === 'legs' && x.role === 'main');
@@ -13,4 +14,7 @@ t('3 jours : en train de récupérer', () => assert.equal(zoneRecency([hist(leg.
 t('séries non faites : la zone ne compte pas', () => assert.equal(zoneRecency([hist(finger.id, finger.name, 5, false)], NOW).find((x) => x.zone === 'fingers').hours, null));
 t('zones à éviter = seulement les chargées', () => assert.deepEqual(loadedZones(zoneRecency([hist(finger.id, finger.name, 5), hist(leg.id, leg.name, 100)], NOW)), ['fingers']));
 t('le dessin garde le texte de chaque zone (jamais la couleur seule)', () => { const svg = fatigueMapSvg(zoneRecency([hist(finger.id, finger.name, 5)], NOW), { fingers: 'Doigts' }); assert.match(svg, /<title>Doigts : aujourd’hui<\/title>/); assert.match(svg, /fz3/); });
+t('cinq zones : doigts, épaules, coudes, dos et ventre, jambes', () => assert.deepEqual(zoneRecency([], NOW).map((z) => z.zone), ['fingers', 'shoulders', 'elbows', 'back', 'knees']));
+t('un tirage charge les coudes, un gainage charge le dos et le ventre', () => { assert.equal(zoneRecency([hist(pull.id, pull.name, 10)], NOW).find((x) => x.zone === 'elbows').state, 'charge'); assert.equal(zoneRecency([hist(core.id, core.name, 10)], NOW).find((x) => x.zone === 'back').state, 'charge'); });
+t('le dessin place les coudes et le dos', () => { const svg = fatigueMapSvg(zoneRecency([], NOW), {}); assert.ok(svg.split('class="fzg"').length - 1 === 5); });
 console.log(`\n${n} contrôles fatigue OK`);

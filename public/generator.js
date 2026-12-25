@@ -122,6 +122,7 @@ export function candidates(activityId, ctx, { eq, level, light, noPlyo = false, 
   const ok = [], excluded = [];
   for (const x of base) {
     const why = [];
+    if ((ctx.prefs?.[exKey(x.name)]?.until || 0) > ctx.now) why.push('mis de côté pendant un mois, à ta demande');
     const miss = (x.needs || []).filter((n) => !eq.has(n));
     if (miss.length) why.push(`matériel indisponible (${miss.map((n) => EQUIPMENT[n] || n).join(', ')})`);
     const xl = exerciseLevel(x, ctx, level, { light, levelCap });

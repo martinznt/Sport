@@ -13,7 +13,9 @@ export function setButtons(ex, set, st) {
   const out = [];
   if (ex?.mode === 'time') out.push(['seconds', -5, '− 5 s'], ['seconds', 5, '+ 5 s']);
   else out.push(['reps', -1, '− 1'], ['reps', 1, '+ 1']);
-  if (ex?.mode !== 'time' && (Number(set?.load) > 0 || String(ex?.load || '').trim())) {
+  /* S06 « doigts » : une suspension (temps tenu) peut aussi porter une charge ajoutée (ou un allègement noté en moins). */
+  const hang = ex?.mode === 'time' && (ex?.risk === 'finger' || ex?.group === 'doigts');
+  if (hang || Number(set?.load) > 0 || String(ex?.load || '').trim()) {
     const o = loadOut(bigLoadStepKg(st), st), n = String(o.v).replace('.', ',');
     out.push(['load', -1, `− ${n} ${o.u}`], ['load', 1, `+ ${n} ${o.u}`]);
   }
@@ -32,5 +34,5 @@ export function adjustSet(set, field, dir, st) {
 /** « 8 × 40 kg » ou « 45 s » (deux unités ailleurs : ici l'unité choisie). */
 export function setText(set, ex, st) {
   const load = Number(set?.load) > 0 ? ` × ${fmtLoad(set.load, st)}` : '';
-  return ex?.mode === 'time' ? `${Number(set?.seconds) || 0} s` : `${Number(set?.reps) || 0}${load}`.replace(/^(\d+) × /, '$1 × ');
+  return ex?.mode === 'time' ? `${Number(set?.seconds) || 0} s${load}` : `${Number(set?.reps) || 0}${load}`.replace(/^(\d+) × /, '$1 × ');
 }

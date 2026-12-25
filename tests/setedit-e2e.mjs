@@ -48,6 +48,17 @@ try {
     const s = (await sets())[0]; assert.deepEqual([s[0].reps, s[1].reps], [10, 8]); await noOverflow();
     await page.click('#sheet .panel button[data-act=closeSheet]');
   });
+  await step('S06 cotation : « Noter un bloc » en séance, puis le bloc se corrige d’un toucher, la séance reste ouverte', async () => {
+    await page.evaluate(async () => { const { ACT } = await import('/state.js'); ACT.pTools(); }); await page.waitForSelector('#sheet.open [data-act=pBlocs]');
+    await page.click('#sheet [data-act=pBlocs]'); await page.waitForSelector('#sheet [data-act=ascQuick]');
+    assert.match(await page.locator('#sheet').innerText(), /Aucun bloc noté/);
+    await page.click('#sheet [data-act=ascQuick]'); await page.waitForSelector('#sheet [data-act=aqGrade]');
+    await page.locator('#sheet [data-act=aqGrade]').nth(2).click(); await page.waitForSelector('#sheet [data-act=aqSave]:not([disabled])'); await page.click('#sheet [data-act=aqSave]');
+    await page.evaluate(async () => { const { ACT } = await import('/state.js'); ACT.pTools(); }); await page.click('#sheet [data-act=pBlocs]'); await page.waitForSelector('#sheet [data-act=ascEdit]');
+    assert.equal(await page.locator('#sheet [data-act=ascEdit]').count(), 1);
+    await page.click('#sheet [data-act=ascEdit]'); await page.waitForSelector('#sheet [data-act=aqSave]'); await page.locator('#sheet [data-act=aqGrade]').nth(4).click(); await page.click('#sheet [data-act=aqSave]');
+    assert.ok(await page.locator('#player').count(), 'la séance est restée ouverte');
+  });
   await step('fin de séance : le journal garde les valeurs corrigées', async () => {
     await page.waitForSelector('#player [data-act=pGo]'); await page.click('#player [data-act=pGo]');
     await page.waitForSelector('#player [data-act=pWorkDone], #player [data-act=pSave]');

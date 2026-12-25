@@ -10,7 +10,7 @@ import { agendaEvents, occurrenceChange } from './agenda.js';
 //  - temps actif   = durée réelle − temps de repos effectivement passé ;
 //  - temps de pause = somme des pauses (jamais compté comme temps actif) ;
 //  - une série chronométrée mise en pause ne compte pas le temps de pause dans sa durée.
-import { h, raw, $, toast, ask, fmtDur, mmss, rng, buzzOk, tag, openSheet, closeSheet, sheetOpen, askText, chip, restoreUserDetails } from './ui.js';
+import { h, raw, $, toast, ask, fmtDur, mmss, rng, buzzOk, tag, openSheet, closeSheet, sheetOpen, askText, chip, restoreUserDetails, ymd } from './ui.js';
 import { keepScreenOn } from './wakelock.js';
 import { S, ACT, CHG, INPUT, render, getSeance, saveSeance, addHistory, saveEvent, putItem, ctx, go, saveSettings, ls, item, adminSite } from './state.js';
 import { normalizeSession, uid, exKey, parseKg, norm } from './shared.js';
@@ -233,6 +233,13 @@ function lastSetCard(p, ex, last) {
   const j = p.log[p.i].sets.length - 1;
   return h`<div class="card flat setcard" id="lastset"><div class="tiny muted">Tu as fait</div><b class="setnow">${setText(last, ex, S.settings)}</b>${setButtonsHtml(p.i, j, ex, last)}</div>`;
 }
+/** S06 « cotation » : les blocs notés aujourd'hui (à corriger d'un toucher) et un bouton pour en noter un, sans quitter la séance. */
+function blocsSheet() {
+  const c = ctx(), day = ymd(new Date()), list = c.ascents.filter((a) => ymd(new Date(a.date)) === day);
+  openSheet(h`<div class="stack"><h2 style="margin:0">🧗 Mes blocs du jour</h2><p class="tiny muted">La séance reste ouverte. Touche un bloc pour changer sa cotation ou son résultat.</p>
+    ${list.length ? list.map((a) => h`<button class="setrow" data-act="ascEdit" data-id="${a.id}"><span class="grow"><b>${a.grade?.label || a.gradeText || '?'}</b> · ${a.name || (a.kind === 'voie' ? 'Voie' : 'Bloc')}<small>${({ onsight: 'à vue', flash: 'flash', send: 'réussi', work: 'travaillé', top: 'réussi', attempt: 'essayé', fail: 'raté' })[a.result] || a.result} · ${a.attempts || 1} essai(s)</small></span><span class="chev">›</span></button>`) : h`<p class="small muted">Aucun bloc noté aujourd’hui.</p>`}
+    <button class="btn pri" data-act="ascQuick">＋ Noter un bloc</button><button class="btn" data-act="closeSheet">Fermer</button></div>`);
+}
 /** S06 : toutes les séries faites, à corriger quand on veut (fiche « Outils de la séance »). */
 function allSetsSheet(p) {
   const rows = p.log.map((l, i) => ({ l, i, ex: p.s.exercises[i] })).filter((x) => x.l.sets.length);
@@ -334,6 +341,7 @@ Object.assign(ACT, {
     if (el.dataset.f === 'load' && i === p.i && j === p.log[i].sets.length - 1) p.load = p.log[i].sets[j].load;
     buzz(20); const open = sheetOpen(); draw(); if (open) allSetsSheet(p);
   },
+  pBlocs: () => { const p = S.player; if (ownsPlayer(p)) blocsSheet(); },
   pSets: () => { const p = S.player; if (ownsPlayer(p)) allSetsSheet(p); },
   pFeel: (el) => {
     const p = S.player, last = p?.log[p.i]?.sets?.at(-1); if (!last) return;
@@ -344,6 +352,7 @@ Object.assign(ACT, {
   pTools: () => {
     const p = S.player; if (!p) return;
     openSheet(h`<div class="stack"><h2 style="margin:0">⋯ Outils de la séance</h2><div class="setmenu">
+      <button class="setrow" data-act="pBlocs"><span class="sic">🧗</span><span class="grow"><b>Noter ou corriger un bloc</b><small>Cotation, résultat et essais du bloc que je viens de faire</small></span><span class="chev">›</span></button>
       <button class="setrow" data-act="pSets"><span class="sic">✍️</span><span class="grow"><b>Corriger mes séries</b><small>Poids, répétitions ou durée de ce que j’ai déjà fait</small></span><span class="chev">›</span></button>
       <button class="setrow" data-act="pHurt"><span class="sic">🩹</span><span class="grow"><b>J’ai mal</b><small>La suite de la séance ménage la zone (pour cette fois)</small></span><span class="chev">›</span></button>
       <button class="setrow" data-act="pTime"><span class="sic">⏱</span><span class="grow"><b>Il me reste peu de temps</b><small>La suite tient dans le temps qu’il te reste</small></span><span class="chev">›</span></button>
