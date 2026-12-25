@@ -38,6 +38,7 @@ try {
   });
   await step('sur téléphone, la fiche choisie reste visible et ne cache pas les boutons du haut', async () => {
     await page.evaluate(() => { location.hash = '#/settings/plan'; }); await page.waitForSelector('[data-plan-list]');
+    await page.evaluate(() => document.querySelector('[data-plan-list] details.plan-rub:not([open])')?.setAttribute('open', '')); 
     await page.locator('.plan-row:visible').first().click();
     await page.waitForSelector('.plan.has-sel .plan-panel');
     const b = await page.locator('.plan-panel').boundingBox();

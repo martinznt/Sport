@@ -22,10 +22,12 @@ try {
     await page.waitForSelector('[data-plan] [data-plan-list]');
     const t = await page.locator('[data-plan]').innerText();
     for (const r of ['Accueil', 'Séances', 'Mon entraînement', 'Profil et progrès', 'Paramètres', 'Administration']) assert.match(t, new RegExp(r));
+    assert.equal(await page.locator('[data-plan-list] details.plan-rub[open]').count(), 0, 'simple d’abord : les rubriques sont fermées');
     assert.match(t, /Site actuel : \d+/); assert.match(t, /Mode d’emploi/);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 360), 'pas de débordement à 360 px');
   });
   await step('toucher une page ouvre sa fiche ; renommer, état et note sont gardés', async () => {
+    await page.evaluate(() => document.querySelector('[data-plan-list] details.plan-rub:not([open])')?.setAttribute('open', ''));
     await page.click('[data-plan-list] [data-act=planSel][data-id=P-02]');
     await page.waitForSelector('.plan-panel [data-change=planName]');
     await page.fill('[data-change=planName]', 'Mon agenda'); await page.dispatchEvent('[data-change=planName]', 'change');
@@ -50,6 +52,7 @@ try {
   });
   await step('le plan est retrouvé après rechargement de la page (enregistré sur le serveur)', async () => {
     await page.reload(); await page.waitForSelector('[data-plan] [data-plan-list]');
+    await page.evaluate(() => document.querySelector('[data-plan-list] details.plan-rub:not([open])')?.setAttribute('open', ''));
     await page.click('[data-plan-list] [data-act=planSel][data-id=P-02]');
     assert.equal(await page.locator('.plan-panel .plan-h').innerText(), 'Mon agenda');
   });
