@@ -4,7 +4,8 @@
 # 3 rôles, avec axe-core (contraste, accessibilité) ; (2) tests e2e de l'audit (Playwright) sur les 3 moteurs ;
 # (3) Lighthouse (profil mobile) ; (4) k6 (50 puis 200 personnes) contre un serveur LOCAL démarré ici, jamais contre le vrai site.
 # Résultats : fichiers (artefacts) sur la page de l'exécution + résumé lisible en haut de chaque tâche.
-# Aucune tâche ne bloque une fusion : un défaut trouvé s'affiche en rouge dans le résumé, il ne casse pas les autres tâches.
+# Un défaut trouvé met l'exécution en ROUGE (depuis le 25/12 : avant, « continue-on-error » la laissait verte et le défaut
+# passait inaperçu). Il n'arrête pas les autres tâches et ne bloque pas une fusion : cette exécution n'est pas une vérification exigée.
 name: audit-complet
 on:
   # 18/12 : pas sur chaque demande de fusion (la suite tests/audit, ancienne, n'est pas encore à jour du rangement n° 2) :
@@ -41,7 +42,6 @@ jobs:
     if: needs.porte.outputs.go == 'oui'
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    continue-on-error: true
     strategy:
       fail-fast: false
       matrix:
@@ -82,7 +82,6 @@ jobs:
     if: needs.porte.outputs.go == 'oui'
     runs-on: ubuntu-latest
     timeout-minutes: 120
-    continue-on-error: true
     strategy:
       fail-fast: false
       matrix:

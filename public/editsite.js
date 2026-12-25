@@ -117,7 +117,7 @@ function menu() {
     <p class="small muted">Page : <b>${pageLabel(key)}</b>. Ici, rien ne change tant que tu n’as pas enregistré.</p>
     <form data-submit="editQuick" class="row" data-edit-quick><input class="input grow" name="note" maxlength="${COMMENT_LIMITS.note}" placeholder="Une idée sur cette page…" aria-label="Une idée sur cette page" required><button class="btn pri">💡 Noter</button></form>
     <button class="btn" data-act="eltOn">👆 Choisir un élément : qui y a accès, une idée, un bouton à côté</button>
-    ${inPlayer || key === 'seance' ? '' : h`<button class="btn" data-act="addNew">➕ Ajouter un bouton sur cette page</button>`}
+    ${inPlayer ? h`<button class="btn" data-act="addItem" data-id="texte">➕ Ajouter un texte (en notes)</button><button class="btn" data-act="addItem" data-id="schema">➕ Ajouter un schéma (en notes)</button>` : key === 'seance' ? '' : h`<button class="btn" data-act="addNew">➕ Ajouter un bouton sur cette page</button><button class="btn" data-act="addItem" data-id="reglage">➕ Ajouter un réglage</button><button class="btn" data-act="addItem" data-id="texte">➕ Ajouter un texte</button><button class="btn" data-act="addItem" data-id="schema">➕ Ajouter un schéma</button>`}
     <button class="btn" data-act="editCommentNew">💬 Ajouter un commentaire détaillé</button>
     <button class="btn" data-act="editCommentsOpen">📋 Mes commentaires${n ? ` sur cette page (${n})` : ''}</button>
     <button class="btn" data-act="textModeHere">✏️ Modifier les textes de cette page</button>

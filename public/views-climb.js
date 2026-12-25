@@ -1,5 +1,6 @@
 // views-climb.js — le carnet d'escalade : ajout rapide d'un bloc / d'une voie, pyramide de cotations, projets
 // (essais, photo avec les prises dessinées au doigt, réussite fêtée), test de doigts mensuel, journal.
+import { boutonCadre } from './ma-facon.js';
 import { fmtQty, qtyOut, qtyIn } from './units.js';
 import { h, raw, $, toast, openSheet, closeSheet, ask, seg, chip, fmtDay, relDate, buzzOk, mmss, ymd } from './ui.js';
 import { S, ACT, SUBMIT, CHG, INPUT, ctx, render, putItem, delItem, item, itemsOf, go } from './state.js';
@@ -174,7 +175,7 @@ function projForm() {
     <label>Nom<input id="pj-name" maxlength="80" value="${q.name}" placeholder="Le toit rouge, la 6c de la falaise…"></label>
     <label>Niveau</label>${gradeChips(sys, q.levelId, 'pjGrade')}
     <label>Où ?<input id="pj-place" maxlength="80" value="${q.place}" placeholder="Salle, falaise… (facultatif)"></label>
-    <label class="btn filebtn">📷 ${q.photo ? 'Photo ajoutée ✓' : 'Ajouter une photo (facultatif)'}<input type="file" accept="image/*" capture="environment" data-change="pjPhoto" class="hidden"></label>
+    <label class="btn filebtn">📷 ${q.photo ? 'Photo ajoutée ✓' : 'Ajouter une photo (facultatif)'}<input type="file" accept="image/*" capture="environment" data-change="pjPhoto" class="hidden"></label>${boutonCadre('pjPhoto')}
     <button class="btn pri big" data-act="pjSave">${q.wish ? 'Ajouter à mes envies' : 'Créer le projet'}</button></div>`;
 }
 CHG.pjWish = (el) => { pjKeep(); S.pj.wish = el.checked; openSheet(projForm()); };
@@ -213,13 +214,13 @@ ACT.projOpen = (el) => {
       <div class="chips">${Object.entries(HOLD).map(([k, [l, col]]) => h`<button type="button" class="chip ${st.hold === k ? 'on' : ''}" data-act="holdType" data-v="${k}" data-id="${p.id}">${raw(`<span class="dot" style="background:${col}"></span>`)} ${l}</button>`)}</div>
       <p class="tiny muted">Touche la photo pour marquer une prise.${p.holds?.length ? '' : ' Commence par le départ.'}</p>
       <div class="row wrapf"><button class="btn sm" data-act="holdUndo" data-id="${p.id}" ${p.holds?.length ? '' : 'disabled'}>↶ Annuler la dernière</button><button class="btn sm ghost" data-act="photoDel" data-id="${p.id}">Retirer la photo</button></div>`
-      : h`<label class="btn filebtn">📷 Ajouter une photo<input type="file" accept="image/*" capture="environment" data-change="projPhoto" data-id="${p.id}" class="hidden"></label>`}
+      : h`<label class="btn filebtn">📷 Ajouter une photo<input type="file" accept="image/*" capture="environment" data-change="projPhoto" data-id="${p.id}" class="hidden"></label>${boutonCadre('projPhoto', p.id)}`}
     <div class="grid3"><div class="stat"><b>${s.attempts}</b><span>essais</span></div><div class="stat"><b>${s.sessions}</b><span>séances</span></div><div class="stat"><b>${s.days}</b><span>jours</span></div></div>
     ${p.place ? h`<p class="small muted">📍 ${p.place}</p>` : ''}
     <label class="small"><b>Point le plus haut atteint</b> : <output id="pjhi">${p.high || 0}</output> %<input type="range" min="0" max="100" step="5" value="${p.high || 0}" data-change="projHigh" data-input="projHighLive" data-id="${p.id}" aria-label="Point le plus haut atteint, en pourcentage"></label>
     <details class="how mini" ${(p.sections || []).length ? 'open' : ''}><summary>🧩 Sections (${(p.sections || []).filter((x) => x.done).length}/${(p.sections || []).length})</summary>
       <div class="stack tight">${(p.sections || []).map((x, i) => h`<label class="chk"><input type="checkbox" data-change="projSec" data-id="${p.id}" data-i="${i}" ${x.done ? 'checked' : ''}> ${x.name}</label>`)}</div>
-      <div class="row"><input id="pjsec" maxlength="40" placeholder="Ex. départ, le crux, la sortie" class="grow"><button class="btn sm" data-act="projSecAdd" data-id="${p.id}">＋</button></div></details>
+      <div class="row"><input id="pjsec" maxlength="40" placeholder="Ex. départ, le crux, la sortie" class="grow"><button class="btn sm" data-act="projSecAdd" data-id="${p.id}" aria-label="Ajouter une section">＋</button></div></details>
     <details class="how mini" ${(p.fallWhy || []).length ? 'open' : ''}><summary>🪂 Où et pourquoi je tombe</summary>
       <p class="tiny muted">Marque l’endroit sur la photo (type « Là où je tombe »), puis la raison : l’app propose quoi travailler.</p>
       <div class="chips">${Object.entries(FALL_WHY).map(([k, [ic, l]]) => chip((p.fallWhy || []).includes(k), `${ic} ${l}`, `data-act="projWhy" data-id="${p.id}" data-v="${k}"`))}${addField('fall', 'projWhy', { i: p.id })}</div>

@@ -12,6 +12,8 @@ import { uid, exKey } from './shared.js';
 import { CAPACITIES, MUSCLES, METRICS } from './model.js';
 import { benchmarks, periodSummary, regularity, loadAnalysis, records, timeline, journal, diagnostics, atypicalSessions, undertrained, forgottenGoals, whyNoProgress, activeGoals, goalLabel, labReport, entryActivity, activityLabel, perfText, muscleVolume, achievements, capacityState, confWord } from './brain.js';
 import { anatomySvg } from './anatomy.js';
+import { vAnnee } from './ma-journee.js';
+import { boutonCadre } from './ma-facon.js';
 import { compressPhoto } from './views-climb.js';
 import { streakCard, badgesCard } from './views-motiv.js';
 import { composePage, savedLayouts } from './layout.js';
@@ -20,7 +22,7 @@ import { startPlayer } from './player.js';
 import { learnedCard } from './views-forme.js';
 import { storyRows } from './views-story.js';
 
-const SUBS = [['summary', '📊 Résumé'], ['history', '📋 Historique'], ['records', '🏆 Records'], ['timeline', '🕰️ Timeline'], ['journal', '📝 Journal'], ['analyses', '🔍 Analyses'], ['lab', '🧪 Lab'], ['bilan', '📋 Bilan'], ['analyse', '🔎 Analyse'], ['map', '🗺️ Capacités'], ['understand', '🔎 Pourquoi']];
+const SUBS = [['summary', '📊 Résumé'], ['history', '📋 Historique'], ['records', '🏆 Records'], ['timeline', '🕰️ Timeline'], ['journal', '📝 Journal'], ['analyses', '🔍 Analyses'], ['lab', '🧪 Lab'], ['bilan', '📋 Bilan'], ['annee', '🗓️ Mon année'], ['analyse', '🔎 Analyse'], ['map', '🗺️ Capacités'], ['understand', '🔎 Pourquoi']];
 // Lot 3 de la vérification (17/12, rangement validé par Martin, C-10 C-13 C-23 C-24 C-25) : records, bilan physique et
 // analyse sont rangés dans Progrès (avant : Profil). Les anciennes adresses du Profil mènent ici.
 const SUB_INFO = {
@@ -28,6 +30,7 @@ const SUB_INFO = {
   records: ['🏆', 'Records et mesures', () => 'Records, maxima, cotations, mesures, avec le lien vers le bilan physique'],
   bilan: ['📋', 'Mon bilan physique', () => 'Mes repères et les tests guidés'],
   analyse: ['🔎', 'Mon analyse', () => 'Capacités, tendances, pourquoi ces conseils, lab'],
+  annee: ['🖼️', 'Mon année en affiche', () => 'Tes 12 moments, à imprimer ou à offrir'],
   map: ['🗺️', 'Mes capacités', () => 'Forces et points à travailler'],
   understand: ['🔎', 'Pourquoi ces conseils', () => 'Ce que l’app sait de toi, et ce qui manque'],
 };
@@ -37,7 +40,7 @@ registerPaths('Progrès', 'progress', Object.entries(SUB_INFO).map(([id, [, labe
 function progressGroups() {
   const c = ctx(), st = storyRows(), sub = (k) => ['progSub', k, ...SUB_INFO[k].slice(0, 2), SUB_INFO[k][2](c)];
   const groups = [['Mon suivi', [sub('journal'), sub('records'), st.baOpen, st.photosOpen]], ['Comprendre', [sub('bilan'), sub('analyse')]],
-    ['Me motiver', [st.seasonOpen, st.letterOpen, st.yearOpen, st.reportOpen]]];
+    ['Me motiver', [sub('annee'), st.seasonOpen, st.letterOpen, st.yearOpen, st.reportOpen]]];
   return groups.map(([t, rows]) => h`<div data-progress-group="${t}" data-choice-group="${t}"><span class="kicker">${t}</span>${menuList(rows)}</div>`);
 }
 /** Progrès : le résumé d'abord (l'essentiel), puis les 3 groupes ; chaque rubrique a sa page. */
@@ -46,7 +49,7 @@ export function vProgress() {
   // Historique et frise ont rejoint le Journal (le détail d'une séance garde son adresse).
   if ((sub === 'history' && !S.param) || sub === 'timeline') { S.jf = sub === 'history' ? 'session' : 'step'; setTimeout(() => go('progress', 'journal'), 0); return ''; }
   if (sub === 'history') return h`${subHead('progSub', 'journal', 'Journal', '📋 Séance')}${vHistory()}`;
-  const views = { summary: vSummary, history: vHistory, journal: vJournal, analyses: vAnalyses, lab: vLab };
+  const views = { summary: vSummary, history: vHistory, journal: vJournal, analyses: vAnalyses, lab: vLab, annee: vAnnee };
   if (sub === 'summary') return h`<h1>Progrès</h1><p class="tiny muted pagehelp">Ce que tes séances ont changé : régularité, volume, records et ce qui progresse (ou pas).</p>${vSummary()}${progressGroups()}`;
   // Tendances et Lab font partie de « Mon analyse ».
   if (sub === 'analyses' || sub === 'lab') return h`${subHead('progSub', 'analyse', 'Mon analyse', sub === 'lab' ? '🧪 Lab' : '🔍 Tendances et diagnostics')}${views[sub]()}`;
@@ -121,8 +124,8 @@ function vEntry(e) {
       ${d.agenda?.planned ? h`<p class="tiny muted">Prévu : ${d.agenda.planned.title} · ${d.agenda.planned.date}${d.agenda.planned.time?' · '+d.agenda.planned.time:''}</p>`:''}
       ${d.context?.envName ? h`<p class="small">Lieu : ${d.context.envName}</p>` : ''}${d.aborted ? h`<p class="small warn-t">Séance interrompue avant la fin.</p>` : ''}
       ${q.felt?.length ? h`<p class="small">Muscles sentis : ${q.felt.map((m) => MUSCLES[m]?.label || m).join(', ')}</p>` : ''}${q.hardest ? h`<p class="small">Plus difficile : ${q.hardest}</p>` : ''}${q.easiest ? h`<p class="small">Plus facile : ${q.easiest}</p>` : ''}
-      ${d.rpe ? h`<p class="small">Ressenti : ${d.rpe}/5</p>` : ''}${d.note ? h`<p class="small">📝 ${d.note}</p>` : ''}${(q.answers || []).map((a) => h`<p class="small">${a.q} : ${a.a}</p>`)}${(d.swaps || []).length ? h`<p class="small">Remplacements : ${d.swaps.map((s) => `${s.from} → ${s.to}`).join(', ')}</p>` : ''}</div>
-    <div class="card">${(d.exercises || []).map((x) => h`<div class="item"><div class="grow"><b>${x.name}</b><div class="tiny muted">${(x.sets || []).map((s) => (s.seconds ? fmtDur(s.seconds) : `${s.reps}${s.load ? ' × ' + fmtLoad(s.load, S.settings) : ''}`) + (s.feel ? ' ' + (FEEL_E[s.feel] || '') : '')).join(' · ')}</div>${x.note ? h`<div class="tiny">📝 ${x.note}</div>` : ''}</div></div>`)}</div>
+      ${d.rpe ? h`<p class="small">Ressenti : ${d.rpe}/5</p>` : ''}${d.note ? h`<p class="small">📝 <span class="ecrit">${d.note}</span></p>` : ''}${(q.answers || []).map((a) => h`<p class="small">${a.q} : ${a.a}</p>`)}${(d.swaps || []).length ? h`<p class="small">Remplacements : ${d.swaps.map((s) => `${s.from} → ${s.to}`).join(', ')}</p>` : ''}</div>
+    <div class="card">${(d.exercises || []).map((x) => h`<div class="item"><div class="grow"><b>${x.name}</b><div class="tiny muted">${(x.sets || []).map((s) => (s.seconds ? fmtDur(s.seconds) : `${s.reps}${s.load ? ' × ' + fmtLoad(s.load, S.settings) : ''}`) + (s.feel ? ' ' + (FEEL_E[s.feel] || '') : '')).join(' · ')}</div>${x.note ? h`<div class="tiny">📝 <span class="ecrit">${x.note}</span></div>` : ''}</div></div>`)}</div>
     ${mediaCard(e)}
     <div class="row wrapf"><button class="btn pri" data-act="histRedo" data-id="${e.id}">${isExternal(e)?'Préparer une séance similaire':d.quickLog && !d.exercises?.length?'Préparer une séance similaire':'🔁 Refaire cette séance'}</button><button class="btn" data-act="histEdit" data-id="${e.id}">✎ Ressenti / note</button><button class="btn danger" data-act="histDel" data-id="${e.id}">🗑 Supprimer</button></div>`;
 }
@@ -130,8 +133,8 @@ function vEntry(e) {
 function mediaCard(e) {
   const list = itemsOf('media').filter((m) => m.ref === e.id);
   return h`<div class="card"><h3>📷 Photos, vidéos et notes</h3>${list.length ? list.map((m) => { const ph = m.hasPhoto ? item('photo', m.id) : null;
-      return h`<div class="item"><div class="grow">${ph?.data ? h`<img src="${ph.data}" alt="${m.note || 'Photo de la séance'}" class="mthumb">` : ''}<b class="small">${m.note || { photo: 'Photo', video: 'Vidéo', capture: 'Capture', note: 'Note' }[m.kind]}</b>${m.url && /^https:\/\//.test(m.url) ? h` <a class="small acc-t" href="${m.url}" target="_blank" rel="noopener noreferrer">Ouvrir la vidéo</a>` : ''}</div><button class="btn sm ic danger" data-act="mediaDel" data-id="${m.id}" aria-label="Retirer">✕</button></div>`; }) : h`<p class="small muted">Rien pour l’instant.</p>`}
-    <div class="row wrapf"><label class="btn sm filebtn">📷 Photo / capture<input type="file" accept="image/*" data-change="mediaPhoto" data-id="${e.id}" class="hidden"></label><button class="btn sm" data-act="mediaLink" data-id="${e.id}">🎬 Lien vidéo</button><button class="btn sm" data-act="mediaNote" data-id="${e.id}">📝 Note</button></div>
+      return h`<div class="item"><div class="grow">${ph?.data ? h`<img src="${ph.data}" alt="${m.note || 'Photo de la séance'}" class="mthumb">` : ''}<b class="small${m.note ? ' ecrit' : ''}">${m.note || { photo: 'Photo', video: 'Vidéo', capture: 'Capture', note: 'Note' }[m.kind]}</b>${m.url && /^https:\/\//.test(m.url) ? h` <a class="small acc-t" href="${m.url}" target="_blank" rel="noopener noreferrer">Ouvrir la vidéo</a>` : ''}</div><button class="btn sm ic danger" data-act="mediaDel" data-id="${m.id}" aria-label="Retirer">✕</button></div>`; }) : h`<p class="small muted">Rien pour l’instant.</p>`}
+    <div class="row wrapf"><label class="btn sm filebtn">📷 Photo / capture<input type="file" accept="image/*" data-change="mediaPhoto" data-id="${e.id}" class="hidden"></label>${boutonCadre('mediaPhoto', e.id)}<button class="btn sm" data-act="mediaLink" data-id="${e.id}">🎬 Lien vidéo</button><button class="btn sm" data-act="mediaNote" data-id="${e.id}">📝 Note</button></div>
     <p class="tiny muted">Visible seulement par toi. Les vidéos ne sont pas stockées : garde un lien (https).</p></div>`;
 }
 const mediaBase = (ref) => { const e = S.history.find((x) => x.id === ref); return { ref, refType: 'history', activity: e?.data?.activity || e?.data?.context?.phases?.[0]?.activity || '', date: Date.now() }; };
@@ -169,7 +172,7 @@ function vJournal() {
     <div class="row"><button class="btn sm" data-act="newChoose">＋ Créer une séance</button></div>
     ${c.future.length ? h`<div class="card flat warn-b small">${c.future.length} séance(s) datée(s) dans le futur ne sont pas comptées comme réalisées (horloge ou import erroné).</div>` : ''}
     <div class="chips">${JF.map(([k, l]) => chip(f === k, l, `data-act="jFilter" data-id="${k}"`))}</div>
-    ${list.length ? list.slice(0, max).map((e) => { const inner = h`<span class="ico sm">${e.icon}</span><div class="grow"><div class="row between wrapf"><b>${e.title}</b><span class="tiny muted">${e.kind === 'step' ? fmtDay(e.t) : fmtDateTime(e.t)}</span></div>${e.text ? h`<div class="small">${e.text}</div>` : ''}${e.note ? h`<div class="small muted">« ${e.note} »</div>` : ''}${e.more?.length ? h`<div class="tiny muted">${e.more.join(' · ')}</div>` : ''}</div>`;
+    ${list.length ? list.slice(0, max).map((e) => { const inner = h`<span class="ico sm">${e.icon}</span><div class="grow"><div class="row between wrapf"><b>${e.title}</b><span class="tiny muted">${e.kind === 'step' ? fmtDay(e.t) : fmtDateTime(e.t)}</span></div>${e.text ? h`<div class="small${e.kind === 'note' ? ' ecrit' : ''}">${e.text}</div>` : ''}${e.note ? h`<div class="small muted ecrit">« ${e.note} »</div>` : ''}${e.more?.length ? h`<div class="tiny muted">${e.more.join(' · ')}</div>` : ''}</div>`;
         if (e.kind === 'media') return h`<div class="card journal media row">${inner}${e.media.hasPhoto ? h`<button class="btn sm" data-act="mediaView" data-id="${e.media.id}">Voir</button>` : ''}${e.media.url && /^https:\/\//.test(e.media.url) ? h`<a class="btn sm" href="${e.media.url}" target="_blank" rel="noopener noreferrer">Ouvrir</a>` : ''}${e.id ? h`<button class="btn sm ghost" data-act="histOpen" data-id="${e.id}">Séance</button>` : ''}</div>`;
         if (e.kind === 'note' && e.noteId) return h`<div class="card journal note row">${inner}<button class="btn sm ghost" data-act="jnoteEdit" data-id="${e.noteId}" aria-label="Modifier la note">✎</button></div>`;
         // Mesure ou bloc / voie : un toucher pour corriger (valeur, date, cotation…) ou supprimer.

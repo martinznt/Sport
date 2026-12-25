@@ -152,7 +152,7 @@ function vSeances() {
 function seanceCard(s) {
   const sel = S.sel?.includes(s.id); const cats = categoriesOf(s), sp = sportsOf(s), it = intensityOf(s); return h`<div class="card ${sel ? 'on-b' : ''}"><div class="row">${S.sel ? h`<button class="selbox ${sel ? 'on' : ''}" data-act="selTog" data-id="${s.id}" aria-pressed="${!!sel}" aria-label="Sélectionner">${sel ? '✓' : ''}</button>` : ''}<div class="ico">${s.emoji}</div><div class="grow"><b>${s.name}</b><div class="muted small">${sp.length ? sp.map((x) => sportName(x).split(' ')[0]).join(' ') + ' · ' : ''}${s.exercises.filter((e) => e.block === 'main').length || s.exercises.length} exercice(s) · ~${sessionMinutes(s)} min${it ? ' · ' + INTENSITY_LABEL(it) : ''} · Personnel${s.template ? ' · modèle' : ''}${s.source === 'copy' ? ' · copie' : s.source === 'generated' ? ' · générée' : s.source === 'merge' ? ' · fusionnée' : ''}</div>
       <div class="tiny muted">${s.context?.env ? placeName(s.context.env) + ' · ' : ''}${cats.map(catName).join(' · ')}</div></div></div>
-      ${S.sel ? '' : h`<div class="row wrapf"><button class="btn pri sm" data-act="play" data-id="${s.id}">▶ Lancer</button><button class="btn sm" data-act="openSeance" data-id="${s.id}">Ouvrir</button><button class="btn sm" data-act="planSeance" data-id="${s.id}">📅 Planifier</button>${adaptButton(s.id)}${groupButton(s.id)}</div>`}</div>`;
+      ${S.sel ? '' : h`<div class="seance-acts"><button class="btn pri sm" data-act="play" data-id="${s.id}">▶ Lancer</button><button class="btn sm" data-act="openSeance" data-id="${s.id}">Ouvrir</button><button class="btn sm" data-act="planSeance" data-id="${s.id}">📅 Planifier</button>${adaptButton(s.id)}${groupButton(s.id)}</div>`}</div>`;
 }
 const groupName = (by, k) => (by === 'place' ? placeName(k) : by === 'sport' ? (k === 'none' ? '🏷 Sans sport' : sportName(k)) : k === 'none' ? '🗂 Sans catégorie' : catName(k));
 /** « C'est quoi ? · À quoi ça sert ? · Pourquoi ? » d'une séance, en trois lignes courtes. */
@@ -352,7 +352,7 @@ function vEditor(s, mode) {
   const meta = [s.activity ? sportName(s.activity) : '', s.context.envName ? `📍 ${s.context.envName}` : ''].filter(Boolean).join(' · ');
   const intents = new Map((s.intentions || []).map((x) => [x.id, x.p]));
   const empty = !s.exercises.length;
-  return h`<div class="row wrapf"><button class="btn sm" data-act="${shared ? 'sharedCancel' : 'backSeances'}" aria-label="Retour">‹</button><div class="grow"></div>${shared ? h`<button class="btn pri" data-act="sharedSave">💾 Enregistrer la contribution</button>` : empty ? '' : h`${adaptButton(s.id, 'seance', 'btn')}${groupButton(s.id, 'seance', 'btn')}<button class="btn pri" data-act="play" data-id="${s.id}">▶ Lancer</button>`}</div>
+  return h`<div class="${shared || empty ? 'row wrapf' : 'seance-top'}"><button class="btn sm" data-act="${shared ? 'sharedCancel' : 'backSeances'}" aria-label="Retour">‹</button>${shared || empty ? h`<div class="grow"></div>` : ''}${shared ? h`<button class="btn pri" data-act="sharedSave">💾 Enregistrer la contribution</button>` : empty ? '' : h`${adaptButton(s.id, 'seance', 'btn')}${groupButton(s.id, 'seance', 'btn')}<button class="btn pri" data-act="play" data-id="${s.id}">▶ Lancer</button>`}</div>
     <h1 style="margin:.3em 0 0">${s.emoji || ''} ${s.name || 'Séance sans nom'}</h1>
     ${shared || !s.exercises.length ? '' : h`<p class="tiny muted">🔁 « Adapter » fait une version pour cette fois (durée, matériel, douleur, échauffement, intensité) sans toucher à cette séance. Pour la changer pour de bon, modifie-la ci-dessous.</p>`}
     ${shared ? h`<div class="card flat warn-b small">Tu modifies une contribution de la bibliothèque commune${S.sharedDraft.admin ? ' en tant qu’administrateur' : ''}. Les copies déjà faites par d’autres ne changeront pas.</div>` : ''}
@@ -418,7 +418,7 @@ function partOptsSheet(part, block) {
     ${adv.notes.length ? h`${adv.notes.map((n) => h`<p class="small acc-t">↳ ${n}</p>`)}<button class="btn sm" data-act="partReorder" data-part="${part}" data-block="${block}">↕️ Mettre dans l’ordre conseillé</button>` : h`<p class="small muted">L’ordre de cette partie est déjà bon.</p>`}
     <span class="kicker">D’autres exercices qui vont bien ici</span>
     <div class="optlist">${opts.length ? opts.map((o) => h`<div class="optrow"><span class="grow"><b>${o.lib.emoji} ${o.lib.name}</b><small>Travaille : ${o.works.join(', ')}</small><small class="tip">💡 ${o.tips[0]}</small></span>
-      <button class="btn sm ic" data-act="libInfoOpt" data-id="${o.id}" aria-label="C’est quoi ?">ⓘ</button><button class="btn sm pri" data-act="partAdd" data-id="${o.id}" data-part="${part}" data-block="${block}">＋</button></div>`) : h`<p class="tiny muted">Rien de plus à proposer avec ton matériel.</p>`}</div>
+      <button class="btn sm ic" data-act="libInfoOpt" data-id="${o.id}" aria-label="C’est quoi ?">ⓘ</button><button class="btn sm pri" data-act="partAdd" data-id="${o.id}" data-part="${part}" data-block="${block}" aria-label="Ajouter cet élément">＋</button></div>`) : h`<p class="tiny muted">Rien de plus à proposer avec ton matériel.</p>`}</div>
     <button class="btn" data-act="closeSheet">Fermer</button></div>`, { wide: true });
 }
 ACT.partOpts = (el) => partOptsSheet(el.dataset.part, el.dataset.block);
@@ -863,7 +863,7 @@ function vSearch() {
   const classic = q ? classicSearch(q, { seances: S.seances.items, history: S.history, personal: S.personal, common: S.shared.common || [], goals: c.goals.map((g) => ({ ...g, label: goalLabel(g) })) }).filter(okEx) : [];
   const smart = q && S.search.smart ? smartSearch(q, c, { seances: S.seances.items }).map((g) => ({ ...g, results: g.results.filter(okEx) })) : [];
   const row = (r) => h`<button class="item pick" data-act="searchOpen" data-kind="${r.kind}" data-id="${r.id}"><div class="grow"><b>${r.label}</b><div class="tiny muted">${r.detail}</div></div></button>`;
-  return h`<form data-submit="search" class="row"><input type="search" name="q" value="${q}" placeholder="Ex. front lever, séances sans matériel, records de tirage…" aria-label="Rechercher" class="grow"><button class="btn pri" type="submit">🔎</button></form>
+  return h`<form data-submit="search" class="row"><input type="search" name="q" value="${q}" placeholder="Ex. front lever, séances sans matériel, records de tirage…" aria-label="Rechercher" class="grow"><button class="btn pri" type="submit" aria-label="Rechercher">🔎</button></form>
     <label class="chk"><input type="checkbox" data-change="searchSmart" ${S.search.smart ? 'checked' : ''}> Recherche intelligente (capacités, figures, muscles, matériel, styles)</label>
     ${q ? h`${smart.map((g) => h`<div class="card"><h3>${g.title}</h3><p class="tiny muted">${g.why}</p>${g.results.length ? g.results.slice(0, 15).map(row) : h`<p class="small muted">Aucun résultat.</p>`}</div>`)}
       <div class="card"><h3>Résultats texte (${classic.length})</h3>${classic.length ? classic.map(row) : h`<p class="small muted">Aucun résultat.</p>`}</div>` : h`<p class="muted small">Cherche dans tes séances, ton historique, tes exercices, tes objectifs, le catalogue et la bibliothèque commune.</p>`}`;

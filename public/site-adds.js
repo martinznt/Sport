@@ -3,12 +3,11 @@
 // Un bouton neuf n'est vu que des administrateurs : c'est un essai. Cacher un élément change l'affichage seulement ; fermer vraiment
 // une fonction se fait dans « Qui a accès à quoi ».
 
-/** Qui voit : [clé, nom, explication]. */
-export const AUDIENCES = [
-  ['tous', 'Tout le monde', 'Les comptes et les visiteurs.'],
-  ['comptes', 'Avec un compte', 'Pas les visiteurs.'],
-  ['admin', 'Administrateurs', 'Toi et les autres administrateurs seulement.'],
-];
+import { WHO_LEVELS, cleanWho, whoSees, viewerOf, cleanItems, changeItems, viewItems, cleanOrder, moveInOrder, cleanAction } from './site-items.js';
+export * from './site-items.js';
+
+/** Qui voit : [clé, nom, explication]. Pour cacher un élément du site : seulement les 3 premiers choix « simples ». */
+export const AUDIENCES = [WHO_LEVELS[0], WHO_LEVELS[1], WHO_LEVELS[3], WHO_LEVELS[2]];
 const KEYS = AUDIENCES.map((a) => a[0]);
 export const ADD_TABS = { home: 'Accueil', library: 'Séances', progress: 'Progrès', profile: 'Profil', settings: 'Paramètres' };
 /** Endroits du site proposés comme destination. */
@@ -38,24 +37,33 @@ export const keyOfButton = (act, id = '') => { const k = `btn:${act}${act in PAG
 
 export function cleanButton(raw) {
   if (!raw || typeof raw !== 'object') return null;
-  const b = { id: /^b-[a-z0-9]{4,16}$/.test(raw.id || '') ? raw.id : '', label: text(raw.label, ADD_LIMITS.label), note: text(raw.note, ADD_LIMITS.note), icon: ADD_ICONS.includes(raw.icon) ? raw.icon : '⭐', to: cleanTarget(raw.to), page: PAGE.test(raw.page || '') ? raw.page : '', where: ['haut', 'bas', 'apres'].includes(raw.where) ? raw.where : 'bas', after: '', level: KEYS.includes(raw.level) ? raw.level : 'admin' };
+  const b = { id: /^b-[a-z0-9]{4,16}$/.test(raw.id || '') ? raw.id : '', label: text(raw.label, ADD_LIMITS.label), note: text(raw.note, ADD_LIMITS.note), icon: ADD_ICONS.includes(raw.icon) ? raw.icon : '⭐', do: cleanAction(raw.do), to: cleanAction(raw.do) ? '' : cleanTarget(raw.to), page: PAGE.test(raw.page || '') ? raw.page : '', where: ['haut', 'bas', 'apres'].includes(raw.where) ? raw.where : 'bas', after: '', ...cleanWho(raw) };
   if (b.where === 'apres') { if (knownKey(raw.after)) b.after = raw.after; else b.where = 'bas'; }
-  return b.id && b.label.length > 1 && b.to && b.page ? b : null;
+  return b.id && b.label.length > 1 && (b.to || b.do) && b.page ? b : null;
 }
 export function cleanAdds(raw) {
   const r = raw && typeof raw === 'object' ? raw : {}, ids = new Set(), buttons = [], see = {};
   for (const x of Array.isArray(r.buttons) ? r.buttons : []) { const b = cleanButton(x); if (b && !ids.has(b.id) && buttons.length < ADD_LIMITS.buttons) { ids.add(b.id); buttons.push(b); } }
-  for (const [k, v] of Object.entries(r.see && typeof r.see === 'object' ? r.see : {}).slice(0, ADD_LIMITS.see)) if (canRestrict(k) && (v?.level === 'comptes' || v?.level === 'admin')) see[k] = { level: v.level, name: text(v.name, 60) || k };
-  return { buttons, see };
+  for (const [k, v] of Object.entries(r.see && typeof r.see === 'object' ? r.see : {}).slice(0, ADD_LIMITS.see)) if (canRestrict(k) && (v?.level === 'comptes' || v?.level === 'admin' || v?.level === 'choisis')) see[k] = { ...(v.level === 'choisis' ? cleanWho(v) : { level: v.level }), name: text(v.name, 60) || k };
+  const items = cleanItems(r.items, ITEM_OPTS);
+  return { buttons, see, items, order: cleanOrder(r.order, [...buttons.map((b) => b.id), ...items.map((i) => i.id)]) };
 }
+/** Éléments posés : pages permises (« #/onglet/rubrique ») et repère « après tel élément ». */
+const ITEM_OPTS = { pageOk: (p) => PAGE.test(p) || p === 'player', afterOk: (k) => knownKey(k) };
 /** Une modification demandée par l'administrateur → nouvel enregistrement, ou une erreur en français. */
 export function changeAdds(prev, op, newId = '') {
+  if (op?.op === 'deplacer') {
+    const cur = cleanAdds(prev), all = [...cur.buttons, ...cur.items], me = all.find((x) => x.id === op.id); if (!me) return { error: 'Cet ajout n’existe plus.' };
+    const o = moveInOrder(cur.order, all.filter((x) => x.page === me.page && x.where === me.where && (x.after || '') === (me.after || '')).map((x) => x.id), me.id, op.dir);
+    return { adds: o ? { ...cur, order: o } : cur };
+  }
+  if (op?.op === 'element' || op?.op === 'retirer-element') { const r = changeItems(cleanAdds(prev).items, op, { ...ITEM_OPTS, newId: newId.replace(/^b-/, 'i-') }); return r.error ? r : { adds: { ...cleanAdds(prev), items: r.items }, id: r.id || '' }; }
   const cur = cleanAdds(prev), fail = (error) => ({ error });
   if (op?.op === 'bouton') {
     const id = op.button?.id || newId, at = cur.buttons.findIndex((b) => b.id === id);
     if (at < 0 && cur.buttons.length >= ADD_LIMITS.buttons) return fail(`${ADD_LIMITS.buttons} boutons ajoutés au plus : retire d’abord un ancien.`);
     if (text(op.button?.label, 60).length < 2) return fail('Écris le nom du bouton.');
-    if (!cleanTarget(op.button?.to)) return fail('Choisis où mène le bouton : une page du site, ou une adresse complète qui commence par https://');
+    if (!cleanAction(op.button?.do) && !cleanTarget(op.button?.to)) return fail('Choisis où mène le bouton : une page du site, ou une adresse complète qui commence par https://');
     const b = cleanButton({ ...op.button, id }); if (!b) return fail('Ce bouton ne peut pas être posé ici.');
     const buttons = [...cur.buttons]; if (at < 0) buttons.push(b); else buttons[at] = b;
     return { adds: { ...cur, buttons }, id };
@@ -64,15 +72,17 @@ export function changeAdds(prev, op, newId = '') {
   if (op?.op === 'voir') {
     if (!knownKey(op.key)) return fail('Cet élément n’existe pas (ou plus) dans le site.');
     if (!canRestrict(op.key)) return fail('Cet élément est indispensable : tout le monde doit le voir.');
-    if (!KEYS.includes(op.level)) return fail('Choix inconnu.');
-    const see = { ...cur.see }; if (op.level === 'tous') delete see[op.key]; else { if (!see[op.key] && Object.keys(see).length >= ADD_LIMITS.see) return fail('Trop d’éléments réservés : remets-en un pour tout le monde.'); see[op.key] = { level: op.level, name: text(op.name, 60) || op.key }; }
+    if (!['tous', 'comptes', 'admin', 'choisis'].includes(op.level)) return fail('Choix inconnu.');
+    const see = { ...cur.see }; if (op.level === 'tous') delete see[op.key]; else { if (!see[op.key] && Object.keys(see).length >= ADD_LIMITS.see) return fail('Trop d’éléments réservés : remets-en un pour tout le monde.'); see[op.key] = { ...(op.level === 'choisis' ? cleanWho(op) : { level: op.level }), name: text(op.name, 60) || op.key }; }
     return { adds: { ...cur, see } };
   }
   return fail('Demande inconnue.');
 }
-const sees = (level, who) => level === 'tous' || who === 'admin' || (level === 'comptes' && who === 'comptes');
-/** Ce que reçoit une personne (who : admin, comptes ou visiteur). L'administrateur reçoit tout. */
+/** Cet élément du site est-il vu par cette personne ? `level` : « comptes », « admin », ou { level: 'choisis', roles, people }. */
+const sees = (level, who) => { const v = viewerOf(who); if (level && typeof level === 'object') return whoSees(level, v); return level === 'tous' || v.kind === 'admin' || (level === 'comptes' && v.kind === 'comptes'); };
+/** Ce que reçoit une personne (`who` : « admin », « comptes », « visiteur », ou { kind, user, roles }). L'administrateur reçoit tout. */
 export function viewAdds(raw, who) {
-  const a = cleanAdds(raw);
-  return { buttons: a.buttons.filter((b) => sees(b.level, who)).map((b) => { if (who === 'admin') return b; const { level, ...x } = b; return x; }), hide: Object.entries(a.see).filter(([, v]) => !sees(v.level, who)).map(([k]) => k), ...(who === 'admin' ? { see: a.see } : {}) };
+  const a = cleanAdds(raw), v = viewerOf(who), admin = v.kind === 'admin';
+  const shown = new Set([...a.buttons.filter((b) => whoSees(b, v)).map((b) => b.id), ...viewItems(a.items, v, ITEM_OPTS).map((i) => i.id)]);
+  return { order: a.order.filter((id) => shown.has(id)), buttons: a.buttons.filter((b) => whoSees(b, v)).map((b) => { if (admin) return b; const { level, roles, people, ...x } = b; return x; }), items: viewItems(a.items, v, ITEM_OPTS), hide: Object.entries(a.see).filter(([, x]) => !sees(x.level === 'choisis' ? x : x.level, v)).map(([k]) => k), ...(admin ? { see: a.see } : {}) };
 }

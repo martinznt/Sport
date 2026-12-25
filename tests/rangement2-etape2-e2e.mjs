@@ -11,7 +11,7 @@ const env = makeEnv();
 await new Client(env).register('Rangeuse');
 const srv = await startServer(env), browser = await chromium.launch(process.env.PW_EXEC ? { executablePath: process.env.PW_EXEC } : {});
 let count = 0; const step = async (name, fn) => { await fn(); count++; console.log('  ✓', name); };
-const DISPLAY = [['dTheme', 'Clair ou sombre et taille du texte'], ['dA11y', 'Accessibilité'], ['dColors', 'Couleurs et ambiance'], ['dHelp', 'Aide et unités'], ['session', 'Pendant la séance'], ['dLayout', 'Organiser mes écrans']];
+const DISPLAY = [['dTheme', 'Clair ou sombre et taille du texte'], ['dA11y', 'Accessibilité'], ['dColors', 'Couleurs et ambiance'], ['dMien', 'À ma façon'], ['dHelp', 'Aide et unités'], ['session', 'Pendant la séance'], ['dLayout', 'Organiser mes écrans']];
 const BODY = [['bMeasures', 'Mes mesures'], ['bForm', 'Ma forme'], ['bChange', 'Ce que je veux changer'], ['bPrefs', 'Mes préférences'], ['bPain', 'Douleurs à ménager']];
 
 /** §5 : tous les choix visibles de la page (hors « ‹ Retour » et « Visite de cette page », en haut de chaque écran) sont rangés dans un groupe, et chaque groupe en a au plus 7. */
@@ -42,10 +42,10 @@ try {
   await step('Affichage : 6 rubriques, dans l’ordre du plan, et rien d’autre à toucher', async () => {
     await goTo('#/settings/display', '#main .setmenu [data-act=setSub][data-id=dTheme]');
     assert.deepEqual(await rows('#main .setmenu [data-act=setSub]'), DISPLAY);
-    const r = await checkPage(page, 'Affichage'); assert.equal(r.total, 6, 'seulement les 6 rubriques');
+    const r = await checkPage(page, 'Affichage'); assert.equal(r.total, 7, 'seulement les 7 rubriques');
   });
   await step('Affichage : chaque rubrique ouvre sa page, avec « ‹ Affichage » pour revenir, au plus 7 choix par groupe', async () => {
-    const want = { dTheme: ['[data-act=appear][data-k=mode]', '[data-act=a11ySize]'], dA11y: ['[data-act=a11ySet][data-k=easy]', '[data-act=a11ySet][data-k=cb]'], dColors: ['[data-act=appear][data-k=vibe]', '[data-act=appearColor]', 'input[name=season]'],
+    const want = { dMien: ['[data-mien=dessins]', '[data-mien=moments]'], dTheme: ['[data-act=appear][data-k=mode]', '[data-act=a11ySize]'], dA11y: ['[data-act=a11ySet][data-k=easy]', '[data-act=a11ySet][data-k=cb]'], dColors: ['[data-act=appear][data-k=vibe]', '[data-act=appearColor]', 'input[name=season]'],
       dHelp: ['select[name=helpLevel]', 'select[name=units]', 'select[name=pace]'], session: ['input[name=voice]', 'input[name=defaultRest]'], dLayout: ['[data-act=layEditAt]', '[data-act=layReset]'] };
     for (const [id, title] of DISPLAY) {
       await goTo('#/settings/display', `#main [data-act=setSub][data-id=${id}]`); await page.click(`#main [data-act=setSub][data-id=${id}]`);

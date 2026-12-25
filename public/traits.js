@@ -21,7 +21,11 @@ const HAS = new RegExp(ONE, 'u'), WORDS = /[\p{L}\d]/u;
 const SKIP = 'option,textarea,input,select,script,style,svg,.emo,.iconpick,[data-emoji],[contenteditable=true],#textbar';
 const LABELS = 'h1,h2,h3,h4,h5,.kicker,button,.btn,.chip,summary,legend,label,.badge';
 const urls = new Map();
-const mask = (name) => { if (!urls.has(name)) urls.set(name, `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${DESSINS[name]}</svg>`)}")`); return urls.get(name); };
+let miens = new Map(); // « À ma façon » : nom → { t : dessin de la personne, c : sa couleur }
+const mask = (name) => { if (!urls.has(name)) urls.set(name, `url("data:image/svg+xml,${encodeURIComponent(miens.has(name) ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${miens.get(name).t}</svg>` : `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${DESSINS[name]}</svg>`)}")`); return urls.get(name); };
+const habiller = (s, name) => { s.dataset.t = name; s.style.setProperty('--trait', mask(name)); const c = miens.get(name)?.c; if (c) s.style.backgroundColor = c; else s.style.removeProperty('background-color'); };
+/** Mes dessins à la place de ceux du site ; ceux déjà affichés changent aussi. */
+export function remplacer(m) { miens = m; urls.clear(); if (typeof document !== 'undefined') for (const s of document.querySelectorAll('sea-e[data-t]')) habiller(s, s.dataset.t); }
 /** Remplace l'aspect des émojis sous `root`. `mine` : textes écrits par la personne, laissés tels quels. */
 export function draw(root, mine = () => []) {
   if (!root?.isConnected) return;
@@ -38,7 +42,7 @@ export function draw(root, mine = () => []) {
       if (p.text) { frag.append(p.text); continue; }
       if (!p.name && !named) { frag.append(p.emoji); continue; } // pas de dessin pour celui-ci : il reste
       const s = document.createElement('sea-e'); s.className = named ? 'emo off' : alone ? 'emo seul' : 'emo'; s.setAttribute('aria-hidden', 'true'); s.textContent = p.emoji;
-      if (!named) s.style.setProperty('--trait', mask(p.name)); frag.append(s);
+      if (!named) habiller(s, p.name); frag.append(s);
     }
     // Dans une ligne « flex », chaque morceau deviendrait une case séparée : ils restent ensemble. (Balises à part : aucun style « span » ne les vise.)
     if (frag.childNodes.length > 1 && /flex|grid/.test(getComputedStyle(n.parentElement).display)) { const all = document.createElement('sea-t'); all.append(frag); n.replaceWith(all); } else n.replaceWith(frag);

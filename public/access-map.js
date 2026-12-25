@@ -46,6 +46,9 @@ export const ACCESS_GROUPS = [
   ] },
   { id: 'organiser', title: 'Prévoir', items: [
     { key: 'calendar', name: 'Calendrier et programme', what: 'Prévoir ses séances et son programme sur plusieurs semaines.', guest: true, acts: ['topCal', 'topProgram', 'planSeance', 'autoWeek'], pages: ['home/cal'] },
+    { key: 'jour', name: 'Ma journée', what: 'Le sport et la cuisine le même jour, sur une ligne du temps.', guest: true, acts: ['topJour'], pages: ['home/jour'] },
+    { key: 'jour-relier', parent: 'jour', name: 'Relier Sport à Recettes', what: 'Une adresse secrète montre le planning d’un site dans l’autre.', api: [['POST', '/api/mien/agenda']] },
+    { key: 'repas', name: 'Repas et séance', what: 'Quoi manger autour d’une séance, et quelle séance avant un repas.', guest: true, pages: ['home/repas'] },
     { key: 'ical', name: 'Agenda du téléphone', what: 'Le lien qui affiche ses séances dans l’agenda du téléphone.', acts: ['icalOpen', 'icalNew'], api: [['POST', '/api/ical']] },
   ] },
   { id: 'suivre', title: 'Suivre ses progrès', items: [

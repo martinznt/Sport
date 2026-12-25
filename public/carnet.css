@@ -1,0 +1,74 @@
+/* carnet.css — 25/12/2026 (Martin : « le site n'est pas très bien fait, vérifie par rapport à Recettes »).
+   1) Finitions pour tous : haut de page, retour, aide, boutons d'une séance, accueil.
+   2) Style « Carnet de montagne » (html[data-carnet=on]) : titres étroits, fond de carte en courbes de niveau, dessins à la couleur choisie.
+   Paramètres › Affichage › Couleurs et ambiance › « Sobre » le retire. Courbes : scripts/courbes.py. Titres : Barlow Condensed (licence OFL, docs/licences). */
+@font-face{font-family:"Titres";src:url(/titres-600.woff2) format("woff2");font-weight:500 700;font-display:swap}
+
+/* ───── 1. Finitions ───── */
+/* Haut de page : retour à gauche et aide à droite, sur la même ligne, en vrais boutons de 44 px. */
+.pagetour{margin:0;height:44px;align-items:center}.pagetour .btn{margin:0}
+.pagetour .btn{min-height:44px;padding:8px 14px;font-size:.86rem;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--text)}
+.pagetour:has(+ :is(.subhead,.seance-top,h1)){margin-bottom:-44px}
+.pagetour + :is(.subhead,.seance-top,h1){margin-top:calc(0px - var(--gap))}
+.pagetour + h1{min-height:44px;margin-bottom:0;padding-right:calc(8.6rem + 34px);display:flex;align-items:center}
+.subhead>.btn.ghost:first-child{white-space:normal;text-align:left;line-height:1.15;min-height:44px;padding:8px 14px 8px 10px;font-size:.92rem;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--text)}
+.pagetour + .subhead{padding-right:calc(8.6rem + 34px);min-height:44px}
+/* La place gardée pour l'aide (8.6rem + 34px) est aussi sa largeur maximale : avec une police large, son texte passe sur deux lignes au lieu de recouvrir le retour. */
+.pagetour:has(+ :is(.subhead,.seance-top,h1)) .btn{max-width:calc(8.6rem + 26px);white-space:normal;line-height:1.15;padding-block:4px}
+.subhead>.btn.ghost:first-child{max-width:100%;overflow-wrap:anywhere}
+/* Petit écran ou grand texte : l'aide garde sa ligne, rien ne se serre. */
+html:is([data-size=l],[data-size=xl]) .pagetour:has(+ :is(.subhead,.seance-top,h1)){margin-bottom:0}
+html:is([data-size=l],[data-size=xl]) .pagetour + :is(.subhead,.seance-top,h1){margin-top:0;padding-right:0}
+@media(max-width:339px){.pagetour:has(+ :is(.subhead,.seance-top,h1)){margin-bottom:0}.pagetour + :is(.subhead,.seance-top,h1){margin-top:0;padding-right:0}}
+/* Les explications d'une page se lisent sans effort. */
+.pagehelp,main>p.muted{font-size:.94rem;line-height:1.45}
+/* Onglet actif : on voit tout de suite où on est. */
+nav.tabs button.on{background:var(--accent);color:var(--on-accent)}
+/* Dessins des listes à la couleur choisie. */
+.setrow .sic{width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--accent) 14%,var(--card));color:var(--accent)}
+.setrow b{font-size:1.02rem}
+/* Boutons d'une séance : « Lancer » d'abord, sur toute la largeur ; les autres rangés deux par deux. */
+.seance-top{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* Le bloc passe à la hauteur de « Visite de cette page » : seul ce qui se touche prend le doigt, sinon il cachait ce bouton. */
+.seance-top{pointer-events:none}.seance-top>*{pointer-events:auto}
+.seance-top .btn{min-height:44px;margin:0}.seance-top>.btn:first-child{grid-column:1/-1;justify-self:start;width:52px;font-size:1.1rem;background:var(--card);border:1px solid var(--line)}
+.seance-top [data-act=play]{grid-column:1/-1;order:0;min-height:56px;font-size:1.1rem}.seance-top>.btn:not(:first-child):not([data-act=play]){order:1}
+.seance-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seance-acts .btn{min-height:44px;width:100%;margin:0}.seance-acts [data-act=play]{grid-column:1/-1}
+/* Raccourcis de l'accueil en tuiles. */
+[data-home-block=shortcuts] .grid2{grid-template-columns:1fr 1fr}
+[data-home-block=shortcuts] .grid2 .btn{min-height:84px;flex-direction:column;gap:8px;background:var(--card);font-size:1rem}
+[data-home-block=shortcuts] .grid2 .btn .emo{width:26px;height:26px;margin:0;color:var(--accent)}
+
+/* ───── 2. Carnet de montagne ───── */
+html[data-carnet=on][data-mode=light]:not([data-palette=contraste]):not([data-contrast=on]){--bg:#f7f4ee;--card:#fffdf8;--card2:#eae5da;--line:#d6cfc0;--text:#1f1c17;--muted:#5c564b}
+html[data-carnet=on]:not([data-palette=contraste]):not([data-contrast=on]) body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--accent);opacity:.1;-webkit-mask:url(/courbes.svg) 0 0/640px;mask:url(/courbes.svg) 0 0/640px}
+html[data-carnet=on][data-mode=dark] body::before{opacity:.17}
+html[data-carnet=on]:not([data-palette=contraste]):not([data-contrast=on]){background:none}
+html[data-carnet=on]:not([data-easy=on]) :is(h1,h2,h3,.kicker,.setrow b,.brand .bt,.btn.pri,.btn.big,nav.tabs .lbl){font-family:"Titres","Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-weight:600;letter-spacing:.005em}
+html[data-carnet=on]:not([data-easy=on]) h1{font-size:2.1rem;line-height:1.05}
+html[data-carnet=on]:not([data-easy=on]) h2{font-size:1.45rem}
+html[data-carnet=on]:not([data-easy=on]) h3{font-size:1.3rem;line-height:1.2}
+html[data-carnet=on]:not([data-easy=on]) .kicker{font-size:1.2rem;color:color-mix(in srgb,var(--accent) 80%,var(--text))}
+html[data-carnet=on]:not([data-easy=on]) .setrow b{font-size:1.2rem;line-height:1.2}
+html[data-carnet=on]:not([data-easy=on]) :is(.btn.pri,.btn.big){font-size:1.18rem}
+html[data-carnet=on]:not([data-easy=on]) .btn.pri.sm{font-size:1.05rem}
+html[data-carnet=on]:not([data-easy=on]) nav.tabs .lbl{font-size:min(.92rem,4.4vw)}
+.vibe[data-vibe-preview=sobre]{--p0:#111113;--p1:#2e2e33;--p2:#d4a056}.vibe[data-vibe-preview=classique]{--p0:#f7f4ee;--p1:#d6cfc0;--p2:#8c5b25}
+@media print{body::before{display:none!important}}
+
+/* ───── 3. Boutons faciles à toucher (44 px), dans les pages et les fenêtres. Avant : 36 px, 24 px pour certains. ───── */
+:is(main,.sheet) :is(.btn.sm,.chip){min-height:44px}
+:is(main,.sheet) .btn.ic{min-width:44px}
+:is(main,.sheet) summary{padding-block:11px;margin-block:0}
+:is(main,.sheet) .how.mini>summary,.pwiz summary,main .card summary{padding-block:11px;min-height:44px}
+/* Petites bulles et liens dans le texte : le dessin reste petit, la zone à toucher est grande. */
+:is(.help-bubble,.pathlink,.acc-t.linkish,.linkish,.srcbadge){position:relative}
+.help-bubble::after{content:'';position:absolute;inset:-9px}
+:is(.pathlink,.acc-t.linkish,.linkish,.srcbadge)::after{content:'';position:absolute;inset:-10px 0}
+/* Séance en cours : les petits boutons du haut sur une ligne régulière, faciles à toucher. */
+#player .btn.sm{min-height:44px}
+.pl .ptools{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr))}.pl .ptools .btn{padding:6px 4px;font-size:.84rem;white-space:normal}
+main details.card:not([open]):not(.fold){padding-block:4px;gap:0}
+/* Un bouton atteint au clavier ou par un défilement automatique ne se cache jamais sous la barre du haut. */
+main :is(button,a,summary,input,select,textarea){scroll-margin-top:72px}

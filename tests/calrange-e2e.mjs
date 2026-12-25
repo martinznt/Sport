@@ -29,3 +29,5 @@ try {
   await step('« Un mois » revient à la grille du mois', async () => { await page.evaluate(async () => (await import('/ui.js')).closeSheet()); await page.click('[data-act=calRange][data-v=month]'); await page.waitForFunction(() => { const n = document.querySelectorAll('[data-date-grid] .cal button.d').length; return n >= 28 && n <= 31; }); });
   assert.deepEqual(errors, []); console.log(`\n${count} étapes planning E2E OK`);
 } finally { await browser.close(); }
+
+process.exit(0); // le serveur local garde le programme ouvert : on le ferme, sinon les essais suivants attendent

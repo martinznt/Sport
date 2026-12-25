@@ -1,5 +1,6 @@
 // views-story.js — Progrès › « 🌟 Mon parcours » : saison de 4 semaines, lettre à toi-même, ton année en sport,
 // avant / après, rapport du mois à imprimer, photos de progrès (gardées sur ce téléphone uniquement).
+import { boutonCadre } from './ma-facon.js';
 import { tip } from './tips.js';
 import { h, openSheet, closeSheet, toast, menuList, chip, fmtDay, ask } from './ui.js';
 import { S, ACT, SUBMIT, CHG, ctx, render, putItem, delItem, itemsOf, idb, own } from './state.js';
@@ -204,7 +205,7 @@ ACT.photosOpen = async () => {
   openSheet(h`<div class="stack"><h2 style="margin:0">📷 Photos de progrès</h2>
     <p class="small">🔒 Elles restent sur ce téléphone : jamais envoyées sur le serveur, jamais visibles par quelqu’un d’autre. Si tu effaces les données du navigateur ou changes de téléphone, elles disparaissent.</p>
     <span class="small">Pose de la prochaine photo</span><div class="chips">${POSES.map(([k, l]) => chip(pose === k, l, `data-act="photoPose" data-id="${k}"`))}</div>
-    <label class="btn pri">📸 Ajouter une photo<input type="file" accept="image/*" capture="user" class="hidden" data-change="photoAdd"></label>
+    <label class="btn pri">📸 Ajouter une photo<input type="file" accept="image/*" capture="user" class="hidden" data-change="photoAdd"></label>${boutonCadre('photoAdd')}
     ${list.length ? h`<div class="row between wrapf"><div class="chips">${chip(!S.photoFilter, 'Toutes', 'data-act="photoFilter" data-id=""')}${POSES.map(([k, l]) => chip(S.photoFilter === k, l, `data-act="photoFilter" data-id="${k}"`))}</div>
       <button class="btn sm" data-act="photoShow">${S.photoShow ? '🙈 Masquer' : '👁 Afficher'}</button></div>
       <p class="tiny muted">Touche deux photos pour les comparer côte à côte.</p>

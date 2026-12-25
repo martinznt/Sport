@@ -30,3 +30,5 @@ try {
   });
   assert.deepEqual(errors, []); console.log(`\n${count} étapes « Pas à pas » rangées E2E OK`);
 } finally { await browser.close(); }
+
+process.exit(0); // le serveur local garde le programme ouvert : on le ferme, sinon les essais suivants attendent

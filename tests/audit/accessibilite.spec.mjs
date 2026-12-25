@@ -12,6 +12,14 @@ const AXE = fs.readFileSync(path.join(ROOT, 'node_modules/axe-core/axe.min.js'),
 const PAGES = MEMBER_ROUTES.filter((r) => !/inexistant|settings\/admin/.test(r));
 
 async function axe(page) {
+  // Un message peut apparaître pendant le contrôle lui-même (audit du 25/12) : ce contrôle-là est refait, message bien affiché.
+  for (let essai = 0; ; essai++) {
+    const [avant, v, apres] = [await fondu(page), await axeUneFois(page), await fondu(page)];
+    if (essai === 3 || (avant === apres && ['0', '1'].includes(apres)) || !v.some((x) => x.id === 'color-contrast' && x.exemples.some((e) => e.startsWith('#toast')))) return v;
+  }
+}
+const fondu = (page) => page.evaluate(() => { const t = document.querySelector('#toast'); return t ? getComputedStyle(t).opacity : '0'; });
+async function axeUneFois(page) {
   if (!(await page.evaluate(() => !!window.axe))) await page.addScriptTag({ content: AXE });
   // Message temporaire en train d'apparaître ou de disparaître (fondu de 0,2 s) : axe mélangerait ses couleurs avec le
   // fond et trouverait un faux manque de contraste. On attend la fin du fondu ; le message affiché reste contrôlé.

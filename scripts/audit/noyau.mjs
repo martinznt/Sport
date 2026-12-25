@@ -52,7 +52,7 @@ export async function examiner(page, axeSrc, { zone = 'body' } = {}) {
     for (const e of racine.querySelectorAll('*')) {
       if (e.children.length > 4 || !e.firstChild || e instanceof SVGElement) continue;
       const s = getComputedStyle(e), txt = (e.textContent || '').trim();
-      if (!txt || !visible(e)) continue;
+      if (!txt || !visible(e) || e.matches('sea-e')) continue; // sea-e : un émoji remplacé par un dessin, son texte est caché exprès
       if (/hidden|clip/.test(s.overflowX) && e.scrollWidth > e.clientWidth + 3 && s.textOverflow !== 'ellipsis' && !e.title && !e.closest('svg,pre,code,canvas,.hscroll,[data-scroll-x],.bk-page-body')) out.coupes.push((e.tagName.toLowerCase() + '.' + String(e.className).split(' ')[0] + ' « ' + txt.slice(0, 40) + ' »'));
       if (/(^|\s)(undefined|NaN|\[object Object\]|Invalid Date)(\s|$)/.test(txt) && e.children.length === 0) out.casse.push(txt.slice(0, 60));
     }

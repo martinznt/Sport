@@ -360,10 +360,25 @@ export const NEWS = [
     ['settings','dColors','[data-choice-group=dessins]','✏️ Des dessins au trait','Les petits dessins sont au trait partout. Tu préférais les émojis ? Le choix est ici, « Petits dessins ».'],
     ['settings','dHelp','input[name=mots]','📖 Mots expliqués','Un mot souligné, comme « gainage » ou « arquée », s’explique quand tu le touches : le geste, et d’où vient l’explication.'],
   ] },
+  { v:'8.67.1', pour: 'admin', date:'2026-12-25', title:'Voir les tests en cours, choisir plusieurs versions d’une idée', why:'Un lien par test en cours là où tu mets le site à jour, et un questionnaire d’idées plus clair. La recherche a un nom pour les lecteurs d’écran, et la fenêtre « Mots du sport » se ferme quand tu changes de page.', steps:[
+    ['','','','🚀 Tests en cours','Dans l’administration, page « Mises en ligne » : chaque test a son lien et son résultat.'],
+  ] },
   { v:'8.68.0', pour: 'tous', date:'2026-12-25', title:'Le planning à ta mesure, ce qui est fatigué, rendez-vous à plusieurs', why:'Le planning se regarde sur une semaine, un mois ou plusieurs semaines. Une carte dit ce qui est encore fatigué. Tu peux noter un bloc pendant la séance, décaler une séance manquée et proposer un moment aux partenaires. La natation est masquée pour l’instant (elle revient d’un toucher dans Profil).', steps:[
     ['home','cal','[data-act=calRange][data-v=week]','📅 Une semaine, un mois, plusieurs semaines','Choisis combien de temps tu regardes. « Plusieurs semaines » se règle selon ton objectif.'],
     ['profile','bPain','#fatcard','🧍 Ce qui est encore fatigué','Depuis quand chaque zone a travaillé : doigts, épaules, coudes, dos et ventre, jambes. Un repère, pas un avis médical.'],
     ['profile','climbing','','🧗 Dans le Carnet d’escalade','Tes blocs qui vont disparaître, le test d’endurance des doigts, la comparaison de deux essais et la lecture de voie sont dans le Carnet.'],
+  ] },
+  { v:'8.69.0', pour: 'admin', date:'2026-12-25', title:'Modifier le site : réglages, textes et schémas', why:'Tu peux poser sur une page autre chose qu’un bouton, et choisir pour qui : tout le monde, des rôles, des personnes.', steps:[
+    ['settings','main','[data-act=siteEnter]','✏️ Réglage, texte, schéma','Administrateur : dans « Modifier le site », ajoute un réglage, un texte ou un schéma sur la page, pour les personnes que tu nommes.'],
+  ] },
+  { v:'8.70.0', pour: 'tous', date:'2026-12-25', title:'À ma façon, et le sport avec la cuisine', why:'Le site prend ta main : tes dessins, ton écriture, tes photos. Et ta journée montre le sport et la cuisine ensemble.', steps:[
+    ['settings','dMien','#main h1','✏️ À ma façon','Redessine les petits dessins au doigt, écris avec ton écriture, cadre tes photos, mets les boutons sous ton pouce. Tout se remet comme avant quand tu veux.'],
+    ['home','jour','#main h1','🕒 Ma journée','Tes séances et ta cuisine du jour ensemble. L’app te prévient si deux choses se chevauchent.'],
+    ['progress','annee','#main h1','🖼️ Mon année en affiche','Ton année de sport sur une affiche à imprimer ou à offrir.'],
+  ] },
+  { v:'8.71.0', pour: 'tous', date:'2026-12-25', title:'Un nouveau style, et des boutons plus faciles à toucher', why:'Le site prend l’allure d’un carnet de montagne, avec une carte en fond. Les boutons sont plus grands et mieux rangés. L’ancien style reste disponible : « Sobre ».', steps:[
+    ['settings','dColors','[data-choice-group=vibe]','🗺️ Carnet de montagne','Des titres de carnet et une carte en fond. Tu préfères un fond uni ? Choisis « Sobre » ici.'],
+    ['library','seances','','▶️ Une séance en un geste','« Lancer » est en premier, sur toute la largeur. « Ouvrir », « Planifier », « Adapter » et « À plusieurs » sont rangés dessous.'],
   ] },
 ];
 

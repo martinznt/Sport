@@ -4,6 +4,7 @@
 import { helpLevel } from './helplevel.js';
 import { setAccess, siteOff, pageOff, syncAccessStyle, guardActions, vClosed, vSiteClosed } from './access.js';
 import { paintAdds } from './views-adds.js';
+import { poserBlocs, suivreCompte } from './ma-facon.js';
 import { adminBar, siteDefaults, syncSiteView } from './editsite.js';
 import { canUpdateNow } from './update-gate.js';
 import { returnBar, hintsBar } from './nav.js';
@@ -78,13 +79,14 @@ let lastRoute = '', backTo = null;
 /** 8.35 : lien d'un rappel « C'est l'heure de tes étirements » (#/play/<séance>) : la séance s'ouvre et se lance (les
  * séances de ce compte seulement ; sinon on le dit). */
 function playLink() {
-  const m = (location.hash || '').match(/^#\/play\/([\w-]{1,64})$/); if (!m || !S.user || !S.loaded) return;
+  const m = (location.hash || '').match(/^#\/play\/([\w-]{1,64})(?:\/([\w-]{1,64})\/(\d{4}-\d{2}-\d{2}))?$/); if (!m || !S.user || !S.loaded) return;
+  if (m[1] === 'reprendre') { history.replaceState(null, '', location.pathname + location.search + '#/home/dash'); parseHash(); setTimeout(() => ACT.pResume?.(), 0); return; }
   const s = S.seances.items.find((x) => x.id === m[1] && !x.deleted);
   history.replaceState(null, '', location.pathname + location.search + (s ? `#/library/seance/${s.id}` : '#/home/cal')); parseHash();
-  if (s && !S.player) setTimeout(() => startPlayer(s), 0); else if (!s) setTimeout(() => toast('Cette séance n’existe plus sur ce compte.', 4000), 0);
+  if (s && !S.player) setTimeout(() => startPlayer(s, m[2] ? { eventId: m[2], eventDate: m[3] } : {}), 0); else if (!s) setTimeout(() => toast('Cette séance n’existe plus sur ce compte.', 4000), 0);
 }
 function doRender() {
-  playLink();
+  suivreCompte(); playLink();
   const app = $('#app');
   // Même page redessinée (un choix, une case cochée…) : rubriques ouvertes et position gardées, jamais de remontée.
   // Autre page : on arrive en haut ; en revenant sur la page qu'on vient de quitter (liste → détail → liste), on retrouve
@@ -116,6 +118,7 @@ function doRender() {
   app.innerHTML = h`<header class="top"><div class="wrap row between">${adminBar()}<button class="ti help-top" data-act="setSub" data-id="news" aria-label="Nouveautés et aide" title="Nouveautés et aide">?</button><span class="brand"><img src="/icon-192.png" alt="" width="26" height="26"><span class="bt"> Séances <em>entraînement</em></span></span><span class="grow"></span>${topIcons(S.tab)}${syncBadge()}<nav class="acctnav" aria-label="Compte et paramètres"><button class="ti acct-top ${S.tab === 'settings' ? 'on' : ''}" data-act="tab" data-id="settings" aria-label="Paramètres" title="Paramètres et mon compte"><span class="acct-name" aria-hidden="true">${S.user?.guest ? 'Invité' : S.user?.username || ''}</span><span aria-hidden="true">⚙</span></button></nav></div></header>
     <main class="wrap" id="main">${demoBar()}<div id="site-banner">${bannerBar()}</div>${layoutEditing() ? '' : h`${returnBar()}${advancedUI() ? hintsBar() : ''}${S.tab === 'home' && S.sub.home === 'setup' ? '' : pageTourBar()}`}${layoutPreviewBar()}${body}</main>
     <nav class="tabs" aria-label="Navigation principale">${tabsShown().map(([id, ic, label, custom]) => h`<button data-act="tab" data-id="${id}" class="${S.tab === id ? 'on' : ''}" aria-current="${S.tab === id ? 'page' : 'false'}"><span class="ico">${custom ? h`<span aria-hidden="true">${ic}</span>` : icon(id, ic)}</span><span class="lbl">${label}</span></button>`)}</nav>`.s;
+  poserBlocs();
   paintAdds($('#main'));
   linkPaths($('#main'));
   const moved = route && !same;

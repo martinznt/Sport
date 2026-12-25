@@ -33,6 +33,10 @@ try {
     await p.click('[data-act=motsOpen]'); await p.fill('#mot-dlg input[type=search]', 'seuil'); assert.ok(await p.locator('[data-mot-item=seuil]').isVisible()); assert.equal(await p.locator('[data-mot-item=dalle]').count(), 0); await p.click('#mot-dlg > .stack > [data-mot-close]');
     await sheet(ID); await p.waitForSelector('#sheet [data-mot]'); await p.evaluate(async () => (await import('/ui.js')).closeSheet());
   });
+  await step('changer de page ferme l’explication : elle ne reste jamais par-dessus la page suivante', async () => {
+    await p.evaluate(() => { location.hash = '#/settings/dHelp'; }); await p.click('[data-act=motsOpen]'); await p.waitForSelector('#mot-dlg[open]');
+    await p.evaluate(() => { location.hash = '#/home'; }); await p.waitForSelector('#mot-dlg', { state: 'detached', timeout: 3000 });
+  });
   await step('pendant la séance : le mot s’explique sans arrêter la séance', async () => {
     await p.evaluate(async (id) => { const { byId } = await import('/library.js'), { ACT } = await import('/state.js'), { CATALOG, buildSession } = await import('/catalog.js'); const e = CATALOG.find((x) => buildSession(x).exercises.some((y) => y.libId === id)) || CATALOG[0]; ACT.catPlay({ dataset: { id: e.id } }); byId(id); }, ID);
     await p.waitForSelector('#player', { state: 'visible' });

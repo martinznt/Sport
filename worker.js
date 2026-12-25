@@ -41,13 +41,15 @@ import { ACCESS_COLS, accessOf, loadAccess, accessAdminView, saveAccess, myRoles
 import { ACCESS_BY_KEY, SITE_KEY, isBlocked, keyForApi, guestBlocks } from './public/access-map.js';
 import { sanitizeOverlay } from './public/site-plan.js';
 import { sain, reunir } from './public/propositions.js';
-import { cleanAdds, changeAdds, viewAdds } from './public/site-adds.js';
+import { sain as sainMien, reunir as reunirMien, LIMITES as MIEN_LIMITES } from './public/mien.js';
+import { ADRESSES } from './public/repas.js';
+import { cleanAdds, changeAdds, viewAdds, cleanValue, cleanValues } from './public/site-adds.js';
 import { sanitizeComments } from './public/site-comments.js';
 import { countRequest, impactReport } from './server/impact.js';
 import { fetchPublicPage, UrlError, PER_HOUR } from './server/import-url.js';
 import { releaseStatus, publishRelease, rollbackRelease, releaseWatch, ReleaseError } from './server/release.js';
 
-const APP_VERSION = '8.68.0';
+const APP_VERSION = '8.71.0';
 const SESSION_DAYS = 365;           // on reste connecté 1 an (renouvelé à l'usage)
 const PBKDF2_ITERATIONS = 100000;   // maximum autorisé sur Workers
 const DAY = 86400000;
@@ -56,17 +58,17 @@ const MAX_ITEMS_PER_USER = 20000;
 
 // Seuls ces fichiers sont servis publiquement (worker.js, wrangler.json, README, tests… restent privés).
 // tests/assets.test.mjs vérifie que chaque module importé par le navigateur figure ici ET dans le précache du Service Worker.
-const PUBLIC_FILES = new Set(['/endbase.js', '/calrange.js', '/appeardef.js', '/meet.js', '/views-climbextra.js', '/climbextra.js', '/slide.js', '/fatigue.js', '/variety.js', '/goalsense.js', '/views-fingers.js', '/fingers.js', '/setedit.js', '/propositions.js', '/propositions-idees.js', '/propositions-ui.js', '/views-propositions.js', '/admin-pages.js', '/traits.js', '/traits-data.js', '/site-adds.js', '/views-adds.js', '/editsite-adds.js', '/guidance.js', '/tips.js', '/start.js', '/views-goalfinder.js', '/external.js', '/pathlinks.js', '/sportprefs.js', '/v1.js', '/express-core.js', '/views-express.js', '/units.js', '/helplevel.js', '/update-gate.js', '/aboutme.js', '/checksession.js', '/views-check.js', '/fuel.js', '/goalpace.js', '/library-howto.js', '/choices.js', '/views-choices.js', '/backup.js', '/integrations.js', '/views-integrations.js', '/', '/index.html', '/style.css', '/boot.js', '/app.js', '/ui.js', '/state.js', '/views-home.js', '/views-progress.js', '/views-library.js', '/views-profile.js', '/views-settings.js', '/views-setup.js', '/install.js', '/questions.js', '/views-ai.js', '/tour.js', '/move.js', '/news.js', '/hr.js', '/fx.js', '/anim.js', '/timer.js', '/sound.js', '/climb.js', '/views-climb.js', '/motivation.js', '/views-motiv.js', '/program.js', '/views-program.js', '/views-coach.js', '/reminders.js', '/ics.js', '/layout.js', '/body.js', '/body-rules.js', '/intentions.js', '/views-gen.js', '/inbox.js', '/sources.js', '/srcui.js', '/catalog.js', '/views-catalog.js', '/qr.js', '/share.js', '/duo.js', '/scene.js', '/i18n.js', '/format.js', '/finder.js', '/find-ui.js', '/global.js', '/content.js', '/help.js', '/helpchat.js', '/merge.js', '/sfilter.js', '/explain.js', '/climbplan.js', '/views-climbplan.js', '/surprise.js', '/guide.js', '/goaldone.js', '/nav.js', '/places.js', '/picker.js', '/hints.js', '/sportplan.js', '/catchup.js', '/phase.js', '/phaseplan.js', '/adminlist.js', '/sessionmeta.js', '/views-studio.js', '/intents.js', '/filters.js', '/budget.js', '/sessionchain.js', '/whatif.js', '/dna.js', '/strategy.js', '/knowledge.js', '/sessionedit.js', '/assess.js', '/views-assistant.js', '/loop.js', '/fit.js', '/aimplan.js', '/physique.js', '/pagetour.js', '/adapt.js', '/views-adapt.js', '/group.js', '/views-group.js', '/bodycomp.js', '/coachbrain.js', '/views-forme.js', '/agenda.js', '/experience.js', '/views-agenda.js', '/views-experience.js', '/planning.js', '/views-planning.js', '/live.js', '/sports.js', '/views-sports.js', '/story.js', '/views-story.js', '/views-community.js', '/demo.js', '/catgen.js', '/gym.js', '/routines.js', '/views-routines.js', '/views-maintenance.js', '/stretch.js', '/views-stretch.js', '/shots.js', '/views-goalwizard.js', '/views-gym.js', '/library-more.js', '/player.js', '/views-release.js', '/site-plan.js', '/views-plan.js', '/site-comments.js', '/editsite.js', '/access-map.js', '/access.js', '/views-access.js', '/mots.js', '/views-mots.js', '/appareil.js', '/connectivity.js', '/trash.js', '/wakelock.js','/webimport.js','/impact.js','/views-impact.js', '/views-common.js',
+const PUBLIC_FILES = new Set(['/endbase.js', '/calrange.js', '/appeardef.js', '/meet.js', '/views-climbextra.js', '/climbextra.js', '/slide.js', '/fatigue.js', '/variety.js', '/goalsense.js', '/views-fingers.js', '/fingers.js', '/setedit.js', '/carnet.css', '/courbes.svg', '/titres-600.woff2', '/site-items.js', '/ma-facon.js', '/ma-journee.js', '/accueil.js', '/affiche.js', '/journee-ui.js', '/journee.js', '/mien-police.js', '/mien-trait.js', '/mien-ui.js', '/mien.js', '/photo-cadre.js', '/repas.js', '/propositions.js', '/propositions-idees.js', '/propositions-ui.js', '/views-propositions.js', '/admin-pages.js', '/traits.js', '/traits-data.js', '/site-adds.js', '/views-adds.js', '/editsite-adds.js', '/guidance.js', '/tips.js', '/start.js', '/views-goalfinder.js', '/external.js', '/pathlinks.js', '/sportprefs.js', '/v1.js', '/express-core.js', '/views-express.js', '/units.js', '/helplevel.js', '/update-gate.js', '/aboutme.js', '/checksession.js', '/views-check.js', '/fuel.js', '/goalpace.js', '/library-howto.js', '/choices.js', '/views-choices.js', '/backup.js', '/integrations.js', '/views-integrations.js', '/', '/index.html', '/style.css', '/boot.js', '/app.js', '/ui.js', '/state.js', '/views-home.js', '/views-progress.js', '/views-library.js', '/views-profile.js', '/views-settings.js', '/views-setup.js', '/install.js', '/questions.js', '/views-ai.js', '/tour.js', '/move.js', '/news.js', '/hr.js', '/fx.js', '/anim.js', '/timer.js', '/sound.js', '/climb.js', '/views-climb.js', '/motivation.js', '/views-motiv.js', '/program.js', '/views-program.js', '/views-coach.js', '/reminders.js', '/ics.js', '/layout.js', '/body.js', '/body-rules.js', '/intentions.js', '/views-gen.js', '/inbox.js', '/sources.js', '/srcui.js', '/catalog.js', '/views-catalog.js', '/qr.js', '/share.js', '/duo.js', '/scene.js', '/i18n.js', '/format.js', '/finder.js', '/find-ui.js', '/global.js', '/content.js', '/help.js', '/helpchat.js', '/merge.js', '/sfilter.js', '/explain.js', '/climbplan.js', '/views-climbplan.js', '/surprise.js', '/guide.js', '/goaldone.js', '/nav.js', '/places.js', '/picker.js', '/hints.js', '/sportplan.js', '/catchup.js', '/phase.js', '/phaseplan.js', '/adminlist.js', '/sessionmeta.js', '/views-studio.js', '/intents.js', '/filters.js', '/budget.js', '/sessionchain.js', '/whatif.js', '/dna.js', '/strategy.js', '/knowledge.js', '/sessionedit.js', '/assess.js', '/views-assistant.js', '/loop.js', '/fit.js', '/aimplan.js', '/physique.js', '/pagetour.js', '/adapt.js', '/views-adapt.js', '/group.js', '/views-group.js', '/bodycomp.js', '/coachbrain.js', '/views-forme.js', '/agenda.js', '/experience.js', '/views-agenda.js', '/views-experience.js', '/planning.js', '/views-planning.js', '/live.js', '/sports.js', '/views-sports.js', '/story.js', '/views-story.js', '/views-community.js', '/demo.js', '/catgen.js', '/gym.js', '/routines.js', '/views-routines.js', '/views-maintenance.js', '/stretch.js', '/views-stretch.js', '/shots.js', '/views-goalwizard.js', '/views-gym.js', '/library-more.js', '/player.js', '/views-release.js', '/site-plan.js', '/views-plan.js', '/site-comments.js', '/editsite.js', '/access-map.js', '/access.js', '/views-access.js', '/mots.js', '/views-mots.js', '/appareil.js', '/connectivity.js', '/trash.js', '/wakelock.js','/webimport.js','/impact.js','/views-impact.js', '/views-common.js',
   '/objectivelinks.js', '/engine.js', '/library.js', '/shared.js', '/items.js', '/model.js', '/grading.js', '/brain.js', '/estimate.js', '/generator.js', '/csv.js', '/search.js', '/anatomy.js', '/commands.js', '/outbox.js',
   '/sw.js', '/manifest.json', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/badge-96.png', '/robots.txt',
   '/app-icon-seances-v1-badge-96.png', '/app-icon-gold-v1-badge-96.png', '/app-icon-slate-v1-badge-96.png', '/app-icon-white-v1-badge-96.png', '/app-icon-forest-v1-badge-96.png', '/app-icon-ocean-v1-badge-96.png', '/app-icon-climb-v1-badge-96.png', '/app-icon-route-v1-badge-96.png', '/app-icon-rope-v1-badge-96.png', '/app-icon-mono-v1-badge-96.png', '/app-icon-terra-v1-badge-96.png', '/app-icons.js', '/app-icons.css', '/icon-art.js', '/admin-search.js', '/app-icon-seances-v1-180.png', '/app-icon-seances-v1-192.png', '/app-icon-seances-v1-512.png', '/app-icon-seances-v1-maskable-512.png', '/manifest-icons-seances-v1.json', '/app-icon-gold-v1-180.png', '/app-icon-gold-v1-192.png', '/app-icon-gold-v1-512.png', '/app-icon-gold-v1-maskable-512.png', '/manifest-icons-gold-v1.json', '/app-icon-slate-v1-180.png', '/app-icon-slate-v1-192.png', '/app-icon-slate-v1-512.png', '/app-icon-slate-v1-maskable-512.png', '/manifest-icons-slate-v1.json', '/app-icon-white-v1-180.png', '/app-icon-white-v1-192.png', '/app-icon-white-v1-512.png', '/app-icon-white-v1-maskable-512.png', '/manifest-icons-white-v1.json', '/app-icon-forest-v1-180.png', '/app-icon-forest-v1-192.png', '/app-icon-forest-v1-512.png', '/app-icon-forest-v1-maskable-512.png', '/manifest-icons-forest-v1.json', '/app-icon-ocean-v1-180.png', '/app-icon-ocean-v1-192.png', '/app-icon-ocean-v1-512.png', '/app-icon-ocean-v1-maskable-512.png', '/manifest-icons-ocean-v1.json', '/app-icon-climb-v1-180.png', '/app-icon-climb-v1-192.png', '/app-icon-climb-v1-512.png', '/app-icon-climb-v1-maskable-512.png', '/manifest-icons-climb-v1.json', '/app-icon-route-v1-180.png', '/app-icon-route-v1-192.png', '/app-icon-route-v1-512.png', '/app-icon-route-v1-maskable-512.png', '/manifest-icons-route-v1.json', '/app-icon-rope-v1-180.png', '/app-icon-rope-v1-192.png', '/app-icon-rope-v1-512.png', '/app-icon-rope-v1-maskable-512.png', '/manifest-icons-rope-v1.json', '/app-icon-mono-v1-180.png', '/app-icon-mono-v1-192.png', '/app-icon-mono-v1-512.png', '/app-icon-mono-v1-maskable-512.png', '/manifest-icons-mono-v1.json', '/app-icon-terra-v1-180.png', '/app-icon-terra-v1-192.png', '/app-icon-terra-v1-512.png', '/app-icon-terra-v1-maskable-512.png', '/manifest-icons-terra-v1.json']);
 const INSTALL_ICON_IDS = new Set(['seances','gold','slate','white','forest','ocean','climb','route','rope','mono','terra']);
 
 const SECURITY_HEADERS = {
-  'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",
+  'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://livre-de-recettes.martin-zannet22.workers.dev; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'same-origin',
-  'Permissions-Policy': 'microphone=(self), camera=(), geolocation=()',
+  'Permissions-Policy': 'microphone=(self), camera=(self), geolocation=()',
   'X-Frame-Options': 'DENY',
   'Cross-Origin-Opener-Policy': 'same-origin',
 };
@@ -326,6 +328,9 @@ async function revokePresented(request, env) {
 const SEEN_EVERY = 10 * 60000;
 const PLAN_KEY = 'admin:plan', IDEAS_KEY = 'admin:propositions';
 const ADDS_KEY = 'site:ajouts';
+const VALUES_KEY = (id) => `site:ajouts-valeurs:${id}`;
+/** Qui regarde, avec ses rôles et son identifiant : pour les éléments posés « pour des personnes choisies ». */
+const addsViewer = async (env, viewer) => (viewer ? { kind: viewer.user.isAdmin ? 'admin' : 'comptes', user: viewer.user.id, roles: ((await myRoles(env, viewer.user.id)).mine || []).map((r) => r.id) } : { kind: 'visiteur', user: '', roles: [] });
 /* Rôles d'administration (V2) : contenu, intelligence, utilisateurs, technique, super-administrateur.
  * Vérifiés côté serveur à chaque appel. Un administrateur sans rôle précisé est super-administrateur (compatibilité). */
 const ADMIN_ROLES = { content: 'Contenu', intelligence: 'Intelligence', users: 'Utilisateurs', technical: 'Technique', super: 'Super-administrateur' };
@@ -582,6 +587,16 @@ async function routeAuthed(request, env, url, auth, secure) {
   if (p === '/api/auth/password' && m === 'POST') return changePassword(request, env, auth);
   if (p === '/api/auth/delete' && m === 'POST') return deleteAccount(request, env, auth, secure);
   // 24/12 : rôles à code (Paramètres › Mon compte). Le code est comparé à son empreinte ; essais limités par compte et par connexion.
+  // 25/12 : le réglage posé par l'administrateur, tel que CETTE personne l'a choisi.
+  if (p === '/api/site-adds/valeur' && m === 'PUT') {
+    const b = await readJson(request, 1000), seen = viewAdds(safeParse((await db(env, 'SELECT value FROM system_state WHERE key=?', ADDS_KEY).first())?.value), await addsViewer(env, { user: u })).items;
+    const item = seen.find((i) => i.id === b?.id), v = item ? cleanValue(item, b.value) : null;
+    if (!item || v === null) return fail('Ce réglage n’existe plus, ou ce choix n’est pas permis.');
+    if (await limited(env, 'adds-val:' + u.id, 120, 60000)) return fail('Trop d’enregistrements : attends un instant.', 429);
+    const key = VALUES_KEY(u.id), mine = cleanValues(safeParse((await db(env, 'SELECT value FROM system_state WHERE key=?', key).first())?.value), seen);
+    await db(env, 'INSERT INTO system_state(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value', key, JSON.stringify({ ...mine, [item.id]: v })).run();
+    return json({ ok: true, id: item.id, value: v });
+  }
   if (p === '/api/roles' && m === 'GET') return json({ ok: true, ...await myRoles(env, u.id), blocks: u.blocks });
   if ((p === '/api/roles/enter' || p === '/api/roles/leave') && m === 'POST') {
     const b = await readJson(request, 2000), enter = p.endsWith('/enter');
@@ -644,6 +659,9 @@ async function routeAuthed(request, env, url, auth, secure) {
   if (p === '/api/calendar' && m === 'POST') return calendarPost(request, env, u);
   if ((x = p.match(/^\/api\/calendar\/([\w-]{1,64})$/)) && m === 'DELETE') { const r = await db(env, 'DELETE FROM calendar_events WHERE id=? AND user_id=?', x[1], u.id).run(); if (!r.meta?.changes) return fail('Événement introuvable.', 404); return json({ ok: true }); }
 
+  // « À ma façon » (25/12/2026) : mes dessins, mes écritures, mes choix. Le serveur réunit ce qu'il a et ce qui arrive (le plus récent gagne).
+  if (p === '/api/mien' && (m === 'GET' || m === 'PUT')) return mienRoute(request, env, u, m);
+  if (p === '/api/mien/agenda' && m === 'POST') return agendaLien(env, u, url);
   if (p === '/api/weather' && m === 'GET') return weatherGet(url, env, u);
   if (p === '/api/ical' && m === 'GET') { const r = await db(env, 'SELECT created_at FROM ical_feeds WHERE user_id=?', u.id).first(); return json({ ok: true, active: !!r, created_at: r?.created_at || null }); }
   if (p === '/api/ical' && m === 'POST') return icalCreate(env, u, url);
@@ -1162,6 +1180,7 @@ async function deleteAccount(request, env, auth, secure) {
       db(env, 'UPDATE audit_events SET actor_id=NULL WHERE actor_id=?', id), db(env, 'UPDATE content_versions SET created_by=NULL WHERE created_by=?', id),
       db(env, 'UPDATE test_results SET created_by=NULL WHERE created_by=?', id), db(env, 'UPDATE releases SET created_by=NULL WHERE created_by=?', id),
       db(env, "UPDATE shared_sessions SET owner_id=NULL WHERE owner_id=? AND scope='common'", id),
+      db(env, "DELETE FROM system_state WHERE key='agenda:'||(SELECT value FROM system_state WHERE key=?)", 'agenda-de:' + id), db(env, 'DELETE FROM system_state WHERE key IN (?,?)', 'agenda-de:' + id, 'mien:' + id),
       db(env, 'DELETE FROM users WHERE id=?', id),
     ]));
   return json({ ok: true, ...stravaRemoval }, 200, { 'Set-Cookie': cookie('session', '', 0, secure) });
@@ -1370,12 +1389,36 @@ async function icalCreate(env, u, url) {
   await db(env, 'INSERT INTO ical_feeds(user_id,token_hash,created_at) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET token_hash=excluded.token_hash,created_at=excluded.created_at', u.id, await sha256hex(token), now).run();
   return json({ ok: true, url: `${url.origin}/ical/${token}.ics`, created_at: now });
 }
+/* « Ma journée » (25/12/2026) : une adresse à part pour le site Recettes. Celle déjà donnée à l'agenda du téléphone n'est pas coupée. */
+// Le site Recettes peut lire cette adresse depuis sa page ; aucun autre site.
+const CORS_AGENDA = { 'Access-Control-Allow-Origin': ADRESSES.recettes, Vary: 'Origin' };
+async function agendaLien(env, u, url) {
+  const token = b64u(crypto.getRandomValues(new Uint8Array(32))), hash = await sha256hex(token), cle = 'agenda-de:' + u.id;
+  if (await limited(env, 'agl:' + u.id, 20, DAY)) return fail('Beaucoup d’adresses créées aujourd’hui : réessaie demain.', 429);
+  const avant = (await db(env, 'SELECT value FROM system_state WHERE key=?', cle).first())?.value;
+  await env.DB.batch([...(avant ? [db(env, 'DELETE FROM system_state WHERE key=?', 'agenda:' + avant)] : []), db(env, 'INSERT INTO system_state(key,value) VALUES(?,?)', 'agenda:' + hash, u.id),
+    db(env, 'INSERT INTO system_state(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value', cle, hash)]);
+  return json({ ok: true, url: `${url.origin}/ical/${token}.ics` });
+}
+async function mienRoute(request, env, u, m) {
+  const cle = 'mien:' + u.id, lire = async () => (await db(env, 'SELECT value FROM system_state WHERE key=?', cle).first())?.value ?? null;
+  if (m === 'GET') return json({ ok: true, etat: sainMien(safeParse(await lire())) });
+  const b = await readJson(request, MIEN_LIMITES.octets + 2000); if (!b) return fail('Envoi illisible ou trop lourd.', 413);
+  for (let essai = 0; essai < 4; essai++) {
+    const avant = await lire(), etat = reunirMien(safeParse(avant), b.etat), texte = JSON.stringify(etat);
+    if (texte.length > MIEN_LIMITES.octets) return fail('Trop de dessins et d’écritures : enlève une écriture, puis recommence. Rien n’a été perdu.', 413);
+    const w = avant === null ? await db(env, 'INSERT INTO system_state(key,value) VALUES(?,?) ON CONFLICT(key) DO NOTHING', cle, texte).run() : await db(env, 'UPDATE system_state SET value=? WHERE key=? AND value=?', texte, cle, avant).run();
+    if (w.meta?.changes || texte === avant) return json({ ok: true, etat });
+  }
+  return fail('Un autre appareil enregistre en même temps : réessaie.', 409);
+}
 async function icalFeed(request, env, url) {
   const m = url.pathname.match(/^\/ical\/([A-Za-z0-9_-]{40,64})\.ics$/);
   if (!m || (request.method !== 'GET' && request.method !== 'HEAD')) return new Response('Introuvable', { status: 404, headers: SECURITY_HEADERS });
   await ensureSchema(env);
-  const row = await db(env, 'SELECT user_id FROM ical_feeds WHERE token_hash=?', await sha256hex(m[1])).first();
-  if (!row) return new Response('Lien d’agenda inconnu ou remplacé.', { status: 404, headers: SECURITY_HEADERS });
+  const empreinte = await sha256hex(m[1]), row = await db(env, 'SELECT user_id FROM ical_feeds WHERE token_hash=?', empreinte).first()
+    || await db(env, 'SELECT u.id AS user_id FROM system_state s JOIN users u ON u.id=s.value WHERE s.key=?', 'agenda:' + empreinte).first();
+  if (!row) return new Response('Lien d’agenda inconnu ou remplacé.', { status: 404, headers: { ...SECURITY_HEADERS, ...CORS_AGENDA } });
   const now = Date.now(), from = new Date(now - 30 * 86400000).toISOString().slice(0, 10), out = [];
   const evs = (await db(env, 'SELECT id,event_date,event_time,session_id,title,completed,recurrence_json,meta_json FROM calendar_events WHERE user_id=? ORDER BY event_date LIMIT 3000', row.user_id).all()).results || [];
   // Les anciennes exceptions doivent toujours exclure leur occurrence dans une règle encore active.
@@ -1387,7 +1430,7 @@ async function icalFeed(request, env, url) {
     if (/^\d{4}-\d{2}-\d{2}$/.test(String(p.eventDate || '')) && p.eventDate >= from) out.push({ uid: `pg-${r.id}-event`, title: `🏁 ${String(p.eventLabel || 'Mon objectif').slice(0, 60)}`, date: p.eventDate, allDay: true });
   }
   const body = buildIcs(out.slice(0, 2000), now, { feed: true });
-  return new Response(request.method === 'HEAD' ? null : body, { headers: { ...SECURITY_HEADERS, 'Content-Type': 'text/calendar; charset=utf-8', 'Cache-Control': 'private, max-age=900', 'Content-Disposition': 'inline; filename="seances.ics"' } });
+  return new Response(request.method === 'HEAD' ? null : body, { headers: { ...SECURITY_HEADERS, 'Content-Type': 'text/calendar; charset=utf-8', 'Cache-Control': 'private, max-age=900', 'Content-Disposition': 'inline; filename="seances.ics"', ...CORS_AGENDA } });
 }
 
 /* ═════════════ Historique des séances effectuées ═════════════ */
@@ -1745,7 +1788,9 @@ async function globalList(env, viewer = null) {
   // S8 : les blocages par compte ne sont visibles que par les administrateurs et par la personne concernée.
   const items = r.filter((x) => x.kind !== 'block' || viewer?.user?.isAdmin || x.id === viewer?.user?.id).map((x) => ({ kind: x.kind, id: x.id, hidden: !!x.hidden, data: x.hidden ? null : safeParse(x.data_json), updatedAt: x.updated_at, by: x.username || '' })).filter((x) => x.hidden || x.data);
   const blocks = viewer ? viewer.user.blocks : guestBlocks(await loadAccess(env)); // 24/12 : fonctions fermées pour qui demande
-  const adds = viewAdds(safeParse((await db(env, 'SELECT value FROM system_state WHERE key=?', ADDS_KEY).first())?.value), viewer ? (viewer.user.isAdmin ? 'admin' : 'comptes') : 'visiteur');
+  const adds = viewAdds(safeParse((await db(env, 'SELECT value FROM system_state WHERE key=?', ADDS_KEY).first())?.value), await addsViewer(env, viewer));
+  // Les réglages posés : la valeur de CHAQUE personne (jamais celle d'une autre).
+  adds.values = viewer ? cleanValues(safeParse((await db(env, 'SELECT value FROM system_state WHERE key=?', VALUES_KEY(viewer.user.id)).first())?.value), adds.items) : {};
   return new Response(JSON.stringify({ ok: true, ver: Math.max(0, ...items.map((x) => x.updatedAt)), items, blocks, adds, viewer: viewer?.user.id || null }), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-cache' } });
 }
 async function globalPut(request, env, u, kind, id) {

@@ -28,7 +28,7 @@ const checkPage = async (page, label) => {
   for (const [g, n] of r.groups) assert.ok(n <= 7, `${label} › ${g} : ${n} choix visibles`);
 };
 const PROGRESS = [['Mon suivi', ['progSub/journal', 'progSub/records', 'baOpen', 'photosOpen']], ['Comprendre', ['progSub/bilan', 'progSub/analyse']],
-  ['Me motiver', ['seasonOpen', 'letterOpen', 'yearOpen', 'reportOpen']]];
+  ['Me motiver', ['progSub/annee', 'seasonOpen', 'letterOpen', 'yearOpen', 'reportOpen']]];
 const LIBRARY = [['Mes séances', ['seances', 'phases', 'gym']], ['Trouver une séance', ['catalog', 'common', 'search']], ['Exercices et étirements', ['exercises', 'stretch']]];
 
 try {

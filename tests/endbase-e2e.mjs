@@ -24,3 +24,5 @@ try {
   await step('avec la case : le repère de ton test (deux unités) est écrit sur la suspension', async () => { const n = await notes(); assert.match(n, /21 kg \(46,3 lb\)|21 kg \(46\.3 lb\)/); });
   assert.deepEqual(errors, []); console.log(`\n${count} étapes S04 séance E2E OK`);
 } finally { await browser.close(); }
+
+process.exit(0); // le serveur local garde le programme ouvert : on le ferme, sinon les essais suivants attendent

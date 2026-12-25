@@ -35,8 +35,20 @@ try {
   });
   await step('garder seulement une partie, puis annuler', async () => {
     for (let i = 0; i < 12 && !(await page.locator('[data-part]').count()); i++) await page.click('[data-suivante]');
-    await page.locator('[data-part]').first().click(); assert.equal(await page.locator('[data-rep="partie"]').getAttribute('aria-pressed'), 'true');
-    await page.click('[data-outil="annuler"]'); assert.equal(await page.locator('[data-rep="partie"]').getAttribute('aria-pressed'), 'false');
+    // 25/12 (Martin) : cocher suffit, plusieurs à la fois ; « Tout prendre » coche tout ; tout décocher remet l'idée à décider.
+    const partie = await page.locator('[data-idee]').getAttribute('data-idee'), cases = page.locator('[data-part]'), cochees = () => page.locator('[data-part]:checked').count(), total = await cases.count(); assert.ok(total >= 2); assert.equal(await cochees(), 0, 'rien de coché d’avance');
+    await cases.nth(0).click(); await cases.nth(1).click(); assert.equal(await cochees(), 2);
+    await attendre(async () => { const x = (await serveur()).rep[partie]; return x?.d === 'partie' && x.parts.length === 2; }, 'les morceaux cochés sont gardés');
+    await page.click('[data-tout]'); assert.equal(await cochees(), total); assert.equal(await page.locator('[data-rep="oui"]').getAttribute('aria-pressed'), 'true');
+    await cases.nth(0).click(); assert.equal(await cochees(), total - 1); assert.equal(await page.locator('[data-tout]').getAttribute('aria-pressed'), 'false');
+    for (let i = 1; i < total; i++) await cases.nth(i).click(); assert.equal(await cochees(), 0); assert.equal(await page.locator('[data-rep][aria-pressed="true"]').count(), 0);
+    await cases.nth(0).click(); await page.click('[data-outil="annuler"]'); assert.equal(await cochees(), 0);
+    // Deux touches dans le même instant puis « Annuler » : l'annulation est la plus récente, elle gagne aussi sur le serveur.
+    const morceauxServeur = async (depuis = 0) => { const x = (await serveur()).rep[partie]; return x?.at >= depuis ? x.parts?.length || 0 : -1; };
+    const fige = await page.evaluate(() => { const t = Date.now() + 5; window.vraieHeure = Date.now; Date.now = () => t; return t; }); await cases.nth(0).click(); await cases.nth(1).click();
+    await attendre(async () => (await morceauxServeur(fige)) === 2, 'deux morceaux envoyés'); await page.click('[data-outil="annuler"]'); assert.equal(await cochees(), 1);
+    await attendre(async () => (await morceauxServeur(fige)) === 1, 'l’annulation est gardée sur le serveur'); await page.evaluate(() => { Date.now = window.vraieHeure; });
+    await cases.nth(0).click(); assert.equal(await cochees(), 0);
   });
   await step('« Voir dans le vrai site » marche pour chaque idée, puis revient à la même idée', async () => {
     await page.click('[data-vue="liste"]'); const ids = await page.locator('[data-ligne]').evaluateAll((l) => l.map((x) => x.dataset.ligne)); assert.ok(ids.length >= 15);

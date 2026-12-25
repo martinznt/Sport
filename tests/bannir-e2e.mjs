@@ -32,3 +32,5 @@ try {
   });
   assert.deepEqual(errors, []); console.log(`\n${count} étapes « mettre de côté un mois » OK`);
 } finally { await browser.close(); }
+
+process.exit(0); // le serveur local garde le programme ouvert : on le ferme, sinon les essais suivants attendent

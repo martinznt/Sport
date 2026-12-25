@@ -47,6 +47,31 @@ export function ciState(checkRuns) {
   return runs.every((c) => c.conclusion === 'success') ? 'ok' : 'failed';
 }
 
+/** Tests à montrer (25/12, Martin : « des liens pour voir les tests actuels ») : le dernier passage de « main » et celui de chaque
+ *  demande ouverte, avec son adresse exacte sur GitHub. */
+export function currentTests(runs, repo) {
+  const seen = new Map();
+  for (const w of Array.isArray(runs) ? runs : []) {
+    if (!w || !String(w.path || '').endsWith('workflows/tests.yml')) continue;
+    const pr = Number((w.pull_requests || []).find((p) => p?.head?.sha === w.head_sha && p?.base?.ref === NEXT)?.number) || 0;
+    if (!pr && !(w.head_branch === NEXT && w.event === 'push')) continue;
+    const id = Number(w.id) || 0, key = pr || NEXT, old = seen.get(key);
+    if (!id || (old && old.id > id)) continue;
+    const state = w.status !== 'completed' ? 'running' : w.conclusion === 'success' ? 'ok' : w.conclusion === 'cancelled' ? 'cancelled' : 'failed';
+    seen.set(key, { id, pr, title: pr ? String(w.display_title || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 160) : '', state, at: Date.parse(w.run_started_at || w.created_at || '') || 0, url: `https://github.com/${repo}/actions/runs/${id}` });
+  }
+  return [...seen.values()].sort((a, b) => (a.pr ? 1 : 0) - (b.pr ? 1 : 0) || b.pr - a.pr).slice(0, 6);
+}
+/** Un « échec » sans aucune étape : GitHub n'a pas lancé les tests (limite de temps gratuit). On le dit, au lieu d'un faux échec. */
+async function testList(env, f) {
+  let list = [];
+  try { list = currentTests((await gh(env, '/actions/workflows/tests.yml/runs?per_page=40', {}, f))?.workflow_runs, releaseRepo(env)); } catch { return null; }
+  return Promise.all(list.map(async (t) => {
+    if (t.state !== 'failed') return t;
+    try { const jobs = (await gh(env, `/actions/runs/${t.id}/jobs?per_page=20`, {}, f))?.jobs || []; return jobs.length && !jobs.some((j) => (j.steps || []).length) ? { ...t, state: 'blocked' } : t; } catch { return t; }
+  }));
+}
+
 async function readLog(db) { try { const r = await db.prepare("SELECT value FROM system_state WHERE key='release_log'").first(); const v = JSON.parse(r?.value || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } }
 async function writeLog(db, log) {
   await db.prepare("INSERT INTO system_state(key,value) VALUES('release_log',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(JSON.stringify(log.slice(-MAX_LOG))).run();
@@ -57,7 +82,7 @@ export async function releaseStatus(env, fetchFn = fetch) {
   const log = await readLog(env.DB);
   const history = log.slice().reverse().slice(0, 10).map((e) => ({ at: e.at, kind: e.kind, from: String(e.from || '').slice(0, 7), to: String(e.to || '').slice(0, 7), toSha: e.to, by: e.by || '' }));
   if (!releaseReady(env)) return { configured: false, repo: releaseRepo(env), history };
-  const [live, next] = await Promise.all([branch(env, LIVE, fetchFn), branch(env, NEXT, fetchFn)]);
+  const [live, next, tests] = await Promise.all([branch(env, LIVE, fetchFn), branch(env, NEXT, fetchFn), testList(env, fetchFn)]);
   let ahead = 0, behind = 0, changes = [];
   if (next.sha && next.sha !== live.sha) {
     const c = await gh(env, `/compare/${live.sha}...${next.sha}`, {}, fetchFn);
@@ -70,7 +95,7 @@ export async function releaseStatus(env, fetchFn = fetch) {
   const last = log.filter((e) => e.kind === 'publish' && e.to === live.sha).pop();
   return { configured: true, repo: releaseRepo(env), live: { sha: live.sha, short: live.sha.slice(0, 7), date: live.date },
     next: ahead ? { sha: next.sha, short: next.sha.slice(0, 7), date: next.date, ahead, behind, changes, ci } : null,
-    canRollback: !!last?.from, rollbackTo: last?.from ? last.from.slice(0, 7) : '', history };
+    tests, canRollback: !!last?.from, rollbackTo: last?.from ? last.from.slice(0, 7) : '', history };
 }
 
 /** Mettre en ligne la version prête (sha attendu = celui vu par l'admin, pour ne jamais publier autre chose). */

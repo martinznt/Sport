@@ -2,7 +2,7 @@
 // Une réponse par idée : oui, oui en partie, plus tard, non ; la version choisie, les morceaux gardés, un commentaire, un texte réécrit.
 // Rien ici ne change le site : ce sont des choix, à coder ensuite.
 
-export const REPONSES = [['', 'À décider'], ['oui', 'Oui'], ['partie', 'Oui, en partie'], ['tard', 'Plus tard'], ['non', 'Non']];
+export const REPONSES = [['', 'À décider'], ['oui', 'Oui'], ['partie', 'Oui, les morceaux cochés'], ['tard', 'Plus tard'], ['non', 'Non']];
 export const REP_LABEL = Object.fromEntries(REPONSES);
 export const EFFORTS = ['', 'Petit', 'Moyen', 'Gros'];
 export const VUES = [['une', 'Une par une'], ['liste', 'Liste'], ['colonnes', 'Colonnes'], ['carte', 'Carte']];
@@ -15,7 +15,9 @@ const KEYS = new Set(REPONSES.map(([k]) => k));
 /** Une réponse propre : jamais de champ inconnu, jamais de texte trop long. */
 export function propre(r) {
   const s = isObj(r) ? r : {}, out = { d: KEYS.has(s.d) ? s.d : '', at: Math.max(0, Number(s.at) || 0) };
-  if (/^[A-F]$/.test(s.v || '')) out.v = s.v;
+  // Plusieurs versions possibles (vs) ; « v » reste la première, pour les anciennes copies.
+  const vs = [...new Set((Array.isArray(s.vs) ? s.vs : []).filter((x) => /^[A-F]$/.test(x)))]; if (!vs.length && /^[A-F]$/.test(s.v || '')) vs.push(s.v);
+  if (vs.length) { out.vs = vs; out.v = vs[0]; }
   const parts = [...new Set((Array.isArray(s.parts) ? s.parts : []).filter((x) => /^[\p{L}\d-]{1,20}$/u.test(x)))].slice(0, 12); if (parts.length) out.parts = parts;
   for (const [k, n] of [['c', LIMITES.note], ['t', LIMITES.titre], ['q', LIMITES.texte]]) { const x = txt(s[k], n).trim(); if (x) out[k] = x; }
   if (s.p === 1 || s.p === true) out.p = 1;
@@ -42,6 +44,7 @@ export function reunir(a, b) {
 /** Change une réponse. « oui » enlève le tri par morceaux ; choisir un morceau veut dire « en partie ». */
 export function repondre(etat, id, patch, at = Date.now()) {
   const s = sain(etat), before = s.rep[id] || propre({}), next = { ...before, ...patch, at: Math.max(at, before.at + 1) };
+  if ('v' in patch && !('vs' in patch)) next.vs = patch.v ? [patch.v] : [];
   if ('parts' in patch && patch.parts.length && before.d !== 'partie') next.d = 'partie';
   if (patch.d !== undefined && patch.d !== 'partie') next.parts = [];
   s.rep[id] = propre(next); return s;
@@ -68,10 +71,10 @@ const SITE = { r: 'Recettes', s: 'Sport', rs: 'Sport et Recettes' };
 /** Le résumé à donner à Claude (ou à garder) : les choix, en français. */
 export function resume(list) {
   const L = ['# Mes choix d’idées', '']; const line = (x) => {
-    const v = x.v.length && x.r.v ? x.v[x.r.v.charCodeAt(0) - 65] : null, parts = (x.r.parts || []).map((k) => x.parts.find(([p]) => p === k)?.[1]).filter(Boolean);
-    return [`- ${x.r.p ? '★ ' : ''}**${x.id}** ${x.titre} (${SITE[x.s]})`, v ? `  - Version ${x.r.v} : ${v[0]}` : '', x.r.d === 'partie' ? `  - Seulement : ${parts.length ? parts.join(', ') : 'à préciser'}` : '', x.de === 'mienne' && x.texte ? `  - ${x.texte.replace(/\n+/g, ' ')}` : '', x.r.q && x.de !== 'mienne' ? `  - Texte réécrit : ${x.r.q.replace(/\n+/g, ' ')}` : '', x.r.c ? `  - Commentaire : ${x.r.c.replace(/\n+/g, ' ')}` : ''].filter(Boolean).join('\n');
+    const vers = x.v.length ? (x.r.vs || []).map((L) => [L, x.v[L.charCodeAt(0) - 65]]).filter((y) => y[1]) : [], parts = (x.r.parts || []).map((k) => x.parts.find(([p]) => p === k)?.[1]).filter(Boolean);
+    return [`- ${x.r.p ? '★ ' : ''}**${x.id}** ${x.titre} (${SITE[x.s]})`, vers.length ? `  - Version${vers.length > 1 ? 's' : ''} : ${vers.map(([L, y]) => `${L} (${y[0]})`).join(', ')}` : '', x.r.d === 'partie' ? `  - Morceaux voulus : ${parts.length ? parts.join(', ') : 'à préciser'}` : '', x.de === 'mienne' && x.texte ? `  - ${x.texte.replace(/\n+/g, ' ')}` : '', x.r.q && x.de !== 'mienne' ? `  - Texte réécrit : ${x.r.q.replace(/\n+/g, ' ')}` : '', x.r.c ? `  - Commentaire : ${x.r.c.replace(/\n+/g, ' ')}` : ''].filter(Boolean).join('\n');
   };
-  for (const [k, l] of [['oui', 'Oui'], ['partie', 'Oui, en partie'], ['tard', 'Plus tard'], ['non', 'Non'], ['', 'Pas encore décidé']]) {
+  for (const [k, l] of [['oui', 'Oui'], ['partie', 'Oui, les morceaux cochés'], ['tard', 'Plus tard'], ['non', 'Non'], ['', 'Pas encore décidé']]) {
     const some = list.filter((x) => x.r.d === k); if (!some.length) continue;
     L.push(`## ${l} (${some.length})`, '', ...(k ? some.map(line) : [some.filter((x) => !x.r.c && !x.r.v).map((x) => x.id).join(', '), ...some.filter((x) => x.r.c || x.r.v).map(line)].filter(Boolean)), '');
   }

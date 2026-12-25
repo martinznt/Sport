@@ -45,6 +45,8 @@ export const test = base.extend({
   audit: [async ({ page, context, envExtra }, use, testInfo) => {
     const env = makeEnv(envExtra), users = await makeAccounts(env, ['AuditAlice', 'AuditBob']);
     const srv = await startServer(env), hits = [];
+    // Si un essai échoue sur une page qui n'arrive pas : ce que le serveur a reçu en dernier, et ce qu'il n'a pas encore rendu.
+    const recues = [], enCours = new Set(); srv.server.prependListener('request', (q, r) => { const x = `${q.method} ${q.url}`; recues.push(x); enCours.add(r); r.nom = x; r.on('close', () => enCours.delete(r)); });
     const events = { console: [], pageerrors: [], failedRequests: [], httpErrors: [] };
     page.on('console', (m) => { if (m.type() === 'error') events.console.push(m.text().slice(0, 300)); });
     page.on('pageerror', (e) => events.pageerrors.push(String(e.message).slice(0, 300)));
@@ -74,6 +76,7 @@ export const test = base.extend({
     await audit.loginAs('AuditAlice');
     try { await use(audit); }
     finally {
+      if (testInfo.status !== testInfo.expectedStatus) console.log(`[serveur] ${testInfo.title.slice(0, 60)} — dernières demandes : ${recues.slice(-8).join(' ; ')} — pas rendues : ${[...enCours].map((r) => r.nom).join(' ; ') || 'aucune'}`);
       await testInfo.attach('evenements-navigateur.json', { body: JSON.stringify(events, null, 2), contentType: 'application/json' });
       try { fs.mkdirSync(COVERAGE_DIR, { recursive: true }); fs.writeFileSync(path.join(COVERAGE_DIR, `${testInfo.testId}-${testInfo.project.name}-${testInfo.retry}.json`), JSON.stringify({ test: testInfo.title, project: testInfo.project.name, hits })); } catch { /* couverture facultative */ }
       srv.server.closeAllConnections(); await new Promise((r) => srv.server.close(r));
@@ -220,6 +223,8 @@ export async function pageAnomalies(p) {
     for (const el of main.querySelectorAll('button, a[href], input:not([type=hidden]), select, textarea, [role=button]')) {
       if (!visible(el)) continue; const r = el.getBoundingClientRect(); if (r.bottom <= 0 || r.top >= H || r.right <= 0 || r.left >= W) continue;
       const x = Math.min(W - 1, Math.max(0, r.left + r.width / 2)), y = Math.min(H - 1, Math.max(0, r.top + r.height / 2)), top = document.elementFromPoint(x, y);
+      // 25/12 : une ligne dont moins d'un point dépasse en bas de l'écran : le point visé tombait dans la ligne du dessus, pas dans la sienne.
+      if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
       if (!top || el.contains(top) || top.contains(el) || (el.labels && [...el.labels].some((l) => l.contains(top))) || el.closest('label')?.contains(top)) continue;
       if (top.closest('nav.tabs, header.top')) continue; // un défilement l'écarte
       // 8.61.0 : dans une zone à défilement (tableau du Plan du site…), un contrôle dont le centre est hors du cadre est
