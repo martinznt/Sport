@@ -16,6 +16,7 @@ import { addField, onChoice } from './views-choices.js';
 import { climbTools } from './views-sports.js';
 import { openWizard } from './views-climbplan.js';
 import { projectExtras, climbExtraCards } from './views-climbextra.js';
+import { lot2Card } from './views-lot2.js';
 
 const C = () => (S.carnet ||= { kind: 'bloc', period: 'year', hold: 'main' });
 const PERIODS = [['3m', '3 mois', 90], ['year', '1 an', 365], ['all', 'Tout', 0]];
@@ -35,7 +36,7 @@ export function vCarnet() {
   return h`<section class="card carnet-hero"><h2>🧗 Mon carnet</h2>
       <div class="grid2"><button class="btn pri big" data-act="ascQuick">＋ Bloc ou voie</button><button class="btn big" data-act="projNew">📌 Nouveau projet</button></div></section>
     <div class="setmenu">${[['goProjects', '', '📌', 'Mes projets', nProj ? `${nProj} en cours · rangés avec tes objectifs` : 'Rangés avec tes objectifs'], ['allGo', 'progress/records', '🏆', 'Pyramide, maxima et test de doigts', 'Dans Records et mesures']].map(([act, to, ic, t, d]) => h`<button class="setrow" data-act="${act}" ${to ? raw(`data-to="${to}"`) : ''}><span class="sic">${ic}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">›</span></button>`)}</div>
-    ${climbTools()}${climbExtraCards()}
+    ${climbTools()}${climbExtraCards()}${lot2Card()}
     <section class="card"><div class="row between wrapf"><h3>Mes blocs et voies</h3><button class="btn sm ghost" data-act="jOpenClimb">Tout le journal ›</button></div>
       ${c.ascents.length ? h`${c.ascents.slice(0, 6).map(ascRow)}${c.ascents.length > 6 ? h`<details class="how mini"><summary>Tout voir (${c.ascents.length})</summary>${c.ascents.slice(6, 200).map(ascRow)}</details>` : ''}` : h`<p class="small muted">Rien pour l’instant.</p>`}</section>
     `;
