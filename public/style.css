@@ -999,9 +999,9 @@ html[data-teinte] :is(.mthumb,.proj-thumb img,.photo-wrap img,.pthumb img,.pcomp
 html[data-ecriture] .ecrit{font-family:"Mon écriture",system-ui,sans-serif;font-size:1.15em}html[data-ecriture=titres] :is(#main h1,#main h2,#main h3,#sheet h2){font-family:"Mon écriture",system-ui,sans-serif}
 /* À une main (téléphone) : la barre du haut descend au-dessus des onglets. */
 @media (max-width:999px){
-  html[data-une-main] header.top{position:fixed;top:auto;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));padding-top:0;border-bottom:0;border-top:1px solid var(--line);z-index:6;background:var(--card)}
-  html[data-une-main] body{padding-top:env(safe-area-inset-top);padding-bottom:calc(140px + env(safe-area-inset-bottom))}
-  html[data-une-main] :is(#toast,#updbar,#pickbar,#propbar){bottom:calc(134px + env(safe-area-inset-bottom))}
+  html[data-une-main] header.top{position:fixed;top:auto;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom));padding-top:0;border-bottom:0;border-top:1px solid var(--line);z-index:6;background:var(--card)}
+  html[data-une-main] body{padding-top:env(safe-area-inset-top);padding-bottom:calc(144px + env(safe-area-inset-bottom))}
+  html[data-une-main] :is(#toast,#updbar,#pickbar,#propbar){bottom:calc(138px + env(safe-area-inset-bottom))}
   html[data-une-main=gauche] :is(header.top>.wrap,header.top .topicons){flex-direction:row-reverse}
   html[data-une-main=gauche] nav.tabs{direction:rtl}html[data-une-main=gauche] nav.tabs>*{direction:ltr}
   /* Pendant la séance, si c'est demandé : « Terminer », « Passer » et les réglages passent en bas. */
@@ -1011,3 +1011,5 @@ html[data-ecriture] .ecrit{font-family:"Mon écriture",system-ui,sans-serif;font
 }
 .repas-de{margin-top:8px}.repas-de ul{margin:.4em 0 .6em}
 [data-vers-recettes]{color:inherit;text-decoration:none}
+/* Raccourcis de l'accueil : un nombre impair ne laisse pas de trou, le dernier prend toute la ligne. */
+[data-home-block=shortcuts] .grid2>.btn:last-child:nth-child(odd){grid-column:1/-1}
