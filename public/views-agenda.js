@@ -1,4 +1,5 @@
 // Planning et bilan courts, sur les API calendrier/historique et l'outbox existantes.
+import { repasDe } from './ma-journee.js';
 import { h, openSheet, closeSheet, toast, ymd, ask, fmtDay } from './ui.js';
 import { proposable } from './sportprefs.js';
 import { S, accountToken, accountMatches, ACT, SUBMIT, CHG, api, ctx, saveEvent, deleteEvent, addHistory, updateHistory, deleteHistory, getSeance, render, go, putItem } from './state.js';
@@ -37,7 +38,7 @@ export function agendaDayCards(date) {
       ${s && !e.completed && status === 'planned' && date <= today() ? h`<button class="btn sm" data-act="play" data-id="${s.id}" data-event="${e.sourceId}" data-date="${e.on}">▶ Lancer</button>`:''}
       ${!s && status === 'planned' ? h`<button class="btn sm" data-act="agendaGenerate" data-id="${e.id}" data-date="${date}">Préparer une séance</button>`:''}
       <button class="btn sm" data-act="agendaEdit" data-id="${e.id}" data-date="${date}">Modifier / déplacer</button>
-      ${date <= today() && !['missed','cancelled'].includes(status) ? h`<button class="btn sm ghost" data-act="agendaMiss" data-id="${e.id}" data-date="${date}">Pas faite</button>`:''}</div></div></article>`;
+      ${date <= today() && !['missed','cancelled'].includes(status) ? h`<button class="btn sm ghost" data-act="agendaMiss" data-id="${e.id}" data-date="${date}">Pas faite</button>`:''}</div>${repasDe(e)}</div></article>`;
   });
 }
 export function openActivityPlan(date = today(), draft = {}) {

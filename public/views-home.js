@@ -23,6 +23,7 @@ import { adaptDuration, alternatives, replaceExercise, BODY_WORDS } from './gene
 import { addExerciseToSession, findExerciseInSession } from './engine.js';
 import { blocksOf } from './views-library.js';
 import { startPlayer, resumeCard } from './player.js';
+import { vJournee, vMoment, vRepas, repasApres } from './ma-journee.js';
 import { expressCard } from './views-express.js';
 import { findHistory, sessionFromHistory } from './live.js';
 import { streakCard } from './views-motiv.js';
@@ -53,14 +54,16 @@ const doneOnDay = (date) => ctx().history.filter((x) => ymd(new Date(x.startedAt
 
 export function vHome() {
   if (S.sub.home === 'setup') return vSetup();
+  if (S.sub.home === 'jour') return h`${subHead('homeSub', 'dash', 'Accueil', '📅 Ma journée')}<p class="small muted pagehelp">Le sport et la cuisine au même endroit.</p>${vJournee()}`;
+  if (S.sub.home === 'repas') return h`${subHead('homeSub', 'dash', 'Accueil', '🍽 Je mange à telle heure')}<p class="small muted pagehelp">Quelle séance faire avant ? Pratique, ce n’est pas un avis médical.</p>${vRepas()}`;
   const sub = S.sub.home === 'cal' ? 'cal' : 'dash';
   if (sub === 'cal') return h`${subHead('homeSub', 'dash', 'Accueil', '📅 Planning')}<p class="tiny muted pagehelp">Touche un jour pour planifier une séance (avec son heure) ou un événement important. En dessous : ta semaine proposée automatiquement, un objectif daté, tes disponibilités, une pause, l’abonnement agenda.</p>${vCalendar()}`;
-  return vDash();
+  return h`${vMoment()}${vDash()}`;
 }
 /** Après « Enregistrer » : ce que la séance change pour la suite (15 min), sur l'accueil. */
 function loopCard() {
   const loop = S.lastLoop && Date.now() - S.lastLoop.at < 15 * 60000 ? S.lastLoop : null;
-  return loop ? h`<div class="card ok-b"><b>✓ Séance enregistrée</b>${loop.changes.length ? h`<ul class="small">${loop.changes.map((c) => h`<li>${c}</li>`)}</ul>` : h`<p class="small muted">Historique mis à jour.</p>`}<button class="btn sm" data-act="loopClose">OK</button></div>` : '';
+  return loop ? h`<div class="card ok-b"><b>✓ Séance enregistrée</b>${loop.changes.length ? h`<ul class="small">${loop.changes.map((c) => h`<li>${c}</li>`)}</ul>` : h`<p class="small muted">Historique mis à jour.</p>`}${repasApres()}<button class="btn sm" data-act="loopClose">OK</button></div>` : '';
 }
 function simpleHome() {
   const date = ymd(new Date());
@@ -87,7 +90,7 @@ function nextCard(date) {
 /** « Mes raccourcis » : les pages qu'on ouvre le plus, un toucher chacune (4 choix), et « Tout l’accueil » (le reste). */
 function shortcutsCard() {
   const b = (act, ic, t, id = '') => h`<button class="btn" data-act="${act}" ${id ? raw(`data-id="${id}"`) : ''}><span aria-hidden="true">${ic}</span> ${t}</button>`;
-  return h`<section class="card stack"><h3 style="margin:0">Mes raccourcis</h3><div class="grid2">${b('goLib', '📚', 'Mes séances')}${b('topCal', '📅', 'Planning')}${b('goProgressTop', '📈', 'Progrès')}${b('timerOpen', '⏱', 'Chrono')}</div><button class="btn ghost" data-act="homeDetails">Tout l’accueil : conseils, progression, commandes</button></section>`;
+  return h`<section class="card stack"><h3 style="margin:0">Mes raccourcis</h3><div class="grid2">${b('goLib', '📚', 'Mes séances')}${b('topCal', '📅', 'Planning')}${b('topJour', '🕒', 'Ma journée')}${b('goProgressTop', '📈', 'Progrès')}${b('timerOpen', '⏱', 'Chrono')}</div><button class="btn ghost" data-act="homeDetails">Tout l’accueil : conseils, progression, commandes</button></section>`;
 }
 ACT.homeSimple = () => { S.homeDetails = false; render(); };
 ACT.homeDetails = () => { S.homeDetails = true; render(); };
@@ -172,6 +175,7 @@ ACT.npGo = () => {
 ACT.impactHide = () => { S.impactHidden = ctx().history[0]?.id || ''; render(); };
 ACT.goLib = () => go('library', 'seances');
 ACT.goCarnet = () => go('profile', 'climbing');
+ACT.topJour = () => go('home', 'jour');
 ACT.topCal = () => go('home', 'cal');
 ACT.goProgressTop = () => go('progress', 'summary');
 // Programme, calendrier et rappels : une seule page « Planning ».

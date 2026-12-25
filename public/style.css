@@ -921,7 +921,7 @@ html[data-help=none] .help-bubble,html[data-help=none] .help-bubble-text{display
 
 /* Plan sur téléphone : la fiche choisie reste visible en bas de l'écran pendant qu'on parcourt la liste (comme dans le Livre de recettes).
    Collante dans sa zone : elle ne recouvre jamais les boutons du haut (Annuler, Zoom, Copier…). */
-@media (max-width:899px){.plan.has-sel :is(.plan-row,.plan-enter,.plan-node,.plan-rub>summary){scroll-margin-block:130px calc(42vh + 80px)}/* jamais caché sous la barre du haut ni sous la fiche */
+@media (max-width:999px){.plan.has-sel :is(.plan-row,.plan-enter,.plan-node,.plan-rub>summary){scroll-margin-block:130px calc(42vh + 80px)}/* jamais caché sous la barre du haut ni sous la fiche */
  .plan.has-sel .plan-panel{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));max-height:42vh;overflow:auto;background:var(--card);border-top:2px solid var(--accent);padding:12px 14px;z-index:5;box-shadow:0 -6px 18px rgba(0,0,0,.35)}}
 [data-edit-quick] .grow{flex:1;min-width:0}
 
@@ -972,3 +972,22 @@ body.eltpick #main{padding-top:80px}body.eltpick #main [data-block],body.eltpick
 .set-account-name .tag{display:inline-block;width:auto;vertical-align:middle}
 /* Pas de « ? » ni de mot tout seul sur la dernière ligne. */
 h1,h2,h3,.btn,.chip{text-wrap:balance}p,small,li,.small,.tiny{text-wrap:pretty}
+/* ═════════ « À ma façon » (25/12/2026) : ce que chacun règle pour soi. Sans choix, aucune de ces règles ne s'applique. ═════════ */
+/* La même teinte pour toutes mes photos : à l'affichage seulement. */
+html[data-teinte] :is(.mthumb,.proj-thumb img,.photo-wrap img,.pthumb img,.pcompare img){filter:var(--teinte)}
+/* Mon écriture : les notes, et les titres si c'est demandé. Un signe absent de ma feuille garde l'écriture du site. */
+html[data-ecriture] .ecrit{font-family:"Mon écriture",system-ui,sans-serif;font-size:1.15em}html[data-ecriture=titres] :is(#main h1,#main h2,#main h3,#sheet h2){font-family:"Mon écriture",system-ui,sans-serif}
+/* À une main (téléphone) : la barre du haut descend au-dessus des onglets. */
+@media (max-width:999px){
+  html[data-une-main] header.top{position:fixed;top:auto;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));padding-top:0;border-bottom:0;border-top:1px solid var(--line);z-index:6;background:var(--card)}
+  html[data-une-main] body{padding-top:env(safe-area-inset-top);padding-bottom:calc(140px + env(safe-area-inset-bottom))}
+  html[data-une-main] :is(#toast,#updbar,#pickbar,#propbar){bottom:calc(134px + env(safe-area-inset-bottom))}
+  html[data-une-main=gauche] :is(header.top>.wrap,header.top .topicons){flex-direction:row-reverse}
+  html[data-une-main=gauche] nav.tabs{direction:rtl}html[data-une-main=gauche] nav.tabs>*{direction:ltr}
+  /* Pendant la séance, si c'est demandé : « Terminer », « Passer » et les réglages passent en bas. */
+  html[data-main-encours] #player .pl:has(>.pnext)>.row.between:first-child{order:9;position:sticky;bottom:0;margin:0 -16px;padding:8px 16px calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);z-index:3}
+  html[data-main-encours] #player .pl:has(>.pnext)>.ptools{order:7}html[data-main-encours] #player .pl>.pnext{order:8;position:static;box-shadow:none}
+  html[data-une-main=gauche][data-main-encours] #player .pl>.row{flex-direction:row-reverse}
+}
+.repas-de{margin-top:8px}.repas-de ul{margin:.4em 0 .6em}
+[data-vers-recettes]{color:inherit;text-decoration:none}

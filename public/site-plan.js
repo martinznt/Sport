@@ -62,6 +62,11 @@ export const BASE_PLAN = {
   ],
 };
 
+// Pages du 25/12/2026, ajoutées à la fin pour que les numéros d'avant ne changent jamais.
+BASE_PLAN.rubriques[0].pages.push(page(P(), 'Ma journée', '#/home/jour', 'ma-journee.js'), page(P(), 'Je mange à telle heure', '#/home/repas', 'ma-journee.js'));
+BASE_PLAN.rubriques[2].pages.push(page(P(), 'Mon année en affiche', '#/progress/annee', 'ma-journee.js'));
+BASE_PLAN.rubriques[4].pages.push(page(P(), 'À ma façon', '#/settings/dMien', 'ma-facon.js'));
+
 /* ---------- Couche de propositions ---------- */
 export const OVERLAY_LIMITS = { added: 200, title: 80, note: 600, pos: 600, titles: 300, journal: 60, copies: 5, copyLabel: 60, bytes: 150000 };
 export const emptyOverlay = () => ({ v: 1, added: [], moved: {}, etat: {}, notes: {}, pos: {}, titres: {}, journal: [], copies: [] });

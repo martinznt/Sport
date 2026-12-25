@@ -8,7 +8,7 @@
 const norm = (s) => String(s || '').toLocaleLowerCase('fr-FR').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’`]/g, "'").replace(/\s+/g, ' ').trim();
 /** Suggestions du coach : routes existantes et commandes relues par le parseur, jamais exécutées automatiquement. */
 export const COACH_ROUTES = {
-  'home/dash': 'Accueil', 'home/cal': 'Calendrier', 'library/home': 'Séances', 'library/seances': 'Mes séances', 'library/catalog': 'Séances prêtes',
+  'home/dash': 'Accueil', 'home/cal': 'Calendrier', 'home/jour': 'Ma journée', 'home/repas': 'Je mange à telle heure', 'progress/annee': 'Mon année', 'library/home': 'Séances', 'library/seances': 'Mes séances', 'library/catalog': 'Séances prêtes',
   'profile/home': 'Profil', 'profile/goals': 'Mes objectifs', 'profile/equipment': 'Mes lieux et matériel', 'profile/memory': 'Mémoire d’entraînement',
   'progress/summary': 'Progrès', 'progress/journal': 'Journal', 'settings/main': 'Paramètres', 'settings/display': 'Affichage', 'settings/notifs': 'Notifications', 'settings/help': 'Aide',
 };
