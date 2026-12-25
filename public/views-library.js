@@ -4,6 +4,7 @@ import { bothUnits } from './units.js';
 /** 8.47.0 (C-32) : consignes écrites en kg avec l'équivalent en lb si « Livres et miles ». */
 const U2 = (t) => bothUnits(t, S.settings);
 import { tip } from './tips.js';
+import { goalSentence } from './goalsense.js';
 import { checkCard, fuelCard } from './views-check.js';
 import { visibleEx, exHidden } from './sportprefs.js';
 import { registerPaths } from './pathlinks.js';
@@ -17,7 +18,7 @@ import { h, raw, esc, $, goHint, toast, openSheet, closeSheet, ask, seg, chip, m
 import { linkSheet } from './share.js';
 import './duo.js';
 import './views-ai.js';
-import { S, ACT, SUBMIT, CHG, INPUT, ctx, go, render, getSeance, saveSeance, deleteSeance, keepInTrash, api, itemsOf, item, putItem, queue, newId, syncSoon, ls, own } from './state.js';
+import { S, ACT, SUBMIT, CHG, INPUT, ctx, saveSettings, go, render, getSeance, saveSeance, deleteSeance, keepInTrash, api, itemsOf, item, putItem, queue, newId, syncSoon, ls, own } from './state.js';
 import { cleanParts } from './format.js';
 import { vClimbPlan, savedDraft } from './views-climbplan.js';
 import { setReturn } from './nav.js';
@@ -154,10 +155,19 @@ function seanceCard(s) {
 }
 const groupName = (by, k) => (by === 'place' ? placeName(k) : by === 'sport' ? (k === 'none' ? '🏷 Sans sport' : sportName(k)) : k === 'none' ? '🗂 Sans catégorie' : catName(k));
 /** « C'est quoi ? · À quoi ça sert ? · Pourquoi ? » d'une séance, en trois lignes courtes. */
+/** S11 : la phrase « pour ton objectif », avec sa source (ou « pratique de terrain ») et un bouton pour la masquer. */
+function goalRow(s, row) {
+  if (S.settings.goalLine === false) return '';
+  let g = null; try { g = goalSentence(s, ctx()); } catch { g = null; }
+  if (!g) return '';
+  return row('🏁', 'Pour mon objectif', h`<span class="goalline">${g.text}</span>${g.ids.length ? sourcesLine(g.ids, { claim: 'Règles appliquées aux exercices de cette séance' }) : h`<span class="tiny muted"> Pratique de terrain, non prouvé : à vérifier.</span>`}`,
+    h`<button type="button" class="btn sm" data-act="goalLineOff" aria-label="Masquer cette phrase">Masquer</button>`);
+}
+ACT.goalLineOff = () => { S.settings.goalLine = false; saveSettings(); toast('Phrase masquée. Tu peux la remettre dans Réglages › Pendant la séance.'); render(); };
 export function sessionBrief(s, { edit = false, minutes = 0 } = {}) {
   const why = sessionWhy(s, (id) => INTENTIONS[id]?.label || id), use = sessionUse(s);
   const row = (ic, q, t, extra = '') => h`<div class="w3"><span class="w3i">${ic}</span><div class="grow"><b>${q}</b><p>${t}</p></div>${extra}</div>`;
-  return h`<div class="card brief">${row('🧐', 'C’est quoi ?', sessionWhat(s, (id) => sportName(id).replace(/^\S+\s/, ''), minutes))}${use ? row('🎯', 'À quoi ça sert ?', use) : ''}
+  return h`<div class="card brief">${row('🧐', 'C’est quoi ?', sessionWhat(s, (id) => sportName(id).replace(/^\S+\s/, ''), minutes))}${use ? row('🎯', 'À quoi ça sert ?', use) : ''}${goalRow(s, row)}
     ${why.text || edit ? row('💡', why.mine ? 'Mon pourquoi' : 'Pourquoi ?', why.text || h`<span class="muted">Écris pourquoi tu fais cette séance : ça aide à rester motivé.</span>`, edit ? h`<button class="btn sm ic" data-act="sWhy" aria-label="Écrire mon pourquoi">✎</button>` : '') : ''}</div>`;
 }
 /** Les trois questions pour un exercice (dans une séance, « Pourquoi ici ? » en plus). */
