@@ -380,6 +380,9 @@ export const NEWS = [
     ['settings','dColors','[data-choice-group=vibe]','🗺️ Carnet de montagne','Des titres de carnet et une carte en fond. Tu préfères un fond uni ? Choisis « Sobre » ici.'],
     ['library','seances','','▶️ Une séance en un geste','« Lancer » est en premier, sur toute la largeur. « Ouvrir », « Planifier », « Adapter » et « À plusieurs » sont rangés dessous.'],
   ] },
+  { v:'8.72.0', pour: 'admin', date:'2026-12-25', title:'Ranger une page dans un autre menu', why:'Dans le Plan du site, une page peut vraiment changer de menu : d’abord en essai pour toi seul, puis pour tous, et tu peux annuler.', steps:[
+    ['settings','main','[data-act=siteEnter]','🔀 Ranger dans un autre menu','Administrateur : dans « Plan du site », ouvre une page (par exemple Objectifs) puis « Ranger dans un autre menu ». L’ancienne adresse marche toujours.'],
+  ] },
 ];
 
 // Ordre croissant des versions : « la plus récente » et « la dernière version » en dépendent.

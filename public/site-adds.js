@@ -30,6 +30,14 @@ const NEVER = [/^btn:(tab|closeSheet|logout|login|auth\w*|site\w*|edit\w*|textMo
 /** Clé d'un élément (« bloc:home.hero », « btn:setSub:display ») : reconnue, et réservable ou non. */
 export const knownKey = (k) => typeof k === 'string' && (BLOC.test(k) || BTN.test(k));
 export const canRestrict = (k) => knownKey(k) && !NEVER.some((re) => re.test(k)) && (!BTN.test(k) || !(BTN.exec(k)[1] in PAGE_ACTS) || !!BTN.exec(k)[2]);
+/** Pages qui ont une ligne dans le menu de leur onglet : « #/profile/bilan » → « btn:profSub:bilan ». */
+const ROW_ACT = { library: 'libSub', progress: 'progSub', profile: 'profSub', settings: 'setSub' };
+export function rowKeyOfRoute(route) {
+  const m = /^#\/(library|progress|profile|settings)\/([\w-]{1,40})$/.exec(route || ''); if (!m) return '';
+  const k = keyOfButton(ROW_ACT[m[1]], m[2]); return k && canRestrict(k) ? k : '';
+}
+/** Menus où l'on peut ranger une page : l'accueil de chaque onglet (adresse où le bouton est posé). */
+export const RANGER_MENUS = [['#/progress/summary', 'Progrès'], ['#/profile/home', 'Profil'], ['#/library/home', 'Séances']];
 /** Sélecteur d'un bouton, fabriqué ici : la clé est déjà contrôlée. */
 export function selectorOf(k) { const m = BTN.exec(k); return m ? `[data-act="${m[1]}"]${m[2] ? `[data-id="${m[2]}"]` : ''}` : ''; }
 /** Clé du bouton touché. */
@@ -39,6 +47,7 @@ export function cleanButton(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const b = { id: /^b-[a-z0-9]{4,16}$/.test(raw.id || '') ? raw.id : '', label: text(raw.label, ADD_LIMITS.label), note: text(raw.note, ADD_LIMITS.note), icon: ADD_ICONS.includes(raw.icon) ? raw.icon : '⭐', do: cleanAction(raw.do), to: cleanAction(raw.do) ? '' : cleanTarget(raw.to), page: PAGE.test(raw.page || '') ? raw.page : '', where: ['haut', 'bas', 'apres'].includes(raw.where) ? raw.where : 'bas', after: '', ...cleanWho(raw) };
   if (b.where === 'apres') { if (knownKey(raw.after)) b.after = raw.after; else b.where = 'bas'; }
+  if (PAGE.test(raw.from || '')) b.from = raw.from; // rangé depuis cette page (« Ranger dans un autre menu »)
   return b.id && b.label.length > 1 && (b.to || b.do) && b.page ? b : null;
 }
 export function cleanAdds(raw) {
@@ -67,6 +76,22 @@ export function changeAdds(prev, op, newId = '') {
     const b = cleanButton({ ...op.button, id }); if (!b) return fail('Ce bouton ne peut pas être posé ici.');
     const buttons = [...cur.buttons]; if (at < 0) buttons.push(b); else buttons[at] = b;
     return { adds: { ...cur, buttons }, id };
+  }
+  if (op?.op === 'ranger') {
+    // Ranger une page dans un autre menu : un lien est posé dans le menu choisi (l'ancienne adresse marche toujours) ;
+    // « essai » = visible de l'administrateur seul ; « tous » = tout le monde, et la ligne d'origine ne reste que pour l'administrateur ; « annuler » remet tout.
+    const route = op.route, dest = op.dest, key = rowKeyOfRoute(route), at = cur.buttons.findIndex((b) => b.from === route);
+    if (!key) return fail('Cette page ne peut pas être rangée ailleurs.');
+    if (op.mode === 'annuler') { const see = { ...cur.see }; delete see[key]; return { adds: { ...cur, buttons: cur.buttons.filter((b) => b.from !== route), see } }; }
+    if (!['essai', 'tous'].includes(op.mode)) return fail('Choix inconnu.');
+    if (!RANGER_MENUS.some(([k]) => k === dest)) return fail('Choisis un menu : Progrès, Profil ou Séances.');
+    if (route.split('/')[1] === dest.split('/')[1]) return fail('Cette page est déjà dans ce menu.');
+    const label = text(op.label, 60); if (label.length < 2) return fail('Cette page n’a pas de nom.');
+    if (at < 0 && cur.buttons.length >= ADD_LIMITS.buttons) return fail(`${ADD_LIMITS.buttons} boutons ajoutés au plus : retire d’abord un ancien.`);
+    const b = cleanButton({ id: at < 0 ? newId : cur.buttons[at].id, label, to: route, from: route, page: dest, where: 'bas', icon: '🔗', note: op.mode === 'essai' ? 'Rangé ici (essai)' : '', level: op.mode === 'tous' ? 'tous' : 'admin' }); if (!b) return fail('Ce rangement ne peut pas être fait.');
+    const buttons = [...cur.buttons]; if (at < 0) buttons.push(b); else buttons[at] = b;
+    const see = { ...cur.see }; if (op.mode === 'tous') { if (!see[key] && Object.keys(see).length >= ADD_LIMITS.see) return fail('Trop d’éléments réservés : remets-en un pour tout le monde.'); see[key] = { level: 'admin', name: label }; } else delete see[key];
+    return { adds: { ...cur, buttons, see }, id: b.id };
   }
   if (op?.op === 'retirer') return { adds: { ...cur, buttons: cur.buttons.filter((b) => b.id !== op.id) } };
   if (op?.op === 'voir') {
