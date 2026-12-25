@@ -44,7 +44,7 @@ function progressGroups() {
   // « Me motiver » (5 lignes) se déplie à la demande : simple d'abord.
   const groups = [['Mon suivi', [st.baOpen, st.photosOpen]], ['Me motiver', [sub('annee'), st.seasonOpen, st.letterOpen, st.yearOpen, st.reportOpen]]];
   return groups.map(([t, rows]) => t === 'Me motiver'
-    ? h`<details class="how" data-progress-group="${t}" data-choice-group="${t}"><summary>🌟 ${t} : saison, lettre, année, rapport</summary>${menuList(rows)}</details>`
+    ? h`<details class="how" data-progress-group="${t}" data-choice-group="${t}"><summary style="min-height:44px;display:flex;align-items:center">🌟 ${t} : saison, lettre, année, rapport</summary>${menuList(rows)}</details>`
     : h`<div data-progress-group="${t}" data-choice-group="${t}"><span class="kicker">${t}</span>${menuList(rows)}</div>`);
 }
 /** Ancienne adresse « progress/… » : on va à la page de Profil qui la remplace (avec le même repère). */

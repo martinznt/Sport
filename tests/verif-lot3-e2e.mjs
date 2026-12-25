@@ -26,9 +26,10 @@ const rows = (page) => page.locator('main .setrow b, main .tile b').allInnerText
 
 try {
   const { ctx, page, errors } = await open('LotTrois');
-  await step('C-10, C-23 : « Records et mesures » est dans Profil › Mon entraînement (S23) ; l’ancienne adresse de Progrès y mène', async () => {
-    await goTo(page, '#/progress/summary', '#/profile/training'); assert.ok((await rows(page)).some((x) => /Records et mesures/.test(x)), 'entrée dans Mon entraînement');
-    await page.click('main [data-act=progSub][data-id=records]'); await page.waitForFunction(() => location.hash === '#/profile/perfs'); await page.waitForTimeout(250);
+  await step('C-10, C-23 : « Records et mesures » est dans le menu de Profil (S23) ; l’ancienne adresse de Progrès y mène', async () => {
+    await goTo(page, '#/progress/summary', '#/profile/training');
+    await goTo(page, '#/profile/home', '#/profile/home'); assert.ok((await rows(page)).some((x) => /Records et mesures/.test(x)), 'entrée dans le menu de Profil (plus de doublon dans Mon entraînement)');
+    await page.click('main [data-act=profSub][data-id=perfs]'); await page.waitForFunction(() => location.hash === '#/profile/perfs'); await page.waitForTimeout(250);
     assert.match(await page.locator('main h1').innerText(), /Records et mesures/);
     await goTo(page, '#/progress/records', '#/profile/perfs');
     assert.equal(await page.locator('nav.tabs [data-id=progress]').count(), 0, 'plus d’onglet Progrès');
