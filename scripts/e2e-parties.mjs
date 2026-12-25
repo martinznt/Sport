@@ -6,8 +6,14 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 export function liste(pkg) { const l = [...String(pkg.scripts['test:e2e']).matchAll(/tests\/[\w-]+\.mjs/g)].map((m) => m[0]); return [...new Set(l)]; }
-/** Une partie sur n : un fichier sur n, pour que les longs parcours se répartissent. */
-export const partie = (l, i, n) => l.filter((_, k) => k % n === i - 1);
+/** Durées relevées sur GitHub le 25/12 (secondes) ; les autres parcours durent quelques secondes. Sert seulement à équilibrer les parties. */
+const LONGS = { 'tests/e2e.mjs': 293, 'tests/creation-ui-essais-e2e.mjs': 248, 'tests/update-activation-e2e.mjs': 89 };
+/** Une partie sur n : du plus long au plus court, chaque parcours va dans la partie la moins chargée. */
+export function partie(l, i, n) {
+  const parts = Array.from({ length: n }, () => ({ s: 0, f: [] })), duree = (f) => LONGS[f] || 7;
+  for (const f of [...l].sort((a, b) => duree(b) - duree(a))) { const p = parts.reduce((m, x) => (x.s < m.s ? x : m)); p.f.push(f); p.s += duree(f); }
+  return parts[i - 1].f;
+}
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const m = /^(\d+)\/(\d+)$/.exec(process.argv[2] || '1/1'); if (!m || +m[1] < 1 || +m[1] > +m[2]) { console.error('Partie attendue : 1/4, 2/4…'); process.exit(2); }
