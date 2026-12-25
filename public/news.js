@@ -363,6 +363,9 @@ export const NEWS = [
   { v:'8.67.1', pour: 'admin', date:'2026-12-25', title:'Voir les tests en cours, choisir plusieurs versions d’une idée', why:'Un lien par test en cours là où tu mets le site à jour, et un questionnaire d’idées plus clair. La recherche a un nom pour les lecteurs d’écran, et la fenêtre « Mots du sport » se ferme quand tu changes de page.', steps:[
     ['','','','🚀 Tests en cours','Dans l’administration, page « Mises en ligne » : chaque test a son lien et son résultat.'],
   ] },
+  { v:'8.69.0', pour: 'admin', date:'2026-12-25', title:'Modifier le site : réglages, textes et schémas', why:'Tu peux poser sur une page autre chose qu’un bouton, et choisir pour qui : tout le monde, des rôles, des personnes.', steps:[
+    ['settings','main','[data-act=siteEnter]','✏️ Réglage, texte, schéma','Administrateur : dans « Modifier le site », ajoute un réglage, un texte ou un schéma sur la page, pour les personnes que tu nommes.'],
+  ] },
   { v:'8.70.0', pour: 'tous', date:'2026-12-25', title:'À ma façon, et le sport avec la cuisine', why:'Le site prend ta main : tes dessins, ton écriture, tes photos. Et ta journée montre le sport et la cuisine ensemble.', steps:[
     ['settings','dMien','#main h1','✏️ À ma façon','Redessine les petits dessins au doigt, écris avec ton écriture, cadre tes photos, mets les boutons sous ton pouce. Tout se remet comme avant quand tu veux.'],
     ['home','jour','#main h1','🕒 Ma journée','Tes séances et ta cuisine du jour ensemble. L’app te prévient si deux choses se chevauchent.'],
