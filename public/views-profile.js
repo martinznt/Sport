@@ -46,14 +46,16 @@ import { vMine, mine, addField, onChoice, insertCheckChip } from './views-choice
 import { isMine } from './choices.js';
 import { AVOID_ZONES } from './intentions.js';
 import { vRoutines } from './views-routines.js';
+import { progressPage } from './views-progress.js';
 import { PHYSIQUE, PHYSIQUE_SOURCES, physiqueGroups, physiqueMeasures, physiqueTrack, weeklySets, SETS_RANGE } from './physique.js';
 
-const SUBS = [['phases', 'Mes phases'], ['memory', 'Mémoire d’entraînement'], ['bilan', 'Mon bilan physique'], ['analyse', 'Mon analyse'], ['body', 'Mon corps'], ['bMeasures', 'Mes mesures'], ['bForm', 'Ma forme'], ['bChange', 'Ce que je veux changer'], ['bPrefs', 'Mes préférences'], ['bPain', 'Douleurs à ménager'], ['understand', 'Pourquoi ces conseils'], ['map', 'Mes capacités'], ['activities', 'Sports'], ['perfs', 'Mesures'], ['climbing', 'Carnet'], ['goals', 'Objectifs'], ['equipment', 'Matériel'], ['prefs', 'Préférences'], ['public', 'Partage'], ['mine', 'Mes ajouts']];
+const SUBS = [['phases', 'Mes phases'], ['memory', 'Mémoire d’entraînement'], ['bilan', 'Mon bilan physique'], ['analyse', 'Mon analyse'], ['body', 'Mon corps'], ['bMeasures', 'Mes mesures'], ['bForm', 'Ma forme'], ['bChange', 'Ce que je veux changer'], ['bPrefs', 'Mes préférences'], ['bPain', 'Douleurs à ménager'], ['understand', 'Pourquoi ces conseils'], ['map', 'Mes capacités'], ['activities', 'Sports'], ['perfs', 'Mesures'], ['climbing', 'Carnet'], ['goals', 'Objectifs'], ['equipment', 'Matériel'], ['prefs', 'Préférences'], ['public', 'Partage'], ['mine', 'Mes ajouts'], ['training', 'Mon entraînement'], ['journal', 'Journal'], ['history', 'Séance'], ['analyses', 'Tendances'], ['lab', 'Lab'], ['annee', 'Mon année']];
 const TILES = { bilan: ['🩺', 'Mon bilan physique', 'ce que l’app sait de ta condition, tests à faire'], analyse: ['🔎', 'Mon analyse', 'capacités, tendances, pourquoi ces conseils'], body: ['🫀', 'Mon corps et mes préférences', 'âge, forme, aime / évite, zones à ménager'], understand: ['🔎', 'Pourquoi ces conseils', 'ce que l’app sait de toi'], map: ['🗺️', 'Mes capacités', 'forces et points à travailler'], activities: ['🏅', 'Mes sports', 'et catégories'], perfs: ['🏆', 'Records et mesures', 'records, tests, maxima'],
-  climbing: ['🧗', 'Carnet', 'blocs, voies, pyramide'], goals: ['🎯', 'Objectifs', 'figures, projets d’escalade'], phases: ['🧩', 'Mes phases', 'échauffement, spray wall, no foot… proposées quand tu crées une séance'], equipment: ['📍', 'Mes lieux', 'salles, falaises, matériel, ce que tu y as fait'], prefs: ['❤️', 'Préférences', 'aime / évite'], public: ['🌍', 'Mon profil public', 'ce que je montre aux autres'], mine: ['✍️', 'Mes ajouts', 'mes propres choix dans les listes'] };
-registerPaths('Profil', 'profile', Object.entries(TILES).filter(([id]) => id !== 'prefs').map(([id, [, label]]) => [label, id]));
+  climbing: ['🧗', 'Carnet', 'blocs, voies, pyramide'], goals: ['🎯', 'Objectifs', 'figures, projets d’escalade'], phases: ['🧩', 'Mes phases', 'échauffement, spray wall, no foot… proposées quand tu crées une séance'], equipment: ['📍', 'Mes lieux', 'salles, falaises, matériel, ce que tu y as fait'], prefs: ['❤️', 'Préférences', 'aime / évite'], public: ['🌍', 'Mon profil public', 'ce que je montre aux autres'], mine: ['✍️', 'Mes ajouts', 'mes propres choix dans les listes'], training: ['🏋️', 'Mon entraînement', 'régularité, volume, bilans, ce qui progresse'], journal: ['📝', 'Journal', 'séances, blocs et voies, mesures, notes'] };
+registerPaths('Profil', 'profile', [...Object.entries(TILES).filter(([id]) => id !== 'prefs').map(([id, [, label]]) => [label, id]), ['Mon année', 'annee'], ['Tendances et diagnostics', 'analyses']]);
+registerPaths('Profil et progrès', 'profile', [...Object.entries(TILES).filter(([id]) => id !== 'prefs').map(([id, [, label]]) => [label, id]), ['Mon année', 'annee'], ['Tendances et diagnostics', 'analyses'], ['Mon entraînement', 'training']]);
 /** Tuiles rangées par thème : qui je suis, ce que je fais, pourquoi l'app conseille ça. */
-const GROUPS = [['Moi', ['body', 'activities', 'goals', 'equipment', 'mine']], ['Mes résultats', ['climbing']], ['Comprendre mes conseils', []], ['Partager', ['public']]];
+const GROUPS = [['Moi', ['goals', 'body', 'bilan', 'activities', 'equipment']], ['Mes résultats', ['climbing', 'perfs', 'training', 'journal']], ['Comprendre mes conseils', ['analyse']], ['Partager', ['public', 'mine']]];
 export function vProfile() {
   const sub = SUBS.some(([k]) => k === S.sub.profile) ? S.sub.profile : 'home';
   if (sub === 'home') return h`${vHub()}<section class="card"><h3>🧠 Ce que l’app a compris</h3><p class="small muted">Tes habitudes, leur origine et tes corrections.</p><button class="btn" data-act="profSub" data-id="memory">Ma mémoire d’entraînement</button></section>`;
@@ -65,7 +67,9 @@ export function vProfile() {
   if (part) return h`${subHead('profSub', 'body', 'Mon corps', `${part[1]} ${part[2]}`)}${BODY_VIEWS[sub]()}`;
   // Lot 3 de la vérification (17/12, rangement validé par Martin) : records, bilan et analyse sont dans Progrès,
   // « Mes phases » dans Séances. Les anciennes adresses y mènent.
-  const moved = { perfs: ['progress', 'records'], bilan: ['progress', 'bilan'], analyse: ['progress', 'analyse'], map: ['progress', 'map'], understand: ['progress', 'understand'], phases: ['library', 'phases'] };
+  const moved = { phases: ['library', 'phases'] };
+  // S23 (25/12, Martin) : plus d'onglet Progrès. Ses pages sont ici ; chaque rubrique garde sa progression avec elle.
+  if (['training', 'journal', 'history', 'analyses', 'lab', 'annee', 'perfs', 'bilan', 'analyse', 'map', 'understand'].includes(sub)) return progressPage(sub);
   if (moved[sub]) { S.sub.profile = 'home'; setTimeout(() => go(...moved[sub]), 0); return ''; }
   const views = { body: vBodyHub, activities: vActivities, climbing: () => vCarnet(), goals: vGoals, equipment: vEquipment, prefs: vPrefs, public: vPublic, mine: vMine };
   const [ic, title] = TILES[sub];
@@ -83,7 +87,7 @@ function completeCard(c, acts, goals, climbing) {
     [!acts.length, '🏅', 'Tes sports', 'profile/activities'],
     [!c.envs.length, '📍', 'Ton lieu (salle, falaise, maison…)', 'profile/equipment'],
     [c.envs.length && !c.envs.some((e) => e.equipment?.length), '🧰', 'Le matériel de ton lieu', 'profile/equipment'],
-    [climbing && !c.perfs.some((p) => ['max_bloc', 'max_voie'].includes(p.metricId) && !p.unknown), '📏', 'Ton niveau max en escalade', 'progress/records'],
+    [climbing && !c.perfs.some((p) => ['max_bloc', 'max_voie'].includes(p.metricId) && !p.unknown), '📏', 'Ton niveau max en escalade', 'profile/perfs'],
     [!goals.length && !envies.length, '🎯', 'Un objectif', 'profile/goals'],
     [!item('config', 'body')?.age && !item('config', 'body')?.weight, '🫀', 'Ton corps (âge, forme)', 'profile/bMeasures'],
   ], left = items.filter((x) => x[0]), done = items.length - left.length;
@@ -92,9 +96,12 @@ function completeCard(c, acts, goals, climbing) {
     <div class="setmenu">${left.map(([, ic, t, to]) => h`<button class="setrow" data-act="allGo" data-to="${to}"><span class="sic">${ic}</span><span class="grow"><b>${t}</b></span><span class="chev">›</span></button>`)}</div></section>`;
 }
 function vHub() {
-  if (!advancedUI() && !S.lay && !savedLayouts().profile) { const c = ctx(), climber = Object.keys(c.activities).some((a) => a.startsWith('climbing')), carnet = ['profSub','climbing','🧗','Carnet','Blocs, voies et projets d’escalade']; return h`<h1>Profil</h1>${Object.keys(c.activities).length ? h`<p class="small muted">${Object.values(c.activities).map((a) => a.label).join(' · ')}</p>` : ''}
-    <span class="kicker">Mon entraînement</span>${menuList([['profSub','activities','🏅','Mes sports','Les sports que je fais, mon niveau'],['profSub','goals','🎯','Objectifs','Ce que je veux réussir, avec une date'],['profSub','equipment','📍','Mes lieux','Salles, falaises, maison et leur matériel'],...(climber ? [carnet] : [])])}
-    <span class="kicker">Mon corps</span>${menuList([['profSub','body','❤️','Mon corps et mes préférences','Poids, âge, forme, aime / évite, zones à ménager']])}
+  if (!advancedUI() && !S.lay && !savedLayouts().profile) { const c = ctx(), climber = Object.keys(c.activities).some((a) => a.startsWith('climbing')); return h`<h1>Profil</h1>${Object.keys(c.activities).length ? h`<p class="small muted">${Object.values(c.activities).map((a) => a.label).join(' · ')}</p>` : ''}
+    <p class="tiny muted pagehelp">Chaque sujet a sa page, avec sa progression dedans.</p>
+    <span class="kicker">Mes objectifs et mon entraînement</span>${menuList([['profSub','goals','🎯','Objectifs et progression','Ce que je veux réussir, où j’en suis'],['profSub','training','🏋️','Mon entraînement','Régularité, volume, bilans, ce qui progresse'],['profSub','journal','📝','Journal','Séances, blocs et voies, notes']])}
+    <span class="kicker">Mon corps</span>${menuList([['profSub','body','❤️','Mon corps et mes préférences','Poids, âge, forme, mesures et courbes, zones à ménager'],['profSub','bilan','🩺','Mon bilan physique','Mes repères et les tests guidés']])}
+    <span class="kicker">Mes sports</span>${menuList([['profSub','activities','🏅','Mes sports','Les sports que je fais, mon niveau'],...(climber ? [['profSub','climbing','🧗','Carnet d’escalade','Blocs, voies, projets, pyramide']] : []),['profSub','perfs','🏆','Records et mesures','Mes records, mes tests'],['profSub','equipment','📍','Mes lieux','Salles, falaises, maison et leur matériel']])}
+    <span class="kicker">Comprendre mes conseils</span>${menuList([['profSub','analyse','🔎','Mon analyse','Capacités, tendances, pourquoi ces conseils']])}
     <span class="kicker">Mon partage et mes ajouts</span>${menuList([['profSub','public','🌍','Mon profil public','Je choisis ce que je montre aux autres'],['profSub','mine','✍️','Mes ajouts','Mes propres choix ajoutés aux listes']])}`; }
   const c = ctx(), acts = Object.values(c.activities), st = profileCapacities(c), sw = strengthsWeaknesses(st), goals = activeGoals(c);
   const known = st.filter((x) => x.level != null).length;
@@ -126,8 +133,8 @@ const statusTag = (s) => tag(STATUS_WORD[s.status], s.status === 'fort' ? 'ok' :
 /* ═════════ Comprendre mon profil ═════════ */
 /** Mon analyse : tout ce que l'app comprend de toi, au même endroit. */
 function vAnalyseHub() {
-  return menuList([['profSub', 'map', '🗺️', 'Mes capacités', 'Forces et points à travailler, muscles travaillés'], ['allGo', '', '🔍', 'Tendances et diagnostics', 'Peu travaillé, objectifs délaissés, pourquoi je stagne', 'progress/analyses'],
-    ['profSub', 'understand', '🔎', 'Pourquoi ces conseils', 'Ce que l’app sait de toi, et ce qui manque'], ['allGo', '', '🧪', 'Lab', 'Tester une idée sur quelques semaines', 'progress/lab']]);
+  return menuList([['profSub', 'map', '🗺️', 'Mes capacités', 'Forces et points à travailler, muscles travaillés'], ['allGo', '', '🔍', 'Tendances et diagnostics', 'Peu travaillé, objectifs délaissés, pourquoi je stagne', 'profile/analyses'],
+    ['profSub', 'understand', '🔎', 'Pourquoi ces conseils', 'Ce que l’app sait de toi, et ce qui manque'], ['allGo', '', '🧪', 'Lab', 'Tester une idée sur quelques semaines', 'profile/lab']]);
 }
 function vUnderstand() {
   const u = understandProfile(ctx());
@@ -135,7 +142,7 @@ function vUnderstand() {
   const list = (items) => h`<ul class="clean">${items.slice(0, 12).map((x) => h`<li>${x}</li>`)}</ul>${items.length > 12 ? h`<p class="tiny muted">… et ${items.length - 12} autre(s)</p>` : ''}`;
   const todo = testReminders(ctx()).slice(0, 3);
   return h`<div class="statgrid">${stats.map(([ic, l, items, cls]) => h`<button class="stat2 ${cls}" data-act="uOpen" data-id="${l}"><b>${items.length}</b><span>${ic} ${l}</span></button>`)}</div>
-    ${todo.length ? menuList([['allGo', '', '📏', `${todo.length} mesure${todo.length > 1 ? 's' : ''} à faire pour mieux te connaître`, 'Dans Records et mesures', 'progress/records']]) : ''}
+    ${todo.length ? menuList([['allGo', '', '📏', `${todo.length} mesure${todo.length > 1 ? 's' : ''} à faire pour mieux te connaître`, 'Dans Records et mesures', 'profile/perfs']]) : ''}
     ${stats.map(([ic, l, items]) => h`<details class="card fold" id="u-${l}"><summary><span>${ic} ${l}</span><em>${items.length}</em></summary>${items.length ? list(items) : h`<p class="small muted">Rien pour l’instant.</p>`}</details>`)}
     ${u.missing.length ? h`<details class="card fold"><summary><span>❔ Ce qui manque</span><em>${u.missing.length}</em></summary>${list(u.missing)}</details>` : ''}
     <details class="card fold"><summary><span>💡 Comment l’app décide</span></summary><ol class="small">${u.method.map((m) => h`<li>${m}</li>`)}</ol></details>`;
@@ -189,7 +196,7 @@ function vActivities() {
       ${!acts.some((a) => !a.preset && !a.archived) ? h`<p class="muted small">Basketball, cyclisme, tennis, ski… : crée ton activité avec ses propres catégories, mesures et exercices.</p>` : ''}</div>` : ''}
     ${Object.values(c.activities).map((a) => vActivityCard(a))}
     ${Object.keys(c.activities).some((a) => a.startsWith('climbing')) ? h`<span class="kicker">🧗 Escalade : cotations et styles</span>${climbSystemsStyles()}` : h`<details class="card how"><summary><b>🧗 Escalade : cotations et styles</b></summary>${climbSystemsStyles()}</details>`}
-    ${goHint('Pour suivre un chiffre à toi (détente, 40 km vélo…), crée une mesure dans', 'Progrès › Records et mesures', 'progress/records')}`;
+    ${goHint('Pour suivre un chiffre à toi (détente, 40 km vélo…), crée une mesure dans', 'Profil et progrès › Records et mesures', 'profile/perfs')}`;
 }
 function vActivityCard(a) {
   const c = ctx(), native = ACTIVITIES[a.id];

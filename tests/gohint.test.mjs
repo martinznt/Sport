@@ -10,6 +10,7 @@ const block = (src, start, end) => { const a = src.indexOf(start); assert.ok(a >
 const pairs = (b, re) => Object.fromEntries([...b.matchAll(re)].map((m) => [m[2], m[1]]));
 const PAGES = {
   Profil: ['profile', pairs(block(read('views-profile.js'), 'const TILES = {', '};'), /(\w+): \['[^']*', '([^']+)'/g)],
+  'Profil et progrès': ['profile', pairs(block(read('views-profile.js'), 'const TILES = {', '};'), /(\w+): \['[^']*', '([^']+)'/g)], // S23 : l'onglet Progrès est devenu « Profil et progrès »
   Bibliothèque: ['library', pairs(block(read('views-library.js'), 'const LIB_INFO = {', '};'), /(\w+): \['[^']*', '([^']+)'/g)],
   Séances: ['library', pairs(block(read('views-library.js'), 'const LIB_INFO = {', '};'), /(\w+): \['[^']*', '([^']+)'/g)], // nouveau nom de l'onglet (organisation du Livre de recettes)
   Progrès: ['progress', pairs(block(read('views-progress.js'), 'const SUB_INFO = {', '};'), /(\w+): \['[^']*', '([^']+)'/g)],

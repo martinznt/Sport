@@ -54,8 +54,8 @@ addEventListener('unhandledrejection', (e) => { window.__seaErrs = [...window.__
 import { setLang } from './i18n.js';
 
 import { advancedUI } from './views-experience.js';
-// Barre du bas à 4 onglets, Paramètres en haut à droite avec le compte, « ? » Nouveautés et aide en haut à gauche (comme le Livre de recettes).
-const TABS = [['home', '🏠', 'Accueil'], ['library', '📚', 'Séances'], ['progress', '📈', 'Progrès'], ['profile', '👤', 'Profil']];
+// Barre du bas à 3 onglets, Paramètres en haut à droite avec le compte, « ? » Nouveautés et aide en haut à gauche (comme le Livre de recettes).
+const TABS = [['home', '🏠', 'Accueil'], ['library', '📚', 'Séances'], ['profile', '👤', 'Profil et progrès']];
 /** 11/12 soir : la barre du bas telle que réglée par les administrateurs (Administration › Modifier le site › Barre du bas). */
 export function tabsShown(cfg = globalTabs()) {
   if (!cfg) return TABS.map(([id, ic, label]) => [id, ic, label, false]);

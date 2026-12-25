@@ -116,7 +116,7 @@ try {
   });
 
   await step('accueil, bibliothèque, moi et progrès lisibles à 320 et 390 px',async()=>{
-    for(const width of [320,390])for(const tab of ['home','library','profile','progress']){await p.setViewportSize({width,height:844});await p.click(`nav [data-id=${tab}]`);await p.waitForTimeout(100);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${width}px ${tab}`);assert.doesNotMatch(await p.locator('main').innerText(),/undefined|NaN|\[object Object\]|Cet écran n’a pas pu/);}
+    for(const width of [320,390])for(const tab of ['home','library','profile']){await p.setViewportSize({width,height:844});await p.click(`nav [data-id=${tab}]`);await p.waitForTimeout(100);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${width}px ${tab}`);assert.doesNotMatch(await p.locator('main').innerText(),/undefined|NaN|\[object Object\]|Cet écran n’a pas pu/);}
     await p.waitForTimeout(1200);await p.screenshot({path:'/tmp/escalade-simple-progress.png',fullPage:true});
   });
   await step('mémoire explicite et corrigeable, sans faux acquis',async()=>{

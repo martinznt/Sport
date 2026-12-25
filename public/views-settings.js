@@ -227,7 +227,7 @@ function vDHelp() {
 function vDLayout() {
   const { tog } = prefs();
   return h`<div class="card"><p class="small muted">Choisis les rubriques et leur ordre. Tu peux aussi utiliser le bouton « Organiser » sur chaque page.</p>
-      <div class="row wrapf" data-choice-group="layout-pages"><button class="btn" data-act="layEditAt" data-to="home/dash">Accueil</button><button class="btn" data-act="layEditAt" data-to="progress/summary">Progrès</button><button class="btn" data-act="layEditAt" data-to="library/home">Séances</button><button class="btn" data-act="layEditAt" data-to="profile/home">Profil</button></div></div>
+      <div class="row wrapf" data-choice-group="layout-pages"><button class="btn" data-act="layEditAt" data-to="home/dash">Accueil</button><button class="btn" data-act="layEditAt" data-to="profile/training">Progrès</button><button class="btn" data-act="layEditAt" data-to="library/home">Séances</button><button class="btn" data-act="layEditAt" data-to="profile/home">Profil</button></div></div>
     <div class="card stack" data-choice-group="layout-options">${tog(['showLayEdit', 'Afficher aussi le bouton ✏️ « Organiser » en haut des pages'])}
       <button class="btn ghost" data-act="layReset" data-scope="all">Revenir à la mise en page de base partout</button></div>`;
 }

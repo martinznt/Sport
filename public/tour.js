@@ -9,7 +9,7 @@ const STEPS = [
   ['home', 'dash', '.hero', '👋 Bienvenue !', 'Voici ton accueil : ta semaine en un coup d’œil. On fait le tour des 5 onglets ensemble, en une minute.'],
   ['home', 'dash', '.quick .qa.pri, [data-home-block=create] [data-act=newChoose]', '＋ Créer une séance', 'Un seul bouton : vite (séance express, séance du jour), avec l’app, à partir d’une séance prête, ou toi-même. Tu peux tout modifier avant de commencer.'],
   ['home', 'dash', '.pagetour', '🧭 Une visite sur chaque page', 'Sur chaque écran, ce bouton t’explique la page : chaque partie, ce qu’il y a dedans et à quoi ça sert.'],
-  ['progress', 'summary', '#main h1', '📈 Progrès', 'Tes chiffres, ta régularité, tes records et ton journal, comparés uniquement à toi-même.'],
+  ['profile', 'training', '#main h1', '🏋️ Mon entraînement', 'Tes chiffres, ta régularité, tes records et ton journal, comparés uniquement à toi-même.'],
   ['library', 'home', '#main .setmenu', '📚 Séances', 'Tes séances enregistrées, « Créer une séance » (l’app te guide), le carnet de séances prêtes par niveau, et tous les exercices.'],
   ['library', 'catalog', '#main h1', '📖 Le carnet de séances', 'Pas le temps de créer ? Des séances toutes prêtes pour chaque sport, de débutant à avancé.'],
   ['profile', 'home', '#main', '👤 Ton profil', 'Tout ce que l’app sait de toi : corps, sports, lieux et matériel, objectifs, mesures. Plus il est complet, plus tes séances sont justes.'],

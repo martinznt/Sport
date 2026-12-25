@@ -102,11 +102,11 @@ try {
     assert.equal((await ctx.request.post(srv.base + '/api/admin/activate', { headers: { Origin: srv.base }, data: { password: 'secret-admin-de-test' } })).status(), 200);
     await p.reload(); await p.waitForSelector('nav.tabs'); await hash('#/settings/aEdit');
     await p.click('main [data-act=tabsEdit]'); await p.waitForSelector('#sheet form[data-submit=tabsSave]');
-    await p.selectOption('#sheet [name=pos-progress]', '1'); await p.selectOption('#sheet [name=pos-home]', '2');
-    await p.fill('#sheet [name=label-progress]', 'Mes progrès'); await p.fill('#sheet [name=icon-progress]', '🚀');
+    await p.selectOption('#sheet [name=pos-profile]', '1'); await p.selectOption('#sheet [name=pos-home]', '2');
+    await p.fill('#sheet [name=label-profile]', 'Mes progrès'); await p.fill('#sheet [name=icon-profile]', '🚀');
     await p.click('#sheet form[data-submit=tabsSave] button[type=submit]');
-    await p.waitForFunction(() => document.querySelector('nav.tabs button')?.dataset.id === 'progress');
-    assert.deepEqual(await p.locator('nav.tabs button').evaluateAll((b) => b.map((x) => x.dataset.id)), ['progress', 'home', 'library', 'profile']);
+    await p.waitForFunction(() => document.querySelector('nav.tabs button')?.dataset.id === 'profile');
+    assert.deepEqual(await p.locator('nav.tabs button').evaluateAll((b) => b.map((x) => x.dataset.id)), ['profile', 'home', 'library']);
     assert.match(await p.locator('nav.tabs button').first().innerText(), /🚀[\s\S]*Mes progrès/);
     const member = await browser.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block' }), m = await member.newPage();
     await member.request.post(srv.base + '/api/auth/register', { headers: { Origin: srv.base }, data: { username: 'MembreBarre', password: 'motdepasse1' } });

@@ -145,7 +145,7 @@ await step('fiche de profil (tout sur une page) : sports et lieu, puis visite gu
   await poll(async () => (await a.api('GET', '/api/items?since=0')).data.items.some((i) => i.c === 'config' && i.id === 'main' && i.d.setupDone), 12000, 'profil enregistré sur le serveur');
 });
 await step('navigation sur les 4 onglets et les Paramètres, sans erreur ni débordement', async () => {
-  for (const t of ['progress', 'library', 'profile', 'settings', 'home']) { await a.tab(t); await a.noOverflow(t); }
+  for (const t of ['library', 'profile', 'settings', 'home']) { await a.tab(t); await a.noOverflow(t); }
 });
 await step('rechargement : session conservée', async () => {
   await A.reload(); await A.waitForSelector('nav.tabs'); assert.equal(await a.count('form[data-submit=login]'), 0);
@@ -371,7 +371,7 @@ await step('historique réellement enregistré sur le serveur (durée, pause, qu
   assert.ok(h.data.exercises.length > 2, 'échauffement automatique ajouté devant une séance faite à la main'); assert.equal(h.data.rpe, 4); assert.equal(h.data.questionnaire.comment, 'Bonne séance, commentaire conservé');
   assert.ok(h.data.questionnaire.felt.length >= 1); assert.ok(h.data.pausedSeconds >= 1, 'pause comptée à part'); assert.ok(h.durationSeconds < 200);
   assert.ok(h.durationSeconds >= h.data.activeSeconds);
-  await a.tab('progress'); await a.sub('progSub', 'history'); await A.waitForSelector('text=Tirage maison');
+  await a.tab('profile'); await a.sub('profSub', 'training'); await a.sub('progSub', 'history'); await A.waitForSelector('text=Tirage maison');
 });
 await step('générateur : simulation, priorités, génération expliquée, enregistrement', async () => {
   await a.tab('library'); await a.sub('libSub', 'generate');
@@ -514,7 +514,7 @@ await step('import CSV : correspondance proposée, vérifiée, import sans doubl
   assert.equal((await a.api('GET', '/api/history')).data.history.filter((h) => h.sessionName === 'Import test').length, 1);
 });
 await step('mode Lab et timeline', async () => {
-  await a.tab('progress'); await a.sub('progSub', 'lab'); await a.click('[data-act=labNew]');
+  await a.tab('profile'); await a.sub('profSub', 'training'); await a.sub('progSub', 'lab'); await a.click('[data-act=labNew]');
   await A.fill('#sheet input[name=title]', 'Gainage 2×/semaine'); await A.fill('#sheet input[name=before]', '30'); await A.fill('#sheet input[name=after]', '45');
   await pickSel(A, '#sheet select[name=metricId]', 'hollow_hold');
   await a.click('#sheet form[data-submit=labSave] button[type=submit]');
@@ -867,7 +867,7 @@ await step('V1 : séance structurée (bloc → pause → voie), but ponctuel, pr
   }
   await a.click('#player [data-act=qDiff][data-v="3"]'); await a.click('#player [data-act=pSave]'); await A.waitForSelector('#player:not(.open)', { state: 'attached' });
   await poll(async () => (await a.api('GET', '/api/history')).data.history.some((x) => x.sessionName === name), 12000, 'séance structurée dans l’historique du serveur');
-  await a.tab('progress'); await a.sub('progSub', 'journal'); await a.click('[data-act=jFilter][data-id=session]'); await A.waitForSelector(`#main :text("${name}")`);
+  await a.tab('profile'); await a.sub('profSub', 'training'); await a.sub('progSub', 'journal'); await a.click('[data-act=jFilter][data-id=session]'); await A.waitForSelector(`#main :text("${name}")`);
 });
 await step('publication dans la bibliothèque commune (données personnelles retirées)', async () => {
   await a.tab('library'); await a.sub('libSub', 'seances'); await A.locator('.card:has-text("Tirage maison") [data-act=openSeance]').click(); await A.waitForSelector('[data-act=sPublish]', { state: 'attached' });
@@ -1222,7 +1222,7 @@ await step('modifications hors ligne (séance, performance, note), fermeture pui
   await a.click('[data-act=newChoose]'); await a.click('#sheet [data-act=newSeance]'); await A.waitForSelector('input[data-change=sName]'); await A.fill('input[data-change=sName]', 'Créée hors ligne'); await A.press('input[data-change=sName]', 'Tab');
   await a.tab('profile'); await a.sub('profSub', 'perfs'); await a.click('[data-act=perfAdd]');
   await pickSel(A, '#sheet select[name=metricId]', 'max_pompes'); await A.waitForSelector('#sheet input[name=value]'); await A.fill('#sheet input[name=value]', '25'); await a.click('#sheet button[type=submit]');
-  await a.tab('progress'); await a.sub('progSub', 'journal'); await A.fill('form[data-submit=jnote] textarea', 'Note écrite hors ligne'); await a.click('form[data-submit=jnote] button');
+  await a.tab('profile'); await a.sub('profSub', 'training'); await a.sub('progSub', 'journal'); await A.fill('form[data-submit=jnote] textarea', 'Note écrite hors ligne'); await a.click('form[data-submit=jnote] button');
   await A.waitForSelector('.syncbadge.offline');
   // Brouillon de structure (créateur, étape 4) : gardé hors ligne, même après rechargement.
   await cpFresh(); await cpTo(3); await A.waitForSelector('.cpart'); const nPh = await a.count('.cpart');
@@ -1406,7 +1406,7 @@ await step('8.30 : forme du jour (check-in), mon parcours (saison, lettre scell�
   await g.click('#sheet [data-act=ciPick][data-k=sleep][data-v="8"]'); await g.click('#sheet [data-act=ciPick][data-k=energy][data-v="4"]'); await g.click('#sheet form[data-submit=checkinSave] button.pri');
   await G.waitForSelector('#sheet.open', { state: 'detached' }).catch(() => {});
   assert.equal(await G.evaluate(async () => (await import('/state.js')).itemsOf('wellness').length), 1, 'check-in enregistré');
-  await g.tab('progress'); await G.waitForSelector('#main [data-act=seasonOpen]'); await g.noOverflow('progrès + mon parcours');
+  await g.tab('profile'); await g.sub('profSub', 'training'); await G.waitForSelector('#main [data-act=seasonOpen]'); await g.noOverflow('progrès + mon parcours');
   await g.click('#main [data-act=seasonOpen]'); await g.click('#sheet [data-act=seasonGo]'); assert.equal(await G.evaluate(async () => (await import('/state.js')).itemsOf('season').length), 1);
   await g.click('#main [data-act=letterOpen]'); await G.fill('#sheet textarea[name=text]', 'Salut moi <b>du futur</b>'); await g.click('#sheet form[data-submit=letterSave] button.pri');
   await G.waitForSelector('#sheet [data-act=letterRead]'); await g.click('#sheet [data-act=letterRead]'); assert.match(await g.text('#sheet'), /Lettre scellée/, 'pas lisible avant la date');
