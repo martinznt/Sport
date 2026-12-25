@@ -237,11 +237,11 @@ export function vAdminChanges() {
 CHG.chgShow = (el) => { const on = showSet(); if (el.checked) on.add(el.dataset.id); else on.delete(el.dataset.id); ls.set(showKey(), [...on]); render(); };
 ACT.admAct = (el) => { S.admAct = el.dataset.v; render(); };
 /* Raccourcis ajoutés par un administrateur : sur une page, une indication qui mène à une autre (pour tout le monde). */
-const ROUTES = [['home/dash', 'Accueil'], ['progress/summary', 'Progrès'], ['library/home', 'Séances'], ['library/seances', 'Mes séances'], ['library/climbplan', 'Créer une séance'], ['library/exercises', 'Exercices'], ['library/catalog', 'Carnet de séances'], ['profile/home', 'Profil'], ['profile/goals', 'Objectifs'], ['progress/records', 'Mesures'], ['profile/climbing', 'Carnet'], ['profile/equipment', 'Mes lieux'], ['settings/main', 'Paramètres']];
+const ROUTES = [['home/dash', 'Accueil'], ['profile/training', 'Mon entraînement'], ['library/home', 'Séances'], ['library/seances', 'Mes séances'], ['library/climbplan', 'Créer une séance'], ['library/exercises', 'Exercices'], ['library/catalog', 'Carnet de séances'], ['profile/home', 'Profil'], ['profile/goals', 'Objectifs'], ['profile/perfs', 'Mesures'], ['profile/climbing', 'Carnet'], ['profile/equipment', 'Mes lieux'], ['settings/main', 'Paramètres']];
 ACT.hintNew = () => { if (!isAdmin()) return; const opt = (sel) => ROUTES.map(([k, l]) => h`<option value="${k}" ${k === sel ? 'selected' : ''}>${l}</option>`);
   openSheet(h`<form data-submit="hintGo" class="stack"><h2 style="margin:0">💡 Nouveau raccourci</h2><p class="small muted">Il s’affiche en haut de la page choisie, pour tout le monde ; chacun peut le masquer.</p>
     <label>Sur la page<select name="where">${opt('home/dash')}</select></label><label>Texte<input name="text" required maxlength="120" placeholder="Ex. Note ton max en bloc ici"></label>
-    <div class="grid2"><label>Mène à<select name="go">${opt('progress/records')}</select></label><label>Icône<input name="icon" maxlength="4" value="💡"></label></div>
+    <div class="grid2"><label>Mène à<select name="go">${opt('profile/perfs')}</select></label><label>Icône<input name="icon" maxlength="4" value="💡"></label></div>
     <button class="btn pri big">Ajouter pour tout le monde</button></form>`); };
 SUBMIT.hintGo = async (f) => { const d = Object.fromEntries(new FormData(f)); try { await putGlobal('hint', 'h-' + uid().slice(0, 10), { data: { where: d.where, go: d.go, text: d.text, icon: d.icon, back: 'Retour' } }); closeSheet(); toast('Raccourci ajouté pour tout le monde'); } catch (e) { toast(e.message, 4500, 'bad'); } };
 ACT.intEdit = (el) => {
@@ -424,13 +424,14 @@ ACT.textReset = async () => { const from = S.textDraft?.from; if (!from) return;
 
 /* ───────── Annonces et notes de mise à jour ───────── */
 /* 11/12 soir (Martin : « les admins doivent pouvoir tout modifier ») : la barre du bas pour tout le monde — ordre, nom et
-   icône de chaque onglet. Les 4 onglets restent toujours là (sinon des pages deviendraient inaccessibles). Annulable. */
-const TAB_BASE = [['home', '🏠', 'Accueil'], ['library', '📚', 'Séances'], ['progress', '📈', 'Progrès'], ['profile', '👤', 'Profil']];
+   icône de chaque onglet. Les 3 onglets restent toujours là (sinon des pages deviendraient inaccessibles). Annulable. */
+const TAB_BASE = [['home', '🏠', 'Accueil'], ['library', '📚', 'Séances'], ['profile', '👤', 'Profil et progrès']];
 ACT.tabsEdit = () => {
   if (!isAdmin()) return;
-  const cfg = globalTabs() || {}, order = [...(cfg.order || []), ...TAB_BASE.map((t) => t[0]).filter((x) => !(cfg.order || []).includes(x))];
-  const by = Object.fromEntries(TAB_BASE.map((t) => [t[0], t]));
-  openSheet(h`<form data-submit="tabsSave" class="stack"><h2 style="margin:0">🧭 Barre du bas</h2><p class="small muted">Pour tout le monde. Change l’ordre, le nom ou l’icône (un emoji) de chaque onglet ; laisse vide pour garder l’original. Les 4 onglets restent toujours présents.</p>
+  const cfg = globalTabs() || {}, by = Object.fromEntries(TAB_BASE.map((t) => [t[0], t]));
+  // S23 : une ancienne barre enregistrée peut encore citer l'onglet « progress », qui n'existe plus : on l'ignore.
+  const order = [...(cfg.order || []).filter((x) => by[x]), ...TAB_BASE.map((t) => t[0]).filter((x) => !(cfg.order || []).includes(x))];
+  openSheet(h`<form data-submit="tabsSave" class="stack"><h2 style="margin:0">🧭 Barre du bas</h2><p class="small muted">Pour tout le monde. Change l’ordre, le nom ou l’icône (un emoji) de chaque onglet ; laisse vide pour garder l’original. Les 3 onglets restent toujours présents.</p>
     ${order.map((id, i) => h`<fieldset class="card flat stack"><legend class="small"><b>${by[id][2]}</b> <span class="tiny muted">(à l’origine)</span></legend>
       <div class="grid3"><label>Position<select name="pos-${id}">${[1, 2, 3, 4].map((n) => h`<option value="${n}" ${n === i + 1 ? 'selected' : ''}>${n}</option>`)}</select></label><label>Nom<input name="label-${id}" maxlength="16" value="${cfg.labels?.[id] || ''}" placeholder="${by[id][2]}"></label><label>Icône<input name="icon-${id}" maxlength="8" value="${cfg.icons?.[id] || ''}" placeholder="${by[id][1]}"></label></div></fieldset>`)}
     <button class="btn pri big" type="submit">Enregistrer pour tout le monde</button>${globalTabs() ? h`<button class="btn" type="button" data-act="tabsReset">↺ Remettre la barre d’origine</button>` : ''}</form>`);

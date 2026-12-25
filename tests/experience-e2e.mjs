@@ -27,7 +27,7 @@ try {
   await step('paramètres en un toucher : six rubriques et plus aucun choix d’interface (8.35)',async()=>{
     await p.getByRole('button',{name:'Paramètres',exact:true}).click();
     await p.waitForSelector('.setmain > .setmenu .setrow');
-    assert.equal(await p.locator('nav.tabs .ico svg').count(),4,'4 onglets en bas (Paramètres en haut à droite, comme le Livre de recettes)');
+    assert.equal(await p.locator('nav.tabs .ico svg').count(),3,'3 onglets en bas (Paramètres en haut à droite, comme le Livre de recettes)');
     assert.equal(await p.locator('.setmain > .setmenu .setrow').count(),7,'Mon compte, Notifications, Affichage, Données, Nouveautés et aide, Partager le site, Administration');
     assert.equal(await p.locator('[data-act=interfaceSet]').count(),0);
     assert.equal(await p.locator('#settings-more').count(),0,'plus rien à dérouler');
@@ -116,7 +116,7 @@ try {
   });
 
   await step('accueil, bibliothèque, moi et progrès lisibles à 320 et 390 px',async()=>{
-    for(const width of [320,390])for(const tab of ['home','library','profile','progress']){await p.setViewportSize({width,height:844});await p.click(`nav [data-id=${tab}]`);await p.waitForTimeout(100);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${width}px ${tab}`);assert.doesNotMatch(await p.locator('main').innerText(),/undefined|NaN|\[object Object\]|Cet écran n’a pas pu/);}
+    for(const width of [320,390])for(const tab of ['home','library','profile']){await p.setViewportSize({width,height:844});await p.click(`nav [data-id=${tab}]`);await p.waitForTimeout(100);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${width}px ${tab}`);assert.doesNotMatch(await p.locator('main').innerText(),/undefined|NaN|\[object Object\]|Cet écran n’a pas pu/);}
     await p.waitForTimeout(1200);await p.screenshot({path:'/tmp/escalade-simple-progress.png',fullPage:true});
   });
   await step('mémoire explicite et corrigeable, sans faux acquis',async()=>{

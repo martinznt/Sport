@@ -26,7 +26,7 @@ export function prevuIci(de, a) {
   });
   const p = activeProgram(), prog = (p ? programStatus(p, S.history).list : []).filter((s) => s.date >= de && s.date <= a && s.status !== 'done' && s.status !== 'missed').map((s) => ({ id: `pg:${s.i}`, titre: s.name || s.title || p.name || 'Programme', debut: jourDe(s.date), fin: jourDe(s.date), entier: true, fait: false, href: '#/home/cal' }));
   // Ce qui a été fait sans être prévu : visible aussi, à son heure.
-  const faits = S.history.filter((x) => !x.data?.agenda?.eventId).filter((x) => { const j = cleJour(new Date(x.startedAt)); return j >= de && j <= a; }).map((x) => ({ id: `h:${x.id}`, titre: x.sessionName || 'Séance', debut: new Date(x.startedAt), fin: new Date(x.startedAt + (x.durationSeconds || 0) * 1000), entier: false, fait: true, href: '#/progress/history' }));
+  const faits = S.history.filter((x) => !x.data?.agenda?.eventId).filter((x) => { const j = cleJour(new Date(x.startedAt)); return j >= de && j <= a; }).map((x) => ({ id: `h:${x.id}`, titre: x.sessionName || 'Séance', debut: new Date(x.startedAt), fin: new Date(x.startedAt + (x.durationSeconds || 0) * 1000), entier: false, fait: true, href: '#/profile/history' }));
   return [...prevu, ...prog, ...faits];
 }
 const aujourd = () => cleJour(new Date());
@@ -66,7 +66,7 @@ export const vMoment = () => bloc('moment', (boite) => {
         return { gros: [s ? { t: `Reprendre : ${s.s.name}`, d: `exercice ${s.i + 1} sur ${s.s.exercises.length}`, href: '#/play/reprendre' } : null, e ? { t: e.titre, d: quand(e), href: e.seance ? `#/play/${e.seance.id}/${e.event}/${e.on}` : e.href } : null, ...recentes.map((x) => ({ t: x.name, d: 'refaire', href: `#/play/${x.id}` })), { t: 'Préparer une séance', href: '#/library/climbplan' }].filter(Boolean), vide: '' };
       },
       prepare: () => ({ gros: [...suite().slice(0, 3).map((e) => ({ t: e.titre, d: quand(e), href: e.href })), { t: 'Planifier', d: 'dans le planning', href: '#/home/cal' }, { t: 'Je mange à telle heure', d: 'quelle séance avant ?', href: '#/home/repas' }] }),
-      regarde: () => { const noms = new Map(S.history.map((x) => [x.id, x.sessionName])), l = itemsOf('media').filter((x) => x.hasPhoto).sort((a, b) => b.date - a.date).map((x) => ({ src: item('photo', x.id)?.data, t: x.note || noms.get(x.ref) || 'Photo', href: '#/progress/journal' })).filter((x) => x.src).slice(0, 6); return { photos: l, gros: [{ t: 'Mes progrès', href: '#/progress/summary' }, { t: 'Mon année', d: 'une affiche à imprimer', href: '#/progress/annee' }] }; },
+      regarde: () => { const noms = new Map(S.history.map((x) => [x.id, x.sessionName])), l = itemsOf('media').filter((x) => x.hasPhoto).sort((a, b) => b.date - a.date).map((x) => ({ src: item('photo', x.id)?.data, t: x.note || noms.get(x.ref) || 'Photo', href: '#/profile/journal' })).filter((x) => x.src).slice(0, 6); return { photos: l, gros: [{ t: 'Mes progrès', href: '#/profile/training' }, { t: 'Mon année', d: 'une affiche à imprimer', href: '#/profile/annee' }] }; },
     },
   });
   return { redessine: m.dessine, quitter: m.quitter };

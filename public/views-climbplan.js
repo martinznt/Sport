@@ -396,7 +396,7 @@ function vWhy() {
       ${levels.length <= 16 ? h`${chunks(levels.map((l, i) => [l, i]), 7).map((g) => h`<div class="chips" data-choice-group="cotation">${g.map(([l, i]) => chip(i === t, l.label, `data-act="cpTarget" data-id="${i}"`))}</div>`)}` : h`<select data-change="cpTargetSel"><option value="" ${t == null ? 'selected' : ''}>Choisir ma cotation cible</option>${levels.map((l, i) => h`<option value="${i}" ${i === t ? 'selected' : ''}>${l.label}</option>`)}</select>`}
       <span class="kicker">En <span class="tiny muted">(un ou plusieurs styles, ou aucun)</span></span>
       ${chunks(climbStyles().sort((a, b) => a.label.localeCompare(b.label, 'fr')), 6).map((g) => h`<div class="chips" data-choice-group="styles">${g.map((st) => chip(c.styles.includes(st.id), st.label, `data-act="cpStyle" data-id="${st.id}"`))}</div>`)}<div class="chips" data-choice-group="style-ajoute"><input class="chipin" data-change="styleQuick" data-target="cp" maxlength="40" placeholder="＋ Autre style" aria-label="Ajouter un style"></div>
-      ${advice ? h`<p class="small ${/ambitieux/.test(advice) ? 'warn-t' : 'muted'}">${advice}</p>` : h`<p class="tiny muted">Note ton maximum dans <button class="linkish acc-t" data-act="allGo" data-to="progress/records">Records et mesures</button> pour un conseil sur l’objectif.</p>`}</div>`;
+      ${advice ? h`<p class="small ${/ambitieux/.test(advice) ? 'warn-t' : 'muted'}">${advice}</p>` : h`<p class="tiny muted">Note ton maximum dans <button class="linkish acc-t" data-act="allGo" data-to="profile/perfs">Records et mesures</button> pour un conseil sur l’objectif.</p>`}</div>`;
   } else if (aim === 'target') {
     const ts = sportTargets(c.sport, x), mid = ts.some((t) => t.id === c.tMetric) ? c.tMetric : ts[0].id, t = ts.find((y) => y.id === mid), known = bestPerf(x, mid);
     const val = Number.isFinite(c.tValue) && c.tMetric === mid ? c.tValue : null, pace = val != null ? paceOf(mid, val) : null;
@@ -1032,7 +1032,7 @@ function forYou() {
   out.push(`📊 Niveau : ${['débutant', 'intermédiaire', 'avancé'][lv.level] || 'débutant'} — ${lv.how}.`);
   if (c.forme && c.forme !== 'ok') out.push(`💡 Ta forme du jour (${FORMES.find(([k]) => k === c.forme)?.[2]?.toLowerCase() || c.forme}) est prise en compte.`);
   return h`<details class="card flat acc-b" data-choice-group="pour-toi" open><summary><b class="small">✨ Faite pour toi</b></summary><ul class="clean tight small">${out.map((t) => h`<li>${t}</li>`)}</ul>
-    ${a.total && a.coverage < 50 ? h`<p class="tiny muted">L’app ne connaît que ${a.known} des ${a.total} repères utiles ${a.envies.length ? 'pour tes objectifs' : 'pour toi'} : <button class="linkish acc-t" data-act="allGo" data-to="progress/bilan">quelques tests</button> rendront tes séances plus justes.</p>` : ''}</details>`;
+    ${a.total && a.coverage < 50 ? h`<p class="tiny muted">L’app ne connaît que ${a.known} des ${a.total} repères utiles ${a.envies.length ? 'pour tes objectifs' : 'pour toi'} : <button class="linkish acc-t" data-act="allGo" data-to="profile/bilan">quelques tests</button> rendront tes séances plus justes.</p>` : ''}</details>`;
 }
 function vResult(final = false) {
   const c = CP(), s = c.result, sp = c.aim === 'surprise' && c.reasons?.length && c.help !== 'free', help = c.help || 'auto';
@@ -1241,7 +1241,7 @@ function linkParams(p, i) {
     const x = ctx(), fam = sportFamily(p.activity), props = sportProposals(fam, p.intensity || 'mod'), cur = p.structure || props[0]?.id, moves = fam === 'load' || fam === 'body' ? sportMoves(p.activity, x) : [];
     const mv = p.move || moves[0]?.id || '', known = mv ? bestPerf(x, mv) : null, u = moves.find((m) => m.id === mv)?.unit;
     return h`${moves.length ? h`<label>Mouvement<select data-change="cpPartMove" data-i="${i}" data-pick="yes" data-add="metricNew" data-add-label="Créer une mesure">${moves.map((m) => h`<option value="${m.id}" ${m.id === mv ? 'selected' : ''}>${moveName(m.id, x)}</option>`)}</select></label>
-        <p class="tiny muted">${known != null ? `Ta meilleure perf notée : ${known} ${u === 'reps' ? 'rép.' : u}. Les ${u === 'kg' ? 'charges' : 'séries'} en découlent.` : `Aucune perf notée : ${u === 'kg' ? 'charges' : 'séries'} au ressenti. `}${known == null ? h`<button class="linkish acc-t" data-act="allGo" data-to="progress/records">Noter ma perf</button>` : ''}</p>` : ''}
+        <p class="tiny muted">${known != null ? `Ta meilleure perf notée : ${known} ${u === 'reps' ? 'rép.' : u}. Les ${u === 'kg' ? 'charges' : 'séries'} en découlent.` : `Aucune perf notée : ${u === 'kg' ? 'charges' : 'séries'} au ressenti. `}${known == null ? h`<button class="linkish acc-t" data-act="allGo" data-to="profile/perfs">Noter ma perf</button>` : ''}</p>` : ''}
       <span class="kicker">Comment structurer cette partie ?</span>
       <div class="setmenu">${props.map((st) => h`<button class="setrow ${st.fit ? '' : 'dim'}" data-act="cpPart" data-i="${i}" data-k="structure" data-v="${st.id}"><span class="sic">${st.emoji}</span><span class="grow"><b>${st.name}</b><small>${st.desc}${st.fit ? '' : ' (moins adapté à cette intensité)'}</small><small class="tip">💡 ${st.when}</small></span><span class="chev">${cur === st.id ? '✓' : ''}</span></button>`)}</div>${filtersHtml}`;
   }

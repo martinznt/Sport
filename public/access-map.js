@@ -52,7 +52,7 @@ export const ACCESS_GROUPS = [
     { key: 'ical', name: 'Agenda du téléphone', what: 'Le lien qui affiche ses séances dans l’agenda du téléphone.', acts: ['icalOpen', 'icalNew'], api: [['POST', '/api/ical']] },
   ] },
   { id: 'suivre', title: 'Suivre ses progrès', items: [
-    { key: 'analyse', name: 'Mon analyse', what: 'Tendances, capacités, expériences et explications.', guest: true, acts: ['progSub:analyse'], pages: ['progress/analyse', 'progress/analyses', 'progress/map', 'progress/lab', 'progress/understand'] },
+    { key: 'analyse', name: 'Mon analyse', what: 'Tendances, capacités, expériences et explications.', guest: true, acts: ['progSub:analyse'], pages: ['profile/analyse', 'profile/analyses', 'profile/map', 'profile/lab', 'profile/understand'] },
     { key: 'climbing', name: 'Carnet d’escalade', what: 'Blocs, voies et projets.', guest: true, acts: ['profSub:climbing'], pages: ['profile/climbing'] },
     { key: 'strava', name: 'Applications connectées', what: 'Relier Strava et reprendre des activités.', acts: ['setSub:integrations'], pages: ['settings/integrations'], api: [['POST', '/api/integrations/strava'], ['GET', '/api/integrations/strava']] },
   ] },

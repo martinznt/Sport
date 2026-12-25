@@ -6,7 +6,7 @@ import { Client } from './helpers.mjs';
 const env = makeEnv(), account = new Client(env); await account.register('SansNage');
 const srv = await startServer(env), browser = await chromium.launch(process.env.PW_EXEC ? { executablePath: process.env.PW_EXEC } : {});
 const RE = /natation|🏊|piscine|(?<![\p{L}])nage(?![\p{L}])|nageur|crawl/iu;
-const ROUTES = ['home', 'home/cal', 'library', 'library/catalog', 'library/exercises', 'library/common', 'library/seances', 'library/climbplan', 'library/stretch', 'progress', 'progress/records', 'progress/analyse', 'profile', 'profile/goals', 'profile/body'];
+const ROUTES = ['home', 'home/cal', 'library', 'library/catalog', 'library/exercises', 'library/common', 'library/seances', 'library/climbplan', 'library/stretch', 'progress', 'progress/records', 'progress/analyse', 'profile/training', 'profile', 'profile/goals', 'profile/body'];
 let count = 0; const step = async (name, fn) => { await fn(); count++; console.log('  ✓', name); };
 try {
   const ctx = await browser.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block' }), page = await ctx.newPage(), errors = [];
