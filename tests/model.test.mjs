@@ -77,6 +77,7 @@ const SAMPLES = {
   choice: { list: 'zone', label: 'Hanche gauche', n: 45, on: true },
   chrono: { name: 'Jambes', format: 'emom', every: 60, minutes: 12, cap: 0, secs: 0, work: 7, rest: 3, reps: 6, sets: 4, setRest: 180, text: '10 squats\n8 fentes' },
   exsetup: { key: 'presse a cuisses', label: 'Presse à cuisses', setup: 'Siège 4, dossier 2' },
+  finger: { hand: 'd', finger: 'annulaire', state: 'gene', since: 5, date: 6, note: 'en réglette' },
   routine: { label: 'No foot', emoji: '🙌', when: 'end', sports: ['climbing_boulder'], minutes: 15, libId: 'no-foot', needs: ['wall'], effort: 'hard', fingers: true, note: 'Sur le dévers', auto: true, off: false },
   season: { theme: 'mobilite', start: 1780000000000, closed: true, won: true },
   letter: { text: 'Salut moi', writtenAt: 1780000000000, openAt: 1787000000000, openedAt: 0, snap: '12 séances' },

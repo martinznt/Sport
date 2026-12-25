@@ -37,6 +37,7 @@ import { assessment, conditionFacts, suggestedGoals, guidedTests, ENVIES, ZONE_W
 import { levelFor } from './generator.js';
 import { COMPOSITION, MEASURES, lastValue, evolution, indices, checkWeighIn } from './bodycomp.js';
 import { painCard } from './views-forme.js';
+import { fingersCard } from './views-fingers.js';
 import { sportTools } from './views-sports.js';
 import { cheersCard, loadCheers } from './views-community.js';
 import { vMine, mine, addField, onChoice, insertCheckChip } from './views-choices.js';
@@ -412,7 +413,7 @@ const BODY_VIEWS = {
   bForm: () => BODY_FORM('form'),
   bChange: () => h`${BODY_FORM('change')}${silhouetteCard(bodyNow(), goalsNow())}`,
   bPrefs: () => vPrefsLikes(),
-  bPain: () => h`${painCard()}${avoidForm()}`,
+  bPain: () => h`${painCard()}${fingersCard()}${avoidForm()}`,
 };
 function vBodyHub() {
   const adj = bodyAdjust(bodyNow(), goalsNow());

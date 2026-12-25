@@ -147,6 +147,8 @@ export const SCHEMAS = {
     hr: ['n', 25, 220, null], period: ['b'], note: ['s', 300] },
   // 8.30 — réglages d'une machine ou d'un exercice (siège, dossier, prise…), affichés pendant la séance.
   exsetup: { key: ['s', 80], label: ['s', 80], setup: ['s', 160] },
+  // S10 — un doigt (id « f-d-annulaire ») : gêne, douleur ou peau abîmée, depuis quand ; sert aux rappels et à ménager les doigts.
+  finger: { hand: ['e', ['g', 'd'], 'g'], finger: ['e', ['pouce', 'index', 'majeur', 'annulaire', 'auriculaire'], 'index'], state: ['e', ['ok', 'gene', 'douleur', 'peau'], 'ok'], since: ['n', 0, 9e15, 0], date: ['n', 0, 9e15, 0], note: ['s', 200] },
   // 9.0 — « Mes moments » : un bloc que la personne aime faire dans ses séances (élastiques à l'échauffement, no foot
   // ou spray wall en fin de séance…). Proposé dans la structure et adapté à la séance (routines.js).
   routine: { label: ['s', 60], emoji: ['s', 8], when: ['e', ['warmup', 'start', 'middle', 'end', 'cool'], 'end'], sports: ['ids', 8], minutes: ['n', 3, 90, 10],

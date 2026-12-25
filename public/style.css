@@ -976,3 +976,11 @@ h1,h2,h3,.btn,.chip{text-wrap:balance}p,small,li,.small,.tiny{text-wrap:pretty}
 .setcard{display:grid;gap:6px;text-align:center}.setnow{font-size:1.5rem;line-height:1.2}
 .setedit{justify-content:center}.setedit .chip{min-height:44px;min-width:56px}
 .setrowedit{display:grid;gap:4px;padding:8px 0;border-top:1px solid var(--line,#272b31)}
+
+/* S10 : les mains, doigt par doigt */
+.fghand{display:flex;align-items:flex-end;justify-content:center;gap:6px;position:relative;padding:8px 4px 0;flex-wrap:wrap}
+.fghand .fg{flex:1 1 0;max-width:62px;min-width:44px;display:grid;align-content:space-between;justify-items:center;padding:6px 2px;border:2px solid var(--line,#272b31);border-radius:99px 99px 14px 14px;background:var(--bg2,#181b1f);color:inherit;font:inherit;font-size:.72rem;cursor:pointer}
+.fg-pouce{height:84px}.fg-index{height:108px}.fg-majeur{height:122px}.fg-annulaire{height:108px}.fg-auriculaire{height:84px}
+.fghand .fg.on{border-color:var(--acc,#b8c6d4);box-shadow:0 0 0 2px var(--acc,#b8c6d4)}
+.fghand .fg.gene{background:rgba(209,187,130,.28)}.fghand .fg.douleur{background:rgba(220,90,70,.34)}.fghand .fg.peau{background:rgba(150,150,150,.3)}
+.fgmark{font-size:1rem;min-height:1.1em}.fgpalm{flex-basis:100%;height:46px;border:2px solid var(--line,#272b31);border-radius:14px 14px 40px 40px;background:var(--bg2,#181b1f);margin-top:-2px}

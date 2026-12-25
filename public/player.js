@@ -29,6 +29,7 @@ import { exWhat, exUse, exWhyHere } from './explain.js';
 import { FEELS, nextSetAdvice, restTip, toSupersets, mergeLog, snapshot, canResume, playerSnapshotKey } from './live.js';
 import { adaptSession } from './adapt.js';
 import { adjustSet, setButtons, setText } from './setedit.js';
+import { fingerCue } from './views-fingers.js';
 import { AVOID_ZONES } from './intentions.js';
 import { isMine } from './choices.js';
 import { addField, onChoice, myZonesOn, withMyMinutes } from './views-choices.js';
@@ -194,7 +195,7 @@ function cues(ex, sess) {
   // Zones ajoutées par la personne (Profil › Mes ajouts, ou choisies pour cette séance) : l'app ne sait pas quels
   // exercices les chargent, elle les rappelle donc sur chaque exercice.
   const spare = [...new Set([...(sess?.context?.spare || []), ...myZonesOn().map((x) => x.label)])];
-  const setup = h`${spare.length ? h`<p class="small warn-t">🩹 À ménager : ${spare.join(', ').toLowerCase()}. Si cet exercice gêne, passe-le ou remplace-le.</p>` : ''}${start ? h`<p class="small"><b>🧍 Départ :</b> ${start}</p>` : ''}${load ? h`<p class="small"><b>🏋️ Charge :</b> ${load}</p>` : ''}`;
+  const setup = h`${fingerCue(ex)}${spare.length ? h`<p class="small warn-t">🩹 À ménager : ${spare.join(', ').toLowerCase()}. Si cet exercice gêne, passe-le ou remplace-le.</p>` : ''}${start ? h`<p class="small"><b>🧍 Départ :</b> ${start}</p>` : ''}${load ? h`<p class="small"><b>🏋️ Charge :</b> ${load}</p>` : ''}`;
   if (!ex.ok.length && !ex.bad.length) return h`<div class="card cues">${setup}${brief}</div>`;
   return h`<div class="card cues">${setup}${ex.ok.length ? h`<b>📋 Consignes</b><ul>${ex.ok.map((c) => h`<li>${c}</li>`)}</ul>` : ''}${ex.bad.length ? h`<b class="small">⚠️ À éviter</b><ul class="bad">${ex.bad.map((c) => h`<li>${c}</li>`)}</ul>` : ''}${brief}</div>`;
 }
@@ -251,6 +252,12 @@ function vRest(p) {
 }
 /* ───────── Questionnaire adaptatif post-séance ───────── */
 function doneExercises(p) { return p.log.map((l, i) => ({ ...l, ex: p.s.exercises[i] })).filter((l) => l.sets.length); }
+/** S10 : la question sur les doigts, visible tout de suite après la séance ; si quelque chose gêne, le schéma des mains. */
+function fingerQuiz(q) {
+  const a = q.answers.doigts, sore = a === 'Gêne ou douleur' || a === 'Peau abîmée';
+  return h`<b class="small">Tes doigts après la séance ?</b><div class="chips">${['Rien à signaler', 'Fatigués', 'Gêne ou douleur', 'Peau abîmée'].map((v) => h`<button type="button" class="chip ${a === v ? 'on' : ''}" data-act="qAns" data-k="doigts" data-v="${v}">${v}</button>`)}</div>
+    ${sore ? h`<button type="button" class="btn" data-act="fgOpen" data-from="quiz">🖐 Montrer où, sur les mains</button>${a === 'Gêne ou douleur' ? h`<p class="tiny warn-t">Noté. Le générateur évitera le travail intense des doigts dans les prochains jours. Si une douleur persiste, demande l’avis d’un professionnel de santé.</p>` : ''}` : ''}`;
+}
 function vQuiz(p) {
   const done = doneExercises(p), q = p.quiz, c = ctx();
   const sets = done.reduce((t, l) => t + l.sets.length, 0);
@@ -265,12 +272,13 @@ function vQuiz(p) {
     ${(() => { const g = goalsServed(done, c); return g.length ? h`<div class="card ok-b small">🎯 Cette séance a travaillé ce qui compte pour : <b>${g.join(', ')}</b></div>` : ''; })()}
     ${sets ? h`<div class="card"><h3>Questionnaire rapide</h3><p class="tiny muted">Tes réponses affinent ton profil, tes préférences et les prochaines séances. Tout est facultatif.</p>
       <b class="small">Difficulté globale</b><div class="chips">${[[1, '😌 Facile'], [2, '🙂 Bien'], [3, '😅 Costaud'], [4, '🥵 Dur'], [5, '💀 Très dur']].map(([v, l]) => h`<button type="button" class="chip ${q.difficulty === v ? 'on' : ''}" data-act="qDiff" data-v="${v}">${l}</button>`)}</div>
+      ${fingers ? fingerQuiz(q) : ''}
       <details class="how" ${advancedUI() ? 'open' : ''}><summary>Muscles sentis, exercices, ressenti</summary>
       ${muscles.length ? h`<b class="small">Quels muscles as-tu le plus sentis ?</b><div class="chips">${muscles.map((m) => h`<button type="button" class="chip ${q.felt.includes(m) ? 'on' : ''}" data-act="qFelt" data-v="${m}">${MUSCLES[m]?.label || m}</button>`)}</div>` : ''}
       ${done.length > 1 ? h`<b class="small">Exercice le plus difficile ?</b><div class="chips">${done.map((l) => h`<button type="button" class="chip ${q.hardest === l.name ? 'on' : ''}" data-act="qPick" data-k="hardest" data-v="${l.name}">${l.name}</button>`)}</div>
         <b class="small">Exercice le plus facile ?</b><div class="chips">${done.map((l) => h`<button type="button" class="chip ${q.easiest === l.name ? 'on' : ''}" data-act="qPick" data-k="easiest" data-v="${l.name}">${l.name}</button>`)}</div>` : ''}
       ${discoveries.map((l) => h`<b class="small">Nouveau pour toi : as-tu aimé « ${l.name} » ?</b><div class="chips">${[['aime', '👍 J’aime'], ['neutre', '😐 Neutre'], ['evite', '👎 À éviter']].map(([v, lab]) => h`<button type="button" class="chip ${q.likes[l.name] === v ? 'on' : ''}" data-act="qLike" data-n="${l.name}" data-v="${v}">${lab}</button>`)}</div>`)}
-      ${fingers ? h`<b class="small">Tes doigts après la séance ?</b><div class="chips">${['Rien à signaler', 'Fatigués', 'Gêne ou douleur'].map((v) => h`<button type="button" class="chip ${q.answers.doigts === v ? 'on' : ''}" data-act="qAns" data-k="doigts" data-v="${v}">${v}</button>`)}</div>${q.answers.doigts === 'Gêne ou douleur' ? h`<p class="tiny warn-t">Noté. Le générateur évitera le travail intense des doigts dans les prochains jours. Si une douleur persiste, demande l’avis d’un professionnel de santé.</p>` : ''}` : ''}
+
       </details><label><b class="small">Commentaire (facultatif)</b><textarea data-input="qComment" rows="3" maxlength="600" placeholder="Sensations, réussite, difficulté…">${q.comment}</textarea></label>
       ${stored ? h`<label class="chk"><input type="checkbox" data-change="qBase" ${p.useBase ? 'checked' : ''}> Utiliser mes valeurs réalisées comme nouvelle base de « ${stored.name} » <span class="tiny muted">(seulement quand elles sont supérieures ou égales à la prescription)</span></label>` : ''}
     </div>` : h`<p class="muted center">Aucune série réalisée : rien à enregistrer.</p>`}
