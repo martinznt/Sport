@@ -26,24 +26,24 @@ const rows = (page) => page.locator('main .setrow b, main .tile b').allInnerText
 
 try {
   const { ctx, page, errors } = await open('LotTrois');
-  await step('C-10, C-23 : « Records et mesures » est dans Progrès ; l’ancienne adresse du Profil y mène', async () => {
-    await goTo(page, '#/progress/summary'); assert.ok((await rows(page)).some((x) => /Records et mesures/.test(x)), 'entrée dans Progrès');
-    await page.click('main [data-act=progSub][data-id=records]'); await page.waitForFunction(() => location.hash === '#/progress/records'); await page.waitForTimeout(250);
+  await step('C-10, C-23 : « Records et mesures » est dans Profil › Mon entraînement (S23) ; l’ancienne adresse de Progrès y mène', async () => {
+    await goTo(page, '#/progress/summary', '#/profile/training'); assert.ok((await rows(page)).some((x) => /Records et mesures/.test(x)), 'entrée dans Mon entraînement');
+    await page.click('main [data-act=progSub][data-id=records]'); await page.waitForFunction(() => location.hash === '#/profile/perfs'); await page.waitForTimeout(250);
     assert.match(await page.locator('main h1').innerText(), /Records et mesures/);
-    await goTo(page, '#/profile/perfs', '#/progress/records');
-    await goTo(page, '#/profile/home'); assert.ok(!(await rows(page)).some((x) => /Records/.test(x)), 'plus dans Profil');
+    await goTo(page, '#/progress/records', '#/profile/perfs');
+    assert.equal(await page.locator('nav.tabs [data-id=progress]').count(), 0, 'plus d’onglet Progrès');
   });
-  await step('C-24, C-13 : le bilan physique et ses tests guidés sont dans Progrès, à un seul endroit', async () => {
-    await goTo(page, '#/profile/bilan', '#/progress/bilan'); await page.waitForSelector('main [data-act=bilanRun]');
+  await step('C-24, C-13 : le bilan physique et ses tests guidés sont dans « Profil et progrès », à une seule adresse', async () => {
+    await goTo(page, '#/progress/bilan', '#/profile/bilan'); await page.waitForSelector('main [data-act=bilanRun]');
     assert.ok(await page.locator('main .medical-note').isVisible(), 'avertissement de santé');
-    await goTo(page, '#/progress/records'); assert.doesNotMatch(await text(page), /Faire les tests guidés|tests simples pour connaître ton niveau/, 'pas de 2e bouton de tests dans Records');
+    await goTo(page, '#/profile/perfs'); assert.doesNotMatch(await text(page), /Faire les tests guidés|tests simples pour connaître ton niveau/, 'pas de 2e bouton de tests dans Records');
     assert.equal(await page.locator('main [data-act=progSub][data-id=bilan]').count(), 1, 'un lien vers le bilan depuis Records');
-    await goTo(page, '#/profile/home'); assert.ok(!(await rows(page)).some((x) => /bilan physique/i.test(x)), 'plus dans Profil');
+    await goTo(page, '#/profile/home'); assert.equal((await rows(page)).filter((x) => /bilan physique/i.test(x)).length, 1, 'une seule entrée dans Profil');
   });
-  await step('C-25 : « Mon analyse », « Mes capacités » et « Pourquoi ces conseils » sont dans Progrès', async () => {
-    await goTo(page, '#/profile/analyse', '#/progress/analyse'); await goTo(page, '#/profile/map', '#/progress/map'); await goTo(page, '#/profile/understand', '#/progress/understand');
-    await goTo(page, '#/progress/analyses'); assert.equal(await page.locator('main .subhead [data-act=progSub][data-id=analyse]').count(), 1, 'Tendances revient vers Progrès › Mon analyse');
-    await goTo(page, '#/profile/home'); assert.ok(!(await rows(page)).some((x) => /Mon analyse/.test(x)), 'plus dans Profil');
+  await step('C-25 : « Mon analyse », « Mes capacités » et « Pourquoi ces conseils » sont dans « Profil et progrès » ; les anciennes adresses y mènent', async () => {
+    await goTo(page, '#/progress/analyse', '#/profile/analyse'); await goTo(page, '#/progress/map', '#/profile/map'); await goTo(page, '#/progress/understand', '#/profile/understand');
+    await goTo(page, '#/progress/analyses', '#/profile/analyses'); assert.equal(await page.locator('main .subhead [data-act=profSub][data-id=analyse]').count(), 1, 'Tendances revient vers Mon analyse');
+    await goTo(page, '#/profile/home'); assert.equal((await rows(page)).filter((x) => /Mon analyse/.test(x)).length, 1, 'une seule entrée dans Profil');
   });
   await step('C-11 : « Mes phases » est seulement dans Séances', async () => {
     await goTo(page, '#/profile/phases', '#/library/phases'); assert.match(await page.locator('main h1').innerText(), /Mes phases/);
@@ -52,7 +52,7 @@ try {
     await goTo(page, '#/profile/home'); assert.ok(!(await rows(page)).some((x) => /Mes phases/.test(x)), 'plus dans Profil');
   });
   await step('C-12 : le Journal a une seule adresse (historique et frise y mènent)', async () => {
-    await goTo(page, '#/progress/history', '#/progress/journal'); await goTo(page, '#/progress/timeline', '#/progress/journal');
+    await goTo(page, '#/progress/history', '#/profile/journal'); await goTo(page, '#/progress/timeline', '#/profile/journal');
   });
   await step('C-15 : « Mettre à jour mon profil sportif » est dans Profil › Mes sports, plus sur l’accueil du Profil', async () => {
     await goTo(page, '#/profile/home'); assert.equal(await page.locator('main [data-act=setupAgain]').count(), 0);
@@ -66,7 +66,7 @@ try {
     assert.ok(l.includes('Séances partagées'), l.join(' | ')); assert.ok(l.includes('Chercher une séance ou un exercice'), l.join(' | '));
   });
   await step('C-22 : « Importer une activité » se fait dans Paramètres › Données ; Records n’a qu’un raccourci', async () => {
-    await goTo(page, '#/progress/records'); assert.equal(await page.locator('main [data-act=importOpen]').count(), 0, 'pas de 2e fenêtre d’import');
+    await goTo(page, '#/profile/perfs'); assert.equal(await page.locator('main [data-act=importOpen]').count(), 0, 'pas de 2e fenêtre d’import');
     await page.click('main [data-act=allGo][data-to="settings/integrations"]'); await page.waitForFunction(() => location.hash === '#/settings/integrations');
   });
   assert.deepEqual(errors, []); await ctx.close();

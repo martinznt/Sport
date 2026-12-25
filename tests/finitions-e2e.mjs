@@ -24,6 +24,14 @@ try {
   const box = (sel) => page.evaluate((s) => { const e = [...document.querySelectorAll(s)].find((x) => x.offsetParent); if (!e) return null; const b = e.getBoundingClientRect(); return { x: b.x, y: b.y + scrollY, r: b.right, w: b.width, h: b.height, b: b.bottom + scrollY }; }, sel);
   const ROUTES = [...MEMBER_ROUTES, 'library/seance/fin-1'];
 
+  await step('pastille rouge des notifications : visible en entier, les icônes du haut ne sont pas coupées (3 largeurs)', async () => {
+    for (const w of [320, 360, 412]) {
+      await page.setViewportSize({ width: w, height: 800 }); await go('settings/main');
+      const r = await page.evaluate(() => { const t = document.querySelector('.topicons'), b = t.querySelector('[data-act=notifOpen]'); if (!b.querySelector('.badge-dot')) b.insertAdjacentHTML('beforeend', '<i class="badge-dot">12</i>'); const p = b.querySelector('.badge-dot').getBoundingClientRect(), z = t.getBoundingClientRect(), n = t.nextElementSibling.getBoundingClientRect(); return { haut: p.top - z.top, droite: z.right - p.right, scroll: t.scrollWidth - t.clientWidth, dessus: p.right - n.left, y: p.top }; });
+      assert.ok(r.haut >= 0 && r.droite >= 0 && r.scroll <= 1 && r.y >= 0 && r.dessus <= 0, `${w} ${JSON.stringify(r)}`);
+    }
+    await page.setViewportSize({ width: 360, height: 800 });
+  });
   await step('retour et aide : deux vrais boutons sur la même ligne, le titre juste dessous', async () => {
     await go('settings/dColors'); const back = await box('.subhead .btn'), tour = await box('.pagetour .btn'), h1 = await box('main h1');
     for (const b of [back, tour]) assert.ok(b.h >= 44, JSON.stringify(b));

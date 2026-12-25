@@ -6,7 +6,7 @@ import { buildNodes, sanitizeOverlay } from './site-plan.js';
 import { FORMES, TAB_NAMES, MODELE_LIMITS, sanitizeModele, newModeleId, impact, envoiProblem, requestText } from './modele.js';
 
 const M = () => (S.admin.modele ||= { open: false, loaded: false, loading: false, error: '', data: { projets: [] }, sel: '', pick: '', github: false, busy: false });
-const TABS = ['progress', 'profile', 'library', 'home'];
+const TABS = ['profile', 'library', 'home'];
 const catalog = () => buildNodes(sanitizeOverlay({})).filter((n) => n.kind === 'page' && n.route && TABS.includes(n.route.split('/')[1])).map((n) => ({ route: n.route, titre: n.titre }));
 const titleOf = (r) => catalog().find((c) => c.route === r)?.titre || r;
 export const modeleOpen = () => !!M().open;

@@ -48,7 +48,7 @@ try {
   });
   await step('la barre reste en haut sur chaque page (même en bas de page), sans déborder, et après un rechargement', async () => {
     await page.reload(); await page.waitForSelector('#adminbar'); assert.equal((await root()).size, 'm');
-    for (const h of ['#/progress/summary', '#/library/home', '#/library/exercises', '#/profile/home', '#/settings/display', '#/home/cal']) {
+    for (const h of ['#/profile/training', '#/library/home', '#/library/exercises', '#/profile/home', '#/settings/display', '#/home/cal']) {
       await hash(h); await page.waitForTimeout(250); await page.evaluate(() => scrollTo(0, 9999)); await page.waitForTimeout(100);
       const b = await page.locator('#adminbar [data-act=editMenu]').boundingBox(); assert.ok(b && b.y >= 0 && b.y < 130 && b.x + b.width <= 360 && b.height >= 44, `${h} ${JSON.stringify(b)}`);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 360), h);
@@ -58,9 +58,9 @@ try {
     await hash('#/settings/main'); await page.click('[data-site-admin] [data-act=setSub][data-id=plan]'); await page.waitForSelector('[data-plan-list]');
     assert.equal(await page.locator('#adminbar [data-act=siteLeave]').count(), 1);
     if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/2-plan.png` });
-    await page.evaluate(() => [...document.querySelectorAll('.plan-rub')].find((d) => /R-03/.test(d.textContent)).setAttribute('open', ''));
+    await page.evaluate(() => [...document.querySelectorAll('.plan-rub')].find((d) => /R-04/.test(d.textContent)).setAttribute('open', ''));
     const row = page.locator('.plan-line:visible', { hasText: 'Records' }).first(), id = await row.locator('.plan-enter').getAttribute('data-id');
-    await row.locator('.plan-enter').click(); await page.waitForFunction(() => /#\/progress\//.test(location.hash));
+    await row.locator('.plan-enter').click(); await page.waitForFunction(() => /#\/profile\/perfs/.test(location.hash));
     const b = await page.locator('#adminbar [data-act=sitePlanBack]').boundingBox(); assert.ok(b.x < 40 && b.y < 130, 'flèche en haut à gauche');
     if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/3-page.png` });
     await page.click('[data-act=sitePlanBack]'); await page.waitForSelector(`.plan-row.sel[data-id="${id}"]`); assert.ok(await page.locator(`.plan-row.sel[data-id="${id}"]`).isVisible(), 'la rubrique est restée ouverte');
@@ -78,9 +78,9 @@ try {
   await step('changer de page pendant l’enregistrement : on reste sur la nouvelle page', async () => {
     await page.waitForFunction(() => !document.querySelector('[data-act=laySave]')); await page.click('#adminbar [data-act=editMenu]'); await page.click('[data-act=editLayoutHere]'); await page.waitForSelector('[data-act=laySave]');
     // La page change à l'instant précis où la réponse du serveur arrive.
-    await page.evaluate(() => { const f = window.fetch; let put = false; window.fetch = async (u, o) => { const r = await f(u, o); if (o?.method === 'PUT' && /admin.global/.test(u)) put = true; else if (put && /api.global/.test(u)) { put = false; window.fetch = f; for (const k of ['json', 'text']) { const g = r[k].bind(r); r[k] = async () => { const v = await g(); location.hash = '#/progress/summary'; window.__moved = true; return v; }; } } return r; }; });
+    await page.evaluate(() => { const f = window.fetch; let put = false; window.fetch = async (u, o) => { const r = await f(u, o); if (o?.method === 'PUT' && /admin.global/.test(u)) put = true; else if (put && /api.global/.test(u)) { put = false; window.fetch = f; for (const k of ['json', 'text']) { const g = r[k].bind(r); r[k] = async () => { const v = await g(); location.hash = '#/profile/training'; window.__moved = true; return v; }; } } return r; }; });
     await page.click('[data-act=laySave]'); await page.click('[data-dlg="1"]'); await page.waitForFunction(() => window.__moved); await page.waitForTimeout(500);
-    assert.equal(await page.evaluate(() => location.hash), '#/progress/summary'); assert.equal(await page.locator('[data-act=laySave]').count(), 0);
+    assert.equal(await page.evaluate(() => location.hash), '#/profile/training'); assert.equal(await page.locator('[data-act=laySave]').count(), 0);
   });
   await step('pendant une séance : réécrire un texte sans arrêter la séance', async () => {
     await page.evaluate(async () => { const { saveSeance } = await import('/state.js'); const { normalizeSession } = await import('/shared.js'); saveSeance(normalizeSession({ id: 'sx-site-1', name: 'Séance test', emoji: '🏋️', exercises: [{ name: 'Squat', mode: 'reps', sets: 3, repsMin: 8, repsMax: 8 }] })); });

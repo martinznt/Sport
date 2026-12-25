@@ -37,7 +37,7 @@ export function sanitizeModele(raw) {
   return { v: 1, projets };
 }
 const tabOf = (route) => route.split('/')[1];
-export const TAB_NAMES = { home: 'Accueil', library: 'Séances', progress: 'Profil et progrès', profile: 'Profil et progrès', settings: 'Paramètres' };
+export const TAB_NAMES = { home: 'Accueil', library: 'Séances', progress: 'Mon entraînement', profile: 'Profil et progrès', settings: 'Paramètres' };
 /** Avant / après, par menu : combien de rubriques restent, et ce qui entre dans chaque groupe. `catalog` : [{ route, titre }]. */
 export function impact(projet, catalog) {
   const before = {}; for (const c of catalog) before[tabOf(c.route)] = (before[tabOf(c.route)] || 0) + 1;

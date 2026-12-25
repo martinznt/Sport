@@ -59,7 +59,7 @@ try {
     await page.click('[data-modele-liste] button:has-text("Objectifs")'); await page.click('[data-modele-liste] button:has-text("Journal")');
     await page.waitForFunction(() => /Ce qu'il contient \(2\)/.test(document.querySelector('[data-modele]')?.innerText || ''));
     await page.click('[data-act=modeleForme][data-forme=bandeau]'); await page.waitForFunction(() => /🎗️/.test(document.querySelector('[data-modele-impact]')?.innerText || ''));
-    const imp = await page.locator('[data-modele-impact]').innerText(); assert.match(imp, /Progrès : \d+ → \d+/); assert.match(imp, /« Mon suivi » : 2 rubriques/);
+    const imp = await page.locator('[data-modele-impact]').innerText(); assert.match(imp, /Profil et progrès : \d+ → \d+/); assert.match(imp, /« Mon suivi » : 2 rubriques/);
     await fits(page, 'Réfléchir au site');
     await page.click('[data-act=modeleEnvoi]'); await page.click('#dialog [data-dlg="1"]'); await page.waitForFunction(() => /pas encore relié à GitHub/.test(document.body.innerText));
     await page.reload(); await page.waitForSelector('[data-act=modeleOpen]'); await page.click('[data-act=modeleOpen]'); await page.waitForSelector('[data-act=modeleOpenProjet]');

@@ -40,7 +40,7 @@ await ok('serveur : réservé à l’administrateur ; un essai n’est jamais en
 });
 await ok('ranger une page dans un autre menu : essai pour l’administrateur, puis pour tous, puis annuler', () => {
   assert.equal(rowKeyOfRoute('#/profile/goals'), 'btn:profSub:goals'); assert.equal(rowKeyOfRoute('#/settings/main'), ''); assert.equal(rowKeyOfRoute('#/home/dash'), '');
-  const base = { op: 'ranger', route: '#/profile/goals', dest: '#/progress/summary', label: 'Objectifs' };
+  const base = { op: 'ranger', route: '#/profile/goals', dest: '#/library/home', label: 'Objectifs' };
   const a = changeAdds({}, { ...base, mode: 'essai' }, 'b-abcd1234').adds;
   assert.equal(a.buttons[0].level, 'admin'); assert.equal(a.buttons[0].from, '#/profile/goals'); assert.deepEqual(a.see, {});
   const b = changeAdds(a, { ...base, mode: 'tous' }).adds;

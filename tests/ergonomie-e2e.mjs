@@ -112,7 +112,7 @@ try {
     await member.request.post(srv.base + '/api/auth/register', { headers: { Origin: srv.base }, data: { username: 'MembreBarre', password: 'motdepasse1' } });
     await m.goto(srv.base); await m.waitForFunction(() => document.querySelector('nav.tabs button')?.textContent.includes('Mes progrès'));
     await member.close();
-    await hash('#/settings/aEdit'); await p.click('main [data-act=tabsEdit]'); await p.waitForSelector('#sheet form[data-submit=tabsSave]'); await p.click('#sheet [data-act=tabsReset]'); await p.click('#dialog.open [data-dlg="1"]');
+    await hash('#/settings/aEdit'); await p.click('main [data-act=tabsEdit]'); await p.waitForSelector('#sheet form[data-submit=tabsSave]'); /* S23 : le serveur garde « progress » dans l'ordre enregistré ; l'éditeur doit s'ouvrir sans ce onglet disparu */ assert.equal(await p.locator('#sheet [name=pos-progress]').count(), 0); assert.equal(await p.locator('#sheet [name^=pos-]').count(), 3); await p.click('#sheet [data-act=tabsReset]'); await p.click('#dialog.open [data-dlg="1"]');
     await p.waitForFunction(() => document.querySelector('nav.tabs button')?.dataset.id === 'home');
     assert.equal(await p.locator('nav.tabs .ico svg').count(), 3, 'icônes d’origine revenues');
   });

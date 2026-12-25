@@ -13,6 +13,10 @@ export const MOVED = {
   'progress/understand': ['profile', 'understand'], 'progress/analyses': ['profile', 'analyses'], 'progress/lab': ['profile', 'lab'], 'progress/annee': ['profile', 'annee'],
 };
 
+/** Adresse d'aujourd'hui d'une page déménagée (« #/progress/records » → « #/profile/perfs ») : ce que l'administrateur y a posé, noté ou commenté la suit. */
+const ANCIENNES = Object.fromEntries(Object.entries(MOVED).filter(([k]) => k.startsWith('progress/')).map(([k, v]) => [`#/${k}`, `#/${v.join('/')}`]));
+export const adresseActuelle = (page) => (Object.hasOwn(ANCIENNES, page) ? ANCIENNES[page] : page);
+
 /** Versions ratées : plus récentes que la dernière visitée, jusqu'à la version actuelle (la plus ancienne d'abord). */
 /** Les petites corrections (`pour: 'admin'`) n'en font jamais partie : l'utilisateur ne voit que de vrais changements utiles. */
 export const missedVersions = (news, done, now) => news.filter((n) => n.pour !== 'admin' && vnum(n.v) > vnum(done) && vnum(n.v) <= vnum(now));

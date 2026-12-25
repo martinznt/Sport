@@ -3,6 +3,7 @@
 // Un bouton neuf n'est vu que des administrateurs : c'est un essai. Cacher un élément change l'affichage seulement ; fermer vraiment
 // une fonction se fait dans « Qui a accès à quoi ».
 
+import { adresseActuelle } from './catchup.js';
 import { WHO_LEVELS, cleanWho, whoSees, viewerOf, cleanItems, changeItems, viewItems, cleanOrder, moveInOrder, cleanAction } from './site-items.js';
 export * from './site-items.js';
 
@@ -37,8 +38,7 @@ export function rowKeyOfRoute(route) {
   const k = keyOfButton(ROW_ACT[m[1]], m[2]); return k && canRestrict(k) ? k : '';
 }
 /** Menus où l'on peut ranger une page : l'accueil de chaque onglet (adresse où le bouton est posé). */
-// S23 : « #/progress/summary » (ancien menu Progrès) reste accepté pour les anciens rangements, mais n'est plus proposé.
-export const RANGER_MENUS = [['#/progress/summary', 'Profil et progrès'], ['#/profile/home', 'Profil et progrès'], ['#/library/home', 'Séances']];
+export const RANGER_MENUS = [['#/library/home', 'Séances'], ['#/profile/home', 'Profil et progrès']];
 /** Sélecteur d'un bouton, fabriqué ici : la clé est déjà contrôlée. */
 export function selectorOf(k) { const m = BTN.exec(k); return m ? `[data-act="${m[1]}"]${m[2] ? `[data-id="${m[2]}"]` : ''}` : ''; }
 /** Clé du bouton touché. */
@@ -46,16 +46,16 @@ export const keyOfButton = (act, id = '') => { const k = `btn:${act}${act in PAG
 
 export function cleanButton(raw) {
   if (!raw || typeof raw !== 'object') return null;
-  const b = { id: /^b-[a-z0-9]{4,16}$/.test(raw.id || '') ? raw.id : '', label: text(raw.label, ADD_LIMITS.label), note: text(raw.note, ADD_LIMITS.note), icon: ADD_ICONS.includes(raw.icon) ? raw.icon : '⭐', do: cleanAction(raw.do), to: cleanAction(raw.do) ? '' : cleanTarget(raw.to), page: PAGE.test(raw.page || '') ? raw.page : '', where: ['haut', 'bas', 'apres'].includes(raw.where) ? raw.where : 'bas', after: '', ...cleanWho(raw) };
+  const b = { id: /^b-[a-z0-9]{4,16}$/.test(raw.id || '') ? raw.id : '', label: text(raw.label, ADD_LIMITS.label), note: text(raw.note, ADD_LIMITS.note), icon: ADD_ICONS.includes(raw.icon) ? raw.icon : '⭐', do: cleanAction(raw.do), to: cleanAction(raw.do) ? '' : cleanTarget(raw.to), page: PAGE.test(raw.page || '') ? adresseActuelle(raw.page) : '', where: ['haut', 'bas', 'apres'].includes(raw.where) ? raw.where : 'bas', after: '', ...cleanWho(raw) };
   if (b.where === 'apres') { if (knownKey(raw.after)) b.after = raw.after; else b.where = 'bas'; }
-  if (PAGE.test(raw.from || '')) b.from = raw.from; // rangé depuis cette page (« Ranger dans un autre menu »)
+  if (PAGE.test(raw.from || '')) b.from = adresseActuelle(raw.from); // rangé depuis cette page (« Ranger dans un autre menu »)
   return b.id && b.label.length > 1 && (b.to || b.do) && b.page ? b : null;
 }
 export function cleanAdds(raw) {
   const r = raw && typeof raw === 'object' ? raw : {}, ids = new Set(), buttons = [], see = {};
   for (const x of Array.isArray(r.buttons) ? r.buttons : []) { const b = cleanButton(x); if (b && !ids.has(b.id) && buttons.length < ADD_LIMITS.buttons) { ids.add(b.id); buttons.push(b); } }
   for (const [k, v] of Object.entries(r.see && typeof r.see === 'object' ? r.see : {}).slice(0, ADD_LIMITS.see)) if (canRestrict(k) && (v?.level === 'comptes' || v?.level === 'admin' || v?.level === 'choisis')) see[k] = { ...(v.level === 'choisis' ? cleanWho(v) : { level: v.level }), name: text(v.name, 60) || k };
-  const items = cleanItems(r.items, ITEM_OPTS);
+  const items = cleanItems(r.items, ITEM_OPTS).map((i) => ({ ...i, page: adresseActuelle(i.page) }));
   return { buttons, see, items, order: cleanOrder(r.order, [...buttons.map((b) => b.id), ...items.map((i) => i.id)]) };
 }
 /** Éléments posés : pages permises (« #/onglet/rubrique ») et repère « après tel élément ». */
@@ -85,7 +85,7 @@ export function changeAdds(prev, op, newId = '') {
     if (!key) return fail('Cette page ne peut pas être rangée ailleurs.');
     if (op.mode === 'annuler') { const see = { ...cur.see }; delete see[key]; return { adds: { ...cur, buttons: cur.buttons.filter((b) => b.from !== route), see } }; }
     if (!['essai', 'tous'].includes(op.mode)) return fail('Choix inconnu.');
-    if (!RANGER_MENUS.some(([k]) => k === dest)) return fail('Choisis un menu : Profil et progrès ou Séances.');
+    if (!RANGER_MENUS.some(([k]) => k === dest)) return fail('Choisis un menu : Séances ou Profil et progrès.');
     if (route.split('/')[1] === dest.split('/')[1]) return fail('Cette page est déjà dans ce menu.');
     const label = text(op.label, 60); if (label.length < 2) return fail('Cette page n’a pas de nom.');
     if (at < 0 && cur.buttons.length >= ADD_LIMITS.buttons) return fail(`${ADD_LIMITS.buttons} boutons ajoutés au plus : retire d’abord un ancien.`);

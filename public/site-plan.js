@@ -1,11 +1,13 @@
 // site-plan.js — « Plan du site » (23/12/2026, demande de Martin : le même outil que dans le Livre de recettes).
-// Partagé par le serveur (contrôle de ce qui est enregistré) et par la page. Aucune dépendance, aucun secret.
+// Partagé par le serveur (contrôle de ce qui est enregistré) et par la page. Aucun secret.
 //
 // Deux couches, jamais mélangées :
 //  - BASE_PLAN : le site tel qu'il est, lu dans le code (état « Site actuel »). L'outil ne le modifie jamais.
 //  - la couche de propositions (« overlay ») : ce que l'administrateur ajoute, renomme, range, annote. Enregistrée à part
 //    (table system_state, clé additive « admin:plan »). Rien de ce qui est là ne change le vrai site : c'est une liste de
 //    choses à faire, avec leur état.
+
+import { adresseActuelle } from './catchup.js';
 
 /** Les 5 états, toujours dans cet ordre. « actuel » = tel que le site est ; les autres sont des propositions. */
 export const PLAN_ETATS = [
@@ -55,8 +57,8 @@ export const BASE_PLAN = {
       page(P(), 'Une séance (fiche)', null, 'views-library.js', [['FN-017', 'Modifier la séance'], ['FN-018', 'Lancer la séance']], 'seance'),
       page(P(), 'Séance en cours', null, 'player.js', [['FN-019', 'Minuteurs, voix et sons pendant la séance']], 'player'),
     ] },
-    { id: 'R-03', kind: 'rubrique', titre: 'Progrès', pages: list('progress', PROGRES, 'views-progress.js') },
-    { id: 'R-04', kind: 'rubrique', titre: 'Profil', pages: list('profile', PROFIL, 'views-profile.js') },
+    { id: 'R-03', kind: 'rubrique', titre: 'Mon entraînement (dans Profil et progrès)', pages: list('progress', PROGRES, 'views-progress.js') },
+    { id: 'R-04', kind: 'rubrique', titre: 'Profil et progrès', pages: list('profile', PROFIL, 'views-profile.js') },
     { id: 'R-05', kind: 'rubrique', titre: 'Paramètres', pages: [page(P(), 'Paramètres (sommaire)', '#/settings/main', 'views-settings.js'), ...list('settings', REGLAGES, 'views-settings.js')] },
     { id: 'R-06', kind: 'rubrique', titre: 'Administration', pages: [page(P(), 'Administration (sommaire)', '#/settings/admin', 'views-settings.js'), ...list('settings', ADMIN, 'views-settings.js')] },
   ],
@@ -67,6 +69,20 @@ BASE_PLAN.rubriques[0].pages.push(page(P(), 'Ma journée', '#/home/jour', 'ma-jo
 BASE_PLAN.rubriques[2].pages.push(page(P(), 'Mon année en affiche', '#/progress/annee', 'ma-journee.js'));
 BASE_PLAN.rubriques[4].pages.push(page(P(), 'À ma façon', '#/settings/dMien', 'ma-facon.js'));
 
+// S23 (25/12) : l'onglet Progrès est réuni à Profil. Les pages déjà présentes dans Profil ne sont montrées qu'une fois ; les numéros ne changent pas,
+// et ce qui était noté sur l'ancienne ligne suit la page gardée (REMPLACE : « P-19 » → « P-41 »).
+export const REMPLACE = {};
+{
+  const [prog, prof] = [BASE_PLAN.rubriques[2], BASE_PLAN.rubriques[3]], garde = new Map(prof.pages.map((p) => [p.route, p]));
+  prog.pages = prog.pages.filter((p) => {
+    p.route = adresseActuelle(p.route); p.key = p.route;
+    const deja = garde.get(p.route); if (deja) { REMPLACE[p.id] = deja.id; return false; }
+    garde.set(p.route, p); return true;
+  });
+  for (const [k, t] of Object.entries({ training: 'Mon entraînement (résumé)', journal: 'Journal', analyses: 'Tendances et diagnostics', perfs: 'Records et mesures' })) garde.get(`#/profile/${k}`).titre = t;
+}
+const actuel = (id) => (Object.hasOwn(REMPLACE, id) ? REMPLACE[id] : id);
+
 /* ---------- Couche de propositions ---------- */
 export const OVERLAY_LIMITS = { added: 200, title: 80, note: 600, pos: 600, titles: 300, journal: 60, copies: 5, copyLabel: 60, bytes: 150000 };
 export const emptyOverlay = () => ({ v: 1, added: [], moved: {}, etat: {}, notes: {}, pos: {}, titres: {}, journal: [], copies: [] });
@@ -75,9 +91,15 @@ const KINDS = new Set(['rubrique', 'page', 'fonction']);
 const text = (s, max) => String(s == null ? '' : s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').slice(0, max);
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 
+/** Ce qui était rangé, noté ou renommé sur une ligne réunie à une autre passe sur la ligne gardée (deux notes sont mises bout à bout). */
+function suivre(src) {
+  const cles = (k) => { const v = isObj(src[k]) ? src[k] : {}, r = {}; for (const [id, x] of Object.entries(v)) { const n = actuel(id); if (n === id) r[n] = x; } for (const [id, x] of Object.entries(v)) { const n = actuel(id); if (n !== id) r[n] = r[n] === undefined ? x : k === 'notes' && r[n] !== x ? `${r[n]}\n${x}` : r[n]; } return r; };
+  return { ...src, added: Array.isArray(src.added) ? src.added.map((a) => (isObj(a) ? { ...a, parent: actuel(a.parent) } : a)) : src.added, moved: Object.fromEntries(Object.entries(cles('moved')).map(([k, v]) => [k, actuel(v)])), etat: cles('etat'), notes: cles('notes'), pos: cles('pos'), titres: cles('titres') };
+}
+
 /** Rend une couche de propositions sûre : types, tailles et valeurs permises. Ne lève jamais d'erreur. */
 export function sanitizeOverlay(o, depth = 0) {
-  const src = isObj(o) ? o : {};
+  const src = suivre(isObj(o) ? o : {});
   const out = emptyOverlay();
   const seen = new Set();
   for (const a of Array.isArray(src.added) ? src.added : []) {
@@ -194,8 +216,8 @@ export function diffPlan(overlay) {
 const idOfRoute = (r) => BASE_PLAN.rubriques.flatMap((x) => x.pages).find((p) => p.route === r)?.id;
 export const PARCOURS = [
   { id: 'creer', titre: 'Créer une séance', routes: ['#/library/home', '#/library/climbplan', '#/library/generate', '#/library/seances'] },
-  { id: 'faire', titre: 'Faire une séance', routes: ['#/home/dash', '#/library/seances', '#/progress/history', '#/progress/records'] },
-  { id: 'suivre', titre: 'Suivre mes progrès', routes: ['#/progress/summary', '#/progress/history', '#/progress/records', '#/progress/analyses'] },
+  { id: 'faire', titre: 'Faire une séance', routes: ['#/home/dash', '#/library/seances', '#/profile/journal', '#/profile/perfs'] },
+  { id: 'suivre', titre: 'Suivre mes progrès', routes: ['#/profile/training', '#/profile/journal', '#/profile/perfs', '#/profile/analyses'] },
   { id: 'regler', titre: 'Régler le site (administrateur)', routes: ['#/settings/main', '#/settings/admin', '#/settings/aEdit'] },
 ].map((p) => ({ id: p.id, titre: p.titre, pas: p.routes.map(idOfRoute).filter(Boolean) }));
 
