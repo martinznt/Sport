@@ -371,6 +371,10 @@ export const NEWS = [
     ['home','jour','#main h1','🕒 Ma journée','Tes séances et ta cuisine du jour ensemble. L’app te prévient si deux choses se chevauchent.'],
     ['progress','annee','#main h1','🖼️ Mon année en affiche','Ton année de sport sur une affiche à imprimer ou à offrir.'],
   ] },
+  { v:'8.71.0', pour: 'tous', date:'2026-12-25', title:'Un nouveau style, et des boutons plus faciles à toucher', why:'Le site prend l’allure d’un carnet de montagne, avec une carte en fond. Les boutons sont plus grands et mieux rangés. L’ancien style reste disponible : « Sobre ».', steps:[
+    ['settings','dColors','[data-choice-group=vibe]','🗺️ Carnet de montagne','Des titres de carnet et une carte en fond. Tu préfères un fond uni ? Choisis « Sobre » ici.'],
+    ['library','seances','','▶️ Une séance en un geste','« Lancer » est en premier, sur toute la largeur. « Ouvrir », « Planifier », « Adapter » et « À plusieurs » sont rangés dessous.'],
+  ] },
 ];
 
 // Ordre croissant des versions : « la plus récente » et « la dernière version » en dépendent.
