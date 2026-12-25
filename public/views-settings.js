@@ -797,15 +797,15 @@ function defaultsCard() {
     <p class="tiny muted">Appliqués une seule fois, à la création d’un compte. Chacun peut ensuite tout changer dans ses Paramètres ; les comptes existants ne changent pas.</p>
     ${DEF_KEYS.map(([k, l, opts]) => sel(k, l, opts, d[k] || opts[0][0]))}
     <label>Durée proposée d’une séance (min)<input type="number" name="defaultMinutes" min="5" max="300" value="${d.defaultMinutes || 30}"></label>
-    <details class="how mini" open><summary>▶️ Pendant la séance</summary><div class="stack tight">
+    <section class="stack tight"><h4>▶️ Pendant la séance</h4>
       <label>Repos par défaut (secondes)<input type="number" name="defaultRest" min="0" max="600" value="${val('defaultRest')}"></label>
       ${DEF_BOOLS.map(([k, l]) => h`<label class="chk"><input type="checkbox" name="${k}" ${val(k) ? 'checked' : ''}> ${l}</label>`)}
       ${sel('soundStyle', 'Son des chronos', [['bip', 'Bip'], ['cloche', 'Cloche'], ['bois', 'Bois'], ['doux', 'Doux']], val('soundStyle'))}
       ${sel('notifSound', 'Son des notifications', [['aucun', 'Aucun'], ['doux', 'Doux'], ['bip', 'Bip'], ['cloche', 'Cloche'], ['bois', 'Bois']], val('notifSound'))}
       <label>Volume (0 à 100)<input type="number" name="volume" min="0" max="100" value="${val('volume')}"></label>
-      ${sel('interfaceMode', 'Affichage des écrans', [['simple', 'Simple'], ['advanced', 'Avancé']], val('interfaceMode'))}</div></details>
+      ${sel('interfaceMode', 'Affichage des écrans', [['simple', 'Simple'], ['advanced', 'Avancé']], val('interfaceMode'))}</section>
     <label class="chk"><input type="checkbox" name="langEn" ${dd.langEn ? 'checked' : ''}> Proposer l’anglais (bêta, traduction partielle) dans les Paramètres de chacun</label>
-    <details class="how mini" open><summary>🎨 Apparence</summary><div class="stack tight">${APPEAR_OPTS.map(([k, l, opts]) => sel('ap_' + k, l, opts, ap[k] || window.__sea?.DEFAULTS?.[k] || opts[0][0]))}</div></details>
+    <section class="stack tight"><h4>🎨 Apparence</h4>${APPEAR_OPTS.map(([k, l, opts]) => sel('ap_' + k, l, opts, ap[k] || window.__sea?.DEFAULTS?.[k] || opts[0][0]))}</section>
     <button class="btn pri" type="submit">Enregistrer pour les nouveaux comptes</button></form>`;
 }
 SUBMIT.defaultsSave = async (f) => {
