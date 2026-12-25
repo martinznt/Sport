@@ -51,7 +51,8 @@ function progressGroups() {
 export function vProgress() {
   const sub = SUBS.some(([k]) => k === S.sub.progress) ? S.sub.progress : 'summary', par = S.param;
   if (sub === 'history' && !par) S.jf = 'session'; if (sub === 'timeline') S.jf = 'step';
-  S.sub.progress = 'summary'; setTimeout(() => go('profile', PROGRESS_TO_PROFILE[sub] || 'training', par || undefined), 0); return '';
+  // Rien n'est remis à zéro ici : la page peut être redessinée (synchronisation) avant le départ, et doit garder le même but.
+  setTimeout(() => go('profile', PROGRESS_TO_PROFILE[sub] || 'training', par || undefined), 0); return '';
 }
 /** Pages de l'ancien Progrès, montrées dans Profil. sub : nom dans Profil (training, journal, history, analyses, lab, annee, perfs, bilan, analyse, map, understand). */
 export function progressPage(sub) {
