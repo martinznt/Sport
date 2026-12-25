@@ -92,7 +92,7 @@ test('AX03 focus visible : chaque bouton atteint au clavier montre où l’on es
 test('AX04 taille des cibles tactiles : au moins 24 × 24 px (WCAG 2.2, 2.5.8) sur les pages principales', async ({ page }, info) => {
   await seedRealistic(page); await setInterface(page);
   const small = {};
-  for (const route of ['home/dash', 'home/cal', 'library/seances', 'library/seance/s-renfo', 'profile/home', 'profile/body', 'progress/summary', 'settings/main', 'settings/display']) {
+  for (const route of ['home/dash', 'home/cal', 'library/seances', 'library/seance/s-renfo', 'profile/home', 'profile/body', 'profile/training', 'settings/main', 'settings/display']) {
     await go(page, route, '#main'); await page.waitForTimeout(200);
     small[route] = await page.evaluate(() => [...document.querySelectorAll('#main button, #main [role=button], #main input[type=checkbox], #main input[type=radio], #main select, nav.tabs button, header.top button')].filter((el) => {
       const r = el.getBoundingClientRect(), st = getComputedStyle(el); if (!r.width || !r.height || st.visibility === 'hidden' || el.closest('details:not([open]) > :not(summary)')) return false;

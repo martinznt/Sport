@@ -775,7 +775,7 @@ await step('8.30 : visite de la page (reste sur la page, chaque partie expliqué
   const t = await a.text('#main'); assert.match(t, /🤸 Calisthenics[\s\S]*🌱 Débutant[\s\S]*🌿 Intermédiaire[\s\S]*🌳 Avancé/); assert.match(t, /Vers le muscle-up/);
   await a.click('[data-act=catPick][data-k=sport][data-v=""]'); await a.click('[data-act=catPick][data-k=sport][data-v=climbing]'); await a.click('[data-act=catPick][data-k=level][data-v="2"]'); const t2 = await a.text('#main');
   assert.doesNotMatch(t2, /🌱 Débutant ·/); assert.match(t2, /Bloc à la limite/); await a.click('[data-act=catPick][data-k=sport][data-v=""]');
-  await a.click('[data-act=pageTour]'); await A.waitForSelector('#tour .tour-bubble'); assert.match(await a.text('#tour'), /Le carnet de séances/);
+  await a.click('[data-act=pageTour]'); await A.waitForSelector('#tour .tour-bubble'); assert.match(await a.text('#tour'), /Les séances toutes prêtes/);
   const total = Number((await a.text('#tour .tour-step')).split('/')[1]); assert.ok(total >= 4, `${total} étapes`);
   for (let k = 1; k < total; k++) await a.click('#tour [data-act=tourNext]');
   assert.match(await a.text('#tour'), /Les onglets[\s\S]*Séances[\s\S]*Paramètres/);

@@ -393,6 +393,9 @@ export const NEWS = [
     ['profile','equipment','#gear','🧵 Mon matériel','Une fiche par objet : son âge, ses sorties, « Contrôlé ». L’app ne fixe jamais de date limite : c’est la notice du fabricant qui fait foi.'],
   ] },
   { v:'8.75.0', pour: 'admin', date:'2026-12-25', title:'Mots « Profil et progrès » partout', why:'Petits textes corrigés après le regroupement de Progrès et Profil.', steps:[] },
+  { v:'8.76.0', pour: 'tous', date:'2026-12-25', title:'Trouver une séance plus vite', why:'« Carnet de séances » s’appelle maintenant « Séances toutes prêtes », pour ne plus le confondre avec ton carnet d’escalade. Si tu n’as pas encore de séance à toi, elles sont en premier.', steps:[
+    ['library','home','[data-act=libSub][data-id=catalog]','📖 Séances toutes prêtes','Choisis un sport, un niveau, puis lance. Rien à remplir avant.'],
+  ] },
 ];
 
 // Ordre croissant des versions : « la plus récente » et « la dernière version » en dépendent.

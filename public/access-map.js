@@ -37,7 +37,7 @@ export const ACCESS_GROUPS = [
   { id: 'entrainer', title: 'S’entraîner', items: [
     { key: 'play', name: 'Séance guidée', what: 'Le bouton « Commencer » et l’écran de séance, avec les chronos.', guest: true, acts: ['play', 'cpPlay', 'quickPlay', 'linkPlay'] },
     { key: 'timer', name: 'Chrono', what: 'EMOM, AMRAP, Tabata, compte à rebours.', guest: true, acts: ['timerOpen'] },
-    { key: 'catalog', name: 'Carnet de séances', what: 'Les séances prêtes, expliquées et sourcées.', guest: true, acts: ['libSub:catalog'], pages: ['library/catalog'] },
+    { key: 'catalog', name: 'Séances toutes prêtes', what: 'Les séances prêtes, expliquées et sourcées.', guest: true, acts: ['libSub:catalog'], pages: ['library/catalog'] },
     { key: 'exercises', name: 'Exercices', what: 'La liste des exercices et le top pour chacun.', guest: true, acts: ['libSub:exercises', 'libSub:best'], pages: ['library/exercises', 'library/best'] },
     { key: 'stretch', name: 'Étirements', what: 'Une séance d’étirement adaptée.', guest: true, acts: ['libSub:stretch'], pages: ['library/stretch'] },
     { key: 'gym', name: 'Ma salle de sport', what: 'Machines, charges et réglages.', guest: true, acts: ['libSub:gym'], pages: ['library/gym'] },
