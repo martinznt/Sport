@@ -51,7 +51,7 @@ try {
     });
   }
   await step('Progrès › Mon analyse : « Pourquoi ces conseils » est dedans', async () => {
-    await page.click('#main [data-act=progSub][data-id=analyse]'); await page.waitForSelector('#main [data-act=profSub][data-id=understand]');
+    await page.click('nav.tabs [data-id=profile]'); await page.click('#main [data-act=profSub][data-id=analyse]'); await page.waitForSelector('#main [data-act=profSub][data-id=understand]');
   });
   await step('H-14 : #/progress ouvre toujours Mon entraînement (S23), même après une sous-page', async () => {
     await goTo('#/progress/records', '#main .subhead');

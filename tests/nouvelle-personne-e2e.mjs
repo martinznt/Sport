@@ -17,11 +17,11 @@ const neuf = async (nom) => {
   return { ctx, p, errors, tap, taps: () => taps };
 };
 try {
-  await step('arrivée : « Créer une séance » et « Séances toutes prêtes » se voient sans défiler, aucune carte vide, rien ne s’ouvre tout seul', async () => {
+  await step('arrivée : « Créer une séance » et « Séances toutes prêtes » se voient sans défiler, avant « Ma prochaine séance », rien ne s’ouvre tout seul', async () => {
     const { ctx, p, errors } = await neuf('NeufVue');
-    const r = await p.evaluate(() => { const c = document.querySelector('.create-card [data-act=progNew]').getBoundingClientRect(); return { bas: c.bottom, hauteur: innerHeight, vide: /Rien de prévu aujourd/.test(document.querySelector('#main').innerText), ouvert: !!document.querySelector('#sheet.open, #tour, #dialog.open') }; });
+    const r = await p.evaluate(() => { const c = document.querySelector('.create-card [data-act=progNew]').getBoundingClientRect(); return { bas: c.bottom, hauteur: innerHeight, ordre: (() => { const b = [...document.querySelectorAll('#main [data-home-block]')].map((x) => x.dataset.homeBlock); return b.indexOf('create') < b.indexOf('next'); })(), ouvert: !!document.querySelector('#sheet.open, #tour, #dialog.open') }; });
     assert.ok(r.bas <= r.hauteur - 60, `les boutons de création sont avant le bas de l’écran (${r.bas} / ${r.hauteur})`);
-    assert.equal(r.vide, false, 'pas de carte « Rien de prévu » pour une personne nouvelle'); assert.equal(r.ouvert, false);
+    assert.equal(r.ordre, true, '« Créer une séance » passe avant « Ma prochaine séance »'); assert.equal(r.ouvert, false);
     assert.deepEqual(errors, []); await ctx.close();
   });
   await step('séance express : 4 touches entre l’arrivée et la séance lancée, rien à remplir', async () => {

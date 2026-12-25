@@ -78,14 +78,14 @@ function simpleHome() {
   // Une seule carte à la fois : la bienvenue, sinon la petite question (elle complète le profil d'un toucher), sinon le
   // rappel « profil incomplet », puis les premiers pas. Les autres restent dans « Tout l’accueil ».
   const welcome = item('config', 'main')?.setupLater ? '' : setupCard();
+  // Personne nouvelle (aucune séance faite) : « Créer une séance » passe avant « Ma prochaine séance », visible sans défiler.
+  const neuf = !ctx().history.length;
   const begin = welcome || questionCard() || setupCard() || startCard(setupDone());
-  return h`${B('hero', hero())}${B('now', String(now).trim() ? now : '')}${B('next', nextCard(date, !ctx().history.length))}${blockHidden('home', 'create') ? '' : creationChoices(activeProgram()?.id)}${B('shortcuts', shortcutsCard())}${B('begin', begin)}${B('install', installCard())}`;
+  return h`${B('hero', hero())}${B('now', String(now).trim() ? now : '')}${neuf ? '' : B('next', nextCard(date))}${blockHidden('home', 'create') ? '' : creationChoices(activeProgram()?.id)}${neuf ? B('next', nextCard(date)) : ''}${B('shortcuts', shortcutsCard())}${B('begin', begin)}${B('install', installCard())}`;
 }
 /** « Ma prochaine séance » : la première chose prévue aujourd'hui (ou le programme), le reste est dans le Planning. */
-function nextCard(date, neuf = false) {
+function nextCard(date) {
   const cards = agendaDayCards(date), prog = activeProgram() ? programCard() : '';
-  // Personne nouvelle, rien de prévu : pas de carte vide ; « Créer une séance » et « Séances toutes prêtes » passent en haut (tout est dans Planning).
-  if (neuf && !cards.length && !prog) return '';
   const more = cards.length > 1 ? h`<button class="btn sm ghost" data-act="topCal">📅 Planning (${cards.length - 1} de plus aujourd’hui)</button>` : '';
   if (cards.length) return h`<section class="card stack"><h3 style="margin:0">📅 Ma prochaine séance</h3>${cards[0]}${more}</section>`;
   if (prog) return prog;
