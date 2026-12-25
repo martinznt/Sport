@@ -23,6 +23,23 @@ jobs:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
       - run: npm run check
       - run: npm test
+  # Les parcours navigateur, en parties lancées en même temps : plus rapide, et chaque partie montre tous ses échecs.
+  parcours-navigateur:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        partie: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
       - name: Navigateur de test (Chromium)
         timeout-minutes: 16
         shell: bash
@@ -42,7 +59,7 @@ jobs:
         run: |
           mkdir -p artifacts
           set -o pipefail
-          if ! npm run test:e2e 2>&1 | tee artifacts/e2e.log; then
+          if ! node scripts/e2e-parties.mjs ${{ matrix.partie }}/4 2>&1 | tee artifacts/e2e.log; then
             python - <<'PY'
           from pathlib import Path
           excerpt = Path('artifacts/e2e.log').read_text(errors='replace')[-1800:]
@@ -55,7 +72,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: parcours-navigateur-${{ github.run_attempt }}
+          name: parcours-navigateur-${{ matrix.partie }}-${{ github.run_attempt }}
           path: |
             artifacts/e2e.log
             /tmp/e2e-fail.png
