@@ -34,6 +34,17 @@ try {
     await goTo(page, '#/progress/records', '#/profile/perfs');
     assert.equal(await page.locator('nav.tabs [data-id=progress]').count(), 0, 'plus d’onglet Progrès');
   });
+  await step('ancienne adresse de Progrès : un redessin au même moment (synchronisation) ne change pas la page d’arrivée', async () => {
+    for (const [de, vers] of [['records', 'perfs'], ['bilan', 'bilan'], ['analyse', 'analyse']]) {
+      const fin = await page.evaluate(async (x) => {
+        const { render } = await import('/state.js');
+        // La synchronisation redessine la page entre l'arrivée sur l'ancienne adresse et le départ vers la nouvelle.
+        await new Promise((ok) => { addEventListener('hashchange', () => { render(); render(); ok(); }, { once: true }); location.hash = `#/progress/${x}`; });
+        await new Promise((ok) => setTimeout(ok, 400)); return location.hash;
+      }, de);
+      assert.equal(fin, `#/profile/${vers}`);
+    }
+  });
   await step('C-24, C-13 : le bilan physique et ses tests guidés sont dans « Profil et progrès », à une seule adresse', async () => {
     await goTo(page, '#/progress/bilan', '#/profile/bilan'); await page.waitForSelector('main [data-act=bilanRun]');
     assert.ok(await page.locator('main .medical-note').isVisible(), 'avertissement de santé');

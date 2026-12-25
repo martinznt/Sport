@@ -21,7 +21,7 @@ import { buildContext } from './brain.js';
 import { registerMine } from './choices.js';
 import { toast, tz, $, closeSheet, sheetOpen, clearToasts } from './ui.js';
 
-export const APP_VERSION = '8.77.0';
+export const APP_VERSION = '8.77.1';
 export const ACT = {}, SUBMIT = {}, CHG = {}, INPUT = {};
 export const DEFAULT_SETTINGS = { platesLb: false, sound: true, vibration: true, voice: false, keepAwake: true, handsFree: false, defaultRest: 60, defaultMinutes: 30, onboarded: false, autoBase: false, avoid: {}, bigMode: false, autoWarm: true, season: false, soundStyle: 'bip', volume: 60, lang: 'fr', notifSound: 'doux', redMode: false, interfaceMode: 'simple', mots: true, twoUnits: true, goalLine: true, dessins: 'trait' };
 const initialAccountState = () => ({
@@ -482,6 +482,16 @@ const SITE_KEY = 'sea:site-admin';
 let siteOwner = ''; try { siteOwner = sessionStorage.getItem(SITE_KEY) || ''; } catch { /* stockage indisponible */ }
 export const adminSite = () => !!S.user?.isAdmin && !S.user.guest && siteOwner === S.user.id;
 export function setAdminSite(on) { siteOwner = on && S.user?.isAdmin ? S.user.id : ''; try { if (siteOwner) sessionStorage.setItem(SITE_KEY, siteOwner); else sessionStorage.removeItem(SITE_KEY); } catch { /* ignore */ } }
+
+/** Une page qui attend ses données peut être redessinée plusieurs fois (synchronisation, réseau lent) : chaque dessin relançait
+ *  la même lecture, et chaque réponse redessinait la page. Une seule lecture à la fois, pour le même compte et le même état. */
+const lectures = new Map();
+export function lireUneFois(fn, cle = fn, detail = '') {
+  const a = lectures.get(cle), ici = { compte: S.user?.id, admin: S.admin, detail };
+  if (a && a.compte === ici.compte && a.admin === ici.admin && a.detail === detail) return;
+  lectures.set(cle, ici);
+  setTimeout(async () => { try { await fn(); } finally { if (lectures.get(cle) === ici) lectures.delete(cle); } }, 0);
+}
 
 /** Un lien mal encodé (« % » seul…) ne bloque jamais le démarrage : le paramètre illisible est ignoré. */
 export const safeDecode = (v) => { try { return decodeURIComponent(v); } catch { return ''; } };

@@ -58,7 +58,7 @@ try {
     await hash('#/settings/main'); await page.click('[data-site-admin] [data-act=setSub][data-id=plan]'); await page.waitForSelector('[data-plan-list]');
     assert.equal(await page.locator('#adminbar [data-act=siteLeave]').count(), 1);
     if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/2-plan.png` });
-    await page.evaluate(() => [...document.querySelectorAll('.plan-rub')].find((d) => /R-04/.test(d.textContent)).setAttribute('open', ''));
+    await page.locator('.plan-rub:not([open])').filter({ hasText: 'R-04' }).first().locator('> summary').click();
     const row = page.locator('.plan-line:visible', { hasText: 'Records' }).first(), id = await row.locator('.plan-enter').getAttribute('data-id');
     await row.locator('.plan-enter').click(); await page.waitForFunction(() => /#\/profile\/perfs/.test(location.hash));
     const b = await page.locator('#adminbar [data-act=sitePlanBack]').boundingBox(); assert.ok(b.x < 40 && b.y < 130, 'flèche en haut à gauche');

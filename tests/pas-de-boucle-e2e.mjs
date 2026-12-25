@@ -30,7 +30,19 @@ async function tour(mode, routes) {
   }
   await ctx.close();
 }
+/** Page redessinée 12 fois pendant une lecture lente : chaque adresse n'est demandée que par une seule lecture (elle l'était à chaque dessin). */
+async function redessinee(route, adresses) {
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block', locale: 'fr-FR' }), page = await ctx.newPage(), n = new Map();
+  await page.goto(srv.base); await page.click('[data-act=authPick][data-id=login]'); await page.fill('[name=username]', 'ChefBoucle'); await page.fill('[name=password]', 'motdepasse1'); await page.click('form[data-submit=login] [type=submit]');
+  await page.waitForSelector('nav.tabs'); await page.waitForFunction(async () => { const { S } = await import('/state.js'); return S.loaded && S.sync === 'ok' && S.user?.isAdmin; });
+  await ctx.route((u) => adresses.includes(u.pathname), async (r) => { const k = new URL(r.request().url()).pathname; n.set(k, (n.get(k) || 0) + 1); await wait(600); return r.continue().catch(() => {}); });
+  await page.evaluate(async (x) => { const { render } = await import('/state.js'); location.hash = '#/' + x; for (let i = 0; i < 12; i++) { await new Promise((ok) => setTimeout(ok, 30)); render(); } }, route);
+  await wait(1500); await ctx.close();
+  for (const a of adresses) { const k = n.get(a) || 0; if (k < 1 || k > 3) wrong.push(`${route} redessinée : ${a} demandé ${k} fois`); }
+}
 try {
+  await redessinee('settings/bugs', ['/api/admin/bugs', '/api/admin/proposals']);
+  await redessinee('settings/users', ['/api/admin/users']);
   const half = Math.ceil(ROUTES.length / 2), a = ROUTES.slice(0, half), b = ROUTES.slice(half);
   await Promise.all([tour('lent', a), tour('lent', b), tour('panne', a), tour('panne', b)]);
   assert.deepEqual(wrong, []); console.log(`  ✓ ${ROUTES.length} pages ouvertes avec Internet lent, puis avec un serveur en panne : aucune ne se bloque`);
