@@ -68,6 +68,13 @@ try {
     await page.waitForFunction(async () => (await import('/views-adds.js')).adds().see['bloc:home.create']?.level === 'choisis'); await fresh();
     assert.equal(await mem.locator('[data-block="home.create"]').count(), 0, 'caché : personne nommée'); assert.equal(await page.locator('[data-block="home.create"]').count(), 1, 'l’administrateur le voit toujours');
   });
+  await step('un bouton qui lance une action sûre', async () => {
+    if (await page.locator('#sheet.open').count()) await page.click('#sheet [data-act=closeSheet]:visible >> nth=-1'); if (await page.locator('#eltbar').count()) await page.click('#eltbar [data-act=eltOff]');
+    await page.evaluate(() => { location.hash = '#/home/dash'; }); await page.waitForSelector('[data-block^="home."]'); await menu(); await page.click('[data-act=addNew]'); await page.waitForSelector('[data-add-form]');
+    await page.fill('[data-add-form] [name=label]', 'Copier le lien'); await page.selectOption('[data-add-form] [name=to]', 'do:copier', { force: true }); await page.check('[name=level][value=comptes]'); await page.click('[data-add-form] .btn.pri');
+    await page.waitForSelector('button.site-add-do[data-id=copier]'); await fresh(); await mem.waitForSelector('button.site-add-do[data-id=copier]');
+    await mem.click('button.site-add-do[data-id=copier]'); await mem.waitForFunction(() => /Lien copié|Copie impossible/.test(document.querySelector('.site-add-do b')?.textContent || '')); assert.equal(await mem.evaluate(() => location.hash), '#/home/dash');
+  });
   assert.deepEqual([...page.errors, ...mem.errors], []); console.log(`${count} étapes OK`);
 } finally { await browser.close(); await srv.close?.(); }
 process.exit(0);

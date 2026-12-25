@@ -3,7 +3,7 @@
 // Un bouton neuf n'est vu que des administrateurs : c'est un essai. Cacher un élément change l'affichage seulement ; fermer vraiment
 // une fonction se fait dans « Qui a accès à quoi ».
 
-import { WHO_LEVELS, cleanWho, whoSees, viewerOf, cleanItems, changeItems, viewItems, cleanOrder, moveInOrder } from './site-items.js';
+import { WHO_LEVELS, cleanWho, whoSees, viewerOf, cleanItems, changeItems, viewItems, cleanOrder, moveInOrder, cleanAction } from './site-items.js';
 export * from './site-items.js';
 
 /** Qui voit : [clé, nom, explication]. Pour cacher un élément du site : seulement les 3 premiers choix « simples ». */
@@ -37,9 +37,9 @@ export const keyOfButton = (act, id = '') => { const k = `btn:${act}${act in PAG
 
 export function cleanButton(raw) {
   if (!raw || typeof raw !== 'object') return null;
-  const b = { id: /^b-[a-z0-9]{4,16}$/.test(raw.id || '') ? raw.id : '', label: text(raw.label, ADD_LIMITS.label), note: text(raw.note, ADD_LIMITS.note), icon: ADD_ICONS.includes(raw.icon) ? raw.icon : '⭐', to: cleanTarget(raw.to), page: PAGE.test(raw.page || '') ? raw.page : '', where: ['haut', 'bas', 'apres'].includes(raw.where) ? raw.where : 'bas', after: '', ...cleanWho(raw) };
+  const b = { id: /^b-[a-z0-9]{4,16}$/.test(raw.id || '') ? raw.id : '', label: text(raw.label, ADD_LIMITS.label), note: text(raw.note, ADD_LIMITS.note), icon: ADD_ICONS.includes(raw.icon) ? raw.icon : '⭐', do: cleanAction(raw.do), to: cleanAction(raw.do) ? '' : cleanTarget(raw.to), page: PAGE.test(raw.page || '') ? raw.page : '', where: ['haut', 'bas', 'apres'].includes(raw.where) ? raw.where : 'bas', after: '', ...cleanWho(raw) };
   if (b.where === 'apres') { if (knownKey(raw.after)) b.after = raw.after; else b.where = 'bas'; }
-  return b.id && b.label.length > 1 && b.to && b.page ? b : null;
+  return b.id && b.label.length > 1 && (b.to || b.do) && b.page ? b : null;
 }
 export function cleanAdds(raw) {
   const r = raw && typeof raw === 'object' ? raw : {}, ids = new Set(), buttons = [], see = {};
@@ -63,7 +63,7 @@ export function changeAdds(prev, op, newId = '') {
     const id = op.button?.id || newId, at = cur.buttons.findIndex((b) => b.id === id);
     if (at < 0 && cur.buttons.length >= ADD_LIMITS.buttons) return fail(`${ADD_LIMITS.buttons} boutons ajoutés au plus : retire d’abord un ancien.`);
     if (text(op.button?.label, 60).length < 2) return fail('Écris le nom du bouton.');
-    if (!cleanTarget(op.button?.to)) return fail('Choisis où mène le bouton : une page du site, ou une adresse complète qui commence par https://');
+    if (!cleanAction(op.button?.do) && !cleanTarget(op.button?.to)) return fail('Choisis où mène le bouton : une page du site, ou une adresse complète qui commence par https://');
     const b = cleanButton({ ...op.button, id }); if (!b) return fail('Ce bouton ne peut pas être posé ici.');
     const buttons = [...cur.buttons]; if (at < 0) buttons.push(b); else buttons[at] = b;
     return { adds: { ...cur, buttons }, id };

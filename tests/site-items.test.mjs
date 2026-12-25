@@ -72,4 +72,10 @@ await ok('réordonner les ajouts : seulement parmi ceux de la même page et de l
   assert.match(changeAdds(a, { op: 'deplacer', id: 'i-inconnu', dir: 1 }).error, /n’existe plus/);
   assert.deepEqual(viewAdds(a, 'admin').order, cleanAdds(a).order);
 });
+await ok('un bouton qui lance une action : seulement dans la liste fermée, jamais du code', () => {
+  const b = { label: 'Imprimer', page: '#/home/dash', where: 'bas' };
+  const ok1 = changeAdds(null, { op: 'bouton', button: { ...b, do: 'imprimer', to: '#/library/common' } }, 'b-print1').adds.buttons[0]; assert.deepEqual([ok1.do, ok1.to], ['imprimer', '']);
+  for (const bad of ['alert(1)', 'javascript:1', '__proto__', 'IMPRIMER', 'copier ']) assert.match(changeAdds(null, { op: 'bouton', button: { ...b, do: bad } }, 'b-bad001').error, /Choisis où mène/, bad);
+  assert.equal(cleanAdds({ buttons: [{ id: 'b-old001', label: 'Vieux', to: '#/library/common', page: '#/home/dash' }] }).buttons[0].do, '');
+});
 done();

@@ -159,3 +159,8 @@ export function moveInOrder(order, group, id, dir) {
   if (i < 0 || j < 0 || j >= g.length) return null;
   const o = [...order]; const a = o.indexOf(id); const b = o.indexOf(g[j]); [o[a], o[b]] = [o[b], o[a]]; return o;
 }
+
+/* ── Actions sûres qu'un bouton ajouté peut lancer (au lieu d'ouvrir une page) ── */
+/** [clé, nom]. Liste fermée : rien de ce que l'administrateur écrit n'est jamais exécuté. */
+export const ADD_ACTIONS = [['imprimer', 'Imprimer cette page'], ['partager', 'Partager le site'], ['copier', 'Copier le lien du site'], ['haut', 'Remonter en haut de la page']];
+export const cleanAction = (v) => (ADD_ACTIONS.some(([k]) => k === v) ? v : '');

@@ -1,7 +1,7 @@
 // views-adds.js — pose les boutons ajoutés par l'administrateur et cache ce qu'il réserve à d'autres (24/12). Le serveur n'envoie à
 // chacun que ce qui le concerne, avec le contenu commun ; une copie reste sur l'appareil pour le mode hors connexion.
 import { h, raw } from './ui.js';
-import { S, ls, api, CHG } from './state.js';
+import { S, ls, api, CHG, ACT } from './state.js';
 import { cleanTarget, selectorOf, knownKey, whoText, valueOf, cleanValue, attrOf } from './site-adds.js';
 
 const KEY = 'sea:ajouts', me = () => (S.user && !S.user.guest ? S.user.id : 'guest');
@@ -46,7 +46,18 @@ export async function flush() {
 addEventListener('online', flush);
 export const blockHidden = (page, id) => adds().hide.includes(`bloc:${page}.${id}`);
 const WHO = { admin: 'Vu par les administrateurs seulement', comptes: 'Vu avec un compte' };
-export const vButton = (b) => { const to = cleanTarget(b.to), out = to.startsWith('https:'); return h`<a class="setrow site-add${b.level === 'admin' ? ' essai' : ''}" href="${to}" data-add-id="${b.id}"${raw(out ? ' target="_blank" rel="noopener noreferrer"' : '')}><span class="sic" aria-hidden="true">${b.icon}</span><span class="grow"><b>${b.label}</b>${b.note ? h`<small>${b.note}</small>` : ''}${WHO[b.level] ? h`<small>${WHO[b.level]}</small>` : ''}</span><span class="chev" aria-hidden="true">${out ? '↗' : '›'}</span></a>`; };
+const ACTION_TXT = { copier: 'Lien copié', erreur: 'Copie impossible ici' };
+/** Les seules actions possibles (liste fermée, voir ADD_ACTIONS). */
+async function runAction(name, node) {
+  const say = (t) => { const b = node.querySelector('b'); if (!b) return; const old = b.textContent; b.textContent = t; setTimeout(() => { b.textContent = old; }, 2200); };
+  const link = location.origin + '/';
+  if (name === 'imprimer') window.print();
+  else if (name === 'haut') window.scrollTo({ top: 0, behavior: 'smooth' });
+  else if (name === 'partager' && navigator.share) { try { await navigator.share({ title: document.title, url: link }); } catch { /* annulé */ } }
+  else { try { await navigator.clipboard.writeText(link); say(ACTION_TXT.copier); } catch { say(ACTION_TXT.erreur); } }
+}
+export const vButton = (b) => {
+  if (b.do) return h`<button type="button" class="setrow site-add site-add-do${b.level === 'admin' ? ' essai' : ''}" data-act="addDo" data-id="${b.do}" data-add-id="${b.id}"><span class="sic" aria-hidden="true">${b.icon}</span><span class="grow"><b>${b.label}</b>${b.note ? h`<small>${b.note}</small>` : ''}${WHO[b.level] ? h`<small>${WHO[b.level]}</small>` : ''}</span></button>`; const to = cleanTarget(b.to), out = to.startsWith('https:'); return h`<a class="setrow site-add${b.level === 'admin' ? ' essai' : ''}" href="${to}" data-add-id="${b.id}"${raw(out ? ' target="_blank" rel="noopener noreferrer"' : '')}><span class="sic" aria-hidden="true">${b.icon}</span><span class="grow"><b>${b.label}</b>${b.note ? h`<small>${b.note}</small>` : ''}${WHO[b.level] ? h`<small>${WHO[b.level]}</small>` : ''}</span><span class="chev" aria-hidden="true">${out ? '↗' : '›'}</span></a>`; };
 const lines = (t) => String(t || '').split('\n').filter((x) => x.trim()).map((x) => h`<p>${x}</p>`);
 /** Un élément posé : réglage, texte ou schéma. Un essai (administrateurs seulement) est marqué en pointillés. */
 export const vItem = (it) => {
@@ -80,3 +91,4 @@ export function paintAdds(root) {
 }
 
 CHG.itemSet = (el) => setValue(el.dataset.id, el.type === 'checkbox' ? (el.checked ? 'on' : 'off') : el.value);
+ACT.addDo = (el) => runAction(el.dataset.id, el);

@@ -4,7 +4,7 @@ import { h, raw, openSheet, closeSheet, toast, ask } from './ui.js';
 import { S, ACT, CHG, SUBMIT, api, render } from './state.js';
 import { FEATURES } from './layout.js';
 import { ACCESS_BY_KEY, levelsFor, defaultLevel, keysForAct } from './access-map.js';
-import { AUDIENCES, DESTINATIONS, ADD_ICONS, ADD_TABS, canRestrict, keyOfButton, TONES } from './site-adds.js';
+import { ADD_ACTIONS, AUDIENCES, DESTINATIONS, ADD_ICONS, ADD_TABS, canRestrict, keyOfButton, TONES } from './site-adds.js';
 import { adds, setAdds } from './views-adds.js';
 
 // Blocs de l'accueil simple (les autres noms viennent de la mise en page).
@@ -21,11 +21,11 @@ const who = (now, name, only = ['tous', 'comptes', 'admin']) => h`<fieldset clas
 
 /* ───────── Un bouton neuf, ou un bouton ajouté que l'on change ───────── */
 function vForm() {
-  const f = A().form, own = !DESTINATIONS.some(([k]) => k === f.to);
+  const f = A().form, own = !f.do && !DESTINATIONS.some(([k]) => k === f.to);
   return h`<form data-submit="addSave" class="stack" data-add-form><h2 style="margin:0">${f.id ? 'Changer ce bouton' : '➕ Ajouter un bouton'}</h2>
     <p class="small muted">Page : <b>${host.label(f.page)}</b></p>
     <label>Nom<input name="label" maxlength="40" value="${f.label || ''}" required></label>
-    <label>Il mène à<select name="to" data-change="addTo"><option value=""${f.to === undefined ? ' selected' : ''}>Choisir une page</option>${DESTINATIONS.map(([k, n]) => h`<option value="${k}"${f.to === k ? ' selected' : ''}>${n}</option>`)}<option value="autre"${f.to !== undefined && own ? ' selected' : ''}>Une autre page ou un autre site</option></select></label>
+    <label>Il mène à<select name="to" data-change="addTo"><option value=""${f.to === undefined && !f.do ? ' selected' : ''}>Choisir une page</option>${DESTINATIONS.map(([k, n]) => h`<option value="${k}"${f.to === k ? ' selected' : ''}>${n}</option>`)}<option value="autre"${f.to !== undefined && own ? ' selected' : ''}>Une autre page ou un autre site</option><optgroup label="Ou une action">${ADD_ACTIONS.map(([k, n]) => h`<option value="do:${k}"${f.do === k ? ' selected' : ''}>${n}</option>`)}</optgroup></select></label>
     <label data-add-url${f.to !== undefined && own ? '' : ' hidden'}>Adresse complète<input name="url" inputmode="url" maxlength="500" placeholder="https://…" value="${own ? f.to || '' : ''}"></label>
     <label>Petite phrase (facultatif)<input name="note" maxlength="90" value="${f.note || ''}"></label>
     <fieldset style="border:0;padding:0;margin:0"><legend><b>Dessin</b></legend><div class="row wrapf">${ADD_ICONS.map((k) => h`<label class="chip iconpick"><input type="radio" name="icon" value="${k}"${k === f.icon ? ' checked' : ''} aria-label="Dessin ${k}"> ${k}</label>`)}</div></fieldset>
@@ -42,8 +42,8 @@ ACT.addNew = (el) => {
 };
 CHG.addTo = (el) => { const u = el.form.querySelector('[data-add-url]'); u.hidden = el.value !== 'autre'; if (!u.hidden) u.querySelector('input').focus(); };
 SUBMIT.addSave = async (f) => {
-  const d = Object.fromEntries(new FormData(f)), b = A().form; const to = d.to === 'autre' ? d.url : d.to;
-  const fdm = new FormData(f), r = await send({ op: 'bouton', button: { id: b.id, page: b.page, after: b.after, label: d.label, note: d.note, icon: d.icon, where: d.where, level: d.level, roles: fdm.getAll('roles'), people: fdm.getAll('people'), to } }, b.id ? 'Bouton changé' : d.level === 'admin' ? 'Bouton ajouté. Seuls les administrateurs le voient pour l’instant.' : 'Bouton ajouté');
+  const d = Object.fromEntries(new FormData(f)), b = A().form; const isDo = String(d.to).startsWith('do:'), to = isDo ? '' : d.to === 'autre' ? d.url : d.to;
+  const fdm = new FormData(f), r = await send({ op: 'bouton', button: { id: b.id, page: b.page, after: b.after, label: d.label, note: d.note, icon: d.icon, where: d.where, level: d.level, roles: fdm.getAll('roles'), people: fdm.getAll('people'), to, do: isDo ? d.to.slice(3) : '' } }, b.id ? 'Bouton changé' : d.level === 'admin' ? 'Bouton ajouté. Seuls les administrateurs le voient pour l’instant.' : 'Bouton ajouté');
   if (r) { A().form = null; closeSheet(); ACT.eltOff(); }
 };
 ACT.addRemove = async () => {
