@@ -135,7 +135,7 @@ await step('fiche de profil (tout sur une page) : sports et lieu, puis visite gu
   await a.click('[data-act=setupThanks]'); await A.waitForSelector('#tour .tour-bubble');
   assert.match(await a.text('#tour .tour-step'), /^1 \/ \d+$/);
   for (let k = 0; k < 3; k++) await a.click('#tour [data-act=tourNext]');
-  await A.waitForFunction(() => location.hash.startsWith('#/progress'), null, { timeout: 5000 }); // la visite va elle-même sur la page
+  await A.waitForFunction(() => location.hash.startsWith('#/profile'), null, { timeout: 5000 }); // la visite va elle-même sur la page
   await A.waitForSelector('#tour .tour-arrow.up, #tour .tour-arrow.down');
   const spot = await A.evaluate(() => { const r = document.querySelector('#tour .tour-spot').getBoundingClientRect(); return r.width > 0 && r.height > 0; });
   assert.ok(spot, 'élément mis en lumière');

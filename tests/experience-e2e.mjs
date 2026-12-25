@@ -27,7 +27,7 @@ try {
   await step('paramètres en un toucher : six rubriques et plus aucun choix d’interface (8.35)',async()=>{
     await p.getByRole('button',{name:'Paramètres',exact:true}).click();
     await p.waitForSelector('.setmain > .setmenu .setrow');
-    assert.equal(await p.locator('nav.tabs .ico svg').count(),4,'4 onglets en bas (Paramètres en haut à droite, comme le Livre de recettes)');
+    assert.equal(await p.locator('nav.tabs .ico svg').count(),3,'3 onglets en bas (Paramètres en haut à droite, comme le Livre de recettes)');
     assert.equal(await p.locator('.setmain > .setmenu .setrow').count(),7,'Mon compte, Notifications, Affichage, Données, Nouveautés et aide, Partager le site, Administration');
     assert.equal(await p.locator('[data-act=interfaceSet]').count(),0);
     assert.equal(await p.locator('#settings-more').count(),0,'plus rien à dérouler');

@@ -428,8 +428,9 @@ ACT.textReset = async () => { const from = S.textDraft?.from; if (!from) return;
 const TAB_BASE = [['home', '🏠', 'Accueil'], ['library', '📚', 'Séances'], ['profile', '👤', 'Profil et progrès']];
 ACT.tabsEdit = () => {
   if (!isAdmin()) return;
-  const cfg = globalTabs() || {}, order = [...(cfg.order || []), ...TAB_BASE.map((t) => t[0]).filter((x) => !(cfg.order || []).includes(x))];
-  const by = Object.fromEntries(TAB_BASE.map((t) => [t[0], t]));
+  const cfg = globalTabs() || {}, by = Object.fromEntries(TAB_BASE.map((t) => [t[0], t]));
+  // S23 : une ancienne barre enregistrée peut encore citer l'onglet « progress », qui n'existe plus : on l'ignore.
+  const order = [...(cfg.order || []).filter((x) => by[x]), ...TAB_BASE.map((t) => t[0]).filter((x) => !(cfg.order || []).includes(x))];
   openSheet(h`<form data-submit="tabsSave" class="stack"><h2 style="margin:0">🧭 Barre du bas</h2><p class="small muted">Pour tout le monde. Change l’ordre, le nom ou l’icône (un emoji) de chaque onglet ; laisse vide pour garder l’original. Les 3 onglets restent toujours présents.</p>
     ${order.map((id, i) => h`<fieldset class="card flat stack"><legend class="small"><b>${by[id][2]}</b> <span class="tiny muted">(à l’origine)</span></legend>
       <div class="grid3"><label>Position<select name="pos-${id}">${[1, 2, 3, 4].map((n) => h`<option value="${n}" ${n === i + 1 ? 'selected' : ''}>${n}</option>`)}</select></label><label>Nom<input name="label-${id}" maxlength="16" value="${cfg.labels?.[id] || ''}" placeholder="${by[id][2]}"></label><label>Icône<input name="icon-${id}" maxlength="8" value="${cfg.icons?.[id] || ''}" placeholder="${by[id][1]}"></label></div></fieldset>`)}

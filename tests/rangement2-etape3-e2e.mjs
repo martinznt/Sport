@@ -52,10 +52,10 @@ try {
   await step('Progrès › Mon analyse : « Pourquoi ces conseils » est dedans', async () => {
     await page.click('#main [data-act=progSub][data-id=analyse]'); await page.waitForSelector('#main [data-act=profSub][data-id=understand]');
   });
-  await step('H-14 : #/progress ouvre toujours l’accueil de Progrès, même après une sous-page', async () => {
+  await step('H-14 : #/progress ouvre toujours Mon entraînement (S23), même après une sous-page', async () => {
     await goTo('#/progress/records', '#main .subhead');
     await page.evaluate(() => { location.hash = '#/progress'; }); await page.waitForSelector('#main [data-progress-group]');
-    assert.equal((await page.locator('#main h1').innerText()).trim(), 'Progrès');
+    assert.equal((await page.locator('#main h1').innerText()).trim(), '🏋️ Mon entraînement');
   });
   let line;
   await step('Séances : 3 groupes, Mes séances · Trouver une séance · Exercices et étirements', async () => {

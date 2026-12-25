@@ -50,7 +50,7 @@ import { countRequest, impactReport } from './server/impact.js';
 import { fetchPublicPage, UrlError, PER_HOUR } from './server/import-url.js';
 import { releaseStatus, publishRelease, rollbackRelease, releaseWatch, ReleaseError } from './server/release.js';
 
-const APP_VERSION = '8.72.0';
+const APP_VERSION = '8.73.0';
 const SESSION_DAYS = 365;           // on reste connecté 1 an (renouvelé à l'usage)
 const PBKDF2_ITERATIONS = 100000;   // maximum autorisé sur Workers
 const DAY = 86400000;

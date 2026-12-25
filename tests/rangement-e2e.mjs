@@ -20,24 +20,24 @@ try {
   const page = await mk(), mem = await mk(); await login(page, 'ChefItem'); await login(mem, 'MembreItem');
   const shot = (p, n) => (process.env.SHOT ? p.screenshot({ path: `${process.env.SHOT}/${n}.png`, fullPage: true }) : null), fits = async (p, n) => assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= 360), n);
   const fresh = async () => { await mem.evaluate(async () => { location.hash = '#/home/dash'; await (await import('/content.js')).loadGlobal(); (await import('/state.js')).render(); }); await mem.waitForSelector('[data-block^="home."]'); };
-  const ROUTE = '#/profile/goals', DEST = '#/progress/summary', op = (mode) => admin.post('/api/admin/site-adds', { op: 'ranger', route: ROUTE, dest: DEST, mode, label: 'Objectifs' });
+  const ROUTE = '#/profile/goals', DEST = '#/library/home', op = (mode) => admin.post('/api/admin/site-adds', { op: 'ranger', route: ROUTE, dest: DEST, mode, label: 'Objectifs' });
   const seeAt = async (p, hash, sel) => { await p.evaluate(async (hh) => { location.hash = hh; await (await import('/content.js')).loadGlobal(); (await import('/state.js')).render(); }, hash); await p.waitForTimeout(400); return p.locator(sel).count(); };
   const LINK = '.site-add[href="#/profile/goals"], [data-add-id][data-to="#/profile/goals"], a.site-add:has-text("Objectifs")', ROW = '[data-act=profSub][data-id=goals]:visible';
-  await step('essai : l’administrateur voit le lien dans Progrès, les autres ne voient rien changer', async () => {
+  await step('essai : l’administrateur voit le lien dans Séances, les autres ne voient rien changer', async () => {
     assert.equal((await op('essai')).status, 200);
-    assert.ok(await seeAt(page, '#/progress/summary', LINK) >= 1, 'l’administrateur voit le lien'); assert.equal(await seeAt(mem, '#/progress/summary', LINK), 0, 'pas pour les autres');
+    assert.ok(await seeAt(page, '#/library/home', LINK) >= 1, 'l’administrateur voit le lien'); assert.equal(await seeAt(mem, '#/library/home', LINK), 0, 'pas pour les autres');
     assert.ok(await seeAt(mem, '#/profile/home', ROW) >= 1, 'la ligne d’origine reste pour les autres');
   });
-  await step('pour tous : le lien est dans Progrès, la ligne d’origine disparaît pour les autres, l’ancienne adresse marche', async () => {
+  await step('pour tous : le lien est dans Séances, la ligne d’origine disparaît pour les autres, l’ancienne adresse marche', async () => {
     assert.equal((await op('tous')).status, 200);
-    assert.ok(await seeAt(mem, '#/progress/summary', LINK) >= 1, 'les autres voient le lien'); await fits(mem, 'Progrès avec le lien');
+    assert.ok(await seeAt(mem, '#/library/home', LINK) >= 1, 'les autres voient le lien'); await fits(mem, 'Séances avec le lien');
     assert.equal(await seeAt(mem, '#/profile/home', ROW), 0, 'ligne d’origine cachée');
     await mem.evaluate(() => { location.hash = '#/profile/goals'; }); await mem.waitForTimeout(500); assert.equal(await mem.evaluate(() => location.hash), '#/profile/goals', 'ancienne adresse gardée');
     assert.ok(await seeAt(page, '#/profile/home', ROW) >= 1, 'l’administrateur garde la ligne');
   });
   await step('annuler : tout revient comme avant', async () => {
     assert.equal((await op('annuler')).status, 200);
-    assert.equal(await seeAt(mem, '#/progress/summary', LINK), 0); assert.ok(await seeAt(mem, '#/profile/home', ROW) >= 1);
+    assert.equal(await seeAt(mem, '#/library/home', LINK), 0); assert.ok(await seeAt(mem, '#/profile/home', ROW) >= 1);
   });
   await step('refus clairs : même menu, page non rangeable, membre sans droit', async () => {
     const same = await admin.post('/api/admin/site-adds', { op: 'ranger', route: ROUTE, dest: '#/profile/home', mode: 'essai', label: 'Objectifs' }); assert.equal(same.status, 400); assert.match(JSON.stringify(same.data), /déjà dans ce menu/);
@@ -49,8 +49,8 @@ try {
     await page.evaluate(() => { location.hash = '#/settings/plan'; }); await page.waitForSelector('[data-plan] [data-plan-list]');
     await page.evaluate(async () => { const { S } = await import('/state.js'); const { buildNodes } = await import('/site-plan.js'); const n = buildNodes(S.admin.plan.overlay).find((x) => x.route === '#/profile/goals'); S.admin.plan.sel = n.id; (await import('/state.js')).render(); });
     await page.waitForSelector('[data-plan-range]'); await fits(page, 'fiche avec le rangement'); assert.match(await page.locator('[data-plan-range]').innerText(), /menu d’origine/);
-    await page.selectOption('[data-plan-range-to]', '#/progress/summary'); await page.click('[data-act=planRange][data-mode=essai]');
-    await page.waitForFunction(() => /En essai dans « Progrès »/.test(document.querySelector('[data-plan-range]')?.innerText || ''));
+    await page.selectOption('[data-plan-range-to]', '#/library/home'); await page.click('[data-act=planRange][data-mode=essai]');
+    await page.waitForFunction(() => /En essai dans « Séances »/.test(document.querySelector('[data-plan-range]')?.innerText || ''));
     await page.click('[data-act=planRange][data-mode=annuler]'); await page.waitForFunction(() => /menu d’origine/.test(document.querySelector('[data-plan-range]')?.innerText || ''));
   });
   await step('Réfléchir au site : nouveau projet, deux rubriques de menus différents, une forme, avant / après, envoi expliqué, projet gardé', async () => {

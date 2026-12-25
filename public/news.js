@@ -384,6 +384,10 @@ export const NEWS = [
   { v:'8.72.0', pour: 'admin', date:'2026-12-25', title:'Ranger une page dans un autre menu', why:'Dans le Plan du site, une page peut vraiment changer de menu : d’abord en essai pour toi seul, puis pour tous, et tu peux annuler.', steps:[
     ['settings','main','[data-act=siteEnter]','🔀 Ranger dans un autre menu','Administrateur : dans « Plan du site », ouvre une page (par exemple Objectifs) puis « Ranger dans un autre menu ». L’ancienne adresse marche toujours.'],
   ] },
+  { v:'8.73.0', pour: 'tous', date:'2026-12-25', title:'Profil et progrès : tout au même endroit', why:'L’onglet Progrès n’existe plus. Chaque sujet de ton profil contient sa progression : objectifs, corps, sports. Tes anciennes données et les anciennes adresses fonctionnent toujours.', steps:[
+    ['profile','home','#main h1','👤 Profil et progrès','Un sujet par rubrique, et tout ce qui s’y rapporte dedans : objectifs et entraînement, mon corps, mes sports, mes conseils.'],
+    ['profile','training','#main h1','🏋️ Mon entraînement','Ta série, tes chiffres et tes badges sont ici, avec le journal juste à côté.'],
+  ] },
 ];
 
 // Ordre croissant des versions : « la plus récente » et « la dernière version » en dépendent.
