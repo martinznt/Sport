@@ -393,6 +393,9 @@ export const NEWS = [
     ['profile','equipment','#gear','🧵 Mon matériel','Une fiche par objet : son âge, ses sorties, « Contrôlé ». L’app ne fixe jamais de date limite : c’est la notice du fabricant qui fait foi.'],
   ] },
   { v:'8.75.0', pour: 'admin', date:'2026-12-25', title:'Mots « Profil et progrès » partout', why:'Petits textes corrigés après le regroupement de Progrès et Profil.', steps:[] },
+  { v:'8.76.0', pour: 'tous', date:'2026-12-25', title:'Plus rapide pour une première séance', why:'Sur un compte neuf, l’accueil montre tout de suite « Créer une séance » et « Séances toutes prêtes », sans carte vide. Les courbes de ton profil s’ouvrent seulement si tu les demandes.', steps:[
+    ['profile','bMeasures','#main h1','📈 Voir la courbe','Le dernier poids d’abord ; la courbe s’ouvre d’un toucher.'],
+  ] },
 ];
 
 // Ordre croissant des versions : « la plus récente » et « la dernière version » en dépendent.
