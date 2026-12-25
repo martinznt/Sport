@@ -45,7 +45,9 @@ self.addEventListener('fetch', (e) => {
     };
     try {
       const fresh = await Promise.race([fetch(req), new Promise((_, rej) => setTimeout(() => rej(new Error('lent')), 5000))]);
-      if (fresh && fresh.ok && (SHELL.includes(key) || installation || customResource)) cache.put(key, fresh.clone()).catch(() => {});
+      // Réseau coupé au milieu d'un fichier : l'en-tête est arrivé, pas la suite. On lit donc le fichier en entier avant de le
+      // rendre ; s'il est incomplet, la copie de l'appareil prend le relais (sinon : « L'application n'a pas pu démarrer »).
+      if (fresh && fresh.ok && (SHELL.includes(key) || installation || customResource)) { const copy = fresh.clone(); await fresh.clone().arrayBuffer(); cache.put(key, copy).catch(() => {}); }
       if (fresh && fresh.ok) return fresh;
       return (await fromCache()) || fresh;
     } catch {

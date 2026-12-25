@@ -18,15 +18,16 @@ try {
   await page.waitForSelector('nav.tabs'); await page.waitForFunction(async () => (await import('/state.js')).S.loaded);
   await page.evaluate(async () => { const { S, putItem } = await import('/state.js'); putItem('config', 'main', { setupDone: true, tourDone: true, asked: ['acts', 'place', 'minutes', 'perWeek', 'goal', 'avoid'] }); S.settings.onboarded = true; (await import('/ui.js')).closeSheet(); });
   const openPlates = () => page.evaluate(async () => { const { ACT } = await import('/state.js'); ACT.platesOpen(); });
-  const result = () => page.locator('#sheet [data-plates-result]').innerText();
+  // La 2e unité est ajoutée juste avant l'affichage de l'image suivante : on attend le texte affiché.
+  const result = async (re) => { await page.waitForFunction((src) => new RegExp(src).test(document.querySelector('#sheet [data-plates-result]')?.textContent || ''), re.source, { timeout: 5000 }).catch(() => {}); assert.match(await page.locator('#sheet [data-plates-result]').innerText(), re); };
   await step('S-3 : en kilos, pas de case « livres » ; calcul en kg inchangé', async () => {
     await openPlates(); await page.waitForSelector('#sheet [data-plates-result]');
-    assert.equal(await page.locator('#sheet [data-change=plLb]').count(), 0); assert.match(await result(), /20 kg \(44,1 lb\) de chaque côté/);
+    assert.equal(await page.locator('#sheet [data-change=plLb]').count(), 0); await result(/20 kg \(44,1 lb\) de chaque côté/);
   });
   await step('S-3 : « Livres et miles » → une case propose les disques en livres, décochée au départ', async () => {
     await page.evaluate(async () => { const { S, saveSettings } = await import('/state.js'); S.settings.units = 'imperial'; saveSettings(); });
     await openPlates(); await page.waitForSelector('#sheet [data-change=plLb]');
-    assert.equal(await page.isChecked('#sheet [data-change=plLb]'), false); assert.match(await result(), /kg \([\d,]+ lb\) de chaque côté/);
+    assert.equal(await page.isChecked('#sheet [data-change=plLb]'), false); await result(/kg \([\d,]+ lb\) de chaque côté/);
   });
   await step('S-3 : case cochée → barre de 45 lb, 225 lb = 45 + 45 lb de chaque côté ; choix gardé', async () => {
     await page.check('#sheet [data-change=plLb]'); await page.waitForFunction(() => /lb \([^)]*\) de chaque côté/.test(document.querySelector('#sheet [data-plates-result]')?.textContent || ''));
