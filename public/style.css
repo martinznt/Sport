@@ -813,7 +813,7 @@ button.item.rowpick:last-child{border-bottom:0}
 .srcbadge{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:.82rem;font-weight:600;cursor:pointer;max-width:100%;flex-wrap:wrap}
 .srcicos{display:inline-flex}.srcicos .srcico+.srcico{margin-left:-5px}
 .srcico{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 4px;border-radius:7px;background:var(--c,#555);color:#fff;font-size:.62rem;font-weight:800;letter-spacing:-.02em;border:2px solid var(--card);flex:none}
-.srcquote{margin:0;padding:6px 10px;border-left:3px solid var(--acc);background:var(--card2);border-radius:6px;font-style:italic;overflow-wrap:anywhere}
+.srcquote{margin:0;padding:6px 10px;border-left:3px solid var(--accent);background:var(--card2);border-radius:6px;font-style:italic;overflow-wrap:anywhere}
 #sheet.redraw>.panel,#sheet.redraw>.back{animation:none}
 .phacts .btn{white-space:normal;max-width:100%;text-align:left;min-width:0}/* boutons des phases : passent à la ligne à 320 px */
 /* Organisation reprise du Livre de recettes : « ? » en haut à gauche, compte + ⚙ en haut à droite (zones ≥ 44 px). */
@@ -821,7 +821,7 @@ header.top .help-top,header.top .acct-top{min-width:44px;height:44px;border-radi
 header.top .help-top{margin-right:8px}
 header.top .acct-top{margin-left:6px;max-width:44vw}
 header.top .acct-top .acct-name{font-size:.82rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:24vw}
-header.top .acct-top.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+header.top .acct-top.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--card))}
 @media (max-width:380px){header.top .bt{display:none}}
 header.top .acctnav{display:flex;flex:none}
 header.top .brand{min-width:0;overflow:hidden}
