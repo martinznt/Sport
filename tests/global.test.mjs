@@ -173,4 +173,12 @@ await ok('11/12 soir : barre du bas pour tous — ordre complété, noms et icô
   assert.deepEqual(cleanGlobal('tabs', {}).order, ['home', 'library', 'progress', 'profile']);
 });
 
+await ok('layout : plus de 8 pages et plus de 40 éléments sont gardés, sans rien perdre', () => {
+  const pages = {}; for (let i = 0; i < 70; i++) pages[`p${i}`] = Array.from({ length: 120 }, (_, j) => ({ id: `z-${j}`, as: 'big' }));
+  const r = cleanGlobal('layout', { pages, off: { p9: ['a'], p60: ['b'] } });
+  assert.equal(Object.keys(r.pages).length, 70);
+  assert.equal(r.pages.p69.length, 120);
+  assert.deepEqual(r.off.p60, ['b']);
+});
+
 done('tests du contenu global');

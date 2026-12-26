@@ -48,5 +48,5 @@ export function zoneSwap(node, dir) {
   if (i < 0 || j < 0 || j >= zs.length) return null;
   const ids = zs.map((n) => n.dataset.zone); [ids[i], ids[j]] = [ids[j], ids[i]];
   const old = (globalLayout().pages?.zones || []).map((e) => e.id).filter((x) => !ids.includes(x));
-  return { list: [...old, ...ids].slice(-40).map((id) => ({ id, as: 'big' })) };
+  return { list: [...old, ...ids].slice(-300).map((id) => ({ id, as: 'big' })) };
 }
