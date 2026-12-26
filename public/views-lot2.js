@@ -171,7 +171,7 @@ export function checkTwoMaybe(s, { asked = false } = {}) {
   sheet('🪢 Contrôle à deux', h`<p class="small">Avant la première voie : vous regardez chacun le harnais et le nœud de l’autre.</p>
     <div class="stack" data-choice-group="check2"><button class="btn pri" data-act="lotCheckDone">J’ai vérifié</button></div>
     <details><summary class="small">Comment vérifier ?</summary><ul class="small">${CHECK_GESTES.map((g) => h`<li>${g}</li>`)}</ul><p class="tiny muted">Un rappel : ça ne remplace ni un cours ni l’œil de ton partenaire.</p>
-      ${sourcesLine(['DAV via Lacrux, 22/08/2026 : en salle, trop d’accidents graves viennent d’un contrôle du partenaire mal fait', 'https://www.lacrux.com/en/klettern/Climbing-gym-accident-statistics-2025%3A-the-most-frequent-causes-and-injuries/'])}</details>
+      ${sourcesLine(['DAV (club alpin allemand), 27/08/2026 : le contrôle du partenaire avant de grimper est l’une des mesures de sécurité les plus importantes', 'https://www.alpenverein.de/verband/kletterhallen-unfallstatistik-2025-viele-schwere-unfaelle-waeren-vermeidbar'])}</details>
     <button class="btn sm ghost" data-act="lotCheckOff">Ne plus me le proposer</button>`);
 }
 ACT.lotCheckDone = () => closeSheet();

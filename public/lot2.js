@@ -100,8 +100,8 @@ export function rainSwap(conditions = [], plannedDay = '') {
 /* S13 — contrôle à deux avant une voie en corde : un seul bouton « j'ai vérifié », le détail sur demande, désactivable. */
 export const CHECK_GESTES = ['Harnais fermé, boucle de ceinture doublée', 'Nœud d’encordement : bien fait, bien serré', 'Descendeur et corde : bien engagée', 'Nœud au bout de la corde', 'Main de freinage : la corde est tenue'];
 const NOT_L = '(?<![\\p{L}])', END_L = '(?![\\p{L}])';
-const ROPE_NAME = new RegExp(`${NOT_L}(voies?|moulinette)${END_L}`, 'iu');
-/** Un exercice est « en corde » si sa fiche demande un mur d'escalade en tête, ou ne se fait qu'en voie, ou si son nom parle de voie. */
+const ROPE_NAME = new RegExp(`${NOT_L}(voies?|moulinettes?|en\\s+t[êe]te|lead|encord[ée]e?s?|(?:avec|en|sur)\\s+(?:une\\s+)?cordes?)${END_L}`, 'iu');
+/** Un exercice est « en corde » si sa fiche demande un mur d'escalade en tête, ou ne se fait qu'en voie, ou si son nom parle de voie, de tête, de lead ou de corde. */
 export function ropeExercise(e = {}, lib = null) {
   const f = lib || {};
   if ((f.needs || []).includes('leadwall')) return true;
@@ -109,7 +109,9 @@ export function ropeExercise(e = {}, lib = null) {
   if (acts.includes('climbing_route') && !acts.includes('climbing_boulder')) return true;
   return ROPE_NAME.test(e.name || '');
 }
+/** Séance d'escalade hors bloc : le contrôle peut toujours être demandé à la main (la corde ne se devine pas toujours). */
+export const maybeRope = (s = {}) => String(s.activity || '').startsWith('climbing') && s.activity !== 'climbing_boulder';
 export function ropeSession(s = {}, find = () => null) {
-  if (!String(s.activity || '').startsWith('climbing') || s.activity === 'climbing_boulder') return false; // le bloc ne se fait pas en corde
+  if (!maybeRope(s)) return false; // le bloc ne se fait pas en corde
   return (s.exercises || []).some((e) => e.block !== 'warmup' && e.block !== 'cooldown' && ropeExercise(e, find(e.libId || e.id)));
 }

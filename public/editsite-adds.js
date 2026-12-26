@@ -145,7 +145,7 @@ export function describe(node) {
   return { key: '', name: short((node.closest('h1,h2,h3,p,li,label,.card') || node).textContent), fn: '' };
 }
 document.addEventListener('click', (e) => {
-  if (!S.eltMode || e.target.closest('#eltbar, #adminbar, #radial, #sheet, #dialog, #toast')) return;
+  if (!S.eltMode || e.target.closest('#eltbar, #adminbar, #radial, #sheet, #dialog, #toast, [data-rub-away]')) return;
   e.preventDefault(); e.stopPropagation(); const p = describe(e.target);
   if (p.added) {
     const it = adds().items.find((x) => x.id === p.added); if (it) { A().form = { ...formFromItem(it), afterName: '' }; openItem(); return; }

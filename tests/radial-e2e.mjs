@@ -148,7 +148,7 @@ try {
     await page.click('#adminbar [data-act=editMenu]'); await page.waitForFunction((x) => !document.querySelector(`.acc-head[data-id="${x}"]`), id); assert.equal(await page.locator('[data-rub-away]').count(), 0, 'hors modification, elle a disparu aussi pour l’administrateur');
     await page.click('#adminbar [data-act=editMenu]'); await page.waitForSelector(`.acc-head[data-id="${id}"]`);
     await page.locator(`[data-rub-away] [data-act=rubBack][data-id="${id}"]`).scrollIntoViewIfNeeded(); await page.click(`[data-rub-away] [data-act=rubBack][data-id="${id}"]`);
-    await page.waitForFunction(async (x) => { const s = (await import('/views-adds.js')).adds().see[`btn:dispBand:${x}`]; return s && s.level === 'tous'; }, id);
+    await page.waitForFunction(async (x) => { return !(await import("/views-adds.js")).adds().see[`btn:dispBand:${x}`]; }, id);
   });
   await step('une page d’administration prend aussi la forme choisie ; l’accueil : un bloc devient un bandeau à dérouler', async () => {
     await page.evaluate(() => { location.hash = '#/settings/aPeople'; }); await page.waitForSelector('main h1, main .pagehelp'); assert.equal(await page.locator('main details').count(), 0, 'la page d’administration garde « rien à dérouler » tant qu’on ne change pas sa forme');

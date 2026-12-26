@@ -1,5 +1,6 @@
 // tests/server.mjs — serveur local de test : vrai worker.js + faux D1 (SQLite en mémoire) + fichiers de public/.
 // Utilisé par les tests navigateur (tests/e2e.mjs) et utilisable à la main : node tests/server.mjs 8787
+import './attente.mjs'; // une condition d'attente async attend vraiment
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
