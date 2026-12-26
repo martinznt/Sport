@@ -145,6 +145,6 @@ Chaque étape est une conversation courte qui se termine par un fichier dans `do
 - [x] **V3 — Rangement (grosses entrées, doublons, fonctions mal placées)** (16/12 ; validé par Martin avec ses changements, à confirmer en Q8 de CONSTATS.md) : `docs/verification/RANGEMENT_AVANT_APRES.md`, à valider par Martin avant tout code.
 - [x] **V4 — Contenu métier** (séances ; fait le 16/12, 513 séances contrôlées) : `docs/verification/CONTENU_METIER.md`.
 - [x] **V5 — Affichage, aperçus et accessibilité** (fait le 16/12, 2 thèmes, 360 px) : `docs/verification/AFFICHAGE_ACCESSIBILITE.md`.
-- [ ] **V6 — Tableau des constats** (écrit le 16/12 : 0 P0, 27 P1, 26 P2 ; décisions de Martin attendues) : `docs/verification/CONSTATS.md`.
-- [ ] **V7 — Corrections par petits lots** (une branche `claude/verif-sport-<lot>` et une demande « ✅ À FUSIONNER » par lot).
+- [x] **V6 — Tableau des constats** (écrit le 16/12 : 0 P0, 27 P1, 26 P2 ; décisions de Martin attendues) : `docs/verification/CONSTATS.md`. (livré : fichier présent, vérifié le 26/12)
+- [x] **V7 — Corrections par petits lots** (une branche `claude/verif-sport-<lot>` et une demande « ✅ À FUSIONNER » par lot). (livré : lots 1 à 7 fusionnés les 17 et 18/12, vérifié dans l’historique git)
 - [ ] **V8 — Re-contrôle indépendant** : `docs/verification/RECONTROLE.md` (conversation neuve).
