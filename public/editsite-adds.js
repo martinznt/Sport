@@ -153,6 +153,7 @@ const RADIAL = [
   ['descendre', '⬇️', 'Descendre', (p) => !!blockOf(p)],
   ['forme', '🧩', 'Changer la forme (grand ou petite icône)', hasForms],
   ['deplacer', '🔀', 'Déplacer dans un autre menu', (p) => !blockOf(p)],
+  ['organisation', '🧱', 'Changer l’organisation : bandeau ou liste (pour tout le monde)', () => S.tab === 'settings' && S.sub.settings === 'display'],
   ['ajouter', '➕', 'Ajouter à côté', (p) => !!p.key],
   ['texte', '✏️', 'Changer le texte touché', () => true],
   ['idee', '💡', 'Une idée sur cet élément', () => true],
@@ -202,6 +203,7 @@ ACT.radial = async (el) => {
     if (r === 'bord') toast(k === 'forme' ? 'Ce bloc n’a qu’une seule forme.' : k === 'monter' ? 'Il est déjà tout en haut.' : 'Il est déjà tout en bas.', 3000);
     if (r === 'ok') { render(); setTimeout(() => { const n = document.querySelector(`[data-block="${(p.block || p.key).replace(/^bloc:/, '')}"]`); if (n) p.el = n; keep(); }, 120); } else keep(); return;
   }
+  if (k === 'organisation') { if (await layQuick('affichage', 'forme', 'forme') === 'ok') { render(); setTimeout(keep, 120); } else keep(); return; }
   if (k === 'deplacer') { ACT.eltOff(); ACT.editPlanOpen?.(); toast('Choisis « Ranger dans un autre menu » dans la fiche de la page.', 5000); return; }
   if (k === 'cacher') { if (await ask(`Supprimer « ${p.name} » ?`, { ok: 'Supprimer', detail: 'Seuls les administrateurs le voient encore. Rien n’est effacé : pour le remettre, touche-le puis « Qui y a accès » › Tous.' }) && await send({ op: 'voir', key: p.key, name: p.name, level: 'admin' }, `${p.name} : supprimé (retour possible)`)) A().pick = p; return; }
   if (k === 'ajouter') { ACT.addNew({ dataset: { after: '1' } }); return; }

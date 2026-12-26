@@ -179,7 +179,14 @@ export const blockInfo = (page, id) => { const f = FEATURES[page]?.[id]; const e
 /** Accueil simple (7 blocs fixes) : l'ordre choisi par l'administrateur pour tout le monde (page « homesimple » de la mise en page de base). */
 export const HOME_SIMPLE = ['hero', 'now', 'next', 'create', 'shortcuts', 'begin', 'install'];
 export const homeSimpleOrder = (base = HOME_SIMPLE) => { const saved = (globalLayout().pages?.homesimple || []).map((e) => e.id).filter((x) => base.includes(x)); return [...saved, ...base.filter((x) => !saved.includes(x))]; };
+/** Page Affichage : « bandeau » (au départ) ou « liste », au choix de l'administrateur, pour tout le monde. */
+export const displayForm = () => (globalLayout().pages?.affichage?.[0]?.as === 'icon' ? 'liste' : 'bandeau');
 export async function layQuick(page, id, op) {
+  if (page === 'affichage') {
+    const next = displayForm() === 'liste' ? 'big' : 'icon', gl = globalLayout();
+    try { await saveLayoutGlobal({ pages: { ...(gl.pages || {}), affichage: [{ id: 'forme', as: next }] }, off: gl.off || {} }); } catch (e) { toast(e.message, 4500, 'bad'); return ''; }
+    toast(next === 'big' ? 'Affichage en bandeau, pour tout le monde. Retouche le bouton pour revenir à la liste.' : 'Affichage en liste, pour tout le monde.', 4000); return 'ok';
+  }
   if (page === 'homesimple') {
     const order = homeSimpleOrder(), i = order.indexOf(id), j = i + (op === 'up' ? -1 : op === 'down' ? 1 : 0); if (i < 0 || (op !== 'up' && op !== 'down')) return ''; if (j < 0 || j >= order.length) return 'bord';
     [order[i], order[j]] = [order[j], order[i]]; const gl = globalLayout();

@@ -89,6 +89,14 @@ try {
       assert.ok(await page.locator('#radial button').count() >= 3, hash); await page.click('#radial [data-act=radialOff]');
     }
   });
+  await step('Affichage : le cercle change l’organisation (bandeau ou liste) pour tout le monde, sans changer l’affichage du compte', async () => {
+    await page.evaluate(() => { location.hash = '#/settings/display'; }); await page.waitForSelector('[data-display-band]'); if (!(await page.locator('#eltbar').count())) await page.click('#adminbar [data-act=editMenu]');
+    await page.locator('[data-display-band-body]').click({ position: { x: 8, y: 8 } }); await page.waitForSelector('#radial [data-id=organisation]');
+    await page.click('#radial [data-id=organisation]'); await page.waitForFunction(() => !document.querySelector('[data-display-band]')); assert.ok(await page.locator('main .setmenu a, main [data-act]').count() > 3, 'la liste des rubriques est là');
+    const m = await mem.evaluate(async () => { await (await import('/content.js')).loadGlobal(); return (await import('/layout.js')).displayForm(); }); assert.equal(m, 'liste', 'tout le monde reçoit le choix');
+    await page.locator('main h1, main .pagehelp').first().click(); await page.waitForSelector('#radial [data-id=organisation]'); await page.click('#radial [data-id=organisation]'); await page.waitForSelector('[data-display-band]');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 360), 'pas de débordement');
+  });
   assert.deepEqual([...page.errors, ...mem.errors], []); console.log(`${count} étapes OK`);
 } finally { await browser.close(); await srv.close?.(); }
 process.exit(0);
