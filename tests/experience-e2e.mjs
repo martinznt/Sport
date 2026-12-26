@@ -122,7 +122,7 @@ try {
   await step('mémoire explicite et corrigeable, sans faux acquis',async()=>{
     await p.click('nav [data-id=profile]');await p.click('[data-act=profSub][data-id=memory]');await p.waitForSelector('h2');assert.match(await p.locator('main').innerText(),/Ce que l’app a compris/);
     const key=await p.evaluate(async()=>{const {putItem,render}=await import('/state.js'),{exKey}=await import('/shared.js');const key=exKey('Tractions');putItem('pref','memory-fixture',{key,label:'Tractions',value:'neutre',source:'explicit'});render();return key;});
-    await p.click(`[data-act=memorySet][data-k="${key}"][data-v=evite]`);await poll(()=>p.evaluate(async key=>(await import('/state.js')).ctx().prefs[key]?.value==='evite',key));assert.match(await p.locator('main').innerText(),/Ton choix : à éviter/);
+    await p.locator('main details.fold',{has:p.locator(`[data-k="${key}"]`)}).locator('summary').click();await p.click(`[data-act=memorySet][data-k="${key}"][data-v=evite]`);await poll(()=>p.evaluate(async key=>(await import('/state.js')).ctx().prefs[key]?.value==='evite',key));assert.match(await p.locator('main').innerText(),/Ton choix : à éviter/);
   });
   await step('Express utilise le créateur existant et conserve l’accès aux détails',async()=>{
     await p.click('nav [data-id=home]');await p.click('[data-home-block=create] [data-act=newChoose]');await p.click('#sheet [data-act=expressOpen]');await p.fill('[data-submit=expressCreate] [name=text]','20 min gainage');await p.click('[data-submit=expressCreate] button[type=submit]');await p.waitForSelector('[data-act=cpGenerate]');assert.ok(await p.locator('[data-act=cpStepTo]').count());

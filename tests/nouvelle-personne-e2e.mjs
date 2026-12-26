@@ -34,11 +34,12 @@ try {
     await tap('.create-card [data-act=libSub][data-id=catalog]'); await tap('[data-act=catPick][data-v=conditioning]'); await tap('[data-act=catPick][data-v="0"]');
     await tap('[data-act=catOpen]'); await tap('#sheet [data-act=catPlay]'); await p.waitForSelector('#player.open'); assert.ok(taps() <= 5, `${taps()} touches`); await ctx.close();
   });
-  await step('programme : 2 touches, les réponses par défaut sont déjà cochées ; l’accueil propose « C’est parti »', async () => {
-    const { ctx, p, tap, taps } = await neuf('NeufProgramme');
+  // Le jour est choisi par l'essai : sinon il réussissait un vendredi et échouait un samedi (jour sans séance, vu le 26/12).
+  for (const [jour, date, bouton] of [['jour de séance', '2027-01-08T10:00:00', /C’est parti/], ['jour de repos', '2027-01-09T10:00:00', /Faire maintenant/]]) await step(`programme, ${jour} : 2 touches, les réponses par défaut sont déjà cochées ; l’accueil propose de commencer`, async () => {
+    const { ctx, p, tap, taps } = await neuf(`Neuf${date.slice(8, 10)}Programme`); await p.clock.setFixedTime(new Date(date));
     await tap('.create-card [data-act=progNew]'); await p.waitForSelector('#sheet [data-act=pwSave]');
     assert.ok(await p.locator('#sheet [data-act=pwSet].on').count() >= 3, 'but, durée et minutes déjà choisis');
-    await tap('#sheet [data-act=pwSave]'); await p.waitForFunction(() => /C’est parti/.test(document.querySelector('#main')?.innerText || ''));
+    await tap('#sheet [data-act=pwSave]'); await p.locator('#main [data-act=progPlay]', { hasText: bouton }).first().waitFor();
     assert.equal(taps(), 2); await ctx.close();
   });
   await step('Profil › Mon corps › Mesures : le résumé du poids d’abord, la courbe s’ouvre à la demande', async () => {

@@ -103,7 +103,7 @@ function doRender() {
   if (!S.loaded) { app.innerHTML = h`<main class="wrap">${skeleton(4)}</main>`.s; return; }
   syncAccessStyle(); // 24/12 : fonctions fermées pour ce compte
   document.documentElement.dataset.interface = 'simple'; // 8.35 : interface unique
-  document.documentElement.dataset.help = helpLevel(adminSite() ? siteDefaults() : S.settings); // S9 : Niveau d'aide (complet, léger, aucun)
+  document.documentElement.dataset.help = helpLevel(S.settings); // S9 : Niveau d'aide (complet, léger, aucun)
   let body;
   // 12/12 : l'éditeur montre les vrais blocs ; si la page principale de l'onglet n'a pas encore été dessinée
   // (accueil simple, sous-page), on la dessine une fois sans l'afficher pour connaître ses blocs.

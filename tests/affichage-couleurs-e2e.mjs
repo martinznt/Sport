@@ -51,8 +51,11 @@ try {
     const a = await page.evaluate(() => window.__sea.load()); assert.deepEqual([a.mode, a.palette, a.accent, a.vibe, a.big], ['auto', 'gres', '', 'classique', 'on']);
     if (process.env.SHOT) { await page.waitForTimeout(300); await page.screenshot({ path: `${process.env.SHOT}/c2.png` }); }
   });
-  await step('dans le site admin : un mot explique que ces réglages sont ceux du compte', async () => {
-    assert.equal(await page.locator('[data-own-look]').count(), 0); await go('#/settings/main'); await page.click('[data-act=siteEnter]'); await page.waitForSelector('#adminbar'); await go('#/settings/dColors'); await page.waitForSelector('[data-own-look]');
+  await step('dans le site admin : l’affichage du compte reste celui du compte (couleurs, thème), sans note', async () => {
+    await go('#/settings/main'); const look = () => page.evaluate(() => { const c = getComputedStyle(document.documentElement); const d = document.documentElement.dataset; return JSON.stringify([c.getPropertyValue('--accent'), c.getPropertyValue('--bg'), d.theme, d.vibe, d.size, d.contrast]); });
+    const before = await look(); await page.click('[data-act=siteEnter]'); await page.waitForSelector('#adminbar'); await page.waitForTimeout(300);
+    assert.equal(await look(), before, 'rien ne change d’aspect en entrant dans le site admin');
+    await go('#/settings/dColors'); await page.waitForSelector('[data-act=appearColor], [data-act=appear][data-k=vibe]'); assert.equal(await page.locator('[data-own-look]').count(), 0); assert.equal(await look(), before);
   });
   assert.deepEqual(errors, [], 'aucune erreur JavaScript');
 } catch (e) { console.error(e); process.exit(1); } finally { await browser.close(); await srv.close?.(); }

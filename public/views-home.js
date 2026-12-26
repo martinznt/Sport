@@ -1,6 +1,7 @@
 import { advancedUI, creationChoices, applyInterfaceRequest } from './views-experience.js';
 import { ifThenCard } from './views-lot2.js';
 import { blockHidden } from './views-adds.js';
+import { homeSimpleEntries, HOME_SIMPLE } from './layout.js';
 import { tip } from './tips.js';
 import { occurrenceChange, agendaEvents } from './agenda.js';
 import { agendaActions, agendaDayCards, openActivityPlan } from './views-agenda.js';
@@ -81,7 +82,11 @@ function simpleHome() {
   // Personne nouvelle (aucune séance faite) : « Créer une séance » passe avant « Ma prochaine séance », visible sans défiler.
   const neuf = !ctx().history.length;
   const begin = welcome || questionCard() || setupCard() || startCard(setupDone());
-  return h`${B('hero', hero())}${B('now', String(now).trim() ? now : '')}${neuf ? '' : B('next', nextCard(date))}${blockHidden('home', 'create') ? '' : creationChoices(activeProgram()?.id)}${neuf ? B('next', nextCard(date)) : ''}${B('shortcuts', shortcutsCard())}${B('begin', begin)}${B('install', installCard())}`;
+  const blocks = { hero: B('hero', hero()), now: B('now', String(now).trim() ? now : ''), next: B('next', nextCard(date)), create: blockHidden('home', 'create') ? '' : creationChoices(activeProgram()?.id), shortcuts: B('shortcuts', shortcutsCard()), begin: B('begin', begin), install: B('install', installCard()) };
+  // Ordre de base (personne neuve : « Créer » avant « Ma prochaine séance »), puis l'ordre choisi par un administrateur (cercle d'outils, 26/12).
+  const entries = homeSimpleEntries(neuf ? ['hero', 'now', 'create', 'next', 'shortcuts', 'begin', 'install'] : HOME_SIMPLE), TITLE = { hero: 'Bonjour', now: 'En cours', next: 'Ma prochaine séance', create: 'Créer une séance', shortcuts: 'Mes raccourcis', begin: 'Pour commencer', install: 'Installer l’application' };
+  // « Changer la forme » (cercle d'outils) : un bloc peut devenir un bandeau qui se déroule sur place.
+  return h`${entries.map(({ id, as }) => { const html = String(blocks[id] || ''); if (!html || as !== 'icon') return raw(html); const on = (S.accHome || []).includes(id); return h`<section class="acc-item${on ? ' open' : ''}" data-acc-home="${id}" data-block="home.${id}"><button type="button" class="setrow acc-head" data-act="homeAcc" data-id="${id}" aria-expanded="${on}"><span class="grow"><b>${TITLE[id]}</b></span><span class="chev" aria-hidden="true">${on ? '⌄' : '›'}</span></button>${on ? raw(html) : ''}</section>`; })}`;
 }
 /** « Ma prochaine séance » : la première chose prévue aujourd'hui (ou le programme), le reste est dans le Planning. */
 function nextCard(date) {
@@ -96,6 +101,7 @@ function shortcutsCard() {
   const b = (act, ic, t, id = '') => h`<button class="btn" data-act="${act}" ${id ? raw(`data-id="${id}"`) : ''}><span aria-hidden="true">${ic}</span> ${t}</button>`;
   return h`<section class="card stack"><h3 style="margin:0">Mes raccourcis</h3><div class="grid2">${b('goLib', '📚', 'Mes séances')}${b('topCal', '📅', 'Planning')}${b('topJour', '🕒', 'Ma journée')}${b('goProgressTop', '📈', 'Profil et progrès')}${b('timerOpen', '⏱', 'Chrono')}</div><button class="btn ghost" data-act="homeDetails">Tout l’accueil : conseils, progression, commandes</button></section>`;
 }
+ACT.homeAcc = (el) => { const s = new Set(S.accHome || []); if (s.has(el.dataset.id)) s.delete(el.dataset.id); else s.add(el.dataset.id); S.accHome = [...s]; render(); };
 ACT.homeSimple = () => { S.homeDetails = false; render(); };
 ACT.homeDetails = () => { S.homeDetails = true; render(); };
 function hero() {

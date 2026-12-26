@@ -214,7 +214,7 @@ export const SCHEMAS = {
     // Sport v1 : « Afficher aussi la natation et les sports libres » (masqués par défaut, jamais supprimés).
     showAllSports: ['b'],
     // S04 « séance » : régler mes séances d'endurance des doigts sur mon test (choix de la personne, jamais d'office).
-    endBase: ['b'], twistWeek: ['s', 140],
+    endBase: ['b'], twistWeek: ['s', 140], check2on: ['b'],
   },
 };
 export const COLLECTIONS = Object.keys(SCHEMAS);

@@ -21,7 +21,7 @@ try {
     await page.evaluate(async () => (await import('/state.js')).go('profile', 'public')); await page.waitForSelector('#meet'); assert.match(await page.locator('#meet').innerText(), /Partage tes créneaux libres/);
   });
   await step('je partage « libre / pris » : le créneau commun apparaît (mardi soir, 2 sur 2) et la salle du groupe', async () => {
-    await page.locator('summary:has-text("Mes créneaux libres")').click(); await page.check('input[name=shareAvail]'); await page.click('form[data-submit=socSave] button[type=submit]');
+    await page.click('#partage-reglages summary'); await page.locator('summary:has-text("Mes créneaux libres")').click(); await page.check('input[name=shareAvail]'); await page.click('form[data-submit=socSave] button[type=submit]');
     await page.waitForFunction(() => /mardi soir/.test(document.querySelector('#meet')?.innerText || '')); const t = await page.locator('#meet').innerText();
     assert.match(t, /2 sur 2/); assert.match(t, /Bruno12/); assert.ok(!/samedi matin/.test(t.split('La semaine')[0]), 'samedi matin : seule Alice est libre, pas un créneau commun');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));

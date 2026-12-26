@@ -25,7 +25,7 @@ try {
   const until = async (fn) => { const end = Date.now() + 6000; while (!await fn()) { assert.ok(Date.now() < end, String(fn)); await page.waitForTimeout(40); } };
   const shot = (p, n) => (process.env.SHOT ? p.screenshot({ path: `${process.env.SHOT}/${n}.png` }) : null), fits = async (p, n) => assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= 360), n);
   const fresh = async () => { await mem.evaluate(async () => { location.hash = '#/home/dash'; await (await import('/content.js')).loadGlobal(); (await import('/state.js')).render(); }); await mem.waitForSelector('[data-block^="home."]').catch(async (e) => { await mem.screenshot({ path: '/tmp/shots/sp/ko.png' }); throw e; }); };
-  const menu = async () => { await page.click('#adminbar [data-act=editMenu]'); await page.waitForSelector('[data-edit-menu]'); };
+  const menu = async () => { await page.click('#adminbar [data-act=editMenu]'); await page.click('#eltbar [data-act=editMore]'); await page.waitForSelector('[data-edit-menu]'); };
   await page.evaluate(() => { location.hash = '#/settings/main'; }); await page.click('[data-site-admin] [data-act=siteEnter]'); await page.waitForSelector('#adminbar');
   await step('ajouter un bouton : un essai vu de l’administrateur seulement', async () => {
     await menu(); await shot(page, 'menu'); await page.click('[data-act=addNew]'); await page.waitForSelector('[data-add-form]');
@@ -42,13 +42,13 @@ try {
   });
   await step('choisir un bloc : réservé aux administrateurs, puis rendu à tous ; un indispensable le dit', async () => {
     assert.equal(await mem.locator('[data-block="home.create"]').count(), 1);
-    await menu(); await page.click('[data-act=eltOn]'); await page.locator('[data-block="home.create"]').locator('[data-act=newChoose]').click(); await page.waitForSelector('[data-elt-sheet]');
+    await menu(); await page.click('[data-act=eltOn]'); await page.locator('[data-block="home.create"]').locator('[data-act=newChoose]').click(); await page.click('#radial [data-id=plus]'); await page.waitForSelector('[data-elt-sheet]');
     await page.waitForSelector('[data-who-function="create"] [data-act=eltFn]'); await shot(page, 'choisi'); await fits(page, 'choisi');
     if (await page.locator('[data-act=eltBlock]').count()) await page.click('[data-act=eltBlock]');
     await page.check('[name=who][value=admin]'); await until(() => page.evaluate(async () => !!(await import('/views-adds.js')).adds().see['bloc:home.create'])); await fresh();
     assert.equal(await mem.locator('[data-block="home.create"]').count(), 0, 'caché pour le membre'); assert.equal(await page.locator('[data-block="home.create"]').count(), 1, 'l’administrateur le voit toujours');
     await page.check('[name=who][value=tous]'); await until(() => page.evaluate(async () => !(await import('/views-adds.js')).adds().see['bloc:home.create'])); await fresh(); assert.equal(await mem.locator('[data-block="home.create"]').count(), 1);
-    await page.click('#sheet [data-act=closeSheet]:visible >> nth=-1'); await page.click('nav.tabs [data-id=profile]'); await page.waitForSelector('[data-who-always]'); assert.equal(await page.locator('[name=who]').count(), 0);
+    await page.click('#sheet [data-act=closeSheet]:visible >> nth=-1'); await page.click('nav.tabs [data-id=profile]'); await page.click('#radial [data-id=plus]'); await page.waitForSelector('[data-who-always]'); assert.equal(await page.locator('[name=who]').count(), 0);
   });
   await step('une idée posée sur l’élément est gardée avec son nom', async () => {
     await page.fill('[data-submit=eltIdea] [name=note]', 'Mettre un raccourci ici'); await page.click('[data-submit=eltIdea] .btn'); const end = Date.now() + 5000; let list = [];

@@ -1,5 +1,7 @@
 import { interfaceMode } from './experience.js';
 const advancedUI = () => interfaceMode(S.settings) === 'advanced';
+import { checkTwoMaybe } from './views-lot2.js';
+import { maybeRope } from './lot2.js';
 import { fuelCard } from './views-check.js';
 import { agendaEvents, occurrenceChange } from './agenda.js';
 // player.js — mode séance (téléphone) : exercice courant, séries, chronos, repos, pause / reprise, passage,
@@ -97,7 +99,7 @@ export function startPlayer(session, { eventId = null, eventDate = null, fromGen
     quiz: { felt: [], hardest: '', easiest: '', difficulty: 0, comment: '', likes: {}, answers: {} }, useBase: !!S.settings.autoBase, prs: [], warmAdded, hr: { sum: 0, n: 0, max: 0 }, program,
   };
   initInputs(false);
-  $('#player').classList.add('open'); document.body.classList.add('noscroll');
+  $('#player').classList.add('open'); document.body.classList.add('noscroll'); setTimeout(() => checkTwoMaybe(s), 600);
   wake(); beep(1, 1); draw(); clearInterval(timer); timer = setInterval(tick, 250); sayExercise(s.exercises[0]);
   if (S.settings.handsFree) voiceStart(); // mode mains libres réglé dans Paramètres : actif dès le début
 }
@@ -350,9 +352,11 @@ Object.assign(ACT, {
     const base = { load: last.load || p.load, reps: last.reps || p.reps, secs: last.seconds || p.secs }, a = nextSetAdvice(cur(), base, v);
     p.nextAdj = v === 1 || v === 4 ? { load: a.load, reps: a.reps || p.reps, secs: a.secs || p.secs } : null; p.feelText = a.text; buzzOk(); draw();
   },
+  pCheck2: () => { if (S.player) checkTwoMaybe(S.player.s, { asked: true }); },
   pTools: () => {
     const p = S.player; if (!p) return;
     openSheet(h`<div class="stack"><h2 style="margin:0">⋯ Outils de la séance</h2><div class="setmenu">
+      ${maybeRope(p.s) ? h`<button class="setrow" data-act="pCheck2"><span class="sic">🪢</span><span class="grow"><b>Contrôle à deux</b><small>Un bouton « J’ai vérifié », le détail si tu veux</small></span><span class="chev">›</span></button>` : ''}
       <button class="setrow" data-act="pBlocs"><span class="sic">🧗</span><span class="grow"><b>Noter ou corriger un bloc</b><small>Cotation, résultat et essais du bloc que je viens de faire</small></span><span class="chev">›</span></button>
       <button class="setrow" data-act="pSets"><span class="sic">✍️</span><span class="grow"><b>Corriger mes séries</b><small>Poids, répétitions ou durée de ce que j’ai déjà fait</small></span><span class="chev">›</span></button>
       <button class="setrow" data-act="pHurt"><span class="sic">🩹</span><span class="grow"><b>J’ai mal</b><small>La suite de la séance ménage la zone (pour cette fois)</small></span><span class="chev">›</span></button>

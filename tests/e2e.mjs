@@ -165,7 +165,7 @@ await step('performances : mesure + « je ne sais pas »', async () => {
   assert.ok(await a.count('text=Gainage bateau') > 0);
 });
 await step('cotations (dans Mes sports) : système U1→U8 avec correspondance, style personnalisé ; maxima multiples multi-styles (dans Records et mesures)', async () => {
-  await a.sub('profSub', 'activities'); await A.waitForSelector('[data-act=sysNew]');
+  await a.sub('profSub', 'activities'); await A.waitForSelector('#cotations-styles'); await a.click('#cotations-styles summary'); await A.waitForSelector('[data-act=sysNew]');
   await a.click('[data-act=sysNew]'); await a.click('[data-act=sysFromTpl][data-id=u8]');
   await A.waitForSelector('#sheet form[data-submit=lvlSave]');
   const u5 = A.locator('#sheet form[data-submit=lvlSave]').nth(4);
@@ -482,7 +482,7 @@ await step('recherche intelligente et classique', async () => {
   await A.waitForSelector('text=Séances sans matériel');
 });
 await step('carte d’entraînement et « comprendre mon profil »', async () => {
-  await a.tab('profile'); await a.sub('profSub', 'map'); await A.waitForSelector('.capmap .cap');
+  await a.tab('profile'); await a.sub('profSub', 'map'); await A.waitForSelector('details.fold-cap'); await A.locator('details.fold-cap summary').first().click(); await A.waitForSelector('.capmap .cap');
   await A.locator('.capmap .cap').first().click(); await A.waitForSelector('#sheet >> text=Comment le sais-tu');
   await a.click('#sheet [data-act=closeSheet].btn');
   await a.sub('profSub', 'understand'); await A.waitForSelector('.statgrid'); await a.click('[data-act=uOpen][data-id="Mesuré"]'); await A.waitForSelector('#u-Mesuré[open]'); assert.match(await a.text('main'), /Tractions strictes max : 8/);
@@ -814,7 +814,7 @@ await step('8.28 : « L’essentiel » puis ⚡ Proposer ma séance ; envies →
   // Envies → tests utiles ; bilan guidé : un test, une valeur, enregistrée comme mesurée.
   await a.tab('profile'); await a.sub('profSub', 'goals'); await envies(A); await a.click('[data-act=goalsToggle][data-id=force]');
   await a.sub('profSub', 'bilan'); await A.waitForSelector('[data-act=bilanRun]');
-  const bt = await a.text('#main'); assert.match(bt, /Devenir plus fort[\s\S]*Pour savoir : ta poussée/); assert.match(bt, /Pour savoir : ton tirage/); assert.doesNotMatch(bt, /il y a -\d/, 'jamais d’âge négatif');
+  await A.evaluate(() => document.querySelectorAll('#main details.fold').forEach((d) => { d.open = true; })); const bt = await a.text('#main'); assert.match(bt, /Devenir plus fort[\s\S]*Pour savoir : ta poussée/); assert.match(bt, /Pour savoir : ton tirage/); assert.doesNotMatch(bt, /il y a -\d/, 'jamais d’âge négatif');
   await a.click('[data-act=bilanRun]'); await A.waitForSelector('#sheet #bilanVal'); assert.match(await a.text('#sheet'), /Comment faire/);
   const label = await a.text('#sheet h2');
   await A.fill('#sheet #bilanVal', '9'); await a.click('#sheet [data-act=bilanSave]'); await A.waitForSelector('#sheet [data-act=bilanStop]'); await a.click('#sheet [data-act=bilanStop]');

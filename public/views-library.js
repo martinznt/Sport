@@ -1,6 +1,8 @@
 import { openRows, actOff } from './access.js';
 import { advancedUI, comparisonView } from './views-experience.js';
-import { bothUnits } from './units.js';
+import { bothUnits, twoUnits } from './units.js';
+import { dictBtn } from './dictee.js';
+import { printDoc } from './views-story.js';
 /** 8.47.0 (C-32) : consignes écrites en kg avec l'équivalent en lb si « Livres et miles ». */
 const U2 = (t) => bothUnits(t, S.settings);
 import { tip } from './tips.js';
@@ -364,7 +366,7 @@ function vEditor(s, mode) {
     ${empty ? '' : checkCard(s, { fix: !shared && !!getSeance(s.id) })}${empty || shared ? '' : fuelCard(s, { minutes: sessionMinutes(s) })}
     <div class="card"><div class="row"><input type="text" data-change="sEmoji" value="${s.emoji}" maxlength="4" class="emoji-in" aria-label="Emoji"><input type="text" data-change="sName" value="${s.name}" maxlength="100" aria-label="Nom de la séance"></div>
       ${empty ? (meta ? h`<div class="muted small">${meta}</div>` : '') : h`<div class="muted small">~${sessionMinutes(s)} min · ${s.exercises.length} exercice${s.exercises.length > 1 ? 's' : ''} ${levelTag(lv)}${meta ? h` · ${meta}` : ''}</div>`}
-      <label>Notes <span class="tiny muted">(facultatif)</span><textarea data-change="sNotes" maxlength="1200" placeholder="Consignes générales, objectifs, remarques…">${s.notes.find((n) => n.title === 'Notes')?.text || ''}</textarea></label>
+      <label>Notes <span class="tiny muted">(facultatif)</span><textarea data-change="sNotes" maxlength="1200" placeholder="Consignes générales, objectifs, remarques…">${s.notes.find((n) => n.title === 'Notes')?.text || ''}</textarea></label>${dictBtn('[data-change=sNotes]')}
       <details class="how" ${more ? 'open' : ''}><summary data-act="sMore">⚙️ Sport, lieu, catégories, intentions, durée <span class="tiny muted">(facultatif)</span></summary><div class="stack">
       <div class="grid2"><label>Sport principal<select data-change="sActivity" data-pick="yes" data-add="actNewAndBack" data-add-label="Ajouter un sport"><option value="">— Aucun en particulier</option>${activityOptions().map(([id, e, l]) => h`<option value="${id}" ${s.activity === id ? 'selected' : ''}>${e} ${l}</option>`)}</select></label>
       <label>Lieu<select data-change="sEnv"><option value="">—</option>${c.envs.map((e) => h`<option value="${e.id}" ${s.context.env === e.id ? 'selected' : ''}>${e.name}</option>`)}<option value="__new">＋ Ajouter un lieu…</option></select></label></div>
@@ -379,7 +381,7 @@ function vEditor(s, mode) {
       <div class="row wrapf"><button class="btn ${s.exercises.length ? '' : 'pri'}" data-act="exWrite">✍️ Écrire des exercices</button><button class="btn ${s.exercises.length ? 'pri' : ''}" data-act="exAdd">＋ Ajouter un exercice</button>${s.exercises.length ? h`<button class="btn" data-act="sEquip">🧰 Matériel indisponible</button>` : ''}</div></div>
     ${shared || empty ? '' : seanceStretches(s)}
     ${shared ? '' : empty ? h`<div class="row wrapf"><button class="btn danger" data-act="sDelete" data-id="${s.id}">🗑 Supprimer cette séance vide</button></div>` : h`<div class="row wrapf"><button class="btn" data-act="planSeance" data-id="${s.id}">📅 Planifier</button><button class="btn" data-act="sDup" data-id="${s.id}">⧉ Dupliquer</button><button class="btn" data-act="sPublish" data-id="${s.id}">🌍 Partager</button></div>
-      <details class="how"><summary>Modèle, archiver, copier en texte, supprimer</summary><div class="row wrapf"><button class="btn" data-act="sTemplate" data-id="${s.id}">${s.template ? '★ Retirer des modèles' : '☆ Enregistrer comme modèle'}</button><button class="btn" data-act="sArchive" data-id="${s.id}">${s.archived ? '↩ Désarchiver' : '🗄 Archiver'}</button>
+      <details class="how"><summary>Imprimer, modèle, archiver, copier en texte, supprimer</summary><div class="row wrapf"><button class="btn" data-act="sPrint" data-id="${s.id}">🖨️ Imprimer</button><button class="btn" data-act="sTemplate" data-id="${s.id}">${s.template ? '★ Retirer des modèles' : '☆ Enregistrer comme modèle'}</button><button class="btn" data-act="sArchive" data-id="${s.id}">${s.archived ? '↩ Désarchiver' : '🗄 Archiver'}</button>
       <button class="btn" data-act="sText" data-id="${s.id}">📤 Copier en texte</button>${contentAdmin() ? h`<button class="btn" data-act="seanceToCatalog" data-id="${s.id}">🌍 En faire une séance prête</button>` : S.user && !S.user.guest ? h`<button class="btn" data-act="propose" data-k="catalog" data-id="${s.id}">💡 Proposer comme séance prête</button>` : ''}<button class="btn danger" data-act="sDelete" data-id="${s.id}">🗑 Supprimer</button></div></details>`}`;
 }
 // Les réglages facultatifs restent ouverts ou fermés comme la personne les a laissés (sur cet appareil).
@@ -443,6 +445,18 @@ ACT.sDup = (el) => { const s = getSeance(el.dataset.id); if (!s) return; const c
 ACT.sTemplate = (el) => { const s = getSeance(el.dataset.id); if (s) { saveSeance({ ...s, template: !s.template }); toast(s.template ? 'Retirée des modèles' : 'Enregistrée comme modèle'); render(); } };
 ACT.sArchive = (el) => { const s = getSeance(el.dataset.id); if (s) { saveSeance({ ...s, archived: !s.archived }); toast(s.archived ? 'Séance désarchivée' : 'Séance archivée'); render(); } };
 ACT.sDelete = async (el) => { const s = getSeance(el.dataset.id); if (s && (await ask(`Supprimer « ${s.name} » ?`, { ok: 'Supprimer', danger: true, detail: 'L’historique des séances déjà réalisées est conservé.' }))) { deleteSeance(s.id); toast('Séance supprimée. Tu peux la reprendre dans la corbeille pendant 30 jours.', 5000); go('library', 'seances'); } };
+/** Fiche papier d'une séance (26/12, comme les recettes) : une case à cocher par série, deux unités, rien d'autre que la séance. */
+export function sessionSheet(s) {
+  let last = null;
+  const rows = s.exercises.map((e) => {
+    const part = e.part || BLOCKS[e.block] || '', head = part && part !== last ? h`<tr><th colspan="3">${part.replace(/^[^\p{L}\d]+/u, '')}</th></tr>` : ''; last = part;
+    return h`${head}<tr><td><b>${e.name}</b>${e.note ? h`<br><small>${twoUnits(e.note)}</small>` : ''}</td><td>${twoUnits(exLine(e))}</td><td class="pboxes">${'☐ '.repeat(Math.min(12, Math.max(1, e.sets || 1))).trim()}</td></tr>`;
+  });
+  const note = s.notes.find((n) => n.title === 'Notes')?.text;
+  return h`<h1>${s.name}</h1><p>Environ ${sessionMinutes(s)} min · ${s.exercises.length} exercice${s.exercises.length > 1 ? 's' : ''} · Date : ……………………</p>
+    <table class="rtable"><thead><tr><th>Exercice</th><th>À faire</th><th>Séries faites</th></tr></thead><tbody>${rows}</tbody></table>${note ? h`<h4>Notes</h4><p>${twoUnits(note)}</p>` : ''}<h4>Mes remarques</h4><p>…………………………………………………………………………</p>`;
+}
+ACT.sPrint = (el) => { const s = getSeance(el.dataset.id); if (s) printDoc(sessionSheet(s)); };
 ACT.sText = async (el) => { const s = getSeance(el.dataset.id); if (!s) return; const t = exportSessionText(s); try { await navigator.clipboard.writeText(t); toast('Texte copié'); } catch { openSheet(h`<h2 style="margin:0">Texte de la séance</h2><textarea readonly style="min-height:260px">${t}</textarea><button class="btn" data-act="closeSheet">Fermer</button>`); } };
 
 /* Exercices : formulaire, ajout, remplacement intelligent */
@@ -526,7 +540,7 @@ function writePreview(text) {
 }
 ACT.exWrite = () => openSheet(h`<div class="stack"><h2 style="margin:0">✍️ Écrire des exercices</h2>
   <p class="small muted">Un exercice par ligne, comme dans un carnet. Les séries, répétitions, durées, distances, charges et repos sont compris tout seuls ; tout se modifie ensuite.</p>
-  <form data-submit="exWriteGo" class="stack"><textarea name="text" rows="8" maxlength="4000" data-input="exWriteQ" aria-label="Exercices, un par ligne" placeholder="${WRITE_EX.join('\n')}"></textarea>
+  <form data-submit="exWriteGo" class="stack"><textarea name="text" rows="8" maxlength="4000" data-input="exWriteQ" aria-label="Exercices, un par ligne" placeholder="${WRITE_EX.join('\n')}"></textarea>${dictBtn('#sheet [data-input=exWriteQ]', { lines: true })}
   <div id="exWritePrev" aria-live="polite">${writePreview('')}</div>
   <details class="how"><summary>Exemples compris</summary><ul class="clean tight tiny">${['« 3 × 10 squats » ou « Squats 3x10 »', '« 4 x 8-10 tractions repos 2 min »', '« Gainage 3 × 30 s », « Planche 1 min 30 »', '« 5 min de corde à sauter », « Grimpe libre 1 h 30 »', '« 6 × 400 m repos 1:30 », « Footing 5 km »', '« Squat 5 × 5 à 60 kg », « Fentes 3 × 10 par jambe »', 'Une ligne qui finit par « : » ouvre une partie (« Circuit A : »)', 'Un nom seul (« Étirements doux ») est gardé tel quel'].map((t) => h`<li>${t}</li>`)}</ul></details>
   <button class="btn pri big" type="submit">Ajouter à ma séance</button><button class="btn" type="button" data-act="closeSheet">Annuler</button></form></div>`);
