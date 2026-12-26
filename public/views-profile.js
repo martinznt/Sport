@@ -330,12 +330,12 @@ export function climbMaxima() {
 /** Systèmes de cotation et styles d'escalade (dans Mes sports). */
 export function climbSystemsStyles() {
   const c = ctx(), userSys = Object.values(c.systems).filter((s) => !s.builtin);
-  return h`<div class="card"><div class="row between"><h3>Systèmes de cotation</h3><button class="btn sm" data-act="sysNew">＋ Système</button></div>
+  return h`<details class="card fold" id="cotations-styles"><summary><span>🎚️ Systèmes de cotation et styles</span><em>réglages</em></summary><div class="card"><div class="row between"><h3>Systèmes de cotation</h3><button class="btn sm" data-act="sysNew">＋ Système</button></div>
       ${Object.values(BUILTIN_SYSTEMS).map((s) => h`<div class="item"><div class="grow"><b>${s.name}</b> ${s.global ? tag('🌍 pour tous', 'acc') : tag('intégré')}<div class="tiny muted">${s.levels.length} niveaux${s.maps.length ? ' · correspondance usuelle vers Fontainebleau' : ''}</div></div><button class="btn sm" data-act="sysDup" data-id="${s.id}">Dupliquer</button></div>${s.global && S.user?.isAdmin ? h`<div class="row"><button class="btn sm ghost" data-act="glReset" data-k="grading" data-id="${s.id}">↺ Retirer pour tous</button></div>` : ''}`)}
       ${userSys.map((s) => h`<div class="item"><div class="grow"><b>${s.name}</b> ${s.archived ? tag('archivé') : ''}<div class="tiny muted">${s.activity} · ${s.levels.length} niveaux · ${s.maps.length} correspondance(s)</div><div class="lvlrow">${sortedLevels(s).slice(0, 12).map((l) => raw(`<span class="lvl" style="${l.color ? `background:${l.color}` : ''}">${l.label.replace(/[<>&"]/g, '')}</span>`))}</div><div class="row wrapf">${shareButton('grading', s.id)}</div></div><button class="btn sm" data-act="sysEdit" data-id="${s.id}" aria-label="Modifier">✎</button></div>`)}</div>
     <div class="card"><div class="row between"><h3>Styles</h3><button class="btn sm" data-act="styleNew">＋ Style</button></div>
       <div class="chips">${Object.values(c.styles).filter((s) => !s.archived).map((s) => s.builtin ? h`<span class="chip static">${s.label}${s.global ? ' 🌍' : ''}</span>` : chip(false, s.label + ' ✎', `data-act="styleEdit" data-id="${s.id}"`))}</div>
-      ${Object.values(c.styles).some((s) => s.archived) ? h`<p class="tiny muted">Archivés (conservés dans l’historique) : ${Object.values(c.styles).filter((s) => s.archived).map((s) => s.label).join(', ')}</p>` : ''}</div>`;
+      ${Object.values(c.styles).some((s) => s.archived) ? h`<p class="tiny muted">Archivés (conservés dans l’historique) : ${Object.values(c.styles).filter((s) => s.archived).map((s) => s.label).join(', ')}</p>` : ''}</div></details>`;
 }
 ACT.sysNew = () => openSheet(h`<h2 style="margin:0">Nouveau système de cotation</h2><p class="muted small">Pars d’un modèle puis modifie librement les niveaux, leur ordre, leurs couleurs et les correspondances.</p>
   ${Object.entries(GRADE_TEMPLATES).map(([k, t]) => h`<button class="item pick" data-act="sysFromTpl" data-id="${k}"><div class="grow"><b>${t.name}</b><div class="tiny muted">${t.levels.join(' · ') || 'vide'}</div></div></button>`)}<button class="btn" data-act="closeSheet">Annuler</button>`);
@@ -1068,12 +1068,12 @@ function vBilan() {
   return h`<section class="card stack"><h3 style="margin:0">Ce que l’app sait de toi</h3><p class="small">${f.text}</p>${meter(a.coverage, '', 'Bilan physique : mesures connues')}
       ${a.zones.length ? h`<p class="tiny muted">🛡️ ${a.zones.map((z) => ZONE_WORD[z]).join(', ')} à ménager : les tests qui les sollicitent fortement sont remplacés ou retirés.</p>` : ''}
       ${guided.length ? h`<button class="btn pri" data-act="bilanRun">▶ Faire les tests guidés (${guided.length})</button><p class="tiny muted">Un test à la fois : comment le faire, puis ta valeur. Tu peux passer ou répondre « je ne sais pas ».</p>` : ''}</section>
-    ${Object.entries(a.byEnvie).map(([e, rows]) => h`<section class="card"><h3>${ENVIES[e]?.emoji || '🎯'} ${ENVIES[e]?.label || e}</h3><p class="tiny muted">Pour connaître ${ENVIES[e]?.know || 'ton point de départ'}.</p>${rows.map(row)}</section>`)}
-    <section class="card stack"><h3 style="margin:0">💡 Ce que l’app en déduit</h3>
+    ${Object.entries(a.byEnvie).map(([e, rows]) => h`<details class="card fold" id="bilan-${e}"><summary><span>${ENVIES[e]?.emoji || '🎯'} ${ENVIES[e]?.label || e}</span><em>${rows.filter((r) => r.state === 'known').length}/${rows.length}</em></summary><p class="tiny muted">Pour connaître ${ENVIES[e]?.know || 'ton point de départ'}.</p>${rows.map(row)}</details>`)}
+    <details class="card fold stack" id="bilan-deduit"><summary><span>💡 Ce que l’app en déduit</span></summary>
       ${f.lines.length ? h`<ul class="clean small">${f.lines.map((l) => h`<li class="${l.kind === 'strong' ? 'ok-t' : l.kind === 'weak' ? 'warn-t' : ''}">${l.text}</li>`)}</ul>` : h`<p class="small muted">Rien encore : aucune de ces mesures n’a de valeur connue. L’app reste prudente (niveau débutant) tant qu’elle ne sait pas.</p>`}
       <span class="kicker">Utilisé pour tes séances</span>
       <ul class="clean small">${used.map((u) => h`<li><b>${c.activities[u.id]?.label || u.id}</b> : exercices de niveau ${LEVEL_WORDS[u.level] || 'débutant'} <span class="muted">— ${u.how}</span></li>`)}</ul>
-      <p class="tiny muted">Repères indicatifs, pas un diagnostic médical. En cas de douleur, arrête le test.</p></section>
+      <p class="tiny muted">Repères indicatifs, pas un diagnostic médical. En cas de douleur, arrête le test.</p></details>
     ${sugg.length ? h`<section class="card"><h3>🎯 Objectifs précis possibles</h3><p class="tiny muted">Calculés depuis ta dernière valeur : rien n’est ajouté sans ton choix.</p>${sugg.map((g, i) => h`<div class="item"><div class="grow"><b class="small">${g.label}</b><div class="tiny muted">${g.why}</div></div><button class="btn sm" data-act="bilanGoal" data-i="${i}">＋ Ajouter</button></div>`)}</section>` : ''}`;
 }
 ACT.bilanGoal = (el) => {
