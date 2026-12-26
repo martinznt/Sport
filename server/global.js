@@ -78,7 +78,7 @@ export function cleanGlobal(kind, d) {
   if (kind === 'block') return { ai: !!d.ai, share: !!d.share }; // S8 : fonctions coupées pour un compte (id = identifiant du compte)
   if (kind === 'appicon') return { appIcon: /^[a-z]{2,12}$/.test(String(d.appIcon || '')) ? String(d.appIcon) : 'gold' }; // icône de l'app pour tous (Administration)
   if (kind === 'layout') { // mise en page de base pour tous, et fonctions masquées pour tous (validées côté app par layout.js)
-    const pages = {}; for (const [k, v] of Object.entries(d.pages || {}).slice(0, 8)) if (/^\w{1,20}$/.test(k) && Array.isArray(v)) pages[k] = v.slice(0, 40).map((e) => ({ id: str(e?.id, 30), as: ['big', 'icon', 'off'].includes(e?.as) ? e.as : 'off', color: /^#[0-9a-f]{6}$/i.test(String(e?.color || '')) ? e.color : '', name: str(String(e?.name || '').replace(/[<>\u0000-\u001f]/g, ''), 60) })).filter((e) => /^[\w-]{1,30}$/.test(e.id));
+    const pages = {}; for (const [k, v] of Object.entries(d.pages || {}).slice(0, 8)) if (/^\w{1,20}$/.test(k) && Array.isArray(v)) pages[k] = v.slice(0, 40).map((e) => ({ id: str(e?.id, 30), as: ['big', 'icon', 'off', 'fold'].includes(e?.as) ? e.as : 'off', color: /^#[0-9a-f]{6}$/i.test(String(e?.color || '')) ? e.color : '', name: str(String(e?.name || '').replace(/[<>\u0000-\u001f]/g, ''), 60) })).filter((e) => /^[\w-]{1,30}$/.test(e.id));
     const off = {}; for (const [k, v] of Object.entries(d.off || {}).slice(0, 8)) if (/^\w{1,20}$/.test(k) && Array.isArray(v)) off[k] = v.slice(0, 40).map((x) => str(x, 30)).filter((x) => /^[\w-]{1,30}$/.test(x));
     return { pages, off };
   }

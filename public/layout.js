@@ -64,6 +64,8 @@ export const DEFAULTS = {
 export const COLORS = ['', '#d4a056', '#5fa8d3', '#5cb87a', '#ef6f5e', '#a78bfa', '#f472b6', '#ffd60a'];
 const OLD_DASH = { today: 'today', next: 'next', goals: 'goals', reco: 'reco', command: 'coach', progress: 'weekprog', records: 'records', regularity: 'regularity', capacities: 'capacities', load: 'load', summary: 'summary', calendar: 'cal' };
 
+/** Un bloc peut devenir un bandeau qui se déroule sur place s'il s'affiche en grand, hors tuile et hors ligne (26/12). */
+export const foldable = (f) => !!f && f.k.includes('big') && !f.tile && !f.row;
 /** Mise en page enregistrée (validée, complétée avec les fonctions ajoutées depuis). */
 export function layout(page, saved = adminSite() ? {} : savedLayouts()) { // site admin : la mise en page de base, comme tout le monde
   // Mise en page de base : celle choisie par un administrateur pour tout le monde, sinon celle de l'app.
@@ -78,7 +80,7 @@ export function layout(page, saved = adminSite() ? {} : savedLayouts()) { // sit
   const seen = new Set(), out = [];
   for (const e of list) {
     const f = feats[e?.id]; if (!f || seen.has(e.id)) continue; seen.add(e.id);
-    out.push({ id: e.id, as: e.as === 'off' || f.k.includes(e.as) ? e.as : f.k[0], color: COLORS.includes(e.color) ? e.color : '', name: cleanName(e.name) });
+    out.push({ id: e.id, as: e.as === 'off' || f.k.includes(e.as) || (e.as === 'fold' && foldable(f)) ? e.as : f.k[0], color: COLORS.includes(e.color) ? e.color : '', name: cleanName(e.name) });
   }
   for (const [id] of Object.entries(feats)) if (!seen.has(id)) { const d = def.find((x) => x[0] === id); out.push({ id, as: d ? d[1] : 'off', color: '' }); }
   // C-09 : un nom choisi par un administrateur pour tout le monde reste si la personne n'a pas renommé le bloc elle-même.
@@ -132,11 +134,12 @@ export function composePage(page, renderers) {
   // Tuiles consécutives → une grille ; lignes consécutives → une liste (comme dans les Paramètres).
   const flush = () => { if (tiles.length) { out.push(h`<div class="quick">${tiles}</div>`); tiles = []; } if (rows.length) { out.push(h`<div class="setmenu">${rows}</div>`); rows = []; } };
   for (const e of shown(page)) {
-    const f = feats[e.id]; if (!f || e.as !== 'big') continue;
+    const f = feats[e.id]; if (!f || !(e.as === 'big' || (e.as === 'fold' && foldable(f)))) continue;
     let content = ''; try { content = renderers[e.id]?.() || ''; } catch (err) { console.error(err); content = h`<section class="card"><p class="small warn-t">« ${f.l} » n’a pas pu s’afficher : ${err.message}</p></section>`; }
     if (!content || (!preview && blockHidden(page, e.id))) continue; // réservé à d'autres (« Qui y a accès »)
     content = raw(String(content).replace(/^(\s*<[a-z][\w-]*)/i, `$1 data-block="${page}.${e.id}"`));
     if (e.name) content = renameBlock(content, e.name);
+    if (e.as === 'fold' && !preview) { const key = `${page}.${e.id}`, on = (S.accBlocks || []).includes(key); content = raw(String(h`<section class="acc-item${on ? ' open' : ''}" data-block="${key}" data-acc-block="${key}"><button type="button" class="setrow acc-head" data-act="blockFold" data-id="${key}" aria-expanded="${on}"><span class="grow"><b>${e.name || f.l}</b></span><span class="chev" aria-hidden="true">${on ? '⌄' : '›'}</span></button>${on ? content : ''}</section>`)); }
     const node = e.color ? h`<div class="slot" style="--wc:${e.color}">${content}</div>` : content;
     if (f.tile) { if (rows.length) flush(); tiles.push(node); } else if (f.row) { if (tiles.length) flush(); rows.push(node); } else { flush(); out.push(node); }
   }
@@ -157,7 +160,7 @@ function blockPreview(page, e) {
  *  mettre en grand, en petite icône ou masquer, et colorer. Les flèches ↑ ↓ restent pour qui préfère. */
 function editor(page) {
   const list = S.lay.list, feats = FEATURES[page], n = list.length;
-  const FORM = { big: 'Grand', icon: 'Icône', off: 'Masqué' };
+  const FORM = { big: 'Grand', icon: 'Icône', fold: 'Bandeau', off: 'Masqué' };
   const name = { home: 'l’Accueil', progress: 'Profil et progrès', library: 'Séances', profile: 'Profil et progrès', settings: 'les Paramètres' }[page] || 'cette page';
   return h`<section class="card editbar"><h2>Personnaliser ${name}</h2><p class="small">${page === 'settings' ? 'Choisis les raccourcis de l’en-tête des paramètres.' : 'Choisis les rubriques de la page principale de cet onglet et les raccourcis de son en-tête.'}</p>
     <ul class="clean tight small"><li><b>⠿ Glisser</b> : pose le doigt sur la poignée et fais glisser le bloc à sa nouvelle place (ou ↑ ↓)</li><li><b>Grand</b> : un bloc sur la page · <b>Icône</b> : un petit bouton en haut à droite · <b>Masqué</b> : n’apparaît plus (tu peux le remettre ici)</li><li><b>🎨</b> : la couleur</li></ul>
@@ -165,7 +168,7 @@ function editor(page) {
     <div class="edlist" data-page="${page}">${list.map((e, i) => { const f = feats[e.id]; return h`<div class="edrow ${e.as}${S.lay.sel === e.id ? ' sel' : ''}" data-ed="${e.id}" data-act="laySel" data-id="${e.id}" ${e.color ? raw(`style="--wc:${e.color}"`) : ''}>
       <div class="row"><button type="button" class="edhandle" data-drag="${e.id}" aria-label="Glisser « ${f.l} » à une autre place" title="Glisser">⠿</button><span class="edic">${f.ic || ICONS[e.id]?.[0] || (f.tile ? '▢' : '▭')}</span><b class="grow small">${e.name || f.l}${e.name ? h` <span class="tiny muted">(${f.l})</span>` : ''}${e.forced ? h` <span class="tag warn">🚫 masqué pour tous</span>` : ''}</b>
         <button class="btn sm ic" data-act="layMove" data-id="${e.id}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="Monter">↑</button><button class="btn sm ic" data-act="layMove" data-id="${e.id}" data-d="1" ${i === n - 1 ? 'disabled' : ''} aria-label="Descendre">↓</button></div>
-      <div class="row wrapf"><div class="chips choice sm">${[...f.k, 'off'].map((k) => h`<button type="button" class="chip ${e.as === k ? 'on' : ''}" data-act="layAs" data-id="${e.id}" data-v="${k}">${FORM[k]}</button>`)}</div><span class="grow"></span>
+      <div class="row wrapf"><div class="chips choice sm">${[...f.k, ...(foldable(f) ? ['fold'] : []), 'off'].map((k) => h`<button type="button" class="chip ${e.as === k ? 'on' : ''}" data-act="layAs" data-id="${e.id}" data-v="${k}">${FORM[k]}</button>`)}</div><span class="grow"></span>
         <button type="button" class="btn sm" data-act="layName" data-id="${e.id}" aria-label="Renommer « ${f.l} »">✎ Nom</button><button type="button" class="swc cur" data-act="layPick" data-id="${e.id}" aria-label="Couleur" ${raw(e.color ? `style="background:${e.color}"` : '')}>${e.color ? '' : '🎨'}</button></div>
       ${blockPreview(page, e)}
       ${S.lay.pick === e.id ? h`<div class="swatches">${COLORS.map((c) => h`<button type="button" class="swc ${e.color === c ? 'on' : ''}" data-act="layColor" data-id="${e.id}" data-v="${c}" aria-label="${c ? 'Couleur ' + c : 'Sans couleur'}" ${raw(c ? `style="background:${c}"` : '')}>${c ? '' : '∅'}</button>`)}</div>` : ''}</div>`; })}</div>
@@ -199,16 +202,17 @@ async function layQuickNow(page, id, op) {
     toast(`${say} (pour tout le monde)`, 3000); return 'ok';
   }
   const list = layout(page).map((e) => ({ ...e })), i = list.findIndex((e) => e.id === id), f = FEATURES[page]?.[id]; if (i < 0 || !f) return '';
-  const kinds = f.k, at = kinds.indexOf(list[i].as); let say = '';
+  const kinds = foldable(f) && op === 'forme' ? [...f.k, 'fold'] : f.k, at = kinds.indexOf(list[i].as); let say = '';
   if (op === 'up' || op === 'down') { const j = i + (op === 'up' ? -1 : 1); if (j < 0 || j >= list.length) return 'bord'; [list[i], list[j]] = [list[j], list[i]]; say = op === 'up' ? 'Monté' : 'Descendu'; }
   else if (op === 'bigger') { if (at < 0 || at >= kinds.length - 1) return 'bord'; list[i].as = kinds[at + 1]; say = 'Agrandi'; }
   else if (op === 'smaller') { if (at <= 0) return 'bord'; list[i].as = kinds[at - 1]; say = 'Réduit'; }
-  else if (op === 'forme') { if (kinds.length < 2) return 'bord'; list[i].as = kinds[(Math.max(at, 0) + 1) % kinds.length]; say = 'Forme changée'; }
+  else if (op === 'forme') { if (kinds.length < 2) return 'bord'; list[i].as = kinds[(Math.max(at, 0) + 1) % kinds.length]; say = list[i].as === 'fold' ? 'Réduit en bandeau à dérouler' : 'Forme changée'; }
   else return '';
   const gl = globalLayout(), clean = list.map(({ id, as, color, name }) => ({ id, as, ...(color ? { color } : {}), ...(name ? { name } : {}) }));
   try { await saveLayoutGlobal({ pages: { ...(gl.pages || {}), [page]: clean }, off: { ...(gl.off || {}), [page]: clean.filter((e) => e.as === 'off').map((e) => e.id) } }); } catch (e) { toast(e.message, 4500, 'bad'); return ''; }
   toast(`${say} (pour tout le monde). Retour possible : « Organiser cette page ».`, 3500); return 'ok';
 }
+ACT.blockFold = (el) => { const s = new Set(S.accBlocks || []); if (s.has(el.dataset.id)) s.delete(el.dataset.id); else s.add(el.dataset.id); S.accBlocks = [...s]; render(); };
 const findE = (id) => S.lay?.list.find((e) => e.id === id);
 ACT.layMove = (el) => { const L = S.lay.list, i = L.findIndex((e) => e.id === el.dataset.id), j = i + Number(el.dataset.d); if (i < 0 || j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; render(); };
 ACT.layAs = (el) => { const e = findE(el.dataset.id); if (e) { e.as = el.dataset.v; render(); } };

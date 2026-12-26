@@ -2,7 +2,7 @@
 // le changer, ou y poser une idée. Mêmes étapes et mêmes mots que dans le Livre de recettes. Administrateurs seulement.
 import { h, raw, openSheet, closeSheet, toast, ask } from './ui.js';
 import { S, ACT, CHG, SUBMIT, api, render } from './state.js';
-import { FEATURES, layQuick, HOME_SIMPLE } from './layout.js';
+import { FEATURES, layQuick, HOME_SIMPLE, foldable } from './layout.js';
 import { openTextAt } from './content.js';
 import { FORMES, formeOf } from './rubriques.js';
 import { formeHub } from './views-settings.js';
@@ -169,7 +169,7 @@ const blockOf = (p) => {
   if (m[1] === 'home' && document.querySelector('[data-home-block]')) return HOME_SIMPLE.includes(m[2]) ? { page: 'homesimple', id: m[2], simple: true } : null; // accueil simple : 7 blocs à ordre fixe
   return FEATURES[m[1]]?.[m[2]] ? { page: m[1], id: m[2] } : null;
 };
-function hasForms(p) { const b = blockOf(p); return !!(b && (b.simple || FEATURES[b.page][b.id].k.length > 1)); }
+function hasForms(p) { const b = blockOf(p); return !!(b && (b.simple || FEATURES[b.page][b.id].k.length > 1 || foldable(FEATURES[b.page][b.id]))); }
 /** La rubrique (bandeau ou zone dépliée) qui contient l'élément touché. */
 function rubOf(p) {
   const n = (p.hit || p.el)?.closest?.('[data-acc], [data-display-band-body]'); if (!n) return p.key?.startsWith('btn:dispBand:') ? { key: p.key, name: p.name } : null;

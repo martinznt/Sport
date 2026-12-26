@@ -13,8 +13,9 @@ export const formeOf = (hub) => { const e = (globalLayout().pages?.formes || [])
 export const asOf = (forme) => AS[forme];
 const keyOf = (id) => `btn:dispBand:${id}`;
 /** Une rubrique supprimée (retour possible) ne se voit plus ; l'administrateur la voit encore, marquée. */
-export const rubHidden = (id) => adds().hide.includes(keyOf(id));
 const gone = (id) => { const s = adds().see?.[keyOf(id)]; return !!s && s.level && s.level !== 'tous'; };
+// Supprimée : invisible pour tout le monde ; l'administrateur ne la revoit que pendant la modification (crayon actif).
+export const rubHidden = (id) => adds().hide.includes(keyOf(id)) || (gone(id) && !S.eltMode);
 S.band = S.band || {}; S.acc = S.acc || {};
 // Quand on change de page, les rubriques redeviennent toutes repliées (pas de mémoire d'une visite à l'autre).
 addEventListener('hashchange', () => { S.band = {}; S.acc = {}; });
@@ -22,7 +23,7 @@ addEventListener('hashchange', () => { S.band = {}; S.acc = {}; });
 export function rubForm(hub, items, forme = formeOf(hub)) {
   const list = items.filter((x) => !rubHidden(x.id)); if (!list.length) return '';
   // Les rubriques supprimées restent à la vue de l'administrateur, avec un bouton bien visible pour les remettre.
-  const away = S.user?.isAdmin ? items.filter((x) => gone(x.id)) : [];
+  const away = S.user?.isAdmin && S.eltMode ? items.filter((x) => gone(x.id)) : [];
   const back = away.length ? h`<div class="card flat stack" data-rub-away><b>Rubriques supprimées</b><p class="tiny muted">Seuls les administrateurs les voient. Rien n’est effacé.</p>${away.map((x) => h`<button type="button" class="btn" data-act="rubBack" data-id="${x.id}" data-name="${x.title}">↩️ Remettre « ${x.title} »</button>`)}</div>` : '';
   return h`${rubBody(hub, list, forme)}${back}`;
 }

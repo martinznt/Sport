@@ -75,13 +75,22 @@ try {
     await page.evaluate(async (x) => { const { layQuick } = await import('/layout.js'); await layQuick('home', x, 'forme'); }, id); assert.equal(await form(), f0);
     await page.evaluate(async () => { const { S, render } = await import('/state.js'); S.homeDetails = false; render(); }); await page.evaluate(() => document.getElementById('radial')?.remove());
   });
+  await step('accueil complet : un bloc à forme unique peut devenir un bandeau à dérouler', async () => {
+    await page.evaluate(async () => { location.hash = '#/home/dash'; const { S, render } = await import('/state.js'); S.homeDetails = true; render(); }); await page.waitForSelector('[data-block^="home."]');
+    const id = await page.evaluate(async () => { const { FEATURES, foldable } = await import('/layout.js'); return [...document.querySelectorAll('[data-block^="home."]')].map((b) => b.dataset.block.split('.')[1]).find((x) => FEATURES.home[x] && FEATURES.home[x].k.length === 1 && foldable(FEATURES.home[x])); });
+    assert.ok(id, 'un bloc à forme unique à l’accueil complet'); if (!(await page.locator('#eltbar').count())) await page.click('#adminbar [data-act=editMenu]');
+    const t = page.locator(`[data-block="home.${id}"]`).first(); await t.evaluate((n) => n.scrollIntoView({ block: 'center' })); await t.click({ position: { x: 8, y: 8 } }); await page.waitForSelector('#radial [data-id=forme]'); await page.click('#radial [data-id=forme]');
+    await page.waitForSelector(`[data-acc-block="home.${id}"] .acc-head`); assert.equal(await page.locator(`[data-acc-block="home.${id}"] .acc-body, [data-acc-block="home.${id}"] > :not(.acc-head)`).count(), 0, 'replié au départ');
+    await page.evaluate(async (x) => { const { layQuick } = await import('/layout.js'); await layQuick('home', x, 'forme'); }, id); await page.waitForFunction((x) => !document.querySelector(`[data-acc-block="home.${x}"]`), id);
+    await page.evaluate(async () => { const { S, render } = await import('/state.js'); S.homeDetails = false; render(); }); await page.evaluate(() => document.getElementById('radial')?.remove());
+  });
   await step('l’élément touché est entouré, son nom est dans la barre ; le cercle suit l’élément quand on défile', async () => {
     await page.evaluate(() => { location.hash = '#/home/dash'; }); await page.waitForSelector('[data-block^="home."]'); await page.evaluate(() => scrollTo(0, 0));
-    const t = page.locator('[data-block^="home."] [data-act]:visible').first(); await t.click(); await page.waitForSelector('#radial');
+    const t = page.locator('[data-block^="home."] [data-act]:visible').first(); await t.evaluate((n) => n.scrollIntoView({ block: 'center' })); await t.click(); await page.waitForSelector('#radial');
     assert.equal(await page.locator('.radial-on').count(), 1, 'un seul élément est entouré'); assert.match(await page.locator('#eltbar [data-elt-name]').innerText(), /Tu modifies/);
     assert.equal(await page.locator('#radial .radial-name').count(), 0, 'plus de nom au centre du cercle');
     const gap = () => page.evaluate(() => { const r = document.querySelector('.radial-on').getBoundingClientRect(), b = document.getElementById('radial'); return b ? b.getBoundingClientRect().top - r.top : null; });
-    const g0 = await gap(); await page.evaluate(() => scrollBy(0, 30)); await page.waitForTimeout(300); const g1 = await gap();
+    await page.waitForTimeout(400); const g0 = await gap(); await page.evaluate(() => scrollBy(0, 30)); await page.waitForTimeout(300); const g1 = await gap();
     assert.ok(g1 === null || Math.abs(g1 - g0) <= 45, `le cercle suit l’élément (${g0} → ${g1})`);
     await page.evaluate(() => scrollBy(0, 3000)); await page.waitForTimeout(300); assert.equal(await page.locator('#radial').count(), 0, 'élément sorti de l’écran : le cercle se ferme');
     assert.equal(await page.locator('.radial-on').count(), 0);
@@ -119,6 +128,8 @@ try {
     await page.waitForFunction(async () => Object.keys((await import('/views-adds.js')).adds().see).length > 1);
     await mem.evaluate(async () => { location.hash = '#/settings/display'; await (await import('/content.js')).loadGlobal(); (await import('/state.js')).render(); }); await mem.waitForSelector('[data-forme=deroule] .acc-head');
     assert.equal(await mem.locator(`.acc-head[data-id="${id}"]`).count(), 0, 'le membre ne voit plus la rubrique'); assert.equal(await page.locator(`.acc-head[data-id="${id}"]`).count(), 1, 'l’administrateur la voit encore'); assert.match(await page.locator(`.acc-head[data-id="${id}"]`).innerText(), /supprimée/);
+    await page.click('#adminbar [data-act=editMenu]'); await page.waitForFunction((x) => !document.querySelector(`.acc-head[data-id="${x}"]`), id); assert.equal(await page.locator('[data-rub-away]').count(), 0, 'hors modification, elle a disparu aussi pour l’administrateur');
+    await page.click('#adminbar [data-act=editMenu]'); await page.waitForSelector(`.acc-head[data-id="${id}"]`);
     await page.locator(`[data-rub-away] [data-act=rubBack][data-id="${id}"]`).scrollIntoViewIfNeeded(); await page.click(`[data-rub-away] [data-act=rubBack][data-id="${id}"]`);
     await page.waitForFunction(async (x) => { const s = (await import('/views-adds.js')).adds().see[`btn:dispBand:${x}`]; return s && s.level === 'tous'; }, id);
   });
