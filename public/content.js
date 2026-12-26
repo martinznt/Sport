@@ -392,11 +392,13 @@ function textNodeIn(el) {
   return w.nextNode();
 }
 function textBar(on) {
-  document.getElementById('textbar')?.remove(); document.body.classList.toggle('textedit', on);
+  document.getElementById('textbar')?.remove(); document.body.classList.toggle('textedit', on); if (!on) document.body.style.removeProperty('--tbh');
   if (!on) return;
   const b = document.createElement('div'); b.id = 'textbar';
   b.innerHTML = h`<span>✏️ <b>Mode textes</b> : touche un texte pour le réécrire pour tout le monde.</span><button class="btn sm pri" data-act="textModeOff">Terminer</button>`.s;
   document.body.appendChild(b);
+  /* Grand texte : le bandeau est plus haut ; la page descend d'autant (26/12). */
+  const fit = () => document.body.style.setProperty('--tbh', `${Math.ceil(b.getBoundingClientRect().bottom) + 12}px`); fit(); requestAnimationFrame(fit);
 }
 ACT.textModeOn = (el) => { if (!isAdmin()) return; S.textMode = true; closeSheet(); if (!el?.dataset?.here) go('home', 'dash'); textBar(true); toast('Touche un texte, n’importe où dans l’app'); };
 ACT.textModeOff = () => { S.textMode = false; textBar(false); if (document.getElementById('adminbar')) render(); toast('Mode textes terminé'); };

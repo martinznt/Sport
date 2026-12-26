@@ -119,10 +119,10 @@ ACT.itemRemove = async () => {
 function bar(on) {
   document.getElementById('eltbar')?.remove(); document.body.classList.toggle('eltpick', on); if (!on) return;
   const b = document.createElement('div'); b.id = 'eltbar';
-  b.innerHTML = h`<span>👆 <b>Touche un élément</b> de la page.</span><button class="btn sm pri" data-act="eltOff">Terminer</button>`.s; document.body.append(b);
+  b.innerHTML = h`<span>👆 <b>Touche un élément</b> de la page. ✏️ pour finir.</span><button class="btn sm" data-act="editMore" aria-label="Autres outils : commentaires, textes, mise en page">⋯</button><button class="btn sm pri" data-act="eltOff">Terminer</button>`.s; document.body.append(b);
 }
 ACT.eltOn = () => { if (!isAdmin()) return; S.eltMode = true; closeSheet(); bar(true); render(); };
-ACT.eltOff = () => { if (!S.eltMode) return; S.eltMode = false; bar(false); render(); };
+ACT.eltOff = () => { if (!S.eltMode) return; S.eltMode = false; closeRadial(); bar(false); render(); };
 const short = (t, n = 50) => String(t || '').replace(/\s+/g, ' ').trim().slice(0, n);
 /** Décrit ce qui a été touché : un bouton ajouté, un bouton du site, un bloc de la page, ou un simple texte. */
 export function describe(node) {
@@ -136,14 +136,40 @@ export function describe(node) {
   return { key: '', name: short((node.closest('h1,h2,h3,p,li,label,.card') || node).textContent), fn: '' };
 }
 document.addEventListener('click', (e) => {
-  if (!S.eltMode || e.target.closest('#eltbar, #adminbar, #sheet, #dialog, #toast')) return;
+  if (!S.eltMode || e.target.closest('#eltbar, #adminbar, #radial, #sheet, #dialog, #toast')) return;
   e.preventDefault(); e.stopPropagation(); const p = describe(e.target);
   if (p.added) {
     const it = adds().items.find((x) => x.id === p.added); if (it) { A().form = { ...formFromItem(it), afterName: '' }; openItem(); return; }
     const b = adds().buttons.find((x) => x.id === p.added); if (b) { A().form = { ...b, roles: b.roles || [], people: b.people || [] }; openSheet(vForm()); fillWho(A().form); } return;
   }
-  A().pick = p; showPick();
+  A().pick = p; showRadial(p, e.clientX, e.clientY);
 }, true);
+/* 26/12 (Martin) : un toucher sur un élément fait apparaître un cercle d'outils autour du doigt ; « Plus » ouvre la fiche complète. */
+const RADIAL = [
+  ['acces', '🔑', 'Qui y a accès', (p) => !!(p.key && canRestrict(p.key))],
+  ['cacher', '🙈', 'Cacher (rien n’est effacé)', (p) => !!(p.key && canRestrict(p.key))],
+  ['ajouter', '➕', 'Ajouter à côté', (p) => !!p.key],
+  ['texte', '✏️', 'Changer les textes de la page', () => true],
+  ['idee', '💡', 'Une idée sur cet élément', () => true],
+  ['plus', '⋯', 'Tout le reste', () => true],
+];
+export function closeRadial() { document.getElementById('radial')?.remove(); document.querySelector('.radial-on')?.classList.remove('radial-on'); }
+function showRadial(p, x, y) {
+  closeRadial();
+  const tools = RADIAL.filter((t) => t[3](p)), R = 78, cx = Math.min(Math.max(x, R + 28), innerWidth - R - 28), cy = Math.min(Math.max(y, R + 70), innerHeight - R - 28);
+  const box = document.createElement('div'); box.id = 'radial'; box.setAttribute('role', 'menu'); box.setAttribute('aria-label', `Outils pour ${p.name || 'cet élément'}`); box.style.cssText = `left:${cx}px;top:${cy}px`;
+  box.innerHTML = h`<span class="radial-name">${p.name || 'Élément'}</span>${tools.map(([k, ic, t], i) => { const a = (-90 + (360 / tools.length) * i) * Math.PI / 180; return h`<button type="button" role="menuitem" class="radial-b" data-act="radial" data-id="${k}" aria-label="${t}" title="${t}" style="left:${Math.round(Math.cos(a) * R)}px;top:${Math.round(Math.sin(a) * R)}px">${ic}</button>`; })}<button type="button" class="radial-x" data-act="radialOff" aria-label="Fermer les outils">✕</button>`.s;
+  document.body.append(box);
+}
+ACT.radialOff = () => closeRadial();
+ACT.radial = async (el) => {
+  const p = A().pick, k = el.dataset.id; if (!p) return; closeRadial();
+  if (k === 'acces' || k === 'plus') { showPick(); return; }
+  if (k === 'cacher') { if (await ask(`Cacher « ${p.name} » ?`, { ok: 'Cacher', detail: 'Seuls les administrateurs le voient encore. Rien n’est effacé : tu peux le remettre.' }) && await send({ op: 'voir', key: p.key, name: p.name, level: 'admin' }, `${p.name} : caché`)) A().pick = p; return; }
+  if (k === 'ajouter') { ACT.addNew({ dataset: { after: '1' } }); return; }
+  if (k === 'texte') { ACT.eltOff(); ACT.textModeHere?.(); return; }
+  if (k === 'idee') { showPick(); setTimeout(() => document.querySelector('[data-elt-sheet] [name=note]')?.focus(), 80); }
+};
 async function showPick() {
   const p = A().pick, seeNow = adds().see?.[p.key], level = A().seeChoisis === p.key ? 'choisis' : seeNow?.level || 'tous', fn = ACCESS_BY_KEY.get(p.fn), body = (levels) => h`<div class="stack" data-elt-sheet><h2 style="margin:0">${p.name || 'Élément choisi'}</h2>
     ${p.key && canRestrict(p.key) ? h`${who(level, 'who', AUDIENCES.map(([k]) => k))}${level === 'choisis' ? h`<div class="stack" data-see-choisis><div class="stack" data-who-list><p class="tiny muted">Chargement des rôles et des comptes…</p></div><button type="button" class="btn pri" data-act="seeSave" data-save-see>Garder ce choix</button></div>` : ''}<p class="tiny muted">Le changement compte tout de suite, pour tout le monde. Toi, tu continues à voir l’élément.</p>` : h`<p class="small" data-who-always>${p.key ? 'Cet élément est indispensable : tout le monde le voit.' : 'Cet endroit suit la page où il se trouve : il n’a pas de réglage à lui.'}</p>`}
