@@ -173,4 +173,10 @@ await ok('11/12 soir : barre du bas pour tous — ordre complété, noms et icô
   assert.deepEqual(cleanGlobal('tabs', {}).order, ['home', 'library', 'progress', 'profile']);
 });
 
+await ok('ordre des cartes choisi au crayon : gardé même avec beaucoup de pages et plus de 40 cartes', () => {
+  const many = Object.fromEntries(Array.from({ length: 9 }, (_, i) => ['p' + i, [{ id: 'timer', as: 'big' }]]));
+  const l = cleanGlobal('layout', { pages: { ...many, zones: Array.from({ length: 120 }, (_, i) => ({ id: 'z-' + i, as: 'big' })) } });
+  assert.equal(l.pages.zones.length, 120); assert.equal(Object.keys(l.pages).length, 9, 'les autres pages gardent leur limite de 8');
+});
+
 done('tests du contenu global');
