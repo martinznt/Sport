@@ -16,6 +16,8 @@ const keyOf = (id) => `btn:dispBand:${id}`;
 export const rubHidden = (id) => adds().hide.includes(keyOf(id));
 const gone = (id) => { const s = adds().see?.[keyOf(id)]; return !!s && s.level && s.level !== 'tous'; };
 S.band = S.band || {}; S.acc = S.acc || {};
+// Quand on change de page, les rubriques redeviennent toutes repliées (pas de mémoire d'une visite à l'autre).
+addEventListener('hashchange', () => { S.band = {}; S.acc = {}; });
 /** items : [{ id, title, desc?, body? }] ; body = texte déjà dessiné ou fonction qui le dessine ; sans body : simple ligne (action). */
 export function rubForm(hub, items, forme = formeOf(hub)) {
   const list = items.filter((x) => !rubHidden(x.id)); if (!list.length) return '';
@@ -30,11 +32,11 @@ function rubBody(hub, list, forme) {
   const attr = hub === 'display' ? 'data-display-band' : '';
   if (forme === 'bandeau') {
     const cur = list.some((x) => x.id === S.band[hub]) ? S.band[hub] : list[0].id, one = list.find((x) => x.id === cur);
-    return h`<div class="band" data-scroll-x data-hub-form="${hub}" data-forme="bandeau" data-choice-group="band-${hub}" role="tablist" aria-label="Rubriques" ${attr}>${list.map((x) => h`<button type="button" role="tab" class="chip band-chip${x.id === cur ? ' on' : ''}" aria-selected="${x.id === cur}" data-act="dispBand" data-id="${x.id}"><b>${x.title}</b>${mark(x)}</button>`)}</div>
+    return h`<div class="band" data-scroll-x data-hub-form="${hub}" data-forme="bandeau" data-choice-group="band-${hub}" role="tablist" aria-label="Rubriques" ${attr}>${list.map((x) => h`<button type="button" role="tab" class="chip band-chip${x.id === cur ? ' on' : ''}" aria-selected="${x.id === cur}" data-act="dispBand" data-id="${x.id}">${x.ic ? h`<span aria-hidden="true">${x.ic}</span> ` : ''}<b>${x.title}</b>${mark(x)}</button>`)}</div>
       ${one.desc ? h`<p class="small muted">${one.desc}</p>` : ''}<div data-display-band-body="${cur}">${body(one)}</div>`;
   }
   const open = new Set(S.acc[hub] || []);
-  return h`<div class="acc" data-hub-form="${hub}" data-forme="deroule" ${attr}>${list.map((x) => { const on = open.has(x.id) && x.body != null; return h`<section class="acc-item${on ? ' open' : ''}" data-acc="${x.id}"><button type="button" class="setrow acc-head" data-act="dispBand" data-id="${x.id}" aria-expanded="${on}"><span class="grow"><b>${x.title}</b>${mark(x)}${x.desc ? h`<small>${x.desc}</small>` : ''}</span><span class="chev" aria-hidden="true">${on ? '⌄' : '›'}</span></button>${on ? h`<div class="acc-body" data-display-band-body="${x.id}">${body(x)}</div>` : ''}</section>`; })}</div>`;
+  return h`<div class="acc" data-hub-form="${hub}" data-forme="deroule" ${attr}>${list.map((x) => { const on = open.has(x.id) && x.body != null; return h`<section class="acc-item${on ? ' open' : ''}" data-acc="${x.id}"><button type="button" class="setrow acc-head" data-act="dispBand" data-id="${x.id}" aria-expanded="${on}"><span class="grow">${x.ic ? h`<span aria-hidden="true">${x.ic}</span> ` : ''}<b>${x.title}</b>${mark(x)}${x.desc ? h`<small>${x.desc}</small>` : ''}</span><span class="chev" aria-hidden="true">${on ? '⌄' : '›'}</span></button>${on ? h`<div class="acc-body" data-display-band-body="${x.id}">${body(x)}</div>` : ''}</section>`; })}</div>`;
 }
 ACT.dispBand = (el) => {
   const hub = el.closest('[data-hub-form]')?.dataset.hubForm || 'display', id = el.dataset.id;

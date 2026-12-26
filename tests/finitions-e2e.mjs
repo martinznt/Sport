@@ -60,7 +60,7 @@ try {
     await p.evaluate(async () => (await import('/ui.js')).closeSheet()); await p.click('[data-home-block=create] [data-id=catalog]'); await p.waitForFunction(() => location.hash === '#/library/catalog'); await p.waitForSelector('#main .item, #main .card'); await c2.close();
   });
   await step('Affichage : le bandeau de rubriques garde sa place quand on touche une rubrique ou un réglage', async () => {
-    await go('settings/display'); const pos = () => page.evaluate(() => { const b = document.querySelector('[data-display-band]'), o = b.querySelector('.on').getBoundingClientRect(); return { x: b.scrollLeft, vu: o.left >= 0 && o.right <= innerWidth + 1 }; });
+    await page.evaluate(async () => { const g = (await import('/global.js')).globalItems(); let l = g.find((x) => x.kind === 'layout' && x.id === 'default'); if (!l) { l = { kind: 'layout', id: 'default', data: { pages: {}, off: {} } }; g.push(l); } l.data = { ...l.data, pages: { ...(l.data.pages || {}), formes: [{ id: 'display', as: 'big' }] } }; }); await go('settings/display'); const pos = () => page.evaluate(() => { const b = document.querySelector('[data-display-band]'), o = b.querySelector('.on').getBoundingClientRect(); return { x: b.scrollLeft, vu: o.left >= 0 && o.right <= innerWidth + 1 }; });
     await page.locator('[data-display-band] .band-chip').last().scrollIntoViewIfNeeded(); await page.locator('[data-display-band] .band-chip').last().click(); await page.waitForTimeout(150);
     const a = await pos(); assert.ok(a.x > 50 && a.vu, JSON.stringify(a)); await page.evaluate(async () => (await import('/state.js')).render()); const b = await pos(); assert.ok(Math.abs(b.x - a.x) < 2 && b.vu, JSON.stringify([a, b]));
   });

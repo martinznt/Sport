@@ -80,7 +80,7 @@ const HUB = {
 };
 const HUB_OF = Object.fromEntries(Object.entries(HUB).flatMap(([hub, list]) => list.map(([k]) => [k, hub])));
 const hubRows = (hub) => { const list = (HUB[hub] || []).filter(([k]) => !(S.user.guest && ['sync', 'idea', 'votes', 'appareil'].includes(k)));
-  if (list.length && formeOf(hub) !== 'liste') return rubForm(hub, list.map(([k, ic, t, d, a]) => ({ id: k, title: `${ic} ${t}`, desc: d, body: a || !DISPLAY_VIEWS?.[k] ? null : () => DISPLAY_VIEWS[k]() })));
+  if (list.length && formeOf(hub) !== 'liste') return rubForm(hub, list.map(([k, ic, t, d, a]) => ({ id: k, ic: icon(k, ic), title: t, desc: d, body: a || !DISPLAY_VIEWS?.[k] ? null : () => DISPLAY_VIEWS[k]() })));
   return list.length ? h`<div class="setmenu" data-choice-group="${hub}">${list.map(([k, ic, t, d, a]) => h`<button class="setrow" data-act="${a || 'setSub'}" data-id="${k}"><span class="sic" aria-hidden="true">${icon(k, ic)}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">›</span></button>`)}</div>` : ''; };
 // Les indications de chemin vers ces pages, écrites dans l'app, deviennent des liens (pas les actions).
 registerPaths('Paramètres', 'settings', [...MENU, ...Object.values(HUB).flat()].filter((m) => m.length < 5).map(([id, , label]) => [label, id]));
