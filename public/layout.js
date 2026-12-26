@@ -180,7 +180,10 @@ export const blockInfo = (page, id) => { const f = FEATURES[page]?.[id]; const e
 export const HOME_SIMPLE = ['hero', 'now', 'next', 'create', 'shortcuts', 'begin', 'install'];
 export const homeSimpleEntries = (base = HOME_SIMPLE) => { const saved = (globalLayout().pages?.homesimple || []).filter((e) => base.includes(e.id)); return [...saved.map((e) => ({ id: e.id, as: e.as === 'icon' ? 'icon' : 'big' })), ...base.filter((x) => !saved.some((e) => e.id === x)).map((id) => ({ id, as: 'big' }))]; };
 export const homeSimpleOrder = (base = HOME_SIMPLE) => homeSimpleEntries(base).map((e) => e.id);
-export async function layQuick(page, id, op) {
+let layFile = Promise.resolve();
+/** Un changement à la fois : deux touchers rapprochés partent chacun de la mise en page laissée par le précédent, aucun n'est perdu. */
+export function layQuick(page, id, op) { const r = layFile.then(() => layQuickNow(page, id, op)); layFile = r.catch(() => {}); return r; }
+async function layQuickNow(page, id, op) {
   if (page === 'formes') { // id = la page (« display », « aPeople »…), op = deroule | bandeau | liste
     const { asOf } = await import('./rubriques.js'), gl = globalLayout(), rest = (gl.pages?.formes || []).filter((e) => e.id !== id);
     try { await saveLayoutGlobal({ pages: { ...(gl.pages || {}), formes: [...rest, { id, as: asOf(op) }] }, off: gl.off || {} }); } catch (e) { toast(e.message, 4500, 'bad'); return ''; }

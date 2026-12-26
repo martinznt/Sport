@@ -402,6 +402,9 @@ export const NEWS = [
   { v:'8.77.1', pour: 'admin', date:'2026-12-25', title:'Un ancien lien ouvre toujours la bonne page', why:'Les pages d’administration ne relisent plus les mêmes données à chaque dessin. Un ancien lien de Progrès, par exemple Records, pouvait ouvrir « Mon entraînement » si la page se redessinait au même moment.', steps:[
     ['profile','perfs','','🔗 Anciens liens réparés','Un ancien lien vers Records mène toujours ici.'],
   ] },
+  { v:'8.78.0', pour: 'admin', date:'2026-12-26', title:'Touche ✏️, puis un élément : tes outils sont autour', why:'Plus de menu à choisir avant. Dans le site admin, ton affichage (thème, couleurs, texte) reste le tien. Retouche ✏️ pour finir.', steps:[
+    ['settings','display','#main h1','✏️ Modifier la page où tu es','Dans le site admin, touche ✏️ en haut, puis un élément. Le cercle sert à choisir qui y a accès, supprimer (tu pourras le remettre), monter, descendre ou changer le texte. Dans Affichage et dans les autres pages à rubriques, il choisit pour tous : tout sur une page à dérouler, bandeau ou liste. Une rubrique supprimée se remet depuis la page.'],
+  ] },
 ];
 
 // Ordre croissant des versions : « la plus récente » et « la dernière version » en dépendent.

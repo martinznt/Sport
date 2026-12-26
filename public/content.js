@@ -33,12 +33,15 @@ export function syncContent() {
   applyLayers(GL.items, m);
   setOverrides(textOverrides());
 }
-export async function loadGlobal({ renderChange = true } = {}) {
+let derniereLecture = Promise.resolve();
+/** Relit le contenu commun. Doublée par une lecture plus récente, elle attend celle-ci : après « await », ce qui est affiché est toujours à jour. */
+export function loadGlobal(opts) { const avant = globalRequest, r = readGlobal(opts); if (globalRequest === avant + 1) derniereLecture = r; return r; }
+async function readGlobal({ renderChange = true } = {}) {
   const request = ++globalRequest;
   try {
     const r = await api('GET', '/api/global', undefined, { guestOk: true, quiet401: true, timeout: 8000 });
     // Une réponse de publication retardée ne doit pas réappliquer le contenu après un retour arrière.
-    if (request !== globalRequest) return;
+    if (request !== globalRequest) return await derniereLecture;
     // 24/12 : fonctions fermées pour qui demande (compte connecté ou visiteur) ; le site se met à jour sans se reconnecter.
     const changed = r.blocks && (r.viewer ? r.viewer === S.user?.id : !S.user || S.user.guest) && [setAccess(r.viewer || 'guest', r.blocks), setAdds(r.viewer || 'guest', r.adds)].some(Boolean);
     if (r.ver !== GL.ver || r.items.length !== GL.items.length) { GL = { ver: r.ver, items: r.items }; ls.set('sea:global', GL); sig = ''; if (renderChange) render(); else syncContent(); }

@@ -35,7 +35,7 @@ function vForm() {
     <label>Place<select name="where"><option value="haut"${f.where === 'haut' ? ' selected' : ''}>En haut de la page</option>${f.after ? h`<option value="apres"${f.where === 'apres' ? ' selected' : ''}>Après « ${f.afterName || 'l’élément choisi'} »</option>` : ''}<option value="bas"${f.where === 'bas' ? ' selected' : ''}>En bas de la page</option></select></label>
     ${whoFull(f)}
     <div class="grid2"><button class="btn pri">${f.id ? 'Garder' : 'Ajouter ce bouton'}</button><button type="button" class="btn" data-act="closeSheet">Annuler</button></div>
-    ${f.id ? h`<div class="row wrapf"><button type="button" class="btn" data-act="addMove" data-id="-1" data-move-up>⬆ Monter</button><button type="button" class="btn" data-act="addMove" data-id="1" data-move-down>⬇ Descendre</button></div>` : ''}
+    ${f.id ? h`<div class="row wrapf"><button type="button" class="btn" data-act="addMove" data-id="-1" data-move-up>↑ Monter</button><button type="button" class="btn" data-act="addMove" data-id="1" data-move-down>↓ Descendre</button></div>` : ''}
     ${f.id ? h`<button type="button" class="btn danger" data-act="addRemove">Retirer ce bouton</button>` : ''}</form>`;
 }
 ACT.addNew = (el) => {
@@ -91,7 +91,7 @@ function vItemForm() {
   return h`<form data-submit="itemSave" class="stack" data-add-form data-item-kind="${k}"><h2 style="margin:0">${f.id ? `Changer ce ${KIND[k]}` : `➕ Ajouter un ${KIND[k]}`}</h2>
     <p class="small muted">Page : <b>${host.label(f.page)}</b></p>${body}${k === 'reglage' ? h`<p class="small muted" data-item-limits>Bon à savoir : un réglage posé ne change encore rien tout seul, on le branche ensuite dans le code. Pour un compte partagé ou un visiteur, le choix reste sur cet appareil.</p>` : ''}${placeSel(f)}${whoFull(f)}
     <div class="grid2"><button class="btn pri" data-save-item>${f.id ? 'Garder' : `Ajouter ce ${KIND[k]}`}</button><button type="button" class="btn" data-act="closeSheet">Annuler</button></div>
-    ${f.id ? h`<div class="row wrapf"><button type="button" class="btn" data-act="addMove" data-id="-1" data-move-up>⬆ Monter</button><button type="button" class="btn" data-act="addMove" data-id="1" data-move-down>⬇ Descendre</button></div>` : ''}
+    ${f.id ? h`<div class="row wrapf"><button type="button" class="btn" data-act="addMove" data-id="-1" data-move-up>↑ Monter</button><button type="button" class="btn" data-act="addMove" data-id="1" data-move-down>↓ Descendre</button></div>` : ''}
     ${f.id ? h`<button type="button" class="btn danger" data-act="itemRemove" data-remove-item>Retirer ce ${KIND[k]}</button>` : ''}</form>`;
 }
 CHG.itemType = (el) => { const f = el.form; f.querySelector('[data-item-choix]').hidden = el.value !== 'choix'; f.querySelector('[data-item-onoff]').hidden = el.value === 'choix'; };
@@ -151,8 +151,8 @@ document.addEventListener('click', (e) => {
 const RADIAL = [
   ['acces', '🔑', 'Qui y a accès', (p) => !!(p.key && canRestrict(p.key))],
   ['cacher', '🗑️', 'Supprimer (tu pourras le remettre)', (p) => !!(p.key && canRestrict(p.key))],
-  ['monter', '⬆️', 'Monter', (p) => !!blockOf(p)],
-  ['descendre', '⬇️', 'Descendre', (p) => !!blockOf(p)],
+  ['monter', '↑', 'Monter', (p) => !!blockOf(p)],
+  ['descendre', '↓', 'Descendre', (p) => !!blockOf(p)],
   ['forme', '🧩', 'Changer la forme (grand ou petite icône)', hasForms],
   ['deplacer', '🔀', 'Déplacer dans un autre menu', (p) => !blockOf(p)],
   ['organisation', '🧱', 'Changer la forme de la page : à dérouler, bandeau ou liste (pour tout le monde)', () => !!formeHub()],
