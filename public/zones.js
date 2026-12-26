@@ -2,6 +2,7 @@
 // Les pages sont dessinées comme avant ; on repère ensuite les cartes par leur titre, puis on applique l'ordre choisi par l'administrateur.
 import { S } from './state.js';
 import { globalLayout } from './global.js';
+import { isAlertText } from './site-adds.js';
 
 const slug = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const CARD = '.card, section.card, .setcard';
@@ -12,6 +13,8 @@ export const zoneName = (n) => titleOf(n);
 export function markZones(root) {
   if (!root) return;
   const here = slug(`${S.tab}-${S.sub?.[S.tab] || ''}`).slice(0, 12), seen = new Set();
+  // Une carte qui contient un rappel de santé reste visible pour tous, même si une réserve a été enregistrée.
+  for (const n of root.querySelectorAll(`${CARD}, [data-block], [data-zone]`)) if (isAlertText(n.textContent)) n.dataset.alerte = ''; else delete n.dataset.alerte;
   for (const n of root.querySelectorAll(CARD)) {
     if (n.closest('#sheet, #dialog, #radial, #eltbar, .acc-body') && !n.closest('main')) continue;
     if (n.dataset.zone) { seen.add(n.dataset.zone); continue; }

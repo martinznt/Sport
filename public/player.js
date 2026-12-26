@@ -1,7 +1,7 @@
 import { interfaceMode } from './experience.js';
 const advancedUI = () => interfaceMode(S.settings) === 'advanced';
 import { checkTwoMaybe } from './views-lot2.js';
-import { ropeSession } from './lot2.js';
+import { maybeRope } from './lot2.js';
 import { fuelCard } from './views-check.js';
 import { agendaEvents, occurrenceChange } from './agenda.js';
 // player.js — mode séance (téléphone) : exercice courant, séries, chronos, repos, pause / reprise, passage,
@@ -356,7 +356,7 @@ Object.assign(ACT, {
   pTools: () => {
     const p = S.player; if (!p) return;
     openSheet(h`<div class="stack"><h2 style="margin:0">⋯ Outils de la séance</h2><div class="setmenu">
-      ${ropeSession(p.s, byId) ? h`<button class="setrow" data-act="pCheck2"><span class="sic">🪢</span><span class="grow"><b>Contrôle à deux</b><small>Un bouton « J’ai vérifié », le détail si tu veux</small></span><span class="chev">›</span></button>` : ''}
+      ${maybeRope(p.s) ? h`<button class="setrow" data-act="pCheck2"><span class="sic">🪢</span><span class="grow"><b>Contrôle à deux</b><small>Un bouton « J’ai vérifié », le détail si tu veux</small></span><span class="chev">›</span></button>` : ''}
       <button class="setrow" data-act="pBlocs"><span class="sic">🧗</span><span class="grow"><b>Noter ou corriger un bloc</b><small>Cotation, résultat et essais du bloc que je viens de faire</small></span><span class="chev">›</span></button>
       <button class="setrow" data-act="pSets"><span class="sic">✍️</span><span class="grow"><b>Corriger mes séries</b><small>Poids, répétitions ou durée de ce que j’ai déjà fait</small></span><span class="chev">›</span></button>
       <button class="setrow" data-act="pHurt"><span class="sic">🩹</span><span class="grow"><b>J’ai mal</b><small>La suite de la séance ménage la zone (pour cette fois)</small></span><span class="chev">›</span></button>

@@ -148,7 +148,7 @@ try {
     await page.click('#adminbar [data-act=editMenu]'); await page.waitForFunction((x) => !document.querySelector(`.acc-head[data-id="${x}"]`), id); assert.equal(await page.locator('[data-rub-away]').count(), 0, 'hors modification, elle a disparu aussi pour l’administrateur');
     await page.click('#adminbar [data-act=editMenu]'); await page.waitForSelector(`.acc-head[data-id="${id}"]`);
     await page.locator(`[data-rub-away] [data-act=rubBack][data-id="${id}"]`).scrollIntoViewIfNeeded(); await page.click(`[data-rub-away] [data-act=rubBack][data-id="${id}"]`);
-    await page.waitForFunction(async (x) => { const s = (await import('/views-adds.js')).adds().see[`btn:dispBand:${x}`]; return s && s.level === 'tous'; }, id);
+    await page.waitForFunction(async (x) => { return !(await import("/views-adds.js")).adds().see[`btn:dispBand:${x}`]; }, id);
   });
   await step('une page d’administration prend aussi la forme choisie ; l’accueil : un bloc devient un bandeau à dérouler', async () => {
     await page.evaluate(() => { location.hash = '#/settings/aPeople'; }); await page.waitForSelector('main h1, main .pagehelp'); assert.equal(await page.locator('main details').count(), 0, 'la page d’administration garde « rien à dérouler » tant qu’on ne change pas sa forme');
@@ -157,6 +157,16 @@ try {
     const id = await pickBlock(false); assert.equal(await page.locator('#radial [data-id=forme]').count(), 1, 'la forme est possible sur l’accueil simple'); await page.click('#radial [data-id=forme]');
     await page.waitForSelector(`[data-acc-home="${id}"] .acc-head`); if (await page.locator('#eltbar').count()) await page.click('#adminbar [data-act=editMenu]'); await page.locator(`[data-acc-home="${id}"] .acc-head`).click(); await page.waitForSelector(`[data-acc-home="${id}"] [data-act]:not(.acc-head)`);
     await page.evaluate(async (x) => { const { layQuick } = await import('/layout.js'); await layQuick('homesimple', x, 'forme'); }, id); await page.evaluate(() => document.getElementById('radial')?.remove());
+  });
+  await step('une carte qui contient un rappel de santé reste visible pour tous : l’outil l’explique, et une réserve forcée ne la cache pas', async () => {
+    const key = 'zone:settings-hel-questions-frequen', sel = `[data-zone="${key.slice(5)}"]`;
+    await page.evaluate(() => { location.hash = '#/settings/help'; }); await page.waitForSelector(`${sel}[data-alerte]`); if (!(await page.locator('#eltbar').count())) await page.click('#adminbar [data-act=editMenu]');
+    const head = page.locator(`${sel} :is(h2, h3)`).first(); await head.evaluate((n) => n.scrollIntoView({ block: 'center' })); await head.click(); await page.waitForSelector('#radial [data-id=cacher]'); await page.click('#radial [data-id=cacher]'); await page.click('#dialog [data-dlg="1"]');
+    await page.waitForSelector('#toast.show:has-text("rappel de santé")'); assert.equal(await page.evaluate(async (k) => !!(await import('/views-adds.js')).adds().see[k], key), false);
+    await page.evaluate(async (k) => { await (await import('/state.js')).api('POST', '/api/admin/site-adds', { op: 'voir', key: k, name: 'x', level: 'admin' }); }, key);
+    await mem.evaluate(async () => { location.hash = '#/settings/help'; await (await import('/content.js')).loadGlobal(); (await import('/state.js')).render(); }); await mem.waitForSelector(sel, { state: 'attached' });
+    assert.equal(await mem.evaluate(async (k) => (await import('/views-adds.js')).adds().hide.includes(k), key), true, 'la réserve est bien arrivée'); assert.equal(await mem.locator(`${sel}:visible`).count(), 1, 'le rappel reste visible');
+    await page.evaluate(() => document.getElementById('radial')?.remove());
   });
   assert.deepEqual([...page.errors, ...mem.errors], []); console.log(`${count} étapes OK`);
 } finally { await browser.close(); await srv.close?.(); }

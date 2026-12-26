@@ -136,8 +136,11 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
   const sm = e.target.closest?.('summary'), d = sm?.parentElement;
   if (!d || d.tagName !== 'DETAILS' || d.matches('.setsec,[data-free]') || sm.matches('[data-act]')) return;
   const root = d.closest('#sheet > .panel') || d.closest('#main') || d.closest('#player'); if (!root) return;
-  // Écran redessiné entre-temps : c'est l'app qui a répondu au toucher, rien à retenir.
-  setTimeout(() => { if (!d.isConnected) return; const k = keyOf(root, d); if (k) userOpen.set(k, d.open); }, 0);
+  // À la fin du toucher, avant tout autre geste : écran déjà redessiné = c'est l'app qui a répondu, rien à retenir. Sinon on
+  // retient tout de suite (attendre, même un instant, perdait le choix si la page se redessinait juste après).
+  const k = keyOf(root, d);
+  if (k) window.addEventListener('click', (ev) => { if (ev === e && d.isConnected && !ev.defaultPrevented) userOpen.set(k, !d.open); }, { once: true });
+  setTimeout(() => { if (d.isConnected && k) userOpen.set(k, d.open); }, 0);
 }, true);
 /** Réapplique les rubriques ouvertes ou fermées par la personne sur cet écran (après un rendu). */
 export function restoreUserDetails(root) {

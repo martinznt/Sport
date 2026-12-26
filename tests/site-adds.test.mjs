@@ -50,4 +50,13 @@ await ok('ranger une page dans un autre menu : essai pour l’administrateur, pu
   assert.match(changeAdds({}, { ...base, mode: 'essai', route: '#/settings/main' }).error, /ne peut pas être rangée/);
   assert.match(changeAdds({}, { ...base, mode: 'essai', dest: '#/home/dash' }).error, /Choisis un menu/);
 });
+await ok('alerte de santé : jamais réservée ni cachée, même par le serveur ; un rappel se reformule mais ne s’efface pas', async () => {
+  const { isAlertText, canRestrict } = await import('../public/site-adds.js'), { cleanGlobal } = await import('../server/global.js');
+  assert.equal(canRestrict('bloc:home.finger'), false); assert.equal(canRestrict('bloc:home.gen'), true);
+  for (const level of ['admin', 'comptes', 'choisis']) assert.match(changeAdds({}, { op: 'voir', key: 'bloc:home.finger', level, people: ['x'] }).error, /alerte de santé/);
+  assert.deepEqual(cleanAdds({ see: { 'bloc:home.finger': { level: 'admin' } } }).see, {}, 'une ancienne réserve ne compte plus');
+  for (const t of ['Ce n’est pas un avis médical.', 'En cas de douleur, arrête le test.', 'Arrête si tu sens une douleur', 'Demande à un médecin', 'Allergie aux noix']) assert.ok(isAlertText(t), t);
+  for (const t of ['Mes objectifs', 'Séance du jour', 'Arrêter la séance', 'Force des doigts']) assert.ok(!isAlertText(t), t);
+  assert.equal(cleanGlobal('text', { from: 'En cas de douleur, arrête le test.', to: '.' }), null); assert.ok(cleanGlobal('text', { from: 'En cas de douleur, arrête le test.', to: 'En cas de douleur, stop.' })); assert.ok(cleanGlobal('text', { from: 'Bonjour', to: 'Salut' }));
+});
 done();
