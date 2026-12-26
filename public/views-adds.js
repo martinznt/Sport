@@ -1,5 +1,6 @@
 // views-adds.js — pose les boutons ajoutés par l'administrateur et cache ce qu'il réserve à d'autres (24/12). Le serveur n'envoie à
 // chacun que ce qui le concerne, avec le contenu commun ; une copie reste sur l'appareil pour le mode hors connexion.
+import { markZones, markButtons, applyZoneOrder } from './zones.js';
 import { h, raw } from './ui.js';
 import { S, ls, api, CHG, ACT } from './state.js';
 import { cleanTarget, selectorOf, knownKey, whoText, valueOf, cleanValue, attrOf } from './site-adds.js';
@@ -79,7 +80,7 @@ export function playerNotes() {
 }
 /** Après chaque affichage : feuille de style des éléments réservés, puis boutons de la page. */
 export function paintAdds(root) {
-  applyValues();
+  applyValues(); markZones(root); markButtons(root); applyZoneOrder(root);
   const a = adds(), css = a.hide.map(selectorOf).filter(Boolean).join(',');
   let el = document.getElementById('ajouts-off');
   if (css || el) { if (!el) { el = document.createElement('style'); el.id = 'ajouts-off'; document.head.append(el); } el.textContent = css ? `${css}{display:none!important}` : ''; }

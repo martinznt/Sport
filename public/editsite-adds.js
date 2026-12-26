@@ -3,7 +3,9 @@
 import { h, raw, openSheet, closeSheet, toast, ask } from './ui.js';
 import { S, ACT, CHG, SUBMIT, api, render } from './state.js';
 import { FEATURES, layQuick, HOME_SIMPLE, foldable } from './layout.js';
-import { openTextAt } from './content.js';
+import { openTextAt, saveLayoutGlobal } from './content.js';
+import { globalLayout } from './global.js';
+import { zoneName, zoneSwap } from './zones.js';
 import { FORMES, formeOf } from './rubriques.js';
 import { formeHub } from './views-settings.js';
 import { ACCESS_BY_KEY, levelsFor, defaultLevel, keysForAct } from './access-map.js';
@@ -136,6 +138,7 @@ export function describe(node) {
   const act = btn ? keysForAct(btn.dataset.act, btn.dataset.id || '')[0] || '' : '';
   if (key) return { key, name: short(btn.querySelector('b')?.textContent || btn.getAttribute('aria-label') || btn.textContent) || btn.dataset.act, block: block ? `bloc:${block.dataset.block}` : '', blockName: feature, fn: act };
   if (block) return { key: `bloc:${block.dataset.block}`, name: feature || id, fn: '' };
+  const zone = node.closest('[data-zone]'); if (zone) return { key: `zone:${zone.dataset.zone}`, name: zoneName(zone) || 'Cette carte', fn: '', zone: true };
   return { key: '', name: short((node.closest('h1,h2,h3,p,li,label,.card') || node).textContent), fn: '' };
 }
 document.addEventListener('click', (e) => {
@@ -151,8 +154,8 @@ document.addEventListener('click', (e) => {
 const RADIAL = [
   ['acces', '🔑', 'Qui y a accès', (p) => !!(p.key && canRestrict(p.key))],
   ['cacher', '🗑️', 'Supprimer (tu pourras le remettre)', (p) => !!(p.key && canRestrict(p.key))],
-  ['monter', '↑', 'Monter', (p) => !!blockOf(p)],
-  ['descendre', '↓', 'Descendre', (p) => !!blockOf(p)],
+  ['monter', '↑', 'Monter', (p) => !!blockOf(p) || !!zoneOf(p)],
+  ['descendre', '↓', 'Descendre', (p) => !!blockOf(p) || !!zoneOf(p)],
   ['forme', '🧩', 'Changer la forme (grand ou petite icône)', hasForms],
   ['deplacer', '🔀', 'Déplacer dans un autre menu', (p) => !blockOf(p)],
   ['organisation', '🧱', 'Changer la forme de la page : à dérouler, bandeau ou liste (pour tout le monde)', () => !!formeHub()],
@@ -177,6 +180,8 @@ function rubOf(p) {
   return { key: `btn:dispBand:${id}`, name: short(head?.textContent) || id };
 }
 const isGone = (k) => { const s = adds().see?.[k]; return !!s && s.level && s.level !== 'tous'; };
+/** La carte (zone) touchée, si elle a une voisine à côté de laquelle elle peut passer. */
+const zoneOf = (p) => { const n = (p.el?.dataset?.zone ? p.el : null) || ((p.zone || p.key?.startsWith('zone:')) && (p.el?.closest?.('[data-zone]') || p.hit?.closest?.('[data-zone]'))); return n && [...n.parentElement.children].filter((x) => x.dataset?.zone).length > 1 ? n : null; };
 const BAR_TXT = '👆 <b>Touche un élément</b> de la page. ✏️ pour finir.';
 let follow = null;
 export function closeRadial() {
@@ -212,6 +217,8 @@ ACT.radial = async (el) => {
   closeRadial();
   if (k === 'acces' || k === 'plus') { showPick(); return; }
   if (k === 'monter' || k === 'descendre' || k === 'forme') {
+    const zn = !blockOf(p) && zoneOf(p);
+    if (zn && k !== 'forme') { const sw = zoneSwap(zn, k === 'monter' ? -1 : 1); if (!sw) { toast(k === 'monter' ? 'Elle est déjà tout en haut.' : 'Elle est déjà tout en bas.', 3000); keep(); return; } const gl = globalLayout(); try { await saveLayoutGlobal({ pages: { ...(gl.pages || {}), zones: sw.list }, off: gl.off || {} }); toast(`${k === 'monter' ? 'Montée' : 'Descendue'} (pour tout le monde)`, 3000); } catch (e) { toast(e.message, 4500, 'bad'); } render(); setTimeout(() => { p.el = document.querySelector(`[data-zone="${zn.dataset.zone}"]`) || p.el; keep(); }, 150); return; }
     const b = blockOf(p); if (!b) return; const r = await layQuick(b.page, b.id, k === 'monter' ? 'up' : k === 'descendre' ? 'down' : 'forme');
     if (r === 'bord') toast(k === 'forme' ? 'Ce bloc n’a qu’une seule forme.' : k === 'monter' ? 'Il est déjà tout en haut.' : 'Il est déjà tout en bas.', 3000);
     if (r === 'ok') { render(); setTimeout(() => { const n = document.querySelector(`[data-block="${(p.block || p.key).replace(/^bloc:/, '')}"]`); if (n) p.el = n; keep(); }, 120); } else keep(); return;
