@@ -7,7 +7,10 @@ import { isAlertText } from './site-adds.js';
 const slug = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const CARD = '.card, section.card, .setcard';
 const titleOf = (n) => { const t = n.querySelector(':scope > h2, :scope > h3, :scope > .row > h3, :scope > .row > h2, :scope > b') || (n.id && n.querySelector(':scope > summary > span')); // une carte à dérouler (avec un nom fixe) se range comme les autres
-  return t ? t.textContent.trim().replace(/\s+/g, ' ') : ''; };
+  if (t) return t.textContent.trim().replace(/\s+/g, ' ');
+  // Carte sans titre à la place habituelle : premier titre ou gras à l'intérieur, sinon début du texte (sans chiffres, qui changent) — toute carte doit pouvoir se régler.
+  const d = n.querySelector('h2, h3, h4, b, strong, summary, legend, label'); const raw = (d ? d.textContent : n.textContent) || '';
+  return raw.replace(/[0-9]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 40) || 'carte'; };
 export const zoneName = (n) => titleOf(n);
 /** Repère les cartes de la page (data-zone = adresse + titre) ; une carte déjà repérée par un bloc ou une rubrique garde son repère. */
 export function markZones(root) {
