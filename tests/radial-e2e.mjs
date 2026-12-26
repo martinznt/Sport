@@ -64,6 +64,15 @@ try {
     assert.equal(await page.locator('#radial [data-id=forme]').count(), 1); const f0 = await form(); await page.click('#radial [data-id=forme]');
     await page.waitForFunction(async ([x, f]) => (await import('/layout.js')).layout('home').find((e) => e.id === x).as !== f, [id, f0]);
     await page.evaluate(async (x) => { const { layQuick } = await import('/layout.js'); await layQuick('home', x, 'forme'); }, id); assert.equal(await form(), f0, 'on revient à la forme de départ');
+    // Deux touchers très rapprochés comptent tous les deux ; et une lecture lancée pendant l'enregistrement ne laisse pas l'ancienne mise en page (26/12).
+    await page.evaluate(async (x) => { const { layQuick } = await import('/layout.js'); await Promise.all([layQuick('home', x, 'forme'), layQuick('home', x, 'forme')]); }, id); assert.equal(await form(), f0, 'deux changements de suite, aucun perdu');
+    const apres = await page.evaluate(async (x) => {
+      const { layQuick, layout } = await import('/layout.js'), { loadGlobal } = await import('/content.js'), vrai = window.fetch; let n = 0;
+      window.fetch = async (u, o) => { if (!/\/api\/global$/.test(String(u?.url || u))) return vrai(u, o); n++; if (n === 1) { loadGlobal(); return vrai(u, o); } await new Promise((r) => setTimeout(r, 300)); return vrai(u, o); };
+      try { await layQuick('home', x, 'forme'); return { n, as: layout('home').find((e) => e.id === x).as }; } finally { window.fetch = vrai; }
+    }, id);
+    assert.ok(apres.n >= 2, 'une deuxième lecture a bien doublé la première'); assert.notEqual(apres.as, f0, 'le changement est là dès que l’enregistrement est fini');
+    await page.evaluate(async (x) => { const { layQuick } = await import('/layout.js'); await layQuick('home', x, 'forme'); }, id); assert.equal(await form(), f0);
     await page.evaluate(async () => { const { S, render } = await import('/state.js'); S.homeDetails = false; render(); }); await page.evaluate(() => document.getElementById('radial')?.remove());
   });
   await step('l’élément touché est entouré, son nom est dans la barre ; le cercle suit l’élément quand on défile', async () => {

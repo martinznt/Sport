@@ -181,7 +181,10 @@ export const HOME_SIMPLE = ['hero', 'now', 'next', 'create', 'shortcuts', 'begin
 export const homeSimpleOrder = (base = HOME_SIMPLE) => { const saved = (globalLayout().pages?.homesimple || []).map((e) => e.id).filter((x) => base.includes(x)); return [...saved, ...base.filter((x) => !saved.includes(x))]; };
 /** Page Affichage : « bandeau » (au départ) ou « liste », au choix de l'administrateur, pour tout le monde. */
 export const displayForm = () => (globalLayout().pages?.affichage?.[0]?.as === 'icon' ? 'liste' : 'bandeau');
-export async function layQuick(page, id, op) {
+let layFile = Promise.resolve();
+/** Un changement à la fois : deux touchers rapprochés partent chacun de la mise en page laissée par le précédent, aucun n'est perdu. */
+export function layQuick(page, id, op) { const r = layFile.then(() => layQuickNow(page, id, op)); layFile = r.catch(() => {}); return r; }
+async function layQuickNow(page, id, op) {
   if (page === 'affichage') {
     const next = displayForm() === 'liste' ? 'big' : 'icon', gl = globalLayout();
     try { await saveLayoutGlobal({ pages: { ...(gl.pages || {}), affichage: [{ id: 'forme', as: next }] }, off: gl.off || {} }); } catch (e) { toast(e.message, 4500, 'bad'); return ''; }
