@@ -30,7 +30,7 @@ export const PAGE_ACTS = { tab: '', libSub: 'library', progSub: 'progress', prof
 /** Alertes et rappels de santé : jamais cachés ni réservés, quel que soit le réglage (Martin, 25/12 : « je veux jamais que ça cache »).
  *  Les blocs connus sont refusés par le serveur ; pour une carte, dont le serveur ne voit pas le contenu, l'app regarde le texte. */
 export const ALERT_BLOCKS = new Set(['bloc:home.finger']);
-const ALERT_TEXT = /avis m[ée]dical|diagnostic m[ée]dical|conseil m[ée]dical|m[ée]decin|kin[ée]sith[ée]rapeute|professionnels? de sant[ée]|en cas de (?:douleur|blessure|doute)|(?:sens|as|ressens) (?:une |mal|des )?douleur|arr[êe]te(?:-toi)? (?:si|d[èe]s|le test|tout)|(?:repose|laisse) tes doigts|allergi/i;
+const ALERT_TEXT = /avis m[ée]dical|diagnostic m[ée]dical|conseil m[ée]dical|m[ée]decin|kin[ée]sith[ée]rapeute|professionnels? de sant[ée]|en cas de (?:douleur|blessure|doute)|(?:sens|as|ressens) (?:une |mal|des )?douleur|arr[êe]te(?:-toi)? (?:si|d[èe]s|le test|tout)|(?:repose|laisse) tes doigts|douleur (?:vive|forte|aigu[ëe]|qui dure|inhabituelle)|allergi/i;
 export const isAlertText = (t) => ALERT_TEXT.test(String(t || ''));
 const NEVER = [/^btn:(tab|closeSheet|logout|login|auth\w*|site\w*|edit\w*|textMode\w*|elt(?:On|Off|Fn|Block)|add(?:New|Remove)|lay\w*|access\w*|update\w*|delete\w*|bug\w*|fold\w*)(:|$)/, /^btn:setSub(:(main|account|data|news|bug|privacy|plan|acces|admin|a[A-Z]\w*))?$/];
 /** Clé d'un élément (« bloc:home.hero », « btn:setSub:display ») : reconnue, et réservable ou non. */

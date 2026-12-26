@@ -83,7 +83,7 @@ export function layout(page, saved = adminSite() ? {} : savedLayouts()) { // sit
     const f = feats[e?.id]; if (!f || seen.has(e.id)) continue; seen.add(e.id);
     out.push({ id: e.id, as: e.as === 'off' || f.k.includes(e.as) || (e.as === 'fold' && foldable(f)) ? e.as : f.k[0], color: COLORS.includes(e.color) ? e.color : '', name: cleanName(e.name) });
   }
-  for (const [id] of Object.entries(feats)) if (!seen.has(id)) { const d = def.find((x) => x[0] === id); out.push({ id, as: d ? d[1] : 'off', color: '' }); }
+  for (const [id] of Object.entries(feats)) if (!seen.has(id)) { const d = def.find((x) => x[0] === id); out.push({ id, as: isAlert(id) ? 'big' : d ? d[1] : 'off', color: '' }); } // une alerte oubliée dans la liste s'affiche quand même
   // C-09 : un nom choisi par un administrateur pour tout le monde reste si la personne n'a pas renommé le bloc elle-même.
   const gnames = Object.fromEntries((gl.pages?.[page] || []).filter((e) => e.name).map((e) => [e.id, e.name]));
   for (const e of out) if (!e.name && gnames[e.id]) e.name = cleanName(gnames[e.id]);

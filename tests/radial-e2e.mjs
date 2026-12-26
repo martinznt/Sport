@@ -166,6 +166,10 @@ try {
     await page.evaluate(async (k) => { await (await import('/state.js')).api('POST', '/api/admin/site-adds', { op: 'voir', key: k, name: 'x', level: 'admin' }); }, key);
     await mem.evaluate(async () => { location.hash = '#/settings/help'; await (await import('/content.js')).loadGlobal(); (await import('/state.js')).render(); }); await mem.waitForSelector(sel, { state: 'attached' });
     assert.equal(await mem.evaluate(async (k) => (await import('/views-adds.js')).adds().hide.includes(k), key), true, 'la réserve est bien arrivée'); assert.equal(await mem.locator(`${sel}:visible`).count(), 1, 'le rappel reste visible');
+    const finger = await page.evaluate(async () => { const { layout } = await import('/layout.js'), g = await import('/global.js'), c = await import('/content.js'), cur = g.globalLayout(); const out = [];
+      for (const d of [{ pages: { home: [{ id: 'hero', as: 'big' }] }, off: {} }, { pages: { home: [{ id: 'finger', as: 'off' }] }, off: { home: ['finger'] } }]) { await c.saveLayoutGlobal(d); await c.loadGlobal(); out.push(layout('home').find((e) => e.id === 'finger').as); }
+      await c.saveLayoutGlobal({ pages: cur.pages || {}, off: cur.off || {} }); await c.loadGlobal(); return out; });
+    assert.deepEqual(finger, ['big', 'big'], 'la mise en page de base ne peut pas éteindre l’alerte doigts');
     await page.evaluate(() => document.getElementById('radial')?.remove());
   });
   assert.deepEqual([...page.errors, ...mem.errors], []); console.log(`${count} étapes OK`);

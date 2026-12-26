@@ -55,7 +55,7 @@ await ok('alerte de santé : jamais réservée ni cachée, même par le serveur 
   assert.equal(canRestrict('bloc:home.finger'), false); assert.equal(canRestrict('bloc:home.gen'), true);
   for (const level of ['admin', 'comptes', 'choisis']) assert.match(changeAdds({}, { op: 'voir', key: 'bloc:home.finger', level, people: ['x'] }).error, /alerte de santé/);
   assert.deepEqual(cleanAdds({ see: { 'bloc:home.finger': { level: 'admin' } } }).see, {}, 'une ancienne réserve ne compte plus');
-  for (const t of ['Ce n’est pas un avis médical.', 'En cas de douleur, arrête le test.', 'Arrête si tu sens une douleur', 'Demande à un médecin', 'Allergie aux noix']) assert.ok(isAlertText(t), t);
+  for (const t of ['Ce n’est pas un avis médical.', 'En cas de douleur, arrête le test.', 'Arrête si tu sens une douleur', 'Demande à un médecin', 'Douleur vive, craquement… arrête la séance', 'Allergie aux noix']) assert.ok(isAlertText(t), t);
   for (const t of ['Mes objectifs', 'Séance du jour', 'Arrêter la séance', 'Force des doigts']) assert.ok(!isAlertText(t), t);
   assert.equal(cleanGlobal('text', { from: 'En cas de douleur, arrête le test.', to: '.' }), null); assert.ok(cleanGlobal('text', { from: 'En cas de douleur, arrête le test.', to: 'En cas de douleur, stop.' })); assert.ok(cleanGlobal('text', { from: 'Bonjour', to: 'Salut' }));
 });
