@@ -1,5 +1,6 @@
 import { interfaceMode } from './experience.js';
 const advancedUI = () => interfaceMode(S.settings) === 'advanced';
+import { checkTwoMaybe } from './views-lot2.js';
 import { fuelCard } from './views-check.js';
 import { agendaEvents, occurrenceChange } from './agenda.js';
 // player.js — mode séance (téléphone) : exercice courant, séries, chronos, repos, pause / reprise, passage,
@@ -97,7 +98,7 @@ export function startPlayer(session, { eventId = null, eventDate = null, fromGen
     quiz: { felt: [], hardest: '', easiest: '', difficulty: 0, comment: '', likes: {}, answers: {} }, useBase: !!S.settings.autoBase, prs: [], warmAdded, hr: { sum: 0, n: 0, max: 0 }, program,
   };
   initInputs(false);
-  $('#player').classList.add('open'); document.body.classList.add('noscroll');
+  $('#player').classList.add('open'); document.body.classList.add('noscroll'); setTimeout(() => checkTwoMaybe(s), 600);
   wake(); beep(1, 1); draw(); clearInterval(timer); timer = setInterval(tick, 250); sayExercise(s.exercises[0]);
   if (S.settings.handsFree) voiceStart(); // mode mains libres réglé dans Paramètres : actif dès le début
 }

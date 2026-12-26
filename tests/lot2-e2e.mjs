@@ -82,6 +82,15 @@ try {
     assert.match(await page.inputValue('input[aria-label="Lien secret"]'), /\/coach\/[A-Za-z0-9_-]{40,}$/);
     await page.click('[data-act=lotCoachStop]'); await page.waitForFunction(() => !document.querySelector('[data-act=lotCoachStop]'));
   });
+  await step('S13 : avant une voie en corde, un seul bouton « J’ai vérifié » ; le détail est replié ; on peut le retirer', async () => {
+    const start = () => page.evaluate(async () => { const { startPlayer } = await import('/player.js'); sessionStorage.removeItem('sea:check2'); startPlayer({ id: 's-v', name: 'Voies', activity: 'climbing', exercises: [{ name: 'Voie en moulinette', sets: 1, repsMin: 1, repsMax: 1, rest: 60, block: 'main' }] }); });
+    await start(); await page.waitForSelector('[data-act=lotCheckDone]'); assert.equal(await page.locator('#sheet [data-act=lotCheckDone]').count(), 1);
+    assert.equal(await page.locator('#sheet details[open]').count(), 0, 'détail replié'); await page.click('[data-act=lotCheckDone]');
+    await page.evaluate(async () => { (await import('/player.js')).closePlayer?.(); }).catch(() => {});
+    await start(); await page.waitForSelector('[data-act=lotCheckOff]'); await page.click('[data-act=lotCheckOff]');
+    assert.equal(await page.evaluate(async () => (await import('/state.js')).item('config', 'sports').check2off), true);
+    await start(); await page.waitForTimeout(1200); assert.equal(await page.locator('[data-act=lotCheckDone]').count(), 0, 'retiré : plus de rappel');
+  });
   assert.deepEqual(errors, []); console.log(`\n${count} étapes des idées S14 à S22 E2E OK`);
 } finally { await browser.close(); }
 process.exit(0);

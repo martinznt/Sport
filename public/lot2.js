@@ -96,3 +96,10 @@ export function rainSwap(conditions = [], plannedDay = '') {
   const dry = conditions.find((c) => c.day > plannedDay && c.score >= 1);
   return { why: planned[0].text, dry: dry ? { day: dry.day, slot: dry.slot } : null };
 }
+
+/* S13 — contrôle à deux avant une voie en corde : un seul bouton « j'ai vérifié », le détail sur demande, désactivable. */
+export const CHECK_GESTES = ['Harnais fermé, boucle de ceinture doublée', 'Nœud d’encordement : bien fait, bien serré', 'Descendeur et corde : bien engagée', 'Nœud au bout de la corde', 'Main de freinage : la corde est tenue'];
+export function ropeSession(s = {}) {
+  if ((s.activity || '') !== 'climbing') return false;
+  return (s.exercises || []).some((e) => /\b(voie|corde|moulinette|t[êe]te|en t[êe]te)\b/i.test(`${e.name || ''} ${e.group || ''}`));
+}
