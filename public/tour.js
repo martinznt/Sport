@@ -43,8 +43,8 @@ async function show(i, dir = i < T.i ? -1 : 1) {
   if (i >= T.steps.length) return end();
   T.i = i;
   const [tab, sub, sel, title, text] = T.steps[i];
-  if (tab && (S.tab !== tab || S.sub[tab] !== sub)) go(tab, sub);
-  if (tab) { await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); if (T.i !== i) return; }
+  const move = tab && (S.tab !== tab || S.sub[tab] !== sub); if (move) go(tab, sub);
+  if (move) { await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); if (T.i !== i) return; }
   if (removed(tab === 'settings' ? sub : '', sel, `${title} ${text}`)) { T.skipped = true; return show(i + dir, dir); }
   T.skipped = false; if (tab === 'settings' && !visibleNow(sel)) rubOpenFor(sub, sel);
   const el = sel ? await waitFor(sel) : (await new Promise((r) => setTimeout(r, 150)), null);
