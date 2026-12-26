@@ -1051,3 +1051,6 @@ html[data-ecriture] .ecrit{font-family:"Mon écriture",system-ui,sans-serif;font
 .ab.pen.on{outline:3px solid var(--accent);outline-offset:1px}
 .radial-on{outline:4px solid var(--accent)!important;outline-offset:2px;border-radius:10px;background-color:color-mix(in srgb,var(--accent) 14%,transparent)}
 #radial .radial-x{left:0;top:0}
+/* Pages à rubriques : tout sur une page, chaque rubrique est un bandeau qui se déroule sur place (26/12) */
+.acc{display:grid;gap:8px}.acc-item{border:1px solid var(--line,#d8cfc0);border-radius:14px;background:var(--card,#fff);overflow:hidden}.acc-item>.acc-head{width:100%;border:0;border-radius:0;background:transparent;min-height:56px}
+.acc-item.open>.acc-head{border-bottom:1px solid var(--line,#d8cfc0);font-weight:700}.acc-body{padding:10px 12px}.acc-item>[data-block],.acc-item>.card{margin:0}

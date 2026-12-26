@@ -4,6 +4,8 @@ import { h, raw, openSheet, closeSheet, toast, ask } from './ui.js';
 import { S, ACT, CHG, SUBMIT, api, render } from './state.js';
 import { FEATURES, layQuick, HOME_SIMPLE } from './layout.js';
 import { openTextAt } from './content.js';
+import { FORMES, formeOf } from './rubriques.js';
+import { formeHub } from './views-settings.js';
 import { ACCESS_BY_KEY, levelsFor, defaultLevel, keysForAct } from './access-map.js';
 import { ADD_ACTIONS, AUDIENCES, DESTINATIONS, ADD_ICONS, ADD_TABS, canRestrict, keyOfButton, TONES } from './site-adds.js';
 import { adds, setAdds } from './views-adds.js';
@@ -153,7 +155,9 @@ const RADIAL = [
   ['descendre', '⬇️', 'Descendre', (p) => !!blockOf(p)],
   ['forme', '🧩', 'Changer la forme (grand ou petite icône)', hasForms],
   ['deplacer', '🔀', 'Déplacer dans un autre menu', (p) => !blockOf(p)],
-  ['organisation', '🧱', 'Changer l’organisation : bandeau ou liste (pour tout le monde)', () => S.tab === 'settings' && S.sub.settings === 'display'],
+  ['organisation', '🧱', 'Changer la forme de la page : à dérouler, bandeau ou liste (pour tout le monde)', () => !!formeHub()],
+  ['rubrique', '🗂️', 'Supprimer toute la rubrique (tu pourras la remettre)', (p) => !!rubOf(p) && !isGone(rubOf(p).key)],
+  ['remettre', '↩️', 'Remettre', (p) => (!!rubOf(p) && isGone(rubOf(p).key)) || (!rubOf(p) && !!p.key && isGone(p.key))],
   ['ajouter', '➕', 'Ajouter à côté', (p) => !!p.key],
   ['texte', '✏️', 'Changer le texte touché', () => true],
   ['idee', '💡', 'Une idée sur cet élément', () => true],
@@ -165,7 +169,14 @@ const blockOf = (p) => {
   if (m[1] === 'home' && document.querySelector('[data-home-block]')) return HOME_SIMPLE.includes(m[2]) ? { page: 'homesimple', id: m[2], simple: true } : null; // accueil simple : 7 blocs à ordre fixe
   return FEATURES[m[1]]?.[m[2]] ? { page: m[1], id: m[2] } : null;
 };
-function hasForms(p) { const b = blockOf(p); return !!(b && !b.simple && FEATURES[b.page][b.id].k.length > 1); }
+function hasForms(p) { const b = blockOf(p); return !!(b && (b.simple || FEATURES[b.page][b.id].k.length > 1)); }
+/** La rubrique (bandeau ou zone dépliée) qui contient l'élément touché. */
+function rubOf(p) {
+  const n = (p.hit || p.el)?.closest?.('[data-acc], [data-display-band-body]'); if (!n) return p.key?.startsWith('btn:dispBand:') ? { key: p.key, name: p.name } : null;
+  const id = n.dataset.acc || n.dataset.displayBandBody, head = document.querySelector(`[data-act=dispBand][data-id="${id}"] b`);
+  return { key: `btn:dispBand:${id}`, name: short(head?.textContent) || id };
+}
+const isGone = (k) => { const s = adds().see?.[k]; return !!s && s.level && s.level !== 'tous'; };
 const BAR_TXT = '👆 <b>Touche un élément</b> de la page. ✏️ pour finir.';
 let follow = null;
 export function closeRadial() {
@@ -185,7 +196,7 @@ const later = () => { if (!follow || tick) return; tick = requestAnimationFrame(
 addEventListener('scroll', later, { passive: true, capture: true }); addEventListener('resize', later);
 function showRadial(p, x, y) {
   closeRadial();
-  const tools = RADIAL.filter((t) => t[3](p)), R = tools.length > 7 ? 98 : 80;
+  const tools = RADIAL.filter((t) => t[3](p)), R = tools.length > 10 ? 112 : tools.length > 7 ? 98 : 80;
   const el = p.el || document.body, r = el.getBoundingClientRect(); follow = { el, dx: x - r.left, dy: y - r.top, R };
   const box = document.createElement('div'); box.id = 'radial'; box.setAttribute('role', 'menu'); box.setAttribute('aria-label', `Outils pour ${p.name || 'cet élément'}`);
   box.innerHTML = h`${tools.map(([k, ic, t], i) => { const a = (-90 + (360 / tools.length) * i) * Math.PI / 180; return h`<button type="button" role="menuitem" class="radial-b" data-act="radial" data-id="${k}" aria-label="${t}" title="${t}" style="left:${Math.round(Math.cos(a) * R)}px;top:${Math.round(Math.sin(a) * R)}px">${ic}</button>`; })}<button type="button" class="radial-x" data-act="radialOff" aria-label="Fermer le cercle">✕</button>`.s;
@@ -193,6 +204,8 @@ function showRadial(p, x, y) {
   const t = document.querySelector('#eltbar [data-elt-name]'); if (t) t.innerHTML = h`🎯 Tu modifies : <b>${p.name || 'cet élément'}</b>`.s;
 }
 ACT.radialOff = () => closeRadial();
+ACT.rubBack = async (el) => { if (await send({ op: 'voir', key: `btn:dispBand:${el.dataset.id}`, name: el.dataset.name, level: 'tous' }, `« ${el.dataset.name} » est remise`)) render(); };
+ACT.formePick = async (el) => { closeSheet(); const hub = formeHub(); if (hub && await layQuick('formes', hub, el.dataset.id) === 'ok') { render(); setTimeout(() => A().keepFn?.(), 150); } };
 ACT.radial = async (el) => {
   const p = A().pick, k = el.dataset.id; if (!p) return;
   const keep = () => { if (S.eltMode && p.el?.isConnected) { p.el.scrollIntoView({ block: 'center' }); const r = p.el.getBoundingClientRect(); showRadial(p, Math.min(Math.max(r.left + r.width / 2, 20), innerWidth - 20), Math.min(Math.max(r.top + Math.min(r.height / 2, 120), 100), innerHeight - 100)); } };
@@ -203,7 +216,15 @@ ACT.radial = async (el) => {
     if (r === 'bord') toast(k === 'forme' ? 'Ce bloc n’a qu’une seule forme.' : k === 'monter' ? 'Il est déjà tout en haut.' : 'Il est déjà tout en bas.', 3000);
     if (r === 'ok') { render(); setTimeout(() => { const n = document.querySelector(`[data-block="${(p.block || p.key).replace(/^bloc:/, '')}"]`); if (n) p.el = n; keep(); }, 120); } else keep(); return;
   }
-  if (k === 'organisation') { if (await layQuick('affichage', 'forme', 'forme') === 'ok') { render(); setTimeout(keep, 120); } else keep(); return; }
+  if (k === 'organisation') {
+    A().keepFn = keep; const cur = formeOf(formeHub());
+    openSheet(h`<div class="stack"><h2 style="margin:0">Forme de cette page</h2><p class="small muted">Pour tout le monde. Rien n’est effacé : tu peux changer encore.</p>${FORMES.map(([id, t]) => h`<button class="btn${id === cur ? ' pri' : ''}" data-act="formePick" data-id="${id}">${t}${id === cur ? ' ✓' : ''}</button>`)}<button class="btn ghost" data-act="closeSheet">Fermer</button></div>`); return;
+  }
+  if (k === 'rubrique' || k === 'remettre') {
+    const r = rubOf(p) || { key: p.key, name: p.name }, back = k === 'remettre';
+    if (!back && !(await ask(`Supprimer la rubrique « ${r.name} » ?`, { ok: 'Supprimer', detail: 'Elle disparaît pour tout le monde sauf les administrateurs. Rien n’est effacé : tu pourras la remettre (touche-la puis « Remettre »).' }))) { keep(); return; }
+    if (await send({ op: 'voir', key: r.key, name: r.name, level: back ? 'tous' : 'admin' }, back ? `« ${r.name} » est remise` : `« ${r.name} » supprimée (retour possible)`)) { render(); setTimeout(keep, 150); } else keep(); return;
+  }
   if (k === 'deplacer') { ACT.eltOff(); ACT.editPlanOpen?.(); toast('Choisis « Ranger dans un autre menu » dans la fiche de la page.', 5000); return; }
   if (k === 'cacher') { if (await ask(`Supprimer « ${p.name} » ?`, { ok: 'Supprimer', detail: 'Seuls les administrateurs le voient encore. Rien n’est effacé : pour le remettre, touche-le puis « Qui y a accès » › Tous.' }) && await send({ op: 'voir', key: p.key, name: p.name, level: 'admin' }, `${p.name} : supprimé (retour possible)`)) A().pick = p; return; }
   if (k === 'ajouter') { ACT.addNew({ dataset: { after: '1' } }); return; }

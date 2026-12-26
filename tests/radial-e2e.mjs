@@ -52,7 +52,7 @@ try {
   };
   await step('accueil : monter et descendre agissent tout de suite sur le bloc touché (pour tout le monde), et le cercle revient', async () => {
     const id = await pickBlock(false); const order = () => page.evaluate(() => [...document.querySelectorAll('[data-home-block]')].map((b) => b.dataset.homeBlock));
-    for (const t of ['monter', 'descendre']) assert.equal(await page.locator(`#radial [data-id=${t}]`).count(), 1, t); assert.equal(await page.locator('#radial [data-id=forme]').count(), 0, 'cette carte n’a qu’une forme');
+    for (const t of ['monter', 'descendre']) assert.equal(await page.locator(`#radial [data-id=${t}]`).count(), 1, t); assert.equal(await page.locator('#radial [data-id=forme]').count(), 1, 'la forme est possible aussi sur l’accueil simple (bandeau à dérouler)');
     const o0 = await order(), i0 = o0.indexOf(id); await page.click('#radial [data-id=descendre]'); await page.waitForFunction((x) => [...document.querySelectorAll('[data-home-block]')].map((b) => b.dataset.homeBlock).indexOf(x) > 0, id); await page.waitForSelector('#radial');
     assert.equal((await order()).indexOf(id), i0 + 1, 'descendu d’un cran');
     await page.click('#radial [data-id=monter]'); await page.waitForFunction(([x, i]) => [...document.querySelectorAll('[data-home-block]')].map((b) => b.dataset.homeBlock).indexOf(x) === i, [id, i0]); await page.waitForSelector('#radial');
@@ -63,7 +63,7 @@ try {
     const id = await pickBlock(true); const form = () => page.evaluate(async (x) => (await import('/layout.js')).layout('home').find((e) => e.id === x).as, id);
     assert.equal(await page.locator('#radial [data-id=forme]').count(), 1); const f0 = await form(); await page.click('#radial [data-id=forme]');
     await page.waitForFunction(async ([x, f]) => (await import('/layout.js')).layout('home').find((e) => e.id === x).as !== f, [id, f0]);
-    await page.evaluate(async (x) => { const { layQuick } = await import('/layout.js'); await layQuick('home', x, 'forme'); }, id); assert.equal(await form(), f0, 'on revient à la forme de départ');
+    await page.evaluate(async (x) => { const { layQuick } = await import('/layout.js'); await layQuick('home', x, 'forme'); }, id); await page.waitForFunction(async ([x, f]) => (await import('/layout.js')).layout('home').find((e) => e.id === x).as === f, [id, f0]);
     await page.evaluate(async () => { const { S, render } = await import('/state.js'); S.homeDetails = false; render(); }); await page.evaluate(() => document.getElementById('radial')?.remove());
   });
   await step('l’élément touché est entouré, son nom est dans la barre ; le cercle suit l’élément quand on défile', async () => {
@@ -89,13 +89,37 @@ try {
       assert.ok(await page.locator('#radial button').count() >= 3, hash); await page.click('#radial [data-act=radialOff]');
     }
   });
-  await step('Affichage : le cercle change l’organisation (bandeau ou liste) pour tout le monde, sans changer l’affichage du compte', async () => {
-    await page.evaluate(() => { location.hash = '#/settings/display'; }); await page.waitForSelector('[data-display-band]'); if (!(await page.locator('#eltbar').count())) await page.click('#adminbar [data-act=editMenu]');
-    await page.locator('[data-display-band-body]').click({ position: { x: 8, y: 8 } }); await page.waitForSelector('#radial [data-id=organisation]');
-    await page.click('#radial [data-id=organisation]'); await page.waitForFunction(() => !document.querySelector('[data-display-band]')); assert.ok(await page.locator('main .setmenu a, main [data-act]').count() > 3, 'la liste des rubriques est là');
-    const m = await mem.evaluate(async () => { await (await import('/content.js')).loadGlobal(); return (await import('/layout.js')).displayForm(); }); assert.equal(m, 'liste', 'tout le monde reçoit le choix');
-    await page.locator('main h1, main .pagehelp').first().click(); await page.waitForSelector('#radial [data-id=organisation]'); await page.click('#radial [data-id=organisation]'); await page.waitForSelector('[data-display-band]');
+  await step('Affichage : tout sur une page, chaque rubrique est un bandeau qui se déroule sur place (forme de départ), sans changer l’affichage du compte', async () => {
+    if (await page.locator('#eltbar').count()) await page.click('#adminbar [data-act=editMenu]');
+    await page.evaluate(() => { location.hash = '#/settings/display'; }); await page.waitForSelector('[data-forme=deroule] .acc-head'); const n = await page.locator('.acc-head').count(); assert.ok(n >= 4, 'plusieurs rubriques, l’une sous l’autre');
+    assert.equal(await page.locator('.acc-body').count(), 0, 'tout est replié au départ'); assert.equal(await page.locator('.band-chip').count(), 0, 'pas de rubriques qui défilent en haut');
+    await page.locator('.acc-head').nth(0).click(); await page.locator('.acc-head').nth(1).click(); assert.equal(await page.locator('.acc-body').count(), 2, 'deux rubriques ouvertes sur place, l’une sous l’autre');
+    await page.locator('.acc-head').nth(0).click(); assert.equal(await page.locator('.acc-body').count(), 1);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 360), 'pas de débordement');
+  });
+  await step('le cercle change la forme de la page (dérouler, bandeau, liste) pour tout le monde', async () => {
+    if (!(await page.locator('#eltbar').count())) await page.click('#adminbar [data-act=editMenu]');
+    const pickForme = async (id) => { await page.locator('main h1').first().click(); await page.waitForSelector('#radial [data-id=organisation]'); await page.click('#radial [data-id=organisation]'); await page.click(`#sheet [data-act=formePick][data-id=${id}]`); await page.waitForSelector('#radial', { timeout: 5000 }).catch(() => {}); };
+    await pickForme('liste'); await page.waitForFunction(() => !document.querySelector('.acc') && !document.querySelector('[data-display-band]') && document.querySelectorAll('main .setrow').length > 3);
+    const m = await mem.evaluate(async () => { await (await import('/content.js')).loadGlobal(); return (await import('/rubriques.js')).formeOf('display'); }); assert.equal(m, 'liste', 'tout le monde reçoit le choix');
+    await pickForme('bandeau'); await page.waitForSelector('[data-forme=bandeau] .band-chip'); await pickForme('deroule'); await page.waitForSelector('[data-forme=deroule] .acc-head');
+  });
+  await step('supprimer une rubrique entière : le membre ne la voit plus, l’administrateur la voit marquée ; « Remettre » la rend', async () => {
+    const head = page.locator('.acc-head').nth(1), id = await head.getAttribute('data-id'); await head.click(); if (!(await page.locator('#eltbar').count())) await page.click('#adminbar [data-act=editMenu]'); await page.waitForSelector(`[data-display-band-body="${id}"]`);
+    const inner = page.locator(`[data-display-band-body="${id}"] :is(h3, label, p, b, span):visible`).first(); await inner.evaluate((n) => n.scrollIntoView({ block: 'center' })); await inner.click(); await page.waitForSelector('#radial').catch(() => {}); await page.waitForSelector('#radial [data-id=rubrique]'); await page.click('#radial [data-id=rubrique]'); await page.click('#dialog [data-dlg="1"]');
+    await page.waitForFunction(async () => Object.keys((await import('/views-adds.js')).adds().see).length > 1);
+    await mem.evaluate(async () => { location.hash = '#/settings/display'; await (await import('/content.js')).loadGlobal(); (await import('/state.js')).render(); }); await mem.waitForSelector('[data-forme=deroule] .acc-head');
+    assert.equal(await mem.locator(`.acc-head[data-id="${id}"]`).count(), 0, 'le membre ne voit plus la rubrique'); assert.equal(await page.locator(`.acc-head[data-id="${id}"]`).count(), 1, 'l’administrateur la voit encore'); assert.match(await page.locator(`.acc-head[data-id="${id}"]`).innerText(), /supprimée/);
+    await page.locator(`[data-rub-away] [data-act=rubBack][data-id="${id}"]`).scrollIntoViewIfNeeded(); await page.click(`[data-rub-away] [data-act=rubBack][data-id="${id}"]`);
+    await page.waitForFunction(async (x) => { const s = (await import('/views-adds.js')).adds().see[`btn:dispBand:${x}`]; return s && s.level === 'tous'; }, id);
+  });
+  await step('une page d’administration prend aussi la forme choisie ; l’accueil : un bloc devient un bandeau à dérouler', async () => {
+    await page.evaluate(() => { location.hash = '#/settings/aPeople'; }); await page.waitForSelector('main h1, main .pagehelp'); assert.equal(await page.locator('main details').count(), 0, 'la page d’administration garde « rien à dérouler » tant qu’on ne change pas sa forme');
+    await page.locator('main .pagehelp').first().click(); await page.waitForSelector('#radial [data-id=organisation]'); await page.click('#radial [data-id=organisation]'); await page.click('#sheet [data-act=formePick][data-id=deroule]');
+    await page.waitForSelector('[data-forme=deroule] .acc-head'); assert.ok(await page.locator('.acc-head').count() >= 2); await page.evaluate(async () => { const { layQuick } = await import('/layout.js'); await layQuick('formes', 'aPeople', 'liste'); });
+    const id = await pickBlock(false); assert.equal(await page.locator('#radial [data-id=forme]').count(), 1, 'la forme est possible sur l’accueil simple'); await page.click('#radial [data-id=forme]');
+    await page.waitForSelector(`[data-acc-home="${id}"] .acc-head`); if (await page.locator('#eltbar').count()) await page.click('#adminbar [data-act=editMenu]'); await page.locator(`[data-acc-home="${id}"] .acc-head`).click(); await page.waitForSelector(`[data-acc-home="${id}"] [data-act]:not(.acc-head)`);
+    await page.evaluate(async (x) => { const { layQuick } = await import('/layout.js'); await layQuick('homesimple', x, 'forme'); }, id); await page.evaluate(() => document.getElementById('radial')?.remove());
   });
   assert.deepEqual([...page.errors, ...mem.errors], []); console.log(`${count} étapes OK`);
 } finally { await browser.close(); await srv.close?.(); }
