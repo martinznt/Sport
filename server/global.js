@@ -78,7 +78,8 @@ export function cleanGlobal(kind, d) {
   if (kind === 'block') return { ai: !!d.ai, share: !!d.share }; // S8 : fonctions coupées pour un compte (id = identifiant du compte)
   if (kind === 'appicon') return { appIcon: /^[a-z]{2,12}$/.test(String(d.appIcon || '')) ? String(d.appIcon) : 'gold' }; // icône de l'app pour tous (Administration)
   if (kind === 'layout') { // mise en page de base pour tous, et fonctions masquées pour tous (validées côté app par layout.js)
-    const pages = {}; for (const [k, v] of Object.entries(d.pages || {}).slice(0, 200)) if (/^\w{1,20}$/.test(k) && Array.isArray(v)) pages[k] = v.slice(0, 300).map((e) => ({ id: str(e?.id, 30), as: ['big', 'icon', 'off', 'fold'].includes(e?.as) ? e.as : 'off', color: /^#[0-9a-f]{6}$/i.test(String(e?.color || '')) ? e.color : '', name: str(String(e?.name || '').replace(/[<>\u0000-\u001f]/g, ''), 60) })).filter((e) => /^[\w-]{1,30}$/.test(e.id));
+    // « zones » (ordre des cartes de toutes les pages, choisi au crayon) a sa propre place : plus longue, et jamais poussée dehors par les autres pages
+    const pages = {}; for (const [k, v] of [...(d.pages?.zones ? [['zones', d.pages.zones]] : []), ...Object.entries(d.pages || {}).filter(([k]) => k !== 'zones').slice(0, 200)]) if (/^\w{1,20}$/.test(k) && Array.isArray(v)) pages[k] = v.slice(k === 'zones' ? -400 : 0, k === 'zones' ? undefined : 300).map((e) => ({ id: str(e?.id, 30), as: ['big', 'icon', 'off', 'fold'].includes(e?.as) ? e.as : 'off', color: /^#[0-9a-f]{6}$/i.test(String(e?.color || '')) ? e.color : '', name: str(String(e?.name || '').replace(/[<>\u0000-\u001f]/g, ''), 60) })).filter((e) => /^[\w-]{1,30}$/.test(e.id));
     const off = {}; for (const [k, v] of Object.entries(d.off || {}).slice(0, 200)) if (/^\w{1,20}$/.test(k) && Array.isArray(v)) off[k] = v.slice(0, 300).map((x) => str(x, 30)).filter((x) => /^[\w-]{1,30}$/.test(x));
     return { pages, off };
   }
