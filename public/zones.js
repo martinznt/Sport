@@ -5,7 +5,7 @@ import { globalLayout } from './global.js';
 
 const slug = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const CARD = '.card, section.card, .setcard';
-const titleOf = (n) => { const t = n.querySelector(':scope > h2, :scope > h3, :scope > .row > h3, :scope > .row > h2, :scope > b'); return t ? t.textContent.trim().replace(/\s+/g, ' ') : ''; };
+const titleOf = (n) => { const t = n.querySelector(':scope > h2, :scope > h3, :scope > .row > h3, :scope > .row > h2, :scope > b, :scope > summary > span, :scope > summary'); return t ? t.textContent.trim().replace(/\s+/g, ' ') : ''; };
 export const zoneName = (n) => titleOf(n);
 /** Repère les cartes de la page (data-zone = adresse + titre) ; une carte déjà repérée par un bloc ou une rubrique garde son repère. */
 export function markZones(root) {
