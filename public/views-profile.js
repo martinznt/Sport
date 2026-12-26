@@ -1072,8 +1072,8 @@ function vBilan() {
     <details class="card fold stack" id="bilan-deduit"><summary><span>💡 Ce que l’app en déduit</span></summary>
       ${f.lines.length ? h`<ul class="clean small">${f.lines.map((l) => h`<li class="${l.kind === 'strong' ? 'ok-t' : l.kind === 'weak' ? 'warn-t' : ''}">${l.text}</li>`)}</ul>` : h`<p class="small muted">Rien encore : aucune de ces mesures n’a de valeur connue. L’app reste prudente (niveau débutant) tant qu’elle ne sait pas.</p>`}
       <span class="kicker">Utilisé pour tes séances</span>
-      <ul class="clean small">${used.map((u) => h`<li><b>${c.activities[u.id]?.label || u.id}</b> : exercices de niveau ${LEVEL_WORDS[u.level] || 'débutant'} <span class="muted">— ${u.how}</span></li>`)}</ul>
-      <p class="tiny muted">Repères indicatifs, pas un diagnostic médical. En cas de douleur, arrête le test.</p></details>
+      <ul class="clean small">${used.map((u) => h`<li><b>${c.activities[u.id]?.label || u.id}</b> : exercices de niveau ${LEVEL_WORDS[u.level] || 'débutant'} <span class="muted">— ${u.how}</span></li>`)}</ul></details>
+    <p class="tiny muted">Repères indicatifs, pas un diagnostic médical. En cas de douleur, arrête le test.</p>
     ${sugg.length ? h`<section class="card"><h3>🎯 Objectifs précis possibles</h3><p class="tiny muted">Calculés depuis ta dernière valeur : rien n’est ajouté sans ton choix.</p>${sugg.map((g, i) => h`<div class="item"><div class="grow"><b class="small">${g.label}</b><div class="tiny muted">${g.why}</div></div><button class="btn sm" data-act="bilanGoal" data-i="${i}">＋ Ajouter</button></div>`)}</section>` : ''}`;
 }
 ACT.bilanGoal = (el) => {

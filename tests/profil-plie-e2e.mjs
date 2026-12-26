@@ -23,6 +23,8 @@ try {
     await go('#/profile/perfs', '#evolution'); assert.ok(await closed('#evolution')); assert.ok((await page.locator('#main .item').count()) >= 3);
     if (await page.locator('#records-plus').count()) { assert.ok(await closed('#records-plus')); await page.click('#records-plus summary'); assert.ok(await page.locator('#records-plus .item').count() > 0); }
     await page.click('#evolution summary'); assert.ok(await page.locator('#evolution select[data-change=progEx]').isVisible());
+    const autre = await page.locator('#evolution option').last().getAttribute('value'); await page.selectOption('#evolution select', autre); await page.waitForTimeout(300);
+    assert.ok(await page.locator('#evolution select').isVisible(), 'choisir un exercice ne referme pas la courbe'); assert.equal(await page.inputValue('#evolution select'), autre);
   });
   await step('Mes sports : cotations et styles dans un seul bloc replié, avec leurs boutons', async () => {
     await go('#/profile/activities', '#cotations-styles'); assert.ok(await closed('#cotations-styles'));
