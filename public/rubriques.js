@@ -22,12 +22,34 @@ S.band = S.band || {}; S.acc = S.acc || {};
 addEventListener('hashchange', () => { S.band = {}; S.acc = {}; });
 /** items : [{ id, title, desc?, body? }] ; body = texte déjà dessiné ou fonction qui le dessine ; sans body : simple ligne (action). */
 export function rubForm(hub, items, forme = formeOf(hub)) {
-  const alerte = (x) => { try { return isAlertText(String((typeof x.body === 'function' ? x.body() : x.body) || '').replace(/<[^>]*>/g, ' ')); } catch { return false; } }; // un rappel de santé reste toujours visible
-  const list = items.filter((x) => !rubHidden(x.id) || alerte(x)); if (!list.length) return '';
-  // Les rubriques supprimées restent à la vue de l'administrateur, avec un bouton bien visible pour les remettre.
+  const list = rubSeen(hub, items); if (!list.length) return rubAway(items);
+  return h`${rubBody(hub, list, forme)}${rubAway(items)}`;
+}
+const HUBS = {}; // rubriques de chaque page, telles que dessinées la dernière fois (pour la visite guidée)
+const bodyOf = (x) => { try { return String((typeof x.body === 'function' ? x.body() : x.body) || ''); } catch { return ''; } };
+/** Les rubriques à montrer sur une page, quelle que soit sa forme : tout sauf les supprimées (un rappel de santé reste toujours visible). */
+export function rubSeen(hub, items) { HUBS[hub] = items; return items.filter((x) => !rubHidden(x.id) || isAlertText(bodyOf(x).replace(/<[^>]*>/g, ' '))); }
+/** Les rubriques supprimées restent à la vue de l'administrateur pendant la modification, avec un bouton bien visible pour les remettre. */
+export function rubAway(items) {
   const away = S.user?.isAdmin && S.eltMode ? items.filter((x) => gone(x.id)) : [];
-  const back = away.length ? h`<div class="card flat stack" data-rub-away><b>Rubriques supprimées</b><p class="tiny muted">Seuls les administrateurs les voient. Rien n’est effacé.</p>${away.map((x) => h`<button type="button" class="btn" data-act="rubBack" data-id="${x.id}" data-name="${x.title}">↩️ Remettre « ${x.title} »</button>`)}</div>` : '';
-  return h`${rubBody(hub, list, forme)}${back}`;
+  return away.length ? h`<div class="card flat stack" data-rub-away><b>Rubriques supprimées</b><p class="tiny muted">Seuls les administrateurs les voient. Rien n’est effacé.</p>${away.map((x) => h`<button type="button" class="btn" data-act="rubBack" data-id="${x.id}" data-name="${x.title}">↩️ Remettre « ${x.title} »</button>`)}</div>` : '';
+}
+/* ───────── Visite guidée : elle ne montre ni ne promet une rubrique supprimée ───────── */
+const plain = (t) => String(t || '').toLowerCase();
+/** Titres des rubriques encore visibles d'une page (pour la phrase d'accueil de sa visite). */
+export const rubTitles = (hub) => (HUBS[hub] ? rubSeen(hub, HUBS[hub]).map((x) => x.title) : []);
+/** L'étape parle-t-elle d'une rubrique supprimée (son élément est dedans, ou elle la nomme) ? */
+export function rubGoneFor(hub, sel, words) {
+  if (!HUBS[hub]) return false; const seen = new Set(rubSeen(hub, HUBS[hub]));
+  return HUBS[hub].some((x) => !seen.has(x) && (plain(words).includes(plain(x.title)) || inBody(x, sel)));
+}
+function inBody(x, sel) { if (!sel) return false; const t = document.createElement('template'); t.innerHTML = bodyOf(x); try { return !!t.content.querySelector(sel.replace(/^#main\s+/, '')); } catch { return false; } }
+/** L'élément à montrer est dans une rubrique repliée : on l'ouvre. Vrai si quelque chose a changé. */
+export function rubOpenFor(hub, sel) {
+  const forme = formeOf(hub); if (!HUBS[hub] || forme === 'liste' || !sel) return false;
+  const x = rubSeen(hub, HUBS[hub]).find((r) => r.body != null && inBody(r, sel)); if (!x) return false;
+  if (forme === 'deroule') { const s = new Set(S.acc[hub] || []); if (s.has(x.id)) return false; s.add(x.id); S.acc[hub] = [...s]; } else { if (S.band[hub] === x.id) return false; S.band[hub] = x.id; }
+  render(); return true;
 }
 function rubBody(hub, list, forme) {
   const body = (x) => { try { return typeof x.body === 'function' ? x.body() : x.body; } catch (e) { console.error(e); return h`<p class="small warn-t">« ${x.title} » n’a pas pu s’afficher : ${e.message}</p>`; } };

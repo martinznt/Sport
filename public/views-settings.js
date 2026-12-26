@@ -1,5 +1,5 @@
 import { aboutMe } from './aboutme.js';
-import { rubForm, formeOf } from './rubriques.js';
+import { rubForm, formeOf, rubSeen, rubAway } from './rubriques.js';
 import { HELP_LEVELS, helpLevel } from './helplevel.js';
 import { vIntegrations } from './views-integrations.js';
 import { advancedUI } from './views-experience.js';
@@ -80,8 +80,10 @@ const HUB = {
 };
 const HUB_OF = Object.fromEntries(Object.entries(HUB).flatMap(([hub, list]) => list.map(([k]) => [k, hub])));
 const hubRows = (hub) => { const list = (HUB[hub] || []).filter(([k]) => !(S.user.guest && ['sync', 'idea', 'votes', 'appareil'].includes(k)));
-  if (list.length && formeOf(hub) !== 'liste') return rubForm(hub, list.map(([k, ic, t, d, a]) => ({ id: k, ic: icon(k, ic), title: t, desc: d, body: a || !DISPLAY_VIEWS?.[k] ? null : () => DISPLAY_VIEWS[k]() })));
-  return list.length ? h`<div class="setmenu" data-choice-group="${hub}">${list.map(([k, ic, t, d, a]) => h`<button class="setrow" data-act="${a || 'setSub'}" data-id="${k}"><span class="sic" aria-hidden="true">${icon(k, ic)}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">›</span></button>`)}</div>` : ''; };
+  const rubs = list.map(([k, ic, t, d, a]) => ({ id: k, ic: icon(k, ic), title: t, desc: d, act: a, body: a || !DISPLAY_VIEWS?.[k] ? null : () => DISPLAY_VIEWS[k]() }));
+  if (list.length && formeOf(hub) !== 'liste') return rubForm(hub, rubs);
+  const seen = rubSeen(hub, rubs), away = rubAway(rubs); // une rubrique supprimée l'est aussi en « liste de pages »
+  return seen.length ? h`<div class="setmenu" data-choice-group="${hub}">${seen.map((x) => h`<button class="setrow" data-act="${x.act || 'setSub'}" data-id="${x.id}"><span class="sic" aria-hidden="true">${x.ic}</span><span class="grow"><b>${x.title}</b><small>${x.desc}</small></span><span class="chev">›</span></button>`)}</div>${away}` : away; };
 // Les indications de chemin vers ces pages, écrites dans l'app, deviennent des liens (pas les actions).
 registerPaths('Paramètres', 'settings', [...MENU, ...Object.values(HUB).flat()].filter((m) => m.length < 5).map(([id, , label]) => [label, id]));
 /** Partager le site : QR code qui ouvre l'adresse de l'app, comme si on la tapait. */
@@ -568,8 +570,9 @@ function vAdminHub(hub) {
   const all = [...(quick.length ? [['tools', '🧰 Outils', menuList(quick)]] : []), ...secs];
   if (!all.length) return h`<p class="small muted">Aucun outil de cette rubrique pour tes rôles.</p>`;
   if (formeOf(hub) !== 'liste') return h`<p class="small muted pagehelp">${HUB_INTRO[hub]}</p>${rubForm(hub, all.map(([id, title, body]) => ({ id, title, body })))}`;
+  const rubs = all.map(([id, title, body]) => ({ id, title, body })), seen = new Set(rubSeen(hub, rubs).map((x) => x.id)); all.splice(0, all.length, ...all.filter(([id]) => seen.has(id)));
   const toc = all.length > 1 ? h`<nav class="adm-toc" aria-label="Sommaire de la page">${all.map(([id, title]) => h`<button type="button" class="chip" data-act="${TOC_ROUTE.has(id) ? 'setSub' : 'admJump'}" data-id="${id}">${title}</button>`)}</nav>` : '';
-  return h`<p class="small muted pagehelp">${HUB_INTRO[hub]}</p>${toc}${all.map(([id, title, body]) => h`<section class="adm-sec" id="adm-${id}" aria-label="${title.replace(/^\S+\s/, '')}"><div class="adm-sec-h"><h2 class="adm-sec-t">${title}</h2>${toc ? h`<button type="button" class="btn sm ghost" data-act="admTop">↑ Sommaire</button>` : ''}</div>${body}</section>`)}`;
+  return h`<p class="small muted pagehelp">${HUB_INTRO[hub]}</p>${toc}${all.map(([id, title, body]) => h`<section class="adm-sec" id="adm-${id}" aria-label="${title.replace(/^\S+\s/, '')}"><div class="adm-sec-h"><h2 class="adm-sec-t">${title}</h2>${toc ? h`<button type="button" class="btn sm ghost" data-act="admTop">↑ Sommaire</button>` : ''}</div>${body}</section>`)}${rubAway(rubs)}`;
 }
 /** Descend à la section demandée (une fois par adresse : un rechargement des données ne fait pas sauter la page). */
 function jumpTo(id) {

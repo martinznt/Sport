@@ -12,16 +12,27 @@ const titleOf = (n) => { const t = n.querySelector(':scope > h2, :scope > h3, :s
   const d = n.querySelector('h2, h3, h4, b, strong, summary, legend, label'); const raw = (d ? d.textContent : n.textContent) || '';
   return raw.replace(/[0-9]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 40) || 'carte'; };
 export const zoneName = (n) => titleOf(n);
+/** Les noms donnés par la personne (séances, objectifs, notes…) : une carte qui en porte un est À ELLE, jamais une « zone du site ».
+ *  Sinon, supprimer « Séance jambes » ici cacherait aussi la « Séance jambes » d'un autre compte. */
+function ownNames() {
+  const out = new Set(), add = (v) => { const t = String(v || '').replace(/[0-9]+/g, '').replace(/\s+/g, ' ').trim().toLowerCase(); if (t.length > 2) out.add(t.slice(0, 40)); };
+  for (const x of S.seances?.items || []) add(x.name);
+  for (const x of S.history || []) add(x.sessionName);
+  for (const x of S.events || []) add(x.title || x.name);
+  for (const x of S.items?.values?.() || []) if (!x.del && x.d) { add(x.d.name); add(x.d.label); add(x.d.title); add(x.d.text); }
+  return [...out];
+}
 /** Repère les cartes de la page (data-zone = adresse + titre) ; une carte déjà repérée par un bloc ou une rubrique garde son repère. */
 export function markZones(root) {
   if (!root) return;
-  const here = slug(`${S.tab}-${S.sub?.[S.tab] || ''}`).slice(0, 12), seen = new Set();
+  const here = slug(`${S.tab}-${S.sub?.[S.tab] || ''}`).slice(0, 12), seen = new Set(); let own = null;
   // Une carte qui contient un rappel de santé reste visible pour tous, même si une réserve a été enregistrée.
   for (const n of root.querySelectorAll(`${CARD}, [data-block], [data-zone]`)) if (isAlertText(n.textContent)) n.dataset.alerte = ''; else delete n.dataset.alerte;
   for (const n of root.querySelectorAll(CARD)) {
     if (n.closest('#sheet, #dialog, #radial, #eltbar, .acc-body') && !n.closest('main')) continue;
     if (n.dataset.zone) { seen.add(n.dataset.zone); continue; }
     const t = titleOf(n); if (!t) continue;
+    const plain = t.replace(/[0-9]+/g, '').toLowerCase(); if ((own ||= ownNames()).some((x) => plain.includes(x))) continue;
     let id = `${here}-${slug(t)}`.slice(0, 30).replace(/-$/, ''), k = 2; const base = id;
     while (seen.has(id)) id = `${base.slice(0, 27)}-${k++}`;
     seen.add(id); n.dataset.zone = id;

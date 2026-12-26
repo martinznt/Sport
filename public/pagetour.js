@@ -4,6 +4,7 @@
 //    leur description, les boutons d'une carte, le texte d'aide) — lu sur la page elle-même, donc toujours à jour ;
 // 3) enfin les raccourcis du haut et la barre d'onglets du bas.
 // La visite reste sur la page (rien n'est modifié, aucune action n'est lancée).
+import { rubTitles } from './rubriques.js';
 import { h } from './ui.js';
 import { S, ACT } from './state.js';
 import { startTour, tourActive } from './tour.js';
@@ -32,7 +33,7 @@ export const PAGE_INTRO = {
   'profile/equipment': ['📍 Mes lieux', 'Tes salles, ta maison, tes falaises, avec le matériel de chacun : les séances n’utilisent que ce qui est disponible.'],
   'profile/analyse': ['🔎 Mon analyse', 'Tes capacités (forces et points à travailler), les tendances, et pourquoi l’app te conseille ce qu’elle te conseille.'],
   'settings/main': ['Paramètres', 'Choisis une rubrique, ou cherche le réglage par son nom avec la loupe.'],
-  'settings/display': ['🎨 Affichage', 'Six rubriques : clair ou sombre et taille du texte, accessibilité, couleurs et ambiance, aide et unités, pendant la séance, organiser mes écrans. Ça suit ton compte sur tous tes appareils.'],
+  'settings/display': ['🎨 Affichage', 'Tous les réglages de ce que tu vois. Ça suit ton compte sur tous tes appareils.'],
   'settings/notifs': ['🔔 Notifications', 'Rappels d’entraînement, nouvelles mises à jour, réponses : choisis ce que tu reçois et quand.'],
   'library/seance': ['📋 Ta séance', 'Tout sur cette séance : son résumé, ses exercices (à modifier, remplacer, réordonner), ▶ Lancer, et 🔁 Adapter pour faire une version pour cette fois (durée, matériel, douleur, intensité) sans la modifier.'],
   'library/generate': ['🎯 Séance sur mesure', 'L’app compose une séance pour toi : choisis le sport, le temps et ce que tu veux travailler, regarde l’aperçu, puis génère.'],
@@ -96,7 +97,8 @@ const titleOf = (el, k) => {
 export function pageSteps() {
   const tab = S.tab, sub = S.sub[tab] || '', key = `${tab}/${sub}`, main = document.getElementById('main');
   const intro = PAGE_INTRO[key] || [clean(main?.querySelector('h1')?.textContent) || 'Cette page', 'Voici ce que contient cette page, bloc par bloc.'];
-  const steps = [[tab, sub, '', intro[0], `${intro[1]} On regarde chaque partie, une par une.`]];
+  const rubs = tab === 'settings' ? rubTitles(sub) : []; // les rubriques réellement là : une rubrique supprimée n'est jamais annoncée
+  const steps = [[tab, sub, '', intro[0], `${intro[1]}${rubs.length ? ` Ses rubriques : ${rubs.join(', ')}.` : ''} On regarde chaque partie, une par une.`]];
   if (main) {
     const cand = [...main.querySelectorAll('.hero, .steps, .quick, .setmenu, section.card, div.card, details.card, .catcard')]
       .filter((el) => visible(el) && !el.closest('.pagetour') && !el.closest('.tourbar') && !el.parentElement.closest('section.card, div.card, details.card, .setmenu, .quick'));

@@ -25,7 +25,7 @@ export function cleanTarget(v) {
 }
 const PAGE = /^#\/(home|library|progress|profile|settings)\/[\w-]{1,40}$/, BLOC = /^bloc:(home|library|progress|profile)\.[a-z][\w-]{0,30}$/, BTN = /^btn:([a-z][A-Za-z0-9]{1,40})(?::([\w-]{1,40}))?$/;
 /** Boutons dont l'identifiant désigne une page (les autres identifiants changent d'une personne à l'autre : on prend tous les boutons). */
-export const PAGE_ACTS = { tab: '', libSub: 'library', progSub: 'progress', profSub: 'profile', setSub: 'settings' };
+export const PAGE_ACTS = { tab: '', libSub: 'library', progSub: 'progress', profSub: 'profile', setSub: 'settings', dispBand: '' }; // dispBand = titre d'une rubrique : sa clé porte toujours SA rubrique, sinon « Supprimer » ne supprime rien
 /** Jamais réservés : se repérer, se connecter, sortir, gérer son compte et ses données, demander de l'aide, et les outils de l'administrateur. */
 /** Alertes et rappels de santé : jamais cachés ni réservés, quel que soit le réglage (Martin, 25/12 : « je veux jamais que ça cache »).
  *  Les blocs connus sont refusés par le serveur ; pour une carte, dont le serveur ne voit pas le contenu, l'app regarde le texte. */

@@ -3,6 +3,15 @@
 // Précédent / Suivant / Passer ; flèches du clavier et Échap ; s'adapte à la rotation et au défilement.
 import { h } from './ui.js';
 import { S, ACT, go } from './state.js';
+import { rubGoneFor, rubOpenFor, rubHidden } from './rubriques.js';
+import { adds } from './views-adds.js';
+import { selectorOf } from './site-adds.js';
+
+/** Élément supprimé pour cette personne par l'administrateur : la visite ne le montre pas et n'en parle pas. */
+function removed(sub, sel, words) {
+  if (sub && (rubHidden(sub) || rubGoneFor(sub, sel, words))) return true; const css = adds().hide.map(selectorOf).filter(Boolean).join(',');
+  return !!(css && sel && document.querySelector(sel)?.closest(css));
+}
 
 // [onglet, sous-page, sélecteur de l'élément à montrer, titre, texte]
 const STEPS = [
@@ -29,17 +38,21 @@ export function startTour({ onEnd, steps, stay = false } = {}) {
 }
 export const tourActive = () => T.i >= 0;
 function onKey(e) { if (T.i < 0) return; if (e.key === 'ArrowRight') show(T.i + 1); else if (e.key === 'ArrowLeft') show(T.i - 1); else if (e.key === 'Escape') end(); }
-async function show(i) {
-  if (i < 0) return;
+async function show(i, dir = i < T.i ? -1 : 1) {
+  if (i < 0) { if (T.skipped) { T.skipped = false; show(0, 1); } return; }
   if (i >= T.steps.length) return end();
   T.i = i;
-  const [tab, sub, sel] = T.steps[i];
+  const [tab, sub, sel, title, text] = T.steps[i];
   if (tab && (S.tab !== tab || S.sub[tab] !== sub)) go(tab, sub);
+  if (tab) { await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); if (T.i !== i) return; }
+  if (removed(tab === 'settings' ? sub : '', sel, `${title} ${text}`)) { T.skipped = true; return show(i + dir, dir); }
+  T.skipped = false; if (tab === 'settings' && !visibleNow(sel)) rubOpenFor(sub, sel);
   const el = sel ? await waitFor(sel) : (await new Promise((r) => setTimeout(r, 150)), null);
   if (T.i !== i) return; // l'utilisateur a déjà changé d'étape
   if (el) el.scrollIntoView({ block: 'center', behavior: 'instant' });
   draw(el);
 }
+const visibleNow = (sel) => { const el = sel && document.querySelector(sel); return !sel || !!(el && el.getBoundingClientRect().height > 0); };
 function waitFor(sel, ms = 1500) {
   return new Promise((res) => { const t0 = Date.now(); const tick = () => { const el = document.querySelector(sel); if (el && el.getBoundingClientRect().height > 0) return res(el); if (Date.now() - t0 > ms) return res(null); requestAnimationFrame(tick); }; tick(); });
 }
