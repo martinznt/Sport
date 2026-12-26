@@ -5,7 +5,8 @@ import { globalLayout } from './global.js';
 
 const slug = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const CARD = '.card, section.card, .setcard';
-const titleOf = (n) => { const t = n.querySelector(':scope > h2, :scope > h3, :scope > .row > h3, :scope > .row > h2, :scope > b, :scope > summary > span, :scope > summary'); return t ? t.textContent.trim().replace(/\s+/g, ' ') : ''; };
+const titleOf = (n) => { const t = n.querySelector(':scope > h2, :scope > h3, :scope > .row > h3, :scope > .row > h2, :scope > b') || (n.id && n.querySelector(':scope > summary > span')); // une carte à dérouler (avec un nom fixe) se range comme les autres
+  return t ? t.textContent.trim().replace(/\s+/g, ' ') : ''; };
 export const zoneName = (n) => titleOf(n);
 /** Repère les cartes de la page (data-zone = adresse + titre) ; une carte déjà repérée par un bloc ou une rubrique garde son repère. */
 export function markZones(root) {
@@ -48,5 +49,5 @@ export function zoneSwap(node, dir) {
   if (i < 0 || j < 0 || j >= zs.length) return null;
   const ids = zs.map((n) => n.dataset.zone); [ids[i], ids[j]] = [ids[j], ids[i]];
   const old = (globalLayout().pages?.zones || []).map((e) => e.id).filter((x) => !ids.includes(x));
-  return { list: [...old, ...ids].slice(-300).map((id) => ({ id, as: 'big' })) };
+  return { list: [...old, ...ids].slice(-400).map((id) => ({ id, as: 'big' })) };
 }

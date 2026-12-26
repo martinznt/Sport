@@ -30,8 +30,27 @@ try {
     await go('#/profile/activities', '#cotations-styles'); assert.ok(await closed('#cotations-styles'));
     await page.click('#cotations-styles summary'); assert.ok(await page.locator('#cotations-styles [data-act=sysNew]').isVisible()); assert.ok(await page.locator('#cotations-styles [data-act=styleNew]').isVisible());
   });
+  await step('Mémoire : chaque observation est repliée avec son état ; l’ouvrir montre les trois boutons', async () => {
+    await go('#/profile/memory', '#main details.fold'); assert.ok(await closed('#main details.fold')); await page.locator('#main details.fold summary').first().click();
+    assert.equal(await page.locator('#main details.fold[open] [data-act=memorySet]').count() % 3, 0); assert.ok(await page.locator('#main details.fold[open] [data-act=memorySet]').count() >= 3);
+  });
+  await step('Carte des capacités : une ligne par famille, les capacités dans le détail ; muscles repliés', async () => {
+    await go('#/profile/map', 'details.fold-cap'); assert.ok(await closed('details.fold-cap')); assert.ok(await closed('#muscles-30'));
+    await page.locator('details.fold-cap summary').first().click(); assert.ok(await page.locator('details.fold-cap[open] [data-act=capOpen]').count() > 0);
+  });
+  await step('Partage : les réglages du profil public sont dans un bloc replié, le formulaire y est entier', async () => {
+    await go('#/profile/public', '#partage-reglages'); assert.ok(await closed('#partage-reglages')); await page.click('#partage-reglages summary');
+    assert.ok(await page.locator('#partage-reglages form[data-submit=socSave] button[type=submit]').isVisible());
+  });
+  await step('Journal : 20 entrées d’abord, « Afficher la suite » donne le reste', async () => {
+    await go('#/profile/journal', '#main .card.journal, #main [data-act=jMore]'); const n = await page.locator('#main .journal').count(); assert.ok(n <= 20, n + ' entrées');
+    if (await page.locator('[data-act=jMore]').count()) { await page.click('[data-act=jMore]'); assert.ok((await page.locator('#main .journal').count()) > n); }
+  });
+  await step('Tendances : les trois bilans secondaires sont repliés, le diagnostic reste ouvert', async () => {
+    await go('#/profile/analyses', '#an-peu'); assert.ok(await closed('#an-peu, #an-delaisses, #an-atypiques')); await page.click('#an-atypiques summary'); assert.ok((await page.locator('#an-atypiques').innerText()).length > 20);
+  });
   await step('aucune de ces pages ne déborde en largeur', async () => {
-    for (const s of ['bilan', 'perfs', 'activities']) { await go('#/profile/' + s, '#main'); assert.ok((await page.evaluate(() => document.documentElement.scrollWidth)) <= 321, s); }
+    for (const s of ['bilan', 'perfs', 'activities', 'memory', 'map', 'public', 'journal', 'analyses']) { await go('#/profile/' + s, '#main'); assert.ok((await page.evaluate(() => document.documentElement.scrollWidth)) <= 321, s); }
   });
   assert.deepEqual(errors, []); console.log(`\n${count} étapes des pages repliées E2E OK`);
 } finally { await browser.close(); }
