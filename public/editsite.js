@@ -73,18 +73,18 @@ const fromPlan = () => { try { return sessionStorage.getItem(FROM_PLAN) === '1';
 const setFromPlan = (on) => { try { if (on) sessionStorage.setItem(FROM_PLAN, '1'); else sessionStorage.removeItem(FROM_PLAN); } catch { /* ignore */ } };
 /** Réglages d'un nouveau compte : ceux de l'app, puis ceux choisis par un administrateur. */
 export const siteDefaults = () => ({ ...DEFAULT_SETTINGS, ...(globalItems().find((g) => g.kind === 'defaults' && g.id === 'settings' && !g.hidden)?.data?.settings || {}) });
-/** Apparence par défaut dans le site admin ; celle du compte revient en sortant (rien n'est enregistré). */
+/** Site admin (26/12, Martin) : l'administrateur garde l'affichage de son compte (thème, couleurs, police…). Seule la mise en page de base est montrée. */
 export function syncSiteView() {
   const sea = window.__sea, on = adminSite(); if (!sea) return;
-  if (on !== !!sea.force) { sea.force = on ? { ...sea.DEFAULTS } : null; sea.apply(); }
+  if (sea.force) { sea.force = null; sea.apply(); }
   document.body.classList.toggle('siteadmin', on);
 }
 export function adminBar() {
   if (!adminSite()) return '';
-  const onPlan = S.tab === 'settings' && S.sub.settings === 'plan', busy = S.textMode || S.eltMode || S.lay;
+  const onPlan = S.tab === 'settings' && S.sub.settings === 'plan', busy = S.textMode || S.lay;
   return h`<span id="adminbar" role="group" aria-label="Site admin">
     ${fromPlan() && !onPlan ? h`<button class="ab" data-act="sitePlanBack" aria-label="Revenir au Plan du site" title="Revenir au Plan">←</button>` : h`<button class="ab" data-act="siteLeave" aria-label="Quitter le site admin" title="Quitter le site admin">✕</button>`}
-    ${busy ? '' : h`<button class="ab pen" data-act="editMenu" aria-label="Modifier cette page : commentaire, textes, mise en page" title="Modifier cette page">✏️</button>`}</span>`;
+    ${busy ? '' : h`<button class="ab pen${S.eltMode ? ' on' : ''}" data-act="editMenu" aria-pressed="${!!S.eltMode}" aria-label="${S.eltMode ? 'Finir la modification de cette page' : 'Modifier cette page : touche ensuite un élément'}" title="Modifier cette page">✏️</button>`}</span>`;
 }
 ACT.siteEnter = () => { if (!isAdmin()) return; setAdminSite(true); setFromPlan(false); closeSheet(); go('home', 'dash'); render(); toast('Site admin : ✏️ en haut pour modifier la page, ✕ pour quitter.', 4000); };
 ACT.siteLeave = async () => {
@@ -129,7 +129,10 @@ function menu() {
     <button class="btn" data-act="editPlanOpen">🗺️ Voir cette page dans le Plan du site</button>`}
     <button class="btn ghost" data-act="closeSheet">Fermer</button></div>`;
 }
-ACT.editMenu = () => { loadComments(); openSheet(menu()); };
+ACT.editMore = () => { ACT.eltOff?.(); loadComments(); openSheet(menu()); };
+/* 26/12 (Martin) : ✏️ active tout de suite la modification de la page où l'on est (on touche un élément, un cercle d'outils apparaît) ; retoucher ✏️ en sort.
+   Pendant une séance, ✏️ garde son menu (texte et schéma seulement). */
+ACT.editMenu = () => { if (currentPageKey() === 'player') { ACT.editMore(); return; } if (S.eltMode) ACT.eltOff(); else ACT.eltOn(); };
 ACT.textModeHere = () => { closeSheet(); ACT.textModeOn({ dataset: { here: '1' } }); if (!document.getElementById('player')?.classList.contains('open')) render(); }; // séance en cours : elle continue, les touchers réécrivent seulement
 ACT.editLayoutHere = () => { closeSheet(); ACT.layEdit(); };
 

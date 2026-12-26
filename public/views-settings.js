@@ -1,4 +1,5 @@
 import { aboutMe } from './aboutme.js';
+import { rubForm, formeOf } from './rubriques.js';
 import { HELP_LEVELS, helpLevel } from './helplevel.js';
 import { vIntegrations } from './views-integrations.js';
 import { advancedUI } from './views-experience.js';
@@ -78,7 +79,9 @@ const HUB = {
     ['votes', '🗳️', 'Idées à voter', 'Les idées retenues par l’équipe : vote pour celles que tu veux', 'ideasOpen']],
 };
 const HUB_OF = Object.fromEntries(Object.entries(HUB).flatMap(([hub, list]) => list.map(([k]) => [k, hub])));
-const hubRows = (hub) => { const list = (HUB[hub] || []).filter(([k]) => !(S.user.guest && ['sync', 'idea', 'votes', 'appareil'].includes(k))); return list.length ? h`<div class="setmenu" data-choice-group="${hub}">${list.map(([k, ic, t, d, a]) => h`<button class="setrow" data-act="${a || 'setSub'}" data-id="${k}"><span class="sic" aria-hidden="true">${icon(k, ic)}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">›</span></button>`)}</div>` : ''; };
+const hubRows = (hub) => { const list = (HUB[hub] || []).filter(([k]) => !(S.user.guest && ['sync', 'idea', 'votes', 'appareil'].includes(k)));
+  if (list.length && formeOf(hub) !== 'liste') return rubForm(hub, list.map(([k, ic, t, d, a]) => ({ id: k, ic: icon(k, ic), title: t, desc: d, body: a || !DISPLAY_VIEWS?.[k] ? null : () => DISPLAY_VIEWS[k]() })));
+  return list.length ? h`<div class="setmenu" data-choice-group="${hub}">${list.map(([k, ic, t, d, a]) => h`<button class="setrow" data-act="${a || 'setSub'}" data-id="${k}"><span class="sic" aria-hidden="true">${icon(k, ic)}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">›</span></button>`)}</div>` : ''; };
 // Les indications de chemin vers ces pages, écrites dans l'app, deviennent des liens (pas les actions).
 registerPaths('Paramètres', 'settings', [...MENU, ...Object.values(HUB).flat()].filter((m) => m.length < 5).map(([id, , label]) => [label, id]));
 /** Partager le site : QR code qui ouvre l'adresse de l'app, comme si on la tapait. */
@@ -137,7 +140,7 @@ function vMain() {
   return h`<label class="findbox"><span aria-hidden="true">🔍</span><input type="search" data-input="setFind" placeholder="Ex. texte, rappel, mot de passe…" aria-label="Rechercher un paramètre" autocomplete="off"></label>
     <div id="setfindres" aria-live="polite"></div>
     <div class="setmain">${guestCard}${S.user?.isAdmin && !S.user.guest ? h`<div class="card acc-b stack" data-site-admin><h3>🛠️ Site admin</h3>
-      <p class="small">${adminSite() ? 'Tu es dans le site admin : tu vois le site avec les réglages par défaut.' : 'Voir le site avec les réglages par défaut, comme un nouveau compte, et tout modifier avec ✏️ en haut de chaque page. Tes réglages à toi ne changent pas.'}</p>
+      <p class="small">${adminSite() ? 'Tu es dans le site admin : ✏️ en haut modifie la page où tu es. Ton affichage à toi (thème, couleurs, texte) reste le tien.' : 'Modifier le site : ✏️ en haut de chaque page, touche un élément, choisis ce que tu veux. Ton affichage à toi (thème, couleurs, texte) reste le tien.'}</p>
       ${adminSite() ? h`<button class="btn" data-act="siteLeave">✕ Quitter le site admin</button>` : h`<button class="btn pri" data-act="siteEnter">✏️ Entrer dans le site admin</button>`}
       <button class="btn" data-act="setSub" data-id="plan">🗺️ Plan du site</button></div>` : ''}${rows(entries)}${isInstalled() ? '' : installCard({ force: true })}
     <p class="tiny muted">Séances entraînement · version ${APP_VERSION}. Les séances et analyses suivent des principes d’entraînement publiés (sources citées) ; elles ne remplacent pas un avis médical.</p></div>`;
@@ -178,18 +181,12 @@ function vUpdates() {
 }
 /* ═════════ Affichage et mise en page ═════════ */
 let DISPLAY_VIEWS = null;
-/** Un bandeau à faire défiler : les rubriques d'Affichage se touchent d'un doigt, le réglage s'ouvre juste dessous (25/12, demande de Martin : pas de petites pages). */
-const BANDE = () => HUB.display || [];
-function vDisplay() {
-  const list = BANDE(), cur = list.some(([k]) => k === S.dispBand) ? S.dispBand : list[0]?.[0], one = list.find(([k]) => k === cur), body = cur && DISPLAY_VIEWS?.[cur];
-  if (!body) return h`<p class="small muted pagehelp">Choisis ce que tu veux régler.</p>${hubRows('display')}`;
-  return h`<p class="small muted pagehelp">Fais défiler le bandeau, touche une rubrique : le réglage s’ouvre juste dessous.</p>
-    <div class="band" data-scroll-x data-choice-group="display-band" role="tablist" aria-label="Rubriques d’affichage" data-display-band>${list.map(([k, ic, t]) => h`<button type="button" role="tab" class="chip band-chip${k === cur ? ' on' : ''}" aria-selected="${k === cur}" data-act="dispBand" data-id="${k}"><span aria-hidden="true">${icon(k, ic)}</span> <b>${t}</b></button>`)}</div>
-    <p class="small muted">${one[3]}</p><div data-display-band-body="${cur}">${body()}</div>`;
-}
-ACT.dispBand = (el) => { S.dispBand = el.dataset.id; render(); };
+/** La page à rubriques affichée (pour le cercle d'outils) : « display », « data », « aPeople »… sinon vide. */
+export const formeHub = () => { const sub = S.tab === 'settings' ? S.sub.settings : ''; return sub && (HUB[sub] || ['aPeople', 'aInbox', 'aEdit', 'aAI', 'aTech'].includes(sub)) ? sub : ''; };
+/** Affichage : une page, chaque rubrique en bandeau qui se déroule (forme de départ) ; l'administrateur peut la changer depuis le cercle. */
+function vDisplay() { return h`<p class="small muted pagehelp">${formeOf('display') === 'deroule' ? 'Touche une rubrique : elle se déroule juste dessous.' : formeOf('display') === 'bandeau' ? 'Fais défiler le bandeau, touche une rubrique : le réglage s’ouvre juste dessous.' : 'Choisis ce que tu veux régler.'}</p>${hubRows('display')}`; }
 /** Dans le site admin, l'écran garde l'affichage par défaut : dire que ces réglages sont ceux du compte. */
-const ownLookNote = () => (adminSite() ? h`<p class="card small" data-own-look>Tu es dans le site admin : l’écran garde l’affichage par défaut. Ce que tu choisis ici est ton réglage à toi, visible quand tu quittes avec ✕.</p>` : '');
+const ownLookNote = () => ''; // 26/12 : dans le site admin, l'affichage reste celui du compte, plus rien à expliquer
 /** Clair ou sombre et taille du texte. */
 function vDTheme() {
   const { a, segA } = prefs();
@@ -570,6 +567,7 @@ function vAdminHub(hub) {
   const secs = HUB_SECTIONS[hub]().map(([id, title, view]) => { let body = ''; try { body = view(); } catch (e) { console.error(e); body = h`<p class="small warn-t">« ${title} » n’a pas pu s’afficher : ${e.message}</p>`; } return [id, title, body]; }).filter(([, , body]) => body);
   const all = [...(quick.length ? [['tools', '🧰 Outils', menuList(quick)]] : []), ...secs];
   if (!all.length) return h`<p class="small muted">Aucun outil de cette rubrique pour tes rôles.</p>`;
+  if (formeOf(hub) !== 'liste') return h`<p class="small muted pagehelp">${HUB_INTRO[hub]}</p>${rubForm(hub, all.map(([id, title, body]) => ({ id, title, body })))}`;
   const toc = all.length > 1 ? h`<nav class="adm-toc" aria-label="Sommaire de la page">${all.map(([id, title]) => h`<button type="button" class="chip" data-act="${TOC_ROUTE.has(id) ? 'setSub' : 'admJump'}" data-id="${id}">${title}</button>`)}</nav>` : '';
   return h`<p class="small muted pagehelp">${HUB_INTRO[hub]}</p>${toc}${all.map(([id, title, body]) => h`<section class="adm-sec" id="adm-${id}" aria-label="${title.replace(/^\S+\s/, '')}"><div class="adm-sec-h"><h2 class="adm-sec-t">${title}</h2>${toc ? h`<button type="button" class="btn sm ghost" data-act="admTop">↑ Sommaire</button>` : ''}</div>${body}</section>`)}`;
 }

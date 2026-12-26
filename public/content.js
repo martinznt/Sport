@@ -7,6 +7,7 @@ import { S, ACT, SUBMIT, INPUT, CHG, api, ls, render, itemsOf, putItem, delItem,
 import { uid, normalizeEx } from './shared.js';
 import { setAccess } from './access.js';
 import { setAdds } from './views-adds.js';
+import { isAlertText } from './site-adds.js';
 import { parseFormats, PART_TYPES } from './format.js';
 import { applyLayers, isBuiltin, textOverrides, announcements, globalTabs } from './global.js';
 import { setOverrides, originalText } from './i18n.js';
@@ -33,12 +34,15 @@ export function syncContent() {
   applyLayers(GL.items, m);
   setOverrides(textOverrides());
 }
-export async function loadGlobal({ renderChange = true } = {}) {
+let derniereLecture = Promise.resolve();
+/** Relit le contenu commun. Doublée par une lecture plus récente, elle attend celle-ci : après « await », ce qui est affiché est toujours à jour. */
+export function loadGlobal(opts) { const avant = globalRequest, r = readGlobal(opts); if (globalRequest === avant + 1) derniereLecture = r; return r; }
+async function readGlobal({ renderChange = true } = {}) {
   const request = ++globalRequest;
   try {
     const r = await api('GET', '/api/global', undefined, { guestOk: true, quiet401: true, timeout: 8000 });
     // Une réponse de publication retardée ne doit pas réappliquer le contenu après un retour arrière.
-    if (request !== globalRequest) return;
+    if (request !== globalRequest) return await derniereLecture;
     // 24/12 : fonctions fermées pour qui demande (compte connecté ou visiteur) ; le site se met à jour sans se reconnecter.
     const changed = r.blocks && (r.viewer ? r.viewer === S.user?.id : !S.user || S.user.guest) && [setAccess(r.viewer || 'guest', r.blocks), setAdds(r.viewer || 'guest', r.adds)].some(Boolean);
     if (r.ver !== GL.ver || r.items.length !== GL.items.length) { GL = { ver: r.ver, items: r.items }; ls.set('sea:global', GL); sig = ''; if (renderChange) render(); else syncContent(); }
@@ -392,11 +396,13 @@ function textNodeIn(el) {
   return w.nextNode();
 }
 function textBar(on) {
-  document.getElementById('textbar')?.remove(); document.body.classList.toggle('textedit', on);
+  document.getElementById('textbar')?.remove(); document.body.classList.toggle('textedit', on); if (!on) document.body.style.removeProperty('--tbh');
   if (!on) return;
   const b = document.createElement('div'); b.id = 'textbar';
   b.innerHTML = h`<span>✏️ <b>Mode textes</b> : touche un texte pour le réécrire pour tout le monde.</span><button class="btn sm pri" data-act="textModeOff">Terminer</button>`.s;
   document.body.appendChild(b);
+  /* Grand texte : le bandeau est plus haut ; la page descend d'autant (26/12). */
+  const fit = () => document.body.style.setProperty('--tbh', `${Math.ceil(b.getBoundingClientRect().bottom) + 12}px`); fit(); requestAnimationFrame(fit);
 }
 ACT.textModeOn = (el) => { if (!isAdmin()) return; S.textMode = true; closeSheet(); if (!el?.dataset?.here) go('home', 'dash'); textBar(true); toast('Touche un texte, n’importe où dans l’app'); };
 ACT.textModeOff = () => { S.textMode = false; textBar(false); if (document.getElementById('adminbar')) render(); toast('Mode textes terminé'); };
@@ -406,6 +412,12 @@ document.addEventListener('click', (e) => {
   e.preventDefault(); e.stopPropagation(); openTextEdit(node);
 }, true);
 /** Réécrire un texte de l'app pour tout le monde (mode textes, ou depuis l'endroit joint à une idée). */
+/** Depuis le cercle d'outils : réécrire le texte touché, puis revenir au cercle (back). */
+export function openTextAt(target, back) {
+  const node = textNodeIn(target.closest('button, a, label, h1, h2, h3, p, b, span, small, li, summary, div') || target) || textNodeIn(target);
+  if (!node) { toast('Pas de texte à cet endroit.', 3500); return false; }
+  S.textBack = back || null; openTextEdit(node); return true;
+}
 function openTextEdit(node) {
   const from = originalText(node), now = node.nodeValue.trim(), g = globalOf('text', textId(from));
   S.textDraft = { from };
@@ -413,13 +425,15 @@ function openTextEdit(node) {
     <p class="tiny muted">Texte d’origine : « ${from} »</p>
     <label>Nouveau texte (pour tout le monde)<textarea name="to" rows="3" maxlength="300" required>${now}</textarea></label>
     <p class="tiny muted">Il remplace ce texte partout où il apparaît exactement pareil.</p>
-    <div class="grid2"><button class="btn pri">Enregistrer pour tout le monde</button>${g ? h`<button type="button" class="btn" data-act="textReset">↺ Remettre l’original</button>` : h`<button type="button" class="btn" data-act="closeSheet">Annuler</button>`}</div></form>`);
+    <div class="grid2"><button class="btn pri">Enregistrer pour tout le monde</button>${g ? h`<button type="button" class="btn" data-act="textReset">↺ Remettre l’original</button>` : h`<button type="button" class="btn" data-act="textCancel">Annuler</button>`}</div></form>`);
 }
 SUBMIT.textSave = async (f) => {
   const from = S.textDraft?.from, to = String(new FormData(f).get('to') || '').trim(); if (!from || !to) return;
-  try { if (to === from) await resetGlobal('text', textId(from)); else await putGlobal('text', textId(from), { data: { from, to } }); closeSheet(); toast('Texte modifié pour tout le monde'); }
+  if (isAlertText(from) && !isAlertText(to)) { toast('C’est un rappel de santé : tu peux le reformuler, mais le rappel doit rester dans la phrase.', 5500, 'bad'); return; }
+  try { if (to === from) await resetGlobal('text', textId(from)); else await putGlobal('text', textId(from), { data: { from, to } }); closeSheet(); toast('Texte modifié pour tout le monde'); const b = S.textBack; S.textBack = null; b?.(); }
   catch (e) { toast(e.message, 4500, 'bad'); }
 };
+ACT.textCancel = () => { closeSheet(); const b = S.textBack; S.textBack = null; b?.(); };
 ACT.textReset = async () => { const from = S.textDraft?.from; if (!from) return; try { await resetGlobal('text', textId(from)); closeSheet(); toast('Texte d’origine remis'); } catch (e) { toast(e.message, 4500, 'bad'); } };
 
 /* ───────── Annonces et notes de mise à jour ───────── */

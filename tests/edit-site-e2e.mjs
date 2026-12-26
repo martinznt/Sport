@@ -21,6 +21,7 @@ try {
   await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: srv.base }).catch(() => {});
   page.on('pageerror', (e) => errors.push(e.message));
   await login(page, 'ChefEdit');
+  const openMenu = async () => { await fab().click(); if (await page.locator('#player.open').count() === 0) await page.click('#eltbar [data-act=editMore]'); }; // hors séance, ✏️ active la modification : « ⋯ » ouvre le menu complet
   const fab = () => page.locator('#player.open .ptools [data-act=editMenu], body:not(:has(#player.open)) #adminbar [data-act=editMenu]'); // barre du haut, ou outils du haut pendant la séance
   const enter = async () => { await page.evaluate(() => { location.hash = '#/settings/main'; }); await page.click('[data-act=siteEnter]'); await page.waitForSelector('#adminbar'); };
   await step('hors du site admin : aucun crayon ; « Entrer dans le site admin » l’affiche', async () => {
@@ -34,7 +35,7 @@ try {
     }
   });
   await step('menu : commentaire, mes commentaires, textes, mise en page (page qui le permet), plan', async () => {
-    await page.evaluate(() => { location.hash = '#/home/dash'; }); await fab().click(); await page.waitForSelector('[data-edit-menu]');
+    await page.evaluate(() => { location.hash = '#/home/dash'; }); await openMenu(); await page.waitForSelector('[data-edit-menu]');
     const t = await page.locator('[data-edit-menu]').innerText();
     for (const x of ['Ajouter un commentaire', 'Mes commentaires', 'Modifier les textes', 'mise en page', 'Plan du site']) assert.match(t, new RegExp(x));
   });
@@ -45,7 +46,7 @@ try {
     await page.waitForFunction(() => !document.querySelector('#sheet.open'));
     const mine = (await admin.get('/api/admin/comments')).data.comments.list; // même compte que le navigateur
     assert.equal(mine.length, 1); assert.equal(mine[0].page, '#/home/dash'); assert.equal(mine[0].tag, 'derange'); assert.match(mine[0].note, /trop petit/);
-    await fab().click(); await page.click('[data-act=editCommentsOpen]'); await page.waitForSelector('[data-edit-comments] [data-comment]');
+    await openMenu(); await page.click('[data-act=editCommentsOpen]'); await page.waitForSelector('[data-edit-comments] [data-comment]');
     assert.match(await page.locator('[data-edit-comments]').innerText(), /Me dérange · Ouvert/);
     await page.click('[data-act=editCommentsCopy]');
     const txt = await page.evaluate(() => navigator.clipboard.readText()).catch(() => '');
@@ -60,11 +61,11 @@ try {
   await step('la fiche d’une séance et la séance en cours ont aussi le bouton, et le commentaire s’y range', async () => {
     const id = await page.evaluate(async () => { const { saveSeance } = await import('/state.js'); const { normalizeSession } = await import('/shared.js'); const s = saveSeance(normalizeSession({ id: 'sx-edit-1', name: 'Séance test', emoji: '🏋️', exercises: [{ name: 'Squat', mode: 'reps', sets: 3, repsMin: 8, repsMax: 8 }] })); return s.id; });
     await page.evaluate((x) => { location.hash = `#/library/seance/${x}`; }, id); await page.waitForSelector('#adminbar [data-act=editMenu]');
-    await fab().click(); await page.waitForSelector('[data-edit-menu]');
+    await openMenu(); await page.waitForSelector('[data-edit-menu]');
     assert.match(await page.locator('[data-edit-menu]').innerText(), /Une séance \(fiche\)/); assert.doesNotMatch(await page.locator('[data-edit-menu]').innerText(), /mise en page/);
     await page.click('[data-act=closeSheet] >> nth=-1'); await page.waitForFunction(() => !document.querySelector('#sheet.open'));
     await page.click('#main [data-act=play]'); await page.waitForSelector('#player.open'); await page.waitForSelector('#player .ptools [data-act=editMenu]');
-    await fab().click(); await page.waitForSelector('[data-edit-menu]'); assert.match(await page.locator('[data-edit-menu]').innerText(), /Séance en cours/);
+    await openMenu(); await page.waitForSelector('[data-edit-menu]'); assert.match(await page.locator('[data-edit-menu]').innerText(), /Séance en cours/);
     await page.click('[data-act=editCommentNew]'); await page.fill('textarea[name=note]', 'Mettre le minuteur plus gros'); await page.click('form[data-submit=editCommentSave] .btn.pri');
     await page.waitForFunction(() => !document.querySelector('#sheet.open'));
     const mine = (await admin.get('/api/admin/comments')).data.comments.list;
@@ -72,7 +73,7 @@ try {
   });
   await step('le Plan du site montre le commentaire sur la fiche « Séance en cours »', async () => {
     // Le Plan s'ouvrirait derrière l'écran de séance : le menu ne le propose donc pas ici, et la séance n'est pas perdue.
-    await fab().click(); await page.waitForSelector('[data-edit-menu]'); assert.equal(await page.locator('[data-edit-menu] [data-act=editPlanOpen]').count(), 0);
+    await openMenu(); await page.waitForSelector('[data-edit-menu]'); assert.equal(await page.locator('[data-edit-menu] [data-act=editPlanOpen]').count(), 0);
     await page.click('[data-act=closeSheet] >> nth=-1'); assert.equal(await page.locator('#player.open').count(), 1, 'la séance en cours n’est pas perdue');
     await page.evaluate(async () => { const { S } = await import('/state.js'); document.getElementById('player').classList.remove('open'); S.player = null; document.body.classList.remove('noscroll'); location.hash = '#/settings/plan'; });
     await page.waitForSelector('[data-plan-list]'); await page.evaluate(() => [...document.querySelectorAll('.plan-row')].find((b) => /Séance en cours/.test(b.textContent)).click());
@@ -80,13 +81,13 @@ try {
   });
   await step('« Modifier les textes de cette page » reste sur la page (pas de retour à l’accueil)', async () => {
     await page.evaluate(async () => { const { S } = await import('/state.js'); document.getElementById('player').classList.remove('open'); S.player = null; document.body.classList.remove('noscroll'); location.hash = '#/profile/training'; });
-    await page.waitForSelector('#adminbar [data-act=editMenu]'); await fab().click(); await page.click('[data-act=textModeHere]');
+    await page.waitForSelector('#adminbar [data-act=editMenu]'); await openMenu(); await page.click('[data-act=textModeHere]');
     await page.waitForSelector('#textbar'); assert.match(await page.evaluate(() => location.hash), /#\/profile\/training/);
     await page.click('[data-act=textModeOff]'); await page.waitForSelector('#adminbar [data-act=editMenu]');
   });
   await step('hors connexion : le commentaire reste sur l’appareil, puis part au retour du réseau', async () => {
     await page.evaluate(() => { location.hash = '#/home/dash'; });
-    await page.waitForSelector('#adminbar [data-act=editMenu]'); await fab().click(); await page.click('[data-act=editCommentNew]'); await page.waitForSelector('form[data-submit=editCommentSave]');
+    await page.waitForSelector('#adminbar [data-act=editMenu]'); await openMenu(); await page.click('[data-act=editCommentNew]'); await page.waitForSelector('form[data-submit=editCommentSave]');
     await ctx.setOffline(true);
     await page.fill('textarea[name=note]', 'Écrit sans réseau'); await page.click('form[data-submit=editCommentSave] .btn.pri');
     await page.waitForFunction(() => !document.querySelector('#sheet.open'));

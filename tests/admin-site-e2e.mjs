@@ -36,9 +36,9 @@ try {
   // Le rechargement complète les réglages (valeurs vides) : la photo « avant » est prise après, pour comparer ce qui est comparable.
   await page.waitForTimeout(1500); await page.reload(); await page.waitForSelector('header.top'); await page.waitForFunction(() => document.documentElement.dataset.size === 'xl');
   const before = await mine();
-  await step('Paramètres › « Entrer dans le site admin » : apparence, aide et mise en page par défaut, barre en haut', async () => {
+  await step('Paramètres › « Entrer dans le site admin » : ton affichage reste le tien, mise en page de base, barre en haut', async () => {
     await hash('#/settings/main'); await page.click('[data-site-admin] [data-act=siteEnter]'); await page.waitForSelector('#adminbar');
-    const d = await root(); assert.equal(d.size, 'm'); assert.equal(d.tint, 'noir'); assert.equal(d.help, 'full');
+    const d = await root(); assert.equal(d.size, 'xl', 'ton affichage à toi reste'); assert.equal(d.tint, 'marron', 'ta teinte reste'); assert.equal(d.help, 'none', 'ton niveau d’aide reste');
     assert.notEqual(await page.evaluate(async () => (await import('/layout.js')).layout('home').find((e) => e.id === 'gen').as), 'off');
     const b = await page.locator('#adminbar .ab').first().boundingBox(); assert.ok(b.y < 60, `barre en haut (${b.y})`);
     assert.ok(await page.evaluate(() => { const t = document.querySelector('.topicons'); return t.scrollWidth <= t.clientWidth + 1; }), 'les icônes habituelles ne sont pas coupées');
@@ -47,7 +47,7 @@ try {
     if (process.env.SHOT) { await page.waitForTimeout(4500); await page.screenshot({ path: `${process.env.SHOT}/1-accueil.png` }); }
   });
   await step('la barre reste en haut sur chaque page (même en bas de page), sans déborder, et après un rechargement', async () => {
-    await page.reload(); await page.waitForSelector('#adminbar'); assert.equal((await root()).size, 'm');
+    await page.reload(); await page.waitForSelector('#adminbar'); assert.equal((await root()).size, 'xl');
     for (const h of ['#/profile/training', '#/library/home', '#/library/exercises', '#/profile/home', '#/settings/display', '#/home/cal']) {
       await hash(h); await page.waitForTimeout(250); await page.evaluate(() => scrollTo(0, 9999)); await page.waitForTimeout(100);
       const b = await page.locator('#adminbar [data-act=editMenu]').boundingBox(); assert.ok(b && b.y >= 0 && b.y < 130 && b.x + b.width <= 360 && b.height >= 44, `${h} ${JSON.stringify(b)}`);
@@ -67,7 +67,7 @@ try {
     await page.click('.plan-panel [data-act=planEnter]'); await page.waitForSelector('[data-act=sitePlanBack]'); await page.click('[data-act=sitePlanBack]'); await page.waitForSelector('[data-plan-list]');
   });
   await step('mise en page depuis ✏️ : enregistrée pour tout le monde, celle de l’administrateur ne change pas', async () => {
-    await hash('#/home/dash'); await page.click('#adminbar [data-act=editMenu]'); await page.waitForSelector('[data-edit-menu]');
+    await hash('#/home/dash'); await page.click('#adminbar [data-act=editMenu]'); await page.click('#eltbar [data-act=editMore]'); await page.waitForSelector('[data-edit-menu]');
     if (process.env.SHOT) { await page.waitForTimeout(400); await page.screenshot({ path: `${process.env.SHOT}/4-menu.png` }); }
     await page.click('[data-act=editLayoutHere]'); await page.waitForSelector('[data-act=laySave]');
     await page.evaluate(async () => { const { S, render } = await import('/state.js'); S.lay.list.find((e) => e.id === 'timer').as = 'off'; render(); });
@@ -76,7 +76,7 @@ try {
     assert.match(JSON.stringify(g), /"off":\{"home":\[[^\]]*"timer"/, 'un membre reçoit le changement');
   });
   await step('changer de page pendant l’enregistrement : on reste sur la nouvelle page', async () => {
-    await page.waitForFunction(() => !document.querySelector('[data-act=laySave]')); await page.click('#adminbar [data-act=editMenu]'); await page.click('[data-act=editLayoutHere]'); await page.waitForSelector('[data-act=laySave]');
+    await page.waitForFunction(() => !document.querySelector('[data-act=laySave]')); await page.click('#adminbar [data-act=editMenu]'); await page.click('#eltbar [data-act=editMore]'); await page.click('[data-act=editLayoutHere]'); await page.waitForSelector('[data-act=laySave]');
     // La page change à l'instant précis où la réponse du serveur arrive.
     await page.evaluate(() => { const f = window.fetch; let put = false; window.fetch = async (u, o) => { const r = await f(u, o); if (o?.method === 'PUT' && /admin.global/.test(u)) put = true; else if (put && /api.global/.test(u)) { put = false; window.fetch = f; for (const k of ['json', 'text']) { const g = r[k].bind(r); r[k] = async () => { const v = await g(); location.hash = '#/profile/training'; window.__moved = true; return v; }; } } return r; }; });
     await page.click('[data-act=laySave]'); await page.click('[data-dlg="1"]'); await page.waitForFunction(() => window.__moved); await page.waitForTimeout(500);

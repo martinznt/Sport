@@ -40,7 +40,7 @@ try {
   const rows = (sel) => page.locator(sel).evaluateAll((bs) => bs.map((b) => [b.dataset.id, b.querySelector('b').textContent.trim()]));
 
   await step('Affichage : 6 rubriques, dans l’ordre du plan, et rien d’autre à toucher', async () => {
-    await goTo('#/settings/display', '#main [data-display-band] [data-act=dispBand][data-id=dTheme]');
+    await page.evaluate(async () => { const g = (await import('/global.js')).globalItems(); let l = g.find((x) => x.kind === 'layout' && x.id === 'default'); if (!l) { l = { kind: 'layout', id: 'default', data: { pages: {}, off: {} } }; g.push(l); } l.data = { ...l.data, pages: { ...(l.data.pages || {}), formes: [{ id: 'display', as: 'big' }] } }; }); await goTo('#/settings/display', '#main [data-display-band] [data-act=dispBand][data-id=dTheme]');
     assert.deepEqual(await page.locator('#main [data-display-band] [data-act=dispBand]').evaluateAll((bs) => bs.map((b) => [b.dataset.id, b.querySelector('b').textContent.trim()])), DISPLAY, 'bandeau : les 7 rubriques dans l’ordre');
     assert.ok(await page.locator('#main [data-display-band-body=dTheme] [data-act=a11ySize]').count() >= 1, 'le réglage s’ouvre sous le bandeau');
   });

@@ -74,7 +74,7 @@ button.item,.item.pick{appearance:none;background:transparent;border:0;border-to
 .meter{height:8px;background:var(--card2);border-radius:99px;overflow:hidden}.meter i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .4s}
 .stat{background:var(--card2);border-radius:12px;padding:10px;display:grid;text-align:center}.stat b{font-size:1.3rem}.stat span{font-size:.75rem;color:var(--muted)}
 .bars{display:flex;align-items:flex-end;gap:4px;height:86px}.bars div{flex:1;background:color-mix(in srgb,var(--accent) 70%,transparent);border-radius:5px 5px 2px 2px;min-height:3px;position:relative}.bars span{position:absolute;top:-16px;left:0;right:0;text-align:center;font-size:.65rem;color:var(--muted)}
-.chart{width:100%}.tbl{width:100%;border-collapse:collapse;font-size:.86rem}.tbl th,.tbl td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}.tbl th:first-child,.tbl td:first-child{text-align:left}.tbl th{color:var(--muted);font-weight:600}
+.chart{display:block;width:100%;max-width:100%;overflow:hidden}.tbl{width:100%;border-collapse:collapse;font-size:.86rem}.tbl th,.tbl td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}.tbl th:first-child,.tbl td:first-child{text-align:left}.tbl th{color:var(--muted);font-weight:600}
 .how{background:var(--card2);border-radius:10px;padding:8px 10px;font-size:.88rem}.how summary{cursor:pointer;font-weight:600}.how.mini{background:transparent;padding:2px 0}.how.mini summary{font-size:.74rem;color:var(--muted);font-weight:500}.how-sec{margin-top:6px}
 details>summary{cursor:pointer}
 /* 8.47.0 (C-33 à C-35) : tout résumé dépliable fait au moins 24 px de haut (WCAG 2.2, 2.5.8 « taille de la cible »). */
@@ -936,7 +936,7 @@ body.siteadmin header.top{border-bottom:2px solid var(--accent)}
 body.siteadmin header.top #adminbar{display:contents}body.siteadmin header.top #adminbar .ab{margin-right:0}
 body.siteadmin header.top #adminbar .ab.pen{order:1;margin-right:2px}body.siteadmin header.top .topicons,body.siteadmin header.top .syncbadge,body.siteadmin header.top .acctnav{order:2}
 /* Mode textes : la page descend sous le bandeau, qui ne cache donc aucun texte. */
-body.textedit #main{padding-top:92px}body.textedit:has(#player.open) #textbar{top:calc(8px + env(safe-area-inset-top))}body.textedit #player.open{padding-top:calc(92px + env(safe-area-inset-top))}
+body.textedit #main{padding-top:max(92px,var(--tbh,0px))}body.textedit:has(#player.open) #textbar{top:calc(8px + env(safe-area-inset-top))}body.textedit #player.open{padding-top:max(calc(92px + env(safe-area-inset-top)),var(--tbh,0px))}
 .plan-line{display:flex;gap:6px;align-items:stretch}.plan-line .plan-row{flex:1;min-width:0}.plan-enter{flex:none;min-width:44px}
 
 /* 24/12 : « Qui a accès à quoi » (même page que le Livre de recettes). */
@@ -1045,3 +1045,13 @@ html[data-ecriture] .ecrit{font-family:"Mon écriture",system-ui,sans-serif;font
 
 /* Affichage : un bandeau de rubriques à faire défiler (25/12) */
 .band{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 10px;margin:0 -2px;-webkit-overflow-scrolling:touch}.band-chip{flex:none;scroll-snap-align:start;white-space:nowrap;min-height:44px;padding:8px 14px}.band-chip.on{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent)}
+
+/* Cercle d'outils autour de l'élément touché (26/12) */
+#radial{position:fixed;z-index:30;width:2px;height:2px}#radial .radial-b,#radial .radial-x{position:absolute;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;border:2px solid var(--accent);background:var(--card,#fff);color:var(--text,#111);font-size:1.25rem;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.28);padding:0}#radial .radial-x{left:0;top:0;width:36px;height:36px;font-size:1rem}#radial .radial-name{position:absolute;transform:translate(-50%,-50%);max-width:120px;text-align:center;font-size:.72rem;line-height:1.1;pointer-events:none;color:var(--muted,#555)}
+#radial .radial-b{font-weight:800}
+.ab.pen.on{outline:3px solid var(--accent);outline-offset:1px}
+.radial-on{outline:4px solid var(--accent)!important;outline-offset:2px;border-radius:10px;background-color:color-mix(in srgb,var(--accent) 14%,transparent)}
+#radial .radial-x{left:0;top:0}
+/* Pages à rubriques : tout sur une page, chaque rubrique est un bandeau qui se déroule sur place (26/12) */
+.acc{display:grid;gap:8px}.acc-item{border:1px solid var(--line,#d8cfc0);border-radius:14px;background:var(--card,#fff);overflow:hidden}.acc-item>.acc-head{width:100%;border:0;border-radius:0;background:transparent;min-height:56px}
+.acc-item.open>.acc-head{border-bottom:1px solid var(--line,#d8cfc0);font-weight:700}.acc-body{padding:10px 12px}.acc-item>[data-block],.acc-item>.card{margin:0}

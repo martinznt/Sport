@@ -402,6 +402,14 @@ export const NEWS = [
   { v:'8.77.1', pour: 'admin', date:'2026-12-25', title:'Un ancien lien ouvre toujours la bonne page', why:'Les pages d’administration ne relisent plus les mêmes données à chaque dessin. Un ancien lien de Progrès, par exemple Records, pouvait ouvrir « Mon entraînement » si la page se redessinait au même moment.', steps:[
     ['profile','perfs','','🔗 Anciens liens réparés','Un ancien lien vers Records mène toujours ici.'],
   ] },
+  { v:'8.78.0', pour: 'admin', date:'2026-12-26', title:'Touche ✏️, puis un élément : tes outils sont autour', why:'Plus de menu à choisir avant. Dans le site admin, ton affichage (thème, couleurs, texte) reste le tien. Retouche ✏️ pour finir.', steps:[
+    ['settings','display','#main h1','✏️ Modifier la page où tu es','Dans le site admin, touche ✏️ en haut, puis un élément. Le cercle sert à choisir qui y a accès, supprimer (tu pourras le remettre), monter, descendre ou changer le texte. Dans Affichage et dans les autres pages à rubriques, il choisit pour tous : tout sur une page à dérouler, bandeau ou liste. Une rubrique supprimée se remet depuis la page. Sur toutes les pages, tu peux aussi déplacer ou supprimer une carte.'],
+  ] },
+  { v:'8.79.0', pour: 'tous', date:'2026-12-26', title:'Des pages plus courtes, et tes séances sur papier', why:'Le plus important d’abord : le détail s’ouvre d’un toucher. Rien n’a été enlevé.', steps:[
+    ['profile','bilan','#main h1','📖 Tout s’ouvre à la demande','Bilan, records, cotations, mémoire, carte des capacités et partage sont repliés. Le journal montre 20 entrées, puis la suite.'],
+    ['library','home','#main h1','🖨️ Imprimer ou dicter','Ouvre une séance à toi : tu peux l’imprimer pour l’emporter. Dans tes notes, un micro écrit ce que tu dis, si ton téléphone le permet.'],
+    ['profile','climbing','#plus-escalade','🪢 Contrôle à deux','À activer si tu veux. Avant une voie en corde, un seul bouton : « J’ai vérifié ».'],
+  ] },
 ];
 
 // Ordre croissant des versions : « la plus récente » et « la dernière version » en dépendent.

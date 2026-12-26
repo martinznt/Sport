@@ -164,8 +164,8 @@ export function recordsCards() {
   const key = S.progressEx && names.has(S.progressEx) ? S.progressEx : [...names.keys()][0] || '';
   const pts = [];
   for (const hh of [...c.history].reverse()) { const ex = (hh.data?.exercises || []).find((e) => exKey(e.name) === key); if (!ex) continue; const sets = (ex.sets || []).filter((s) => s.done !== false); const load = Math.max(0, ...sets.map((s) => s.load || 0)), sec = Math.max(0, ...sets.map((s) => s.seconds || 0)), reps = Math.max(0, ...sets.map((s) => s.reps || 0)); pts.push(load ? { ...loadOut(load, S.settings) } : { v: sec || reps, u: sec ? 's' : 'rép.' }); }
-  return h`<div class="card"><h3>🏆 Mes meilleurs résultats</h3>${r.length ? r.map((x) => h`<div class="item"><div class="grow"><b>${x.label}</b><div class="tiny muted">${x.kind === 'perf' ? 'performance' : 'meilleure série'} · ${fmtDay(x.date)}</div></div><span>${x.text}</span></div>`) : h`<p class="muted small">Tes mesures et meilleures séries apparaîtront ici après leur enregistrement.</p>`}</div>
-    ${names.size ? h`<div class="card"><h3>Évolution d’un exercice</h3><select data-change="progEx" aria-label="Exercice">${[...names].map(([k, n]) => h`<option value="${k}" ${k === key ? 'selected' : ''}>${n}</option>`)}</select>${lineChart(pts, pts[0]?.u || '')}</div>` : ''}`;
+  return h`<div class="card"><h3>🏆 Mes meilleurs résultats</h3>${r.length ? (() => { const line = (x) => h`<div class="item"><div class="grow"><b>${x.label}</b><div class="tiny muted">${x.kind === 'perf' ? 'performance' : 'meilleure série'} · ${fmtDay(x.date)}</div></div><span>${x.text}</span></div>`; return h`${r.slice(0, 3).map(line)}${r.length > 3 ? h`<details class="how mini" id="records-plus"><summary>Voir les ${r.length - 3} autres</summary>${r.slice(3).map(line)}</details>` : ''}`; })() : h`<p class="muted small">Tes mesures et meilleures séries apparaîtront ici après leur enregistrement.</p>`}</div>
+    ${names.size ? h`<details class="card fold" id="evolution"><summary><span>📈 Évolution d’un exercice</span><em>courbe</em></summary><select data-change="progEx" aria-label="Exercice">${[...names].map(([k, n]) => h`<option value="${k}" ${k === key ? 'selected' : ''}>${n}</option>`)}</select>${lineChart(pts, pts[0]?.u || '')}</details>` : ''}`;
 }
 CHG.progEx = (el) => { S.progressEx = el.value; render(); };
 
@@ -173,7 +173,7 @@ CHG.progEx = (el) => { S.progressEx = el.value; render(); };
 /** Le journal : tout ce qui s'est passé, au même endroit (séances, blocs et voies, mesures, notes, étapes), avec des filtres. */
 const JF = [['all', 'Tout'], ['session', '🏋️ Séances'], ['ascent', '🧗 Blocs et voies'], ['perf', '📏 Mesures'], ['note', '📝 Notes'], ['media', '📷 Photos et vidéos'], ['step', '🏆 Étapes et records']];
 function vJournal() {
-  const c = ctx(), f = JF.some(([k]) => k === S.jf) ? S.jf : 'all', max = S.jMax || 60;
+  const c = ctx(), f = JF.some(([k]) => k === S.jf) ? S.jf : 'all', max = S.jMax || 20;
   const steps = timeline(c).map((e) => ({ t: e.t, kind: 'step', icon: e.icon, title: e.text, text: '', note: '' }));
   const medias = itemsOf('media').map((m) => ({ t: m.date, kind: 'media', icon: { photo: '📷', video: '🎬', capture: '🖼️', note: '📝' }[m.kind] || '📎', title: m.note || { photo: 'Photo', video: 'Vidéo', capture: 'Capture', note: 'Note' }[m.kind], text: [m.activity ? activityLabel(m.activity, c) : '', m.url ? '🔗 lien' : ''].filter(Boolean).join(' · '), note: '', id: m.ref, media: m }));
   const all = [...journal(c, 2000), ...steps, ...medias].sort((x, y) => y.t - x.t), list = all.filter((e) => f === 'all' || e.kind === f);
@@ -192,7 +192,7 @@ function vJournal() {
     ${list.length > max ? h`<button class="btn ghost" data-act="jMore">Afficher la suite (${list.length - max})</button>` : ''}`;
 }
 ACT.jFilter = (el) => { S.jf = el.dataset.id; S.jMax = 60; render(); };
-ACT.jMore = () => { S.jMax = (S.jMax || 60) + 60; render(); };
+ACT.jMore = () => { S.jMax = (S.jMax || 20) + 40; render(); };
 ACT.jnoteEdit = (el) => {
   const n = item('jnote', el.dataset.id); if (!n) return;
   openSheet(h`<form class="stack" data-submit="jnoteSave"><h2 style="margin:0">📝 Note du ${fmtDay(n.date)}</h2><input type="hidden" name="id" value="${el.dataset.id}">
@@ -208,10 +208,10 @@ function vAnalyses() {
   const c = ctx(), d = diagnostics(c), a = atypicalSessions(c), u = undertrained(c), f = forgottenGoals(c), g = activeGoals(c)[0];
   const w = g ? whyNoProgress(g, c) : null;
   return h`<div class="card"><h3>🔍 Diagnostics</h3>${d.items.length ? d.items.slice(0, 5).map((x) => h`<div class="win"><span>${x.icon}</span>${x.text}</div>`) : h`<p class="muted small">Rien de particulier dans tes données récentes 👍</p>`}</div>
-    <div class="card"><h3>🧩 Peu travaillé ces 30 jours</h3>${u.items.length ? u.items.map((x) => h`<div class="cbar"><span>${x.label}</span><div class="track"><i class="prev" style="width:${Math.min(100, x.expected * 4)}%"></i><i class="cur" style="width:${Math.min(100, x.actual * 4)}%"></i></div><b>${x.actual} %</b></div>`).concat(h`<p class="tiny muted">Barre grise : la part qu’il faudrait pour tes objectifs. En couleur : ce que tu as fait.</p>`) : h`<p class="small muted">${u.enough ? 'Tout est bien réparti 👍' : 'Pas encore assez de séances pour comparer.'}</p>`}
-      ${u.items.length ? h`<details class="how mini"><summary>Comment lire ?</summary><p class="tiny">Barre pleine : ta part de volume. Ombre : ce que demandent tes activités et objectifs. ${u.text}</p></details>` : ''}</div>
-    <div class="card"><h3>🎯 Objectifs délaissés</h3>${f.length ? f.map((x) => h`<div class="item"><div class="grow small">${x.days != null ? `« ${x.label} » : dernière séance liée il y a ${x.days} jours (${fmtDay(x.last)}).` : `« ${x.label} » : pas encore travaillé.`}</div><button class="btn sm" data-act="todayGoal" data-id="${x.goal.id}">Séance</button></div>`) : h`<p class="muted small">Tous tes objectifs actifs ont été travaillés récemment.</p>`}</div>
-    <div class="card"><h3>📌 Séances atypiques</h3>${a.length ? a.map((x) => h`<div class="win"><span>📌</span>${x.text}</div>`) : h`<p class="muted small">Rien d’inhabituel 👍</p>`}</div>
+    <details class="card fold" id="an-peu"><summary><span>🧩 Peu travaillé ces 30 jours</span></summary>${u.items.length ? u.items.map((x) => h`<div class="cbar"><span>${x.label}</span><div class="track"><i class="prev" style="width:${Math.min(100, x.expected * 4)}%"></i><i class="cur" style="width:${Math.min(100, x.actual * 4)}%"></i></div><b>${x.actual} %</b></div>`).concat(h`<p class="tiny muted">Barre grise : la part qu’il faudrait pour tes objectifs. En couleur : ce que tu as fait.</p>`) : h`<p class="small muted">${u.enough ? 'Tout est bien réparti 👍' : 'Pas encore assez de séances pour comparer.'}</p>`}
+      ${u.items.length ? h`<details class="how mini"><summary>Comment lire ?</summary><p class="tiny">Barre pleine : ta part de volume. Ombre : ce que demandent tes activités et objectifs. ${u.text}</p></details>` : ''}</details>
+    <details class="card fold" id="an-delaisses"><summary><span>🎯 Objectifs délaissés</span></summary>${f.length ? f.map((x) => h`<div class="item"><div class="grow small">${x.days != null ? `« ${x.label} » : dernière séance liée il y a ${x.days} jours (${fmtDay(x.last)}).` : `« ${x.label} » : pas encore travaillé.`}</div><button class="btn sm" data-act="todayGoal" data-id="${x.goal.id}">Séance</button></div>`) : h`<p class="muted small">Tous tes objectifs actifs ont été travaillés récemment.</p>`}</details>
+    <details class="card fold" id="an-atypiques"><summary><span>📌 Séances atypiques</span></summary>${a.length ? a.map((x) => h`<div class="win"><span>📌</span>${x.text}</div>`) : h`<p class="muted small">Rien d’inhabituel 👍</p>`}</details>
     ${w ? h`<div class="card"><h3>🤔 Pourquoi je stagne sur « ${w.goal} » ?</h3>${w.hypotheses.map((x) => h`<details class="win fold2"><summary><b>💡 ${x.title}</b></summary><p class="small">${x.text}</p></details>`)}${howBox({ facts: w.facts, missing: w.missing })}</div>` : ''}`;
 }
 

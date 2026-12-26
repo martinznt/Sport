@@ -6,6 +6,7 @@ import { h, raw, icon, openSheet, closeSheet, ask, toast, esc, askText } from '.
 import { S, ACT, item, putItem, render, go, adminSite } from './state.js';
 import { globalLayout } from './global.js';
 import { blockHidden } from './views-adds.js';
+import { ALERT_BLOCKS, isAlertText } from './site-adds.js';
 import { chooseScope, saveLayoutGlobal, resetLayoutGlobal, isAdmin as isAdminUser } from './content.js';
 
 /** Icônes possibles en haut à droite : [emoji, nom, action]. */
@@ -25,7 +26,7 @@ export const FEATURES = {
     search: F('Recherche', ['icon']), hero: F('Bonjour et semaine', ['big']), gen: F('Séance du jour', ['big', 'icon'], { tile: 1 }), seances: F('Mes séances', ['big', 'icon'], { tile: 1 }),
     timer: F('Chrono', ['big', 'icon'], { tile: 1 }), carnet: F('Carnet d’escalade', ['big', 'icon'], { tile: 1 }), progress: F('Mes progrès', ['big', 'icon'], { tile: 1 }),
     cal: F('Calendrier', ['icon', 'big']), notif: F('Notifications', ['icon']), all: F('Toutes les fonctions', ['icon']), coach: F('Coach et commandes', ['icon', 'big']),
-    program: F('Programme', ['big', 'icon']), finger: F('Alerte doigts', ['big']), streak: F('Ma série', ['big', 'icon']), today: F('Que faire aujourd’hui ?', ['big']), question: F('Petite question', ['big']),
+    program: F('Programme', ['big', 'icon']), finger: F('Alerte doigts', ['big'], { alert: 1 }), streak: F('Ma série', ['big', 'icon']), today: F('Que faire aujourd’hui ?', ['big']), question: F('Petite question', ['big']),
     next: F('Prochaines séances', ['big']), goals: F('Objectifs', ['big']), reco: F('Recommandations', ['big']), weekprog: F('Progression 7 jours', ['big']),
     records: F('Records', ['big']), regularity: F('Régularité', ['big']), capacities: F('Capacités', ['big']), load: F('Charge récente', ['big']), summary: F('Résumé de la semaine', ['big']),
     forme: F('Forme du jour', ['big']), weekreview: F('Ta semaine en 10 secondes (dimanche et lundi)', ['big']),
@@ -64,11 +65,13 @@ export const DEFAULTS = {
 export const COLORS = ['', '#d4a056', '#5fa8d3', '#5cb87a', '#ef6f5e', '#a78bfa', '#f472b6', '#ffd60a'];
 const OLD_DASH = { today: 'today', next: 'next', goals: 'goals', reco: 'reco', command: 'coach', progress: 'weekprog', records: 'records', regularity: 'regularity', capacities: 'capacities', load: 'load', summary: 'summary', calendar: 'cal' };
 
+/** Un bloc peut devenir un bandeau qui se déroule sur place s'il s'affiche en grand, hors tuile et hors ligne (26/12). */
+export const foldable = (f) => !!f && !f.alert && f.k.includes('big') && !f.tile && !f.row;
 /** Mise en page enregistrée (validée, complétée avec les fonctions ajoutées depuis). */
 export function layout(page, saved = adminSite() ? {} : savedLayouts()) { // site admin : la mise en page de base, comme tout le monde
   // Mise en page de base : celle choisie par un administrateur pour tout le monde, sinon celle de l'app.
-  const gl = globalLayout(), forcedOff = new Set(gl.off?.[page] || []);
-  const feats = FEATURES[page] || {}, def = gl.pages?.[page]?.length ? gl.pages[page].map((e) => [e.id, e.as, e.color]) : DEFAULTS[page] || [];
+  const gl = globalLayout(), isAlert = (id) => ALERT_BLOCKS.has(`bloc:${page}.${id}`), forcedOff = new Set((gl.off?.[page] || []).filter((id) => !isAlert(id)));
+  const feats = FEATURES[page] || {}, def = gl.pages?.[page]?.length ? gl.pages[page].map((e) => [e.id, isAlert(e.id) ? 'big' : e.as, e.color]) : DEFAULTS[page] || [];
   let list = Array.isArray(saved?.[page]) ? saved[page] : null;
   if (!list && page === 'home' && !adminSite()) { // ancien tableau de bord personnalisé : on le reprend
     const old = item('config', 'dashboard')?.blocks;
@@ -78,7 +81,7 @@ export function layout(page, saved = adminSite() ? {} : savedLayouts()) { // sit
   const seen = new Set(), out = [];
   for (const e of list) {
     const f = feats[e?.id]; if (!f || seen.has(e.id)) continue; seen.add(e.id);
-    out.push({ id: e.id, as: e.as === 'off' || f.k.includes(e.as) ? e.as : f.k[0], color: COLORS.includes(e.color) ? e.color : '', name: cleanName(e.name) });
+    out.push({ id: e.id, as: e.as === 'off' || f.k.includes(e.as) || (e.as === 'fold' && foldable(f)) ? e.as : f.k[0], color: COLORS.includes(e.color) ? e.color : '', name: cleanName(e.name) });
   }
   for (const [id] of Object.entries(feats)) if (!seen.has(id)) { const d = def.find((x) => x[0] === id); out.push({ id, as: d ? d[1] : 'off', color: '' }); }
   // C-09 : un nom choisi par un administrateur pour tout le monde reste si la personne n'a pas renommé le bloc elle-même.
@@ -132,11 +135,12 @@ export function composePage(page, renderers) {
   // Tuiles consécutives → une grille ; lignes consécutives → une liste (comme dans les Paramètres).
   const flush = () => { if (tiles.length) { out.push(h`<div class="quick">${tiles}</div>`); tiles = []; } if (rows.length) { out.push(h`<div class="setmenu">${rows}</div>`); rows = []; } };
   for (const e of shown(page)) {
-    const f = feats[e.id]; if (!f || e.as !== 'big') continue;
+    const f = feats[e.id]; if (!f || !(e.as === 'big' || (e.as === 'fold' && foldable(f)))) continue;
     let content = ''; try { content = renderers[e.id]?.() || ''; } catch (err) { console.error(err); content = h`<section class="card"><p class="small warn-t">« ${f.l} » n’a pas pu s’afficher : ${err.message}</p></section>`; }
-    if (!content || (!preview && blockHidden(page, e.id))) continue; // réservé à d'autres (« Qui y a accès »)
+    if (!content || (!preview && blockHidden(page, e.id) && !isAlertText(String(content).replace(/<[^>]*>/g, ' ')))) continue; // réservé à d'autres (« Qui y a accès »)
     content = raw(String(content).replace(/^(\s*<[a-z][\w-]*)/i, `$1 data-block="${page}.${e.id}"`));
     if (e.name) content = renameBlock(content, e.name);
+    if (e.as === 'fold' && !preview) { const key = `${page}.${e.id}`, on = (S.accBlocks || []).includes(key); content = raw(String(h`<section class="acc-item${on ? ' open' : ''}" data-block="${key}" data-acc-block="${key}"><button type="button" class="setrow acc-head" data-act="blockFold" data-id="${key}" aria-expanded="${on}"><span class="grow"><b>${e.name || f.l}</b></span><span class="chev" aria-hidden="true">${on ? '⌄' : '›'}</span></button>${on ? content : ''}</section>`)); }
     const node = e.color ? h`<div class="slot" style="--wc:${e.color}">${content}</div>` : content;
     if (f.tile) { if (rows.length) flush(); tiles.push(node); } else if (f.row) { if (tiles.length) flush(); rows.push(node); } else { flush(); out.push(node); }
   }
@@ -157,7 +161,7 @@ function blockPreview(page, e) {
  *  mettre en grand, en petite icône ou masquer, et colorer. Les flèches ↑ ↓ restent pour qui préfère. */
 function editor(page) {
   const list = S.lay.list, feats = FEATURES[page], n = list.length;
-  const FORM = { big: 'Grand', icon: 'Icône', off: 'Masqué' };
+  const FORM = { big: 'Grand', icon: 'Icône', fold: 'Bandeau', off: 'Masqué' };
   const name = { home: 'l’Accueil', progress: 'Profil et progrès', library: 'Séances', profile: 'Profil et progrès', settings: 'les Paramètres' }[page] || 'cette page';
   return h`<section class="card editbar"><h2>Personnaliser ${name}</h2><p class="small">${page === 'settings' ? 'Choisis les raccourcis de l’en-tête des paramètres.' : 'Choisis les rubriques de la page principale de cet onglet et les raccourcis de son en-tête.'}</p>
     <ul class="clean tight small"><li><b>⠿ Glisser</b> : pose le doigt sur la poignée et fais glisser le bloc à sa nouvelle place (ou ↑ ↓)</li><li><b>Grand</b> : un bloc sur la page · <b>Icône</b> : un petit bouton en haut à droite · <b>Masqué</b> : n’apparaît plus (tu peux le remettre ici)</li><li><b>🎨</b> : la couleur</li></ul>
@@ -165,7 +169,7 @@ function editor(page) {
     <div class="edlist" data-page="${page}">${list.map((e, i) => { const f = feats[e.id]; return h`<div class="edrow ${e.as}${S.lay.sel === e.id ? ' sel' : ''}" data-ed="${e.id}" data-act="laySel" data-id="${e.id}" ${e.color ? raw(`style="--wc:${e.color}"`) : ''}>
       <div class="row"><button type="button" class="edhandle" data-drag="${e.id}" aria-label="Glisser « ${f.l} » à une autre place" title="Glisser">⠿</button><span class="edic">${f.ic || ICONS[e.id]?.[0] || (f.tile ? '▢' : '▭')}</span><b class="grow small">${e.name || f.l}${e.name ? h` <span class="tiny muted">(${f.l})</span>` : ''}${e.forced ? h` <span class="tag warn">🚫 masqué pour tous</span>` : ''}</b>
         <button class="btn sm ic" data-act="layMove" data-id="${e.id}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="Monter">↑</button><button class="btn sm ic" data-act="layMove" data-id="${e.id}" data-d="1" ${i === n - 1 ? 'disabled' : ''} aria-label="Descendre">↓</button></div>
-      <div class="row wrapf"><div class="chips choice sm">${[...f.k, 'off'].map((k) => h`<button type="button" class="chip ${e.as === k ? 'on' : ''}" data-act="layAs" data-id="${e.id}" data-v="${k}">${FORM[k]}</button>`)}</div><span class="grow"></span>
+      <div class="row wrapf"><div class="chips choice sm">${[...f.k, ...(foldable(f) ? ['fold'] : []), 'off'].map((k) => h`<button type="button" class="chip ${e.as === k ? 'on' : ''}" data-act="layAs" data-id="${e.id}" data-v="${k}">${FORM[k]}</button>`)}</div><span class="grow"></span>
         <button type="button" class="btn sm" data-act="layName" data-id="${e.id}" aria-label="Renommer « ${f.l} »">✎ Nom</button><button type="button" class="swc cur" data-act="layPick" data-id="${e.id}" aria-label="Couleur" ${raw(e.color ? `style="background:${e.color}"` : '')}>${e.color ? '' : '🎨'}</button></div>
       ${blockPreview(page, e)}
       ${S.lay.pick === e.id ? h`<div class="swatches">${COLORS.map((c) => h`<button type="button" class="swc ${e.color === c ? 'on' : ''}" data-act="layColor" data-id="${e.id}" data-v="${c}" aria-label="${c ? 'Couleur ' + c : 'Sans couleur'}" ${raw(c ? `style="background:${c}"` : '')}>${c ? '' : '∅'}</button>`)}</div>` : ''}</div>`; })}</div>
@@ -174,6 +178,42 @@ function editor(page) {
 
 /* ───────── Actions du mode édition ───────── */
 ACT.layEdit = () => { const page = S.tab; if (!FEATURES[page]) return; S.lay = { page, returnTo: { tab: S.tab, sub: S.sub[S.tab], param: S.param }, list: layout(page).map((e) => ({ ...e })) }; render(); window.scrollTo(0, 0); };
+/** Cercle d'outils (26/12) : monter, descendre, agrandir, réduire, changer la forme d'un bloc de la page affichée, tout de suite, pour tout le monde. */
+export const blockInfo = (page, id) => { const f = FEATURES[page]?.[id]; const e = f && layout(page).find((x) => x.id === id); return e ? { f, e } : null; };
+/** Accueil simple (7 blocs fixes) : l'ordre choisi par l'administrateur pour tout le monde (page « homesimple » de la mise en page de base). */
+export const HOME_SIMPLE = ['hero', 'now', 'next', 'create', 'shortcuts', 'begin', 'install'];
+export const homeSimpleEntries = (base = HOME_SIMPLE) => { const saved = (globalLayout().pages?.homesimple || []).filter((e) => base.includes(e.id)); return [...saved.map((e) => ({ id: e.id, as: e.as === 'icon' ? 'icon' : 'big' })), ...base.filter((x) => !saved.some((e) => e.id === x)).map((id) => ({ id, as: 'big' }))]; };
+export const homeSimpleOrder = (base = HOME_SIMPLE) => homeSimpleEntries(base).map((e) => e.id);
+let layFile = Promise.resolve();
+/** Un changement à la fois : deux touchers rapprochés partent chacun de la mise en page laissée par le précédent, aucun n'est perdu. */
+export function layQuick(page, id, op) { const r = layFile.then(() => layQuickNow(page, id, op)); layFile = r.catch(() => {}); return r; }
+async function layQuickNow(page, id, op) {
+  if (page === 'formes') { // id = la page (« display », « aPeople »…), op = deroule | bandeau | liste
+    const { asOf } = await import('./rubriques.js'), gl = globalLayout(), rest = (gl.pages?.formes || []).filter((e) => e.id !== id);
+    try { await saveLayoutGlobal({ pages: { ...(gl.pages || {}), formes: [...rest, { id, as: asOf(op) }] }, off: gl.off || {} }); } catch (e) { toast(e.message, 4500, 'bad'); return ''; }
+    toast({ deroule: 'Tout sur une page, à dérouler : pour tout le monde.', bandeau: 'Bandeau à faire défiler : pour tout le monde.', liste: 'Liste de pages : pour tout le monde.' }[op], 4000); return 'ok';
+  }
+  if (page === 'homesimple') {
+    const list = homeSimpleEntries(), i = list.findIndex((e) => e.id === id); if (i < 0) return '';
+    let say = '';
+    if (op === 'forme') { list[i].as = list[i].as === 'icon' ? 'big' : 'icon'; say = list[i].as === 'icon' ? 'Réduit en bandeau à dérouler' : 'Remis en grand'; }
+    else if (op === 'up' || op === 'down') { const j = i + (op === 'up' ? -1 : 1); if (j < 0 || j >= list.length) return 'bord'; [list[i], list[j]] = [list[j], list[i]]; say = op === 'up' ? 'Monté' : 'Descendu'; } else return '';
+    const gl = globalLayout();
+    try { await saveLayoutGlobal({ pages: { ...(gl.pages || {}), homesimple: list }, off: gl.off || {} }); } catch (e) { toast(e.message, 4500, 'bad'); return ''; }
+    toast(`${say} (pour tout le monde)`, 3000); return 'ok';
+  }
+  const list = layout(page).map((e) => ({ ...e })), i = list.findIndex((e) => e.id === id), f = FEATURES[page]?.[id]; if (i < 0 || !f) return '';
+  const kinds = foldable(f) && op === 'forme' ? [...f.k, 'fold'] : f.k, at = kinds.indexOf(list[i].as); let say = '';
+  if (op === 'up' || op === 'down') { const j = i + (op === 'up' ? -1 : 1); if (j < 0 || j >= list.length) return 'bord'; [list[i], list[j]] = [list[j], list[i]]; say = op === 'up' ? 'Monté' : 'Descendu'; }
+  else if (op === 'bigger') { if (at < 0 || at >= kinds.length - 1) return 'bord'; list[i].as = kinds[at + 1]; say = 'Agrandi'; }
+  else if (op === 'smaller') { if (at <= 0) return 'bord'; list[i].as = kinds[at - 1]; say = 'Réduit'; }
+  else if (op === 'forme') { if (kinds.length < 2) return 'bord'; list[i].as = kinds[(Math.max(at, 0) + 1) % kinds.length]; say = list[i].as === 'fold' ? 'Réduit en bandeau à dérouler' : 'Forme changée'; }
+  else return '';
+  const gl = globalLayout(), clean = list.map(({ id, as, color, name }) => ({ id, as, ...(color ? { color } : {}), ...(name ? { name } : {}) }));
+  try { await saveLayoutGlobal({ pages: { ...(gl.pages || {}), [page]: clean }, off: { ...(gl.off || {}), [page]: clean.filter((e) => e.as === 'off').map((e) => e.id) } }); } catch (e) { toast(e.message, 4500, 'bad'); return ''; }
+  toast(`${say} (pour tout le monde). Retour possible : « Organiser cette page ».`, 3500); return 'ok';
+}
+ACT.blockFold = (el) => { const s = new Set(S.accBlocks || []); if (s.has(el.dataset.id)) s.delete(el.dataset.id); else s.add(el.dataset.id); S.accBlocks = [...s]; render(); };
 const findE = (id) => S.lay?.list.find((e) => e.id === id);
 ACT.layMove = (el) => { const L = S.lay.list, i = L.findIndex((e) => e.id === el.dataset.id), j = i + Number(el.dataset.d); if (i < 0 || j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; render(); };
 ACT.layAs = (el) => { const e = findE(el.dataset.id); if (e) { e.as = el.dataset.v; render(); } };

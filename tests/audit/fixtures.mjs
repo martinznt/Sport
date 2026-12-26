@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test as base, expect } from 'playwright/test';
+import '../attente.mjs';
 import { makeEnv, startServer } from '../server.mjs';
 import { Client } from '../helpers.mjs';
 

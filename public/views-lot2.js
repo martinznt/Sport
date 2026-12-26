@@ -1,8 +1,9 @@
 // views-lot2.js — idées Sport S14 à S22 (25/12/2026). Règle de Martin : simple d'abord, le détail seulement si on le demande,
 // rien à remplir d'avance. Chaque idée est un bouton qui ouvre une feuille ; rien n'est affiché de force.
 import { h, toast, openSheet, closeSheet } from './ui.js';
-import { S, ACT, SUBMIT, api, render, putItem, item, itemsOf, delItem, ctx, saveEvent } from './state.js';
-import { gymCompare, gymSentence, gymOverall, SIDES, sideGap, gapHistory, testValue, fingerPct, pctSeries, drawTwists, weekKey, CROWD, slotOf, calmSlot, calmText, GEAR_KINDS, gearAge, IFTHEN_READY, planKept, rainSwap, MIN_SENDS } from './lot2.js';
+import { S, ACT, SUBMIT, CHG, api, render, putItem, item, itemsOf, delItem, ctx, saveEvent } from './state.js';
+import { ropeSession, CHECK_GESTES, gymCompare, gymSentence, gymOverall, SIDES, sideGap, gapHistory, testValue, fingerPct, pctSeries, drawTwists, weekKey, CROWD, slotOf, calmSlot, calmText, GEAR_KINDS, gearAge, IFTHEN_READY, planKept, rainSwap, MIN_SENDS } from './lot2.js';
+import { byId } from './library.js';
 import { bothUnits, qtyIn } from './units.js';
 
 const kg = (v) => bothUnits(`${Math.round(v * 10) / 10} kg`, S.settings);
@@ -161,3 +162,19 @@ ACT.lotCoach = () => { coachUrl = ''; return sheetCoach(); };
 SUBMIT.lotCoachMake = async (f) => { const v = new FormData(f); const r = await api('POST', '/api/coach', { scope: v.getAll('s'), canWrite: v.get('w') === 'on' }); coachUrl = r.url; await sheetCoach(); };
 ACT.lotCoachStop = async () => { await api('DELETE', '/api/coach'); coachUrl = ''; toast('Partage arrêté.'); await sheetCoach(); };
 ACT.lotCoachCopy = async () => { try { await navigator.clipboard.writeText(coachUrl); toast('Lien copié.'); } catch { toast('Sélectionne le lien et copie-le.'); } };
+
+/* ───── S13 : contrôle à deux avant une voie en corde (rappel, jamais un cours ni l’œil de l’assureur) ───── */
+export function checkTwoMaybe(s, { asked = false } = {}) {
+  if (!asked && (!check2On() || !ropeSession(s, byId) || sessionStorage.getItem('sea:check2:' + (s.id || s.name)))) return;
+  if (!S.player || S.player.s !== s || !document.querySelector('#player.open')) return; // la personne est déjà partie
+  sessionStorage.setItem('sea:check2:' + (s.id || s.name), '1');
+  sheet('🪢 Contrôle à deux', h`<p class="small">Avant la première voie : vous regardez chacun le harnais et le nœud de l’autre.</p>
+    <div class="stack" data-choice-group="check2"><button class="btn pri" data-act="lotCheckDone">J’ai vérifié</button></div>
+    <details><summary class="small">Comment vérifier ?</summary><ul class="small">${CHECK_GESTES.map((g) => h`<li>${g}</li>`)}</ul><p class="tiny muted">Un rappel : ça ne remplace ni un cours ni l’œil de ton partenaire.</p>
+      ${sourcesLine(['DAV (club alpin allemand), 27/08/2026 : le contrôle du partenaire avant de grimper est l’une des mesures de sécurité les plus importantes', 'https://www.alpenverein.de/verband/kletterhallen-unfallstatistik-2025-viele-schwere-unfaelle-waeren-vermeidbar'])}</details>
+    <button class="btn sm ghost" data-act="lotCheckOff">Ne plus me le proposer</button>`);
+}
+ACT.lotCheckDone = () => closeSheet();
+ACT.lotCheckOff = () => { putItem('config', 'sports', { ...(item('config', 'sports') || {}), check2on: false }); closeSheet(); toast('C’est retiré. Tu peux le remettre dans Profil › Carnet › Plus.', 5000); };
+CHG.check2 = (el) => { putItem('config', 'sports', { ...(item('config', 'sports') || {}), check2on: !!el.checked }); toast(el.checked ? 'Le rappel apparaîtra avant une voie en corde.' : 'Rappel retiré.'); };
+export const check2On = () => item('config', 'sports')?.check2on === true;
