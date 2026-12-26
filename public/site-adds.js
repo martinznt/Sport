@@ -29,7 +29,9 @@ export const PAGE_ACTS = { tab: '', libSub: 'library', progSub: 'progress', prof
 /** Jamais réservés : se repérer, se connecter, sortir, gérer son compte et ses données, demander de l'aide, et les outils de l'administrateur. */
 const NEVER = [/^btn:(tab|closeSheet|logout|login|auth\w*|site\w*|edit\w*|textMode\w*|elt(?:On|Off|Fn|Block)|add(?:New|Remove)|lay\w*|access\w*|update\w*|delete\w*|bug\w*|fold\w*)(:|$)/, /^btn:setSub(:(main|account|data|news|bug|privacy|plan|acces|admin|a[A-Z]\w*))?$/];
 /** Clé d'un élément (« bloc:home.hero », « btn:setSub:display ») : reconnue, et réservable ou non. */
-export const knownKey = (k) => typeof k === 'string' && (BLOC.test(k) || BTN.test(k));
+/** « Zone » : une carte d'une page (titre + contenu), repérée par son titre ; on peut la réserver, la supprimer, la remettre. */
+export const ZONE = /^zone:[a-z0-9][a-z0-9-]{0,40}$/;
+export const knownKey = (k) => typeof k === 'string' && (BLOC.test(k) || BTN.test(k) || ZONE.test(k));
 export const canRestrict = (k) => knownKey(k) && !NEVER.some((re) => re.test(k)) && (!BTN.test(k) || !(BTN.exec(k)[1] in PAGE_ACTS) || !!BTN.exec(k)[2]);
 /** Pages qui ont une ligne dans le menu de leur onglet : « #/profile/bilan » → « btn:profSub:bilan ». */
 const ROW_ACT = { library: 'libSub', progress: 'progSub', profile: 'profSub', settings: 'setSub' };
@@ -40,7 +42,7 @@ export function rowKeyOfRoute(route) {
 /** Menus où l'on peut ranger une page : l'accueil de chaque onglet (adresse où le bouton est posé). */
 export const RANGER_MENUS = [['#/library/home', 'Séances'], ['#/profile/home', 'Profil et progrès']];
 /** Sélecteur d'un bouton, fabriqué ici : la clé est déjà contrôlée. */
-export function selectorOf(k) { const m = BTN.exec(k); return m ? `[data-act="${m[1]}"]${m[2] ? `[data-id="${m[2]}"]` : ''}` : ''; }
+export function selectorOf(k) { if (ZONE.test(k)) return `[data-zone="${k.slice(5)}"]`; const m = BTN.exec(k); return m ? `[data-act="${m[1]}"]${m[2] ? `[data-id="${m[2]}"]` : ''}` : ''; }
 /** Clé du bouton touché. */
 export const keyOfButton = (act, id = '') => { const k = `btn:${act}${act in PAGE_ACTS && id ? `:${id}` : ''}`; return BTN.test(k) ? k : ''; };
 

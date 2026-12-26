@@ -84,6 +84,22 @@ try {
     await page.evaluate(async (x) => { const { layQuick } = await import('/layout.js'); await layQuick('home', x, 'forme'); }, id); await page.waitForFunction((x) => !document.querySelector(`[data-acc-block="home.${x}"]`), id);
     await page.evaluate(async () => { const { S, render } = await import('/state.js'); S.homeDetails = false; render(); }); await page.evaluate(() => document.getElementById('radial')?.remove());
   });
+  await step('toute carte d’une page : monter, descendre, supprimer, remettre (pages de profil)', async () => {
+    await page.evaluate(() => { location.hash = '#/profile/bilan'; }); await page.waitForSelector('main [data-zone]'); if (!(await page.locator('#eltbar').count())) await page.click('#adminbar [data-act=editMenu]');
+    const info = await page.evaluate(() => { const z = [...document.querySelectorAll('main .card[data-zone]')].filter((n) => [...n.parentElement.children].filter((x) => x.dataset?.zone).length > 1 && n.querySelector(':scope > h2, :scope > h3, :scope > .row > h3')); const n = z[0]; return n ? { id: n.dataset.zone, idx: [...n.parentElement.children].filter((x) => x.dataset?.zone).indexOf(n) } : null; });
+    assert.ok(info, 'une carte avec une voisine'); const sel = `[data-zone="${info.id}"]`, order = () => page.evaluate((x) => { const n = document.querySelector(`[data-zone="${x}"]`); return [...n.parentElement.children].filter((y) => y.dataset?.zone).map((y) => y.dataset.zone); }, info.id);
+    const head = page.locator(`${sel} :is(h2, h3)`).first(); await head.evaluate((n) => n.scrollIntoView({ block: 'center' })); await head.click(); await page.waitForSelector('#radial [data-id=descendre]');
+    const o0 = await order(); await page.click(info.idx === o0.length - 1 ? '#radial [data-id=monter]' : '#radial [data-id=descendre]');
+    await page.waitForFunction(async (x) => ((await import('/global.js')).globalLayout().pages?.zones || []).length > 0, info.id); await page.waitForFunction(([x, o]) => JSON.stringify([...document.querySelector(`[data-zone="${x}"]`).parentElement.children].filter((y) => y.dataset?.zone).map((y) => y.dataset.zone)) !== o, [info.id, JSON.stringify(o0)]);
+    const m = await mem.evaluate(async () => { await (await import('/content.js')).loadGlobal(); return ((await import('/global.js')).globalLayout().pages?.zones || []).map((e) => e.id); }); assert.ok(m.includes(info.id), 'tout le monde reçoit l’ordre');
+    await page.waitForSelector('#radial'); await page.click('#radial [data-id=cacher]'); await page.click('#dialog [data-dlg="1"]');
+    await page.waitForFunction(async (k) => !!(await import('/views-adds.js')).adds().see[k], `zone:${info.id}`);
+    await mem.evaluate(async () => { location.hash = '#/profile/bilan'; await (await import('/content.js')).loadGlobal(); (await import('/state.js')).render(); }); await mem.waitForSelector('main [data-zone]');
+    assert.equal(await mem.locator(`${sel}:visible`).count(), 0, 'le membre ne la voit plus'); assert.equal(await page.locator(`${sel}:visible`).count(), 1, 'l’administrateur la voit encore');
+    await page.locator(`${sel} :is(h2, h3)`).first().click(); await page.waitForSelector('#radial [data-id=remettre]'); await page.click('#radial [data-id=remettre]');
+    await page.waitForFunction(async (k) => !(await import('/views-adds.js')).adds().see[k], `zone:${info.id}`);
+    await page.evaluate(() => document.getElementById('radial')?.remove());
+  });
   await step('l’élément touché est entouré, son nom est dans la barre ; le cercle suit l’élément quand on défile', async () => {
     await page.evaluate(() => { location.hash = '#/home/dash'; }); await page.waitForSelector('[data-block^="home."]'); await page.evaluate(() => scrollTo(0, 0));
     const t = page.locator('[data-block^="home."] [data-act]:visible').first(); await t.evaluate((n) => n.scrollIntoView({ block: 'center' })); await t.click(); await page.waitForSelector('#radial');
