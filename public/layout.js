@@ -174,6 +174,29 @@ function editor(page) {
 
 /* ───────── Actions du mode édition ───────── */
 ACT.layEdit = () => { const page = S.tab; if (!FEATURES[page]) return; S.lay = { page, returnTo: { tab: S.tab, sub: S.sub[S.tab], param: S.param }, list: layout(page).map((e) => ({ ...e })) }; render(); window.scrollTo(0, 0); };
+/** Cercle d'outils (26/12) : monter, descendre, agrandir, réduire, changer la forme d'un bloc de la page affichée, tout de suite, pour tout le monde. */
+export const blockInfo = (page, id) => { const f = FEATURES[page]?.[id]; const e = f && layout(page).find((x) => x.id === id); return e ? { f, e } : null; };
+/** Accueil simple (7 blocs fixes) : l'ordre choisi par l'administrateur pour tout le monde (page « homesimple » de la mise en page de base). */
+export const HOME_SIMPLE = ['hero', 'now', 'next', 'create', 'shortcuts', 'begin', 'install'];
+export const homeSimpleOrder = (base = HOME_SIMPLE) => { const saved = (globalLayout().pages?.homesimple || []).map((e) => e.id).filter((x) => base.includes(x)); return [...saved, ...base.filter((x) => !saved.includes(x))]; };
+export async function layQuick(page, id, op) {
+  if (page === 'homesimple') {
+    const order = homeSimpleOrder(), i = order.indexOf(id), j = i + (op === 'up' ? -1 : op === 'down' ? 1 : 0); if (i < 0 || (op !== 'up' && op !== 'down')) return ''; if (j < 0 || j >= order.length) return 'bord';
+    [order[i], order[j]] = [order[j], order[i]]; const gl = globalLayout();
+    try { await saveLayoutGlobal({ pages: { ...(gl.pages || {}), homesimple: order.map((x) => ({ id: x, as: 'big' })) }, off: gl.off || {} }); } catch (e) { toast(e.message, 4500, 'bad'); return ''; }
+    toast(`${op === 'up' ? 'Monté' : 'Descendu'} (pour tout le monde)`, 3000); return 'ok';
+  }
+  const list = layout(page).map((e) => ({ ...e })), i = list.findIndex((e) => e.id === id), f = FEATURES[page]?.[id]; if (i < 0 || !f) return '';
+  const kinds = f.k, at = kinds.indexOf(list[i].as); let say = '';
+  if (op === 'up' || op === 'down') { const j = i + (op === 'up' ? -1 : 1); if (j < 0 || j >= list.length) return 'bord'; [list[i], list[j]] = [list[j], list[i]]; say = op === 'up' ? 'Monté' : 'Descendu'; }
+  else if (op === 'bigger') { if (at < 0 || at >= kinds.length - 1) return 'bord'; list[i].as = kinds[at + 1]; say = 'Agrandi'; }
+  else if (op === 'smaller') { if (at <= 0) return 'bord'; list[i].as = kinds[at - 1]; say = 'Réduit'; }
+  else if (op === 'forme') { if (kinds.length < 2) return 'bord'; list[i].as = kinds[(Math.max(at, 0) + 1) % kinds.length]; say = 'Forme changée'; }
+  else return '';
+  const gl = globalLayout(), clean = list.map(({ id, as, color, name }) => ({ id, as, ...(color ? { color } : {}), ...(name ? { name } : {}) }));
+  try { await saveLayoutGlobal({ pages: { ...(gl.pages || {}), [page]: clean }, off: { ...(gl.off || {}), [page]: clean.filter((e) => e.as === 'off').map((e) => e.id) } }); } catch (e) { toast(e.message, 4500, 'bad'); return ''; }
+  toast(`${say} (pour tout le monde). Retour possible : « Organiser cette page ».`, 3500); return 'ok';
+}
 const findE = (id) => S.lay?.list.find((e) => e.id === id);
 ACT.layMove = (el) => { const L = S.lay.list, i = L.findIndex((e) => e.id === el.dataset.id), j = i + Number(el.dataset.d); if (i < 0 || j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; render(); };
 ACT.layAs = (el) => { const e = findE(el.dataset.id); if (e) { e.as = el.dataset.v; render(); } };

@@ -1,6 +1,7 @@
 import { advancedUI, creationChoices, applyInterfaceRequest } from './views-experience.js';
 import { ifThenCard } from './views-lot2.js';
 import { blockHidden } from './views-adds.js';
+import { homeSimpleOrder, HOME_SIMPLE } from './layout.js';
 import { tip } from './tips.js';
 import { occurrenceChange, agendaEvents } from './agenda.js';
 import { agendaActions, agendaDayCards, openActivityPlan } from './views-agenda.js';
@@ -81,7 +82,10 @@ function simpleHome() {
   // Personne nouvelle (aucune séance faite) : « Créer une séance » passe avant « Ma prochaine séance », visible sans défiler.
   const neuf = !ctx().history.length;
   const begin = welcome || questionCard() || setupCard() || startCard(setupDone());
-  return h`${B('hero', hero())}${B('now', String(now).trim() ? now : '')}${neuf ? '' : B('next', nextCard(date))}${blockHidden('home', 'create') ? '' : creationChoices(activeProgram()?.id)}${neuf ? B('next', nextCard(date)) : ''}${B('shortcuts', shortcutsCard())}${B('begin', begin)}${B('install', installCard())}`;
+  const blocks = { hero: B('hero', hero()), now: B('now', String(now).trim() ? now : ''), next: B('next', nextCard(date)), create: blockHidden('home', 'create') ? '' : creationChoices(activeProgram()?.id), shortcuts: B('shortcuts', shortcutsCard()), begin: B('begin', begin), install: B('install', installCard()) };
+  // Ordre de base (personne neuve : « Créer » avant « Ma prochaine séance »), puis l'ordre choisi par un administrateur (cercle d'outils, 26/12).
+  const order = homeSimpleOrder(neuf ? ['hero', 'now', 'create', 'next', 'shortcuts', 'begin', 'install'] : HOME_SIMPLE);
+  return h`${order.map((id) => raw(String(blocks[id] || '')))}`;
 }
 /** « Ma prochaine séance » : la première chose prévue aujourd'hui (ou le programme), le reste est dans le Planning. */
 function nextCard(date) {

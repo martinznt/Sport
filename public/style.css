@@ -1049,3 +1049,5 @@ html[data-ecriture] .ecrit{font-family:"Mon écriture",system-ui,sans-serif;font
 /* Cercle d'outils autour de l'élément touché (26/12) */
 #radial{position:fixed;z-index:30;width:2px;height:2px}#radial .radial-b,#radial .radial-x{position:absolute;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;border:2px solid var(--accent);background:var(--card,#fff);color:var(--text,#111);font-size:1.25rem;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.28);padding:0}#radial .radial-x{left:0;top:0;width:36px;height:36px;font-size:1rem}#radial .radial-name{position:absolute;transform:translate(-50%,-50%);max-width:120px;text-align:center;font-size:.72rem;line-height:1.1;pointer-events:none;color:var(--muted,#555)}
 .ab.pen.on{outline:3px solid var(--accent);outline-offset:1px}
+.radial-on{outline:3px dashed var(--accent);outline-offset:3px;border-radius:10px}
+#radial .radial-x{left:0;top:0}

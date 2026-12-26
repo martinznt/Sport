@@ -44,6 +44,51 @@ try {
     await page.locator('[data-block="home.create"]').locator('[data-act=newChoose]').click(); await page.waitForSelector('#radial'); await page.click('#radial [data-id=plus]'); await page.waitForSelector('[data-elt-sheet]'); assert.equal(await page.locator('#radial').count(), 0);
     await page.click('#sheet [data-act=closeSheet]:visible >> nth=-1'); await page.locator('[data-block="home.create"]').locator('[data-act=newChoose]').click(); await page.waitForSelector('#radial'); await page.click('#radial [data-act=radialOff]'); assert.equal(await page.locator('#radial').count(), 0);
   });
+  const pickBlock = async (detail) => {
+    await page.evaluate(async (d) => { location.hash = '#/home/dash'; const { S, render } = await import('/state.js'); S.homeDetails = d; render(); }, !!detail); await page.waitForSelector('[data-block^="home."]');
+    const id = await page.evaluate(async (d) => { const { FEATURES } = await import('/layout.js'); return [...document.querySelectorAll('[data-block^="home."]')].map((b) => b.dataset.block.split('.')[1]).find((x) => d ? FEATURES.home[x]?.k.length > 1 : x === 'shortcuts' && document.querySelector(`[data-block="home.${x}"] [data-act]`)); }, !!detail);
+    if (!id) console.log(JSON.stringify(await page.evaluate(async () => { const { FEATURES } = await import('/layout.js'); return [...document.querySelectorAll('[data-block^="home."]')].map((b) => b.dataset.block + ':' + (FEATURES.home[b.dataset.block.split('.')[1]]?.k.length) + ':' + b.querySelectorAll('[data-act]').length); }))); assert.ok(id, 'un bloc de l’accueil avec un bouton'); if (!(await page.locator('#eltbar').count())) await page.click('#adminbar [data-act=editMenu]');
+    const t = detail ? page.locator(`[data-block="home.${id}"]`).first() : page.locator(`[data-block="home.${id}"] [data-act]:visible`).first(); await t.scrollIntoViewIfNeeded(); await t.click(); await page.waitForSelector('#radial', { timeout: 4000 }).catch(async () => { console.log(JSON.stringify(await page.evaluate(async () => ({ elt: (await import('/state.js')).S.eltMode, bar: !!document.getElementById('eltbar'), sheet: document.getElementById('sheet')?.className, hash: location.hash })))); throw new Error('pas de cercle'); }); return id;
+  };
+  await step('accueil : monter et descendre agissent tout de suite sur le bloc touché (pour tout le monde), et le cercle revient', async () => {
+    const id = await pickBlock(false); const order = () => page.evaluate(() => [...document.querySelectorAll('[data-home-block]')].map((b) => b.dataset.homeBlock));
+    for (const t of ['monter', 'descendre']) assert.equal(await page.locator(`#radial [data-id=${t}]`).count(), 1, t); assert.equal(await page.locator('#radial [data-id=forme]').count(), 0, 'cette carte n’a qu’une forme');
+    const o0 = await order(), i0 = o0.indexOf(id); await page.click('#radial [data-id=descendre]'); await page.waitForFunction((x) => [...document.querySelectorAll('[data-home-block]')].map((b) => b.dataset.homeBlock).indexOf(x) > 0, id); await page.waitForSelector('#radial');
+    assert.equal((await order()).indexOf(id), i0 + 1, 'descendu d’un cran');
+    await page.click('#radial [data-id=monter]'); await page.waitForFunction(([x, i]) => [...document.querySelectorAll('[data-home-block]')].map((b) => b.dataset.homeBlock).indexOf(x) === i, [id, i0]); await page.waitForSelector('#radial');
+    assert.ok((await page.evaluate(async () => (await import('/global.js')).globalLayout())).pages?.homesimple, 'enregistré pour tout le monde');
+    const m = await mem.evaluate(async () => { await (await import('/content.js')).loadGlobal(); return (await import('/layout.js')).homeSimpleOrder(); }); assert.equal(m.length, 7);
+  });
+  await step('accueil complet : « Changer la forme » change la forme du bloc touché tout de suite', async () => {
+    const id = await pickBlock(true); const form = () => page.evaluate(async (x) => (await import('/layout.js')).layout('home').find((e) => e.id === x).as, id);
+    assert.equal(await page.locator('#radial [data-id=forme]').count(), 1); const f0 = await form(); await page.click('#radial [data-id=forme]');
+    await page.waitForFunction(async ([x, f]) => (await import('/layout.js')).layout('home').find((e) => e.id === x).as !== f, [id, f0]);
+    await page.evaluate(async (x) => { const { layQuick } = await import('/layout.js'); await layQuick('home', x, 'forme'); }, id); assert.equal(await form(), f0, 'on revient à la forme de départ');
+    await page.evaluate(async () => { const { S, render } = await import('/state.js'); S.homeDetails = false; render(); }); await page.evaluate(() => document.getElementById('radial')?.remove());
+  });
+  await step('l’élément touché est entouré, son nom est dans la barre ; le cercle suit l’élément quand on défile', async () => {
+    await page.evaluate(() => { location.hash = '#/home/dash'; }); await page.waitForSelector('[data-block^="home."]'); await page.evaluate(() => scrollTo(0, 0));
+    const t = page.locator('[data-block^="home."] [data-act]:visible').first(); await t.click(); await page.waitForSelector('#radial');
+    assert.equal(await page.locator('.radial-on').count(), 1, 'un seul élément est entouré'); assert.match(await page.locator('#eltbar [data-elt-name]').innerText(), /Tu modifies/);
+    assert.equal(await page.locator('#radial .radial-name').count(), 0, 'plus de nom au centre du cercle');
+    const gap = () => page.evaluate(() => { const r = document.querySelector('.radial-on').getBoundingClientRect(), b = document.getElementById('radial'); return b ? b.getBoundingClientRect().top - r.top : null; });
+    const g0 = await gap(); await page.evaluate(() => scrollBy(0, 30)); await page.waitForTimeout(300); const g1 = await gap();
+    assert.ok(g1 === null || Math.abs(g1 - g0) <= 45, `le cercle suit l’élément (${g0} → ${g1})`);
+    await page.evaluate(() => scrollBy(0, 3000)); await page.waitForTimeout(300); assert.equal(await page.locator('#radial').count(), 0, 'élément sorti de l’écran : le cercle se ferme');
+    assert.equal(await page.locator('.radial-on').count(), 0);
+  });
+  await step('l’outil ✏️ ouvre le texte touché, puis revient au cercle', async () => {
+    await page.evaluate(() => scrollTo(0, 0)); const t = page.locator('[data-block^="home."] [data-act]:visible').first(); await t.click(); await page.waitForSelector('#radial'); await page.click('#radial [data-id=texte]');
+    await page.waitForSelector('form[data-submit=textSave]'); assert.equal(await page.locator('#radial').count(), 0);
+    await page.click('[data-act=textCancel]'); await page.waitForSelector('#radial'); assert.equal(await page.locator('#eltbar').count(), 1, 'toujours en modification');
+  });
+  await step('toucher marche aussi dans les réglages et dans l’administration', async () => {
+    for (const hash of ['#/settings/main', '#/settings/display', '#/settings/acces', '#/settings/plan']) {
+      await page.evaluate((x) => { location.hash = x; }, hash); await page.waitForTimeout(700); if (!(await page.locator('#eltbar').count())) await page.click('#adminbar [data-act=editMenu]');
+      await page.evaluate(() => scrollTo(0, 0)); const t = page.locator('main [data-act]:visible, main h2:visible, main .card:visible').first(); await t.click({ force: true }); await page.waitForSelector('#radial', { timeout: 4000 }).catch(() => { throw new Error(`pas de cercle sur ${hash}`); });
+      assert.ok(await page.locator('#radial button').count() >= 3, hash); await page.click('#radial [data-act=radialOff]');
+    }
+  });
   assert.deepEqual([...page.errors, ...mem.errors], []); console.log(`${count} étapes OK`);
 } finally { await browser.close(); await srv.close?.(); }
 process.exit(0);

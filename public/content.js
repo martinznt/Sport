@@ -408,6 +408,12 @@ document.addEventListener('click', (e) => {
   e.preventDefault(); e.stopPropagation(); openTextEdit(node);
 }, true);
 /** Réécrire un texte de l'app pour tout le monde (mode textes, ou depuis l'endroit joint à une idée). */
+/** Depuis le cercle d'outils : réécrire le texte touché, puis revenir au cercle (back). */
+export function openTextAt(target, back) {
+  const node = textNodeIn(target.closest('button, a, label, h1, h2, h3, p, b, span, small, li, summary, div') || target) || textNodeIn(target);
+  if (!node) { toast('Pas de texte à cet endroit.', 3500); return false; }
+  S.textBack = back || null; openTextEdit(node); return true;
+}
 function openTextEdit(node) {
   const from = originalText(node), now = node.nodeValue.trim(), g = globalOf('text', textId(from));
   S.textDraft = { from };
@@ -415,13 +421,14 @@ function openTextEdit(node) {
     <p class="tiny muted">Texte d’origine : « ${from} »</p>
     <label>Nouveau texte (pour tout le monde)<textarea name="to" rows="3" maxlength="300" required>${now}</textarea></label>
     <p class="tiny muted">Il remplace ce texte partout où il apparaît exactement pareil.</p>
-    <div class="grid2"><button class="btn pri">Enregistrer pour tout le monde</button>${g ? h`<button type="button" class="btn" data-act="textReset">↺ Remettre l’original</button>` : h`<button type="button" class="btn" data-act="closeSheet">Annuler</button>`}</div></form>`);
+    <div class="grid2"><button class="btn pri">Enregistrer pour tout le monde</button>${g ? h`<button type="button" class="btn" data-act="textReset">↺ Remettre l’original</button>` : h`<button type="button" class="btn" data-act="textCancel">Annuler</button>`}</div></form>`);
 }
 SUBMIT.textSave = async (f) => {
   const from = S.textDraft?.from, to = String(new FormData(f).get('to') || '').trim(); if (!from || !to) return;
-  try { if (to === from) await resetGlobal('text', textId(from)); else await putGlobal('text', textId(from), { data: { from, to } }); closeSheet(); toast('Texte modifié pour tout le monde'); }
+  try { if (to === from) await resetGlobal('text', textId(from)); else await putGlobal('text', textId(from), { data: { from, to } }); closeSheet(); toast('Texte modifié pour tout le monde'); const b = S.textBack; S.textBack = null; b?.(); }
   catch (e) { toast(e.message, 4500, 'bad'); }
 };
+ACT.textCancel = () => { closeSheet(); const b = S.textBack; S.textBack = null; b?.(); };
 ACT.textReset = async () => { const from = S.textDraft?.from; if (!from) return; try { await resetGlobal('text', textId(from)); closeSheet(); toast('Texte d’origine remis'); } catch (e) { toast(e.message, 4500, 'bad'); } };
 
 /* ───────── Annonces et notes de mise à jour ───────── */

@@ -2,7 +2,8 @@
 // le changer, ou y poser une idée. Mêmes étapes et mêmes mots que dans le Livre de recettes. Administrateurs seulement.
 import { h, raw, openSheet, closeSheet, toast, ask } from './ui.js';
 import { S, ACT, CHG, SUBMIT, api, render } from './state.js';
-import { FEATURES } from './layout.js';
+import { FEATURES, layQuick, HOME_SIMPLE } from './layout.js';
+import { openTextAt } from './content.js';
 import { ACCESS_BY_KEY, levelsFor, defaultLevel, keysForAct } from './access-map.js';
 import { ADD_ACTIONS, AUDIENCES, DESTINATIONS, ADD_ICONS, ADD_TABS, canRestrict, keyOfButton, TONES } from './site-adds.js';
 import { adds, setAdds } from './views-adds.js';
@@ -119,7 +120,7 @@ ACT.itemRemove = async () => {
 function bar(on) {
   document.getElementById('eltbar')?.remove(); document.body.classList.toggle('eltpick', on); if (!on) return;
   const b = document.createElement('div'); b.id = 'eltbar';
-  b.innerHTML = h`<span>👆 <b>Touche un élément</b> de la page. ✏️ pour finir.</span><button class="btn sm" data-act="editMore" aria-label="Autres outils : commentaires, textes, mise en page">⋯</button><button class="btn sm pri" data-act="eltOff">Terminer</button>`.s; document.body.append(b);
+  b.innerHTML = h`<span data-elt-name>${raw(BAR_TXT)}</span><button class="btn sm" data-act="editMore" aria-label="Autres outils : commentaires, textes, mise en page">⋯</button><button class="btn sm pri" data-act="eltOff">Terminer</button>`.s; document.body.append(b);
 }
 ACT.eltOn = () => { if (!isAdmin()) return; S.eltMode = true; closeSheet(); bar(true); render(); };
 ACT.eltOff = () => { if (!S.eltMode) return; S.eltMode = false; closeRadial(); bar(false); render(); };
@@ -142,32 +143,69 @@ document.addEventListener('click', (e) => {
     const it = adds().items.find((x) => x.id === p.added); if (it) { A().form = { ...formFromItem(it), afterName: '' }; openItem(); return; }
     const b = adds().buttons.find((x) => x.id === p.added); if (b) { A().form = { ...b, roles: b.roles || [], people: b.people || [] }; openSheet(vForm()); fillWho(A().form); } return;
   }
-  A().pick = p; showRadial(p, e.clientX, e.clientY);
+  p.hit = e.target; p.el = (p.key && (e.target.closest('[data-act]') || e.target.closest('[data-block]'))) || e.target.closest('.card, li, h1, h2, h3, p, label') || e.target; A().pick = p; showRadial(p, e.clientX, e.clientY);
 }, true);
-/* 26/12 (Martin) : un toucher sur un élément fait apparaître un cercle d'outils autour du doigt ; « Plus » ouvre la fiche complète. */
+/* 26/12 (Martin) : un toucher sur un élément fait apparaître un cercle d'outils autour de lui ; « Plus » ouvre la fiche complète. */
 const RADIAL = [
   ['acces', '🔑', 'Qui y a accès', (p) => !!(p.key && canRestrict(p.key))],
-  ['cacher', '🙈', 'Cacher (rien n’est effacé)', (p) => !!(p.key && canRestrict(p.key))],
+  ['cacher', '🗑️', 'Supprimer (tu pourras le remettre)', (p) => !!(p.key && canRestrict(p.key))],
+  ['monter', '⬆️', 'Monter', (p) => !!blockOf(p)],
+  ['descendre', '⬇️', 'Descendre', (p) => !!blockOf(p)],
+  ['forme', '🧩', 'Changer la forme (grand ou petite icône)', hasForms],
+  ['deplacer', '🔀', 'Déplacer dans un autre menu', (p) => !blockOf(p)],
   ['ajouter', '➕', 'Ajouter à côté', (p) => !!p.key],
-  ['texte', '✏️', 'Changer les textes de la page', () => true],
+  ['texte', '✏️', 'Changer le texte touché', () => true],
   ['idee', '💡', 'Une idée sur cet élément', () => true],
   ['plus', '⋯', 'Tout le reste', () => true],
 ];
-export function closeRadial() { document.getElementById('radial')?.remove(); document.querySelector('.radial-on')?.classList.remove('radial-on'); }
+/** Le bloc de page qui contient l'élément touché (« home.create »), s'il peut être déplacé ou changer de forme par la mise en page. */
+const blockOf = (p) => {
+  const m = /^bloc:(\w+)\.([\w-]+)$/.exec(p.block || p.key || ''); if (!m || S.tab !== m[1]) return null;
+  if (m[1] === 'home' && document.querySelector('[data-home-block]')) return HOME_SIMPLE.includes(m[2]) ? { page: 'homesimple', id: m[2], simple: true } : null; // accueil simple : 7 blocs à ordre fixe
+  return FEATURES[m[1]]?.[m[2]] ? { page: m[1], id: m[2] } : null;
+};
+function hasForms(p) { const b = blockOf(p); return !!(b && !b.simple && FEATURES[b.page][b.id].k.length > 1); }
+const BAR_TXT = '👆 <b>Touche un élément</b> de la page. ✏️ pour finir.';
+let follow = null;
+export function closeRadial() {
+  document.getElementById('radial')?.remove(); document.querySelectorAll('.radial-on').forEach((x) => x.classList.remove('radial-on')); follow = null;
+  const t = document.querySelector('#eltbar [data-elt-name]'); if (t) t.innerHTML = BAR_TXT;
+}
+/** Le cercle suit l'élément quand la page défile ; si l'élément sort de l'écran ou disparaît, il se ferme. */
+function placeRadial() {
+  const box = document.getElementById('radial'); if (!box || !follow) return; const { el, dx, dy, R } = follow;
+  if (!el.isConnected) { closeRadial(); return; }
+  const r = el.getBoundingClientRect(), y = r.top + dy, x = r.left + dx;
+  if (r.bottom < 70 || r.top > innerHeight - 20 || y < 60 || y > innerHeight - 10) { closeRadial(); return; }
+  box.style.left = `${Math.min(Math.max(x, R + 28), innerWidth - R - 28)}px`; box.style.top = `${Math.min(Math.max(y, R + 70), innerHeight - R - 28)}px`;
+}
+let tick = 0;
+const later = () => { if (!follow || tick) return; tick = requestAnimationFrame(() => { tick = 0; placeRadial(); }); };
+addEventListener('scroll', later, { passive: true, capture: true }); addEventListener('resize', later);
 function showRadial(p, x, y) {
   closeRadial();
-  const tools = RADIAL.filter((t) => t[3](p)), R = 78, cx = Math.min(Math.max(x, R + 28), innerWidth - R - 28), cy = Math.min(Math.max(y, R + 70), innerHeight - R - 28);
-  const box = document.createElement('div'); box.id = 'radial'; box.setAttribute('role', 'menu'); box.setAttribute('aria-label', `Outils pour ${p.name || 'cet élément'}`); box.style.cssText = `left:${cx}px;top:${cy}px`;
-  box.innerHTML = h`<span class="radial-name">${p.name || 'Élément'}</span>${tools.map(([k, ic, t], i) => { const a = (-90 + (360 / tools.length) * i) * Math.PI / 180; return h`<button type="button" role="menuitem" class="radial-b" data-act="radial" data-id="${k}" aria-label="${t}" title="${t}" style="left:${Math.round(Math.cos(a) * R)}px;top:${Math.round(Math.sin(a) * R)}px">${ic}</button>`; })}<button type="button" class="radial-x" data-act="radialOff" aria-label="Fermer les outils">✕</button>`.s;
-  document.body.append(box);
+  const tools = RADIAL.filter((t) => t[3](p)), R = tools.length > 7 ? 98 : 80;
+  const el = p.el || document.body, r = el.getBoundingClientRect(); follow = { el, dx: x - r.left, dy: y - r.top, R };
+  const box = document.createElement('div'); box.id = 'radial'; box.setAttribute('role', 'menu'); box.setAttribute('aria-label', `Outils pour ${p.name || 'cet élément'}`);
+  box.innerHTML = h`${tools.map(([k, ic, t], i) => { const a = (-90 + (360 / tools.length) * i) * Math.PI / 180; return h`<button type="button" role="menuitem" class="radial-b" data-act="radial" data-id="${k}" aria-label="${t}" title="${t}" style="left:${Math.round(Math.cos(a) * R)}px;top:${Math.round(Math.sin(a) * R)}px">${ic}</button>`; })}<button type="button" class="radial-x" data-act="radialOff" aria-label="Fermer le cercle">✕</button>`.s;
+  document.body.append(box); if (el !== document.body) el.classList.add('radial-on'); placeRadial();
+  const t = document.querySelector('#eltbar [data-elt-name]'); if (t) t.innerHTML = h`🎯 Tu modifies : <b>${p.name || 'cet élément'}</b>`.s;
 }
 ACT.radialOff = () => closeRadial();
 ACT.radial = async (el) => {
-  const p = A().pick, k = el.dataset.id; if (!p) return; closeRadial();
+  const p = A().pick, k = el.dataset.id; if (!p) return;
+  const keep = () => { if (S.eltMode && p.el?.isConnected) { p.el.scrollIntoView({ block: 'center' }); const r = p.el.getBoundingClientRect(); showRadial(p, Math.min(Math.max(r.left + r.width / 2, 20), innerWidth - 20), Math.min(Math.max(r.top + Math.min(r.height / 2, 120), 100), innerHeight - 100)); } };
+  closeRadial();
   if (k === 'acces' || k === 'plus') { showPick(); return; }
-  if (k === 'cacher') { if (await ask(`Cacher « ${p.name} » ?`, { ok: 'Cacher', detail: 'Seuls les administrateurs le voient encore. Rien n’est effacé : tu peux le remettre.' }) && await send({ op: 'voir', key: p.key, name: p.name, level: 'admin' }, `${p.name} : caché`)) A().pick = p; return; }
+  if (k === 'monter' || k === 'descendre' || k === 'forme') {
+    const b = blockOf(p); if (!b) return; const r = await layQuick(b.page, b.id, k === 'monter' ? 'up' : k === 'descendre' ? 'down' : 'forme');
+    if (r === 'bord') toast(k === 'forme' ? 'Ce bloc n’a qu’une seule forme.' : k === 'monter' ? 'Il est déjà tout en haut.' : 'Il est déjà tout en bas.', 3000);
+    if (r === 'ok') { render(); setTimeout(() => { const n = document.querySelector(`[data-block="${(p.block || p.key).replace(/^bloc:/, '')}"]`); if (n) p.el = n; keep(); }, 120); } else keep(); return;
+  }
+  if (k === 'deplacer') { ACT.eltOff(); ACT.editPlanOpen?.(); toast('Choisis « Ranger dans un autre menu » dans la fiche de la page.', 5000); return; }
+  if (k === 'cacher') { if (await ask(`Supprimer « ${p.name} » ?`, { ok: 'Supprimer', detail: 'Seuls les administrateurs le voient encore. Rien n’est effacé : pour le remettre, touche-le puis « Qui y a accès » › Tous.' }) && await send({ op: 'voir', key: p.key, name: p.name, level: 'admin' }, `${p.name} : supprimé (retour possible)`)) A().pick = p; return; }
   if (k === 'ajouter') { ACT.addNew({ dataset: { after: '1' } }); return; }
-  if (k === 'texte') { ACT.eltOff(); ACT.textModeHere?.(); return; }
+  if (k === 'texte') { if (!openTextAt(p.hit || p.el, keep)) keep(); return; }
   if (k === 'idee') { showPick(); setTimeout(() => document.querySelector('[data-elt-sheet] [name=note]')?.focus(), 80); }
 };
 async function showPick() {
