@@ -82,14 +82,21 @@ try {
     assert.match(await page.inputValue('input[aria-label="Lien secret"]'), /\/coach\/[A-Za-z0-9_-]{40,}$/);
     await page.click('[data-act=lotCoachStop]'); await page.waitForFunction(() => !document.querySelector('[data-act=lotCoachStop]'));
   });
-  await step('S13 : avant une voie en corde, un seul bouton « J’ai vérifié » ; le détail est replié ; on peut le retirer', async () => {
-    const start = () => page.evaluate(async () => { const { startPlayer } = await import('/player.js'); sessionStorage.removeItem('sea:check2'); startPlayer({ id: 's-v', name: 'Voies', activity: 'climbing', exercises: [{ name: 'Voie en moulinette', sets: 1, repsMin: 1, repsMax: 1, rest: 60, block: 'main' }] }); });
+  await step('S13 : rappel coupé au départ ; une fois activé, un seul bouton « J’ai vérifié », détail replié, et il se retire', async () => {
+    const sess = (act, name) => ({ id: 's-' + name, name, activity: act, exercises: [{ name, libId: 'route-laps', sets: 1, repsMin: 1, repsMax: 1, rest: 60, block: 'main' }] });
+    const start = (act = 'climbing_route', name = 'Voies faciles') => page.evaluate(async ([a, n, sx]) => { const { startPlayer } = await import('/player.js'); sessionStorage.clear(); startPlayer(JSON.parse(sx)); }, [act, name, JSON.stringify(sess(act, name))]);
+    const stop = () => page.evaluate(async () => { const { S } = await import('/state.js'); S.player = null; document.querySelector('#player')?.classList.remove('open'); (await import('/ui.js')).closeSheet(); });
+    await start(); await page.waitForTimeout(1200); assert.equal(await page.locator('[data-act=lotCheckDone]').count(), 0, 'coupé au départ : rien ne s’ouvre'); await stop();
+    await go('#/profile/climbing'); await page.click('#plus-escalade summary'); assert.equal(await page.locator('[data-change=check2]:checked').count(), 0, 'rien de coché d’avance'); await page.check('[data-change=check2]');
     await start(); await page.waitForSelector('[data-act=lotCheckDone]'); assert.equal(await page.locator('#sheet [data-act=lotCheckDone]').count(), 1);
-    assert.equal(await page.locator('#sheet details[open]').count(), 0, 'détail replié'); await page.click('[data-act=lotCheckDone]');
-    await page.evaluate(async () => { (await import('/player.js')).closePlayer?.(); }).catch(() => {});
+    assert.equal(await page.locator('#sheet details[open]').count(), 0, 'détail replié'); await page.click('[data-act=lotCheckDone]'); await stop();
+    await start('climbing_boulder', 'Voie connue'); await page.waitForTimeout(1200); assert.equal(await page.locator('[data-act=lotCheckDone]').count(), 0, 'séance de bloc : rien'); await stop();
     await start(); await page.waitForSelector('[data-act=lotCheckOff]'); await page.click('[data-act=lotCheckOff]');
-    assert.equal(await page.evaluate(async () => (await import('/state.js')).item('config', 'sports').check2off), true);
+    assert.equal(await page.evaluate(async () => (await import('/state.js')).item('config', 'sports').check2on), false); await stop();
     await start(); await page.waitForTimeout(1200); assert.equal(await page.locator('[data-act=lotCheckDone]').count(), 0, 'retiré : plus de rappel');
+    await page.evaluate(async () => { const { S } = await import('/state.js'); await S.player; }); await page.evaluate(async () => (await import('/state.js')).ACT.pTools()); await page.waitForSelector('[data-act=pCheck2]'); await page.click('[data-act=pCheck2]'); await page.waitForSelector('[data-act=lotCheckDone]'); await stop();
+    await page.evaluate(async () => { const { putItem, item } = await import('/state.js'); putItem('config', 'sports', { ...item('config', 'sports'), check2on: true }); });
+    await start(); await stop(); await page.waitForTimeout(1200); assert.equal(await page.locator('[data-act=lotCheckDone]').count(), 0, 'séance quittée avant l’ouverture : rien');
   });
   assert.deepEqual(errors, []); console.log(`\n${count} étapes des idées S14 à S22 E2E OK`);
 } finally { await browser.close(); }

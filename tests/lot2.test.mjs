@@ -12,5 +12,18 @@ ok('S18 : au moins 5 touches, puis le créneau le plus calme', () => { const t =
 ok('S20 : à contrôler si jamais contrôlé ou depuis plus de 6 mois ; jamais de date limite', () => { const now = Date.parse('2026-12-25T12:00'); assert.equal(L.gearAge({ bought: '2025-10-25' }, now).toCheck, true); assert.equal(L.gearAge({ bought: '2025-10-25', checked: now - 86400000 }, now).toCheck, false); assert.equal(L.gearAge({ bought: '2025-10-25' }, now).months, 14); });
 ok('S19 : bilan des plans', () => { assert.deepEqual(L.planKept([{ outcome: 'oui' }, { outcome: 'non' }, {}]), { yes: 1, half: 0, no: 1 }); assert.equal(L.planKept([]), null); });
 ok('S17 : pluie le jour prévu → prochain créneau sec', () => { const c = [{ day: '2026-12-26', slot: 'matin', score: 0, text: 'pluie' }, { day: '2026-12-27', slot: 'matin', score: 2 }]; assert.equal(L.rainSwap(c, '2026-12-26').dry.day, '2026-12-27'); assert.equal(L.rainSwap(c, '2026-12-27'), null); });
-ok('S13 : seulement une séance d’escalade avec une voie en corde', () => { assert.equal(L.ropeSession({ activity: 'climbing', exercises: [{ name: 'Voie en moulinette' }] }), true); assert.equal(L.ropeSession({ activity: 'climbing', exercises: [{ name: 'Blocs faciles' }] }), false); assert.equal(L.ropeSession({ activity: 'running', exercises: [{ name: 'voie' }] }), false); assert.equal(L.CHECK_GESTES.length, 5); });
+const { LIBRARY, byId } = await import('../public/library.js'), { CATALOG } = await import('../public/catalog.js');
+const rope = (e) => L.ropeExercise(e, byId(e.libId || e.id));
+ok('S13 : reconnaissance juste sur tous les exercices du catalogue (pas d’échauffement, pas de corde à sauter)', () => {
+  const yes = LIBRARY.filter((e) => rope(e)).map((e) => e.name);
+  for (const n of ['Voie connue à vitesse max', 'Voies faciles enchaînées (continuité)', 'Apprendre à chuter (en tête)']) assert.ok(yes.includes(n), n + ' devrait être reconnue');
+  for (const n of ['Corde à sauter', 'Chien tête en bas', 'Extension triceps au-dessus de la tête (haltère)']) assert.ok(!yes.includes(n), n + ' ne doit pas l’être');
+  assert.ok(yes.length > 2 && yes.length < 40, `${yes.length} exercices reconnus : ${yes.join(' | ')}`);
+});
+ok('S13 : séances du catalogue : jamais une séance de bloc seul, de course ou de muscu', () => {
+  const hit = CATALOG.filter((c) => L.ropeSession({ activity: c.activity, exercises: (c.ex || []).map((x) => ({ name: x.name || x.id || x, libId: x.id || x.libId || x })) }, byId));
+  for (const c of hit) assert.ok(String(c.activity).startsWith('climbing') && c.activity !== 'climbing_boulder', c.name);
+  console.log('    séances du catalogue avec une voie en corde :', hit.length, 'sur', CATALOG.filter((c) => String(c.activity).startsWith('climbing')).length, 'd’escalade');
+});
+ok('S13 : seulement une séance d’escalade, hors échauffement', () => { assert.equal(L.ropeSession({ activity: 'climbing', exercises: [{ name: 'Voies faciles', block: 'main' }] }), true); assert.equal(L.ropeSession({ activity: 'climbing', exercises: [{ name: 'Voie de chauffe', block: 'warmup' }] }), false); assert.equal(L.ropeSession({ activity: 'climbing', exercises: [{ name: 'Blocs faciles' }] }), false); assert.equal(L.ropeSession({ activity: 'running', exercises: [{ name: 'voie' }] }), false); assert.equal(L.CHECK_GESTES.length, 5); });
 console.log('10 tests du lot 2 (S14 à S22) OK');

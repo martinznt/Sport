@@ -3,6 +3,7 @@
 import { h, toast, openSheet, closeSheet } from './ui.js';
 import { S, ACT, SUBMIT, CHG, api, render, putItem, item, itemsOf, delItem, ctx, saveEvent } from './state.js';
 import { ropeSession, CHECK_GESTES, gymCompare, gymSentence, gymOverall, SIDES, sideGap, gapHistory, testValue, fingerPct, pctSeries, drawTwists, weekKey, CROWD, slotOf, calmSlot, calmText, GEAR_KINDS, gearAge, IFTHEN_READY, planKept, rainSwap, MIN_SENDS } from './lot2.js';
+import { byId } from './library.js';
 import { bothUnits, qtyIn } from './units.js';
 
 const kg = (v) => bothUnits(`${Math.round(v * 10) / 10} kg`, S.settings);
@@ -163,16 +164,17 @@ ACT.lotCoachStop = async () => { await api('DELETE', '/api/coach'); coachUrl = '
 ACT.lotCoachCopy = async () => { try { await navigator.clipboard.writeText(coachUrl); toast('Lien copié.'); } catch { toast('Sélectionne le lien et copie-le.'); } };
 
 /* ───── S13 : contrôle à deux avant une voie en corde (rappel, jamais un cours ni l’œil de l’assureur) ───── */
-export function checkTwoMaybe(s) {
-  if (item('config', 'sports')?.check2off || !ropeSession(s) || sessionStorage.getItem('sea:check2')) return;
-  sessionStorage.setItem('sea:check2', '1');
+export function checkTwoMaybe(s, { asked = false } = {}) {
+  if (!asked && (!check2On() || !ropeSession(s, byId) || sessionStorage.getItem('sea:check2:' + (s.id || s.name)))) return;
+  if (!S.player || S.player.s !== s || !document.querySelector('#player.open')) return; // la personne est déjà partie
+  sessionStorage.setItem('sea:check2:' + (s.id || s.name), '1');
   sheet('🪢 Contrôle à deux', h`<p class="small">Avant la première voie : vous regardez chacun le harnais et le nœud de l’autre.</p>
     <div class="stack" data-choice-group="check2"><button class="btn pri" data-act="lotCheckDone">J’ai vérifié</button></div>
     <details><summary class="small">Comment vérifier ?</summary><ul class="small">${CHECK_GESTES.map((g) => h`<li>${g}</li>`)}</ul><p class="tiny muted">Un rappel : ça ne remplace ni un cours ni l’œil de ton partenaire.</p>
       ${sourcesLine(['DAV via Lacrux, 22/08/2026 : en salle, trop d’accidents graves viennent d’un contrôle du partenaire mal fait', 'https://www.lacrux.com/en/klettern/Climbing-gym-accident-statistics-2025%3A-the-most-frequent-causes-and-injuries/'])}</details>
-    <button class="btn sm ghost" data-act="lotCheckOff">Ne plus me le demander</button>`);
+    <button class="btn sm ghost" data-act="lotCheckOff">Ne plus me le proposer</button>`);
 }
 ACT.lotCheckDone = () => closeSheet();
-ACT.lotCheckOff = () => { putItem('config', 'sports', { ...(item('config', 'sports') || {}), check2off: true }); closeSheet(); toast('C’est retiré. Tu peux le remettre dans Profil › Carnet › Plus.', 5000); };
-CHG.check2 = (el) => { putItem('config', 'sports', { ...(item('config', 'sports') || {}), check2off: !el.checked }); toast(el.checked ? 'Le rappel reviendra avant une voie en corde.' : 'Rappel retiré.'); };
-export const check2On = () => !item('config', 'sports')?.check2off;
+ACT.lotCheckOff = () => { putItem('config', 'sports', { ...(item('config', 'sports') || {}), check2on: false }); closeSheet(); toast('C’est retiré. Tu peux le remettre dans Profil › Carnet › Plus.', 5000); };
+CHG.check2 = (el) => { putItem('config', 'sports', { ...(item('config', 'sports') || {}), check2on: !!el.checked }); toast(el.checked ? 'Le rappel apparaîtra avant une voie en corde.' : 'Rappel retiré.'); };
+export const check2On = () => item('config', 'sports')?.check2on === true;
