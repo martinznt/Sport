@@ -20,7 +20,7 @@ try {
   const page = await mk(), mem = await mk(); await login(page, 'ChefItem'); await login(mem, 'MembreItem');
   const shot = (p, n) => (process.env.SHOT ? p.screenshot({ path: `${process.env.SHOT}/${n}.png`, fullPage: true }) : null), fits = async (p, n) => assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= 360), n);
   const fresh = async () => { await mem.evaluate(async () => { location.hash = '#/home/dash'; await (await import('/content.js')).loadGlobal(); (await import('/state.js')).render(); }); await mem.waitForSelector('[data-block^="home."]'); };
-  const menu = async () => { await page.click('#adminbar [data-act=editMenu]'); await page.waitForSelector('[data-edit-menu]'); };
+  const menu = async () => { await page.click('#adminbar [data-act=editMenu]'); await page.click('#eltbar [data-act=editMore]'); await page.waitForSelector('[data-edit-menu]'); };
   await page.evaluate(() => { location.hash = '#/settings/main'; }); await page.click('[data-site-admin] [data-act=siteEnter]'); await page.waitForSelector('#adminbar');
   await step('un réglage « choix dans une liste » : refus clairs, puis posé en essai', async () => {
     await menu(); await page.click('[data-act=addItem][data-id=reglage]'); await page.waitForSelector('[data-add-form][data-item-kind=reglage]');
@@ -63,7 +63,7 @@ try {
     assert.match(await firstMot(), /Premier/); await menu(); await page.click('[data-act=eltOn]'); await page.locator('.site-texte:has-text("Deuxième")').click(); await page.waitForSelector('[data-item-kind=texte]');
     await page.click('[data-move-up]'); await page.waitForFunction(() => /Deuxième/.test([...document.querySelectorAll('.site-texte')].find((x) => /mot/.test(x.textContent))?.textContent || '')); await page.click('#sheet [data-act=closeSheet]:visible >> nth=-1');
     await fresh(); await mem.waitForFunction(() => /Deuxième/.test([...document.querySelectorAll('.site-texte')].find((x) => /mot/.test(x.textContent))?.textContent || ''));
-    await page.locator('[data-block="home.create"]').locator('[data-act=newChoose]').click(); await page.waitForSelector('[data-elt-sheet]'); if (await page.locator('[data-act=eltBlock]').count()) await page.click('[data-act=eltBlock]');
+    await page.locator('[data-block="home.create"]').locator('[data-act=newChoose]').click(); await page.click('#radial [data-id=plus]'); await page.waitForSelector('[data-elt-sheet]'); if (await page.locator('[data-act=eltBlock]').count()) await page.click('[data-act=eltBlock]');
     await page.check('[name=who][value=choisis]'); await page.waitForSelector('[data-see-choisis] [data-who-list] b:has-text("Personnes")'); await page.click('[data-save-see]');
     await page.waitForFunction(async () => (await import('/views-adds.js')).adds().see['bloc:home.create']?.level === 'choisis'); await fresh();
     assert.equal(await mem.locator('[data-block="home.create"]').count(), 0, 'caché : personne nommée'); assert.equal(await page.locator('[data-block="home.create"]').count(), 1, 'l’administrateur le voit toujours');
