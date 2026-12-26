@@ -19,6 +19,11 @@ try {
     const h = await page.evaluate(() => document.querySelector('#main').scrollHeight); await page.locator('details[id^=bilan-] summary').first().click();
     assert.ok(await page.locator('details[open][id^=bilan-] [data-act=perfAdd]').count() > 0, 'les mesures sont dans le détail');
   });
+  await step('ouvrir un bandeau puis choisir aussitôt : le bandeau reste ouvert, même si la page se redessine tout de suite', async () => {
+    await go('#/profile/perfs', '#evolution');
+    const open = await page.evaluate(() => { document.querySelector('#evolution summary').click(); const s = document.querySelector('#evolution select'); s.value = s.options[0].value; s.dispatchEvent(new Event('change', { bubbles: true })); return new Promise((r) => setTimeout(() => r(document.querySelector('#evolution').open), 200)); });
+    assert.equal(open, true); await page.click('#evolution summary'); await go('#/profile/bilan', '[id^=bilan-]');
+  });
   await step('Records : trois résultats visibles, les autres et l’évolution à la demande', async () => {
     await go('#/profile/perfs', '#evolution'); assert.ok(await closed('#evolution')); assert.ok((await page.locator('#main .item').count()) >= 3);
     if (await page.locator('#records-plus').count()) { assert.ok(await closed('#records-plus')); await page.click('#records-plus summary'); assert.ok(await page.locator('#records-plus .item').count() > 0); }
