@@ -6,6 +6,7 @@ import { h, raw, icon, openSheet, closeSheet, ask, toast, esc, askText } from '.
 import { S, ACT, item, putItem, render, go, adminSite } from './state.js';
 import { globalLayout } from './global.js';
 import { blockHidden } from './views-adds.js';
+import { ALERT_BLOCKS, isAlertText } from './site-adds.js';
 import { chooseScope, saveLayoutGlobal, resetLayoutGlobal, isAdmin as isAdminUser } from './content.js';
 
 /** Icônes possibles en haut à droite : [emoji, nom, action]. */
@@ -25,7 +26,7 @@ export const FEATURES = {
     search: F('Recherche', ['icon']), hero: F('Bonjour et semaine', ['big']), gen: F('Séance du jour', ['big', 'icon'], { tile: 1 }), seances: F('Mes séances', ['big', 'icon'], { tile: 1 }),
     timer: F('Chrono', ['big', 'icon'], { tile: 1 }), carnet: F('Carnet d’escalade', ['big', 'icon'], { tile: 1 }), progress: F('Mes progrès', ['big', 'icon'], { tile: 1 }),
     cal: F('Calendrier', ['icon', 'big']), notif: F('Notifications', ['icon']), all: F('Toutes les fonctions', ['icon']), coach: F('Coach et commandes', ['icon', 'big']),
-    program: F('Programme', ['big', 'icon']), finger: F('Alerte doigts', ['big']), streak: F('Ma série', ['big', 'icon']), today: F('Que faire aujourd’hui ?', ['big']), question: F('Petite question', ['big']),
+    program: F('Programme', ['big', 'icon']), finger: F('Alerte doigts', ['big'], { alert: 1 }), streak: F('Ma série', ['big', 'icon']), today: F('Que faire aujourd’hui ?', ['big']), question: F('Petite question', ['big']),
     next: F('Prochaines séances', ['big']), goals: F('Objectifs', ['big']), reco: F('Recommandations', ['big']), weekprog: F('Progression 7 jours', ['big']),
     records: F('Records', ['big']), regularity: F('Régularité', ['big']), capacities: F('Capacités', ['big']), load: F('Charge récente', ['big']), summary: F('Résumé de la semaine', ['big']),
     forme: F('Forme du jour', ['big']), weekreview: F('Ta semaine en 10 secondes (dimanche et lundi)', ['big']),
@@ -65,12 +66,12 @@ export const COLORS = ['', '#d4a056', '#5fa8d3', '#5cb87a', '#ef6f5e', '#a78bfa'
 const OLD_DASH = { today: 'today', next: 'next', goals: 'goals', reco: 'reco', command: 'coach', progress: 'weekprog', records: 'records', regularity: 'regularity', capacities: 'capacities', load: 'load', summary: 'summary', calendar: 'cal' };
 
 /** Un bloc peut devenir un bandeau qui se déroule sur place s'il s'affiche en grand, hors tuile et hors ligne (26/12). */
-export const foldable = (f) => !!f && f.k.includes('big') && !f.tile && !f.row;
+export const foldable = (f) => !!f && !f.alert && f.k.includes('big') && !f.tile && !f.row;
 /** Mise en page enregistrée (validée, complétée avec les fonctions ajoutées depuis). */
 export function layout(page, saved = adminSite() ? {} : savedLayouts()) { // site admin : la mise en page de base, comme tout le monde
   // Mise en page de base : celle choisie par un administrateur pour tout le monde, sinon celle de l'app.
-  const gl = globalLayout(), forcedOff = new Set(gl.off?.[page] || []);
-  const feats = FEATURES[page] || {}, def = gl.pages?.[page]?.length ? gl.pages[page].map((e) => [e.id, e.as, e.color]) : DEFAULTS[page] || [];
+  const gl = globalLayout(), isAlert = (id) => ALERT_BLOCKS.has(`bloc:${page}.${id}`), forcedOff = new Set((gl.off?.[page] || []).filter((id) => !isAlert(id)));
+  const feats = FEATURES[page] || {}, def = gl.pages?.[page]?.length ? gl.pages[page].map((e) => [e.id, isAlert(e.id) ? 'big' : e.as, e.color]) : DEFAULTS[page] || [];
   let list = Array.isArray(saved?.[page]) ? saved[page] : null;
   if (!list && page === 'home' && !adminSite()) { // ancien tableau de bord personnalisé : on le reprend
     const old = item('config', 'dashboard')?.blocks;
@@ -136,7 +137,7 @@ export function composePage(page, renderers) {
   for (const e of shown(page)) {
     const f = feats[e.id]; if (!f || !(e.as === 'big' || (e.as === 'fold' && foldable(f)))) continue;
     let content = ''; try { content = renderers[e.id]?.() || ''; } catch (err) { console.error(err); content = h`<section class="card"><p class="small warn-t">« ${f.l} » n’a pas pu s’afficher : ${err.message}</p></section>`; }
-    if (!content || (!preview && blockHidden(page, e.id))) continue; // réservé à d'autres (« Qui y a accès »)
+    if (!content || (!preview && blockHidden(page, e.id) && !isAlertText(String(content).replace(/<[^>]*>/g, ' ')))) continue; // réservé à d'autres (« Qui y a accès »)
     content = raw(String(content).replace(/^(\s*<[a-z][\w-]*)/i, `$1 data-block="${page}.${e.id}"`));
     if (e.name) content = renameBlock(content, e.name);
     if (e.as === 'fold' && !preview) { const key = `${page}.${e.id}`, on = (S.accBlocks || []).includes(key); content = raw(String(h`<section class="acc-item${on ? ' open' : ''}" data-block="${key}" data-acc-block="${key}"><button type="button" class="setrow acc-head" data-act="blockFold" data-id="${key}" aria-expanded="${on}"><span class="grow"><b>${e.name || f.l}</b></span><span class="chev" aria-hidden="true">${on ? '⌄' : '›'}</span></button>${on ? content : ''}</section>`)); }

@@ -7,6 +7,7 @@ import { S, ACT, SUBMIT, INPUT, CHG, api, ls, render, itemsOf, putItem, delItem,
 import { uid, normalizeEx } from './shared.js';
 import { setAccess } from './access.js';
 import { setAdds } from './views-adds.js';
+import { isAlertText } from './site-adds.js';
 import { parseFormats, PART_TYPES } from './format.js';
 import { applyLayers, isBuiltin, textOverrides, announcements, globalTabs } from './global.js';
 import { setOverrides, originalText } from './i18n.js';
@@ -428,6 +429,7 @@ function openTextEdit(node) {
 }
 SUBMIT.textSave = async (f) => {
   const from = S.textDraft?.from, to = String(new FormData(f).get('to') || '').trim(); if (!from || !to) return;
+  if (isAlertText(from) && !isAlertText(to)) { toast('C’est un rappel de santé : tu peux le reformuler, mais le rappel doit rester dans la phrase.', 5500, 'bad'); return; }
   try { if (to === from) await resetGlobal('text', textId(from)); else await putGlobal('text', textId(from), { data: { from, to } }); closeSheet(); toast('Texte modifié pour tout le monde'); const b = S.textBack; S.textBack = null; b?.(); }
   catch (e) { toast(e.message, 4500, 'bad'); }
 };

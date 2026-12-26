@@ -5,6 +5,7 @@ import { normalizeEx } from '../public/shared.js';
 import { cleanParts } from '../public/format.js';
 
 import { cleanAppearance } from '../public/appeardef.js';
+import { isAlertText } from '../public/site-adds.js';
 export const KINDS = ['exercise', 'catalog', 'intent', 'format', 'grading', 'style', 'text', 'announce', 'layout', 'faq', 'source', 'hint', 'appicon', 'defaults', 'block', 'tabs'];
 export const ID_OK = /^[\w-]{1,64}$/;
 const str = (v, n) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n);
@@ -46,7 +47,7 @@ export function cleanGlobal(kind, d) {
     return { label, activity: str(d.activity, 40) };
   }
   if (kind === 'text') { // un texte de l'app réécrit par un administrateur (même texte d'origine → même remplacement)
-    const from = str(d.from, 300), to = str(d.to, 300); return from && to ? { from, to } : null;
+    const from = str(d.from, 300), to = str(d.to, 300); return from && to && !(isAlertText(from) && !isAlertText(to)) ? { from, to } : null; // un rappel de santé se reformule, il ne s'efface pas
   }
   if (kind === 'announce') { // annonce ou note de mise à jour écrite dans l'app
     const title = str(d.title, 100), body = str(d.body, 1200); if (!title) return null;

@@ -9,7 +9,7 @@ import { zoneName, zoneSwap } from './zones.js';
 import { FORMES, formeOf } from './rubriques.js';
 import { formeHub } from './views-settings.js';
 import { ACCESS_BY_KEY, levelsFor, defaultLevel, keysForAct } from './access-map.js';
-import { ADD_ACTIONS, AUDIENCES, DESTINATIONS, ADD_ICONS, ADD_TABS, canRestrict, keyOfButton, TONES } from './site-adds.js';
+import { ADD_ACTIONS, AUDIENCES, DESTINATIONS, ADD_ICONS, ADD_TABS, canRestrict, keyOfButton, TONES, isAlertText } from './site-adds.js';
 import { adds, setAdds } from './views-adds.js';
 
 // Blocs de l'accueil simple (les autres noms viennent de la mise en page).
@@ -18,7 +18,10 @@ const isAdmin = () => !!S.user?.isAdmin && !S.user?.guest;
 const A = () => (S.admin.adds ||= { form: null, pick: null });
 let host = { page: () => '', idea: async () => false }; // fourni par editsite.js
 export const linkEditor = (x) => { host = x; };
+/** Un rappel de santé reste visible pour tous : on le dit au lieu d'enregistrer une réserve sans effet. */
+const alertAt = (key) => { const [t, id] = [key.split(':')[0], key.slice(key.indexOf(':') + 1)], n = t === 'zone' ? `[data-zone="${id}"]` : t === 'bloc' ? `[data-block="${id}"]` : /^btn:dispBand:/.test(key) ? `[data-acc="${id.slice(9)}"], [data-display-band-body="${id.slice(9)}"]` : ''; return !!n && [...document.querySelectorAll(n)].some((x) => isAlertText(x.textContent)); };
 async function send(body, done) {
+  if (body.op === 'voir' && body.level !== 'tous' && alertAt(body.key)) { toast('Cette carte contient un rappel de santé : elle reste visible pour tout le monde. Tu peux la déplacer.', 5500); return null; }
   if (navigator.onLine === false) { toast('Il faut Internet pour ce changement : il s’applique à tout le monde.', 4500, 'bad'); return null; }
   try { const r = await api('POST', '/api/admin/site-adds', body); setAdds(S.user.id, r.adds); render(); toast(done, 4000); return r; } catch (e) { toast(e.message, 4500, 'bad'); return null; }
 }

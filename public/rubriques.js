@@ -5,6 +5,7 @@ import { h } from './ui.js';
 import { S, ACT, render } from './state.js';
 import { globalLayout } from './global.js';
 import { adds } from './views-adds.js';
+import { isAlertText } from './site-adds.js';
 
 export const FORMES = [['deroule', 'Tout sur une page, à dérouler'], ['bandeau', 'Bandeau à faire défiler'], ['liste', 'Liste de pages']];
 const AS = { deroule: 'off', bandeau: 'big', liste: 'icon' }, FROM = { off: 'deroule', big: 'bandeau', icon: 'liste' };
@@ -21,7 +22,8 @@ S.band = S.band || {}; S.acc = S.acc || {};
 addEventListener('hashchange', () => { S.band = {}; S.acc = {}; });
 /** items : [{ id, title, desc?, body? }] ; body = texte déjà dessiné ou fonction qui le dessine ; sans body : simple ligne (action). */
 export function rubForm(hub, items, forme = formeOf(hub)) {
-  const list = items.filter((x) => !rubHidden(x.id)); if (!list.length) return '';
+  const alerte = (x) => { try { return isAlertText(String((typeof x.body === 'function' ? x.body() : x.body) || '').replace(/<[^>]*>/g, ' ')); } catch { return false; } }; // un rappel de santé reste toujours visible
+  const list = items.filter((x) => !rubHidden(x.id) || alerte(x)); if (!list.length) return '';
   // Les rubriques supprimées restent à la vue de l'administrateur, avec un bouton bien visible pour les remettre.
   const away = S.user?.isAdmin && S.eltMode ? items.filter((x) => gone(x.id)) : [];
   const back = away.length ? h`<div class="card flat stack" data-rub-away><b>Rubriques supprimées</b><p class="tiny muted">Seuls les administrateurs les voient. Rien n’est effacé.</p>${away.map((x) => h`<button type="button" class="btn" data-act="rubBack" data-id="${x.id}" data-name="${x.title}">↩️ Remettre « ${x.title} »</button>`)}</div>` : '';
