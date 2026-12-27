@@ -35,6 +35,12 @@ try {
     await p.click('.semaine .auj'); await p.waitForSelector('#sheet.open'); await p.evaluate(async () => (await import('/ui.js')).closeSheet());
     await p.click('.noter'); await p.waitForSelector('#sheet form[data-submit=quickSave]');
   });
+  await step('Accueil : un seul grand bouton plein dans la séance du jour, trois chiffres lisibles par un lecteur d’écran ; deux colonnes sur ordinateur, une sur téléphone', async () => {
+    await go('home/dash', '.chiffres'); assert.equal(await p.locator('.accueil [data-home-block=next] .btn.pri').count(), 1);
+    const dit = await p.locator('.chiffres [role=img]').evaluateAll((l) => l.map((x) => x.getAttribute('aria-label'))); assert.equal(dit.length, 3); assert.match(dit[0], /^\d+ séances? sur 3 cette semaine$/); assert.match(dit[1], /minutes cette semaine/); assert.match(dit[2], /semaines d’affilée/);
+    const cote = () => p.evaluate(() => { const a = document.querySelector('[data-home-block=next]').getBoundingClientRect(), b = document.querySelector('[data-home-block=shortcuts]').getBoundingClientRect(); return b.left >= a.right; });
+    assert.equal(await cote(), false); await p.setViewportSize({ width: 1280, height: 800 }); assert.equal(await cote(), true); await p.setViewportSize({ width: 360, height: 780 });
+  });
   await step('la barre du haut est la même sur toutes les pages', async () => {
     const barre = async (r) => { await go(r); return p.locator('header.top [data-act]').evaluateAll((l) => l.map((x) => x.dataset.act + '/' + (x.dataset.id || ''))); }, base = await barre('home/dash');
     assert.ok(base.length >= 5, base.join(' ')); for (const r of ['home/cal', 'library/home', 'library/catalog', 'profile/home', 'profile/body', 'settings/main', 'settings/data']) assert.deepEqual(await barre(r), base, r);
