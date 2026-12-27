@@ -88,7 +88,7 @@ try {
     const e = await page.locator('#player .ptools [data-act=editMenu]').boundingBox(), fixed = await page.evaluate(() => getComputedStyle(document.querySelector('#player .ptools [data-act=editMenu]')).position);
     assert.ok(e.y < 130, `✏️ en haut de la séance (${e.y})`); assert.equal(fixed, 'static', 'il ne flotte pas sur la séance');
     if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/5a-seance.png` });
-    await page.click('#player .ptools [data-act=editMenu]');
+    await page.click('#player .ptools [data-act=editMenu]'); await page.click('#eltbar [data-act=editMore]');
     await page.click('[data-act=textModeHere]'); await page.waitForSelector('#textbar');
     assert.ok(await page.evaluate(() => document.querySelector('#player .pl').getBoundingClientRect().top >= document.getElementById('textbar').getBoundingClientRect().bottom - 1), 'le bandeau ne cache pas la séance');
     const btn = page.locator('#player button.btn:visible').filter({ hasText: /\p{L}{4}/u }).first(), was = (await btn.innerText()).trim();

@@ -80,7 +80,8 @@ export function syncSiteView() {
   document.body.classList.toggle('siteadmin', on);
 }
 export function adminBar() {
-  if (!adminSite()) return '';
+  // 27/12 (Martin) : un seul bouton « Modifier » sur chaque page, sans « Entrer dans le site admin » avant : il entre dans le site admin et allume ✏️ sur la page où l'on est.
+  if (!adminSite()) return isAdmin() && !S.player ? h`<span id="penentry"><button class="ab pen" data-act="editHere" aria-label="Modifier cette page : touche ensuite un élément" title="Modifier cette page">✏️</button></span>` : '';
   const onPlan = S.tab === 'settings' && S.sub.settings === 'plan', busy = S.textMode || S.lay;
   return h`<span id="adminbar" role="group" aria-label="Site admin">
     ${fromPlan() && !onPlan ? h`<button class="ab" data-act="sitePlanBack" aria-label="Revenir au Plan du site" title="Revenir au Plan">←</button>` : h`<button class="ab" data-act="siteLeave" aria-label="Quitter le site admin" title="Quitter le site admin">✕</button>`}
@@ -132,7 +133,9 @@ function menu() {
 ACT.editMore = () => { ACT.eltOff?.(); loadComments(); openSheet(menu()); };
 /* 26/12 (Martin) : ✏️ active tout de suite la modification de la page où l'on est (on touche un élément, un cercle d'outils apparaît) ; retoucher ✏️ en sort.
    Pendant une séance, ✏️ garde son menu (texte et schéma seulement). */
-ACT.editMenu = () => { if (currentPageKey() === 'player') { ACT.editMore(); return; } if (S.eltMode) ACT.eltOff(); else ACT.eltOn(); };
+ACT.editHere = () => { if (!isAdmin()) return; setAdminSite(true); setFromPlan(false); closeSheet(); render(); ACT.eltOn(); };
+ACT.editStart = () => { if (!isAdmin()) return; setAdminSite(true); setFromPlan(false); closeSheet(); go('home', 'dash'); render(); ACT.eltOn(); };
+ACT.editMenu = () => { if (S.eltMode) ACT.eltOff(); else ACT.eltOn(); }; // 27/12 : partout pareil, même pendant une séance (plus de menu avant de modifier)
 ACT.textModeHere = () => { closeSheet(); ACT.textModeOn({ dataset: { here: '1' } }); if (!document.getElementById('player')?.classList.contains('open')) render(); }; // séance en cours : elle continue, les touchers réécrivent seulement
 ACT.editLayoutHere = () => { closeSheet(); ACT.layEdit(); };
 
