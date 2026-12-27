@@ -93,6 +93,9 @@ try {
     const o0 = await order(); await page.click(info.idx === o0.length - 1 ? '#radial [data-id=monter]' : '#radial [data-id=descendre]');
     await page.waitForFunction(async (x) => ((await import('/global.js')).globalLayout().pages?.zones || []).length > 0, info.id); await page.waitForFunction(([x, o]) => JSON.stringify([...document.querySelector(`[data-zone="${x}"]`).parentElement.children].filter((y) => y.dataset?.zone).map((y) => y.dataset.zone)) !== o, [info.id, JSON.stringify(o0)]);
     const m = await mem.evaluate(async () => { await (await import('/content.js')).loadGlobal(); return ((await import('/global.js')).globalLayout().pages?.zones || []).map((e) => e.id); }); assert.ok(m.includes(info.id), 'tout le monde reçoit l’ordre');
+    const o1 = await order(), hashNow = await page.evaluate(() => location.hash), ordM = () => mem.evaluate((x) => { const n = document.querySelector(`[data-zone="${x}"]`); return n ? [...n.parentElement.children].filter((y) => y.dataset?.zone).map((y) => y.dataset.zone) : null; }, info.id);
+    await mem.evaluate((x) => { location.hash = x; }, hashNow); await mem.reload(); await mem.waitForFunction(async () => (await import('/state.js')).S.loaded); await mem.waitForSelector(sel).catch(() => {}); await mem.waitForTimeout(600);
+    assert.deepEqual(await ordM(), o1, 'un membre, après rechargement, voit le nouvel ordre'); assert.notDeepEqual(o1, o0, 'et il a bien changé');
     await page.waitForSelector('#radial'); await page.click('#radial [data-id=cacher]'); await page.click('#dialog [data-dlg="1"]');
     await page.waitForFunction(async (k) => !!(await import('/views-adds.js')).adds().see[k], `zone:${info.id}`);
     await mem.evaluate(async () => { location.hash = '#/profile/bilan'; await (await import('/content.js')).loadGlobal(); (await import('/state.js')).render(); }); await mem.waitForSelector('main [data-zone]');
