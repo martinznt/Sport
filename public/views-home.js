@@ -61,7 +61,7 @@ export function vHome() {
   if (S.sub.home === 'jour') return h`${subHead('homeSub', 'dash', 'Accueil', '📅 Ma journée')}<p class="small muted pagehelp">Le sport et la cuisine au même endroit.</p>${vJournee()}`;
   if (S.sub.home === 'repas') return h`${subHead('homeSub', 'dash', 'Accueil', '🍽 Je mange à telle heure')}<p class="small muted pagehelp">Quelle séance faire avant ? Pratique, ce n’est pas un avis médical.</p>${vRepas()}`;
   const sub = S.sub.home === 'cal' ? 'cal' : 'dash';
-  if (sub === 'cal') return h`${subHead('libSub', 'home', 'Séances', '📅 Planning')}<p class="tiny muted pagehelp">Touche un jour pour planifier.</p>${vCalendar()}`;
+  if (sub === 'cal') return h`${subHead('libSub', 'home', 'Séances', '📅 Planning')}<p class="tiny muted pagehelp">Touche un jour pour planifier une séance (avec son heure) ou un événement important.</p>${vCalendar()}`;
   return h`${vMoment()}${vDash()}`;
 }
 /** Après « Enregistrer » : ce que la séance change pour la suite (15 min), sur l'accueil. */
@@ -256,7 +256,7 @@ ACT.goProgress = (el) => go('progress', el.dataset.id);
 ACT.todayGoal = (el) => { const g = item('goal', el.dataset.id); openWizard({ goalIds: [el.dataset.id], sport: g?.activityId || SKILLS[g?.skillId]?.activity || '' }); };
 ACT.todayDo = (el) => {
   const o = todayOptions(ctx(), { todayEvents: eventsOn(ymd(new Date())) }).options.find((x) => x.id === el.dataset.id);
-  if (!o) return;
+  if (!o) { const d = S.dayShown; if (d?.id === el.dataset.id) openWizard({ goalIds: d.goalIds, sport: d.sport, minutes: d.minutes, forme: d.light ? 'tired' : '' }); else render(); return; }
   const g = o.goalId && item('goal', o.goalId);
   openWizard({ goalIds: o.goalId ? [o.goalId] : [], sport: g?.activityId || SKILLS[g?.skillId]?.activity || '', minutes: o.minutes || S.settings.defaultMinutes || 30, forme: o.light ? 'tired' : '' });
 };

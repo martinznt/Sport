@@ -77,7 +77,7 @@ try {
       await goTo('#/profile/body', box); if (!await page.locator(`${box}[open]`).count()) await page.click(`${box} > summary`);
       await page.waitForSelector(`${box}[open]`); assert.equal(await page.locator('#main details[data-sujet][open]').count(), 1, 'une seule rubrique ouverte à la fois');
       for (const s of want[id]) assert.ok(await page.locator(`${box} ${s}`).count() >= 1, `${id} : ${s}`);
-      const lists = await page.locator('#main [data-k=muscled], #main [data-k=physique]').evaluateAll((bs) => new Set(bs.filter((b) => b.getClientRects().length).map((b) => b.dataset.k)).size);
+      const lists = await page.locator('#main [data-k=muscled], #main [data-k=physique]').evaluateAll((bs) => new Set(bs.filter((b) => b.checkVisibility()).map((b) => b.dataset.k)).size);
       assert.ok(lists <= 1, `${title} : ${lists} listes de muscles sur la même page`);
       await checkPage(page, title);
     }
@@ -89,8 +89,8 @@ try {
     assert.deepEqual(await page.evaluate(async () => (await import('/state.js')).item('config', 'body')?.muscled), ['dos']);
   });
   await step('anciennes adresses : Préférences mène à « Mes préférences », Affichage et Mon corps s’ouvrent', async () => {
-    await goTo('#/profile/prefs', '#main .subhead'); await page.waitForFunction(() => location.hash === '#/profile/bPrefs');
-    assert.match(await page.locator('#main h1').innerText(), /Mes préférences/);
+    await goTo('#/profile/prefs', '#main [data-act=saitTab][data-id=corrections]');
+    assert.match(await page.locator('#main').innerText(), /Mes préférences d’exercices/); assert.match(await page.locator('#main h1').innerText(), /Ce que l’app sait de moi/); // 27/12, maquette : ses préférences sont dans « Corrections »
     await goTo('#/settings/display', '#main [data-act=dispBand][data-id=dColors]'); await goTo('#/profile/body', '#main [data-sujet=bPain]');
     for (const [id] of BODY.filter(([k]) => k !== 'photos')) { await goTo(`#/profile/${id}`, '#main .subhead'); assert.equal(await page.evaluate(() => location.hash), `#/profile/${id}`, 'l’ancienne adresse marche toujours'); }
   });

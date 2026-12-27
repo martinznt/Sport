@@ -1056,7 +1056,7 @@ html[data-ecriture] .ecrit{font-family:"Mon écriture",system-ui,sans-serif;font
 .radial-on{outline:4px solid var(--accent)!important;outline-offset:2px;border-radius:10px;background-color:color-mix(in srgb,var(--accent) 14%,transparent)}
 #radial .radial-x{left:0;top:0}
 /* Pages à rubriques : tout sur une page, chaque rubrique est un bandeau qui se déroule sur place (26/12) */
-.acc{display:grid;gap:8px}.acc-item{border:1px solid var(--line,#d8cfc0);border-radius:14px;background:var(--card,#fff);overflow:hidden}.acc-item>.acc-head{width:100%;border:0;border-radius:0;background:transparent;min-height:56px}
+.acc[data-hub-form]{display:grid;gap:8px}.acc-item{border:1px solid var(--line,#d8cfc0);border-radius:14px;background:var(--card,#fff);overflow:hidden}.acc-item>.acc-head{width:100%;border:0;border-radius:0;background:transparent;min-height:56px}
 .acc-item.open>.acc-head{border-bottom:1px solid var(--line,#d8cfc0);font-weight:700}.acc-body{padding:10px 12px}.acc-item>[data-block],.acc-item>.card{margin:0}
 /* 8.81.0 : numéros des prises, secteurs, courbe d'endurance, trait au doigt, fil de l'objectif */
 .sectors{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-top:8px}.sector{display:grid;gap:2px;text-align:left;padding:10px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:inherit;font:inherit;overflow-wrap:anywhere}.sector.soon{border-color:var(--accent);border-width:2px}.sector span,.sector small{font-size:.8rem;color:var(--muted)}
@@ -1083,7 +1083,8 @@ html[data-ecriture] .ecrit{font-family:"Mon écriture",system-ui,sans-serif;font
 @media(min-width:700px){.portes{grid-template-columns:repeat(3,1fr)}}
 .porte{display:grid;justify-items:start;align-content:start;gap:2px;min-height:112px;min-width:0;padding:12px;text-align:left;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:var(--r);font:inherit}
 .porte .rond{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card2);font-size:1.4rem;margin-bottom:4px}.porte small{color:var(--muted);font-size:.86rem}
-.etat{width:12px;height:12px;border-radius:50%;background:var(--ok,#2f7d32);flex:none}.etat.voir{background:var(--warn,#c77700)}
+.etat{width:12px;height:12px;border-radius:50%;background:var(--ok,#2f7d32);flex:none}.etat.voir{background:var(--warn,#c77700)}.etat.lit{background:var(--muted);opacity:.45}
+.aide-sujet{border-top:1px solid var(--line)}.aide-sujet>summary{min-height:48px;display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer}.aide-sujet>summary small{margin-left:auto;color:var(--muted);font-weight:400}a.btn{text-decoration:none}a.btn:not(.pri){color:var(--text)}
 .noter{width:100%;margin-top:var(--gap)}
 .card progress,.sujet progress{accent-color:var(--accent);width:100%;height:10px}
 .autre,.sujet .autre{display:inline;font-weight:400;font-size:.86rem;color:var(--muted);white-space:nowrap}

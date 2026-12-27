@@ -42,7 +42,7 @@ export function dayCard() {
   const head = h`<span class="kicker jour-k">Ma séance du jour</span>`;
   if (n < 0) return h`<section class="card stack jour" data-jour="prevu">${head}${plan}<button class="btn" data-act="dayNext">Autre idée</button></section>`;
   const { ideas, rest } = ideasNow(); if (!ideas.length) return h`<section class="card stack jour" data-jour="repos">${head}<h2 style="margin:0">${rest?.title || 'Repos'}</h2><p class="small muted">${rest?.reason || ''}</p></section>`;
-  const i = n % ideas.length, o = ideas[i], c = ctx(), act = c.activities[o.sport];
+  const i = n % ideas.length, o = S.dayShown = ideas[i], c = ctx(), act = c.activities[o.sport];
   return h`<section class="card stack jour" data-jour="${o.id}">${head}<h2 style="margin:0">${o.title}</h2>
     <p class="small muted" style="margin:0">${act ? `${act.emoji || ''} ${act.label} · ` : ''}environ ${o.minutes} min</p><p class="small" style="margin:0"><i>${o.reason}</i></p>
     <button class="btn pri big" data-act="dayGo" data-id="${o.id}">▶ Lancer</button>
@@ -50,8 +50,10 @@ export function dayCard() {
     ${rest ? h`<p class="tiny muted" style="margin:0">${rest.reason}</p>` : ''}</section>`;
 }
 ACT.dayNext = () => { const plan = !!String(planned()), len = ideasNow().ideas.length, n = S.dayIdea ?? (plan ? -1 : 0); S.dayIdea = n + 1 >= len ? (plan ? -1 : 0) : n + 1; render(); };
+/** Le bouton lance ce qui est écrit au-dessus de lui, même si les idées ont changé depuis (synchronisation, autre séance notée). */
+const shownIdea = (id) => (S.dayShown?.id === id ? S.dayShown : ideasNow().ideas.find((x) => x.id === id));
 ACT.dayGo = async (el) => {
-  const o = ideasNow().ideas.find((x) => x.id === el.dataset.id); if (!o) return render();
+  const o = shownIdea(el.dataset.id); if (!o) return render();
   const { expressSession } = await import('./views-climbplan.js'), c = ctx();
   const focus = o.capId ? { label: CAPACITIES[o.capId]?.label || '', caps: { [o.capId]: 1 } } : null;
   const s = expressSession({ sport: o.sport, minutes: o.minutes, envId: c.defEnv?.id || (c.envs.some((e) => !e.archived) ? '' : 'none'), goalIds: o.goalIds, focus, forme: o.light ? 'tired' : '' });

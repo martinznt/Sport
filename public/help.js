@@ -54,3 +54,25 @@ export const FAQ = [
   ['Partager l’app avec quelqu’un ?', 'Paramètres › « 📲 Partager l’app » : un QR code à scanner, ou le lien à envoyer.'],
   ['Un problème ?', 'Va dans « 🐞 Signaler un bug » et décris ce qui s’est passé : le message arrive directement à l’administrateur.'],
 ];
+
+/** Les questions rangées par sujet (27/12) : une liste de 50 questions à la suite ne se lit pas. Les numéros sont ceux de FAQ (« f0 », « f1 »…). */
+export const FAQ_SUJETS = [
+  ['debut', 'Débuter', [0, 2, 3, 14, 15, 42, 6]],
+  ['choisir', 'Créer et choisir une séance', [1, 9, 10, 11, 16, 38, 44, 45, 46, 47, 48, 49, 7, 30]],
+  ['pendant', 'Pendant la séance', [8, 17, 21, 26, 27, 28, 29]],
+  ['planning', 'Planning', [22, 23, 24, 25, 34]],
+  ['progres', 'Mon corps et mes progrès', [12, 13, 18, 19, 20, 31, 32, 33, 35, 36, 37]],
+  ['compte', 'Compte, données et affichage', [4, 5, 41, 43, 39, 40, 50, 51]],
+];
+/** Les questions par sujet ; celles ajoutées par l'administration vont dans « Autres questions ». Aucune n'est perdue. */
+export function faqParSujet(faq) {
+  const pris = new Set(), groups = FAQ_SUJETS.map(([id, t, nums]) => ({ id, t, list: nums.map((n) => faq.find((f, i) => (f[2] || 'f' + i) === 'f' + n)).filter(Boolean) }));
+  for (const g of groups) for (const f of g.list) pris.add(f);
+  const rest = faq.filter((f) => !pris.has(f));
+  return [...groups, ...(rest.length ? [{ id: 'autres', t: 'Autres questions', list: rest }] : [])].filter((g) => g.list.length);
+}
+/** Questions qui contiennent tous les mots cherchés (sans accents ni majuscules). */
+export function faqCherche(faq, q) {
+  const n = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/’/g, "'"), words = n(q).split(/\s+/).filter((w) => w.length > 1);
+  return words.length ? faq.filter((f) => { const t = n(`${f[0]} ${f[1]}`); return words.every((w) => t.includes(w)); }) : [];
+}

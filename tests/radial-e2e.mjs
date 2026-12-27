@@ -120,6 +120,10 @@ try {
     await page.waitForSelector('form[data-submit=textSave]'); assert.equal(await page.locator('#radial').count(), 0);
     await page.click('[data-act=textCancel]'); await page.waitForSelector('#radial'); assert.equal(await page.locator('#eltbar').count(), 1, 'toujours en modification');
   });
+  await step('changer de page ferme le cercle : il ne reste pas par-dessus les boutons de la page suivante', async () => {
+    await page.evaluate(() => { location.hash = '#/home/dash'; }); await page.waitForSelector('#main h1'); await page.locator('#main h1').first().click(); await page.waitForSelector('#radial [data-id]');
+    await page.evaluate(() => { location.hash = '#/library/home'; }); await page.waitForSelector('#main .porte'); assert.equal(await page.locator('#radial').count(), 0);
+  });
   await step('toucher marche aussi dans les réglages et dans l’administration', async () => {
     for (const hash of ['#/settings/main', '#/settings/display', '#/settings/acces', '#/settings/plan']) {
       await page.evaluate((x) => { location.hash = x; }, hash); await page.waitForTimeout(700); if (!(await page.locator('#eltbar').count())) await page.click('#adminbar [data-act=editMenu]');

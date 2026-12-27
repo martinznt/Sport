@@ -964,7 +964,7 @@ await step('8.30 : séance à plusieurs (code, une poutre pour deux, l’organis
   assert.notEqual(ra, rb, 'sur une seule poutre, l’un travaille pendant que l’autre récupère');
   await a.click('#grp [data-act=grpStop]'); await a.confirm();
   await B.waitForFunction(() => !document.getElementById('grp'), null, { timeout: 10000 });
-  await a.tab('settings'); await a.click('[data-act=shareApp]'); await A.waitForSelector('#appqr svg'); assert.match(await a.text('#sheet'), /seances-sport\.pages\.dev/);
+  await a.tab('settings'); await a.click('[data-act=setSub][data-id=news]'); await a.click('[data-act=shareApp]'); await A.waitForSelector('#appqr svg'); assert.match(await a.text('#sheet'), /seances-sport\.pages\.dev/);
   await A.keyboard.press('Escape');
 });
 await step('mauvais mot de passe admin refusé ; bon EDIT_PASSWORD → compte administrateur', async () => {

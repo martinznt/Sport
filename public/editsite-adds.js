@@ -212,6 +212,8 @@ function placeRadial() {
 }
 let tick = 0;
 const later = () => { if (!follow || tick) return; tick = requestAnimationFrame(() => { tick = 0; placeRadial(); }); };
+// Changer de page ferme le cercle : sinon il reste par-dessus la page suivante et empêche de toucher ses boutons.
+addEventListener('hashchange', () => { if (follow) closeRadial(); });
 addEventListener('scroll', later, { passive: true, capture: true }); addEventListener('resize', later);
 function showRadial(p, x, y) {
   closeRadial();

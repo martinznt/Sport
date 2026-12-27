@@ -31,11 +31,11 @@ import { describeOp } from './outbox.js';
 import { installCard, openSetup, showTour } from './views-setup.js';
 import { isInstalled } from './install.js';
 import { SOUND_STYLES, beep } from './sound.js';
-import { remindersCard } from './reminders.js';
+import { remindersCard, notifState } from './reminders.js';
 import { NEWS, GROSSES, missedGroups, newsDates } from './news.js';
 import { filterBugs } from './adminlist.js';
 import { vStudio, vStudioSet, vAudit, vLab, vHealth, vMaint, vCode, vCodeItem, canRole, ROLE_L } from './views-studio.js';
-import { FAQ } from './help.js';
+import { FAQ, faqParSujet, faqCherche } from './help.js';
 import { bothUnits } from './units.js';
 /** 8.47.0 (C-32) : exemples écrits en dur avec l'équivalent en lb ou miles si « Livres et miles ». */
 const U2 = (t) => bothUnits(t, S.settings);
@@ -138,16 +138,19 @@ export function vSettings() {
 ACT.setSub = (el) => { go('settings', el.dataset.id); if ((el.dataset.id === 'admin' || el.dataset.id === 'aInbox') && S.user?.isAdmin) loadBugs(); if (el.dataset.id === 'bug' && !S.user?.guest) loadMyBugs(); };
 
 /* ═════════ Accueil des paramètres : compte, rubriques, profil sportif, installation ═════════ */
+const displayState = () => { const a = window.__sea.load(); return `${{ dark: 'Sombre', light: 'Clair', auto: 'Clair ou sombre automatique' }[a.mode] || 'Automatique'} · texte ${{ s: 'petit', l: 'grand', xl: 'très grand' }[a.size] || 'normal'} · couleurs, unités, pendant la séance`; };
 function vMain() {
   const guestCard = S.user.guest ? h`<div class="card acc-b"><h3>👀 Mode invité</h3><p class="small">Tes données restent <b>uniquement sur cet appareil</b> : si tu effaces le navigateur ou changes de téléphone, elles sont perdues. Crée un compte gratuit pour les garder.</p>
         <button class="btn pri big" data-act="guestUpgrade">Créer mon compte (je garde mes données)</button>
         <div class="row wrapf"><button class="btn" data-act="guestLogin">J’ai déjà un compte</button><button class="btn danger" data-act="guestQuit">Quitter le mode invité</button></div></div>` : '';
   const entries = MENU.filter(([k]) => !(S.user.guest && ['admin'].includes(k)))
     .map((m) => (m[0] === 'account' && S.user.guest ? ['account', '👀', 'Mode invité', 'Créer un compte, se connecter, profil sportif'] : m));
-  const rows = (list) => h`<div class="setmenu">${list.map(([k, ic, t, d, a]) => h`<button class="setrow" data-act="${a || 'setSub'}" data-id="${k}"><span class="sic" aria-hidden="true">${icon(k, ic)}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">›</span></button>`)}</div>`;
+  // Le réglage se voit dans la ligne, sans ouvrir la page (27/12, maquette) ; les autres lignes disent ce qu'on y trouve.
+  const now = { notifs: S.user.guest ? '' : notifState(), display: displayState(), news: `Version ${APP_VERSION}, aide, partager, signaler un bug` };
+  const rows = (list) => h`<div class="setmenu">${list.map(([k, ic, t, d, a]) => h`<button class="setrow" data-act="${a || 'setSub'}" data-id="${k}"><span class="sic" aria-hidden="true">${icon(k, ic)}</span><span class="grow"><b>${t}</b><small>${now[k] || d}</small></span><span class="chev">›</span></button>`)}</div>`;
   return h`<label class="findbox"><span aria-hidden="true">🔍</span><input type="search" data-input="setFind" placeholder="Ex. texte, rappel, mot de passe…" aria-label="Rechercher un paramètre" autocomplete="off"></label>
     <div id="setfindres" aria-live="polite"></div>
-    <div class="setmain">${guestCard}${adminSite() ? h`<div class="card acc-b stack" data-site-admin><p class="small">Tu modifies le site : ✏️ en haut de chaque page.</p><button class="btn" data-act="siteLeave">✕ Quitter le site admin</button></div>` : ''}${rows(entries)}${isInstalled() ? '' : installCard({ force: true })}
+    <div class="setmain">${guestCard}${adminSite() ? h`<div class="card acc-b stack" data-site-admin><p class="small">Tu modifies le site : le crayon est en haut de chaque page.</p><button class="btn" data-act="siteLeave">✕ Quitter le site admin</button></div>` : ''}${rows(entries)}${isInstalled() ? '' : installCard({ force: true })}
     <p class="tiny muted">Séances entraînement · version ${APP_VERSION}. Les séances et analyses suivent des principes d’entraînement publiés (sources citées) ; elles ne remplacent pas un avis médical.</p></div>`;
 }
 /* Mon compte : le compte, puis le profil sportif (ce qui permet à l'app de s'adapter). */
@@ -172,7 +175,7 @@ function vUpdates() {
   // Étape 4 (§3.7) : l'utilisateur voit de grosses mises à jour (au plus 7 points chacune), la plus récente d'abord, et
   // d'abord celles qu'il n'a pas vues. Les petites corrections et le détail version par version sont réservés à l'administrateur.
   const notes = announcements().filter((a) => a.update), missed = missedGroups();
-  const all = [...GROSSES, ...missed.filter((g) => g.id === 'recent')].reverse(), new_ = new Set(missed.map((g) => g.id));
+  const all = [...GROSSES, ...missedGroups(GROSSES.at(-1).upTo).filter((g) => g.id === 'recent')].reverse(), new_ = new Set(missed.map((g) => g.id));
   const day = (d) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
   const card = (g, i) => h`<div class="card upd ${i === 0 ? 'acc-b' : ''}" data-group="${g.id}"><div class="row between"><span class="kicker">${new_.has(g.id) ? '🆕 Depuis ta dernière visite' : i === 0 ? 'La plus récente' : 'Grosse mise à jour'} · version ${g.upTo}</span><span class="tiny muted">${day(g.date)}</span></div>
       <h3 style="margin:.2em 0">${U2(g.title)}</h3><p class="small">${U2(g.why)}</p>
@@ -267,13 +270,12 @@ function vSession() {
   const { st, tog } = prefs();
   return h`
     <div class="card"><h3>Sons, voix et écran</h3>
-      <div data-choice-group="session-toggles">${[['voice', '🗣️ Coach vocal : il annonce les séries, le repos et le décompte'], ['sound', '🔔 Bips pour les chronos'], ['vibration', '📳 Vibration à la fin du repos'], ['keepAwake', '💡 Garder l’écran allumé'], ['autoWarm', '🔥 Ajouter un échauffement de 5 min à mes séances'], ['bigMode', '🔠 Grand affichage (touche l’écran pour valider)'], ['goalLine', '🎯 Sur chaque séance : une phrase qui dit à quoi elle sert pour mon objectif']].map(tog)}</div>
-      <div data-choice-group="session-sound"><div class="grid2"><label>Son des bips<select data-change="pref" name="soundStyle">${SOUND_STYLES.map(([v, l]) => h`<option value="${v}" ${st.soundStyle === v ? 'selected' : ''}>${l}</option>`)}</select></label>
-      <label>Volume<input type="range" data-change="pref" name="volume" min="0" max="100" step="10" value="${st.volume ?? 60}"></label></div>
-      <button class="btn sm" data-act="soundTest">🔔 Écouter</button></div>
+      <div data-choice-group="session-toggles">${[['voice', '🗣️ Coach vocal : il annonce les séries, le repos et le décompte'], ['sound', '🔔 Bips pour les chronos'], ['vibration', '📳 Vibration à la fin du repos'], ['keepAwake', '💡 Garder l’écran allumé'], ['autoWarm', '🔥 Ajouter un échauffement de 5 min à mes séances'], ['bigMode', '🔠 Grand affichage (touche l’écran pour valider)']].map(tog)}</div>
       <div class="grid2" data-choice-group="session-defaults"><label>Repos par défaut<span class="unitbox"><input type="number" inputmode="numeric" data-change="pref" name="defaultRest" min="0" max="600" value="${st.defaultRest ?? 60}"><em>secondes</em></span></label>
       <label>Durée de séance habituelle<span class="unitbox"><input type="number" inputmode="numeric" data-change="pref" name="defaultMinutes" min="5" max="300" value="${st.defaultMinutes ?? 30}"><em>min</em></span></label></div>
-      <details class="how mini" data-choice-group="session-advanced"><summary>Options avancées</summary>${[['handsFree', 'Mode mains libres (commandes vocales)'], ['autoBase', 'Proposer d’utiliser mes valeurs réalisées comme nouvelle base']].map(tog)}</details></div>
+      <details class="how mini" data-choice-group="session-advanced"><summary>Options avancées : son des bips, mains libres…</summary><div data-choice-group="session-sound"><div class="grid2"><label>Son des bips<select data-change="pref" name="soundStyle">${SOUND_STYLES.map(([v, l]) => h`<option value="${v}" ${st.soundStyle === v ? 'selected' : ''}>${l}</option>`)}</select></label>
+      <label>Volume<input type="range" data-change="pref" name="volume" min="0" max="100" step="10" value="${st.volume ?? 60}"></label></div>
+      <button class="btn sm" data-act="soundTest">🔔 Écouter</button></div>${[['goalLine', '🎯 Sur chaque séance : une phrase qui dit à quoi elle sert pour mon objectif'], ['handsFree', 'Mode mains libres (commandes vocales)'], ['autoBase', 'Proposer d’utiliser mes valeurs réalisées comme nouvelle base']].map(tog)}</details></div>
 `;
 }
 ACT.setupAgain = (el) => openSetup(el.dataset.id);
@@ -283,9 +285,16 @@ ACT.guestQuit = async () => {
 };
 
 /* ═════════ Aide ═════════ */
+const faqRows = (list) => h`${list.map(([q, r, id]) => h`<div class="row faqrow"><details class="faq grow"><summary>${U2(q)}</summary><p class="small">${U2(r)}</p></details>${faqAdminButtons(id)}</div>`)}`;
+INPUT.faqFind = (el) => {
+  const box = $('#faqres'), q = el.value.trim(), found = faqCherche(FAQ, q); if (!box) return;
+  box.innerHTML = q.length < 2 ? '' : (found.length ? h`<p class="tiny muted">${found.length} question${found.length > 1 ? 's' : ''}</p>${faqRows(found)}` : h`<p class="small muted">Rien trouvé. Essaie un autre mot, ou demande à l’assistant.</p>`).s;
+  $('#faqsujets')?.toggleAttribute('hidden', q.length >= 2);
+};
 function vHelp() {
   return h`<div class="card"><h3>🧭 Visite guidée</h3><p class="small">Revois en 30 secondes à quoi sert chaque onglet.</p><div class="row wrapf"><button class="btn pri" data-act="helpTour">Lancer la visite</button><button class="btn" data-act="newsTour">🆕 Revoir les nouveautés</button></div></div>
-    <div class="card"><div class="row between"><h3>❓ Questions fréquentes</h3>${S.user?.isAdmin ? h`<button class="btn sm" data-act="faqEdit" data-id="">＋ Ajouter</button>` : ''}</div>${FAQ.map(([q, r, id]) => h`<div class="row faqrow"><details class="faq grow"><summary>${U2(q)}</summary><p class="small">${U2(r)}</p></details>${faqAdminButtons(id)}</div>`)}</div>${vSources()}`;
+    <div class="card"><div class="row between"><h3>❓ Questions fréquentes</h3>${S.user?.isAdmin ? h`<button class="btn sm" data-act="faqEdit" data-id="">＋ Ajouter</button>` : ''}</div><label class="findbox"><span aria-hidden="true">🔍</span><input type="search" data-input="faqFind" placeholder="Ex. blessure, photo, agenda…" aria-label="Chercher dans l’aide" autocomplete="off"></label>
+    <div id="faqres" aria-live="polite"></div><div id="faqsujets">${faqParSujet(FAQ).map((g) => h`<details class="fold aide-sujet" id="aide-${g.id}"><summary>${g.t}<small>${g.list.length}</small></summary>${faqRows(g.list)}</details>`)}</div></div>${vSources()}`;
 }
 ACT.helpTour = () => showTour(0);
 ACT.soundTest = () => { beep(660, 120); setTimeout(() => beep(1040, 300), 350); };
@@ -462,11 +471,12 @@ function vSync() {
       <p class="small">${S.outbox.length} action(s) en file · ${S.dirtyItems.size} donnée(s) de profil à envoyer · ${S.seancesDirty ? 'séances modifiées à envoyer' : 'séances à jour'}</p>
       <div class="row wrapf"><button class="btn pri" data-act="syncNow">🔄 Synchroniser maintenant</button><button class="btn" data-act="diag">🩺 Tester le serveur</button><button class="btn" data-act="hardReload">♻️ Recharger l’application</button></div></div>
     ${S.outbox.length ? h`<div class="card"><h3>File d’attente</h3>${S.outbox.slice(0, 30).map((o, i) => h`<div class="item"><div class="grow small">${i + 1}. ${o.label || describeOp(o)}${o.attempts ? h` <span class="tiny warn-t">(${o.attempts} essai(s) : ${o.lastError || ''})</span>` : ''}<div class="tiny muted">${fmtDateTime(o.at)}</div></div></div>`)}<p class="tiny muted">Envoyée dans l’ordre dès que la connexion revient. Chaque action a un identifiant unique : pas de doublon même si elle est rejouée.</p></div>` : ''}
-    ${S.failed.length ? h`<div class="card bad-b"><h3>Actions en échec (${S.failed.length})</h3><p class="tiny muted">Refusées par le serveur ou mises de côté après des erreurs répétées. Rien n’a été effacé : tu peux réessayer ou abandonner.</p>${S.failed.slice().reverse().slice(0, 30).map((f) => h`<div class="item"><div class="grow small"><b>${f.label || describeOp(f)}</b><div class="tiny err">${f.error}</div><div class="tiny muted">${fmtDateTime(f.failedAt || f.at)}</div></div><button class="btn sm" data-act="failRetry" data-id="${f.opId}">Réessayer</button><button class="btn sm danger" data-act="failDrop" data-id="${f.opId}">Abandonner</button></div>`)}</div>` : ''}
+    ${S.failed.length ? h`<div class="card bad-b"><h3>Actions en échec (${S.failed.length})</h3><p class="tiny muted">Refusées par le serveur ou mises de côté après des erreurs répétées. Rien n’a été effacé : tu peux réessayer ou abandonner.</p>${S.failed.length > 1 ? h`<button class="btn pri" data-act="failRetryAll">Tout réessayer</button>` : ''}${S.failed.slice().reverse().slice(0, 30).map((f) => h`<div class="item"><div class="grow small"><b>${f.label || describeOp(f)}</b><div class="tiny err">${f.error}</div><div class="tiny muted">${fmtDateTime(f.failedAt || f.at)}</div></div><button class="btn sm" data-act="failRetry" data-id="${f.opId}">Réessayer</button><button class="btn sm danger" data-act="failDrop" data-id="${f.opId}">Abandonner</button></div>`)}</div>` : ''}
     ${S.conflicts.length ? h`<div class="card"><h3>Conflits résolus (${S.conflicts.length})</h3><p class="tiny muted">Un autre appareil a modifié la même donnée plus récemment : sa version a été gardée. Ta version locale est conservée ici et peut être restaurée.</p>${S.conflicts.slice(0, 20).map((c, i) => h`<div class="item"><div class="grow small"><b>${c.key.split('/')[0]}</b> · ${fmtDateTime(c.at)}<div class="tiny muted">${JSON.stringify(c.local?.d || {}).slice(0, 120)}</div></div><button class="btn sm" data-act="conflictRestore" data-i="${i}">Restaurer ma version</button></div>`)}</div>` : ''}`;
 }
 ACT.syncNow = () => { toast('Synchronisation…'); syncAll(); };
 ACT.failRetry = (el) => { retryFailed(el.dataset.id); toast('Action remise dans la file'); render(); };
+ACT.failRetryAll = () => { const ids = S.failed.map((f) => f.opId); for (const id of ids) retryFailed(id); toast(`${ids.length} actions remises dans la file`); render(); };
 ACT.failDrop = async (el) => { if (await ask('Abandonner définitivement cette action ?', { ok: 'Abandonner', danger: true, detail: 'Elle ne sera jamais envoyée au serveur.' })) { discardFailed(el.dataset.id); render(); } };
 ACT.conflictRestore = (el) => { restoreConflict(Number(el.dataset.i)); toast('Ta version sera renvoyée au serveur'); render(); };
 ACT.diag = async () => {
@@ -525,8 +535,8 @@ function adminGroups() {
     ['libSub', 'common', '🌍', 'Séances partagées', 'Séances partagées par les membres : relire, masquer'],
   ];
   const edit = [
-    ...row('content', ['editStart', '', '✏️', 'Modifier une page', 'Va sur l’accueil avec ✏️ allumé : touche un élément (texte, bloc, bouton…), un cercle montre tout ce qu’on peut changer. ✏️ est sur chaque page.']),
-    ...row('content', ['tabsEdit', '', '🧭', 'Barre du bas', 'Ordre, nom et icône des 4 onglets du bas, pour tout le monde']),
+    ...row('content', ['editStart', '', '✏️', 'Modifier une page', 'Va sur l’accueil avec le crayon allumé : touche un élément (texte, bloc, bouton…), un cercle montre tout ce qu’on peut changer. Le crayon est sur chaque page.']),
+    ...row('content', ['tabsEdit', '', '🧭', 'Barre du bas', 'Ordre, nom et icône des onglets du bas, pour tout le monde']),
     ...row('content', ['hintNew', '', '💡', 'Ajouter un raccourci', 'Une indication cliquable sur une page, qui mène à une autre']),
     ...row('content', ['announceNew', '', '📣', 'Écrire une annonce', 'Un message à tous, envoyé en notification']),
     ...row('content', ['setSub', 'plan', '🗺️', 'Plan et idées', 'Une seule place : le plan de tout le site, réfléchir et réunir des rubriques, choisir des idées, et tout ce qui a été modifié']),
@@ -609,7 +619,7 @@ function vAdmin() {
     canRole('content') ? [!g.props, 'members', 'Demandes et idées des membres', S.admin.propErr ? 'Lecture impossible' : !S.admin.props ? 'Lecture…' : g.props ? `${g.props} à traiter` : 'Rien à traiter'] : null].filter(Boolean);
   const portes = [n(g.content) ? ['content', '📂', 'Contenu', 'séances, exercices, objectifs'] : null, n(g.people) ? ['aPeople', '👥', 'Personnes et accès', 'comptes, rôles, qui voit quoi'] : null, n(g.ai) ? ['aAI', '🤖', 'IA du site', 'assistant et essais'] : null,
     n(g.edit) ? ['aEdit', '✏️', 'Modifier le site', 'modifier, plan, mises en ligne'] : null, n(g.tech) ? ['aTech', '🩺', 'Santé et journal', 'données, sauvegarde, journal'] : null].filter(Boolean);
-  return h`${etats.length ? h`<div class="setmenu" data-choice-group="etat">${etats.map(([ok, id, t, d]) => h`<button class="setrow" data-act="setSub" data-id="${id}"><span class="etat${ok ? '' : ' voir'}" role="img" aria-label="${ok ? 'rien à faire' : 'à regarder'}"></span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">›</span></button>`)}</div>` : ''}
+  return h`${etats.length ? h`<div class="setmenu" data-choice-group="etat">${etats.map(([ok, id, t, d]) => h`<button class="setrow" data-act="setSub" data-id="${id}"><span class="etat${d === 'Lecture…' ? ' lit' : ok ? '' : ' voir'}" role="img" aria-label="${d === 'Lecture…' ? 'en cours de lecture' : ok ? 'rien à faire' : 'à regarder'}"></span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">›</span></button>`)}</div>` : ''}
     <section class="portes" aria-label="Rubriques de l’administration" data-choice-group="admin">${portes.map(([id, ic, t, d]) => h`<button class="porte" data-act="setSub" data-id="${id}"><span class="rond" aria-hidden="true">${ic}</span><b>${t}</b><small>${d}</small></button>`)}</section>
     ${adminSearchCard([...g.people, ...g.inbox, ...g.content, ...g.edit, ...g.ai, ...g.tech])}
     <p class="tiny muted">Ton rôle : ${(S.user.roles || ['super']).map((r) => ROLE_L[r] || r).join(', ')}. Tout ce que tu fais ici est noté dans le Journal.</p><button class="btn sm ghost" data-act="adminOff">Quitter le rôle d’administrateur</button>`;

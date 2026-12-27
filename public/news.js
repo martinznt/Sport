@@ -414,9 +414,11 @@ export const NEWS = [
     ['profile','climbing','#main h1','🧗 Un côté plus faible, une salle, un partenaire','Compare tes deux côtés avec un petit test. Compare tes salles. Si tu le veux, partage l’affluence de ta salle avec les autres, sans ton nom.'],
     ['settings','display','#main h1','👆 « Tirer la page »','Un geste au choix, à activer si tu veux, dans « À ma façon ». « Mon avis » est un petit questionnaire, seulement si tu l’ouvres.'],
   ] },
-  { v:'8.81.0', pour: 'tous', date:'2026-12-27', title:'Ce qui manquait à tes idées', why:'Les derniers morceaux de tes idées. Tout s’ouvre à la demande ; rien n’est coché d’avance.', steps:[
-    ['profile', 'climbing', '#main', '🧗 Dans ton carnet', 'Numéros sur la photo d’un projet, blocs rangés par secteur, courbe d’endurance, trait au doigt sur tes vidéos.'],
-    ['library', 'home', '#main', '🎚 De pareil à du neuf', 'Quand tu crées une séance, un curseur dit combien elle change de tes dernières. Sous une séance, « Voir le fil » la relie à ton objectif.'],
+  { v:'8.81.0', pour: 'tous', date:'2026-12-27', title:'Un site mieux rangé, sujet par sujet', why:'Le plus utile d’abord, le détail si tu le demandes. Rien de ce que tu as enregistré n’a été enlevé.', steps:[
+    ['home', 'dash', '.jour', '▶ Ta séance du jour', '« Lancer » la démarre tout de suite. « Autre idée » en propose une autre. Dessous : noter ce que tu as fait, puis ta semaine.'],
+    ['library', 'home', '#main .portes', '📚 Six portes pour trouver', 'Escalade, renforcement, course, étirements, salle ou programme. Planning, chrono et calculs sont dessous. Quand tu crées une séance, un curseur dit combien elle change de tes dernières.'],
+    ['profile', 'home', '#main', '👤 Un sujet, tout dedans', 'Objectifs, corps, sports, journal, et ce que l’app sait de toi. Ton dernier chiffre et ta courbe se voient sur la carte.'],
+    ['settings', 'main', '#main .setmenu', '⚙️ Des réglages courts', 'Tu vois ton réglage dans la ligne. L’aide se cherche et se range par sujet. Pendant une séance, la barre du bas reste en place : précédent, avancement, suivant.'],
   ] },
 ];
 
@@ -472,6 +474,14 @@ export const GROSSES = [
     'Un carnet de séances simple : le sport, le niveau, puis la liste',
     'Toucher « Progrès » ouvre toujours son accueil',
     'Mises à jour regroupées : tu vois seulement les vrais changements depuis ta dernière visite'] },
+  { id: 'g7', upTo: '8.81.0', date: '2026-12-27', title: 'Un sujet, tout dedans', why: 'Chaque page montre d’abord l’essentiel. Le détail s’ouvre d’un toucher.', points: [
+    'Ta séance du jour se lance en un toucher depuis l’accueil',
+    'Séances : six portes, puis la bonne liste',
+    'Profil et progrès : cinq cartes avec ton dernier chiffre et ta courbe',
+    'Pendant la séance : barre du bas fixe, haut allégé, ressenti seulement si tu veux',
+    'Escalade : numéros sur la photo d’un projet, secteurs, deux côtés à comparer, contrôle à deux',
+    'Tes séances s’impriment, tes notes se dictent',
+    'Réglages courts, aide rangée par sujet avec une recherche'] },
 ];
 /** Début (exclu) d'une grosse mise à jour : la fin de la précédente. */
 const groupFrom = (g) => GROSSES[GROSSES.indexOf(g) - 1]?.upTo || '0';

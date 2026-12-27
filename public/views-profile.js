@@ -259,7 +259,7 @@ function vPerfs() {
   const own = itemsOf('metric').filter((m) => !m.archived);
   return h`<p class="small muted pagehelp">Tes chiffres : records, résultats de tests et mesures. Note un résultat quand tu veux : l’app suit ta progression et règle le niveau de tes séances d’après ces valeurs.</p>
     <div class="row wrapf"><button class="btn pri" data-act="perfAdd">＋ Noter un résultat</button><button class="btn" data-act="metricNew">＋ Créer une mesure</button></div>
-    ${h`<section class="card flat stack"><b>📋 Mon bilan physique</b><p class="tiny muted">${nBilan ? `${nBilan} repère${nBilan > 1 ? 's' : ''} à connaître : ` : ''}les tests guidés sont dans ton bilan (un seul endroit).</p><button class="btn sm" data-act="progSub" data-id="bilan">Voir mon bilan physique ›</button></section>`}
+    ${h`<section class="card flat stack"><b>📋 Mon bilan physique</b><p class="tiny muted">${nBilan ? `${assessment(c).known} repère${assessment(c).known > 1 ? 's' : ''} sur ${assessment(c).total}, ${nBilan} à connaître : ` : ''}les tests guidés sont dans ton bilan (un seul endroit).</p><button class="btn sm" data-act="progSub" data-id="bilan">Voir mon bilan physique ›</button></section>`}
     ${groups.size || c.history.length ? recordsCards() : ''}
     ${climber ? h`<span class="kicker">🧗 Escalade</span>${climbMaxima()}${pyramidCard()}${fingerCard()}` : ''}
     ${bodyCount ? goHint('⚖️ Ton poids, ta composition et tes mensurations (avec leurs courbes) sont dans', 'Profil › Mon corps', 'profile/body') : ''}
@@ -1051,7 +1051,7 @@ function vBilan() {
   if (!a.envies.length && !a.total) return h`<div class="card stack"><p class="small">Dis d’abord ce que tu veux : l’app en déduit quoi mesurer.</p><button class="btn pri" data-act="profSub" data-id="goals">🎯 Choisir mes objectifs</button></div>`;
   const acts = Object.keys(c.activities);
   const used = acts.map((id) => ({ id, ...levelFor(id, c) }));
-  const row = (r) => h`<div class="item"><div class="grow"><b class="small">${r.label}</b>
+  const row = (r) => h`<div class="item" data-choice-group="repere"><div class="grow"><b class="small">${r.label}</b>
       <div class="tiny ${r.state === 'known' ? '' : 'muted'}">${STATE_TXT(r)}${r.tierText ? h` · <span class="muted">${r.tierText}</span>` : ''}</div>
       <div class="tiny muted">Pour savoir : ${r.why}</div>
       ${r.test ? h`<details class="how mini"><summary>Comment faire le test ?</summary><p class="tiny">${r.test}</p></details>` : ''}</div>
