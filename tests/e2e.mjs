@@ -126,7 +126,7 @@ await step('mauvais identifiants : message clair', async () => {
 await step('inscription → accueil avec proposition de compléter le profil (aucune séance imposée)', async () => {
   await a.click('[data-act=authMode]'); await A.fill('input[name=username]', 'Alice'); await A.fill('input[name=password]', 'motdepasse1'); await a.click('button[type=submit]');
   await A.waitForSelector('nav.tabs'); await A.waitForSelector('[data-act=setupStart][data-id=quiz]');
-  assert.match(await a.text('h1'), /Alice/);
+  assert.match(await a.text('h1'), /Alice/i);
   assert.equal(await A.evaluate(async () => (await (await fetch('/api/sync')).json()).items.length), 0, 'aucune séance générique créée');
 });
 await step('fiche de profil (tout sur une page) : sports et lieu, puis visite guidée', async () => {

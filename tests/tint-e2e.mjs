@@ -13,7 +13,7 @@ try {
   await page.goto(srv.base); await page.click('[data-act=authPick][data-id=login]'); await page.fill('[name=username]', 'Teinte'); await page.fill('[name=password]', 'motdepasse1'); await page.click('form[data-submit=login] button[type=submit]');
   await page.waitForSelector('nav.tabs');
   await page.evaluate(() => { location.hash = '#/settings/dTheme'; }); await page.waitForSelector('[data-act=appear][data-k=tint]');
-  assert.equal(await page.locator('[data-act=appear][data-k=tint]').count(), 3); assert.equal(await bg(), '#000');
+  assert.equal(await page.locator('[data-act=appear][data-k=tint]').count(), 3); assert.equal(await bg(), '#000000');
   await page.click('[data-act=appear][data-k=tint][data-v=marron]'); await page.waitForFunction(() => document.documentElement.dataset.tint === 'marron');
   assert.equal(await bg(), '#140f0b');
   await page.click('[data-act=appear][data-k=tint][data-v=ardoise]'); assert.equal(await bg(), '#0e1418');
@@ -21,8 +21,8 @@ try {
   await page.evaluate(() => { location.hash = '#/settings/dTheme'; }); await page.waitForSelector('[data-act=appear][data-k=mode][data-v=light]');
   await page.click('[data-act=appear][data-k=mode][data-v=light]'); await page.waitForFunction(() => document.documentElement.dataset.mode === 'light');
   assert.equal(await page.locator('[data-act=appear][data-k=tint]').count(), 0, 'en clair, pas de choix de teinte sombre');
-  assert.equal(await bg(), '#f7f4ee', 'fond clair du style « Carnet de montagne » (8.71.0) ; #f5f5f7 avant et en « Sobre »');
-  assert.equal(await page.evaluate(() => document.querySelector('meta[name=theme-color]').content), '#f7f4ee', 'la barre du téléphone suit le fond');
+  assert.equal(await bg(), '#efe8d8', 'fond clair kraft du thème « Carnet de montagne » (8.81.0) ; #f7f4ee avant ; ; #f5f5f7 avant et en « Sobre »');
+  assert.equal(await page.evaluate(() => document.querySelector('meta[name=theme-color]').content), '#efe8d8', 'la barre du téléphone suit le fond');
   await page.evaluate(() => window.__sea.save({ ...window.__sea.load(), vibe: 'sobre' })); assert.equal(await bg(), '#f5f5f7');
   assert.deepEqual(errors, []);
   console.log('  ✓ Noir, Marron, Ardoise en sombre ; gardée au rechargement ; masquée en clair\n\n1 étape teinte du sombre E2E OK');

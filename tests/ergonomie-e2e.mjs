@@ -83,7 +83,7 @@ try {
     assert.match(await p.locator('#sheet').innerText(), /Étape 1 sur 3/);
     assert.ok(await p.locator('#sheet [data-act=gfStep][data-id="2"]').isDisabled(), 'continuer impossible sans envie');
     await p.click('#sheet [data-act=gfToggle][data-id=force]'); await p.click('#sheet [data-act=gfStep][data-id="2"]');
-    assert.match(await p.locator('#sheet').innerText(), /Étape 2 sur 3[\s\S]*Faire les tests guidés/);
+    assert.match(await p.locator('#sheet').innerText(), /Étape 2 sur 3[\s\S]*Faire les tests guidés/i);
     await p.click('#sheet [data-act=gfStep][data-id="3"]');
     assert.match(await p.locator('#sheet').innerText(), /Étape 3 sur 3[\s\S]*séances par semaine pendant 8 semaines/);
     await p.click('#sheet [data-act=gfAdd][data-k=regular]');

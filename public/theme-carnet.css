@@ -17,6 +17,12 @@ html[data-carnet=on][data-mode=light]:not([data-palette=contraste]):not([data-co
 }
 html[data-carnet=on][data-mode=light]:not([data-palette]):not([data-contrast=on]),
 html[data-carnet=on][data-mode=light][data-palette=gres]:not([data-contrast=on]) { --accent: #85521f; --on-accent: #fff8ea; }
+/* Les autres couleurs au choix, foncées juste assez pour rester lisibles (4,5 pour 1) sur le kraft le plus foncé (--card2). */
+html[data-carnet=on][data-mode=light][data-palette=granit]:not([data-contrast=on]) { --accent: #1d6794; }
+html[data-carnet=on][data-mode=light][data-palette=foret]:not([data-contrast=on]) { --accent: #296e41; }
+html[data-carnet=on][data-mode=light][data-palette=corail]:not([data-contrast=on]) { --accent: #ad3a2a; }
+html[data-carnet=on][data-mode=light][data-palette=encre]:not([data-contrast=on]) { --accent: #664acb; }
+html[data-carnet=on][data-mode=light][data-palette=rose]:not([data-contrast=on]) { --accent: #af2c71; }
 
 /* ---- 2. Couleurs : nuit (noir profond, Noir = réglage par défaut ; marron et ardoise gardent leur fond) */
 html[data-carnet=on][data-mode=dark]:not([data-palette=contraste]):not([data-contrast=on]) {

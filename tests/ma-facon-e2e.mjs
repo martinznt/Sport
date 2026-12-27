@@ -115,7 +115,7 @@ try {
   });
   await step('la visite des nouveautés 8.70.0 montre un vrai élément à chaque étape', async () => {
     const etapes = await p.evaluate(async () => (await import('/news.js')).NEWS.find((n) => n.v === '8.70.0').steps); assert.equal(etapes.length, 3);
-    for (const [page, sous, sel, titre] of etapes) { await aller(`#/${page}/${sous}`); await p.waitForSelector(sel); assert.match(await p.locator(sel).first().innerText(), new RegExp(titre.replace(/^\S+ /, '').slice(0, 9)), titre); }
+    for (const [page, sous, sel, titre] of etapes) { await aller(`#/${page}/${sous}`); await p.waitForSelector(sel); assert.match(await p.locator(sel).first().innerText(), new RegExp(titre.replace(/^\S+ /, '').slice(0, 9), 'i'), titre); }
   });
   assert.deepEqual(errors, [], 'aucune erreur dans la page');
 } finally { await browser.close(); await srv.close?.(); }

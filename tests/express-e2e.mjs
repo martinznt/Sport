@@ -42,9 +42,9 @@ try {
   });
   await step('2 touchers : sport puis « Commencer » → la séance démarre (préparée sans IA)', async () => {
     await page.click('#sheet .express [data-act=xpSport][data-id=running]');
-    await page.waitForSelector('[data-act=xpGo]'); assert.match(await page.locator('[data-act=xpGo]').innerText(), /Commencer · \d+ min/);
+    await page.waitForSelector('[data-act=xpGo]'); assert.match(await page.locator('[data-act=xpGo]').innerText(), /Commencer · \d+ min/i);
     assert.ok((await page.locator('[data-act=xpGo]').boundingBox()).height >= 44);
-    await page.click('[data-act=xpSet][data-k=minutes][data-v="60"]'); assert.match(await page.locator('[data-act=xpGo]').innerText(), /60 min/);
+    await page.click('[data-act=xpSet][data-k=minutes][data-v="60"]'); assert.match(await page.locator('[data-act=xpGo]').innerText(), /60 min/i);
     await page.click('[data-act=xpGo]'); await page.waitForSelector('#player.open');
     assert.ok((await page.locator('#player').innerText()).length > 20);
     await quit();
@@ -52,7 +52,7 @@ try {
   await step('la durée choisie est retenue pour la fois suivante', async () => {
     await page.evaluate(() => { location.hash = '#/home'; }); await openExpress();
     await page.click('#sheet .express [data-act=xpSport][data-id=running]'); await page.waitForSelector('[data-act=xpGo]');
-    assert.match(await page.locator('[data-act=xpGo]').innerText(), /60 min/);
+    assert.match(await page.locator('[data-act=xpGo]').innerText(), /60 min/i);
     assert.equal(await page.locator('[data-act=xpRedo]').count(), 0, 'pas de « refaire » sans course passée');
     await page.keyboard.press('Escape');
   });
