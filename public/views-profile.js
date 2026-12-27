@@ -989,8 +989,8 @@ ACT.meetPropose = (el) => {
   const i = Number(el.dataset.i), day = nextDayOf(Math.floor(i / 3), ymd(new Date())), time = periodTime(i), who = meetWho(i), place = topPlace([myPlace(mySlots(), ctx().envs), ...(S.social.feed?.people || []).map((u) => u.place)]);
   S.meetDraft = { i, day, time, place };
   openSheet(h`<div class="stack" data-meet-sheet><h2 style="margin:0">📅 Proposer ce moment</h2><p class="small"><b>${cellName(i)}</b> (${day} à ${time.replace(':', ' h ')})${place ? ' · ' + place : ''}</p>
-    <div data-choice-group="meet-who">${who.length ? h`<p class="tiny muted">Seuls tes partenaires libres à ce moment sont proposés. Chacun choisit « oui » ou « non » : rien n’est ajouté chez lui sans son accord.</p>${who.map((u) => h`<label class="chk"><input type="checkbox" name="meetTo" value="${u.username}" checked> ${u.username}</label>`)}` : h`<p class="small muted">Aucun partenaire (abonnés tous les deux) n’est noté libre à ce moment. Tu peux quand même l’ajouter à ton agenda.</p>`}</div>
-    <div data-choice-group="meet-go"><button class="btn pri" data-act="meetSend">${who.length ? 'Envoyer la proposition et l’ajouter à mon agenda' : 'Ajouter à mon agenda'}</button></div></div>`);
+    <div data-choice-group="meet-who">${who.length ? h`<p class="tiny muted">Coche qui tu veux inviter : seuls tes partenaires libres à ce moment sont proposés. Chacun choisit « oui » ou « non » : rien n’est ajouté chez lui sans son accord.</p>${who.map((u) => h`<label class="chk"><input type="checkbox" name="meetTo" value="${u.username}"> ${u.username}</label>`)}` : h`<p class="small muted">Aucun partenaire (abonnés tous les deux) n’est noté libre à ce moment. Tu peux quand même l’ajouter à ton agenda.</p>`}</div>
+    <div data-choice-group="meet-go"><button class="btn pri" data-act="meetSend">${who.length ? 'Ajouter à mon agenda et inviter les personnes cochées' : 'Ajouter à mon agenda'}</button></div></div>`);
 };
 ACT.meetSend = async () => {
   const d = S.meetDraft; if (!d) return; const names = [...document.querySelectorAll('#sheet [name=meetTo]:checked')].map((x) => x.value);

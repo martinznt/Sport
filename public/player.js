@@ -1,7 +1,7 @@
 import { interfaceMode } from './experience.js';
 const advancedUI = () => interfaceMode(S.settings) === 'advanced';
 import { checkTwoMaybe, crowdQuiz } from './views-lot2.js';
-import { maybeRope } from './lot2.js';
+import { maybeRope, lastClimb } from './lot2.js';
 import { fuelCard } from './views-check.js';
 import { agendaEvents, occurrenceChange } from './agenda.js';
 // player.js — mode séance (téléphone) : exercice courant, séries, chronos, repos, pause / reprise, passage,
@@ -137,14 +137,16 @@ function completeSet(secondsDone) {
   if (ex.perSide && p.side === 0) { p.side = 1; p.phase = 'ready'; buzz(80); toast('Change de côté'); draw(); return; }
   p.log[p.i].sets.push({ reps: ex.mode === 'reps' ? p.reps : 0, seconds: ex.mode === 'time' ? secondsDone : 0, load: p.load || 0, done: true });
   p.side = 0; p.duoWhy = 'set'; p.feelText = ''; buzzOk();
-  if (p.set + 1 < ex.sets) { p.set++; startRest(ex.rest); }
+  if (p.set + 1 < ex.sets) { p.set++; startRest(ex.rest); lastCheck(p); }
   else nextExercise();
 }
 function nextExercise() {
   const p = S.player; if (!ownsPlayer(p)) return; p.i++; p.set = 0; p.side = 0; p.phase = 'ready';
   if (p.i >= p.s.exercises.length) return finish(false);
-  initInputs(false); sayExercise(cur()); draw(true);
+  initInputs(false); sayExercise(cur()); draw(true); lastCheck(p);
 }
+/** S13 : le rappel « avant la dernière voie », seulement si la personne l'a demandé. */
+const lastCheck = (p) => { if (lastClimb(p.s, p.i, p.set)) checkTwoMaybe(p.s, { last: true }); };
 function finish(aborted) {
   const p = S.player; if (!ownsPlayer(p)) return;
   if (p.paused) clock.resume(p);

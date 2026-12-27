@@ -3,6 +3,7 @@
 import { boutonCadre } from './ma-facon.js';
 import { fmtQty, qtyOut, qtyIn } from './units.js';
 import { h, raw, $, toast, openSheet, closeSheet, ask, seg, chip, fmtDay, relDate, buzzOk, mmss, ymd } from './ui.js';
+import { holdAt } from './climbextra.js';
 import { S, ACT, SUBMIT, CHG, INPUT, ctx, render, putItem, delItem, item, itemsOf, go } from './state.js';
 import { setReturn } from './nav.js';
 import { uid } from './shared.js';
@@ -211,11 +212,12 @@ ACT.projDone = async (el) => {
 ACT.projOpen = (el) => {
   const p = item('project', el.dataset.id); if (!p) return;
   const ph = p.hasPhoto ? item('photo', p.id) : null, s = projectStats(p), st = C();
-  const holds = (p.holds || []).map((x) => `<circle cx="${(x.x * 100).toFixed(2)}" cy="${(x.y * 100 * (ph ? ph.h / ph.w : 1)).toFixed(2)}" r="3.2" class="hold" style="stroke:${HOLD[x.t]?.[1] || '#fff'}"/>`).join('');
+  const holds = (p.holds || []).map((x, i) => `<g><circle cx="${(x.x * 100).toFixed(2)}" cy="${(x.y * 100 * (ph ? ph.h / ph.w : 1)).toFixed(2)}" r="3.2" class="hold" style="stroke:${HOLD[x.t]?.[1] || '#fff'}"/><text class="bnum" x="${(x.x * 100).toFixed(2)}" y="${(x.y * 100 * (ph ? ph.h / ph.w : 1) + 1.4).toFixed(2)}" text-anchor="middle">${i + 1}</text></g>`).join('');
   openSheet(h`<div class="projd"><div class="row between"><h2>${p.name}</h2><span class="gpill">${p.grade?.label || ''}</span></div>
     ${ph?.data ? h`<div class="photo-wrap" data-act="holdAdd" data-id="${p.id}"><img src="${ph.data}" alt="Photo du projet">${raw(`<svg viewBox="0 0 100 ${(100 * ph.h / ph.w).toFixed(2)}" preserveAspectRatio="none">${holds}</svg>`)}</div>
       <div class="chips">${Object.entries(HOLD).map(([k, [l, col]]) => h`<button type="button" class="chip ${st.hold === k ? 'on' : ''}" data-act="holdType" data-v="${k}" data-id="${p.id}">${raw(`<span class="dot" style="background:${col}"></span>`)} ${l}</button>`)}</div>
-      <p class="tiny muted">Touche la photo pour marquer une prise.${p.holds?.length ? '' : ' Commence par le départ.'}</p>
+      <p class="tiny muted">Touche la photo pour marquer une prise.${p.holds?.length ? ' Touche un numéro pour dire ce que tu y fais.' : ' Commence par le départ.'}</p>
+      ${p.holds?.length ? h`<div class="chips" role="group" aria-label="Mes prises">${p.holds.map((x, i) => h`<button type="button" class="chip" data-act="holdOpen" data-id="${p.id}" data-i="${i}">${i + 1}${x.say ? ' · ' + x.say : ''}</button>`)}</div>` : ''}
       <div class="row wrapf"><button class="btn sm" data-act="holdUndo" data-id="${p.id}" ${p.holds?.length ? '' : 'disabled'}>↶ Annuler la dernière</button><button class="btn sm ghost" data-act="photoDel" data-id="${p.id}">Retirer la photo</button></div>`
       : h`<label class="btn filebtn">📷 Ajouter une photo<input type="file" accept="image/*" capture="environment" data-change="projPhoto" data-id="${p.id}" class="hidden"></label>${boutonCadre('projPhoto', p.id)}`}
     <div class="grid3"><div class="stat"><b>${s.attempts}</b><span>essais</span></div><div class="stat"><b>${s.sessions}</b><span>séances</span></div><div class="stat"><b>${s.days}</b><span>jours</span></div></div>
@@ -245,8 +247,21 @@ ACT.holdAdd = (el, e) => {
   const r = img.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
   if (x < 0 || x > 1 || y < 0 || y > 1) return;
   const p = item('project', el.dataset.id); if (!p) return;
+  const at = holdAt(p.holds, x, y, r.height / r.width); if (at >= 0) { holdSheet(p, at); return; } // S03 : toucher un numéro dit ce que j'y fais
   putItem('project', p.id, { ...p, holds: [...(p.holds || []), { x, y, t: C().hold }].slice(-80) }); ACT.projOpen(el);
 };
+/* S03 : ce que je fais sur une prise. Mes cartes « Ma méthode » sont proposées, rien n'est choisi d'avance. */
+function holdSheet(p, i) {
+  const x = p.holds[i], moves = [...new Set((p.moves || []).map((m) => m.text))].slice(0, 12);
+  openSheet(h`<form class="stack" data-submit="holdSay" data-id="${p.id}" data-i="${i}"><h2 style="margin:0">Prise ${i + 1} <span class="gpill">${HOLD[x.t]?.[0] || 'Prise'}</span></h2>
+    <label>Ce que je fais ici<input name="say" maxlength="60" value="${x.say || ''}" placeholder="Ex. main droite, puis je monte le pied" autocomplete="off"></label>
+    ${moves.length ? h`<p class="tiny muted">Ou prends un mouvement de ta méthode :</p><div class="chips">${moves.map((m) => h`<button type="button" class="chip" data-act="holdSayPick" data-v="${m}">${m}</button>`)}</div>` : ''}
+    <button class="btn pri">Enregistrer</button><div class="row between"><button type="button" class="btn sm ghost" data-act="projOpen" data-id="${p.id}">‹ Retour au projet</button><button type="button" class="btn sm ghost danger" data-act="holdDel" data-id="${p.id}" data-i="${i}">Retirer cette prise</button></div></form>`);
+}
+ACT.holdOpen = (el) => { const p = item('project', el.dataset.id), i = Number(el.dataset.i); if (p?.holds?.[i]) holdSheet(p, i); };
+ACT.holdSayPick = (el) => { const i = $('#sheet [name=say]'); if (i) i.value = el.dataset.v.slice(0, 60); };
+SUBMIT.holdSay = (f) => { const p = item('project', f.dataset.id), i = Number(f.dataset.i); if (!p?.holds?.[i]) return; const say = String(new FormData(f).get('say') || '').trim().slice(0, 60); putItem('project', p.id, { ...p, holds: p.holds.map((x, n) => (n === i ? { ...x, say } : x)) }); ACT.projOpen(f); };
+ACT.holdDel = (el) => { const p = item('project', el.dataset.id), i = Number(el.dataset.i); if (!p) return; putItem('project', p.id, { ...p, holds: (p.holds || []).filter((_, n) => n !== i) }); ACT.projOpen(el); };
 ACT.holdUndo = (el) => { const p = item('project', el.dataset.id); if (p) { putItem('project', p.id, { ...p, holds: (p.holds || []).slice(0, -1) }); ACT.projOpen(el); } };
 ACT.photoDel = async (el) => { const p = item('project', el.dataset.id); if (p && (await ask('Retirer la photo et les prises ?', { danger: true, ok: 'Retirer' }))) { delItem('photo', p.id); putItem('project', p.id, { ...p, hasPhoto: false, holds: [] }); ACT.projOpen(el); render(); } };
 CHG.projPhoto = async (el) => {

@@ -6,8 +6,8 @@ import { printDoc } from './views-story.js';
 /** 8.47.0 (C-32) : consignes écrites en kg avec l'équivalent en lb si « Livres et miles ». */
 const U2 = (t) => bothUnits(t, S.settings);
 import { tip } from './tips.js';
-import { goalSentence } from './goalsense.js';
-import { VARIETY, compareWithRecent, compareText } from './variety.js';
+import { goalSentence, goalThread } from './goalsense.js';
+import { VARIETY_LABEL, varietyStep, varietyAt, compareWithRecent, compareText } from './variety.js';
 import { checkCard, fuelCard } from './views-check.js';
 import { visibleEx, exHidden, shownSport, shownCap } from './sportprefs.js';
 import { registerPaths } from './pathlinks.js';
@@ -165,7 +165,8 @@ function goalRow(s, row) {
   if (S.settings.goalLine === false) return '';
   let g = null; try { g = goalSentence(s, ctx()); } catch { g = null; }
   if (!g) return '';
-  return row('🏁', 'Pour mon objectif', h`<span class="goalline">${g.text}</span>${g.ids.length ? sourcesLine(g.ids, { claim: 'Règles appliquées aux exercices de cette séance' }) : h`<span class="tiny muted"> Pratique de terrain, non prouvé : à vérifier.</span>`}`,
+  const fil = goalThread(s, g.goal, ctx());
+  return row('🏁', 'Pour mon objectif', h`<span class="goalline">${g.text}</span>${g.ids.length ? sourcesLine(g.ids, { claim: 'Règles appliquées aux exercices de cette séance' }) : h`<span class="tiny muted"> Pratique de terrain, non prouvé : à vérifier.</span>`}${fil ? h`<details class="mini" data-detail="fil-objectif"><summary class="small">Voir le fil</summary><ol class="filgoal">${fil.map((x) => h`<li><b>${x.k}</b><span>${x.t}</span></li>`)}</ol></details>` : ''}`,
     h`<button type="button" class="btn sm" data-act="goalLineOff" aria-label="Masquer cette phrase">Masquer</button>`);
 }
 ACT.goalLineOff = () => { S.settings.goalLine = false; saveSettings(); toast('Phrase masquée. Tu peux la remettre dans Paramètres › Pendant la séance.'); render(); };
@@ -699,7 +700,8 @@ function vPlan(p) {
     <p class="small">🧰 <b>Matériel nécessaire :</b> ${p.neededEquipment?.length ? p.neededEquipment.join(', ') : 'aucun'}</p>
     ${p.missing.length ? h`<p class="small warn-t">⚠ ${p.missing[0]}</p>` : ''}
     <details class="how mini"><summary>Pourquoi ces choix ?</summary><ul class="small">${p.distribution.map((d) => h`<li><b>${d.label}</b> : ${d.reasons.join(' · ')}</li>`)}${p.blocks.map((b) => h`<li><b>${b.label}</b> : ${b.reason}</li>`)}<li>${p.difficulty.text}</li>${p.constraints.map((x) => h`<li>${x}</li>`)}${p.missing.slice(1).map((x) => h`<li>${x}</li>`)}</ul></details>
-    <b class="small">Par rapport à tes dernières séances</b><div class="chips" role="group" aria-label="Nouveauté">${VARIETY.map(([k, l]) => chip((S.gen.variety || 'some') === k, l, `data-act="genVar" data-v="${k}"`))}</div>
+    <label class="stack tight genvar"><span class="row between"><b class="small">Par rapport à tes dernières séances</b><output id="genVarOut" class="small">${VARIETY_LABEL[S.gen.variety || 'some']}</output></span>
+      <input type="range" min="0" max="4" step="1" value="${varietyStep(S.gen.variety)}" data-input="genVarLive" data-change="genVar" aria-label="De pareil à du neuf" aria-valuetext="${VARIETY_LABEL[S.gen.variety || 'some']}"><span class="row between tiny muted"><span>Pareil</span><span>Du neuf</span></span></label>
     ${sourcesLine(['who2020', 'acsm2026', 'soligard2008'])}<button class="btn pri big" data-act="genDo">Générer la séance</button></div>`;
 }
 ACT.prio = (el) => {
@@ -709,7 +711,8 @@ ACT.prio = (el) => {
   if (d === '0') pr[id] = 0; else if (d === 'add') pr[id] = 1.5; else pr[id] = Math.max(0.2, Math.min(3, (pr[id] || 1) + Number(d) * 0.5));
   g.priorities = pr; ACT.genPlan();
 };
-ACT.genVar = (el) => { S.gen.variety = el.dataset.v; ACT.genPlan(); };
+INPUT.genVarLive = (el) => { const l = VARIETY_LABEL[varietyAt(el.value)], o = document.getElementById('genVarOut'); if (o) o.textContent = l; el.setAttribute('aria-valuetext', l); };
+CHG.genVar = (el) => { S.gen.variety = varietyAt(el.value); ACT.genPlan(); };
 ACT.genDo = () => { const g = S.gen; if (!g.plan) return; g.result = generateFromPlan(g.plan, ctx()); if (g.boost) g.result = { ...g.result, session: boostSession(g.result.session, g.boost) }; g.saved = false; g.swaps = []; buzzOk(); render(); setTimeout(() => $('#genresult')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30); };
 function vGenResult(r) {
   const s = r.session;

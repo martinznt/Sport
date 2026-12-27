@@ -156,6 +156,13 @@ export function rainSwap(conditions = [], plannedDay = '') {
 
 /* S13 — contrôle à deux avant une voie en corde : un seul bouton « j'ai vérifié », le détail sur demande, désactivable. */
 export const CHECK_GESTES = ['Harnais fermé, boucle de ceinture doublée', 'Nœud d’encordement : bien fait, bien serré', 'Descendeur et corde : bien engagée', 'Nœud au bout de la corde', 'Main de freinage : la corde est tenue'];
+/** S13 « bloc » : l'équivalent sans corde. */
+export const CHECK_BLOC = ['Tapis bien placés, sans trou entre eux', 'Personne ni objet dans la zone de chute', 'Pareur prévenu, si tu en as un'];
+/** S13 « avant la dernière voie » : la dernière série du dernier exercice principal d'une séance qui en a plusieurs. */
+export function lastClimb(s = {}, i = 0, set = 0) {
+  const l = s.exercises || [], main = (e) => e.block !== 'warmup' && e.block !== 'cooldown' && e.block !== 'cool'; if (!l[i] || !main(l[i]) || l.slice(i + 1).some(main)) return false;
+  return set === Math.max(1, l[i].sets || 1) - 1 && (set > 0 || l.slice(0, i).some(main));
+}
 const NOT_L = '(?<![\\p{L}])', END_L = '(?![\\p{L}])';
 const ROPE_NAME = new RegExp(`${NOT_L}(voies?|moulinettes?|en\\s+t[êe]te|lead|encord[ée]e?s?|(?:avec|en|sur)\\s+(?:une\\s+)?cordes?)${END_L}`, 'iu');
 /** Un exercice est « en corde » si sa fiche demande un mur d'escalade en tête, ou ne se fait qu'en voie, ou si son nom parle de voie, de tête, de lead ou de corde. */

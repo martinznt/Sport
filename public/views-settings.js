@@ -745,7 +745,7 @@ function vAdminUsers() {
 function personCard(x) {
   const seen = x.lastSeen || x.lastLogin || 0, me = x.id === S.user?.id, b = blockOf(x.id), canEdit = !me && (!x.isAdmin || canRole('super'));
   return h`<article class="urow person${x.blocked ? ' blocked' : ''}" data-user="${x.id}" aria-label="Compte ${x.username}">
-    <div class="row"><div class="uav">${x.username.slice(0, 1).toUpperCase()}</div><div class="grow"><b class="brk">${x.username}</b> ${me ? tag('toi') : ''}${x.isAdmin ? tag('admin', 'acc') : ''}${x.blocked ? tag('accès bloqué', 'warn') : ''}
+    <div class="row"><div class="uav">${x.username.slice(0, 1).toUpperCase()}</div><div class="grow"><b class="brk">${x.username}</b> ${me ? tag('toi') : ''}${x.isAdmin ? tag('admin', 'acc') : ''}${x.blocked ? tag('accès bloqué', 'warn') : ''}${x.emailVerified ? tag('e-mail vérifié') : ''}
       <div class="tiny muted">inscrit ${relDate(x.createdAt)}${x.email ? ' · ' + x.email : ''} · ${x.sessionsDone} séance${x.sessionsDone > 1 ? 's' : ''} · dernière visite ${seen ? relDate(seen) : 'jamais'}</div></div></div>
     <div class="person-line"><span class="tiny muted">Rôle</span><b class="small">${x.isAdmin ? (x.roles || []).map((r) => ROLE_L[r]).join(', ') || 'Administrateur' : 'Membre'}</b>
       ${canRole('super') && !me ? h`<button class="btn sm ${x.isAdmin ? 'ghost' : ''}" data-act="userRole" data-id="${x.id}" data-v="${x.isAdmin ? '0' : '1'}">${x.isAdmin ? 'Retirer admin' : 'Nommer admin'}</button>${x.isAdmin ? h`<button class="btn sm" data-act="userRoles" data-id="${x.id}">Rôles</button>` : ''}` : ''}</div>
@@ -753,7 +753,7 @@ function personCard(x) {
       <label class="chk"><input type="checkbox" data-change="userBlock" data-id="${x.id}" data-k="ai" ${b.ai ? 'checked' : ''}> Assistant</label>
       <label class="chk"><input type="checkbox" data-change="userBlock" data-id="${x.id}" data-k="share" ${b.share ? 'checked' : ''}> Partage et propositions</label></div>` : ''}
     ${canEdit ? h`<div class="row wrapf">${x.isAdmin ? '' : h`<button class="btn sm ${x.blocked ? 'pri' : 'danger'}" data-act="userAccess" data-id="${x.id}" data-v="${x.blocked ? '0' : '1'}">${x.blocked ? '✅ Rendre l’accès' : '🚫 Bloquer l’accès'}</button>`}
-      <button class="btn sm" data-act="userPw" data-id="${x.id}">🔑 Nouveau mot de passe</button><button class="btn sm" data-act="userRename" data-id="${x.id}">✏️ Renommer</button></div>` : me ? h`<p class="tiny muted">Ton propre compte se règle dans Paramètres › Mon compte.</p>` : ''}
+      <button class="btn sm" data-act="userPw" data-id="${x.id}">🔑 Nouveau mot de passe</button><button class="btn sm" data-act="userRename" data-id="${x.id}">✏️ Renommer</button>${x.email ? h`<button class="btn sm" data-act="userEmailOk" data-id="${x.id}" data-v="${x.emailVerified ? '0' : '1'}">${x.emailVerified ? '↩ E-mail non vérifié' : '✉️ E-mail vérifié'}</button>` : ''}</div>` : me ? h`<p class="tiny muted">Ton propre compte se règle dans Paramètres › Mon compte.</p>` : ''}
   </article>`;
 }
 const userOf = (id) => S.admin.users?.users?.find((x) => x.id === id);
@@ -761,6 +761,13 @@ ACT.userAccess = async (el) => {
   const x = userOf(el.dataset.id), block = el.dataset.v === '1'; if (!x) return;
   if (!(await ask(block ? `Bloquer l’accès de ${x.username} ?` : `Rendre l’accès à ${x.username} ?`, { ok: block ? 'Bloquer' : 'Rendre l’accès', danger: block, detail: block ? 'Il est déconnecté de tous ses appareils et ne peut plus se connecter. Ses données sont gardées ; tu pourras lui rendre l’accès.' : 'Il pourra de nouveau se connecter avec son mot de passe.' }))) return;
   try { await api('POST', `/api/admin/users/${encodeURIComponent(x.id)}/access`, { blocked: block }); x.blocked = block; toast(block ? 'Accès bloqué' : 'Accès rendu'); render(); }
+  catch (e) { toast(e.offline ? 'Connexion requise.' : e.message, 4500, 'bad'); }
+};
+/** SP3 : certifier à la main (écris à la personne, attends sa réponse) ; aucun e-mail n'est envoyé par le site. */
+ACT.userEmailOk = async (el) => {
+  const x = userOf(el.dataset.id), yes = el.dataset.v === '1'; if (!x) return;
+  if (!(await ask(yes ? `L’adresse e-mail de ${x.username} est bien la sienne ?` : `Retirer « e-mail vérifié » à ${x.username} ?`, { ok: yes ? 'Oui, vérifiée' : 'Retirer', detail: yes ? 'Vérifie d’abord toi-même : par exemple, la personne t’a répondu depuis cette adresse. Le site n’envoie rien. Un compte vérifié peut utiliser l’assistant.' : 'L’assistant lui sera de nouveau fermé.' }))) return;
+  try { const r = await api('POST', `/api/admin/users/${encodeURIComponent(x.id)}/email`, { verified: yes }); x.emailVerified = r.emailVerified; toast(yes ? 'E-mail noté vérifié' : 'Retiré'); render(); }
   catch (e) { toast(e.offline ? 'Connexion requise.' : e.message, 4500, 'bad'); }
 };
 ACT.userPw = (el) => {

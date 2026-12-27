@@ -1053,7 +1053,7 @@ async function routeAuthed(request, env, url, auth, secure) {
       return json({ ok: true, admin: make });
     }
     // 12/12 (Martin : tout sur la carte de la personne) : bloquer l'accès, nouveau mot de passe, renommer. Rôle « Utilisateurs ».
-    if ((x = p.match(/^\/api\/admin\/users\/([\w-]{1,64})\/(access|password|rename)$/)) && m === 'POST') return adminUserEdit(request, env, u, x[1], x[2]);
+    if ((x = p.match(/^\/api\/admin\/users\/([\w-]{1,64})\/(access|password|rename|email)$/)) && m === 'POST') return adminUserEdit(request, env, u, x[1], x[2]);
     if (p === '/api/admin/proposals' && m === 'GET') {
       const rows = (await db(env, `SELECT p.id,p.kind,p.activity,p.label,p.detail,p.payload_json,p.status,p.reply,p.created_at,p.reviewed_at,u.username,r.username AS reviewer FROM proposals p LEFT JOIN users u ON u.id=p.user_id LEFT JOIN users r ON r.id=p.reviewed_by WHERE p.status=? ORDER BY COALESCE(p.reviewed_at,p.created_at) DESC LIMIT 100`, url.searchParams.get('status') === 'done' ? 'done' : 'open').all()).results || [];
       const shots = await attachmentIds(env, 'proposal', rows.map((r) => r.id));
@@ -2216,13 +2216,13 @@ async function adminActivate(request, env, u) {
 /** Liste des comptes pour l'administrateur : identité du compte et activité, JAMAIS les données d'entraînement
  * (séances, performances, profil) ; l'e-mail est masqué ; aucun mot de passe ni jeton. */
 async function adminUsers(env) {
-  const r = await db(env, `SELECT us.id,us.username,us.email,us.created_at,us.is_admin,us.admin_roles,us.last_seen,us.blocked_at,
+  const r = await db(env, `SELECT us.id,us.username,us.email,us.created_at,us.is_admin,us.admin_roles,us.last_seen,us.blocked_at,us.email_verified,
       (SELECT MAX(s.created_at) FROM sessions s WHERE s.user_id=us.id) AS last_login,
       (SELECT COUNT(*) FROM history h WHERE h.user_id=us.id AND json_extract(h.data_json,'$.external') IS NULL AND h.id NOT LIKE 'csv-%') AS sessions_done,
       (SELECT MAX(h.started_at) FROM history h WHERE h.user_id=us.id AND json_extract(h.data_json,'$.external') IS NULL AND h.id NOT LIKE 'csv-%') AS last_session
     FROM users us ORDER BY us.created_at DESC LIMIT 2000`).all();
   const mask = (e) => { const [a, d] = String(e || '').split('@'); return d ? `${a.slice(0, 1)}•••@${d}` : ''; };
-  const users = r.results.map((x) => ({ id: x.id, username: x.username, blocked: !!x.blocked_at, email: mask(x.email), createdAt: x.created_at, isAdmin: !!x.is_admin, roles: rolesOf(x), lastLogin: x.last_login || null, lastSeen: Math.max(x.last_seen || 0, x.last_login || 0) || null, sessionsDone: x.sessions_done || 0, lastSession: x.last_session || null }));
+  const users = r.results.map((x) => ({ id: x.id, username: x.username, blocked: !!x.blocked_at, email: mask(x.email), emailVerified: x.email_verified === 1, createdAt: x.created_at, isAdmin: !!x.is_admin, roles: rolesOf(x), lastLogin: x.last_login || null, lastSeen: Math.max(x.last_seen || 0, x.last_login || 0) || null, sessionsDone: x.sessions_done || 0, lastSession: x.last_session || null }));
   return json({ ok: true, total: users.length, users });
 }
 /** Carte d'une personne (12/12) : bloquer ou rendre l'accès, nouveau mot de passe, renommer.
@@ -2232,7 +2232,7 @@ async function adminUserEdit(request, env, u, id, what) {
   const b = await readJson(request, 2000);
   if (!b) return fail('Données invalides.');
   if (id === u.id) return fail('Pour ton propre compte, passe par Paramètres › Mon compte.', 409);
-  const t = await db(env, `SELECT u.id,u.username,u.is_admin,${ACCESS_COLS} FROM users u WHERE u.id=?`, id).first();
+  const t = await db(env, `SELECT u.id,u.username,u.is_admin,(COALESCE(u.email,'')<>'') AS has_email,${ACCESS_COLS} FROM users u WHERE u.id=?`, id).first();
   if (!t) return fail('Compte introuvable.', 404);
   if (!t.is_admin && !can(u, 'super') && accessOf(t).perms.length) return fail('Cette personne a un rôle d’administration : seul un super-administrateur peut modifier son compte.', 403);
   if (t.is_admin && !can(u, 'super')) return fail('Seul un super-administrateur peut modifier le compte d’un autre administrateur.', 403);
@@ -2244,6 +2244,12 @@ async function adminUserEdit(request, env, u, id, what) {
       ...(block ? [db(env, 'DELETE FROM sessions WHERE user_id=?', id)] : []),
       auditStmt(env, u, block ? 'user_block' : 'user_unblock', { type: 'user', id, after: { blocked: block } })]);
     return json({ ok: true, blocked: block });
+  }
+  // SP3 : aucun envoi d'e-mail gratuit vers n'importe quelle adresse (Cloudflare : réservé à l'offre payante) → l'administrateur certifie à la main.
+  if (what === 'email') {
+    const yes = !!b.verified; if (yes && !t.has_email) return fail('Ce compte n’a pas d’adresse e-mail.', 409);
+    await env.DB.batch([db(env, 'UPDATE users SET email_verified=?,updated_at=? WHERE id=?', yes ? 1 : 0, now, id), auditStmt(env, u, yes ? 'user_email_ok' : 'user_email_no', { type: 'user', id, after: { emailVerified: yes } })]);
+    return json({ ok: true, emailVerified: yes });
   }
   if (what === 'password') {
     const np = String(b.password ?? '');

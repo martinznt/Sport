@@ -1055,3 +1055,9 @@ html[data-ecriture] .ecrit{font-family:"Mon écriture",system-ui,sans-serif;font
 /* Pages à rubriques : tout sur une page, chaque rubrique est un bandeau qui se déroule sur place (26/12) */
 .acc{display:grid;gap:8px}.acc-item{border:1px solid var(--line,#d8cfc0);border-radius:14px;background:var(--card,#fff);overflow:hidden}.acc-item>.acc-head{width:100%;border:0;border-radius:0;background:transparent;min-height:56px}
 .acc-item.open>.acc-head{border-bottom:1px solid var(--line,#d8cfc0);font-weight:700}.acc-body{padding:10px 12px}.acc-item>[data-block],.acc-item>.card{margin:0}
+/* 8.81.0 : numéros des prises, secteurs, courbe d'endurance, trait au doigt, fil de l'objectif */
+.sectors{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-top:8px}.sector{display:grid;gap:2px;text-align:left;padding:10px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:inherit;font:inherit;overflow-wrap:anywhere}.sector.soon{border-color:var(--accent);border-width:2px}.sector span,.sector small{font-size:.8rem;color:var(--muted)}
+.endochart polyline{stroke-width:2.5}.endochart .last{stroke:var(--accent)}.endochart .before{stroke:var(--muted);stroke-dasharray:5 4}
+#duoink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#duoink.on{pointer-events:auto;touch-action:none;cursor:crosshair}#duoink polyline{fill:none;stroke:#ff5;stroke-width:3;vector-effect:non-scaling-stroke}
+.genvar input[type=range]{width:100%;min-height:44px}
+.filgoal{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:0}.filgoal li{display:grid;gap:1px;padding:0 0 12px 16px;border-left:2px solid var(--accent);position:relative}.filgoal li:last-child{border-color:transparent;padding-bottom:0}.filgoal li::before{content:"";position:absolute;left:-6px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--accent)}.filgoal span{font-size:.9rem}

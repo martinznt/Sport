@@ -11,7 +11,7 @@
 
 import { applyEnduranceTest } from './endbase.js';
 import { personalNotes } from './lot2.js';
-import { recentKeys, recentScore } from './variety.js';
+import { VARIETY, recentKeys, recentScore } from './variety.js';
 import { normalizeEx, normalizeSession, uid, exKey, clamp } from './shared.js';
 import { LIBRARY, byId, FOCUS } from './library.js';
 import { CAPACITIES, ACTIVITIES, INTENTIONS, EQUIPMENT } from './model.js';
@@ -232,7 +232,7 @@ export function planSession(opts = {}, ctx) {
   const seed = Number.isFinite(opts.seed) ? opts.seed : Math.floor((ctx.now || Date.now()) % 2147483647);
   const plan = {
     activityId, activityLabel: ctx.activities[activityId]?.label || ACTIVITIES[activityId]?.label || activityId, minutes, light, mode, goalId: goal?.id || '', goalLabel: goal ? goalLabel(goal) : '',
-    variety: ['same', 'some', 'new'].includes(opts.variety) ? opts.variety : '', intentions: opts.intentions || [], priorities: opts.priorities || {}, envId: env?.id || '', envName: env?.name || '', equipment: [...eq], level, levelHow, levelCap: bodyAdj.levelCap ?? null,
+    variety: VARIETY.some(([k]) => k === opts.variety) ? opts.variety : '', intentions: opts.intentions || [], priorities: opts.priorities || {}, envId: env?.id || '', envName: env?.name || '', equipment: [...eq], level, levelHow, levelCap: bodyAdj.levelCap ?? null,
     distribution, blocks, difficulty: { value: est, text: `${est}/5 — intensité ${intensityWord} (niveau pris en compte : ${['débutant', 'intermédiaire', 'avancé'][level]}, ${levelHow})` },
     parts, avoidZones: opts.avoidZones || [], noPlyo: !!bodyAdj.noPlyo,
     constraints, missing, seed, capId: opts.capId || '', bodyReasons: bodyAdj.reasons, restFactor: bodyAdj.restFactor, circuit: !!bodyAdj.circuit, hypertrophy: !!bodyAdj.hypertrophy,
