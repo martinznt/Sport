@@ -40,8 +40,8 @@ try {
   await step('« Outils de la séance › Corriger mes séries » : toutes les séries, corrigeables', async () => {
     await page.click('#player [data-act=pGo]'); await page.waitForFunction(() => /Gainage/.test(document.querySelector('#player')?.innerText || ''));
     assert.equal(await page.locator('#player #lastset').count(), 0, 'pas de repos après le dernier exercice : on corrige par la fiche');
-    await page.evaluate(async () => { const { ACT } = await import('/state.js'); ACT.pTools(); }); await page.waitForSelector('#sheet.open [data-act=pSets]');
-    await page.click('#sheet [data-act=pSets]'); await page.waitForSelector('#sheet .setrowedit');
+    await page.waitForSelector('#player .ptools [data-act=pSets]');
+    await page.click('#player .ptools [data-act=pSets]'); await page.waitForSelector('#sheet .setrowedit');
     assert.equal(await page.locator('#sheet .setrowedit').count(), 2);
     await page.locator('#sheet .setrowedit').first().locator('[data-f=reps][data-d="1"]').click();
     await page.waitForFunction(() => /Série 1 : 10 × 37,5 kg/.test(document.querySelector('#sheet')?.innerText || ''));

@@ -55,7 +55,7 @@ try {
   });
   await step('au dernier exercice, Suivant devient « Terminer » et mène à la fin de séance', async () => {
     for (let i = 0; i < 40 && (await p.evaluate(() => !/Terminer ›/.test(document.querySelector('#player [data-act=pNext]')?.textContent || ''))); i++) await tap('#player [data-act=pNext]');
-    await tap('#player [data-act=pNext]'); await p.waitForSelector('#player [data-act=pSave]');
+    await tap('#player [data-act=pNext]'); await p.waitForSelector('#dialog.open'); assert.match(await p.locator('#dialog.open').innerText(), /Terminer la séance maintenant/); await tap('#dialog.open .btn.pri'); await p.waitForSelector('#player [data-act=pSave]');
   });
   await step('aucune erreur dans la page', async () => assert.deepEqual(errors, []));
 } catch (e) { console.error(e); process.exit(1); } finally { await browser.close(); await srv.close?.(); }
