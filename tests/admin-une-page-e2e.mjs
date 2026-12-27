@@ -84,6 +84,7 @@ try {
     assert.equal((await other.get('/api/auth/me')).status, 401, 'ses appareils doivent se reconnecter');
     assert.equal((await new Client(env).post('/api/auth/login', { username: 'AutrePage', password: 'motdepasse1' })).status, 401, 'l’ancien ne marche plus');
     assert.equal((await new Client(env).post('/api/auth/login', { username: 'AutrePage', password: 'NouveauSecret9' })).status, 200, 'le nouveau marche');
+    await page.click(`article.person[data-user="${O}"] [data-act=userEmailOk]`); await confirm(); await page.waitForFunction((id) => /e-mail vérifié/.test(document.querySelector(`article.person[data-user="${id}"]`)?.innerText || ''), O);
     await page.click(`article.person[data-user="${O}"] [data-act=userRename]`); await page.fill('#sheet input[name=username]', 'AutreRenomme');
     await page.click('#sheet form[data-submit=userRenameGo] button[type=submit]');
     await page.waitForFunction((id) => document.querySelector(`article.person[data-user="${id}"]`)?.innerText.includes('AutreRenomme'), O);

@@ -414,6 +414,10 @@ export const NEWS = [
     ['profile','climbing','#main h1','🧗 Un côté plus faible, une salle, un partenaire','Compare tes deux côtés avec un petit test. Compare tes salles. Si tu le veux, partage l’affluence de ta salle avec les autres, sans ton nom.'],
     ['settings','display','#main h1','👆 « Tirer la page »','Un geste au choix, à activer si tu veux, dans « À ma façon ». « Mon avis » est un petit questionnaire, seulement si tu l’ouvres.'],
   ] },
+  { v:'8.81.0', pour: 'tous', date:'2026-12-27', title:'Ce qui manquait à tes idées', why:'Les derniers morceaux de tes idées. Tout s’ouvre à la demande ; rien n’est coché d’avance.', steps:[
+    ['profile', 'climbing', '#main', '🧗 Dans ton carnet', 'Numéros sur la photo d’un projet, blocs rangés par secteur, courbe d’endurance, trait au doigt sur tes vidéos.'],
+    ['library', 'home', '#main', '🎚 De pareil à du neuf', 'Quand tu crées une séance, un curseur dit combien elle change de tes dernières. Sous une séance, « Voir le fil » la relie à ton objectif.'],
+  ] },
 ];
 
 // Ordre croissant des versions : « la plus récente » et « la dernière version » en dépendent.

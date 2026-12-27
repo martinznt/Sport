@@ -1,6 +1,6 @@
 // S11 — « Cette séance sert à ton objectif » : phrase construite à partir des capacités réelles, source ou « pratique de terrain ».
 import assert from 'node:assert/strict';
-import { goalSentence, overlap } from '../public/goalsense.js';
+import { goalSentence, goalThread, overlap } from '../public/goalsense.js';
 let n = 0; const t = (name, fn) => { fn(); n++; console.log('  ✓', name); };
 const ctx = { goals: [{ id: 'g1', type: 'custom', label: 'Tenir 10 s de plus sur réglette', caps: [{ id: 'force_doigts', w: 1 }, { id: 'gainage_anterieur', w: 0.2 }], status: 'active' }, { id: 'g2', type: 'custom', label: 'Courir 10 km', caps: [{ id: 'endurance_aerobie', w: 1 }], status: 'archived' }], metrics: {}, personalByKey: new Map() };
 const ex = (name, caps, extra = {}) => ({ name, block: 'main', sets: 3, caps, ...extra });
@@ -17,4 +17,10 @@ t('sans source connue : « pratique de terrain », ids vides', () => {
   const g = goalSentence({ exercises: [{ name: 'Planche', block: 'main', mode: 'time', sets: 3, caps: { gainage_anterieur: 1 } }] }, c2); assert.ok(g); assert.equal(g.practice, true); assert.deepEqual(g.ids, []);
 });
 t('séance vide : rien', () => assert.equal(goalSentence({ exercises: [] }, ctx), null));
+t('« un fil » : séance → ce mois → objectif ; seules les séances du mois qui servent l’objectif comptent', () => {
+  const now = new Date(2026, 11, 27, 12).getTime(), at = (m, d) => new Date(2026, m, d, 12).getTime(), done = (d, caps) => ({ startedAt: d, data: { exercises: [ex('x', caps, { sets: [{}, {}] })] } });
+  const c = { ...ctx, goals: [{ ...ctx.goals[0], deadline: '2027-03-01' }], history: [done(at(11, 3), { force_doigts: 1 }), done(at(11, 9), { force_doigts: 1 }), done(at(11, 10), { mobilite_hanches: 1 }), done(at(10, 30), { force_doigts: 1 })] };
+  const f = goalThread({ name: 'Doigts' }, 'g1', c, now); assert.deepEqual(f.map((x) => x.k), ['Cette séance', 'Ce mois', 'Mon objectif']); assert.equal(f[1].t, '2 séances faites pour cet objectif'); assert.match(f[2].t, /avant le 1 mars 2027/);
+  assert.match(goalThread({}, 'g1', { ...c, history: [] }, now)[1].t, /première/); assert.equal(goalThread({}, 'g2', c, now), null);
+});
 console.log(`\n${n} contrôles phrase objectif OK`);

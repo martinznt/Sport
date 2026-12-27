@@ -100,5 +100,16 @@ await ok('robots.txt interdit toute l’exploration', async () => {
   assert.match(txt, /^User-agent: \*$/m); assert.match(txt, /^Disallow: \/$/m);
 });
 
+await ok('SP3 : l’administrateur certifie un e-mail à la main (l’assistant s’ouvre), peut le retirer ; un membre ne peut pas ; c’est écrit au journal', async () => {
+  const env = makeEnv({ noAutoVerify: true }), a = new Client(env), b = new Client(env); await a.register('chef2'); await b.register('membre2'); await a.post('/api/admin/activate', { password: 'Adm1n-Secret!' });
+  const row = () => env.DB.prepare('SELECT id,email,email_verified FROM users WHERE username=?').bind('membre2').first(), id = (await row()).id, url = `/api/admin/users/${id}/email`;
+  assert.equal((await b.post(url, { verified: true })).status, 403); assert.equal((await row()).email_verified, 0);
+  await env.DB.prepare('UPDATE users SET email=NULL WHERE id=?').bind(id).run(); assert.equal((await a.post(url, { verified: true })).status, 409, 'sans adresse : refusé');
+  await env.DB.prepare("UPDATE users SET email='m@example.org' WHERE id=?").bind(id).run(); assert.equal((await a.post(url, { verified: true })).status, 200); assert.equal((await b.get('/api/ai/status')).data.emailVerified, true);
+  const l = (await a.get('/api/admin/users')).data.users.find((x) => x.id === id); assert.equal(l.emailVerified, true); assert.doesNotMatch(JSON.stringify(l), /m@example/);
+  assert.equal((await a.post(url, { verified: false })).status, 200); assert.equal((await row()).email_verified, 0);
+  assert.ok(await env.DB.prepare("SELECT 1 x FROM audit_events WHERE action='user_email_ok'").first());
+});
+
 globalThis.fetch = realFetch;
 done('contrôles S-4 (comptes vérifiés, robots)');
