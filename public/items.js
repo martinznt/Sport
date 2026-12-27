@@ -76,7 +76,7 @@ export const SCHEMAS = {
   ascent: {
     kind: ['e', ['bloc', 'voie'], 'bloc'], name: ['s', 80], grade: ['obj', GRADE_SNAPSHOT], gradeText: ['s', 20],
     result: ['e', ['onsight', 'flash', 'send', 'work', 'top', 'attempt', 'fail'], 'attempt'], attempts: ['n', 1, 999, 1], styles: ['ids', 12], styleText: ['s', 60],
-    nuance: ['e', ['', 'facile', 'moyen', 'dur'], ''],
+    nuance: ['e', ['', 'facile', 'moyen', 'dur'], ''], twist: ['s', 100],
     date: ['n', 0, 9e15, 0], context: ['obj', CONTEXT], note: ['s', 300],
   },
   // Projet d'escalade : un bloc / une voie qu'on travaille sur plusieurs séances, jusqu'à la réussite.
@@ -157,8 +157,10 @@ export const SCHEMAS = {
   // S16 contrainte tirée au sort (ou écrite par soi) · S18 touche « monde dans la salle » · S19 plan « si… alors » · S20 matériel
   twist: { text: ['s', 100], own: ['b'], date: ['n', 0, 9e15, 0], result: ['e', ['', 'ok', 'non'], ''], ref: ['s', 80] },
   crowd: { place: ['s', 80], dow: ['n', 0, 6, 0], slot: ['e', ['matin', 'midi', 'soir'], 'soir'], level: ['e', ['peu', 'normal', 'beaucoup'], 'normal'], date: ['n', 0, 9e15, 0] },
-  ifthen: { si: ['s', 100], alors: ['s', 120], date: ['n', 0, 9e15, 0], outcome: ['e', ['', 'oui', 'moitie', 'non'], ''], asked: ['b'] },
-  gear: { kind: ['e', ['corde', 'baudrier', 'degaines', 'chaussons', 'autre'], 'autre'], name: ['s', 60], bought: ['day'], uses: ['n', 0, 9999, 0], checked: ['n', 0, 9e15, 0], falls: ['n', 0, 99, 0], retired: ['b'] },
+  // S15 : tirage à un bras et jambe, un côté après l'autre, en répétitions.
+  sidetest: { what: ['e', ['bras', 'jambe'], 'bras'], side: ['e', ['g', 'd'], 'g'], reps: ['n', 0, 200, 0], date: ['n', 0, 9e15, 0] },
+  ifthen: { day: ['day'], time: ['s', 5], si: ['s', 100], alors: ['s', 120], date: ['n', 0, 9e15, 0], outcome: ['e', ['', 'oui', 'moitie', 'non'], ''], asked: ['b'] },
+  gear: { kind: ['e', ['corde', 'baudrier', 'degaines', 'chaussons', 'autre'], 'autre'], name: ['s', 60], bought: ['day'], uses: ['n', 0, 9999, 0], checked: ['n', 0, 9e15, 0], falls: ['n', 0, 99, 0], retired: ['b'], notice: ['b'] },
   finger: { hand: ['e', ['g', 'd'], 'g'], finger: ['e', ['pouce', 'index', 'majeur', 'annulaire', 'auriculaire'], 'index'], state: ['e', ['ok', 'gene', 'douleur', 'peau'], 'ok'], since: ['n', 0, 9e15, 0], date: ['n', 0, 9e15, 0], note: ['s', 200] },
   // 9.0 — « Mes moments » : un bloc que la personne aime faire dans ses séances (élastiques à l'échauffement, no foot
   // ou spray wall en fin de séance…). Proposé dans la structure et adapté à la séance (routines.js).
@@ -214,7 +216,7 @@ export const SCHEMAS = {
     // Sport v1 : « Afficher aussi la natation et les sports libres » (masqués par défaut, jamais supprimés).
     showAllSports: ['b'],
     // S04 « séance » : régler mes séances d'endurance des doigts sur mon test (choix de la personne, jamais d'office).
-    endBase: ['b'], twistWeek: ['s', 140], check2on: ['b'],
+    endBase: ['b'], twistWeek: ['s', 140], check2on: ['b'], weakSide: ['b'], twistOn: ['b'], crowdShare: ['b'],
   },
 };
 export const COLLECTIONS = Object.keys(SCHEMAS);

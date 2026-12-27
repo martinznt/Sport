@@ -2,6 +2,7 @@
 // cotations, styles), plusieurs structures proposées par partie, adaptation à ce qui a été fait avant (au choix),
 // et mode « objectif de fin de séance » (ex. réussir un U8 en dévers-réglettes) qui construit toute la séance.
 // Sans DOM, testé. Les temps sont des estimations simples et affichées ; aucune performance n'est inventée.
+import { personalNotes } from './lot2.js';
 import { intentCaps } from './intents.js';
 import { sortedLevels, bestReferenceLevel, fromReference, REFERENCE } from './grading.js';
 import { normalizeEx, normalizeSession, uid } from './shared.js';
@@ -341,7 +342,7 @@ export function buildFromParts(parts, ctx, opts = {}) {
   const now = Date.now();
   return normalizeSession({
     id: uid(), name: opts.name || 'Ma séance', emoji: opts.emoji || (acts[0]?.startsWith('climbing') ? '🧗' : '🏋️'), source: 'generated', activity: acts[0] || opts.sport || 'climbing_boulder', sports: acts.slice(1),
-    exercises: out, durationMin: sessionMinutes({ exercises: out }), context: { env: base.envId || '', envName: base.envName || '', spare: (base.avoidZones || []).filter(isMine).map((k) => AVOID_ZONES.find(([z]) => z === k)?.[1]?.replace(/^\S+\s/, '')).filter(Boolean), plannedMin: parts.reduce((t, p) => t + p.minutes, 0), intent: base.intent || null, aims: base.aims || [], phases: parts.map((p) => ({ id: p.id, type: p.type, activity: p.activity || (p.type === 'climb' ? (p.kind === 'voie' ? 'climbing_route' : 'climbing_boulder') : ''), role: p.role, goal: p.goal, minutes: p.minutes, intensity: p.intensity, priorities: p.priorities, envId: p.envId || '', travelMin: p.travelBefore || 0, subIntents: (p.subIntents || []).map((x) => x.id), objective: !!p.objective, aimLinks: normalizeAimLinks(p, base.aims || []), locks: p.locks, window: p.window })) },
+    exercises: personalNotes(out, ctx), durationMin: sessionMinutes({ exercises: out }), context: { env: base.envId || '', envName: base.envName || '', spare: (base.avoidZones || []).filter(isMine).map((k) => AVOID_ZONES.find(([z]) => z === k)?.[1]?.replace(/^\S+\s/, '')).filter(Boolean), plannedMin: parts.reduce((t, p) => t + p.minutes, 0), intent: base.intent || null, aims: base.aims || [], phases: parts.map((p) => ({ id: p.id, type: p.type, activity: p.activity || (p.type === 'climb' ? (p.kind === 'voie' ? 'climbing_route' : 'climbing_boulder') : ''), role: p.role, goal: p.goal, minutes: p.minutes, intensity: p.intensity, priorities: p.priorities, envId: p.envId || '', travelMin: p.travelBefore || 0, subIntents: (p.subIntents || []).map((x) => x.id), objective: !!p.objective, aimLinks: normalizeAimLinks(p, base.aims || []), locks: p.locks, window: p.window })) },
     objectives: opts.goal ? [opts.goal] : [],
     notes: [{ title: 'Pourquoi cette séance', text: [opts.goal || 'Séance structurée par toi, partie par partie.', ...why].join('\n') }],
     createdAt: now, updatedAt: now,

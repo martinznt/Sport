@@ -1,6 +1,6 @@
 import { interfaceMode } from './experience.js';
 const advancedUI = () => interfaceMode(S.settings) === 'advanced';
-import { checkTwoMaybe } from './views-lot2.js';
+import { checkTwoMaybe, crowdQuiz } from './views-lot2.js';
 import { maybeRope } from './lot2.js';
 import { fuelCard } from './views-check.js';
 import { agendaEvents, occurrenceChange } from './agenda.js';
@@ -292,6 +292,7 @@ function vQuiz(p) {
       </details><label><b class="small">Commentaire (facultatif)</b><textarea data-input="qComment" rows="3" maxlength="600" placeholder="Sensations, réussite, difficulté…">${q.comment}</textarea></label>
       ${stored ? h`<label class="chk"><input type="checkbox" data-change="qBase" ${p.useBase ? 'checked' : ''}> Utiliser mes valeurs réalisées comme nouvelle base de « ${stored.name} » <span class="tiny muted">(seulement quand elles sont supérieures ou égales à la prescription)</span></label>` : ''}
     </div>` : h`<p class="muted center">Aucune série réalisée : rien à enregistrer.</p>`}
+    ${sets ? crowdQuiz(p) : ''}
     ${sets && quizExtra ? quizExtra(p) : ''}
     ${sets && !p.aborted ? fuelCard(p.s || {}, { when: 'after', minutes: Math.round((p.activeSeconds || p.durationSeconds || 0) / 60) }) : ''}
     <button class="btn pri big" data-act="pSave" ${sets ? '' : 'disabled'}>💾 Enregistrer</button><button class="btn" data-act="pDiscard">Ne pas enregistrer</button></div>`;

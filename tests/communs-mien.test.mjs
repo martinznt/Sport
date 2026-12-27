@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import * as T from '../public/mien-trait.js';
 import { LETTRES, GRILLE, police, lettreDepuis } from '../public/mien-police.js';
 import * as M from '../public/mien.js';
+import { tire } from '../public/tirer.js';
+import { QUESTIONS, texteAvis } from '../public/avis.js';
 
 const image = (w, h, f) => { const data = new Uint8ClampedArray(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = f(x, y), i = (y * w + x) * 4; data[i] = v[0]; data[i + 1] = v[1]; data[i + 2] = v[2]; data[i + 3] = 255; } return { data, width: w, height: h }; };
 const anneau = (cx, cy, r, e, x, y) => Math.abs(Math.hypot(x - cx, y - cy) - r) < e;
@@ -53,4 +55,14 @@ test('mes choix : rien d’activé au départ, valeurs filtrées, deux appareils
 });
 test('le moment proposé selon l’heure et ce qui est prévu', () => {
   const m = (o) => M.momentPropose(o).m; assert.equal(m({ heure: 15, encours: true }), 'fais'); assert.equal(m({ heure: 10, prevu: 45 }), 'fais'); assert.equal(m({ heure: 10, prevu: 300 }), 'prepare'); assert.equal(m({ heure: 22 }), 'regarde'); assert.equal(m({ heure: 22, prevu: 20 }), 'fais'); assert.equal(m({ heure: 18 }), 'fais'); assert.equal(m({ heure: 9 }), 'prepare');
+});
+test('« Tirer la page » : seulement tout en haut, vers le bas, assez loin et presque droit ; coupé par défaut', () => {
+  assert.equal(tire({ dx: 5, dy: 80, haut: true }), true); assert.equal(tire({ dx: 5, dy: 80, haut: false }), false, 'page pas tout en haut'); assert.equal(tire({ dx: 0, dy: 30, haut: true }), false, 'trop court');
+  assert.equal(tire({ dx: 60, dy: 80, haut: true }), false, 'en travers'); assert.equal(tire({ dx: 0, dy: -90, haut: true }), false, 'vers le haut');
+  assert.equal(M.choix(null, 'tirer'), 'non'); assert.equal(M.choix(M.choisir(null, 'tirer', 'oui', 1), 'tirer'), 'oui');
+});
+test('« Mon avis » : seulement les réponses données, courtes ; vide si rien', () => {
+  assert.equal(texteAvis({}), ''); assert.equal(texteAvis({ sert: '   ' }), ''); const t = texteAvis({ trouver: 'Non', manque: 'x'.repeat(900), pirate: 'non' });
+  assert.match(t, /^Mon avis sur le site\nTu trouves vite ce que tu cherches \? Non\n/); assert.equal(t.split('\n').length, 3); assert.doesNotMatch(t, /pirate/);
+  assert.ok(texteAvis(Object.fromEntries(QUESTIONS.map((q) => [q.cle, 'x'.repeat(900)]))).length <= 2000, 'tient dans un message');
 });

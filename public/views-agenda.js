@@ -1,4 +1,5 @@
 // Planning et bilan courts, sur les API calendrier/historique et l'outbox existantes.
+import { busyNote, gearNote, newGymNote, plansNow } from './views-lot2.js';
 import { repasDe } from './ma-journee.js';
 import { h, openSheet, closeSheet, toast, ymd, ask, fmtDay } from './ui.js';
 import { proposable } from './sportprefs.js';
@@ -34,12 +35,12 @@ export function agendaDayCards(date) {
   return agendaEvents(S.events, date).map((e) => {
     const status = e.meta?.status || (e.completed ? 'done' : 'planned'), s = getSeance(e.sessionId), words = { done:'Faite', missed:'Pas faite', cancelled:'Annulée', planned:'Prévue' };
     const ref = S.history.some((x) => x.data?.agenda?.eventId === e.sourceId && x.data.agenda.occurrenceDate === e.occurrenceDate);
-    return h`<article class="item agenda-event" data-agenda="${e.sourceId}"><div class="grow"><b>${e.title || 'Activité'}</b><div class="tiny muted">${[words[status],e.meta?.place || ctx().envs.find((v) => v.id === e.meta?.envId)?.name,e.time,e.meta?.minutes ? e.meta.minutes+' min prévues':'',e.recurrence ? 'chaque semaine':''].filter(Boolean).join(' · ')}</div>${e.on !== e.occurrenceDate ? h`<div class="tiny muted">Déplacée depuis le ${fmtDay(e.occurrenceDate+'T12:00:00')}</div>`:''}
+    return h`<article class="item agenda-event" data-agenda="${e.sourceId}"><div class="grow"><b>${e.title || 'Activité'}</b><div class="tiny muted">${[words[status],e.meta?.place || ctx().envs.find((v) => v.id === e.meta?.envId)?.name,e.time,e.meta?.minutes ? e.meta.minutes+' min prévues':'',e.recurrence ? 'chaque semaine':''].filter(Boolean).join(' · ')}</div>${e.on !== e.occurrenceDate ? h`<div class="tiny muted">Déplacée depuis le ${fmtDay(e.occurrenceDate+'T12:00:00')}</div>`:''}${status === 'planned' ? h`${e.on === today() ? newGymNote(placeOf(e)) : ''}${busyNote(placeOf(e), e.on, e.time)}` : ''}
       <div class="row wrapf">${date <= today() && status !== 'cancelled' ? h`<button class="btn sm pri" data-act="quickLog" data-id="${e.id}" data-date="${date}">${ref ? 'Compléter le bilan' : '✓ Faite · bilan rapide'}</button>`:''}
       <label class="tiny muted">Heure<input type="time" data-change="evTime" data-id="${e.id}" data-date="${date}" value="${e.time || ''}" aria-label="Heure de la séance"></label>
       ${s && !e.completed && status === 'planned' && date <= today() ? h`<button class="btn sm" data-act="play" data-id="${s.id}" data-event="${e.sourceId}" data-date="${e.on}">▶ Lancer</button>`:''}
       ${!s && status === 'planned' ? h`<button class="btn sm" data-act="agendaGenerate" data-id="${e.id}" data-date="${date}">Préparer une séance</button>`:''}
-      ${status === 'planned' ? h`<button class="btn sm" data-act="agendaSlide" data-id="${e.id}" data-date="${date}">Je n’ai pas pu</button>` : ''}
+      ${status === 'planned' ? h`<button class="btn sm" data-act="agendaSlide" data-id="${e.id}" data-date="${date}">Je n’ai pas pu</button>` : ''}${status === 'planned' ? gearNote(e) : ''}
       <button class="btn sm" data-act="agendaEdit" data-id="${e.id}" data-date="${date}">Modifier / déplacer</button>
       ${date <= today() && !['missed','cancelled'].includes(status) ? h`<button class="btn sm ghost" data-act="agendaMiss" data-id="${e.id}" data-date="${date}">Pas faite</button>`:''}</div>${repasDe(e)}</div></article>`;
   });
@@ -186,6 +187,7 @@ function slideSheet() {
   const p = slideCtx.choice ? propose(slideCtx.choice, e, S.events, { isFinger: isFingerEvent, after: today() }) : null, wk = p ? weekBeforeAfter(e, S.events, p) : null;
   openSheet(h`<div class="stack slidesheet"><h2 style="margin:0">Je n’ai pas pu</h2><p class="small muted">${e.title || 'Séance'} · ${fmtDay(e.on)}. Choisis, tu verras la semaine avant de dire oui.</p>
     <div class="chips" role="group" aria-label="Que faire de cette séance">${CHOICES.map(([k, l]) => h`<button type="button" class="chip ${slideCtx.choice === k ? 'on' : ''}" aria-pressed="${slideCtx.choice === k}" data-act="slideChoice" data-k="${k}">${l}</button>`)}</div>
+    ${slideCtx.choice ? '' : plansNow()}
     ${slideCtx.choice && !p ? h`<p class="small warn-t">Aucun jour libre cette semaine pour la décaler. Essaie la version de 20 min ou laisse tomber.</p>` : ''}
     ${p ? h`<p class="small"><b>${p.text}</b></p><div class="grid2 slidecols"><div class="card flat"><b>Avant</b>${wk.before.map((t) => h`<p class="tiny">${t}</p>`)}</div><div class="card flat"><b>Après</b>${wk.after.map((t) => h`<p class="tiny">${t}</p>`)}</div></div>
       <div class="row wrapf"><button class="btn" data-act="closeSheet">Garder l’ancienne</button><button class="btn pri" data-act="slideApply">Prendre la nouvelle</button></div>` : ''}</div>`);

@@ -81,6 +81,8 @@ export const SCHEMA = [
   "CREATE INDEX IF NOT EXISTS idx_meet_to ON meet_invites(to_id, day)",
   // S21 (25/12) : lien secret en lecture seule pour un coach (empreinte seulement) et ses notes.
   "CREATE TABLE IF NOT EXISTS coach_links (user_id TEXT PRIMARY KEY, token_hash TEXT NOT NULL UNIQUE, scope_json TEXT NOT NULL DEFAULT '[]', can_write INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE)",
+  // S21 (27/12) : le deuxième lien, « pour mes amis » : lecture seule, semaine, séances et blocs, jamais plus.
+  "CREATE TABLE IF NOT EXISTS friend_links (user_id TEXT PRIMARY KEY, token_hash TEXT NOT NULL UNIQUE, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE)",
   "CREATE TABLE IF NOT EXISTS coach_notes (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, ref TEXT NOT NULL DEFAULT '', text TEXT NOT NULL, at INTEGER NOT NULL, FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE)",
   "CREATE INDEX IF NOT EXISTS idx_coach_notes_user ON coach_notes(user_id, at)",
   // 8.30 : idées publiées par les administrateurs (texte écrit par eux, jamais le nom de qui a proposé) et votes.

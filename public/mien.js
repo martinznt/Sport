@@ -8,7 +8,7 @@ export const LIMITES = { dessins: 200, ecritures: 8, nom: 30, octets: 900000 };
 export const MOMENTS = [['fais', 'Je fais'], ['prepare', 'Je prépare'], ['regarde', 'Je regarde']];
 /** Les réglages simples : [clé, valeurs permises]. La première valeur est celle de départ : rien n'est changé d'avance. */
 export const CHOIX = {
-  main: ['non', 'droite', 'gauche'], mainEnCours: ['non', 'oui'], // une main ; aussi pendant la cuisine ou la séance
+  main: ['non', 'droite', 'gauche'], mainEnCours: ['non', 'oui'], tirer: ['non', 'oui'], // une main ; aussi pendant la cuisine ou la séance ; tirer la page vers le bas
   ecritureOu: ['notes', 'titres'], cadre: ['oui', 'non'],
   moments: ['non', 'choisir', 'heure'], moment: ['', 'fais', 'prepare', 'regarde'], retenir: ['non', 'oui'],
   journee: ['ligne', 'colonnes'], affiche: ['timbres', 'carte'],
