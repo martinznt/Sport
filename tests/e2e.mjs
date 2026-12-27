@@ -140,7 +140,7 @@ await step('fiche de profil (tout sur une page) : sports et lieu, puis visite gu
   for (let k = 0; k < 3; k++) await a.click('#tour [data-act=tourNext]');
   await A.waitForFunction(() => location.hash.startsWith('#/profile'), null, { timeout: 5000 }); // la visite va elle-même sur la page
   await A.waitForSelector('#tour .tour-arrow.up, #tour .tour-arrow.down');
-  const spot = await A.evaluate(() => { const r = document.querySelector('#tour .tour-spot').getBoundingClientRect(); return r.width > 0 && r.height > 0; });
+  const spot = await A.waitForFunction(() => { const r = document.querySelector('#tour .tour-spot')?.getBoundingClientRect(); return r && r.width > 0 && r.height > 0; }, null, { timeout: 5000 }).then(() => true, () => false); // l’élément s’agrandit en douceur : on attend sa taille
   assert.ok(spot, 'élément mis en lumière');
   await a.click('#tour .tour-x'); await A.waitForSelector('#tour', { state: 'detached' });
   await A.waitForFunction(() => location.hash.startsWith('#/home'), null, { timeout: 5000 });
@@ -1196,18 +1196,18 @@ await step('Admin organisé en 6 rubriques ; assistant du site : on lui écrit, 
 });
 await step('admin sans code : réécrire un texte et envoyer une annonce ; l’autre compte les voit ; tout s’annule', async () => {
   cur = C; await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('[data-act=editStart]'); await C.waitForSelector('#eltbar');
-  // 8.35 : l'accueil est l'accueil simple ; on réécrit son titre (rangement n° 2 : « Créer une séance »).
-  await C.locator('#main h3', { hasText: 'Créer une séance' }).first().click(); await C.waitForSelector('#radial [data-id=texte]'); await c.click('#radial [data-id=texte]'); await C.waitForSelector('#sheet textarea[name=to]');
-  await C.fill('#sheet textarea[name=to]', 'Ma séance du jour'); await c.click('#sheet form[data-submit=textSave] button.pri'); await C.waitForSelector('#toast.show:has-text("tout le monde")');
+  // 8.35 : l'accueil est l'accueil simple ; on réécrit son titre (8.81.0 : « Une autre séance »).
+  await C.locator('#main h3', { hasText: 'Une autre séance' }).first().click(); await C.waitForSelector('#radial [data-id=texte]'); await c.click('#radial [data-id=texte]'); await C.waitForSelector('#sheet textarea[name=to]');
+  await C.fill('#sheet textarea[name=to]', 'Une séance pour toi'); await c.click('#sheet form[data-submit=textSave] button.pri'); await C.waitForSelector('#toast.show:has-text("tout le monde")');
   await c.click('#adminbar [data-act=editMenu]'); await c.click('#adminbar [data-act=siteLeave]'); if (await C.locator('#sheet.open [data-act=closeSheet]').count()) await c.click('[data-act=closeSheet] >> nth=-1');
   await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('[data-act=announceNew]');
   await C.fill('#sheet input[name=title]', 'Salle Bloc Club ajoutée'); await c.click('#sheet form[data-submit=announceGo] button.pri'); await c.confirm(); await C.waitForSelector('#toast.show:has-text("Annonce")');
   cur = B; await B.reload(); await B.waitForSelector('nav.tabs'); await b.tab('home');
-  await B.waitForSelector('#main :text("Ma séance du jour")', { timeout: 10000 });
+  await B.waitForSelector('#main :text("Une séance pour toi")', { timeout: 10000 });
   await b.click('.topicons [data-act=notifOpen]'); await B.waitForSelector('#sheet :text("Salle Bloc Club ajoutée")', { timeout: 10000 }); await B.keyboard.press('Escape');
   cur = C; await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('[data-act=setSub][data-id=plan]'); await c.click('[data-act=setSub][data-id=changes]');
   for (let k = 0; k < 2; k++) { await C.locator('[data-act=glReset]').first().click(); await c.confirm(); await C.waitForTimeout(400); }
-  cur = B; await B.reload(); await B.waitForSelector('nav.tabs'); await b.tab('home'); await B.waitForSelector('#main h3:text-is("Créer une séance")', { timeout: 10000 });
+  cur = B; await B.reload(); await B.waitForSelector('nav.tabs'); await b.tab('home'); await B.waitForSelector('#main h3:text-is("Une autre séance")', { timeout: 10000 });
 });
 // Réouverture hors ligne : l'app doit afficher sa navigation. Au-delà de 5 s (0,4 s en local), le journal décrit l'état
 // de la page (écran, données locales chargées, connexion, Service Worker) pour comprendre une lenteur de la CI.
@@ -1365,7 +1365,7 @@ await step('après une mise à jour : visite des nouveautés, seulement ce qui a
 });
 await step('chrono, format intervalles : préréglage, préparation puis effort, pause, arrêt', async () => {
   // 11/12 soir : le chrono est en haut de Séances (plus dans la carte « Créer ma séance »).
-  await g.tab('library'); await g.click('.topicons [data-act=timerOpen]'); await G.waitForSelector('#tform');
+  await G.evaluate(() => { location.hash = '#/library/home'; }); await g.click('#main [data-act=libSub][data-id=timer]'); /* 8.81.0 : dans « Mes outils » */ await G.waitForSelector('#tform');
   await g.click('[data-act=timerFmt][data-id=intervals]'); await G.waitForSelector('#tform input[name=work]');
   await g.click('[data-act=timerPreset][data-id=tabata]'); assert.equal(await G.inputValue('#tform input[name=work]'), '20');
   await g.click('#tform button[type=submit]'); await G.waitForSelector('#itimer.ph-prep');
@@ -1415,7 +1415,7 @@ await step('8.30 : forme du jour (check-in), mon parcours (saison, lettre scell�
   await g.click('#main [data-act=letterOpen]'); await G.fill('#sheet textarea[name=text]', 'Salut moi <b>du futur</b>'); await g.click('#sheet form[data-submit=letterSave] button.pri');
   await G.waitForSelector('#sheet [data-act=letterRead]'); await g.click('#sheet [data-act=letterRead]'); assert.match(await g.text('#sheet'), /Lettre scellée/, 'pas lisible avant la date');
   await G.keyboard.press('Escape');
-  await G.evaluate(async () => (await import('/state.js')).go('profile', 'perfs')); await G.waitForSelector('#main [data-act=platesOpen]');
+  await G.evaluate(async () => (await import('/state.js')).go('library', 'calculs')); await G.waitForSelector('#main [data-act=platesOpen]');
   await g.click('#main [data-act=platesOpen]'); assert.match(await g.text('#sheet'), /de chaque côté|barre seule/); await G.keyboard.press('Escape');
   await G.evaluate(async () => (await import('/state.js')).go('settings', 'dA11y')); await G.waitForSelector('#main [data-act=a11ySet][data-k=big]'); // 8.53.0 : rubrique Accessibilité
   await g.click('#main [data-act=a11ySet][data-k=big]'); assert.equal(await G.evaluate(() => document.documentElement.dataset.big), 'on'); await g.noOverflow('gros boutons');

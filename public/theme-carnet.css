@@ -83,3 +83,6 @@ html[data-carnet=on]:not([data-easy=on]) .sujet .n { font-family: "Titres", "Bar
 html[data-carnet=on] .porte .rond { border-radius: 3px; background: var(--text); color: var(--bg); }
 html[data-carnet=on] .sujet .sic { color: var(--rouge, var(--accent)); }
 html[data-carnet=on] .sujet svg path[stroke], html[data-carnet=on] .sujet polyline { stroke: var(--rouge, var(--accent)); }
+html[data-carnet=on] :is(.porte, .sujet) { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+html[data-carnet=on] .porte > * { min-width: 0; max-width: 100%; }
+html[data-carnet=on]:not([data-easy=on]) #mv-ok { text-transform: none; } /* ce bouton porte le nom du compte : on le lit tel qu’il est écrit */
