@@ -179,7 +179,7 @@ export function planSession(opts = {}, ctx) {
   for (const c of opts.strengthCaps || []) add(c, 1, 'point fort que tu as choisi');
   for (const c of opts.weakCaps || []) add(c, 1.2, 'point faible que tu as choisi');
   for (const [c, w] of Object.entries(muscleCaps(opts.muscles || []))) add(c, w * 0.8, 'muscles que tu as choisis');
-  // Silhouette visée (Profil › Mon corps et mes préférences) : ses muscles passent en priorité, sans écraser tes choix du jour.
+  // Silhouette visée (Profil › Mon corps) : ses muscles passent en priorité, sans écraser tes choix du jour.
   if (!(opts.muscles || []).length && bodyAdj.groups?.length) { const rel = relevantCaps(ctx, activityId); for (const [c, w] of Object.entries(muscleCaps(bodyAdj.groups))) if (rel[c] != null) add(c, w * 0.5, 'ta silhouette visée'); }
   if (custom) { /* déjà ciblé par la personne */ }
   else if (goal) for (const { id, w } of goalCaps(goal, ctx)) { const st = byCap[id] || capacityState(id, ctx); add(id, w * (st.level == null ? 1 : 1.25 - st.level / 4), `requise pour « ${goalLabel(goal)} » (poids ${w})${st.level != null ? ` · ${STATUS_WORD[st.status]}` : ' · niveau non renseigné'}`); }
@@ -208,7 +208,7 @@ export function planSession(opts = {}, ctx) {
 
   // 8.30 : sans choix explicite des zones, les douleurs notées récemment (3/10 ou plus, 7 jours) sont ménagées d'office.
   const painZones = opts.avoidZones === undefined ? activePains(ctx.pains || [], ctx.now).map((p) => p.zone).filter((z) => AVOID_IDS.has(z)) : [];
-  if (painZones.length) { opts = { ...opts, avoidZones: painZones }; bodyAdj.reasons.push(`🩹 Douleur notée récemment (${painZones.map((z) => ZONE_LABEL[z]).join(', ')}) : les exercices qui chargent cette zone sont écartés. Touche « C’est passé » dans Profil › Mon corps et mes préférences quand ça va mieux.`); }
+  if (painZones.length) { opts = { ...opts, avoidZones: painZones }; bodyAdj.reasons.push(`🩹 Douleur notée récemment (${painZones.map((z) => ZONE_LABEL[z]).join(', ')}) : les exercices qui chargent cette zone sont écartés. Touche « C’est passé » dans Profil › Mon corps quand ça va mieux.`); }
   // 8.30 : poussée et tirage très déséquilibrés sur 4 semaines → un peu plus du côté le moins travaillé (raison affichée).
   const bal = isClimbing(activityId) || parts.length || custom || opts.capId || light ? null : muscleBalance(ctx);
   if (bal?.unbalanced) { const rel = relevantCaps(ctx, activityId), side = bal.ratio > 2 ? ['poussee_horizontale', 'poussee_verticale'] : ['tirage_horizontal', 'tirage_vertical']; let added = false; for (const c of side) if (rel[c] != null) { add(c, 0.35, 'équilibre poussée / tirage'); added = true; } if (added) bodyAdj.reasons.push(`⚖️ ${bal.text}`); }

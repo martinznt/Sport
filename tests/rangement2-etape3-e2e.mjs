@@ -28,8 +28,8 @@ const checkPage = async (page, label) => {
   for (const [g, n] of r.groups) assert.ok(n <= 7, `${label} › ${g} : ${n} choix visibles`);
 };
 // S23 (suite) : Journal, Records, Bilan et Analyse sont dans le menu de Profil ; ici il ne reste que le suivi propre et « Me motiver ».
-const PROGRESS = [['Mon suivi', ['baOpen', 'photosOpen']],
-  ['Me motiver', ['progSub/annee', 'seasonOpen', 'letterOpen', 'yearOpen', 'reportOpen']]];
+// 27/12 : les photos et l'avant / après sont dans Profil › Mon corps (rangement2-etape2-e2e).
+const PROGRESS = [['Me motiver', ['progSub/annee', 'seasonOpen', 'letterOpen', 'yearOpen', 'reportOpen']]];
 const LIBRARY = [['Mes séances', ['seances', 'phases', 'gym']], ['Trouver une séance', ['catalog', 'common', 'search']], ['Exercices et étirements', ['exercises', 'stretch']]];
 
 try {
@@ -43,20 +43,20 @@ try {
   const groupsOf = (attr) => page.locator(`#main [${attr}]`).evaluateAll((gs, a) => gs.map((g) => [g.getAttribute(a), [...g.querySelectorAll('[data-act]')].filter((b) => b.dataset.act !== 'tipToggle').map((b) => b.dataset.act + (b.dataset.id ? '/' + b.dataset.id : ''))]), attr);
 
   for (const who of ['sans séance', 'avec des séances']) {
-    await step(`Progrès (${who}) : 3 groupes, Mon suivi · Comprendre · Me motiver, au plus 7 choix par groupe`, async () => {
+    await step(`Progrès (${who}) : « Me motiver », au plus 7 choix par groupe`, async () => {
       if (who === 'avec des séances') await page.evaluate(async () => { const st = await import('/state.js'); st.addHistory({ id: 'r3-h1', sessionId: 'x', sessionName: 'Séance test', startedAt: Date.now() - 864e5, durationSeconds: 1800, data: { exercises: [] } }); });
       await goTo('#/progress/summary', '#main [data-progress-group]');
       assert.deepEqual(await groupsOf('data-progress-group'), PROGRESS);
       await checkPage(page, `Progrès ${who}`);
     });
   }
-  await step('Progrès › Mon analyse : « Pourquoi ces conseils » est dedans', async () => {
+  await step('Profil › Ce que l’app sait de moi : « Pourquoi ces conseils » est dedans', async () => {
     await page.click('nav.tabs [data-id=profile]'); await page.click('#main [data-act=profSub][data-id=analyse]'); await page.waitForSelector('#main [data-act=profSub][data-id=understand]');
   });
-  await step('H-14 : #/progress ouvre toujours Mon entraînement (S23), même après une sous-page', async () => {
+  await step('H-14 : #/progress ouvre toujours Volume et progrès (S23), même après une sous-page', async () => {
     await goTo('#/progress/records', '#main .subhead');
     await page.evaluate(() => { location.hash = '#/progress'; }); await page.waitForSelector('#main [data-progress-group]');
-    assert.equal((await page.locator('#main h1').innerText()).trim(), '🏋️ Mon entraînement');
+    assert.equal((await page.locator('#main h1').innerText()).trim(), '🏋️ Volume et progrès');
   });
   let line;
   await step('Séances : 3 groupes, Mes séances · Trouver une séance · Exercices et étirements', async () => {

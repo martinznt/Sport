@@ -39,6 +39,7 @@ import { startCard } from './start.js';
 import { formeBlock } from './views-forme.js';
 import { planTools, planAlerts, weekReviewCard, slotPlaceNow } from './views-planning.js';
 import { storyHome } from './views-story.js';
+import { dayCard, weekCard } from './views-jour.js';
 
 export const DASH_BLOCKS = {
   today: 'Que faire aujourd’hui ?', command: 'Commande', next: 'Prochaines séances', progress: 'Progression', goals: 'Objectifs', records: 'Records',
@@ -70,36 +71,20 @@ function loopCard() {
 }
 function simpleHome() {
   const date = ymd(new Date());
-  // Rangement n° 2 (§3.2, plan validé par Martin le 17/12) : au plus 7 blocs. Bonjour · ce qui est en cours · Ma prochaine
-  // séance · ＋ Créer une séance · Pour commencer (une seule carte : bienvenue, petite question ou premiers pas) · Installer
-  // l'application (tant qu'elle ne l'est pas) · Mes raccourcis, avec « Tout l’accueil ». Rien n'est supprimé : la séance express est dans « ＋ Créer une séance » › Vite,
-  // les autres cartes dans « Tout l’accueil » et le Planning. 25/12 (Martin) : « Pour commencer » passe après les raccourcis, ses questions sont facultatives.
+  // 27/12 (maquette choisie par Martin) : Bonjour · ce qui est en cours · Ma séance du jour (un toucher pour la lancer) ·
+  // Noter ce que j'ai fait, ou créer · Ma semaine · Pour commencer (une seule carte, facultative) · Installer. Rien n'est
+  // supprimé : les autres cartes sont dans « Tout l’accueil » et le Planning. Au plus 7 blocs.
   const B = (id, body) => (body && !blockHidden('home', id) ? h`<div class="home-block" data-home-block="${id}" data-block="home.${id}">${body}</div>` : '');
   const now = h`${loopCard()}${resumeCard()}${reinstallCard()}`;
   // Une seule carte à la fois : la bienvenue, sinon la petite question (elle complète le profil d'un toucher), sinon le
   // rappel « profil incomplet », puis les premiers pas. Les autres restent dans « Tout l’accueil ».
   const welcome = item('config', 'main')?.setupLater ? '' : setupCard();
-  // Personne nouvelle (aucune séance faite) : « Créer une séance » passe avant « Ma prochaine séance », visible sans défiler.
-  const neuf = !ctx().history.length;
   const begin = welcome || questionCard() || setupCard() || startCard(setupDone());
-  const blocks = { hero: B('hero', hero()), now: B('now', String(now).trim() ? now : ''), next: B('next', nextCard(date)), create: blockHidden('home', 'create') ? '' : creationChoices(activeProgram()?.id), shortcuts: B('shortcuts', shortcutsCard()), begin: B('begin', begin), install: B('install', installCard()) };
-  // Ordre de base (personne neuve : « Créer » avant « Ma prochaine séance »), puis l'ordre choisi par un administrateur (cercle d'outils, 26/12).
-  const entries = homeSimpleEntries(neuf ? ['hero', 'now', 'create', 'next', 'shortcuts', 'begin', 'install'] : HOME_SIMPLE), TITLE = { hero: 'Bonjour', now: 'En cours', next: 'Ma prochaine séance', create: 'Créer une séance', shortcuts: 'Mes raccourcis', begin: 'Pour commencer', install: 'Installer l’application' };
+  const blocks = { hero: B('hero', hero()), now: B('now', String(now).trim() ? now : ''), next: B('next', dayCard()), create: blockHidden('home', 'create') ? '' : creationChoices(activeProgram()?.id, date), shortcuts: B('shortcuts', weekCard()), begin: B('begin', begin), install: B('install', installCard()) };
+  // Ordre de base, puis l'ordre choisi par un administrateur (cercle d'outils, 26/12).
+  const entries = homeSimpleEntries(HOME_SIMPLE), TITLE = { hero: 'Bonjour', now: 'En cours', next: 'Ma séance du jour', create: 'Noter ou créer', shortcuts: 'Ma semaine', begin: 'Pour commencer', install: 'Installer l’application' };
   // « Changer la forme » (cercle d'outils) : un bloc peut devenir un bandeau qui se déroule sur place.
   return h`${entries.map(({ id, as }) => { const html = String(blocks[id] || ''); if (!html || as !== 'icon') return raw(html); const on = (S.accHome || []).includes(id); return h`<section class="acc-item${on ? ' open' : ''}" data-acc-home="${id}" data-block="home.${id}"><button type="button" class="setrow acc-head" data-act="homeAcc" data-id="${id}" aria-expanded="${on}"><span class="grow"><b>${TITLE[id]}</b></span><span class="chev" aria-hidden="true">${on ? '⌄' : '›'}</span></button>${on ? raw(html) : ''}</section>`; })}`;
-}
-/** « Ma prochaine séance » : la première chose prévue aujourd'hui (ou le programme), le reste est dans le Planning. */
-function nextCard(date) {
-  const cards = agendaDayCards(date), prog = activeProgram() ? programCard() : '';
-  const more = cards.length > 1 ? h`<button class="btn sm ghost" data-act="topCal">📅 Planning (${cards.length - 1} de plus aujourd’hui)</button>` : '';
-  if (cards.length) return h`<section class="card stack"><h3 style="margin:0">📅 Ma prochaine séance</h3>${cards[0]}${more}</section>`;
-  if (prog) return prog;
-  return h`<section class="card stack"><h3 style="margin:0">📅 Ma prochaine séance</h3><p class="small muted">Rien de prévu aujourd’hui.</p>${agendaActions(date)}</section>`;
-}
-/** « Mes raccourcis » : les pages qu'on ouvre le plus, un toucher chacune (4 choix), et « Tout l’accueil » (le reste). */
-function shortcutsCard() {
-  const b = (act, ic, t, id = '') => h`<button class="btn" data-act="${act}" ${id ? raw(`data-id="${id}"`) : ''}><span aria-hidden="true">${ic}</span> ${t}</button>`;
-  return h`<section class="card stack"><h3 style="margin:0">Mes raccourcis</h3><div class="grid2">${b('goLib', '📚', 'Mes séances')}${b('topCal', '📅', 'Planning')}${b('topJour', '🕒', 'Ma journée')}${b('goProfileTop', '📈', 'Profil et progrès')}${b('timerOpen', '⏱', 'Chrono')}</div><button class="btn ghost" data-act="homeDetails">Tout l’accueil : conseils, progression, commandes</button></section>`;
 }
 ACT.homeAcc = (el) => { const s = new Set(S.accHome || []); if (s.has(el.dataset.id)) s.delete(el.dataset.id); else s.add(el.dataset.id); S.accHome = [...s]; render(); };
 ACT.homeSimple = () => { S.homeDetails = false; render(); };
@@ -117,7 +102,7 @@ function hero() {
   const now = new Date(), today = new Date(now); today.setHours(0, 0, 0, 0);
   const mood = moodLine({ first: !c.history.length, done: c.history.some((x) => x.startedAt >= today.getTime()), target, weekCount: week.length, hour: hr, day: Math.floor(today.getTime() / 86400000) });
   return h`<section class="card hero">${S.settings.season ? raw(sceneSvg(now, { season: true })) : ''}<span class="date">${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
-    <h1>${hello}${S.user.guest ? '' : ' ' + S.user.username}</h1>${advancedUI() ? h`<p>${mood}</p>` : ''}<div class="stats">${pills.map((p) => h`<span>${p}</span>`)}</div></section>`;
+    <h1>${hello}${S.user.guest ? '' : ' ' + S.user.username}</h1>${advancedUI() ? h`<p>${mood}</p>` : ''}${c.history.length || target ? h`<div class="stats">${pills.map((p) => h`<span>${p}</span>`)}</div>` : ''}</section>`;
 }
 ACT.homeSub = (el) => go('home', el.dataset.id);
 

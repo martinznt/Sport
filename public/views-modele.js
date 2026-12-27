@@ -41,7 +41,7 @@ export function vModele() {
   if (!m.loaded) return h`<section class="card stack" data-modele>${head}<p class="small muted">Ouverture…</p></section>`;
   const p = proj();
   if (!p) return h`<section class="card stack" data-modele>${head}
-    <p class="small">Réunis des rubriques de plusieurs pages (par exemple Objectifs et Mon entraînement), choisis la forme, vois le résultat avant, puis envoie à Claude. <b>Rien ici ne change le vrai site.</b></p>
+    <p class="small">Réunis des rubriques de plusieurs pages (par exemple Objectifs et Volume et progrès), choisis la forme, vois le résultat avant, puis envoie à Claude. <b>Rien ici ne change le vrai site.</b></p>
     ${m.data.projets.map((x) => h`<button type="button" class="btn" data-act="modeleOpenProjet" data-id="${x.id}">${x.etat === 'envoye' ? '✅' : '📝'} ${x.nom}<small class="muted"> · ${x.groupes.length} groupe${x.groupes.length > 1 ? 's' : ''}${x.etat === 'envoye' ? ' · envoyé' : ''}</small></button>`)}
     <button type="button" class="btn pri" data-act="modeleNew"${m.data.projets.length >= MODELE_LIMITS.projets ? ' disabled' : ''}>➕ Nouveau projet</button></section>`;
   const cat = catalog(), im = impact(p, cat), used = new Set(p.groupes.flatMap((g) => g.items)), problem = envoiProblem(p);

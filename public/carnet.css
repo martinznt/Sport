@@ -5,21 +5,8 @@
 @font-face{font-family:"Titres";src:url(/titres-600.woff2) format("woff2");font-weight:500 700;font-display:swap}
 
 /* ───── 1. Finitions ───── */
-/* Haut de page : retour à gauche et aide à droite, sur la même ligne, en vrais boutons de 44 px. */
-.pagetour{margin:0;height:44px;align-items:center}.pagetour .btn{margin:0}
-.pagetour .btn{min-height:44px;padding:8px 14px;font-size:.86rem;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--text)}
-.pagetour:has(+ :is(.subhead,.seance-top,h1)){margin-bottom:-44px}
-.pagetour + :is(.subhead,.seance-top,h1){margin-top:calc(0px - var(--gap))}
-.pagetour + h1{min-height:44px;margin-bottom:0;padding-right:calc(8.6rem + 34px);display:flex;align-items:center}
 .subhead>.btn.ghost:first-child{white-space:normal;text-align:left;line-height:1.15;min-height:44px;padding:8px 14px 8px 10px;font-size:.92rem;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--text)}
-.pagetour + .subhead{padding-right:calc(8.6rem + 34px);min-height:44px}
-/* La place gardée pour l'aide (8.6rem + 34px) est aussi sa largeur maximale : avec une police large, son texte passe sur deux lignes au lieu de recouvrir le retour. */
-.pagetour:has(+ :is(.subhead,.seance-top,h1)) .btn{max-width:calc(8.6rem + 26px);white-space:normal;line-height:1.15;padding-block:4px}
 .subhead>.btn.ghost:first-child{max-width:100%;overflow-wrap:anywhere}
-/* Petit écran ou grand texte : l'aide garde sa ligne, rien ne se serre. */
-html:is([data-size=l],[data-size=xl]) .pagetour:has(+ :is(.subhead,.seance-top,h1)){margin-bottom:0}
-html:is([data-size=l],[data-size=xl]) .pagetour + :is(.subhead,.seance-top,h1){margin-top:0;padding-right:0}
-@media(max-width:339px){.pagetour:has(+ :is(.subhead,.seance-top,h1)){margin-bottom:0}.pagetour + :is(.subhead,.seance-top,h1){margin-top:0;padding-right:0}}
 /* Les explications d'une page se lisent sans effort. */
 .pagehelp,main>p.muted{font-size:.94rem;line-height:1.45}
 /* Onglet actif : on voit tout de suite où on est. */

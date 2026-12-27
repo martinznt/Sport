@@ -1,5 +1,5 @@
 // fuel.js — « 🍽️ Avant / après ta séance » : repères généraux de nutrition sportive, calculés SANS IA à partir du poids
-// noté (Profil, page « Mon corps et mes préférences ») et de la séance. Pas un régime ni un avis médical. Sources et niveau de preuve :
+// noté (Profil, page « Mon corps ») et de la séance. Pas un régime ni un avis médical. Sources et niveau de preuve :
 // docs/passation/GRANDE_ANALYSE_2026-12-11.md §5. Sans DOM, testé (tests/fuel.test.mjs).
 export const FUEL_SOURCES = [
   { id: 'issn-protein', label: 'ISSN 2017, protéines et exercice (prise de position)', url: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5477153/' },
@@ -25,5 +25,5 @@ export function fuelAdvice({ weightKg = null, minutes = 0, intense = false } = {
   before.push(w ? `Boire : environ ${r5(w * 5)} à ${r5(w * 7)} mL dans les 4 h avant (5 à 7 mL par kilo).` : 'Boire : 5 à 7 mL par kilo dans les 4 h avant.');
   after.push(w ? `Protéines dans les 2 h : environ ${Math.max(20, Math.min(40, r5(w * 0.25)))} g (20 à 40 g selon ton poids), par exemple dans ton repas.` : 'Protéines dans les 2 h : 20 à 40 g, par exemple dans ton repas.');
   after.push('Une autre séance dure dans moins de 4 h ? Alors seulement, recharge vite en glucides ; sinon, tes repas normaux suffisent.');
-  return { day, before, after, missing: w ? '' : 'Note ton poids dans Profil › Mon corps et mes préférences pour des quantités adaptées à toi.' };
+  return { day, before, after, missing: w ? '' : 'Note ton poids dans Profil › Mon corps pour des quantités adaptées à toi.' };
 }

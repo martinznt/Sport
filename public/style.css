@@ -686,7 +686,6 @@ details.fold>input,details.fold>select,details.fold>textarea{width:calc(100% - 3
 .editdock{flex-wrap:wrap}.editdock .btn{flex:1 1 auto}.edlist>*,.edrow>*{min-width:0}
 .editdock{gap:6px}.editdock .btn{padding:8px 10px;font-size:.85rem}
 .winrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}.winrow>b{flex:1 1 100%;min-width:0}.winrow label{display:flex;align-items:center;gap:6px;margin:0}.winrow input[type=time]{width:auto;min-width:0}
-.pagetour{margin:-4px 0 4px}.pagetour:has(+ :is(.subhead,h1)){margin:0 0 calc(-34px - var(--gap));justify-self:end;position:relative;z-index:1}.pagetour .btn{font-size:.8rem;padding:4px 10px}
 .rank.tie{width:auto;min-width:26px;padding:0 6px;border-radius:13px;outline:2px dashed var(--accent);outline-offset:2px}
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 #grp{position:fixed;inset:0;z-index:16;background:var(--bg);overflow:auto;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}body.grp-open{overflow:hidden}
@@ -1062,3 +1061,15 @@ html[data-ecriture] .ecrit{font-family:"Mon écriture",system-ui,sans-serif;font
 #duoink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#duoink.on{pointer-events:auto;touch-action:none;cursor:crosshair}#duoink polyline{fill:none;stroke:#ff5;stroke-width:3;vector-effect:non-scaling-stroke}
 .genvar input[type=range]{width:100%;min-height:44px}
 .filgoal{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:0}.filgoal li{display:grid;gap:1px;padding:0 0 12px 16px;border-left:2px solid var(--accent);position:relative}.filgoal li:last-child{border-color:transparent;padding-bottom:0}.filgoal li::before{content:"";position:absolute;left:-6px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--accent)}.filgoal span{font-size:.9rem}
+
+/* 27/12 : « Ma séance du jour », « Ma semaine » et les cinq cartes de Profil */
+.jour{border:2px solid var(--accent)}.jour .jour-k{color:var(--accent);margin:0}
+.semaine{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.semaine button{min-height:52px;min-width:0;padding:4px 0;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);display:grid;justify-items:center;align-content:center;font:inherit;line-height:1.2}
+.semaine button.fait{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}.semaine button.auj{outline:2px solid var(--text);outline-offset:1px}.semaine span{min-height:1.2em}
+.sujet{display:block;width:100%;text-align:left;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:var(--r);padding:14px;font:inherit}
+.sujet b.t{font-size:1.12rem}.sujet .v:empty{display:none}.sujet .v{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0}.sujet .n{font-size:1.5rem;font-weight:700}.sujet .spark{width:120px;height:30px;flex:none}.sujet small{color:var(--muted);display:block;font-size:.86rem}
+.spark polyline{fill:none;stroke:var(--accent);stroke-width:2.5}
+@media(min-width:900px){.sujets{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}}
+.duo{display:flex;gap:8px}.duo .btn{flex:1 1 0;min-width:0;min-height:48px;padding-inline:6px}
+.sujet-pli>summary{min-height:52px}.sujet-pli>summary small{display:block;color:var(--muted);font-weight:400;font-size:.86rem}.sujet-pli>.stack{margin-top:10px}.sujet-pli>summary .row{flex:1;min-width:0}

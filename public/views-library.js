@@ -1,4 +1,5 @@
 import { openRows, actOff } from './access.js';
+import { sportTools } from './views-sports.js';
 import { advancedUI, comparisonView } from './views-experience.js';
 import { bothUnits, twoUnits } from './units.js';
 import { dictBtn } from './dictee.js';
@@ -85,9 +86,9 @@ export function vLibrary() {
   if (sub === 'import') return vImport();
   // « Mes moments » devient « Mes phases » ; lot 3 (17/12, C-11) : rangée dans Séances seulement (les anciens liens y mènent).
   if (sub === 'moments') { setTimeout(() => go('library', 'phases'), 0); return ''; }
-  const cur = ['seances', 'climbplan', 'generate', 'gym', 'stretch', 'catalog', 'best', 'exercises', 'common', 'search', 'phases'].includes(sub) ? sub : 'home';
+  const cur = ['seances', 'climbplan', 'generate', 'gym', 'stretch', 'catalog', 'best', 'exercises', 'common', 'search', 'phases', 'calculs'].includes(sub) ? sub : 'home';
   if (cur === 'home') return vLibHome();
-  const views = { seances: vSeances, climbplan: vClimbPlan, generate: vGenerate, gym: vGym, stretch: vStretch, catalog: vCatalog, best: vBest, exercises: vExercises, common: vCommon, search: vSearch, phases: vRoutines };
+  const views = { seances: vSeances, climbplan: vClimbPlan, generate: vGenerate, gym: vGym, stretch: vStretch, catalog: vCatalog, best: vBest, exercises: vExercises, common: vCommon, search: vSearch, phases: vRoutines, calculs: () => sportTools() };
   if (cur === 'best') return h`${views.best()}${medicalNote()}`; // a son propre retour vers Exercices ; avertissement (Q7)
   const [ic, t] = LIB_INFO[cur];
   return h`${subHead('libSub', 'home', 'Séances', `${ic} ${t}`)}${views[cur]()}${cur === 'catalog' ? medicalNote() : ''}`;
@@ -103,12 +104,13 @@ const LIB_INFO = {
   common: ['🌍', 'Séances partagées', () => 'Séances partagées par les membres (non vérifiées)'],
   search: ['🔍', 'Chercher une séance ou un exercice', () => 'Une séance, un exercice, une capacité…'],
   phases: ['🧩', 'Mes phases', () => 'Échauffement, spray wall, no foot… proposées quand tu crées une séance'],
+  cal: ['📅', 'Planning', () => 'Ma semaine, mes disponibilités, un objectif daté'], timer: ['⏱', 'Chrono', () => 'EMOM, AMRAP, Tabata, repos…'], calculs: ['🧰', 'Calculs', () => 'Charge max, disques sur la barre, allures de course'],
 };
-registerPaths('Séances', 'library', Object.entries(LIB_INFO).map(([id, [, label]]) => [label, id]));
+registerPaths('Séances', 'library', Object.entries(LIB_INFO).filter(([id]) => id !== 'cal' && id !== 'timer').map(([id, [, label]]) => [label, id]));
 const LIB_GROUPS = [['Mes séances', ['seances', 'phases', 'gym'], () => tip('lib-mine', 'mes séances')], ['Trouver une séance', ['catalog', 'common', 'search'], () => tip('lib-ready', 'les séances prêtes')],
-  ['Exercices et étirements', ['exercises', 'stretch']]];
+  ['Exercices et étirements', ['exercises', 'stretch']], ['Planning et outils', ['cal', 'timer', 'calculs']]];
 /** 25/12 (Martin : trouver vite une séance, sans rien remplir) : tant qu'on n'a aucune séance à soi, « Trouver une séance » vient en premier. */
-const libGroups = () => (S.seances.items.some((s) => !s.archived) ? LIB_GROUPS : [LIB_GROUPS[1], LIB_GROUPS[0], LIB_GROUPS[2]]);
+const libGroups = () => (S.seances.items.some((s) => !s.archived) ? LIB_GROUPS : [LIB_GROUPS[1], LIB_GROUPS[0], ...LIB_GROUPS.slice(2)]);
 /** Bibliothèque : créer une séance, puis la liste des rubriques (même format que les paramètres). */
 function vLibHome() {
   // Interface simple : les mêmes rubriques et les mêmes noms qu'en avancé (LIB_INFO), juste moins nombreuses.
@@ -125,7 +127,7 @@ function vLibHome() {
     'r-seances': row('seances'), 'r-phases': row('phases'), 'r-gym': row('gym'), 'r-stretch': row('stretch'), 'r-catalog': row('catalog'), 'r-exercises': row('exercises'), 'r-common': row('common'), 'r-search': row('search'),
   })}`;
 }
-ACT.libSub = (el) => { closeSheet(); S.sel = null; go('library', el.dataset.id); if (el.dataset.id === 'common') loadCommon(); };
+ACT.libSub = (el) => { if (el.dataset.id === 'timer') return ACT.timerOpen(); closeSheet(); if (el.dataset.id === 'cal') return go('home', 'cal'); S.sel = null; go('library', el.dataset.id); if (el.dataset.id === 'common') loadCommon(); };
 
 /* ═════════ Mes séances ═════════ */
 const SF_KEY = 'sea:seances-filter';
@@ -270,7 +272,7 @@ export const CREATE_GROUPS = () => [
     ...(S.user?.guest ? [] : [['groupMenu', '', '👥', 'Séance à plusieurs', 'Rejoindre avec un code, chrono à plusieurs, ou une séance pour un groupe.']])]],
 ];
 const createRow = ([act, id, ic, t, d]) => h`<button class="setrow" data-create-choice data-act="${act}" ${id ? raw(`data-id="${id}"`) : ''}><span class="sic">${ic}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">›</span></button>`;
-ACT.newChoose = () => openSheet(h`<div class="stack create-choice"><h2 style="margin:0">＋ Créer une séance</h2>${draftBanner()}
+ACT.newChoose = () => openSheet(h`<div class="stack create-choice"><h2 style="margin:0">＋ Créer une séance${tip('create', 'créer une séance')}</h2>${draftBanner()}
   ${CREATE_GROUPS().map(([g, rows]) => [g, openRows(rows)]).filter(([, rows]) => rows.length).map(([g, rows]) => h`<section class="create-group" data-create-group="${g}"><span class="kicker">${g}</span><div class="card flat" style="padding:0">${rows.map(createRow)}</div></section>`)}</div>`);
 /** Séance en cours de création (brouillon gardé) : on peut la reprendre où on en était. */
 const newestDraft = () => { const d = savedDraft(); return S.cp && (S.cp.keptAt || 0) >= (d.keptAt || 0) ? S.cp : d; };

@@ -22,6 +22,7 @@ import { FEELS, sessionFromHistory } from './live.js';
 import { startPlayer } from './player.js';
 import { learnedCard } from './views-forme.js';
 import { storyRows } from './views-story.js';
+import { journalHead } from './views-sujets.js';
 
 const SUBS = [['summary', '📊 Résumé'], ['history', '📋 Historique'], ['records', '🏆 Records'], ['timeline', '🕰️ Timeline'], ['journal', '📝 Journal'], ['analyses', '🔍 Analyses'], ['lab', '🧪 Lab'], ['bilan', '📋 Bilan'], ['annee', '🗓️ Mon année'], ['analyse', '🔎 Analyse'], ['map', '🗺️ Capacités'], ['understand', '🔎 Pourquoi']];
 // Lot 3 de la vérification (17/12, rangement validé par Martin, C-10 C-13 C-23 C-24 C-25) : records, bilan physique et
@@ -30,7 +31,7 @@ const SUB_INFO = {
   journal: ['📝', 'Journal', (c) => (c.history.length ? `${c.history.length} séance${c.history.length > 1 ? 's' : ''}, blocs et voies, mesures, notes, étapes` : 'Séances, blocs et voies, mesures, notes, étapes')],
   records: ['🏆', 'Records et mesures', () => 'Records, maxima, cotations, mesures, avec le lien vers le bilan physique'],
   bilan: ['📋', 'Mon bilan physique', () => 'Mes repères et les tests guidés'],
-  analyse: ['🔎', 'Mon analyse', () => 'Capacités, tendances, pourquoi ces conseils, lab'],
+  analyse: ['🔎', 'Ce que l’app sait de moi', () => 'Capacités, tendances, pourquoi ces conseils, lab'],
   annee: ['🖼️', 'Mon année en affiche', () => 'Tes 12 moments, à imprimer ou à offrir'],
   map: ['🗺️', 'Mes capacités', () => 'Forces et points à travailler'],
   understand: ['🔎', 'Pourquoi ces conseils', () => 'Ce que l’app sait de toi, et ce qui manque'],
@@ -43,7 +44,7 @@ function progressGroups() {
   const c = ctx(), st = storyRows(), sub = (k) => ['progSub', k, ...SUB_INFO[k].slice(0, 2), SUB_INFO[k][2](c)];
   // S23 (suite) : Journal, Records, Bilan et Analyse sont déjà dans le menu de Profil : pas de doublon ici.
   // « Me motiver » (5 lignes) se déplie à la demande : simple d'abord.
-  const groups = [['Mon suivi', [st.baOpen, st.photosOpen]], ['Me motiver', [sub('annee'), st.seasonOpen, st.letterOpen, st.yearOpen, st.reportOpen]]];
+  const groups = [['Me motiver', [st.seasonOpen, st.letterOpen, st.yearOpen, st.reportOpen]]];
   return groups.map(([t, rows]) => t === 'Me motiver'
     ? h`<details class="how" data-progress-group="${t}" data-choice-group="${t}"><summary style="min-height:44px;display:flex;align-items:center">🌟 ${t} : saison, lettre, année, rapport</summary>${menuList(rows)}</details>`
     : h`<div data-progress-group="${t}" data-choice-group="${t}"><span class="kicker">${t}</span>${menuList(rows)}</div>`);
@@ -60,15 +61,16 @@ export function progressPage(sub) {
   const views = { history: vHistory, journal: vJournal, analyses: vAnalyses, lab: vLab, annee: vAnnee };
   if (sub === 'history' && !S.param) { S.jf = 'session'; setTimeout(() => go('profile', 'journal'), 0); return ''; }
   if (sub === 'history') return h`${subHead('profSub', 'journal', 'Journal', '📋 Séance')}${vHistory()}`;
-  if (sub === 'training') return h`${subHead('profSub', 'home', 'Profil', '🏋️ Mon entraînement')}<p class="tiny muted pagehelp">Ce que tes séances ont changé : régularité, volume, records et ce qui progresse (ou pas).</p>${vSummary()}${progressGroups()}`;
-  // Tendances et Lab font partie de « Mon analyse ».
-  if (sub === 'analyses' || sub === 'lab') return h`${subHead('profSub', 'analyse', 'Mon analyse', sub === 'lab' ? '🧪 Lab' : '🔍 Tendances et diagnostics')}${views[sub]()}`;
+  if (sub === 'training') return h`${subHead('profSub', 'journal', 'Journal', '🏋️ Volume et progrès')}<p class="tiny muted pagehelp">Ce que tes séances ont changé : régularité, volume, records et ce qui progresse (ou pas).</p>${vSummary()}${progressGroups()}`;
+  // Tendances et Lab font partie de « Ce que l’app sait de moi ».
+  if (sub === 'analyses' || sub === 'lab') return h`${subHead('profSub', 'analyse', 'Ce que l’app sait de moi', sub === 'lab' ? '🧪 Mes essais' : '🔍 Tendances et diagnostics')}${views[sub]()}`;
   const key = sub === 'perfs' ? 'records' : sub, [ic, t] = SUB_INFO[key] || ['', ''];
   if (['records', 'bilan', 'analyse', 'map', 'understand'].includes(key)) {
-    const back = key === 'map' || key === 'understand' ? ['analyse', 'Mon analyse'] : ['home', 'Profil'];
+    const back = key === 'map' || key === 'understand' ? ['analyse', 'Ce que l’app sait de moi'] : key === 'bilan' ? ['body', 'Mon corps'] : ['activities', 'Mes sports'];
     return h`${subHead('profSub', back[0], back[1], `${ic} ${t}`)}${profilePart(key)}${key === 'bilan' ? medicalNote() : ''}`;
   }
-  return h`${subHead('profSub', 'training', 'Mon entraînement', `${ic} ${t}`)}${views[sub]()}`;
+  if (sub === 'journal') return h`${subHead('profSub', 'home', 'Profil', '📝 Journal')}${journalHead()}${views[sub]()}`;
+  return h`${subHead('profSub', 'journal', 'Journal', `${ic} ${t}`)}${views[sub]()}`;
 }
 ACT.progSub = (el) => { if (el.dataset.id === 'journal' && !el.dataset.keep) S.jf = S.jf || 'all'; return go('profile', PROGRESS_TO_PROFILE[el.dataset.id] || el.dataset.id); };
 const pct = (x) => (x == null ? '—' : `${x > 0 ? '+' : ''}${x} %`);
@@ -106,7 +108,7 @@ function vSummary() {
     work: () => (b.capDiff.length ? WORK() : ''),
     regularity: () => REG(),
     load: () => LOAD(),
-    muscles: () => h`<section class="card"><div class="row between"><h3>🫀 Muscles travaillés</h3>${seg('muscleDays', String(S.muscleDays || 7), [['7', '7 j'], ['30', '30 j']])}</div>${raw(anatomySvg({ heat: muscleVolume(c, S.muscleDays || 7) }))}${menuList([['allGo', '', '🪞', 'Séries par muscle et mensurations', 'Repère de la semaine, silhouette visée (dans Mon corps et mes préférences)', 'profile/body']])}</section>`,
+    muscles: () => h`<section class="card"><div class="row between"><h3>🫀 Muscles travaillés</h3>${seg('muscleDays', String(S.muscleDays || 7), [['7', '7 j'], ['30', '30 j']])}</div>${raw(anatomySvg({ heat: muscleVolume(c, S.muscleDays || 7) }))}${menuList([['allGo', '', '🪞', 'Séries par muscle et mensurations', 'Repère de la semaine, silhouette visée (dans Mon corps)', 'profile/body']])}</section>`,
     badges: () => badgesCard(),
     weeksum: () => SUM(),
     learned: () => learnedCard(),

@@ -165,7 +165,7 @@ await step('performances : mesure + « je ne sais pas »', async () => {
   assert.ok(await a.count('text=Gainage bateau') > 0);
 });
 await step('cotations (dans Mes sports) : système U1→U8 avec correspondance, style personnalisé ; maxima multiples multi-styles (dans Records et mesures)', async () => {
-  await a.sub('profSub', 'activities'); await A.waitForSelector('#cotations-styles'); await a.click('#cotations-styles summary'); await A.waitForSelector('[data-act=sysNew]');
+  await a.sub('profSub', 'activities'); await a.click('#main [data-sujet=choix] > summary'); await A.waitForSelector('#cotations-styles'); await a.click('#cotations-styles summary'); await A.waitForSelector('[data-act=sysNew]');
   await a.click('[data-act=sysNew]'); await a.click('[data-act=sysFromTpl][data-id=u8]');
   await A.waitForSelector('#sheet form[data-submit=lvlSave]');
   const u5 = A.locator('#sheet form[data-submit=lvlSave]').nth(4);

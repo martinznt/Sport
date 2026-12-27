@@ -17,7 +17,7 @@ try {
   await step('rappel facultatif : une heure est requise avant sauvegarde',async()=>{
     await page.goto(srv.base);await page.click('[data-act=authPick][data-id=register]');await page.fill('[name=username]','AgendaRegression');await page.fill('[name=password]','motdepasse1');await page.click('button[type=submit]');await page.waitForSelector('nav.tabs');
     await page.evaluate(async()=>{const m=await import('/state.js');m.putItem('config','main',{tourDone:true,asked:['acts','place','minutes','perWeek','goal','avoid']});});
-    await page.click('[data-act=setupSkip]');await page.waitForSelector('[data-act=agendaPlan]');await page.click('[data-act=agendaPlan]');
+    await page.click('[data-act=setupSkip]');await page.click('#main [data-act=topCal]');await page.waitForSelector('[data-act=agendaPlan]');await page.click('[data-act=agendaPlan]');
     await page.selectOption('[data-submit=agendaSave] [name=activityId]','climbing_route');await page.fill('[name=place]','Salle régression');await page.fill('[name=date]',today);await page.check(`[name=days][value="${weekday(today)}"]`);
     await page.getByText('Heure, durée, rappel et autres options',{exact:true}).click();await page.selectOption('[name=reminderMin]','30');await page.click('[data-submit=agendaSave] button[type=submit]');
     assert.match(await page.locator('#toast').innerText(),/Renseigne une heure/);assert.equal((await api('/api/calendar')).events.length,0);

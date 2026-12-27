@@ -54,6 +54,10 @@ export const FEATURES = {
   },
   settings: { search: F('Recherche', ['icon']), notif: F('Notifications', ['icon']), all: F('Toutes les fonctions', ['icon']) },
 };
+// 27/12 : la barre du haut est la même partout (recherche et notifications) : seules ces deux fonctions sont des icônes.
+// Une ancienne mise en page qui en avait d'autres (chrono, planning, carnet…) reste lisible : elles y deviennent « masquées ».
+const BAR = new Set(['search', 'notif']);
+for (const feats of Object.values(FEATURES)) for (const [id, f] of Object.entries(feats)) if (!BAR.has(id)) { f.k = f.k.filter((k) => k !== 'icon'); if (!f.k.length) delete feats[id]; }
 // Mise en page de base : simple au départ.
 export const DEFAULTS = {
   home: [['search', 'icon'], ['hero', 'big'], ['gen', 'big'], ['seances', 'big'], ['timer', 'big'], ['carnet', 'big'], ['program', 'big'], ['finger', 'big'], ['forme', 'big'], ['weekreview', 'big'], ['story', 'big'], ['today', 'big'], ['question', 'big'], ['cal', 'icon'], ['notif', 'icon'], ['all', 'icon']],
@@ -81,7 +85,7 @@ export function layout(page, saved = adminSite() ? {} : savedLayouts()) { // sit
   const seen = new Set(), out = [];
   for (const e of list) {
     const f = feats[e?.id]; if (!f || seen.has(e.id)) continue; seen.add(e.id);
-    out.push({ id: e.id, as: e.as === 'off' || f.k.includes(e.as) || (e.as === 'fold' && foldable(f)) ? e.as : f.k[0], color: COLORS.includes(e.color) ? e.color : '', name: cleanName(e.name) });
+    out.push({ id: e.id, as: e.as === 'off' || f.k.includes(e.as) || (e.as === 'fold' && foldable(f)) ? e.as : e.as === 'icon' ? 'off' : f.k[0], color: COLORS.includes(e.color) ? e.color : '', name: cleanName(e.name) });
   }
   for (const [id] of Object.entries(feats)) if (!seen.has(id)) { const d = def.find((x) => x[0] === id); out.push({ id, as: isAlert(id) ? 'big' : d ? d[1] : 'off', color: '' }); } // une alerte oubliée dans la liste s'affiche quand même
   // C-09 : un nom choisi par un administrateur pour tout le monde reste si la personne n'a pas renommé le bloc elle-même.
@@ -118,7 +122,8 @@ export function topIcons(page) {
   // 8.47.0 (C-08, C-16) : l'Assistant a un bouton fixe dans l'en-tête, au même endroit sur toutes les pages ;
   // l'ancienne icône « coach » de certaines pages n'est plus ajoutée en double.
   // 8.50.0 (N-04, Martin 17/12 « sinon c'est pas très clair ») : le mot « Assistant » est écrit sous 💬, aussi à 360 px.
-  const icons = shown(page).filter((e) => e.as === 'icon' && ICONS[e.id] && e.id !== 'all' && e.id !== 'coach');
+  // 27/12 (maquette choisie par Martin) : les mêmes icônes, à la même place, sur toutes les pages. Le chrono et le planning sont dans l'Accueil et Séances.
+  const icons = ['search', 'notif'].map((id) => ({ id, ...(shown(page).find((e) => e.id === id) || {}) })).filter((e) => e.as !== 'off'); // masquée seulement si la personne l’a choisi
   const unread = S.notifUnread || 0;
   return h`<nav class="topicons" aria-label="Raccourcis"><button class="ti asst-top lbl" data-act="coachOpen" aria-label="Assistant" title="Assistant : pose une question"><span aria-hidden="true">${icon('coach', '💬')}</span><small aria-hidden="true">Assistant</small></button>${icons.map((e) => { const [ic, label, act] = ICONS[e.id]; const w = CLEAR.has(e.id) ? '' : SHORT[e.id] || label; const drawing = icon(e.id === 'notif' ? 'notifs' : e.id, ic); return h`<button class="ti ${w ? 'lbl' : ''}" data-act="${act}" data-id="${e.id}" aria-label="${label}" title="${label}" ${e.color ? raw(`style="--wc:${e.color}"`) : ''}>${w ? h`<span>${drawing}</span><small>${w}</small>` : drawing}${e.id === 'notif' && unread ? h`<i class="badge-dot">${unread > 9 ? '9+' : unread}</i>` : ''}</button>`; })}
     ${FEATURES[page] && !S.lay && S.settings?.showLayEdit ? h`<button class="ti edit lbl" data-act="layEdit" aria-label="Organiser cette page : choisir ce qui s’affiche, l’ordre et les couleurs" title="Organiser cette page"><span>${icon('edit')}</span><small>Organiser</small></button>` : ''}</nav>`;
@@ -300,7 +305,7 @@ ACT.layResetAll = async () => {
 const ALL = [
   ['S’entraîner', [['＋', 'Créer une séance', 'newChoose'], ['📚', 'Mes séances', 'goLib'], ['🔀', 'Fusionner des séances', 'mergeOpen'], ['📖', 'Séances toutes prêtes', 'allGo', 'library/catalog'], ['⏱', 'Chrono (EMOM, AMRAP, Tabata…)', 'timerOpen'], ['👥', 'Séance à deux', 'duoJoinAsk'], ['💬', 'Assistant (questions, exercices avec tes mots)', 'coachOpen']]],
   ['Escalade', [['🧗', 'Carnet (blocs, voies)', 'goCarnet'], ['📌', 'Projets (dans Objectifs)', 'goProjects'], ['✋', 'Test de doigts (Records et mesures)', 'allGo', 'profile/perfs']]],
-  ['Suivre mes progrès', [['📈', 'Résumé', 'goProgressTop'], ['📝', 'Journal (séances, blocs, notes)', 'allGo', 'profile/journal'], ['🏆', 'Records et mesures', 'allGo', 'profile/perfs'], ['🔎', 'Mon analyse', 'allGo', 'profile/analyse']]],
+  ['Suivre mes progrès', [['📈', 'Résumé', 'goProgressTop'], ['📝', 'Journal (séances, blocs, notes)', 'allGo', 'profile/journal'], ['🏆', 'Records et mesures', 'allGo', 'profile/perfs'], ['🔎', 'Ce que l’app sait de moi', 'allGo', 'profile/analyse']]],
   ['Planifier', [['📅', 'Planning (calendrier, programme, rappels)', 'topCal'], ['🔔', 'Notifications', 'notifOpen']]],
   ['Profil', [['👤', 'Mon profil', 'allGo', 'profile/home'], ['🎯', 'Objectifs', 'allGo', 'profile/goals'], ['📍', 'Mes lieux (salles, matériel)', 'allGo', 'profile/equipment']]],
   ['Aider l’app', [['💡', 'Proposer une amélioration', 'ideaNew']]],

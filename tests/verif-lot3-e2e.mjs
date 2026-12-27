@@ -28,7 +28,7 @@ try {
   const { ctx, page, errors } = await open('LotTrois');
   await step('C-10, C-23 : « Records et mesures » est dans le menu de Profil (S23) ; l’ancienne adresse de Progrès y mène', async () => {
     await goTo(page, '#/progress/summary', '#/profile/training');
-    await goTo(page, '#/profile/home', '#/profile/home'); assert.ok((await rows(page)).some((x) => /Records et mesures/.test(x)), 'entrée dans le menu de Profil (plus de doublon dans Mon entraînement)');
+    await goTo(page, '#/profile/activities', '#/profile/activities'); assert.ok((await rows(page)).some((x) => /Records et mesures/.test(x)), 'entrée dans Mes sports (27/12 : un sujet, tout dedans)');
     await page.click('main [data-act=profSub][data-id=perfs]'); await page.waitForFunction(() => location.hash === '#/profile/perfs'); await page.waitForTimeout(250);
     assert.match(await page.locator('main h1').innerText(), /Records et mesures/);
     await goTo(page, '#/progress/records', '#/profile/perfs');
@@ -50,12 +50,12 @@ try {
     assert.ok(await page.locator('main .medical-note').isVisible(), 'avertissement de santé');
     await goTo(page, '#/profile/perfs'); assert.doesNotMatch(await text(page), /Faire les tests guidés|tests simples pour connaître ton niveau/, 'pas de 2e bouton de tests dans Records');
     assert.equal(await page.locator('main [data-act=progSub][data-id=bilan]').count(), 1, 'un lien vers le bilan depuis Records');
-    await goTo(page, '#/profile/home'); assert.equal((await rows(page)).filter((x) => /bilan physique/i.test(x)).length, 1, 'une seule entrée dans Profil');
+    await goTo(page, '#/profile/body'); assert.equal(await page.locator('main [data-sujet=bilan]').count(), 1, 'le bilan est dans Mon corps');
   });
   await step('C-25 : « Mon analyse », « Mes capacités » et « Pourquoi ces conseils » sont dans « Profil et progrès » ; les anciennes adresses y mènent', async () => {
     await goTo(page, '#/progress/analyse', '#/profile/analyse'); await goTo(page, '#/progress/map', '#/profile/map'); await goTo(page, '#/progress/understand', '#/profile/understand');
     await goTo(page, '#/progress/analyses', '#/profile/analyses'); assert.equal(await page.locator('main .subhead [data-act=profSub][data-id=analyse]').count(), 1, 'Tendances revient vers Mon analyse');
-    await goTo(page, '#/profile/home'); assert.equal((await rows(page)).filter((x) => /Mon analyse/.test(x)).length, 1, 'une seule entrée dans Profil');
+    await goTo(page, '#/profile/home'); assert.equal(await page.locator('main .sujet[data-id=analyse]').count(), 1, 'une seule entrée dans Profil');
   });
   await step('C-11 : « Mes phases » est seulement dans Séances', async () => {
     await goTo(page, '#/profile/phases', '#/library/phases'); assert.match(await page.locator('main h1').innerText(), /Mes phases/);

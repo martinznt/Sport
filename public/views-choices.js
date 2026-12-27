@@ -59,7 +59,7 @@ export function vMine() {
 }
 // Profil › Mes ajouts : une zone ajoutée est cochée « en ce moment » ; une zone de l'app reconnue (« poignet droit »)
 // est vraiment activée dans le profil (pas seulement annoncée). Les autres choix de l'app se cochent là où ils servent.
-const WHERE = { equipment: 'coche-le dans tes lieux (Profil › Mes lieux)', physique: 'choisis-le dans Profil › Mon corps et mes préférences', muscled: 'choisis-la dans Profil › Mon corps et mes préférences', fall: 'choisis-la dans un projet d’escalade', envie: 'elle est déjà proposée dans « Je n’ai rien prévu »' };
+const WHERE = { equipment: 'coche-le dans tes lieux (Profil › Mes lieux)', physique: 'choisis-le dans Profil › Mon corps', muscled: 'choisis-la dans Profil › Mon corps', fall: 'choisis-la dans un projet d’escalade', envie: 'elle est déjà proposée dans « Je n’ai rien prévu »' };
 onChoice('mine', {
   apply: (key, el, r) => {
     if (el.dataset.list === 'zone') {
@@ -68,7 +68,7 @@ onChoice('mine', {
     }
     render();
   },
-  message: (r, text, list) => (!r.builtin ? '' : list === 'zone' ? `« ${text} » : c’est « ${r.label} » dans l’app, cochée dans tes zones à ménager (Profil › Mon corps et mes préférences).` : `« ${text} » existe déjà dans l’app (« ${r.label} ») : ${WHERE[list] || 'rien à ajouter'}.`),
+  message: (r, text, list) => (!r.builtin ? '' : list === 'zone' ? `« ${text} » : c’est « ${r.label} » dans l’app, cochée dans tes zones à ménager (Profil › Mon corps).` : `« ${text} » existe déjà dans l’app (« ${r.label} ») : ${WHERE[list] || 'rien à ajouter'}.`),
 });
 ACT.choiceOn = (el) => { const x = item('choice', el.dataset.id); if (!x) return; putItem('choice', x.id, { ...x, on: !x.on }); render(); };
 /** Retirer un ajout : il disparaît aussi des lieux, du profil et des projets où il était coché. */

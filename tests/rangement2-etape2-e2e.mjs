@@ -12,7 +12,8 @@ await new Client(env).register('Rangeuse');
 const srv = await startServer(env), browser = await chromium.launch(process.env.PW_EXEC ? { executablePath: process.env.PW_EXEC } : {});
 let count = 0; const step = async (name, fn) => { await fn(); count++; console.log('  ✓', name); };
 const DISPLAY = [['dTheme', 'Clair ou sombre et taille du texte'], ['dA11y', 'Accessibilité'], ['dColors', 'Couleurs et ambiance'], ['dMien', 'À ma façon'], ['dHelp', 'Aide et unités'], ['session', 'Pendant la séance'], ['dLayout', 'Organiser mes écrans']];
-const BODY = [['bMeasures', 'Mes mesures'], ['bForm', 'Ma forme'], ['bChange', 'Ce que je veux changer'], ['bPrefs', 'Mes préférences'], ['bPain', 'Douleurs à ménager']];
+// 27/12 (maquette choisie par Martin) : les rubriques s'ouvrent sur place, dans Mon corps ; « Mes préférences » garde son adresse.
+const BODY = [['bMeasures', 'Mesures et courbes'], ['photos', 'Photos et avant / après'], ['bForm', 'Ma forme'], ['bPain', 'Douleurs à ménager'], ['bChange', 'Ce que je veux changer'], ['bilan', 'Bilan et tests guidés']];
 
 /** §5 : tous les choix visibles de la page (hors « ‹ Retour » et « Visite de cette page », en haut de chaque écran) sont rangés dans un groupe, et chaque groupe en a au plus 7. */
 const audit = (page) => page.evaluate(() => {
@@ -63,19 +64,20 @@ try {
     assert.equal(await page.evaluate(async () => (await import('/state.js')).S.settings.units), 'imperial');
     await page.selectOption('#main select[name=units]', 'metric');
   });
-  await step('Mon corps : 5 rubriques, dans l’ordre du plan, au plus 7 choix par groupe', async () => {
-    await goTo('#/profile/body', '#main [data-act=profSub][data-id=bMeasures]');
-    assert.deepEqual(await rows('#main .setmenu [data-act=profSub]'), BODY);
+  await step('Mon corps : 6 rubriques, dans l’ordre du plan, au plus 7 choix par groupe', async () => {
+    await goTo('#/profile/body', '#main [data-sujet=bMeasures]');
+    assert.deepEqual(await page.locator('#main details[data-sujet]').evaluateAll((ds) => ds.map((d) => [d.dataset.sujet, d.querySelector('summary b').textContent.trim()])), BODY);
+    assert.equal(await page.locator('#main details[data-sujet][open]').count(), 0, 'simple d’abord : tout est fermé');
     await checkPage(page, 'Mon corps');
   });
-  await step('Mon corps : chaque rubrique ouvre sa page, une seule liste de muscles par page', async () => {
-    const want = { bMeasures: ['[data-k=age]', '[data-k=weight]', '[data-act=weighIn]'], bForm: ['[data-k=fitness]', '[data-k=breath]', '[data-k=daily]'], bChange: ['[data-k=physique]'], bPrefs: ['h3'], bPain: ['form[data-submit=avoidSave]', '[data-act=painNew]'] };
+  await step('Mon corps : chaque rubrique s’ouvre sur place, une seule liste de muscles à la fois', async () => {
+    const want = { photos: ['[data-act=baOpen]', '[data-act=photosOpen]'], bilan: ['[id^=bilan-]', '[data-act=perfAdd]'], bMeasures: ['[data-k=age]', '[data-k=weight]', '[data-act=weighIn]'], bForm: ['[data-k=fitness]', '[data-k=breath]', '[data-k=daily]'], bChange: ['[data-k=physique]'], bPain: ['form[data-submit=avoidSave]', '[data-act=painNew]'] };
     for (const [id, title] of BODY) {
-      await goTo('#/profile/body', `#main [data-act=profSub][data-id=${id}]`); await page.click(`#main [data-act=profSub][data-id=${id}]`);
-      await page.waitForFunction((t) => document.querySelector('#main .subhead') && document.querySelector('#main h1')?.textContent.includes(t), title);
-      assert.match(await page.locator('#main .subhead').innerText(), /Mon corps/, `${id} : retour vers Mon corps`);
-      for (const s of want[id]) assert.ok(await page.locator(`#main ${s}`).count() >= 1, `${id} : ${s}`);
-      const lists = await page.locator('#main [data-k=muscled], #main [data-k=physique]').evaluateAll((bs) => new Set(bs.map((b) => b.dataset.k)).size);
+      const box = `#main details[data-sujet=${id}]`;
+      await goTo('#/profile/body', box); if (!await page.locator(`${box}[open]`).count()) await page.click(`${box} > summary`);
+      await page.waitForSelector(`${box}[open]`); assert.equal(await page.locator('#main details[data-sujet][open]').count(), 1, 'une seule rubrique ouverte à la fois');
+      for (const s of want[id]) assert.ok(await page.locator(`${box} ${s}`).count() >= 1, `${id} : ${s}`);
+      const lists = await page.locator('#main [data-k=muscled], #main [data-k=physique]').evaluateAll((bs) => new Set(bs.filter((b) => b.getClientRects().length).map((b) => b.dataset.k)).size);
       assert.ok(lists <= 1, `${title} : ${lists} listes de muscles sur la même page`);
       await checkPage(page, title);
     }
@@ -89,7 +91,8 @@ try {
   await step('anciennes adresses : Préférences mène à « Mes préférences », Affichage et Mon corps s’ouvrent', async () => {
     await goTo('#/profile/prefs', '#main .subhead'); await page.waitForFunction(() => location.hash === '#/profile/bPrefs');
     assert.match(await page.locator('#main h1').innerText(), /Mes préférences/);
-    await goTo('#/settings/display', '#main [data-act=dispBand][data-id=dColors]'); await goTo('#/profile/body', '#main [data-act=profSub][data-id=bPain]');
+    await goTo('#/settings/display', '#main [data-act=dispBand][data-id=dColors]'); await goTo('#/profile/body', '#main [data-sujet=bPain]');
+    for (const [id] of BODY.filter(([k]) => k !== 'photos')) { await goTo(`#/profile/${id}`, '#main .subhead'); assert.equal(await page.evaluate(() => location.hash), `#/profile/${id}`, 'l’ancienne adresse marche toujours'); }
   });
   await step('Notifications : le lien « Icône des notifications » ne mène plus à une page où elle n’est pas', async () => {
     await goTo('#/settings/notifs', '#main [data-act=notifOpen]');

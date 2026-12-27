@@ -27,11 +27,11 @@ try {
   await page.waitForSelector('nav.tabs'); await page.waitForFunction(async () => { const { S } = await import('/state.js'); return S.loaded && S.sync === 'ok'; });
   const before = await counts(); assert.ok(before.ex > 0 && before.cat > 0, 'des exercices et séances de natation existent');
   await step('Mes sports : la natation passe à « Jamais », avec ses exercices et séances masqués', async () => {
-    await page.evaluate(() => { location.hash = '#/profile/activities'; }); await page.waitForSelector('[data-act=sportPick][data-id=swimming]');
-    assert.match(await page.locator('[data-act=sportPick][data-id=swimming]').innerText(), /Je le fais/);
-    await page.click('[data-act=sportPick][data-id=swimming]'); await sheet.waitFor(); await sheet.locator('[data-act=sportSet][data-v=never]').click();
+    await page.evaluate(() => { location.hash = '#/profile/activities'; }); await page.waitForSelector('#main [data-sujet=choix]'); await page.click('#main [data-sujet=choix] > summary');
+    assert.match(await page.locator('[data-sujet=choix] [data-act=sportPick][data-id=swimming]').innerText(), /Je le fais/);
+    await page.click('[data-sujet=choix] [data-act=sportPick][data-id=swimming]'); await sheet.waitFor(); await sheet.locator('[data-act=sportSet][data-v=never]').click();
     await sheet.locator('input[data-change=sportHide]').check(); await page.waitForTimeout(200);
-    assert.match(await page.locator('#main [data-act=sportPick][data-id=swimming]').innerText(), /Jamais[\s\S]*masqués/);
+    assert.match(await page.locator('[data-sujet=choix] [data-act=sportPick][data-id=swimming]').innerText(), /Jamais[\s\S]*masqués/);
     const st = await page.evaluate(async () => { const { item, itemsOf } = await import('/state.js'); return { cfg: item('config', 'sports'), act: itemsOf('activity').find((a) => a.preset === 'swimming')?.archived }; });
     assert.deepEqual([st.cfg.never, st.cfg.neverHide, st.act], [['swimming'], ['swimming'], true]);
     assert.deepEqual(await counts(), { ex: 0, cat: 0 }, 'exercices et séances de natation masqués');
@@ -47,9 +47,9 @@ try {
   });
   await step('remettre le sport : un toucher, tout revient', async () => {
     await page.locator('#sheet .sheet-tools [data-act=closeSheet]').click();
-    await page.evaluate(() => { location.hash = '#/profile/activities'; }); await page.waitForSelector('[data-act=sportPick][data-id=swimming]');
-    await page.click('[data-act=sportPick][data-id=swimming]'); await sheet.waitFor(); await sheet.locator('[data-act=sportSet][data-v=on]').click(); await page.waitForTimeout(200);
-    assert.match(await page.locator('#main [data-act=sportPick][data-id=swimming]').innerText(), /Je le fais/);
+    await page.evaluate(() => { location.hash = '#/profile/activities'; }); await page.waitForSelector('#main [data-sujet=choix]'); await page.click('#main [data-sujet=choix] > summary');
+    await page.click('[data-sujet=choix] [data-act=sportPick][data-id=swimming]'); await sheet.waitFor(); await sheet.locator('[data-act=sportSet][data-v=on]').click(); await page.waitForTimeout(200);
+    assert.match(await page.locator('[data-sujet=choix] [data-act=sportPick][data-id=swimming]').innerText(), /Je le fais/);
     assert.deepEqual(await counts(), before, 'exercices et séances à nouveau visibles');
   });
   assert.deepEqual(errors, []); console.log(`\n${count} étapes sports « jamais » E2E OK`);

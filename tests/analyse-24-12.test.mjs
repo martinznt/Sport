@@ -10,8 +10,9 @@ await ok('un nouveau compte ne partage ni ses statistiques ni ses records tant q
   assert.deepEqual([p.share_stats, p.share_records], [0, 0]);
 });
 await ok('le Carnet est rangé sous « Mes sports » (S23), pas sous « Mon corps »', () => {
-  const v = lire('views-profile.js'), bloc = (t) => { const i = v.indexOf(`<span class="kicker">${t}</span>`); assert.ok(i > 0, t); const j = v.indexOf('<span class="kicker">', i + 10); return v.slice(i, j > 0 ? j : i + 900); };
-  assert.match(bloc('Mes sports'), /Carnet/); assert.doesNotMatch(bloc('Mon corps'), /carnet/);
+  // 27/12 : Profil est en cinq sujets (views-sujets.js) : le carnet est dans vSports, jamais dans vCorps.
+  const v = lire('views-sujets.js'), bloc = (t) => { const i = v.indexOf(`export function ${t}(`); assert.ok(i > 0, t); const j = v.indexOf('\n}\n', i); return v.slice(i, j > 0 ? j : undefined); };
+  assert.match(bloc('vSports'), /Carnet d’escalade/); assert.doesNotMatch(bloc('vCorps'), /carnet/i);
 });
 await ok('petits titres : plus de capitales forcées', () => { for (const r of lire('style.css').matchAll(/\.kicker\{[^}]*\}/g)) assert.doesNotMatch(r[0], /uppercase/); });
 await ok('mêmes noms que dans Recettes : « Partager le site », « Nouveautés et aide »', () => { const v = lire('views-settings.js'); assert.match(v, /Partager le site/); assert.match(v, /Nouveautés et aide/); });

@@ -26,7 +26,7 @@ const page = (id, titre, route, code, fns = [], key = '') => ({ id, kind: 'page'
    Source : les rubriques de public/views-*.js (accueil, séances, progrès, profil, paramètres, administration).
    La liste des fonctionnalités n'est pas complète : elle sera enrichie page par page (chaque ajout garde son identifiant). */
 const route = (tab, sub) => `#/${tab}/${sub}`;
-const PROFIL = [['phases', 'Mes phases'], ['memory', 'Mémoire d’entraînement'], ['bilan', 'Mon bilan physique'], ['analyse', 'Mon analyse'], ['body', 'Mon corps'], ['bMeasures', 'Mes mesures'], ['bForm', 'Ma forme'], ['bChange', 'Ce que je veux changer'], ['bPrefs', 'Mes préférences'], ['bPain', 'Douleurs à ménager'], ['understand', 'Pourquoi ces conseils'], ['map', 'Mes capacités'], ['activities', 'Sports'], ['perfs', 'Mesures'], ['climbing', 'Carnet'], ['goals', 'Objectifs'], ['equipment', 'Matériel'], ['prefs', 'Préférences'], ['public', 'Partage'], ['mine', 'Mes ajouts']];
+const PROFIL = [['phases', 'Mes phases'], ['memory', 'Mémoire d’entraînement'], ['bilan', 'Mon bilan physique'], ['analyse', 'Ce que l’app sait de moi'], ['body', 'Mon corps'], ['bMeasures', 'Mes mesures'], ['bForm', 'Ma forme'], ['bChange', 'Ce que je veux changer'], ['bPrefs', 'Mes préférences'], ['bPain', 'Douleurs à ménager'], ['understand', 'Pourquoi ces conseils'], ['map', 'Mes capacités'], ['activities', 'Sports'], ['perfs', 'Mesures'], ['climbing', 'Carnet'], ['goals', 'Objectifs'], ['equipment', 'Matériel'], ['prefs', 'Préférences'], ['public', 'Partage'], ['mine', 'Mes ajouts']];
 const PROGRES = [['summary', 'Résumé'], ['history', 'Historique'], ['records', 'Records'], ['timeline', 'Timeline'], ['journal', 'Journal'], ['analyses', 'Analyses'], ['lab', 'Lab'], ['bilan', 'Bilan'], ['analyse', 'Analyse'], ['map', 'Capacités'], ['understand', 'Pourquoi']];
 const REGLAGES = [['account', 'Mon compte'], ['notifs', 'Notifications'], ['display', 'Affichage'], ['dTheme', 'Clair ou sombre et taille du texte'], ['dA11y', 'Accessibilité'], ['dColors', 'Couleurs et ambiance'], ['dHelp', 'Aide et unités'], ['appareil', 'Sur cet appareil ou sur mon compte'], ['corbeille', 'Corbeille'], ['impact', 'Énergie et eau'], ['horsligne', 'Avec ou sans Internet'], ['session', 'Pendant la séance'], ['dLayout', 'Organiser mes écrans'], ['data', 'Données'], ['sync', 'Synchronisation'], ['integrations', 'Applications connectées'], ['news', 'Nouveautés et aide'], ['updates', 'Toutes les mises à jour'], ['help', 'Aide'], ['bug', 'Signaler un bug']];
 const ADMIN = [['aPeople', 'Personnes et accès'], ['aInbox', 'Signalements et demandes'], ['aEdit', 'Modifier le site'], ['aAI', 'IA du site'], ['aTech', 'Données et sauvegardes']];
@@ -57,7 +57,7 @@ export const BASE_PLAN = {
       page(P(), 'Une séance (fiche)', null, 'views-library.js', [['FN-017', 'Modifier la séance'], ['FN-018', 'Lancer la séance']], 'seance'),
       page(P(), 'Séance en cours', null, 'player.js', [['FN-019', 'Minuteurs, voix et sons pendant la séance']], 'player'),
     ] },
-    { id: 'R-03', kind: 'rubrique', titre: 'Mon entraînement (dans Profil et progrès)', pages: list('progress', PROGRES, 'views-progress.js') },
+    { id: 'R-03', kind: 'rubrique', titre: 'Volume et progrès (dans Profil et progrès)', pages: list('progress', PROGRES, 'views-progress.js') },
     { id: 'R-04', kind: 'rubrique', titre: 'Profil et progrès', pages: list('profile', PROFIL, 'views-profile.js') },
     { id: 'R-05', kind: 'rubrique', titre: 'Paramètres', pages: [page(P(), 'Paramètres (sommaire)', '#/settings/main', 'views-settings.js'), ...list('settings', REGLAGES, 'views-settings.js')] },
     { id: 'R-06', kind: 'rubrique', titre: 'Administration', pages: [page(P(), 'Administration (sommaire)', '#/settings/admin', 'views-settings.js'), ...list('settings', ADMIN, 'views-settings.js')] },
@@ -79,7 +79,7 @@ export const REMPLACE = {};
     const deja = garde.get(p.route); if (deja) { REMPLACE[p.id] = deja.id; return false; }
     garde.set(p.route, p); return true;
   });
-  for (const [k, t] of Object.entries({ training: 'Mon entraînement (résumé)', journal: 'Journal', analyses: 'Tendances et diagnostics', perfs: 'Records et mesures' })) garde.get(`#/profile/${k}`).titre = t;
+  for (const [k, t] of Object.entries({ training: 'Volume et progrès (résumé)', journal: 'Journal', analyses: 'Tendances et diagnostics', perfs: 'Records et mesures' })) garde.get(`#/profile/${k}`).titre = t;
 }
 const actuel = (id) => (Object.hasOwn(REMPLACE, id) ? REMPLACE[id] : id);
 
