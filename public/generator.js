@@ -321,11 +321,11 @@ function fitTime(items, target) {
     } else break;
   }
 }
-function buildBlock(ids, block, budgetMin, targets) {
+function buildBlock(ids, block, budgetMin, targets, tweak) {
   const out = [];
   for (const id of ids) {
     const lib = byId(id); if (!lib) continue;
-    const e = toEx(lib, block);
+    const e = toEx(lib, block); tweak?.(e);
     out.push(e);
     if (out.reduce((t, x) => t + exMinutes(x), 0) >= budgetMin) break;
   }
@@ -376,8 +376,11 @@ function generateParts(plan, ctx, eq) {
     const own = pool(act), gym = climbing ? pool('conditioning') : own;
     const T = PART_TYPES[p.type], label = partLabel(p.type) + (act !== plan.activityId ? ` · ${ACTIVITIES[act]?.emoji || ctx.activities[act]?.emoji || ''} ${ACTIVITIES[act]?.label || ctx.activities[act]?.label || act}` : ''), tag = (list) => list.map((e) => { used.add(e.libId); return normalizeEx({ ...e, part: label, block: T.block }); });
     if (p.type === 'warmup') {
-      const ids = [...(WARM[act] || (climbing ? ['wu-pulse', 'wu-mob-upper', 'wu-wrists', 'wu-scap-floor', 'wu-climb', 'wu-hang'] : WARM.custom))].filter(has);
-      out.push(...tag(fillBlock(buildBlock(fresh(ids), 'warmup', p.minutes, {}), p.minutes))); return;
+      // Escalade : la montée progressive sur le mur fait partie de l'échauffement même si le lieu n'a pas déclaré son mur (on grimpe, donc il y en a un).
+      const ids = [...(WARM[act] || (climbing ? ['wu-pulse', 'wu-mob-upper', 'wu-climb', 'wu-wrists', 'wu-scap-floor', 'wu-hang'] : WARM.custom))].filter((id) => has(id) || (climbing && id === 'wu-climb'));
+      // Escalade : la montée en température dure ~2 min 30 pour laisser la place à la montée progressive sur le mur (un échauffement de 5 min ne tenait que la montée en température).
+      const shorten = climbing && !WARM[act] ? (e) => { if (e.libId === 'wu-pulse' && e.mode === 'time') e.secMin = e.secMax = Math.min(e.secMax, 150); } : null;
+      out.push(...tag(fillBlock(buildBlock(fresh(ids), 'warmup', p.minutes, {}, shorten), p.minutes))); return;
     }
     if (p.type === 'stretch' || p.type === 'cool') {
       const dyn = p.type === 'stretch' && stretchBeforeEffort(plan.parts, i);
