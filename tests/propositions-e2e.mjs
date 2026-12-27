@@ -21,7 +21,7 @@ try {
   await page.evaluate(async () => { const { S, putItem } = await import('/state.js'); putItem('config', 'main', { setupDone: true, tourDone: true, asked: ['acts', 'place', 'minutes', 'perWeek', 'goal', 'avoid'] }); S.settings.helpLevel = 'expert'; });
   const large = async (n) => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `débordement : ${n}`), shot = (n) => (process.env.SHOTS ? page.screenshot({ path: `${process.env.SHOTS}/s-${n}.png` }) : null);
   await step('s’ouvre depuis « Modifier le site », quatre vues sans débordement, boutons assez grands', async () => {
-    await page.evaluate(() => { location.hash = '#/settings/aEdit'; }); await page.click('[data-act=setSub][data-id=propositions]'); await page.waitForSelector('[data-idee]');
+    await page.evaluate(() => { location.hash = '#/settings/plan'; }); await page.click('[data-act=setSub][data-id=propositions]'); await page.waitForSelector('[data-idee]');
     for (const v of ['une', 'liste', 'colonnes', 'carte']) {
       await page.click(`[data-vue="${v}"]`); await page.waitForSelector(`[data-propositions="${v}"]`); await large(v); await shot(v);
       assert.deepEqual(await page.locator('.prp button:visible').evaluateAll((l) => l.map((b) => [b.innerText, b.getBoundingClientRect().height, b.getBoundingClientRect().width]).filter(([, h, w]) => h < 31.5 || w < 40)), [], v);

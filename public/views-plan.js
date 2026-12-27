@@ -197,6 +197,7 @@ export function vPlan() {
     <div class="row between wrapf"><h3>🗺️ Plan du site</h3><span class="plan-save small muted" role="status">${SAVE_TXT[p.save] || ''}</span></div>
     <p class="small">Toutes les rubriques, pages et fonctionnalités du site. Pour réfléchir à ce qui change : rien ici ne modifie le vrai site.</p>
     <button type="button" class="btn pri" data-act="modeleOpen">🧠 Réfléchir et réunir des rubriques</button>
+    <button type="button" class="btn" data-act="setSub" data-id="propositions">💡 Propositions : choisir des idées</button>
     <div class="row wrapf">
       <button type="button" class="btn${p.mode === 'liste' ? ' pri' : ''}" data-act="planMode" data-mode="liste" aria-pressed="${p.mode === 'liste'}">Liste</button>
       <button type="button" class="btn${p.mode === 'tableau' ? ' pri' : ''}" data-act="planMode" data-mode="tableau" aria-pressed="${p.mode === 'tableau'}">Tableau</button>
