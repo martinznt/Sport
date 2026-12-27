@@ -520,8 +520,7 @@ function adminGroups() {
     ['libSub', 'common', '🌍', 'Séances partagées', 'Séances partagées par les membres : relire, masquer'],
   ];
   const edit = [
-    ...row('content', ['textModeOn', '', '✏️', 'Modifier les textes', 'Touche n’importe quel texte de l’app et réécris-le pour tout le monde']),
-    ...row('content', ['layEditAt', '', '🧩', 'Modifier une page en la touchant', 'Glisse les blocs au doigt, change leur taille, leur couleur, ou fais-en une petite icône', 'home/dash']),
+    ...row('content', ['editStart', '', '✏️', 'Modifier une page', 'Va sur l’accueil avec ✏️ allumé : touche un élément (texte, bloc, bouton…), un cercle montre tout ce qu’on peut changer. ✏️ est sur chaque page.']),
     ...row('content', ['tabsEdit', '', '🧭', 'Barre du bas', 'Ordre, nom et icône des 4 onglets du bas, pour tout le monde']),
     ...row('content', ['hintNew', '', '💡', 'Ajouter un raccourci', 'Une indication cliquable sur une page, qui mène à une autre']),
     ...row('content', ['announceNew', '', '📣', 'Écrire une annonce', 'Un message à tous, envoyé en notification']),

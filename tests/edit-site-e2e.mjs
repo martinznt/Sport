@@ -21,7 +21,7 @@ try {
   await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: srv.base }).catch(() => {});
   page.on('pageerror', (e) => errors.push(e.message));
   await login(page, 'ChefEdit');
-  const openMenu = async () => { await fab().click(); if (await page.locator('#player.open').count() === 0) await page.click('#eltbar [data-act=editMore]'); }; // hors séance, ✏️ active la modification : « ⋯ » ouvre le menu complet
+  const openMenu = async () => { await fab().click(); await page.waitForSelector('#eltbar'); await page.click('#eltbar [data-act=editMore]'); }; // hors séance, ✏️ active la modification : « ⋯ » ouvre le menu complet
   const fab = () => page.locator('#player.open .ptools [data-act=editMenu], body:not(:has(#player.open)) #adminbar [data-act=editMenu]'); // barre du haut, ou outils du haut pendant la séance
   const enter = async () => { await page.evaluate(() => { location.hash = '#/settings/main'; }); await page.click('[data-act=siteEnter]'); await page.waitForSelector('#adminbar'); };
   await step('hors du site admin : aucun crayon ; « Entrer dans le site admin » l’affiche', async () => {

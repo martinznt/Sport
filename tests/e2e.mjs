@@ -1194,11 +1194,11 @@ await step('Admin organisé en 6 rubriques ; assistant du site : on lui écrit, 
   assert.equal(await c.count('.msg.user'), 1);
 });
 await step('admin sans code : réécrire un texte et envoyer une annonce ; l’autre compte les voit ; tout s’annule', async () => {
-  cur = C; await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('[data-act=textModeOn]'); await C.waitForSelector('#textbar');
+  cur = C; await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('[data-act=editStart]'); await C.waitForSelector('#eltbar');
   // 8.35 : l'accueil est l'accueil simple ; on réécrit son titre (rangement n° 2 : « Créer une séance »).
-  await C.locator('#main h3', { hasText: 'Créer une séance' }).first().click(); await C.waitForSelector('#sheet textarea[name=to]');
+  await C.locator('#main h3', { hasText: 'Créer une séance' }).first().click(); await C.waitForSelector('#radial [data-id=texte]'); await c.click('#radial [data-id=texte]'); await C.waitForSelector('#sheet textarea[name=to]');
   await C.fill('#sheet textarea[name=to]', 'Ma séance du jour'); await c.click('#sheet form[data-submit=textSave] button.pri'); await C.waitForSelector('#toast.show:has-text("tout le monde")');
-  await c.click('#textbar [data-act=textModeOff]');
+  await c.click('#adminbar [data-act=editMenu]'); await c.click('#adminbar [data-act=siteLeave]'); if (await C.locator('#sheet.open [data-act=closeSheet]').count()) await c.click('[data-act=closeSheet] >> nth=-1');
   await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('[data-act=announceNew]');
   await C.fill('#sheet input[name=title]', 'Salle Bloc Club ajoutée'); await c.click('#sheet form[data-submit=announceGo] button.pri'); await c.confirm(); await C.waitForSelector('#toast.show:has-text("Annonce")');
   cur = B; await B.reload(); await B.waitForSelector('nav.tabs'); await b.tab('home');

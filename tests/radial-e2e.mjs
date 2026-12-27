@@ -189,6 +189,17 @@ try {
     assert.deepEqual(finger, ['big', 'big'], 'la mise en page de base ne peut pas éteindre l’alerte doigts');
     await page.evaluate(() => document.getElementById('radial')?.remove());
   });
+  await step('un seul bouton ✏️ sur chaque page, sans « entrer dans le site admin » avant : il allume la modification là où l’on est ; absent pour un membre', async () => {
+    const c2 = await browser.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block', hasTouch: true }), p2 = await c2.newPage(); p2.setDefaultTimeout(8000); await login(p2, 'ChefCercle');
+    for (const r of ['#/home/dash', '#/library/seances', '#/profile/bilan', '#/settings/main']) {
+      await p2.evaluate((x) => { location.hash = x; }, r); await p2.waitForSelector('#penentry [data-act=editHere]');
+    }
+    await p2.evaluate(() => { location.hash = '#/profile/bilan'; }); await p2.waitForSelector('#penentry [data-act=editHere]'); await p2.click('#penentry [data-act=editHere]');
+    await p2.waitForSelector('#eltbar'); assert.equal(await p2.evaluate(() => location.hash), '#/profile/bilan', 'reste sur la même page');
+    await p2.locator('main .card').first().click({ position: { x: 10, y: 10 }, force: true }); await p2.waitForSelector('#radial [data-id]');
+    await c2.close();
+    assert.equal(await mem.locator('#penentry').count(), 0, 'pas de ✏️ pour un membre');
+  });
   assert.deepEqual([...page.errors, ...mem.errors], []); console.log(`${count} étapes OK`);
 } finally { await browser.close(); await srv.close?.(); }
 process.exit(0);
