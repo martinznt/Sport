@@ -79,7 +79,7 @@ try {
   });
   await step('C-22 : « Importer une activité » se fait dans Paramètres › Données ; Records n’a qu’un raccourci', async () => {
     await goTo(page, '#/profile/perfs'); assert.equal(await page.locator('main [data-act=importOpen]').count(), 0, 'pas de 2e fenêtre d’import');
-    await page.click('main [data-act=allGo][data-to="settings/integrations"]'); await page.waitForFunction(() => location.hash === '#/settings/integrations');
+    await goTo(page, '#/library/calculs'); assert.equal(await page.locator('main [data-act=importOpen]').count(), 0); await page.click('main [data-act=allGo][data-to="settings/integrations"]'); await page.waitForFunction(() => location.hash === '#/settings/integrations');
   });
   assert.deepEqual(errors, []); await ctx.close();
 

@@ -408,7 +408,7 @@ function vCalendar() {
   return h`${planAlerts()}<div class="card" data-choice-group="calendrier" data-date-grid="1">${rangePicker()}${monthGrid()}<div class="legend small"><span><i class="lg done"></i> réalisée</span><span><i class="lg plan"></i> prévue</span>${activeProgram() ? h`<span><i class="lg prog"></i> programme</span>` : ''}</div></div>
     ${weekGoal(c)}<div data-choice-group="planifier"><button class="btn big" data-act="agendaPlan">＋ Planifier une activité</button></div>
     <div data-choice-group="semaine"><span class="kicker">Organiser ma semaine${tip('plan-week', 'organiser ma semaine')}</span>${planTools('week')}</div>
-    <details class="card fold sujet-pli" data-choice-group="agenda"><summary><span class="grow"><b>Agenda du téléphone et partage</b><small>Abonnement, fichier, partenaire</small></span></summary>${planTools('share')}</details>
+    <div data-choice-group="agenda"><span class="kicker">Agenda du téléphone et partage</span>${planTools('share')}</div>
     ${ifThenCard()}
     ${activeProgram() ? h`<div data-choice-group="programme">${programCard()}</div>` : h`<section class="card prog" data-choice-group="programme"><b>📆 Un objectif sur plusieurs semaines ?</b><p class="small muted">4 questions, et ton calendrier se remplit tout seul.</p><button class="btn pri" data-act="progNew">Créer un programme</button></section>`}
     <div class="card"><h3>Ce mois-ci</h3><p class="small">${inMonth.length} séance(s) réalisée(s)${Object.keys(acts).length ? ' · ' + Object.entries(acts).map(([a, n]) => `${activityLabel(a, c)} ×${n}`).join(', ') : ''}.</p><p class="small muted">${reg.text}</p>

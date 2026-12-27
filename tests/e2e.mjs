@@ -488,7 +488,7 @@ await step('carte d’entraînement et « comprendre mon profil »', async () =>
   await a.sub('profSub', 'understand'); await A.waitForSelector('#u-Mesuré'); await a.click('#u-Mesuré summary'); await A.waitForSelector('#u-Mesuré[open]'); assert.match(await a.text('main'), /Tractions strictes max : 8/);
 });
 await step('export JSON', async () => {
-  await a.tab('settings'); await a.sub('setSub', 'data');
+  await a.tab('settings'); await a.sub('setSub', 'data'); await a.sub('setSub', 'backup');
   const [dl] = await Promise.all([A.waitForEvent('download'), a.click('[data-act=export]')]);
   const data = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
   assert.equal(data.app, 'mes-seances'); assert.ok(data.items.some((i) => i.c === 'perf')); assert.ok(data.history.length === 2 && data.history.some((x) => x.sessionName === 'Tirage maison'), 'séance + séance du programme');
@@ -504,7 +504,7 @@ await step('calendrier : planifier une séance, prévu visible, enregistré sur 
   await poll(async () => (await a.api('GET', '/api/calendar')).data.events.length === 1, 12000, 'événement sur le serveur');
 });
 await step('import CSV : correspondance proposée, vérifiée, import sans doublon', async () => {
-  await a.tab('settings'); await a.sub('setSub', 'data');
+  await a.tab('settings'); await a.sub('setSub', 'data'); await a.sub('setSub', 'backup');
   const csv = 'Date;Séance;Exercice;Séries;Reps\n2026-01-05;Import test;Squats;3;10\n2026-01-05;Import test;Pompes;2;12\n';
   await A.setInputFiles('input[data-change=csvFile]', { name: 'hist.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
   await A.waitForSelector('[data-act=csvImport]:not([disabled])');

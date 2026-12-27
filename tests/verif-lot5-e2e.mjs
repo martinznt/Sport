@@ -40,7 +40,7 @@ try {
   });
   await step('sans compte : le bouton du lien ouvre le bon écran', async () => {
     const b = g.locator('#sheet.open [data-act=chatLink]').first(); assert.match(await b.textContent(), /Exporter/);
-    await b.click(); await g.waitForFunction(() => location.hash.startsWith('#/settings/data'));
+    await b.click(); await g.waitForFunction(() => location.hash.startsWith('#/settings/backup'));
     assert.equal(await g.locator('#sheet.open .chat').count(), 0, 'la fenêtre se ferme');
   });
   await step('sans compte : question inconnue → réponse honnête (rien d’inventé), toujours sans IA', async () => {

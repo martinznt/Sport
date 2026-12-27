@@ -48,7 +48,7 @@ export function subjectCards() {
 }
 /* ───────── Rubriques qui s'ouvrent sur place (une à la fois là où le navigateur le permet) ─────────
    Un vrai <details> : la recherche et les liens ouvrent seuls la rubrique qui contient ce qu'on cherche. */
-const folds = (page, rows) => h`<div class="stack" data-choice-group="${page}">${rows.map(([id, ic, title, small, view]) => h`<details class="card fold sujet-pli" name="sujet-${page}" data-sujet="${id}"><summary><span class="row"><span class="sic" aria-hidden="true">${ic}</span><span class="grow"><b>${title}</b><small>${small}</small></span></span></summary><div class="stack">${view()}</div></details>`)}</div>`;
+const folds = (page, rows) => h`<div class="stack" data-choice-group="${page}">${rows.map(([id, ic, title, small, view]) => h`<details class="card fold sujet-pli" name="sujet-${page}" data-sujet="${id}"><summary><span class="row"><span class="sic" aria-hidden="true">${ic}</span><span class="grow"><b>${title}</b><small>${small}</small></span></span></summary><div class="stack" data-choice-group="${page}-${id}">${view()}</div></details>`)}</div>`;
 
 /** ❤️ Mon corps : le poids et sa courbe en haut, puis tout le sujet. parts = contenus des anciennes pages. */
 export function vCorps(parts) {
