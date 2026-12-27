@@ -122,7 +122,10 @@ nav.tabs button .ico{width:auto;height:auto;background:none;font-size:1.25rem}na
 #toast.show{opacity:1;transform:none}#toast.bad{background:#a8432f;color:#fff}html[data-cb=on] #toast.bad{background:#a04600}/* 8.35 : texte blanc lisible (contraste 6:1 ; avec --bad, 3,6:1 seulement) */
 /* Mode séance */
 #player{position:fixed;inset:0;z-index:15;background:var(--bg);display:none;overflow:auto;padding-top:env(safe-area-inset-top)}#player.open{display:block}
-.pl{max-width:560px;margin:0 auto;padding:12px 16px 0;display:grid;gap:12px}.pnext{position:sticky;bottom:0;margin:0 -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);display:grid;gap:2px;z-index:3;box-shadow:0 -6px 14px rgba(0,0,0,.18)}.pl.slide{animation:slide .25s ease-out}@keyframes slide{from{transform:translateX(24px);opacity:0}}
+.pl{max-width:560px;margin:0 auto;padding:12px 16px 0;display:grid;gap:12px}.pl{padding-bottom:calc(var(--pbh) + 12px + env(safe-area-inset-bottom))}#player{--pbh:178px}
+.pnext{position:fixed;left:0;right:0;bottom:0;margin:0;padding:8px 16px calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);display:grid;gap:4px;z-index:3;box-shadow:0 -6px 14px rgba(0,0,0,.18)}.pnext>*{width:100%;max-width:560px;margin-inline:auto}
+.pschema{display:flex;gap:8px;margin-top:2px}.pseg{display:grid;gap:3px;min-width:0}.psl{font-size:.7rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pseg.here .psl{color:var(--accent);font-weight:700}.psd{display:flex;gap:3px}.psd i{flex:1;height:8px;min-width:6px;border-radius:4px;background:var(--line)}.psd i.done{background:var(--accent)}.psd i.cur{background:var(--accent);outline:2px solid var(--accent);outline-offset:2px}
+.pnav{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}.pnav .btn{min-height:48px}.pl.slide{animation:slide .25s ease-out}@keyframes slide{from{transform:translateX(24px);opacity:0}}
 .bar{height:6px;background:var(--card2);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent);transition:width .25s linear}
 .timer{font-size:4.4rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.timer.rest{color:var(--accent)}
 .presc{font-size:1.8rem}
@@ -710,7 +713,7 @@ div.setrow{cursor:default}
 .feelrow{display:grid;gap:4px;justify-items:center}.feelrow .chips{justify-content:center}
 .resttip{color:var(--muted);margin:2px 0}
 #player.redmode{background:#000}#player.redmode .pl{filter:grayscale(1) brightness(.85)}#player.redmode::after{content:'';position:fixed;inset:0;background:#ff1a00;mix-blend-mode:multiply;pointer-events:none;z-index:5}
-@media (orientation:landscape) and (max-height:520px){#player .timer{font-size:min(24vh,5rem)}#player .figbox{display:none}#player .pl .cues{max-height:38vh;overflow:auto}}
+@media (orientation:landscape) and (max-height:520px){#player .timer{font-size:min(24vh,5rem)}#player .figbox{display:none}}
 /* 8.30 — outils par sport */
 .comprow{display:grid;grid-template-columns:4.2em auto auto auto auto;gap:4px 8px;align-items:center}.comprow .stepper b{min-width:1.6em;text-align:center}
 @media (max-width:360px){.comprow{grid-template-columns:auto auto;}.comprow b:first-child{grid-column:1/-1}}
@@ -1007,8 +1010,8 @@ html[data-ecriture] .ecrit{font-family:"Mon écriture",system-ui,sans-serif;font
   html[data-une-main=gauche] :is(header.top>.wrap,header.top .topicons){flex-direction:row-reverse}
   html[data-une-main=gauche] nav.tabs{direction:rtl}html[data-une-main=gauche] nav.tabs>*{direction:ltr}
   /* Pendant la séance, si c'est demandé : « Terminer », « Passer » et les réglages passent en bas. */
-  html[data-main-encours] #player .pl:has(>.pnext)>.row.between:first-child{order:9;position:sticky;bottom:0;margin:0 -16px;padding:8px 16px calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);z-index:3}
-  html[data-main-encours] #player .pl:has(>.pnext)>.ptools{order:7}html[data-main-encours] #player .pl>.pnext{order:8;position:static;box-shadow:none}
+  html[data-main-encours] #player .pl:has(>.pnext)>.row.between:first-child{order:9;position:sticky;bottom:calc(var(--pbh) + env(safe-area-inset-bottom));margin:0 -16px;padding:8px 16px calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);z-index:3}
+  html[data-main-encours] #player .pl:has(>.pnext)>.ptools{order:7}
   html[data-une-main=gauche][data-main-encours] #player .pl>.row{flex-direction:row-reverse}
 }
 .repas-de{margin-top:8px}.repas-de ul{margin:.4em 0 .6em}
@@ -1073,3 +1076,4 @@ html[data-ecriture] .ecrit{font-family:"Mon écriture",system-ui,sans-serif;font
 @media(min-width:900px){.sujets{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}}
 .duo{display:flex;gap:8px}.duo .btn{flex:1 1 0;min-width:0;min-height:48px;padding-inline:6px}
 .sujet-pli>summary{min-height:52px}.sujet-pli>summary small{display:block;color:var(--muted);font-weight:400;font-size:.86rem}.sujet-pli>.stack{margin-top:10px}.sujet-pli>summary .row{flex:1;min-width:0}
+@media (orientation:landscape) and (max-height:520px){#player{--pbh:98px}.pnext>span,.pnext>b{display:none}}
