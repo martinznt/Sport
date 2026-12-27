@@ -44,7 +44,7 @@ try {
 
   await step('ancienne adresse : #/settings/bugs ouvre « Signalements et demandes » et descend aux signalements', async () => {
     await hash('#/settings/bugs'); await page.waitForSelector('#adm-bugs');
-    assert.match(await page.locator('main h1').innerText(), /Signalements et demandes/);
+    assert.match(await page.locator('main h1').textContent(), /Signalements et demandes/);
     assert.ok(await page.locator('#adm-members').count(), 'les demandes sont sur la même page');
     await page.waitForFunction(() => { const r = document.getElementById('adm-bugs').getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight / 2; }, null, { timeout: 5000 }).catch(async (e) => { console.log(await page.evaluate(() => ({ y: scrollY, top: document.getElementById('adm-bugs').getBoundingClientRect().top, h: document.body.scrollHeight, ih: innerHeight }))); throw e; });
     assert.match(await page.locator('#adm-bugs').innerText(), /Bouton qui ne répond pas/);

@@ -30,7 +30,7 @@ try {
     await goTo(page, '#/progress/summary', '#/profile/training');
     await goTo(page, '#/profile/activities', '#/profile/activities'); assert.ok((await rows(page)).some((x) => /Records et mesures/.test(x)), 'entrée dans Mes sports (27/12 : un sujet, tout dedans)');
     await page.click('main [data-act=profSub][data-id=perfs]'); await page.waitForFunction(() => location.hash === '#/profile/perfs'); await page.waitForTimeout(250);
-    assert.match(await page.locator('main h1').innerText(), /Records et mesures/);
+    assert.match(await page.locator('main h1').textContent(), /Records et mesures/);
     await goTo(page, '#/progress/records', '#/profile/perfs');
     assert.equal(await page.locator('nav.tabs [data-id=progress]').count(), 0, 'plus d’onglet Progrès');
   });
@@ -58,7 +58,7 @@ try {
     await goTo(page, '#/profile/home'); assert.equal(await page.locator('main .sujet[data-id=analyse]').count(), 1, 'une seule entrée dans Profil');
   });
   await step('C-11 : « Mes phases » est seulement dans Séances', async () => {
-    await goTo(page, '#/profile/phases', '#/library/phases'); assert.match(await page.locator('main h1').innerText(), /Mes phases/);
+    await goTo(page, '#/profile/phases', '#/library/phases'); assert.match(await page.locator('main h1').textContent(), /Mes phases/);
     await goTo(page, '#/library/moments', '#/library/phases');
     await goTo(page, '#/library/seances'); assert.equal(await page.locator('#main [data-act=libSub][data-id=phases]').count(), 1, 'entrée dans Séances › Mes séances'); assert.doesNotMatch(await text(page), /Profil › Mes phases/);
     await goTo(page, '#/profile/home'); assert.ok(!(await rows(page)).some((x) => /Mes phases/.test(x)), 'plus dans Profil');

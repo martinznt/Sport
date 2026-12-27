@@ -20,7 +20,7 @@ console.log('Thème Carnet de montagne');
 for (const [nom, b, acc, rouge] of [['clair', clair, clairAccent, clair], ['nuit', nuit, nuitAccent, nuitRouge]]) {
   await ok(`${nom} : texte, discret, accent et rouge lisibles (AA 4,5:1) sur le fond et sur les cartes`, () => {
     for (const fond of ['--bg', '--card', '--card2']) {
-      for (const [t, src] of [['--text', b], ['--muted', b], ['--accent', acc], ['--rouge', rouge]]) {
+      for (const [t, src] of [['--text', b], ['--muted', b], ['--accent', acc], ['--rouge', rouge], ...(nom === 'clair' ? [['--bad', b], ['--ok', b], ['--warn', b], ['--info', b]] : [])]) {
         const r = ratio(val(src, t), val(b, fond));
         assert.ok(r >= 4.5, `${nom} ${t} sur ${fond} : ${r.toFixed(2)}`);
       }

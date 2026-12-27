@@ -90,7 +90,7 @@ try {
   });
   await step('anciennes adresses : Préférences mène à « Mes préférences », Affichage et Mon corps s’ouvrent', async () => {
     await goTo('#/profile/prefs', '#main [data-act=saitTab][data-id=corrections]');
-    assert.match(await page.locator('#main').innerText(), /Mes préférences d’exercices/); assert.match(await page.locator('#main h1').innerText(), /Ce que l’app sait de moi/); // 27/12, maquette : ses préférences sont dans « Corrections »
+    assert.match(await page.locator('#main').innerText(), /Mes préférences d’exercices/); assert.match(await page.locator('#main h1').textContent(), /Ce que l’app sait de moi/); // 27/12, maquette : ses préférences sont dans « Corrections »
     await goTo('#/settings/display', '#main [data-act=dispBand][data-id=dColors]'); await goTo('#/profile/body', '#main [data-sujet=bPain]');
     for (const [id] of BODY.filter(([k]) => k !== 'photos')) { await goTo(`#/profile/${id}`, '#main .subhead'); assert.equal(await page.evaluate(() => location.hash), `#/profile/${id}`, 'l’ancienne adresse marche toujours'); }
   });

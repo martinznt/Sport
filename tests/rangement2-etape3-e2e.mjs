@@ -58,7 +58,7 @@ try {
   await step('H-14 : #/progress ouvre toujours Volume et progrès (S23), même après une sous-page', async () => {
     await goTo('#/progress/records', '#main .subhead');
     await page.evaluate(() => { location.hash = '#/progress'; }); await page.waitForSelector('#main [data-progress-group]');
-    assert.equal((await page.locator('#main h1').innerText()).trim(), '🏋️ Volume et progrès');
+    assert.equal((await page.locator('#main h1').textContent()).trim(), '🏋️ Volume et progrès');
   });
   let line;
   await step('Séances : « Je veux faire… » en six portes, puis « Mes outils »', async () => {

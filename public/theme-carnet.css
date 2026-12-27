@@ -12,6 +12,7 @@ html[data-carnet=on][data-mode=light]:not([data-palette=contraste]):not([data-co
   --bg: #efe8d8;  --card: #f8f3e6;  --card2: #e8dfc9;  --line: #c9bb9c;
   --text: #201910;  --muted: #5a4b37;
   --rouge: #b0392b;  --courbes: #8e5a28;
+  --bad: #9c3526;  --ok: #356b31;  --warn: #6d520f;  --info: #335e76;
   --shadow: 0 1px 0 #8e5a2833, 0 8px 18px #5a3a1a1a;
 }
 html[data-carnet=on][data-mode=light]:not([data-palette]):not([data-contrast=on]),
@@ -36,6 +37,8 @@ html[data-carnet=on] { --ticket-bord: 2px dashed var(--line); }
 /* ---- 4. Titres : étroits, majuscules, comme un panneau de sentier (si le mode facile est éteint) */
 html[data-carnet=on]:not([data-easy=on]) :is(h1, .hero h1) { letter-spacing: .01em; font-size: clamp(2.4rem, 11vw, 3.6rem); line-height: 1; }
 html[data-carnet=on]:not([data-easy=on]) h2 { letter-spacing: .02em; }
+
+html[data-carnet=on]:not([data-easy=on]) #main :is(h1, .jour-t) { text-transform: uppercase; } /* titres de page seulement : les questions et les titres écrits par la personne gardent leurs minuscules */
 
 /* ---- 5. Cartes : feuilles posées sur la carte, ombre nette, bord en pointillés pour les tickets */
 html[data-carnet=on]:not([data-palette=contraste]):not([data-contrast=on]) .card { box-shadow: var(--shadow); border-color: var(--line); }

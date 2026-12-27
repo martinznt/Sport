@@ -67,7 +67,7 @@ try {
     await open('studio'); await p.waitForSelector('[data-act=studioNew]');
     assert.ok(await p.locator('[data-act=studioNew]').isVisible());
     assert.equal(await p.locator('main details').count(), 0);
-    assert.match(await p.locator('main h1').innerText(), /Modifier le site/);
+    assert.match(await p.locator('main h1').textContent(), /Modifier le site/);
     await p.click('[data-act=studioNew]'); await p.waitForSelector('[data-submit=studioDraftGo]');
     await p.fill('#sheet input[name=title]', 'Aide lisible');
     await p.fill('#sheet input[name=q]', 'Comment publier ?');
