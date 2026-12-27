@@ -26,3 +26,12 @@ V = vérifié (test exécuté), R = rapporté (source lue), H = hypothèse.
 - Natation retirée de l'écran partout, rien supprimé, remise d'un toucher dans Profil › Mes sports : natation-masquee-e2e (V).
 - SP10 : les rôles libres avec mot de passe et le blocage d'une fonction pour un rôle existaient déjà depuis 8.67.0 (access-e2e). Ajouté : « Voir les écrans comme » une personne, sans lire ses données : voircomme-e2e (V).
 - SP4 : guide Turnstile écrit dans « Mes étapes et mes réponses » (aucune clé dans le code).
+
+## S13 à S22 : complétées en 8.80.0 (27/12/2026)
+Comparaison réponse par réponse : ce qui manquait encore a été ajouté. Tests : lot2.test, coach-server.test, meet-server.test, communs-mien.test, lot2-e2e, ma-facon-e2e.
+- S14 : pyramide par salle, mot sur une salle encore peu connue. « Mes salles » lit maintenant la salle choisie dans « Où ? » (avant, le nom restait vide).
+- S15 : tests bras et jambe en répétitions ; « une série de plus du côté faible », au choix (pratique de terrain).
+- S16 : contrainte de la semaine écrite sur les exercices de technique, au choix, et comptée sur les blocs notés.
+- S17 à S22 : affluence en grille et partage sans nom au choix, plans demandés le bon jour, notes du coach sur la séance, lien d'ami qu'on peut couper.
+- Courte séance de doigts : 12 × 15 s, 20 s de repos. Étude lue : Gilmore et al. 2024, PMC11576708. Le découpage exact est une pratique de terrain.
+- Pas essayé : vrai téléphone.

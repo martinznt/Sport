@@ -410,6 +410,10 @@ export const NEWS = [
     ['library','home','#main h1','🖨️ Imprimer ou dicter','Ouvre une séance à toi : tu peux l’imprimer pour l’emporter. Dans tes notes, un micro écrit ce que tu dis, si ton téléphone le permet.'],
     ['profile','climbing','#plus-escalade','🪢 Contrôle à deux','À activer si tu veux. Avant une voie en corde, un seul bouton : « J’ai vérifié ».'],
   ] },
+  { v:'8.80.0', pour: 'tous', date:'2026-12-27', title:'Les derniers détails de tes idées', why:'Tes idées sont complétées. Tout s’ouvre à la demande ; rien n’est coché d’avance.', steps:[
+    ['profile','climbing','#main h1','🧗 Un côté plus faible, une salle, un partenaire','Compare tes deux côtés avec un petit test. Compare tes salles. Si tu le veux, partage l’affluence de ta salle avec les autres, sans ton nom.'],
+    ['settings','display','#main h1','👆 « Tirer la page »','Un geste au choix, à activer si tu veux, dans « À ma façon ». « Mon avis » est un petit questionnaire, seulement si tu l’ouvres.'],
+  ] },
 ];
 
 // Ordre croissant des versions : « la plus récente » et « la dernière version » en dépendent.
