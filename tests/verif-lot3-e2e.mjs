@@ -87,7 +87,7 @@ try {
   await step('C-17, C-21 et « Suspendre ou ouvrir le site » : noms sans doublon dans l’Administration', async () => {
     await goTo(A.page, '#/settings/aAI'); const ai = await A.page.locator('main nav.adm-toc .chip').allInnerTexts();
     assert.ok(ai.some((x) => /Essais de l’assistant/.test(x)) && !ai.some((x) => /Laboratoire/.test(x)), ai.join(' | '));
-    await goTo(A.page, '#/settings/aTech'); const t = await A.page.locator('main nav.adm-toc .chip').allInnerTexts();
+    await goTo(A.page, '#/settings/aEdit'); const t = await A.page.locator('main nav.adm-toc .chip').allInnerTexts();
     assert.ok(t.some((x) => /Annonces de mise à jour/.test(x)) && !t.some((x) => /Notifications de mise à jour/.test(x)), t.join(' | '));
     await goTo(A.page, '#/settings/aPeople'); assert.ok((await A.page.locator('main nav.adm-toc .chip').allInnerTexts()).some((x) => /Suspendre ou ouvrir le site/.test(x)));
   });

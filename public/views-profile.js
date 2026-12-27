@@ -1056,16 +1056,16 @@ function vBilan() {
       <div class="tiny muted">Pour savoir : ${r.why}</div>
       ${r.test ? h`<details class="how mini"><summary>Comment faire le test ?</summary><p class="tiny">${r.test}</p></details>` : ''}</div>
     <button class="btn sm ${r.state === 'known' ? '' : 'pri'}" data-act="perfAdd" data-id="${r.metricId}">${r.state === 'known' ? 'Mettre à jour' : 'Saisir'}</button></div>`;
-  return h`<section class="card stack"><h3 style="margin:0">Ce que l’app sait de toi</h3><p class="small">${f.text}</p>${meter(a.coverage, '', 'Bilan physique : mesures connues')}
+  return h`<section class="card stack" data-choice-group="bilan-tests"><h3 style="margin:0">Mes repères</h3><p class="small">${f.text}</p>${meter(a.coverage, '', 'Bilan physique : mesures connues')}
       ${a.zones.length ? h`<p class="tiny muted">🛡️ ${a.zones.map((z) => ZONE_WORD[z]).join(', ')} à ménager : les tests qui les sollicitent fortement sont remplacés ou retirés.</p>` : ''}
       ${guided.length ? h`<button class="btn pri" data-act="bilanRun">▶ Faire les tests guidés (${guided.length})</button><p class="tiny muted">Un test à la fois : comment le faire, puis ta valeur. Tu peux passer ou répondre « je ne sais pas ».</p>` : ''}</section>
-    ${Object.entries(a.byEnvie).map(([e, rows]) => h`<details class="card fold" id="bilan-${e}"><summary><span>${ENVIES[e]?.emoji || '🎯'} ${ENVIES[e]?.label || e}</span><em>${rows.filter((r) => r.state === 'known').length}/${rows.length}</em></summary><p class="tiny muted">Pour connaître ${ENVIES[e]?.know || 'ton point de départ'}.</p>${rows.map(row)}</details>`)}
-    <details class="card fold stack" id="bilan-deduit"><summary><span>💡 Ce que l’app en déduit</span></summary>
+    ${Object.entries(a.byEnvie).map(([e, rows]) => h`<details class="card fold" data-choice-group="bilan-${e}" id="bilan-${e}"><summary><span>${ENVIES[e]?.emoji || '🎯'} ${ENVIES[e]?.label || e}</span><em>${rows.filter((r) => r.state === 'known').length}/${rows.length}</em></summary><p class="tiny muted">Pour connaître ${ENVIES[e]?.know || 'ton point de départ'}.</p>${rows.map(row)}</details>`)}
+    <details class="card fold stack" data-choice-group="bilan-deduit" id="bilan-deduit"><summary><span>💡 Ce que l’app en déduit</span></summary>
       ${f.lines.length ? h`<ul class="clean small">${f.lines.map((l) => h`<li class="${l.kind === 'strong' ? 'ok-t' : l.kind === 'weak' ? 'warn-t' : ''}">${l.text}</li>`)}</ul>` : h`<p class="small muted">Rien encore : aucune de ces mesures n’a de valeur connue. L’app reste prudente (niveau débutant) tant qu’elle ne sait pas.</p>`}
       <span class="kicker">Utilisé pour tes séances</span>
       <ul class="clean small">${used.map((u) => h`<li><b>${c.activities[u.id]?.label || u.id}</b> : exercices de niveau ${LEVEL_WORDS[u.level] || 'débutant'} <span class="muted">— ${u.how}</span></li>`)}</ul></details>
     <p class="tiny muted">Repères indicatifs, pas un diagnostic médical. En cas de douleur, arrête le test.</p>
-    ${sugg.length ? h`<section class="card"><h3>🎯 Objectifs précis possibles</h3><p class="tiny muted">Calculés depuis ta dernière valeur : rien n’est ajouté sans ton choix.</p>${sugg.map((g, i) => h`<div class="item"><div class="grow"><b class="small">${g.label}</b><div class="tiny muted">${g.why}</div></div><button class="btn sm" data-act="bilanGoal" data-i="${i}">＋ Ajouter</button></div>`)}</section>` : ''}`;
+    ${sugg.length ? h`<section class="card" data-choice-group="bilan-objectifs"><h3>🎯 Objectifs précis possibles</h3><p class="tiny muted">Calculés depuis ta dernière valeur : rien n’est ajouté sans ton choix.</p>${sugg.map((g, i) => h`<div class="item"><div class="grow"><b class="small">${g.label}</b><div class="tiny muted">${g.why}</div></div><button class="btn sm" data-act="bilanGoal" data-i="${i}">＋ Ajouter</button></div>`)}</section>` : ''}`;
 }
 ACT.bilanGoal = (el) => {
   const g = suggestedGoals(ctx())[Number(el.dataset.i)]; if (!g) return;
