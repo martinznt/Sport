@@ -29,7 +29,7 @@ try {
   });
   await step('faire une séance jusqu’au bout, retrouvée dans l’historique', async () => {
     await p.evaluate(async () => { const m = await import('/state.js'); m.addHistory({ id: 'h-hors', sessionName: 'Faite sans réseau', startedAt: Date.now() - 600000, endedAt: Date.now(), data: { exercises: [] } }); m.ACT.catPlay({ dataset: { id: (await import('/catalog.js')).CATALOG[0].id } }); }); await p.waitForSelector('#player', { state: 'visible' });
-    for (let i = 0; i < 40 && !(await p.locator('#player [data-act=pSave]:visible').count()); i++) { const d = p.locator('#dialog.open .btn.pri, #dialog.open .btn.danger').first(), b = p.locator('#player [data-act=pSkipWarm]:visible, #player [data-act=pSkip]:visible').first(); if (await d.count()) await d.click(); else if (await b.count()) await b.click({ timeout: 3000 }); await p.waitForTimeout(40); }
+    for (let i = 0; i < 40 && !(await p.locator('#player [data-act=pSave]:visible').count()); i++) { const d = p.locator('#dialog.open .btn.pri, #dialog.open .btn.danger').first(), b = p.locator('#player [data-act=pSkipWarm]:visible, #player [data-act=pSkip]:visible, #player [data-act=pNext]:visible').first(); if (await d.count()) await d.click(); else if (await b.count()) await b.click({ timeout: 3000 }); await p.waitForTimeout(40); }
     assert.ok(await p.locator('#player').isVisible()); await p.reload(); await p.waitForSelector('nav.tabs'); await p.evaluate(async () => { const { S } = await import('/state.js'); S.player = null; document.querySelector('#player')?.remove(); });
     await to('#/progress/history'); await p.waitForFunction(() => /Faite sans réseau/.test(document.querySelector('#main').innerText)); assert.match(await text(), /Faite sans réseau/);
   });

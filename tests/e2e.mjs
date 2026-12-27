@@ -920,7 +920,7 @@ await step('partage par lien et QR code : B ouvre le lien et garde sa propre cop
 });
 await step('séance à deux : code affiché, B rejoint, les chronos avancent ensemble', async () => {
   cur = A; await a.tab('library'); await a.sub('libSub', 'seances'); await A.locator('.card:has-text("Tirage maison") [data-act=play]').first().click(); await A.waitForSelector('#player.open');
-  await a.click('#player [data-act=duoOpen]'); await A.waitForSelector('#sheet .duocode'); const code = (await a.text('#sheet .duocode')).trim(); assert.match(code, /^[A-Z2-9]{6}$/);
+  await a.click('#player [data-act=pTools]'); await a.click('#sheet [data-act=duoOpen]'); await A.waitForSelector('#sheet .duocode'); const code = (await a.text('#sheet .duocode')).trim(); assert.match(code, /^[A-Z2-9]{6}$/);
   await A.keyboard.press('Escape');
   cur = B; await b.tab('library'); await b.sub('libSub', 'seances'); await b.click('[data-act=newChoose]'); await b.click('#sheet [data-act=groupMenu]'); await b.click('#sheet [data-act=groupJoinAsk]'); await B.fill('#sheet input[name=code]', code.toLowerCase()); await b.click('#sheet button.pri'); // le même champ rejoint aussi un ancien code « à deux »
   await B.waitForSelector('#player.open .duobar:has-text("Avec Alice")');
@@ -1377,13 +1377,13 @@ await step('séance : grand affichage (toucher l’écran valide), coach vocal a
   await g.tab('home'); await g.click('[data-home-block=create] [data-act=newChoose]'); await g.click('#sheet [data-act=cpNew]'); await G.waitForSelector('.steps'); if (await g.count('[data-act=cpRestart]')) await g.click('[data-act=cpRestart]');
   await g.click('[data-act=cpQuick]'); await G.waitForSelector('#cpresult [data-act=cpPlay]', { timeout: 8000 });
   await g.click('#cpresult [data-act=cpPlay]'); await G.waitForSelector('#player.open');
-  await g.click('#player [data-act=pVoice]'); await G.waitForSelector('#player [data-act=pVoice][aria-pressed=true]');
-  await g.click('#player [data-act=pBig]'); await G.waitForSelector('#player .pl.big');
+  await g.click('#player [data-act=pTools]'); await g.click('#sheet [data-act=pVoice]'); await G.waitForTimeout(250); assert.equal(await G.evaluate(async () => (await import('/state.js')).S.settings.voice), true, 'coach vocal activé depuis « ⋯ Plus »');
+  await g.click('#player [data-act=pTools]'); await g.click('#sheet [data-act=pBig]'); await G.waitForSelector('#player .pl.big');
   assert.equal(await G.locator('#player .figbox svg').count(), 1, 'figure animée');
   const before = await g.text('#player');
   await G.mouse.click(200, 560); await G.waitForTimeout(300);
   assert.notEqual(await g.text('#player'), before, 'le toucher a lancé l’action principale');
-  await g.click('#player [data-act=pBig]'); await g.click('#player [data-act=pVoice]');
+  await g.click('#player [data-act=pTools]'); await g.click('#sheet [data-act=pBig]'); await g.click('#player [data-act=pTools]'); await g.click('#sheet [data-act=pVoice]');
   await g.click('#player [data-act=pQuit]'); await g.confirm(); await G.waitForSelector('#player.open [data-act=pDiscard], #player:not(.open)', { state: 'attached' });
   if (await g.count('#player [data-act=pDiscard]')) { await g.click('#player [data-act=pDiscard]'); await g.confirm(); }
 });
