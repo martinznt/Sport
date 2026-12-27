@@ -37,7 +37,7 @@ try {
   await page.waitForTimeout(1500); await page.reload(); await page.waitForSelector('header.top'); await page.waitForFunction(() => document.documentElement.dataset.size === 'xl');
   const before = await mine();
   await step('Paramètres › « Entrer dans le site admin » : ton affichage reste le tien, mise en page de base, barre en haut', async () => {
-    await hash('#/settings/main'); await page.click('[data-site-admin] [data-act=siteEnter]'); await page.waitForSelector('#adminbar');
+    await hash('#/settings/main'); await page.click('#penentry [data-act=editHere]'); await page.waitForSelector('#eltbar'); await page.click('#adminbar [data-act=editMenu]'); await page.waitForSelector('#adminbar');
     const d = await root(); assert.equal(d.size, 'xl', 'ton affichage à toi reste'); assert.equal(d.tint, 'marron', 'ta teinte reste'); assert.equal(d.help, 'none', 'ton niveau d’aide reste');
     assert.notEqual(await page.evaluate(async () => (await import('/layout.js')).layout('home').find((e) => e.id === 'gen').as), 'off');
     const b = await page.locator('#adminbar .ab').first().boundingBox(); assert.ok(b.y < 60, `barre en haut (${b.y})`);

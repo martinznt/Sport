@@ -45,7 +45,7 @@ try {
     assert.equal((await member.post('/api/admin/site-adds', { op: 'ranger', route: ROUTE, dest: DEST, mode: 'tous', label: 'x y' })).status, 403);
   });
   await step('Plan du site : la fiche de la page propose « Ranger dans un autre menu »', async () => {
-    await page.evaluate(async () => { await (await import('/content.js')).loadGlobal(); }); await page.evaluate(() => { location.hash = '#/settings/main'; }); await page.click('[data-site-admin] [data-act=siteEnter]'); await page.waitForSelector('#adminbar');
+    await page.evaluate(async () => { await (await import('/content.js')).loadGlobal(); }); await page.evaluate(() => { location.hash = '#/home/dash'; }); await page.waitForSelector('#penentry [data-act=editHere]'); await page.click('#penentry [data-act=editHere]'); await page.waitForSelector('#eltbar'); await page.click('#adminbar [data-act=editMenu]'); await page.waitForSelector('#adminbar');
     await page.evaluate(() => { location.hash = '#/settings/plan'; }); await page.waitForSelector('[data-plan] [data-plan-list]', { timeout: 8000 });
     await page.evaluate(async () => { const { S } = await import('/state.js'); const { buildNodes } = await import('/site-plan.js'); const n = buildNodes(S.admin.plan.overlay).find((x) => x.route === '#/profile/goals'); S.admin.plan.sel = n.id; (await import('/state.js')).render(); });
     await page.waitForSelector('[data-plan-range]'); await fits(page, 'fiche avec le rangement'); assert.match(await page.locator('[data-plan-range]').innerText(), /menu d’origine/);

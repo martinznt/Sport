@@ -19,7 +19,7 @@ const login = async (page, user) => {
 try {
   const mk = async () => { const c = await browser.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block', hasTouch: true }), p = await c.newPage(); p.setDefaultTimeout(8000); p.errors = []; p.on('pageerror', (e) => p.errors.push(e.message)); return p; };
   const page = await mk(), mem = await mk(); await login(page, 'ChefCercle'); await login(mem, 'MembreCercle');
-  await page.evaluate(() => { location.hash = '#/settings/main'; }); await page.click('[data-site-admin] [data-act=siteEnter]'); await page.waitForSelector('#adminbar');
+  await page.evaluate(() => { location.hash = '#/home/dash'; }); await page.waitForSelector('#penentry [data-act=editHere]'); await page.click('#penentry [data-act=editHere]'); await page.waitForSelector('#eltbar'); await page.click('#adminbar [data-act=editMenu]'); await page.waitForSelector('#adminbar');
   await step('✏️ active tout de suite la modification, sans menu à choisir ; retoucher ✏️ en sort', async () => {
     await page.evaluate(() => { location.hash = '#/home/dash'; }); await page.waitForSelector('[data-block^="home."]');
     await page.click('#adminbar [data-act=editMenu]'); await page.waitForSelector('#eltbar');

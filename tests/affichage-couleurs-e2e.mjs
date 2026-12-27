@@ -53,7 +53,7 @@ try {
   });
   await step('dans le site admin : l’affichage du compte reste celui du compte (couleurs, thème), sans note', async () => {
     await go('#/settings/main'); const look = () => page.evaluate(() => { const c = getComputedStyle(document.documentElement); const d = document.documentElement.dataset; return JSON.stringify([c.getPropertyValue('--accent'), c.getPropertyValue('--bg'), d.theme, d.vibe, d.size, d.contrast]); });
-    const before = await look(); await page.click('[data-act=siteEnter]'); await page.waitForSelector('#adminbar'); await page.waitForTimeout(300);
+    const before = await look(); await page.click('#penentry [data-act=editHere]'); await page.waitForSelector('#eltbar'); await page.click('#adminbar [data-act=editMenu]'); await page.waitForSelector('#adminbar'); await page.waitForTimeout(300);
     assert.equal(await look(), before, 'rien ne change d’aspect en entrant dans le site admin');
     await go('#/settings/dColors'); await page.waitForSelector('[data-act=appearColor], [data-act=appear][data-k=vibe]'); assert.equal(await page.locator('[data-own-look]').count(), 0); assert.equal(await look(), before);
   });

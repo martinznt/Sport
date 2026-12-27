@@ -26,7 +26,7 @@ try {
   const shot = (p, n) => (process.env.SHOT ? p.screenshot({ path: `${process.env.SHOT}/${n}.png` }) : null), fits = async (p, n) => assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= 360), n);
   const fresh = async () => { await mem.evaluate(async () => { location.hash = '#/home/dash'; await (await import('/content.js')).loadGlobal(); (await import('/state.js')).render(); }); await mem.waitForSelector('[data-block^="home."]').catch(async (e) => { await mem.screenshot({ path: '/tmp/shots/sp/ko.png' }); throw e; }); };
   const menu = async () => { await page.click('#adminbar [data-act=editMenu]'); await page.click('#eltbar [data-act=editMore]'); await page.waitForSelector('[data-edit-menu]'); };
-  await page.evaluate(() => { location.hash = '#/settings/main'; }); await page.click('[data-site-admin] [data-act=siteEnter]'); await page.waitForSelector('#adminbar');
+  await page.evaluate(() => { location.hash = '#/home/dash'; }); await page.waitForSelector('#penentry [data-act=editHere]'); await page.click('#penentry [data-act=editHere]'); await page.waitForSelector('#eltbar'); await page.click('#adminbar [data-act=editMenu]'); await page.waitForSelector('#adminbar');
   await step('ajouter un bouton : un essai vu de l’administrateur seulement', async () => {
     await menu(); await shot(page, 'menu'); await page.click('[data-act=addNew]'); await page.waitForSelector('[data-add-form]');
     assert.equal(await page.locator('[name=level]:checked').inputValue(), 'admin'); assert.equal(await page.locator('[data-add-url]').isVisible(), false);
@@ -36,13 +36,13 @@ try {
     await page.waitForSelector('.site-add.essai:has-text("Nos défis de Noël")'); await fresh(); assert.equal(await mem.locator('.site-add').count(), 0);
   });
   await step('le toucher pour le changer : ouvert aux comptes, il mène à sa page, aussi hors connexion', async () => {
-    await menu(); await page.click('[data-act=eltOn]'); await page.waitForSelector('#eltbar'); await page.locator('.site-add').click(); await page.check('[name=level][value=comptes]'); await page.click('[data-add-form] .btn.pri');
+    await menu(); await page.click('[data-act=closeSheet] >> nth=-1'); await page.waitForFunction(() => !document.querySelector('#sheet.open')); await page.click('#adminbar [data-act=editMenu]'); await page.waitForSelector('#eltbar'); console.log('DBG', await page.evaluate(() => JSON.stringify({ h: location.hash, n: document.querySelectorAll('.site-add').length, a: !!document.querySelector('#adminbar'), b: document.getElementById('adminbar')?.outerHTML.slice(0, 200) }))); await page.locator('.site-add').click(); await page.check('[name=level][value=comptes]'); await page.click('[data-add-form] .btn.pri');
     await page.waitForSelector('.site-add:not(.essai)'); await fresh(); await mem.waitForSelector('.site-add'); await mem.locator('.site-add').scrollIntoViewIfNeeded(); await shot(mem, 'membre'); await fits(mem, 'membre');
     await other.setOffline(true); await mem.click('.site-add'); await mem.waitForFunction(() => location.hash === '#/library/exercises'); await mem.evaluate(() => { location.hash = '#/home/dash'; }); await mem.waitForSelector('.site-add'); await other.setOffline(false);
   });
   await step('choisir un bloc : réservé aux administrateurs, puis rendu à tous ; un indispensable le dit', async () => {
     assert.equal(await mem.locator('[data-block="home.create"]').count(), 1);
-    await menu(); await page.click('[data-act=eltOn]'); await page.locator('[data-block="home.create"]').locator('[data-act=newChoose]').click(); await page.click('#radial [data-id=plus]'); await page.waitForSelector('[data-elt-sheet]');
+    await menu(); await page.click('[data-act=closeSheet] >> nth=-1'); await page.waitForFunction(() => !document.querySelector('#sheet.open')); await page.click('#adminbar [data-act=editMenu]'); await page.locator('[data-block="home.create"]').locator('[data-act=newChoose]').click(); await page.click('#radial [data-id=plus]'); await page.waitForSelector('[data-elt-sheet]');
     await page.waitForSelector('[data-who-function="create"] [data-act=eltFn]'); await shot(page, 'choisi'); await fits(page, 'choisi');
     if (await page.locator('[data-act=eltBlock]').count()) await page.click('[data-act=eltBlock]');
     await page.check('[name=who][value=admin]'); await until(() => page.evaluate(async () => !!(await import('/views-adds.js')).adds().see['bloc:home.create'])); await fresh();
@@ -60,7 +60,7 @@ try {
     assert.deepEqual(a, ['_blank', 'noopener noreferrer', 'https://www.anses.fr/fr']);
   });
   await step('retirer le bouton', async () => {
-    await menu(); await page.click('[data-act=eltOn]'); await page.locator('.site-add').click(); await page.click('[data-act=addRemove]'); await page.click('#dialog.open .btn.pri, #dialog.open .btn.danger'); await page.waitForSelector('.site-add', { state: 'detached' });
+    await menu(); await page.click('[data-act=closeSheet] >> nth=-1'); await page.waitForFunction(() => !document.querySelector('#sheet.open')); await page.click('#adminbar [data-act=editMenu]'); await page.locator('.site-add').click(); await page.click('[data-act=addRemove]'); await page.click('#dialog.open .btn.pri, #dialog.open .btn.danger'); await page.waitForSelector('.site-add', { state: 'detached' });
   });
   assert.deepEqual(errors, []); console.log(`ajouts-e2e : ${count} étapes OK`);
 } finally { await browser.close(); await srv.close?.(); }

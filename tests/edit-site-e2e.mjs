@@ -23,7 +23,7 @@ try {
   await login(page, 'ChefEdit');
   const openMenu = async () => { await fab().click(); await page.waitForSelector('#eltbar'); await page.click('#eltbar [data-act=editMore]'); }; // hors séance, ✏️ active la modification : « ⋯ » ouvre le menu complet
   const fab = () => page.locator('#player.open .ptools [data-act=editMenu], body:not(:has(#player.open)) #adminbar [data-act=editMenu]'); // barre du haut, ou outils du haut pendant la séance
-  const enter = async () => { await page.evaluate(() => { location.hash = '#/settings/main'; }); await page.click('[data-act=siteEnter]'); await page.waitForSelector('#adminbar'); };
+  const enter = async () => { await page.evaluate(() => { location.hash = '#/home/dash'; }); await page.waitForSelector('#penentry [data-act=editHere]'); await page.click('#penentry [data-act=editHere]'); await page.waitForSelector('#eltbar'); await page.click('#adminbar [data-act=editMenu]'); await page.waitForSelector('#adminbar'); };
   await step('hors du site admin : aucun crayon ; « Entrer dans le site admin » l’affiche', async () => {
     await page.waitForTimeout(1000); assert.equal(await page.locator('#editfab, #adminbar').count(), 0); await enter();
   });
