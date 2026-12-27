@@ -23,7 +23,7 @@ html[data-carnet=on][data-mode=dark]:not([data-palette=contraste]):not([data-con
   --shadow: 0 1px 0 #000, 0 8px 18px #000a;
 }
 html[data-carnet=on][data-mode=dark]:not([data-tint=marron]):not([data-tint=ardoise]):not([data-palette=contraste]):not([data-contrast=on]) {
-  --bg: #0d0f0e;  --card: #151816;  --card2: #1e221f;  --line: #353b36;
+  --bg: #000000;  --card: #151816;  --card2: #1e221f;  --line: #353b36;
   --text: #f1ede2;  --muted: #bcb6a6;
 }
 html[data-carnet=on][data-mode=dark]:not([data-palette]):not([data-contrast=on]),
@@ -34,8 +34,8 @@ html[data-carnet=on][data-radius=soft] { --r: 10px; --r-sm: 7px; }
 html[data-carnet=on] { --ticket-bord: 2px dashed var(--line); }
 
 /* ---- 4. Titres : étroits, majuscules, comme un panneau de sentier (si le mode facile est éteint) */
-html[data-carnet=on]:not([data-easy=on]) :is(h1, .hero h1) { text-transform: uppercase; letter-spacing: .01em; font-size: clamp(2.4rem, 11vw, 3.6rem); line-height: 1; }
-html[data-carnet=on]:not([data-easy=on]) h2 { text-transform: uppercase; letter-spacing: .02em; }
+html[data-carnet=on]:not([data-easy=on]) :is(h1, .hero h1) { letter-spacing: .01em; font-size: clamp(2.4rem, 11vw, 3.6rem); line-height: 1; }
+html[data-carnet=on]:not([data-easy=on]) h2 { letter-spacing: .02em; }
 
 /* ---- 5. Cartes : feuilles posées sur la carte, ombre nette, bord en pointillés pour les tickets */
 html[data-carnet=on]:not([data-palette=contraste]):not([data-contrast=on]) .card { box-shadow: var(--shadow); border-color: var(--line); }
