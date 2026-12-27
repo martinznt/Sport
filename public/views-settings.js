@@ -143,7 +143,7 @@ function vMain() {
     <div id="setfindres" aria-live="polite"></div>
     <div class="setmain">${guestCard}${S.user?.isAdmin && !S.user.guest ? h`<div class="card acc-b stack" data-site-admin><h3>🛠️ Site admin</h3>
       <p class="small">${adminSite() ? 'Tu es dans le site admin : ✏️ en haut modifie la page où tu es. Ton affichage à toi (thème, couleurs, texte) reste le tien.' : 'Modifier le site : ✏️ en haut de chaque page, touche un élément, choisis ce que tu veux. Ton affichage à toi (thème, couleurs, texte) reste le tien.'}</p>
-      ${adminSite() ? h`<button class="btn" data-act="siteLeave">✕ Quitter le site admin</button>` : h`<button class="btn pri" data-act="siteEnter">✏️ Entrer dans le site admin</button>`}
+      ${adminSite() ? h`<button class="btn" data-act="siteLeave">✕ Quitter le site admin</button>` : ''}
       <button class="btn" data-act="setSub" data-id="plan">🗺️ Plan du site</button></div>` : ''}${rows(entries)}${isInstalled() ? '' : installCard({ force: true })}
     <p class="tiny muted">Séances entraînement · version ${APP_VERSION}. Les séances et analyses suivent des principes d’entraînement publiés (sources citées) ; elles ne remplacent pas un avis médical.</p></div>`;
 }
