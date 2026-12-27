@@ -33,7 +33,7 @@ const synced = async () => {
   await page.evaluate(async () => { await (await import('/state.js')).syncAll(); });
   await page.waitForFunction(async () => { const m = await import('/state.js'); return m.S.sync === 'ok' && !m.S.syncing && m.pendingCount() === 0; }, null, { timeout: 20000 });
 };
-const dataPage = async () => { await page.evaluate(() => { location.hash = '#/settings/data'; }); await page.waitForSelector('[data-act=export]'); };
+const dataPage = async () => { await page.evaluate(() => { location.hash = '#/settings/backup'; }); await page.waitForSelector('[data-act=export]'); };
 const exportFile = async () => {
   await dataPage();
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=export]')]);

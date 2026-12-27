@@ -5,15 +5,15 @@
 // 3) enfin les raccourcis du haut et la barre d'onglets du bas.
 // La visite reste sur la page (rien n'est modifié, aucune action n'est lancée).
 import { rubTitles } from './rubriques.js';
-import { h } from './ui.js';
-import { S, ACT } from './state.js';
+import { h, openSheet, closeSheet } from './ui.js';
+import { S, ACT, go } from './state.js';
 import { startTour, tourActive } from './tour.js';
 
 /** Présentation de chaque page : [titre, à quoi elle sert]. Clé « onglet/sous-page ». */
 export const PAGE_INTRO = {
   'home/dash': ['🏠 L’accueil', 'Ce que tu peux faire aujourd’hui : une séance proposée pour toi, ta semaine, tes prochaines séances et ce que ta dernière séance change pour la suivante.'],
   'home/cal': ['📅 Le planning', 'Ton calendrier : les séances faites (points de couleur), celles prévues et ton programme. Touche un jour pour planifier une séance avec son heure, ou dire qu’une séance n’a pas été faite.'],
-  'profile/training': ['🏋️ Mon entraînement', 'Ce que tes séances ont changé : régularité, volume, records, badges. Tout est comparé à toi-même, jamais aux autres.'],
+  'profile/training': ['🏋️ Volume et progrès', 'Ce que tes séances ont changé : régularité, volume, records, badges. Tout est comparé à toi-même, jamais aux autres.'],
   'home/jour': ['🕒 Ma journée', 'Tes séances du jour, à l’heure. Relie le site Recettes une fois : ce que tu cuisines apparaît aussi, et l’app prévient si deux choses se chevauchent.'],
   'profile/annee': ['🖼️ Mon année', 'Une affiche avec 12 moments de ton année. Choisis ceux que tu veux, puis imprime ou enregistre en PDF.'],
   'settings/dMien': ['✏️ À ma façon', 'Tes dessins, ton écriture, tes photos, les boutons près du pouce et ton accueil. Tout peut revenir comme avant.'],
@@ -25,13 +25,13 @@ export const PAGE_INTRO = {
   'library/exercises': ['🏋️ Les exercices', 'Tous les exercices de l’app : comment les faire, ce qu’ils travaillent, le matériel. Tu peux en créer et les classer.'],
   'library/common': ['🌍 La bibliothèque commune', 'Les séances que des membres ont choisi de partager, classées automatiquement.'],
   'profile/home': ['👤 Ton profil', 'Ce que l’app sait de toi : ton corps, tes sports, tes lieux et ton matériel, tes objectifs, tes mesures. Plus il est complet, plus tes séances sont justes.'],
-  'profile/body': ['🫀 Mon corps et mes préférences', 'Cinq rubriques : mes mesures, ma forme, ce que je veux changer, mes préférences, les douleurs à ménager. Âge, taille, forme du moment, silhouette visée, et ce que tu aimes ou évites. Ça règle l’intensité, les repos et les muscles prioritaires.'],
+  'profile/body': ['🫀 Mon corps', 'Cinq rubriques : mes mesures, ma forme, ce que je veux changer, mes préférences, les douleurs à ménager. Âge, taille, forme du moment, silhouette visée, et ce que tu aimes ou évites. Ça règle l’intensité, les repos et les muscles prioritaires.'],
   'profile/bilan': ['🩺 Mon bilan physique', 'Les tests et mesures utiles pour TES objectifs, comment faire chacun, et ce que l’app en déduit.'],
   'profile/goals': ['🎯 Mes objectifs', 'Ce que tu veux en ce moment, et tes objectifs précis (une cotation, une charge, une figure…) avec leur progression.'],
   'profile/perfs': ['🏆 Records et mesures', 'Tes records, tests et mensurations, avec leur évolution. Touche « ＋ » pour noter une nouvelle valeur.'],
   'profile/activities': ['🏅 Mes sports', 'Les sports que tu pratiques, et pour l’escalade tes cotations et tes styles.'],
   'profile/equipment': ['📍 Mes lieux', 'Tes salles, ta maison, tes falaises, avec le matériel de chacun : les séances n’utilisent que ce qui est disponible.'],
-  'profile/analyse': ['🔎 Mon analyse', 'Tes capacités (forces et points à travailler), les tendances, et pourquoi l’app te conseille ce qu’elle te conseille.'],
+  'profile/analyse': ['🔎 Ce que l’app sait de moi', 'Tes capacités (forces et points à travailler), les tendances, et pourquoi l’app te conseille ce qu’elle te conseille.'],
   'settings/main': ['Paramètres', 'Choisis une rubrique, ou cherche le réglage par son nom avec la loupe.'],
   'settings/display': ['🎨 Affichage', 'Tous les réglages de ce que tu vois. Ça suit ton compte sur tous tes appareils.'],
   'settings/notifs': ['🔔 Notifications', 'Rappels d’entraînement, nouvelles mises à jour, réponses : choisis ce que tu reçois et quand.'],
@@ -46,7 +46,7 @@ export const PAGE_INTRO = {
   'profile/climbing': ['🧗 Carnet d’escalade', 'Tes blocs et voies notés, tes projets, ta pyramide.'],
   'profile/public': ['🌍 Partage', 'Ce que tu choisis de montrer aux autres (rien par défaut), et le lien de partage.'],
   'settings/session': ['▶️ Pendant la séance', 'Coach vocal, bips, vibrations, repos par défaut et grand affichage.'],
-  'settings/data': ['💾 Données', 'Exporter ou importer tes données, et ce qui est gardé sur cet appareil.'],
+  'settings/data': ['💾 Mes données', 'Sauvegarder, importer, synchroniser, et reprendre ce que tu as supprimé.'],
   'settings/sync': ['🔄 Synchronisation', 'L’état de l’envoi de tes données vers ton compte, et ce qui attend d’être envoyé.'],
   'settings/updates': ['🆕 Toutes les mises à jour', 'Chaque version de l’app : ce qui a changé et pourquoi, avec une visite de chaque nouveauté.'],
   'settings/bug': ['🐞 Signaler un bug', 'Décris ce qui ne marche pas : le message arrive directement aux administrateurs.'],
@@ -101,7 +101,7 @@ export function pageSteps() {
   const steps = [[tab, sub, '', intro[0], `${intro[1]}${rubs.length ? ` Ses rubriques : ${rubs.join(', ')}.` : ''} On regarde chaque partie, une par une.`]];
   if (main) {
     const cand = [...main.querySelectorAll('.hero, .steps, .quick, .setmenu, section.card, div.card, details.card, .catcard')]
-      .filter((el) => visible(el) && !el.closest('.pagetour') && !el.closest('.tourbar') && !el.parentElement.closest('section.card, div.card, details.card, .setmenu, .quick'));
+      .filter((el) => visible(el) && !el.closest('.tourbar') && !el.parentElement.closest('section.card, div.card, details.card, .setmenu, .quick'));
     let k = 1;
     for (const el of cand) {
       if (steps.length >= MAX_STEPS - 2) break;
@@ -117,5 +117,7 @@ export function pageSteps() {
   return steps;
 }
 ACT.pageTour = () => { if (tourActive()) return; window.scrollTo(0, 0); setTimeout(() => startTour({ steps: pageSteps(), stay: true }), 60); };
-/** Bouton en haut de la page. */
-export const pageTourBar = () => h`<div class="row pagetour"><span class="grow"></span><button class="btn sm ghost" data-act="pageTour" aria-label="Visite guidée de cette page : ce qu’il y a et à quoi ça sert">Visite de cette page</button></div>`;
+/** 27/12 : une seule aide, toujours à la même place. Le « ? » du haut propose la visite de la page et l'aide. */
+ACT.helpTop = () => openSheet(h`<div class="stack"><h2 style="margin:0">Besoin d’aide ?</h2><button class="btn pri big" data-act="helpPage">Visite de cette page</button><button class="btn big" data-act="helpAll">Nouveautés et aide</button></div>`);
+ACT.helpPage = () => { closeSheet(); setTimeout(() => ACT.pageTour(), 80); };
+ACT.helpAll = () => { closeSheet(); go('settings', 'news'); };

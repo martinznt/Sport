@@ -16,7 +16,7 @@ const OLD_NAMES = /Nouvelle séance|Créer ma séance|Faire la séance du jour|M
 
 /** §5 : les choix visibles d'une zone (boutons, liens, champs) : ceux qui ont une taille à l'écran. */
 const visibleChoices = (page, sel) => page.locator(sel).evaluateAll((roots) => roots.map((r) => [...r.querySelectorAll('button, a[href], input:not([type=hidden]), select, textarea, summary, [role=button]')]
-  .filter((x) => { const b = x.getBoundingClientRect(), st = getComputedStyle(x); return b.width > 0 && b.height > 0 && st.visibility !== 'hidden'; }).length));
+  .filter((x) => { const b = x.getBoundingClientRect(), st = getComputedStyle(x); return b.width > 0 && b.height > 0 && st.visibility !== 'hidden' && !x.closest('[data-date-grid]'); }).length)); // les 7 jours de « Ma semaine » sont un calendrier, pas une liste de choix
 
 try {
   const ctx = await browser.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block' }), page = await ctx.newPage(), errors = [];

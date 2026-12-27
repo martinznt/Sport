@@ -1,4 +1,4 @@
-// views-impact.js — Paramètres › Données › Énergie et eau. 24/12, comme dans le Livre de recettes : ce que le site a fait depuis
+// views-impact.js — Paramètres › Mes données › Énergie et eau. 24/12, comme dans le Livre de recettes : ce que le site a fait depuis
 // 12 mois, traduit en énergie et en eau avec une fourchette et ses sources. Des totaux du site : aucun compte n'est suivi.
 import { h, skeleton } from './ui.js';
 import { S, ACT, api, render } from './state.js';

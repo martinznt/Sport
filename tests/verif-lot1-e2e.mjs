@@ -45,8 +45,8 @@ try {
       putItem('perf', 'bw-a', { metricId: 'body_weight', value: 70, unit: 'kg', date: Date.now() - 864e5 * 10, source: 'measured' });
       putItem('perf', 'bw-b', { metricId: 'body_weight', value: 71.5, unit: 'kg', date: Date.now() - 864e5, source: 'measured' });
       putItem('perf', 'sq-a', { metricId: 'squat_1rm', value: 107.5, unit: 'kg', date: Date.now() - 864e5, source: 'measured' }); });
-    for (const [r, want] of [['#/profile/bMeasures', /157,6 lb/], ['#/profile/perfs', /237 lb/], ['#/settings/data', /157,6 lb/]]) {
-      await hash(page, r); const t = await page.locator('main').innerText();
+    for (const [r, want] of [['#/profile/bMeasures', /157,6 lb/], ['#/profile/perfs', /237 lb/], ['#/profile/analyse', /157,6 lb/]]) {
+      await hash(page, r); if (r === '#/profile/analyse') await page.click('#about-me > summary'); const t = await page.locator('main').innerText();
       assert.doesNotMatch(t.replace(/\([^()]*kg\)/g, ''), /\d\s?kg\b/, `${r} : les kg seulement entre parenthèses, après les lb (deux unités partout, 24/12)`); assert.match(t, want, `${r} : la valeur en lb`);
     }
     await page.evaluate(async () => (await import('/state.js')).ACT.weighIn());

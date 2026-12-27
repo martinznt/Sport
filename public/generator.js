@@ -179,7 +179,7 @@ export function planSession(opts = {}, ctx) {
   for (const c of opts.strengthCaps || []) add(c, 1, 'point fort que tu as choisi');
   for (const c of opts.weakCaps || []) add(c, 1.2, 'point faible que tu as choisi');
   for (const [c, w] of Object.entries(muscleCaps(opts.muscles || []))) add(c, w * 0.8, 'muscles que tu as choisis');
-  // Silhouette visée (Profil › Mon corps et mes préférences) : ses muscles passent en priorité, sans écraser tes choix du jour.
+  // Silhouette visée (Profil › Mon corps) : ses muscles passent en priorité, sans écraser tes choix du jour.
   if (!(opts.muscles || []).length && bodyAdj.groups?.length) { const rel = relevantCaps(ctx, activityId); for (const [c, w] of Object.entries(muscleCaps(bodyAdj.groups))) if (rel[c] != null) add(c, w * 0.5, 'ta silhouette visée'); }
   if (custom) { /* déjà ciblé par la personne */ }
   else if (goal) for (const { id, w } of goalCaps(goal, ctx)) { const st = byCap[id] || capacityState(id, ctx); add(id, w * (st.level == null ? 1 : 1.25 - st.level / 4), `requise pour « ${goalLabel(goal)} » (poids ${w})${st.level != null ? ` · ${STATUS_WORD[st.status]}` : ' · niveau non renseigné'}`); }
@@ -208,7 +208,7 @@ export function planSession(opts = {}, ctx) {
 
   // 8.30 : sans choix explicite des zones, les douleurs notées récemment (3/10 ou plus, 7 jours) sont ménagées d'office.
   const painZones = opts.avoidZones === undefined ? activePains(ctx.pains || [], ctx.now).map((p) => p.zone).filter((z) => AVOID_IDS.has(z)) : [];
-  if (painZones.length) { opts = { ...opts, avoidZones: painZones }; bodyAdj.reasons.push(`🩹 Douleur notée récemment (${painZones.map((z) => ZONE_LABEL[z]).join(', ')}) : les exercices qui chargent cette zone sont écartés. Touche « C’est passé » dans Profil › Mon corps et mes préférences quand ça va mieux.`); }
+  if (painZones.length) { opts = { ...opts, avoidZones: painZones }; bodyAdj.reasons.push(`🩹 Douleur notée récemment (${painZones.map((z) => ZONE_LABEL[z]).join(', ')}) : les exercices qui chargent cette zone sont écartés. Touche « C’est passé » dans Profil › Mon corps quand ça va mieux.`); }
   // 8.30 : poussée et tirage très déséquilibrés sur 4 semaines → un peu plus du côté le moins travaillé (raison affichée).
   const bal = isClimbing(activityId) || parts.length || custom || opts.capId || light ? null : muscleBalance(ctx);
   if (bal?.unbalanced) { const rel = relevantCaps(ctx, activityId), side = bal.ratio > 2 ? ['poussee_horizontale', 'poussee_verticale'] : ['tirage_horizontal', 'tirage_vertical']; let added = false; for (const c of side) if (rel[c] != null) { add(c, 0.35, 'équilibre poussée / tirage'); added = true; } if (added) bodyAdj.reasons.push(`⚖️ ${bal.text}`); }
@@ -321,11 +321,11 @@ function fitTime(items, target) {
     } else break;
   }
 }
-function buildBlock(ids, block, budgetMin, targets) {
+function buildBlock(ids, block, budgetMin, targets, tweak) {
   const out = [];
   for (const id of ids) {
     const lib = byId(id); if (!lib) continue;
-    const e = toEx(lib, block);
+    const e = toEx(lib, block); tweak?.(e);
     out.push(e);
     if (out.reduce((t, x) => t + exMinutes(x), 0) >= budgetMin) break;
   }
@@ -376,8 +376,11 @@ function generateParts(plan, ctx, eq) {
     const own = pool(act), gym = climbing ? pool('conditioning') : own;
     const T = PART_TYPES[p.type], label = partLabel(p.type) + (act !== plan.activityId ? ` · ${ACTIVITIES[act]?.emoji || ctx.activities[act]?.emoji || ''} ${ACTIVITIES[act]?.label || ctx.activities[act]?.label || act}` : ''), tag = (list) => list.map((e) => { used.add(e.libId); return normalizeEx({ ...e, part: label, block: T.block }); });
     if (p.type === 'warmup') {
-      const ids = [...(WARM[act] || (climbing ? ['wu-pulse', 'wu-mob-upper', 'wu-wrists', 'wu-scap-floor', 'wu-climb', 'wu-hang'] : WARM.custom))].filter(has);
-      out.push(...tag(fillBlock(buildBlock(fresh(ids), 'warmup', p.minutes, {}), p.minutes))); return;
+      // Escalade : la montée progressive sur le mur fait partie de l'échauffement même si le lieu n'a pas déclaré son mur (on grimpe, donc il y en a un).
+      const ids = [...(WARM[act] || (climbing ? ['wu-pulse', 'wu-mob-upper', 'wu-climb', 'wu-wrists', 'wu-scap-floor', 'wu-hang'] : WARM.custom))].filter((id) => has(id) || (climbing && id === 'wu-climb'));
+      // Escalade : la montée en température dure ~2 min 30 pour laisser la place à la montée progressive sur le mur (un échauffement de 5 min ne tenait que la montée en température).
+      const shorten = climbing && !WARM[act] ? (e) => { if (e.libId === 'wu-pulse' && e.mode === 'time') e.secMin = e.secMax = Math.min(e.secMax, 150); } : null;
+      out.push(...tag(fillBlock(buildBlock(fresh(ids), 'warmup', p.minutes, {}, shorten), p.minutes))); return;
     }
     if (p.type === 'stretch' || p.type === 'cool') {
       const dyn = p.type === 'stretch' && stretchBeforeEffort(plan.parts, i);

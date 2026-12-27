@@ -10,7 +10,7 @@ import { canUpdateNow } from './update-gate.js';
 import { returnBar, hintsBar } from './nav.js';
 import './picker.js';
 import { linkPaths } from './pathlinks.js';
-import { restoreUserDetails, onSheetRender, h, raw, icon, $, toast, openSheet, closeSheet, sheetOpen, ask, tag, skeleton, fmtDay } from './ui.js';
+import { restoreUserDetails, openAround, onSheetRender, h, raw, icon, $, toast, openSheet, closeSheet, sheetOpen, ask, tag, skeleton, fmtDay } from './ui.js';
 import { isLocal } from './appareil.js';
 import { device, adminSite, S, ACT, SUBMIT, CHG, INPUT, APP_VERSION, api, ls, saveSeance, loadLocal, persistNow, writePending, syncAll, setRenderer, setOnExpired, setOnMaintenance, setSyncListener, render, go, parseHash, pendingCount, ctx, clearLocal, moveLocal, GUEST, putItem, safeDecode } from './state.js';
 import { installCard, maybeTour, openSetup, mainConfig } from './views-setup.js';
@@ -18,7 +18,7 @@ import { normalizeSession, uid } from './shared.js';
 import { maybeMove, maybeClaim } from './move.js';
 import { pendingNews, latestNews, markNewsToured, initNews, missedGroups, latestGroup } from './news.js';
 import { startTour } from './tour.js';
-import { pageTourBar } from './pagetour.js';
+import './pagetour.js';
 import './timer.js';
 import './views-coach.js';
 import { checkBadges } from './views-motiv.js';
@@ -71,7 +71,7 @@ function syncBadge() {
   const n = pendingCount();
   if (S.user?.guest) return h`<button class="syncbadge guest" data-act="goAccount" aria-label="Mode invité : créer un compte">👀 Invité</button>`;
   const label = { ok: 'Synchronisé', sync: 'Synchronisation…', pending: `${n} modification(s) en attente`, offline: `Hors ligne${n ? ` · ${n} en attente` : ''}`, error: 'Erreur de synchronisation', auth: 'Reconnexion nécessaire', idle: '' }[S.sync] || '';
-  if (S.sync === 'ok' || S.sync === 'idle') return ''; // 11/12 : en-tête allégé ; l'état reste dans Paramètres › Données › Synchronisation
+  if (S.sync === 'ok' || S.sync === 'idle') return ''; // 11/12 : en-tête allégé ; l'état reste dans Paramètres › Mes données › Synchronisation
   return h`<button class="syncbadge ${S.sync}" data-act="goSync" aria-label="${label}" title="${label}"><span class="dot"></span><span class="sw">${SYNC_WORD[S.sync]?.(n) || ''}</span></button>`;
 }
 onSheetRender(linkPaths);
@@ -116,9 +116,9 @@ function doRender() {
       <details class="how mini"><summary>Détail technique</summary><p class="tiny">${S.tab}/${S.sub[S.tab] || ''} — ${where || 'aucun'}</p></details>
       <div class="row wrapf">${S.tab !== 'home' ? h`<button class="btn" data-act="tab" data-id="home">Retour à l’accueil</button>` : ''}<button class="btn" data-act="tab" data-id="settings">Paramètres</button></div></div>`;
   }
-  app.innerHTML = h`<header class="top"><div class="wrap row between">${adminBar()}<button class="ti help-top" data-act="setSub" data-id="news" aria-label="Nouveautés et aide" title="Nouveautés et aide">?</button><span class="brand"><img src="/icon-192.png" alt="" width="26" height="26"><span class="bt"> Séances <em>entraînement</em></span></span><span class="grow"></span>${topIcons(S.tab)}${syncBadge()}<nav class="acctnav" aria-label="Compte et paramètres"><button class="ti acct-top ${S.tab === 'settings' ? 'on' : ''}" data-act="tab" data-id="settings" aria-label="Paramètres" title="Paramètres et mon compte"><span class="acct-name" aria-hidden="true">${S.user?.guest ? 'Invité' : S.user?.username || ''}</span><span aria-hidden="true">⚙</span></button></nav></div></header>
-    <main class="wrap" id="main">${demoBar()}<div id="site-banner">${bannerBar()}</div>${layoutEditing() ? '' : h`${returnBar()}${advancedUI() ? hintsBar() : ''}${S.tab === 'home' && S.sub.home === 'setup' ? '' : pageTourBar()}`}${layoutPreviewBar()}${body}</main>
-    <nav class="tabs" aria-label="Navigation principale">${tabsShown().map(([id, ic, label, custom]) => h`<button data-act="tab" data-id="${id}" class="${S.tab === id ? 'on' : ''}" aria-current="${S.tab === id ? 'page' : 'false'}"><span class="ico">${custom ? h`<span aria-hidden="true">${ic}</span>` : icon(id, ic)}</span><span class="lbl">${label}</span></button>`)}</nav>`.s;
+  app.innerHTML = h`<header class="top"><div class="wrap row between">${adminBar()}<button class="ti help-top" data-act="helpTop" aria-label="Aide : visite de cette page, nouveautés" title="Aide">?</button><span class="brand"><img src="/icon-192.png" alt="" width="26" height="26"><span class="bt"> Séances <em>entraînement</em></span></span><span class="grow"></span>${topIcons(S.tab)}${syncBadge()}<nav class="acctnav" aria-label="Compte et paramètres"><button class="ti acct-top ${S.tab === 'settings' ? 'on' : ''}" data-act="tab" data-id="settings" aria-label="Paramètres" title="Paramètres et mon compte"><span class="acct-name" aria-hidden="true">${S.user?.guest ? 'Invité' : S.user?.username || ''}</span><span aria-hidden="true">⚙</span></button></nav></div></header>
+    <main class="wrap" id="main">${demoBar()}<div id="site-banner">${bannerBar()}</div>${layoutEditing() ? '' : h`${returnBar()}${advancedUI() ? hintsBar() : ''}`}${layoutPreviewBar()}${body}</main>
+    <nav class="tabs" aria-label="Navigation principale">${tabsShown().map(([id, ic, label, custom]) => h`<button data-act="tab" data-id="${id}" class="${ongletDe() === id ? 'on' : ''}" aria-current="${ongletDe() === id ? 'page' : 'false'}"><span class="ico">${custom ? h`<span aria-hidden="true">${ic}</span>` : icon(id, ic)}</span><span class="lbl">${label}</span></button>`)}</nav>`.s;
   poserBlocs();
   paintAdds($('#main'));
   linkPaths($('#main'));
@@ -143,6 +143,8 @@ function syncAppearance() {
   if (it && !it.del && it.u > localT) { window.__sea.save({ ...local, ...Object.fromEntries(Object.entries(it.d).filter(([, v]) => v)), _t: it.u, _owner: S.user.id }); return; }
   if (!it && mine && local._t && (S.lastSync || S.user.guest)) putItem('config', 'appearance', APPEAR_KEYS.reduce((o, k) => ({ ...o, [k]: String(local[k] ?? '') }), {}));
 }
+/** Onglet allumé en bas : le Planning s'ouvre depuis Séances (27/12). */
+function ongletDe() { return S.tab === 'home' && S.sub.home === 'cal' ? 'library' : S.tab; }
 setRenderer(() => { syncAppearance(); syncSiteView(); setLang(S.settings?.lang); syncContent(); doRender(); syncAppIcon(); renderUpdateBar(); checkBadges(); });
 setSyncListener(() => { const b = $('.syncbadge'); if (b) b.outerHTML = syncBadge().s; });
 ACT.tab = (el) => { const id = el.dataset.id; closeSheet(); window.scrollTo(0, 0); const base = { home: 'dash', progress: 'summary', library: 'home', profile: 'home', settings: 'main' }[id]; go(id, base); }; // un onglet s'ouvre toujours sur sa page d'accueil (sa liste de rubriques)
@@ -153,8 +155,7 @@ ACT.goSpot = (el) => {
   const [t, sub] = String(el.dataset.to || '').split('/'), spot = el.dataset.spot; if (!t) return; closeSheet(); go(t, sub);
   if (!spot) return; const t0 = Date.now();
   const find = () => { const x = document.querySelector('#main ' + spot); if (!x) { if (Date.now() - t0 < 1500) requestAnimationFrame(find); return; }
-    for (let d = x.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
-    if (x.tagName === 'DETAILS') x.open = true;
+    openAround(x);
     x.scrollIntoView({ block: 'start', behavior: 'smooth' }); x.classList.add('spotlight'); setTimeout(() => x.classList.remove('spotlight'), 2200); };
   requestAnimationFrame(find);
 };

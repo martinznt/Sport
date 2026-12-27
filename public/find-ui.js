@@ -1,6 +1,6 @@
 // find-ui.js — la loupe 🔍 : on écrit ce qu'on cherche, les résultats arrivent pendant la frappe
 // (fonctions, paramètres, mes séances, séances prêtes, exercices). Un toucher y mène et montre l'élément.
-import { h, openSheet, closeSheet, $ } from './ui.js';
+import { h, openSheet, closeSheet, $, openAround } from './ui.js';
 import { S, ACT, INPUT, go } from './state.js';
 import { FEATURE_INDEX, SETTINGS_INDEX, findIn, norm } from './finder.js';
 import { CATALOG } from './catalog.js';
@@ -57,7 +57,7 @@ function spotlight(sel, tries = 0) {
   setTimeout(() => {
     const el = document.querySelector(`#main ${sel}`);
     if (!el) { if (tries < 15) spotlight(sel, tries + 1); return; }
-    for (let det = el.closest('details'); det; det = det.parentElement?.closest('details')) det.open = true;
+    openAround(el);
     const target = el.closest('label, .card, .vibes, .palette, .chips') && !el.matches('.card, .vibes, .palette') ? el.closest('label') || el : el;
     target.scrollIntoView({ block: 'center', behavior: 'smooth' });
     target.classList.remove('found'); void target.offsetWidth; target.classList.add('found');

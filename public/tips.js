@@ -16,7 +16,8 @@ export const TIPS = {
   'cp-time': 'Le temps total, échauffement et retour au calme compris. La séance proposée tient dans ce temps.',
   'cp-forme': 'Fatigué ou épuisé : la séance est plus courte et moins intense. En forme : un peu plus de volume.',
   'lib-ready': 'Des séances déjà construites, expliquées et classées par niveau : à lancer tout de suite, sans rien régler.',
-  'lib-mine': 'Les séances que tu as créées ou enregistrées : touche ▶ pour lancer, ou ouvre-en une pour la modifier ou la planifier.',
+  'lib-mine': 'Mes séances : celles que tu as créées ou gardées. Séances toutes prêtes : tout le carnet, avec la recherche et les séances partagées. Le reste : planning, exercices, chrono et calculs.',
+  week: 'Tes séances de lundi à dimanche : ce qui est fait, ce qui est prévu. Touche un jour pour planifier ou noter.',
   'plan-week': 'Tes jours disponibles, les vacances ou une blessure, et une semaine proposée automatiquement d’après tout ça.',
   parcours: 'Des petits défis et bilans pour garder la motivation : saison de 4 semaines, lettre à toi-même, rapport du mois.',
 };

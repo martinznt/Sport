@@ -32,14 +32,13 @@ try {
     }
     await page.setViewportSize({ width: 360, height: 800 });
   });
-  await step('retour et aide : deux vrais boutons sur la même ligne, le titre juste dessous', async () => {
-    await go('settings/dColors'); const back = await box('.subhead .btn'), tour = await box('.pagetour .btn'), h1 = await box('main h1');
-    for (const b of [back, tour]) assert.ok(b.h >= 44, JSON.stringify(b));
-    assert.ok(Math.abs(back.y - tour.y) <= 2, `même ligne : ${back.y} / ${tour.y}`); assert.ok(back.r <= tour.x, 'pas de chevauchement'); assert.ok(h1.y >= back.b && h1.y - back.b < 30, `titre ${h1.y}, retour ${back.b}`);
+  await step('retour et aide : deux vrais boutons, l’aide en haut, le titre juste sous le retour', async () => {
+    await go('settings/dColors'); const back = await box('.subhead .btn'), tour = await box('header .help-top'), h1 = await box('main h1');
+    assert.ok(back.h >= 44 && tour.h >= 40, JSON.stringify([back, tour])); assert.ok(tour.b <= back.y, 'pas de chevauchement'); assert.ok(h1.y >= back.b && h1.y - back.b < 30, `titre ${h1.y}, retour ${back.b}`);
   });
   await step('séance ouverte : retour et aide en haut, « Lancer » sur toute la largeur, puis les deux autres côte à côte', async () => {
     await go('library/seance/fin-1'); const T = '.seance-top ', back = await box(T + '.btn'), play = await box(T + '[data-act=play]'), others = await page.evaluate(() => [...document.querySelectorAll('.seance-top .btn:not(:first-child):not([data-act=play])')].map((e) => { const b = e.getBoundingClientRect(); return { y: b.y + scrollY, w: b.width, h: b.height }; }));
-    const tour = await box('.pagetour .btn'), top = await box('.seance-top'); assert.ok(Math.abs(back.y - tour.y) <= 2, `${back.y} / ${tour.y}`);
+    const tour = await box('header .help-top'), top = await box('.seance-top'); assert.ok(tour.b <= back.y, `${back.y} / ${tour.b}`);
     assert.ok(play.w >= top.w - 1 && play.h >= 54 && play.y >= back.b, JSON.stringify(play)); assert.equal(others.length, 2);
     assert.ok(others[0].y === others[1].y && others[0].y > play.y && Math.abs(others[0].w - others[1].w) < 2, JSON.stringify(others));
   });
@@ -64,10 +63,11 @@ try {
     await page.locator('[data-display-band] .band-chip').last().scrollIntoViewIfNeeded(); await page.locator('[data-display-band] .band-chip').last().click(); await page.waitForTimeout(150);
     const a = await pos(); assert.ok(a.x > 50 && a.vu, JSON.stringify(a)); await page.evaluate(async () => (await import('/state.js')).render()); const b = await pos(); assert.ok(Math.abs(b.x - a.x) < 2 && b.vu, JSON.stringify([a, b]));
   });
-  await step('onglet actif bien visible, raccourcis de l’accueil en tuiles', async () => {
+  await step('onglet actif bien visible, la semaine sur une ligne', async () => {
     await go('home/dash'); const on = await page.evaluate(() => { const g = (s) => getComputedStyle(document.querySelector(s)).backgroundColor; return [g('nav.tabs button.on'), g('nav.tabs button:not(.on)')]; }); assert.notEqual(on[0], on[1]); assert.ok(!/, 0(\.\d+)?\)$/.test(on[0]), on[0]);
-    const y = await page.evaluate(() => [...document.querySelectorAll('[data-home-block=shortcuts] .grid2 .btn')].map((e) => Math.round(e.getBoundingClientRect().y))); assert.equal(y.length, 5); assert.equal(y[0], y[1]); assert.equal(y[2], y[3]);
-    const dernier = await page.evaluate(() => { const g = document.querySelector('[data-home-block=shortcuts] .grid2'), b = g.lastElementChild; return Math.round(g.getBoundingClientRect().width - b.getBoundingClientRect().width); }); assert.ok(dernier <= 2, `cinquième tuile (« Ma journée ») sur toute la ligne : ${dernier}`);
+    // 27/12 : les raccourcis en double sont partis ; il reste la semaine (7 jours sur une ligne) et deux boutons côte à côte.
+    const y = await page.evaluate(() => [...document.querySelectorAll('[data-home-block=shortcuts] .semaine button')].map((e) => Math.round(e.getBoundingClientRect().y))); assert.equal(y.length, 7); assert.equal(new Set(y).size, 1);
+    const duo = await page.evaluate(() => [...document.querySelectorAll('[data-home-block=shortcuts] .duo .btn')].map((e) => Math.round(e.getBoundingClientRect().y))); assert.equal(duo.length, 2); assert.equal(duo[0], duo[1]);
   });
   await step('boutons d’au moins 44 px, rien qui dépasse : 360 px, puis 320 px, puis texte très grand', async () => {
     for (const [w, size] of [[360, 'm'], [320, 'm'], [320, 'xl']]) {
@@ -75,8 +75,8 @@ try {
       for (const r of ROUTES) {
         await go(r); const bad = await page.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth,
           small: [...document.querySelectorAll('main :is(.btn,.chip,summary)')].filter((e) => { const h = e.getBoundingClientRect().height; return h && h < 43.5; }).map((e) => e.className + ' ' + e.textContent.trim().slice(0, 30)),
-          hid: [...document.querySelectorAll('main :is(.pagetour .btn)')].flatMap((t) => { const a = t.getBoundingClientRect(); return [...document.querySelectorAll('main :is(.subhead .btn,.seance-top .btn)')].filter((e) => { const b = e.getBoundingClientRect(); return b.width && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1; }).map((e) => e.textContent.trim()); }),
-          title: (() => { const h = document.querySelector('main .pagetour + h1'), t = document.querySelector('main .pagetour .btn'); if (!h || !t) return 0; const R = document.createRange(); R.selectNodeContents(h); const a = t.getBoundingClientRect(); return [...R.getClientRects()].filter((b) => b.width && b.right > a.left + 1 && b.top < a.bottom - 1 && b.bottom > a.top + 1).length; })() }));
+          hid: [...document.querySelectorAll('header .help-top')].flatMap((t) => { const a = t.getBoundingClientRect(); return [...document.querySelectorAll('main :is(.subhead .btn,.seance-top .btn)')].filter((e) => { const b = e.getBoundingClientRect(); return b.width && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1; }).map((e) => e.textContent.trim()); }),
+          title: (() => { const h = document.querySelector('main h1'), t = document.querySelector('header .help-top'); if (!h || !t) return 0; const R = document.createRange(); R.selectNodeContents(h); const a = t.getBoundingClientRect(); return [...R.getClientRects()].filter((b) => b.width && b.right > a.left + 1 && b.top < a.bottom - 1 && b.bottom > a.top + 1).length; })() }));
         if (bad.over > 0 || bad.small.length || bad.hid.length || bad.title) wrong.push(`${r} ${w}/${size} ${JSON.stringify(bad)}`);
       }
     }
@@ -88,9 +88,9 @@ try {
     for (const w of [340, 360]) {
       await page.setViewportSize({ width: w, height: 800 });
       for (const r of ['settings/help', 'settings/updates', 'settings/bug', 'settings/dColors', 'library/seance/fin-1', 'home/dash', 'progress/stats']) {
-        await go(r); const bad = await page.evaluate(() => { const t = document.querySelector('main .pagetour .btn'); if (!t) return ''; const a = t.getBoundingClientRect(), hit = (b) => b.width && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
-          const R = document.createRange(), h = document.querySelector('main .pagetour + h1'); if (h) R.selectNodeContents(h);
-          return [[...document.querySelectorAll('main :is(.subhead .btn,.seance-top .btn)')].some((e) => hit(e.getBoundingClientRect())) && 'retour', h && [...R.getClientRects()].some(hit) && 'titre', t.scrollWidth > t.clientWidth + 1 && 'texte coupé', a.height < 43.5 && 'petit', document.documentElement.scrollWidth > innerWidth && 'dépasse'].filter(Boolean).join(); });
+        await go(r); const bad = await page.evaluate(() => { const t = document.querySelector('header .help-top'); if (!t) return ''; const a = t.getBoundingClientRect(), hit = (b) => b.width && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+          const R = document.createRange(), h = document.querySelector('main h1'); if (h) R.selectNodeContents(h);
+          return [[...document.querySelectorAll('main :is(.subhead .btn,.seance-top .btn)')].some((e) => hit(e.getBoundingClientRect())) && 'retour', h && [...R.getClientRects()].some(hit) && 'titre', t.scrollWidth > t.clientWidth + 1 && 'texte coupé', a.height < 39.5 && 'petit', document.documentElement.scrollWidth > innerWidth && 'dépasse'].filter(Boolean).join(); });
         if (bad) touche.push(`${r} ${w} : ${bad}`);
       }
     }
@@ -129,9 +129,9 @@ try {
     const mesure = () => page.evaluate(() => [...document.querySelectorAll('.ptools .btn')].map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.y), r.height]; })), aligne = (b) => { assert.equal(b.length, 4); assert.ok(b.every(([y, h]) => y === b[0][0] && h >= 44), JSON.stringify(b)); };
     aligne(await mesure()); const css = await page.addStyleTag({ content: LARGE }); aligne(await mesure()); await css.evaluate((e) => e.remove()); // police large : un texte sur deux lignes ne décale pas son bouton
   });
-  await step('fiche d’une séance : « Visite de cette page » se touche vraiment, rien ne la recouvre', async () => {
-    await page.reload(); await page.waitForSelector('nav.tabs'); await go('library/seance/fin-1'); await page.waitForSelector('.pagetour .btn');
-    const dessus = await page.evaluate(() => { scrollTo(0, 0); const b = document.querySelector('.pagetour .btn'), r = b.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return b.contains(t) ? '' : t?.className || 'autre'; });
+  await step('fiche d’une séance : l’aide « ? » se touche vraiment, rien ne la recouvre', async () => {
+    await page.reload(); await page.waitForSelector('nav.tabs'); await go('library/seance/fin-1'); await page.waitForSelector('header .help-top');
+    const dessus = await page.evaluate(() => { scrollTo(0, 0); const b = document.querySelector('header .help-top'), r = b.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return b.contains(t) ? '' : t?.className || 'autre'; });
     assert.equal(dessus, '', 'recouverte par : ' + dessus);
   });
   await step('aucune erreur dans la page', async () => assert.deepEqual(errors, []));

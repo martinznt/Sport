@@ -74,7 +74,7 @@ export function qtyIn(v, unit, st) {
 }
 
 /**
- * 8.50.0 (constat N-02, recontrôle V8) : Profil › Mon corps et mes préférences. Le poids et la taille sont ENREGISTRÉS en kg et en cm ;
+ * 8.50.0 (constat N-02, recontrôle V8) : Profil › Mon corps. Le poids et la taille sont ENREGISTRÉS en kg et en cm ;
  * avec « Livres et miles », on les saisit et on les lit en lb et en pouces, et l'autre unité est rappelée dessous.
  */
 export const CM_PER_IN = 2.54;

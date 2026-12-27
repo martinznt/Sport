@@ -31,11 +31,12 @@ try {
   await p.click('[data-act=setSub][data-id=admin]');
   await p.getByRole('region', { name: 'Rubriques de l’administration', exact: true }).waitFor();
   await step('12/12 : 6 réglages, chacun UNE page avec sommaire ; chaque outil dans un seul réglage, rien à dérouler', async () => {
-    const hubs = await p.locator('main section[aria-label="Rubriques de l’administration"] .setrow').evaluateAll((rows) => rows.map((x) => `${x.dataset.act}/${x.dataset.id || ''}`));
-    assert.deepEqual(hubs, /* lot 6 (S-2) : ordre du Livre de recettes */ ['setSub/content', 'setSub/aPeople', 'setSub/aAI', 'setSub/aEdit', 'setSub/aTech', 'setSub/aInbox']);
+    const hubs = await p.locator('main section[aria-label="Rubriques de l’administration"] .porte').evaluateAll((rows) => rows.map((x) => `${x.dataset.act}/${x.dataset.id || ''}`));
+    assert.deepEqual(hubs, /* 27/12 (maquette de Martin) : cinq portes ; les signalements sont dans l'état, en haut */ ['setSub/content', 'setSub/aPeople', 'setSub/aAI', 'setSub/aEdit', 'setSub/aTech']);
+    assert.deepEqual(await p.locator('main [data-choice-group=etat] .setrow').evaluateAll((r) => r.map((x) => x.dataset.id)), ['release', 'aInbox', 'members'], 'l’état d’un coup d’œil');
     assert.equal(await p.locator('main details').count(), 0, 'aucune rubrique repliée');
     const all = [];
-    const TITLES = { aPeople: 'Personnes et accès', aInbox: 'Signalements et demandes', aEdit: 'Modifier le site', aAI: 'IA du site', aTech: 'Données et sauvegardes' };
+    const TITLES = { aPeople: 'Personnes et accès', aInbox: 'Signalements et demandes', aEdit: 'Modifier le site', aAI: 'IA du site', aTech: 'Santé et journal' };
     for (const hub of ['aPeople', 'aInbox', 'aEdit', 'aAI', 'aTech']) {
       await p.click(`main [data-act=setSub][data-id=${hub}]`); await p.waitForFunction((t) => document.querySelector('main h1')?.textContent.includes(t), TITLES[hub]);
       await p.waitForSelector('main nav.adm-toc');
@@ -46,8 +47,8 @@ try {
       await p.click('main .subhead [data-act=setSub][data-id=admin]'); await p.waitForSelector('main section[aria-label="Rubriques de l’administration"]'); await p.waitForTimeout(100);
     }
     assert.equal(new Set(all).size, all.length, 'chaque outil présent dans un seul réglage : ' + all.join(', '));
-    for (const d of ['setSub/release', 'setSub/users', 'setSub/acces', 'setSub/maintMode', 'adminNewbie/', 'adminStatsOpen/', 'setSub/members', 'setSub/bugs', 'adminIdeasOpen/', 'libSub/common', 'editStart/', 'tabsEdit/', 'hintNew/', 'announceNew/', 'setSub/icons', 'setSub/plan', 'setSub/propositions', 'setSub/studio', 'setSub/changes', 'setSub/assistant', 'setSub/lab', 'setSub/health', 'adminGlobalExport/', 'setSub/audit', 'setSub/push', 'setSub/maint', 'setSub/code', 'section/roles', 'section/defaults', 'section/siteicon']) assert.ok(all.includes(d), d);
-    assert.equal(all.length, 30); // 27/12 : « Modifier les textes » et « Modifier une page en la touchant » réunis en « Modifier une page »
+    for (const d of ['setSub/release', 'setSub/users', 'setSub/acces', 'setSub/maintMode', 'adminNewbie/', 'adminStatsOpen/', 'setSub/members', 'setSub/bugs', 'adminIdeasOpen/', 'libSub/common', 'editStart/', 'tabsEdit/', 'hintNew/', 'announceNew/', 'setSub/icons', 'setSub/plan', 'setSub/changes', 'setSub/studio', 'setSub/assistant', 'setSub/lab', 'setSub/health', 'adminGlobalExport/', 'setSub/audit', 'setSub/push', 'setSub/maint', 'setSub/code', 'section/roles', 'section/defaults', 'section/siteicon']) assert.ok(all.includes(d), d);
+    assert.equal(all.length, 29); // 27/12 : « Modifier les textes » et « Modifier une page en la touchant » réunis en « Modifier une page »
     // ancien total 31 : // 24/12 : + « Propositions » ; + « Qui a accès à quoi » ; 8.51.0 : + « 🚀 Mises en ligne » ; 8.56.0 : + « 🗺️ Plan du site » (Modifier le site)
   });
   await step('administration lisible sur petit écran et bureau, outils accessibles à la demande', async () => {

@@ -55,7 +55,7 @@ try {
     }
   });
   await step('Plan : ✏️ d’une ligne entre dans la vraie page ; « ← Plan » en haut à gauche revient sur la même carte', async () => {
-    await hash('#/settings/main'); await page.click('[data-site-admin] [data-act=setSub][data-id=plan]'); await page.waitForSelector('[data-plan-list]');
+    await hash('#/settings/admin'); await page.click('main [data-act=setSub][data-id=aEdit]'); await page.click('main [data-act=setSub][data-id=plan]'); await page.waitForSelector('[data-plan-list]');
     assert.equal(await page.locator('#adminbar [data-act=siteLeave]').count(), 1);
     if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/2-plan.png` });
     await page.locator('.plan-rub:not([open])').filter({ hasText: 'R-04' }).first().locator('> summary').click();
@@ -69,14 +69,14 @@ try {
   await step('mise en page depuis ✏️ : enregistrée pour tout le monde, celle de l’administrateur ne change pas', async () => {
     await hash('#/home/dash'); await page.click('#adminbar [data-act=editMenu]'); await page.click('#eltbar [data-act=editMore]'); await page.waitForSelector('[data-edit-menu]');
     if (process.env.SHOT) { await page.waitForTimeout(400); await page.screenshot({ path: `${process.env.SHOT}/4-menu.png` }); }
-    await page.click('[data-act=editLayoutHere]'); await page.waitForSelector('[data-act=laySave]');
+    await page.click('[data-act=closeSheet] >> nth=-1'); await page.waitForFunction(() => !document.querySelector('#sheet.open')); await page.click('#adminbar [data-act=editMenu]'); await page.locator('[data-block^="home."]').first().click({ force: true, position: { x: 8, y: 8 } }); await page.waitForSelector('#radial [data-id=miseenpage]'); await page.click('#radial [data-id=miseenpage]'); await page.waitForSelector('[data-act=laySave]');
     await page.evaluate(async () => { const { S, render } = await import('/state.js'); S.lay.list.find((e) => e.id === 'timer').as = 'off'; render(); });
     await page.click('[data-act=laySave]'); await page.click('[data-dlg="1"]');
     let g; for (let i = 0; i < 40; i++) { g = (await member.get('/api/global')).data; if (/"layout"/.test(JSON.stringify(g))) break; await page.waitForTimeout(250); }
     assert.match(JSON.stringify(g), /"off":\{"home":\[[^\]]*"timer"/, 'un membre reçoit le changement');
   });
   await step('changer de page pendant l’enregistrement : on reste sur la nouvelle page', async () => {
-    await page.waitForFunction(() => !document.querySelector('[data-act=laySave]')); await page.click('#adminbar [data-act=editMenu]'); await page.click('#eltbar [data-act=editMore]'); await page.click('[data-act=editLayoutHere]'); await page.waitForSelector('[data-act=laySave]');
+    await page.waitForFunction(() => !document.querySelector('[data-act=laySave]')); await page.click('#adminbar [data-act=editMenu]'); await page.locator('[data-block^="home."]').first().click({ force: true, position: { x: 8, y: 8 } }); await page.click('#radial [data-id=miseenpage]'); await page.waitForSelector('[data-act=laySave]');
     // La page change à l'instant précis où la réponse du serveur arrive.
     await page.evaluate(() => { const f = window.fetch; let put = false; window.fetch = async (u, o) => { const r = await f(u, o); if (o?.method === 'PUT' && /admin.global/.test(u)) put = true; else if (put && /api.global/.test(u)) { put = false; window.fetch = f; for (const k of ['json', 'text']) { const g = r[k].bind(r); r[k] = async () => { const v = await g(); location.hash = '#/profile/training'; window.__moved = true; return v; }; } } return r; }; });
     await page.click('[data-act=laySave]'); await page.click('[data-dlg="1"]'); await page.waitForFunction(() => window.__moved); await page.waitForTimeout(500);
@@ -88,15 +88,13 @@ try {
     const e = await page.locator('#player .ptools [data-act=editMenu]').boundingBox(), fixed = await page.evaluate(() => getComputedStyle(document.querySelector('#player .ptools [data-act=editMenu]')).position);
     assert.ok(e.y < 130, `✏️ en haut de la séance (${e.y})`); assert.equal(fixed, 'static', 'il ne flotte pas sur la séance');
     if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/5a-seance.png` });
-    await page.click('#player .ptools [data-act=editMenu]'); await page.click('#eltbar [data-act=editMore]');
-    await page.click('[data-act=textModeHere]'); await page.waitForSelector('#textbar');
-    assert.ok(await page.evaluate(() => document.querySelector('#player .pl').getBoundingClientRect().top >= document.getElementById('textbar').getBoundingClientRect().bottom - 1), 'le bandeau ne cache pas la séance');
-    const btn = page.locator('#player button.btn:visible').filter({ hasText: /\p{L}{4}/u }).first(), was = (await btn.innerText()).trim();
+    await page.click('#player .ptools [data-act=editMenu]'); await page.waitForSelector('#eltbar'); // 27/12 : les textes se changent par le cercle (outil « texte »), plus par un menu
+    const btn = page.locator('#player .pl h1:visible, #player .pl h2:visible, #player .pl h3:visible, #player .pl p:visible').filter({ hasText: /\p{L}{4}/u }).first(), was = (await btn.innerText()).trim();
     if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/5-seance.png` });
-    await btn.click(); await page.waitForSelector('form[data-submit=textSave]'); await page.fill('form[data-submit=textSave] textarea', 'Texte réécrit ici'); await page.click('form[data-submit=textSave] .btn.pri');
+    await btn.click({ force: true }); await page.waitForSelector('#radial [data-id=texte]'); await page.click('#radial [data-id=texte]'); await page.waitForSelector('form[data-submit=textSave]'); await page.fill('form[data-submit=textSave] textarea', 'Texte réécrit ici'); await page.click('form[data-submit=textSave] .btn.pri');
     await page.waitForFunction(() => /Texte réécrit ici/.test(document.getElementById('player').innerText));
     assert.equal(await page.locator('#player.open').count(), 1, `séance toujours ouverte (« ${was} »)`);
-    await page.click('[data-act=textModeOff]'); assert.ok(await page.evaluate(async () => !!(await import('/state.js')).S.player));
+    await page.click('#player .ptools [data-act=editMenu]'); assert.ok(await page.evaluate(async () => !!(await import('/state.js')).S.player));
     await page.evaluate(async () => { const { S } = await import('/state.js'); document.getElementById('player').classList.remove('open'); S.player = null; document.body.classList.remove('noscroll'); });
   });
   await step('« Quitter » : l’administrateur retrouve exactement ses réglages', async () => {

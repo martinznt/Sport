@@ -115,15 +115,12 @@ ACT.sitePlanBack = async () => {
 /* ───────── Menu ───────── */
 function menu() {
   const key = currentPageKey(), n = commentsFor(key).length, inPlayer = key === 'player';
-  const canLay = !inPlayer && !!FEATURES[S.tab] && key !== 'seance';
   return h`<div class="stack" data-edit-menu><h2 style="margin:0">✏️ Modifier le site</h2>
     <p class="small muted">Page : <b>${pageLabel(key)}</b>. Ici, rien ne change tant que tu n’as pas enregistré.</p>
     <form data-submit="editQuick" class="row" data-edit-quick><input class="input grow" name="note" maxlength="${COMMENT_LIMITS.note}" placeholder="Une idée sur cette page…" aria-label="Une idée sur cette page" required><button class="btn pri">💡 Noter</button></form>
     ${inPlayer ? h`<button class="btn" data-act="addItem" data-id="texte">➕ Ajouter un texte (en notes)</button><button class="btn" data-act="addItem" data-id="schema">➕ Ajouter un schéma (en notes)</button>` : key === 'seance' ? '' : h`<button class="btn" data-act="addNew">➕ Ajouter un bouton sur cette page</button><button class="btn" data-act="addItem" data-id="reglage">➕ Ajouter un réglage</button><button class="btn" data-act="addItem" data-id="texte">➕ Ajouter un texte</button><button class="btn" data-act="addItem" data-id="schema">➕ Ajouter un schéma</button>`}
     <button class="btn" data-act="editCommentNew">💬 Ajouter un commentaire détaillé</button>
     <button class="btn" data-act="editCommentsOpen">📋 Mes commentaires${n ? ` sur cette page (${n})` : ''}</button>
-    <button class="btn" data-act="textModeHere">✏️ Modifier les textes de cette page</button>
-    ${canLay ? h`<button class="btn" data-act="editLayoutHere">🧩 Modifier la mise en page de cette page</button>` : ''}
     ${inPlayer ? '' : h`<button class="btn" data-act="tabsEdit">🧭 Modifier la barre du bas</button>
     <button class="btn" data-act="setSub" data-id="aEdit">🧰 Tous les outils (séances, exercices, annonces, icônes…)</button>
     <button class="btn" data-act="editPlanOpen">🗺️ Voir cette page dans le Plan du site</button>`}

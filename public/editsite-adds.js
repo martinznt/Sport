@@ -167,6 +167,7 @@ const RADIAL = [
   ['carte', '📦', 'Supprimer toute la carte (tu pourras la remettre)', (p) => !!cardOf(p) && !isGone(cardOf(p).key)],
   ['remettre', '↩️', 'Remettre', (p) => (!!cardOf(p) && isGone(cardOf(p).key)) || (!!rubOf(p) && isGone(rubOf(p).key)) || (!rubOf(p) && !!p.key && isGone(p.key))],
   ['ajouter', '➕', 'Ajouter à côté', (p) => !!p.key],
+  ['miseenpage', '🧩', 'Organiser toute la page : blocs, ordre, tailles, couleurs (pour tout le monde)', () => !!FEATURES[S.tab] && !document.getElementById('player')?.classList.contains('open')],
   ['texte', '✏️', 'Changer le texte touché', () => true],
   ['idee', '💡', 'Une idée sur cet élément', () => true],
   ['plus', '⋯', 'Tout le reste', () => true],
@@ -211,6 +212,8 @@ function placeRadial() {
 }
 let tick = 0;
 const later = () => { if (!follow || tick) return; tick = requestAnimationFrame(() => { tick = 0; placeRadial(); }); };
+// Changer de page ferme le cercle : sinon il reste par-dessus la page suivante et empêche de toucher ses boutons.
+addEventListener('hashchange', () => { if (follow) closeRadial(); });
 addEventListener('scroll', later, { passive: true, capture: true }); addEventListener('resize', later);
 function showRadial(p, x, y) {
   closeRadial();
@@ -237,6 +240,7 @@ ACT.radial = async (el) => {
     if (r === 'bord') toast(k === 'forme' ? 'Ce bloc n’a qu’une seule forme.' : k === 'monter' ? 'Il est déjà tout en haut.' : 'Il est déjà tout en bas.', 3000);
     if (r === 'ok') { render(); setTimeout(() => { const n = document.querySelector(`[data-block="${(p.block || p.key).replace(/^bloc:/, '')}"]`); if (n) p.el = n; keep(); }, 120); } else keep(); return;
   }
+  if (k === 'miseenpage') { closeRadial(); ACT.eltOff(); ACT.layEdit(); return; }
   if (k === 'organisation') {
     A().keepFn = keep; const cur = formeOf(formeHub());
     openSheet(h`<div class="stack"><h2 style="margin:0">Forme de cette page</h2><p class="small muted">Pour tout le monde. Rien n’est effacé : tu peux changer encore.</p>${FORMES.map(([id, t]) => h`<button class="btn${id === cur ? ' pri' : ''}" data-act="formePick" data-id="${id}">${t}${id === cur ? ' ✓' : ''}</button>`)}<button class="btn ghost" data-act="closeSheet">Fermer</button></div>`); return;

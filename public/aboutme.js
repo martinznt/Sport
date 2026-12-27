@@ -1,4 +1,4 @@
-// aboutme.js — S10 : « Ce que le site sait de moi » (Paramètres › Données). Tout ce que le compte a enregistré,
+// aboutme.js — S10 : « Ce que le site sait de moi » (Paramètres › Mes données). Tout ce que le compte a enregistré,
 // résumé en clair, avec où le modifier. Rien n'est calculé en cachette : on compte et on cite. Sans DOM, testé.
 import { fmtQty } from './units.js';
 const n = (k, one, many = one + 's') => `${k} ${k > 1 ? many : one}`;

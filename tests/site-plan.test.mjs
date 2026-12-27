@@ -11,7 +11,7 @@ import { REMPLACE, BASE_PLAN, PLAN_ETATS, sanitizeOverlay, emptyOverlay, buildNo
 await ok('le plan de base : identifiants uniques, adresses du site, rubriques attendues', () => {
   const nodes = buildNodes(null);
   assert.equal(new Set(nodes.map((n) => n.id)).size, nodes.length, 'identifiants uniques');
-  assert.deepEqual(BASE_PLAN.rubriques.map((r) => r.titre), ['Accueil', 'Séances', 'Mon entraînement (dans Profil et progrès)', 'Profil et progrès', 'Paramètres', 'Administration']);
+  assert.deepEqual(BASE_PLAN.rubriques.map((r) => r.titre), ['Accueil', 'Séances', 'Volume et progrès (dans Profil et progrès)', 'Profil et progrès', 'Paramètres', 'Administration']);
   for (const p of BASE_PLAN.rubriques.flatMap((r) => r.pages)) { if (p.route) assert.match(p.route, /^#\/(home|library|progress|profile|settings)\/\w+$/, p.id); else assert.ok(['seance', 'player'].includes(p.key), `${p.id} sans adresse : fiche d’une séance ou séance en cours seulement`); }
   assert.ok(nodes.every((n) => n.etat === 'actuel'), 'tout est « Site actuel » au départ');
   assert.equal(PLAN_ETATS.length, 5);

@@ -89,7 +89,7 @@ const pctRetest = () => retestDue(pctSeries(tests(), []), Date.now(), 6) === 'ou
 ACT.lotPct = () => {
   const ser = pctSeries(tests(), []), last = ser[ser.length - 1];
   sheet('📈 Mes doigts en % de mon poids', h`${last ? h`<div class="stack"><div style="font-size:2rem"><b>${last.pct} %</b></div><p class="small">de ton poids, avec ${kg(last.weight)} ce jour-là.</p>${ser.length > 1 ? h`<details><summary class="small">La courbe</summary>${curve(ser.map((x) => x.pct + ' %'))}</details>` : ''}</div>`
-    : h`<p class="small">${bodyKg() ? 'Ajoute une force maximale de tes doigts pour voir le pourcentage.' : 'Il faut ton poids (dans Profil › Mon corps et mes préférences), puis une force maximale ci-dessous.'}</p>`}
+    : h`<p class="small">${bodyKg() ? 'Ajoute une force maximale de tes doigts pour voir le pourcentage.' : 'Il faut ton poids (dans Profil › Mon corps), puis une force maximale ci-dessous.'}</p>`}
     ${pctRetest() ? h`<p class="note small">Ça fait plus de 6 semaines : tu peux refaire le test.</p>` : ''}
     <details><summary class="small">Ajouter ma force</summary>${entryForm()}</details>
     <button class="btn sm" data-act="lotWeight">Mettre mon poids à jour</button>

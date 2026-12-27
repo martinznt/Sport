@@ -46,7 +46,7 @@ try {
   });
   const pickBlock = async (detail) => {
     await page.evaluate(async (d) => { location.hash = '#/home/dash'; const { S, render } = await import('/state.js'); S.homeDetails = d; render(); }, !!detail); await page.waitForSelector('[data-block^="home."]');
-    const id = await page.evaluate(async (d) => { const { FEATURES } = await import('/layout.js'); return [...document.querySelectorAll('[data-block^="home."]')].map((b) => b.dataset.block.split('.')[1]).find((x) => d ? FEATURES.home[x]?.k.length > 1 : x === 'shortcuts' && document.querySelector(`[data-block="home.${x}"] [data-act]`)); }, !!detail);
+    const id = await page.evaluate(async (d) => { const { FEATURES, foldable } = await import('/layout.js'); return [...document.querySelectorAll('[data-block^="home."]')].map((b) => b.dataset.block.split('.')[1]).find((x) => d ? foldable(FEATURES.home[x]) : x === 'shortcuts' && document.querySelector(`[data-block="home.${x}"] [data-act]`)); }, !!detail);
     if (!id) console.log(JSON.stringify(await page.evaluate(async () => { const { FEATURES } = await import('/layout.js'); return [...document.querySelectorAll('[data-block^="home."]')].map((b) => b.dataset.block + ':' + (FEATURES.home[b.dataset.block.split('.')[1]]?.k.length) + ':' + b.querySelectorAll('[data-act]').length); }))); assert.ok(id, 'un bloc de l’accueil avec un bouton'); if (!(await page.locator('#eltbar').count())) await page.click('#adminbar [data-act=editMenu]');
     const t = detail ? page.locator(`[data-block="home.${id}"]`).first() : page.locator(`[data-block="home.${id}"] [data-act]:visible`).first(); await t.scrollIntoViewIfNeeded(); await t.click(); await page.waitForSelector('#radial', { timeout: 4000 }).catch(async () => { console.log(JSON.stringify(await page.evaluate(async () => ({ elt: (await import('/state.js')).S.eltMode, bar: !!document.getElementById('eltbar'), sheet: document.getElementById('sheet')?.className, hash: location.hash })))); throw new Error('pas de cercle'); }); return id;
   };
@@ -93,6 +93,9 @@ try {
     const o0 = await order(); await page.click(info.idx === o0.length - 1 ? '#radial [data-id=monter]' : '#radial [data-id=descendre]');
     await page.waitForFunction(async (x) => ((await import('/global.js')).globalLayout().pages?.zones || []).length > 0, info.id); await page.waitForFunction(([x, o]) => JSON.stringify([...document.querySelector(`[data-zone="${x}"]`).parentElement.children].filter((y) => y.dataset?.zone).map((y) => y.dataset.zone)) !== o, [info.id, JSON.stringify(o0)]);
     const m = await mem.evaluate(async () => { await (await import('/content.js')).loadGlobal(); return ((await import('/global.js')).globalLayout().pages?.zones || []).map((e) => e.id); }); assert.ok(m.includes(info.id), 'tout le monde reçoit l’ordre');
+    const o1 = await order(), hashNow = await page.evaluate(() => location.hash), ordM = () => mem.evaluate((x) => { const n = document.querySelector(`[data-zone="${x}"]`); return n ? [...n.parentElement.children].filter((y) => y.dataset?.zone).map((y) => y.dataset.zone) : null; }, info.id);
+    await mem.evaluate((x) => { location.hash = x; }, hashNow); await mem.reload(); await mem.waitForFunction(async () => (await import('/state.js')).S.loaded); await mem.waitForSelector(sel).catch(() => {}); await mem.waitForTimeout(600);
+    assert.deepEqual(await ordM(), o1, 'un membre, après rechargement, voit le nouvel ordre'); assert.notDeepEqual(o1, o0, 'et il a bien changé');
     await page.waitForSelector('#radial'); await page.click('#radial [data-id=cacher]'); await page.click('#dialog [data-dlg="1"]');
     await page.waitForFunction(async (k) => !!(await import('/views-adds.js')).adds().see[k], `zone:${info.id}`);
     await mem.evaluate(async () => { location.hash = '#/profile/bilan'; await (await import('/content.js')).loadGlobal(); (await import('/state.js')).render(); }); await mem.waitForSelector('main [data-zone]');
@@ -116,6 +119,10 @@ try {
     await page.evaluate(() => scrollTo(0, 0)); const t = page.locator('[data-block^="home."] [data-act]:visible').first(); await t.click(); await page.waitForSelector('#radial'); await page.click('#radial [data-id=texte]');
     await page.waitForSelector('form[data-submit=textSave]'); assert.equal(await page.locator('#radial').count(), 0);
     await page.click('[data-act=textCancel]'); await page.waitForSelector('#radial'); assert.equal(await page.locator('#eltbar').count(), 1, 'toujours en modification');
+  });
+  await step('changer de page ferme le cercle : il ne reste pas par-dessus les boutons de la page suivante', async () => {
+    await page.evaluate(() => { location.hash = '#/home/dash'; }); await page.waitForSelector('#main h1'); await page.locator('#main h1').first().click(); await page.waitForSelector('#radial [data-id]');
+    await page.evaluate(() => { location.hash = '#/library/home'; }); await page.waitForSelector('#main .porte'); assert.equal(await page.locator('#radial').count(), 0);
   });
   await step('toucher marche aussi dans les réglages et dans l’administration', async () => {
     for (const hash of ['#/settings/main', '#/settings/display', '#/settings/acces', '#/settings/plan']) {

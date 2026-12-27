@@ -87,7 +87,7 @@ export function vStudio() {
         ['studioNew', '', '＋', 'Nouveau brouillon', 'Question fréquente, annonce, texte de l’app ou style'],
         ...(canRole('intelligence') ? [['studioAi', '', '💬', 'Brouillon avec l’assistant', 'Décris le texte ou l’annonce à préparer']] : []),
       ])}</div>
-    <p class="tiny muted">Journal, santé des données et pistes de correction : Administration › Données et sauvegardes. Essais de l’assistant : Administration › IA du site.</p>
+    <p class="tiny muted">Journal, santé des données et pistes de correction : Administration › Santé et journal. Essais de l’assistant : Administration › IA du site.</p>
     <div class="card"><div class="row between"><h3>Modifications</h3><button class="btn sm" data-act="studioReload" aria-label="Actualiser les modifications">↻</button></div>
       <form data-submit="studioFind" class="row"><label class="grow">Rechercher une modification<input name="query" maxlength="120" value="${st.query || ''}" placeholder="Titre, auteur ou origine"></label><button class="btn" type="submit">Rechercher</button></form>
       <div class="chips">${[['draft', 'Brouillons'], ['published', 'Publiés'], ['rolled_back', 'Annulés'], ['all', 'Tous']].map(([k, l]) => chip(st.filter === k, l, `data-act="studioFilter" data-id="${k}"`))}</div>

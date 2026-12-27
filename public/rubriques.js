@@ -61,7 +61,7 @@ function rubBody(hub, list, forme) {
       ${one.desc ? h`<p class="small muted">${one.desc}</p>` : ''}<div data-display-band-body="${cur}">${body(one)}</div>`;
   }
   const open = new Set(S.acc[hub] || []);
-  return h`<div class="acc" data-hub-form="${hub}" data-forme="deroule" ${attr}>${list.map((x) => { const on = open.has(x.id) && x.body != null; return h`<section class="acc-item${on ? ' open' : ''}" data-acc="${x.id}"><button type="button" class="setrow acc-head" data-act="dispBand" data-id="${x.id}" aria-expanded="${on}"><span class="grow">${x.ic ? h`<span aria-hidden="true">${x.ic}</span> ` : ''}<b>${x.title}</b>${mark(x)}${x.desc ? h`<small>${x.desc}</small>` : ''}</span><span class="chev" aria-hidden="true">${on ? '⌄' : '›'}</span></button>${on ? h`<div class="acc-body" data-display-band-body="${x.id}">${body(x)}</div>` : ''}</section>`; })}</div>`;
+  return h`<div class="acc" data-hub-form="${hub}" data-forme="deroule" ${attr}>${list.map((x) => { const on = open.has(x.id) && x.body != null; return h`<section class="acc-item${on ? ' open' : ''}" data-acc="${x.id}"><button type="button" class="setrow acc-head" data-act="dispBand" data-id="${x.id}" aria-expanded="${on}">${x.ic ? h`<span class="sic" aria-hidden="true">${x.ic}</span>` : ''}<span class="grow"><b>${x.title}</b>${mark(x)}${x.desc ? h`<small>${x.desc}</small>` : ''}</span><span class="chev" aria-hidden="true">${on ? '⌄' : '›'}</span></button>${on ? h`<div class="acc-body" data-display-band-body="${x.id}">${body(x)}</div>` : ''}</section>`; })}</div>`;
 }
 ACT.dispBand = (el) => {
   const hub = el.closest('[data-hub-form]')?.dataset.hubForm || 'display', id = el.dataset.id;

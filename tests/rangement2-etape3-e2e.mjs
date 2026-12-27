@@ -28,9 +28,11 @@ const checkPage = async (page, label) => {
   for (const [g, n] of r.groups) assert.ok(n <= 7, `${label} › ${g} : ${n} choix visibles`);
 };
 // S23 (suite) : Journal, Records, Bilan et Analyse sont dans le menu de Profil ; ici il ne reste que le suivi propre et « Me motiver ».
-const PROGRESS = [['Mon suivi', ['baOpen', 'photosOpen']],
-  ['Me motiver', ['progSub/annee', 'seasonOpen', 'letterOpen', 'yearOpen', 'reportOpen']]];
-const LIBRARY = [['Mes séances', ['seances', 'phases', 'gym']], ['Trouver une séance', ['catalog', 'common', 'search']], ['Exercices et étirements', ['exercises', 'stretch']]];
+// 27/12 : les photos et l'avant / après sont dans Profil › Mon corps (rangement2-etape2-e2e).
+// 27/12 : « Mon année en affiche » est dans le Journal.
+const PROGRESS = [['Me motiver', ['seasonOpen', 'letterOpen', 'yearOpen', 'reportOpen']]];
+// 27/12 (maquette choisie par Martin) : six portes dessinées, puis une courte liste d'outils.
+const LIBRARY = [['Je veux faire…', ['catDoor/climbing', 'catDoor/conditioning', 'catDoor/running', 'libSub/stretch', 'libSub/gym', 'progNew']], ['Mes outils', ['seances', 'catalog', 'cal', 'exercises', 'timer', 'calculs'].map((k) => 'libSub/' + k)]];
 
 try {
   const ctx = await browser.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block' }), page = await ctx.newPage(), errors = [];
@@ -43,29 +45,28 @@ try {
   const groupsOf = (attr) => page.locator(`#main [${attr}]`).evaluateAll((gs, a) => gs.map((g) => [g.getAttribute(a), [...g.querySelectorAll('[data-act]')].filter((b) => b.dataset.act !== 'tipToggle').map((b) => b.dataset.act + (b.dataset.id ? '/' + b.dataset.id : ''))]), attr);
 
   for (const who of ['sans séance', 'avec des séances']) {
-    await step(`Progrès (${who}) : 3 groupes, Mon suivi · Comprendre · Me motiver, au plus 7 choix par groupe`, async () => {
+    await step(`Progrès (${who}) : « Me motiver », au plus 7 choix par groupe`, async () => {
       if (who === 'avec des séances') await page.evaluate(async () => { const st = await import('/state.js'); st.addHistory({ id: 'r3-h1', sessionId: 'x', sessionName: 'Séance test', startedAt: Date.now() - 864e5, durationSeconds: 1800, data: { exercises: [] } }); });
       await goTo('#/progress/summary', '#main [data-progress-group]');
       assert.deepEqual(await groupsOf('data-progress-group'), PROGRESS);
       await checkPage(page, `Progrès ${who}`);
     });
   }
-  await step('Progrès › Mon analyse : « Pourquoi ces conseils » est dedans', async () => {
+  await step('Profil › Ce que l’app sait de moi : « Pourquoi ces conseils » est dedans', async () => {
     await page.click('nav.tabs [data-id=profile]'); await page.click('#main [data-act=profSub][data-id=analyse]'); await page.waitForSelector('#main [data-act=profSub][data-id=understand]');
   });
-  await step('H-14 : #/progress ouvre toujours Mon entraînement (S23), même après une sous-page', async () => {
+  await step('H-14 : #/progress ouvre toujours Volume et progrès (S23), même après une sous-page', async () => {
     await goTo('#/progress/records', '#main .subhead');
     await page.evaluate(() => { location.hash = '#/progress'; }); await page.waitForSelector('#main [data-progress-group]');
-    assert.equal((await page.locator('#main h1').innerText()).trim(), '🏋️ Mon entraînement');
+    assert.equal((await page.locator('#main h1').innerText()).trim(), '🏋️ Volume et progrès');
   });
   let line;
-  await step('Séances : 3 groupes, Mes séances · Trouver une séance · Exercices et étirements', async () => {
+  await step('Séances : « Je veux faire… » en six portes, puis « Mes outils »', async () => {
     await goTo('#/library/home', '#main [data-library-group]');
-    const avec = LIBRARY.map(([g, ids]) => [g, ids.map((k) => 'libSub/' + k)]), garde = () => page.evaluate(async () => { window.__sienne = (await import('/state.js')).S.seances.items; });
-    const pose = (l) => page.evaluate(async (l) => { const { S, render } = await import('/state.js'); if (l === 'vraies') S.seances.items = window.__sienne; else S.seances.items = l; render(); }, l);
-    await garde(); await pose([{ id: 's-a-moi', name: 'À moi', exercises: [] }]); assert.deepEqual(await groupsOf('data-library-group'), avec);
-    // 25/12 : sans aucune séance à soi, « Trouver une séance » vient en premier (rien à remplir pour commencer).
-    await pose([]); assert.deepEqual(await groupsOf('data-library-group'), [avec[1], avec[0], avec[2]]); await pose('vraies');
+    assert.deepEqual(await groupsOf('data-library-group'), LIBRARY); // les mêmes, qu'on ait déjà des séances ou non
+    await page.click('#main [data-act=catDoor][data-id=climbing]'); await page.waitForSelector('#main [data-cat-step=level]'); await goTo('#/library/home', '#main [data-library-group]');
+    for (const [porte, ici] of [['catalog', ['common', 'search']], ['seances', ['phases']]]) { await goTo('#/library/' + porte, '#main .subhead'); for (const k of ici) assert.equal(await page.locator(`#main [data-act=libSub][data-id=${k}]`).count(), 1, `${k} est dans ${porte}`); }
+    await page.evaluate(async () => { (await import('/state.js')).S.catF = null; }); await goTo('#/library/home', '#main [data-library-group]');
     await checkPage(page, 'Séances');
     line = (await page.locator('#main [data-act=libSub][data-id=catalog] small').innerText()).trim();
     assert.match(line, /^\d+ séances pour toi · \d+ en tout$/, 'le carnet annonce le même nombre que ce qu’il montre');

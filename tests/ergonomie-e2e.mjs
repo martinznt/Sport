@@ -55,12 +55,12 @@ try {
     assert.equal(await p.locator('.help-bubble:visible').count(), 0); assert.equal(await p.locator('[data-start-guide]').count(), 0);
     await p.evaluate(async () => { const { S, render, saveSettings } = await import('/state.js'); S.settings.helpLevel = 'full'; saveSettings(); render(); });
   });
-  await step('Séances : « Créer une séance » en tête, 3 rubriques visibles, plus de « Programmes et outils spécialisés » à dérouler', async () => {
+  await step('Séances : six portes, « Créer une séance », puis les outils, plus de « Programmes et outils spécialisés » à dérouler', async () => {
     await hash('#/library/home');
     assert.equal(await p.locator('#main details').count(), 0);
     assert.ok(await p.locator('#main [data-act=newChoose]').isVisible());
-    for (const id of ['seances', 'gym', 'catalog', 'stretch', 'common', 'exercises', 'search']) assert.ok(await p.locator(`#main [data-act=libSub][data-id=${id}]`).isVisible(), id);
-    assert.deepEqual(await p.locator('#main .kicker').evaluateAll((k) => k.map((x) => x.firstChild.textContent.trim())), ['Mes séances', 'Trouver une séance', 'Exercices et étirements']); // 8.54.0 : rangement n° 2, §3.3
+    for (const id of ['seances', 'gym', 'catalog', 'stretch', 'exercises', 'cal', 'calculs']) assert.ok(await p.locator(`#main [data-act=libSub][data-id=${id}]`).isVisible(), id);
+    assert.deepEqual(await p.locator('#main .kicker').evaluateAll((k) => k.map((x) => x.firstChild.textContent.trim())), ['Mes outils']); assert.equal(await p.locator('#main .portes .porte').count(), 6, 'six portes dessinées (27/12)');
     await p.click('#main [data-act=newChoose]'); await p.waitForSelector('#sheet.open');
     assert.match(await p.locator('#sheet').innerText(), /Séance express[\s\S]*Séance du jour[\s\S]*Pas à pas[\s\S]*Décrire mon envie[\s\S]*Séance toute prête[\s\S]*Page blanche/);
     await p.evaluate(async () => (await import('/ui.js')).closeSheet());

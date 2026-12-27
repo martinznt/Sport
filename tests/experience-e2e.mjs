@@ -28,7 +28,7 @@ try {
     await p.getByRole('button',{name:'Paramètres',exact:true}).click();
     await p.waitForSelector('.setmain > .setmenu .setrow');
     assert.equal(await p.locator('nav.tabs .ico svg').count(),3,'3 onglets en bas (Paramètres en haut à droite, comme le Livre de recettes)');
-    assert.equal(await p.locator('.setmain > .setmenu .setrow').count(),7,'Mon compte, Notifications, Affichage, Données, Nouveautés et aide, Partager le site, Administration');
+    assert.equal(await p.locator('.setmain > .setmenu .setrow').count(),6,'Mon compte, Notifications, Affichage, Mes données, Nouveautés et aide, Administration (27/12 : « Partager le site » est dans Nouveautés et aide)');
     assert.equal(await p.locator('[data-act=interfaceSet]').count(),0);
     assert.equal(await p.locator('#settings-more').count(),0,'plus rien à dérouler');
     await p.fill('[data-input=setFind]','administration');await p.click('#setfindres [data-act=findGo]');await p.waitForSelector('[data-submit=adminOn]');
@@ -76,22 +76,22 @@ try {
   await step('visites de page, générale et nouveauté : passer à toute étape et relancer',async()=>{
     await p.setViewportSize({width:320,height:568});
     const canSkip=async()=>{const b=p.getByRole('button',{name:'Passer la visite',exact:true});await b.waitFor();await p.waitForTimeout(350);const r=await b.boundingBox();assert.ok(r&&r.y>=0&&r.y+r.height<=p.viewportSize().height);};
-    await p.click('nav [data-id=settings]');await p.click('[data-act=pageTour]');await canSkip();await p.click('#tour [data-act=tourNext]');await p.waitForSelector('#tour .tour-step:text-matches("^2 /")');await canSkip();
+    await p.click('nav [data-id=settings]');await p.click('[data-act=helpTop]');await p.click('#sheet [data-act=helpPage]');await canSkip();await p.click('#tour [data-act=tourNext]');await p.waitForSelector('#tour .tour-step:text-matches("^2 /")');await canSkip();
     await p.getByRole('button',{name:'Passer la visite',exact:true}).click();await p.waitForSelector('#tour',{state:'detached'});assert.match(p.url(),/#\/settings\/main/);
     await p.click('[data-act=setSub][data-id=news]');await p.click('[data-act=setSub][data-id=help]');await p.click('[data-act=helpTour]');await canSkip();await p.click('#tour [data-act=tourNext]');await p.waitForSelector('#tour .tour-step:text-matches("^2 /")');await canSkip();
     await p.getByRole('button',{name:'Passer la visite',exact:true}).click();await p.waitForSelector('#tour',{state:'detached'});
     await p.reload();await p.waitForSelector('nav.tabs');await p.waitForTimeout(600);assert.equal(await p.locator('#tour').count(),0);
-    await p.click('header [data-act=setSub][data-id=news]');await p.click('main [data-act=setSub][data-id=updates]');await p.click('[data-act=notifGroupTour][data-g=g3]');await canSkip();
+    await p.click('header [data-act=helpTop]');await p.click('#sheet [data-act=helpAll]');await p.click('main [data-act=setSub][data-id=updates]');await p.click('[data-act=notifGroupTour][data-g=g3]');await canSkip();
     await p.click('#tour [data-act=tourNext]');await p.waitForSelector('#tour .tour-step:text-matches("^2 /")');await canSkip();
     await p.getByRole('button',{name:'Passer la visite',exact:true}).click();await p.waitForSelector('#tour',{state:'detached'});
-    await p.click('header [data-act=setSub][data-id=news]');await p.click('main [data-act=setSub][data-id=help]');await p.click('[data-act=helpTour]');await canSkip();
+    await p.click('header [data-act=helpTop]');await p.click('#sheet [data-act=helpAll]');await p.click('main [data-act=setSub][data-id=help]');await p.click('[data-act=helpTour]');await canSkip();
     await p.getByRole('button',{name:'Passer la visite',exact:true}).click();await p.waitForSelector('#tour',{state:'detached'});
     assert.equal((await api('/api/settings')).settings.interfaceMode,'simple');assert.equal((await api('/api/history')).history.length,0);
     await p.setViewportSize({width:390,height:844});await p.click('nav [data-id=home]');
     await p.screenshot({path:'/tmp/escalade-home-sober.png',fullPage:true});
   });
   await step('phrase de récurrence relue : mardi et vendredi, voie à Nicole Abar',async()=>{
-    await p.click('[data-act=agendaPlan]');await p.fill('[data-submit=agendaParse] input','Tous les mardis et vendredis, escalade voie à Nicole Abar');await p.click('[data-submit=agendaParse] button');assert.equal(await p.inputValue('[name=place]'),'Nicole Abar');assert.equal(await p.locator('[name=days]:checked').count(),2);
+    await p.click('#main [data-act=topCal]');await p.click('#main [data-act=agendaPlan]');await p.fill('[data-submit=agendaParse] input','Tous les mardis et vendredis, escalade voie à Nicole Abar');await p.click('[data-submit=agendaParse] button');assert.equal(await p.inputValue('[name=place]'),'Nicole Abar');assert.equal(await p.locator('[name=days]:checked').count(),2);
     await p.fill('[name=date]',tuesday);await p.click('[data-submit=agendaSave] button[type=submit]');await p.waitForSelector('.cal');await poll(async()=>(await api('/api/calendar')).events.length===1);
     const ev=(await api('/api/calendar')).events[0];assert.deepEqual(ev.recurrence.days,[2,5]);assert.equal(ev.sessionId,null);
   });
@@ -120,7 +120,7 @@ try {
     await p.waitForTimeout(1200);await p.screenshot({path:'/tmp/escalade-simple-progress.png',fullPage:true});
   });
   await step('mémoire explicite et corrigeable, sans faux acquis',async()=>{
-    await p.click('nav [data-id=profile]');await p.click('[data-act=profSub][data-id=memory]');await p.waitForSelector('h2');assert.match(await p.locator('main').innerText(),/Ce que l’app a compris/);
+    await p.click('nav [data-id=profile]');await p.click('.sujet[data-id=analyse]');await p.click('[data-act=saitTab][data-id=habitudes]');await p.waitForSelector('h2');assert.match(await p.locator('main').innerText(),/Ce que l’app a compris/);
     const key=await p.evaluate(async()=>{const {putItem,render}=await import('/state.js'),{exKey}=await import('/shared.js');const key=exKey('Tractions');putItem('pref','memory-fixture',{key,label:'Tractions',value:'neutre',source:'explicit'});render();return key;});
     await p.locator('main details.fold',{has:p.locator(`[data-k="${key}"]`)}).locator('summary').click();await p.click(`[data-act=memorySet][data-k="${key}"][data-v=evite]`);await poll(()=>p.evaluate(async key=>(await import('/state.js')).ctx().prefs[key]?.value==='evite',key));assert.match(await p.locator('main').innerText(),/Ton choix : à éviter/);
   });

@@ -349,7 +349,7 @@ export function saveSeance(s) {
   writePending(); persist(); bump(); syncSoon();
   return s;
 }
-/** Corbeille (24/12) : copie gardée 30 jours avant de supprimer, puis restaurable depuis Paramètres › Données. */
+/** Corbeille (24/12) : copie gardée 30 jours avant de supprimer, puis restaurable depuis Paramètres › Mes données. */
 export function keepInTrash(kind, id, data) {
   const t = toTrash(kind, id, data); if (!t) return false;
   putItem('trash', t.id, t.d); for (const x of expired(itemsOf('trash'))) delItem('trash', x); return true;
