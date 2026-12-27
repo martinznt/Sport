@@ -3,6 +3,7 @@
 import { FEUILLE, cases, chemin, couleurDuTrait, dessinDepuis, encre, lireFeuille } from './mien-trait.js';
 import { GRILLE, LETTRES, LIGNE, lettreDepuis, police } from './mien-police.js';
 import { MOMENTS, choisir, choix, dessins, ecritures, mettreDessin, mettreEcriture, nouvelId } from './mien.js';
+import { reglerTirer } from './tirer.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 export function el(tag, attrs = {}, ...kids) {
@@ -166,6 +167,7 @@ export function monterMien(box, o) {
     return [titre('À une main', 'Les boutons du haut descendent au-dessus des onglets, près du pouce.'),
       el('section', { class: 'co-c' }, radios('main', [['non', 'Comme d’habitude'], ['droite', 'Main droite'], ['gauche', 'Main gauche']], redessine)),
       choix(etat(), 'main') !== 'non' ? el('section', { class: 'co-c' }, el('h3', {}, o.mots.encours), radios('mainEnCours', [['non', 'Non'], ['oui', 'Oui, là aussi']])) : null,
+      el('section', { class: 'co-c' }, el('h3', {}, 'Tirer la page'), el('p', { class: 'co-m' }, 'Tout en haut d’une page, glisse le doigt vers le bas : le haut arrive sous ton pouce, puis remonte tout seul.'), radios('tirer', [['non', 'Non'], ['oui', 'Oui', 'Glisser vers le bas ne recharge alors plus la page.']])),
       el('p', { class: 'co-m' }, 'Source : Samantha Ingram, « The Thumb Zone », ', el('a', { href: 'https://smashingmagazine.com/2016/09/the-thumb-zone-designing-for-mobile-users', target: '_blank', rel: 'noopener noreferrer' }, 'Smashing Magazine, 19/09/2016'), '.')];
   }
   /* ───── Mon accueil ───── */
@@ -187,6 +189,7 @@ let posee = '';
 export async function appliquer(etat) {
   const r = document.documentElement, main = choix(etat, 'main'), t = choix(etat, 'teinte'), id = choix(etat, 'ecriture'), e = ecritures(etat).find((x) => x.id === id);
   r.toggleAttribute('data-une-main', main !== 'non'); if (main !== 'non') r.dataset.uneMain = main; r.toggleAttribute('data-main-encours', main !== 'non' && choix(etat, 'mainEnCours') === 'oui');
+  reglerTirer(choix(etat, 'tirer') === 'oui');
   r.toggleAttribute('data-teinte', t > 0); if (t > 0) r.style.setProperty('--teinte', filtreTeinte(t)); else r.style.removeProperty('--teinte');
   r.toggleAttribute('data-ecriture', !!e); if (e) r.dataset.ecriture = choix(etat, 'ecritureOu');
   const sig = e ? `${id}:${e.at}` : ''; if (sig && sig !== posee) { posee = sig; try { await poserPolice(e.l, 'Mon écriture'); } catch { posee = ''; r.removeAttribute('data-ecriture'); } }

@@ -1,3 +1,4 @@
+import { coachNotesFor } from './views-lot2.js';
 import { isExternal, externalLabel, externalOf } from './external.js';
 import { registerPaths } from './pathlinks.js';
 import { fmtLoad, loadOut } from './units.js';
@@ -135,7 +136,7 @@ function vEntry(e) {
       ${q.felt?.length ? h`<p class="small">Muscles sentis : ${q.felt.map((m) => MUSCLES[m]?.label || m).join(', ')}</p>` : ''}${q.hardest ? h`<p class="small">Plus difficile : ${q.hardest}</p>` : ''}${q.easiest ? h`<p class="small">Plus facile : ${q.easiest}</p>` : ''}
       ${d.rpe ? h`<p class="small">Ressenti : ${d.rpe}/5</p>` : ''}${d.note ? h`<p class="small">📝 <span class="ecrit">${d.note}</span></p>` : ''}${(q.answers || []).map((a) => h`<p class="small">${a.q} : ${a.a}</p>`)}${(d.swaps || []).length ? h`<p class="small">Remplacements : ${d.swaps.map((s) => `${s.from} → ${s.to}`).join(', ')}</p>` : ''}</div>
     <div class="card">${(d.exercises || []).map((x) => h`<div class="item"><div class="grow"><b>${x.name}</b><div class="tiny muted">${(x.sets || []).map((s) => (s.seconds ? fmtDur(s.seconds) : `${s.reps}${s.load ? ' × ' + fmtLoad(s.load, S.settings) : ''}`) + (s.feel ? ' ' + (FEEL_E[s.feel] || '') : '')).join(' · ')}</div>${x.note ? h`<div class="tiny">📝 <span class="ecrit">${x.note}</span></div>` : ''}</div></div>`)}</div>
-    ${mediaCard(e)}
+    ${coachNotesFor(e)}${mediaCard(e)}
     <div class="row wrapf"><button class="btn pri" data-act="histRedo" data-id="${e.id}">${isExternal(e)?'Préparer une séance similaire':d.quickLog && !d.exercises?.length?'Préparer une séance similaire':'🔁 Refaire cette séance'}</button><button class="btn" data-act="histEdit" data-id="${e.id}">✎ Ressenti / note</button><button class="btn danger" data-act="histDel" data-id="${e.id}">🗑 Supprimer</button></div>`;
 }
 /* Journal visuel : photos (réduites, synchronisées), liens vidéo, captures et notes liés à une séance. Privé au compte. */

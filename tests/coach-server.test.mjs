@@ -45,5 +45,18 @@ await ok('le texte du coach est échappé dans la page', async () => {
   await A.post('/api/items', { changes: [{ c: 'ascent', id: 'a2', u: now + 1, d: { kind: 'bloc', name: '<script>x</script>', grade: { label: '6b', order: 2 }, result: 'send', date: now } }] });
   const page = await (await COACH.call('GET', '/coach/' + t)).res.text(); assert.doesNotMatch(page, /<script>x/); assert.match(page, /&lt;script&gt;/);
 });
+await ok('la semaine en une ligne ; douleurs lisibles (zone, force, côté, jour) ; poids et tests en kg et en lb', async () => {
+  await A.post('/api/items', { changes: [{ c: 'pain', id: 'p2', u: now + 5, d: { zone: 'elbows', level: 4, side: 'gauche', date: now } }] });
+  const r = await A.post('/api/coach', { scope: ['seances', 'blocs', 'poids', 'douleurs', 'tests'], canWrite: true }), page = await (await COACH.call('GET', '/coach/' + token(r))).res.text();
+  assert.match(page, /Cette semaine/); assert.match(page, /1 séance \(30 min\) · 2 blocs ou voies réussis sur 2 notés/); assert.match(page, /coudes · gauche · gêne 4 sur 10/); assert.match(page, /70 kg \(154[.,]3 lb\)/); assert.match(page, /28 kg \(61[.,]7 lb\)/);
+  assert.match(page, /<option>Jambes · \d{4}-\d\d-\d\d<\/option>/); assert.doesNotMatch(page, /undefined/);
+});
+await ok('deuxième lien « amis » : semaine, séances et blocs seulement, sans note ; il ne coupe pas celui du coach et se coupe seul', async () => {
+  const coach = await A.post('/api/coach', { scope: ['poids'], canWrite: true }), amis = await A.post('/api/coach', { kind: 'amis' }); assert.equal(amis.status, 200);
+  const page = await (await COACH.call('GET', '/coach/' + token(amis))).res.text(); assert.match(page, /Cette semaine/); assert.match(page, /Bloc rouge/); assert.doesNotMatch(page, /70 kg|Douleurs|Tests des doigts|Laisser une note/);
+  assert.equal((await COACH.call('POST', '/coach/' + token(amis), 'text=Bravo', { 'Content-Type': 'application/x-www-form-urlencoded' })).status, 403);
+  assert.equal((await COACH.get('/coach/' + token(coach))).status, 200); assert.equal((await A.get('/api/coach')).data.friend.active, true);
+  assert.equal((await A.del('/api/coach?kind=amis')).status, 200); assert.equal((await COACH.get('/coach/' + token(amis))).status, 404); assert.equal((await COACH.get('/coach/' + token(coach))).status, 200);
+});
 done('tests du lien coach');
 process.exit(0);

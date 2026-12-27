@@ -98,6 +98,21 @@ try {
     await p.waitForFunction(async (id) => (await import('/state.js')).itemsOf('media').some((m) => m.ref === id && m.hasPhoto), h0); await p.waitForSelector('.mthumb'); assert.match(await p.locator('.mthumb').evaluate((x) => getComputedStyle(x).filter), /sepia/, 'la teinte s’applique');
     await p.evaluate(() => { navigator.mediaDevices.getUserMedia = async () => { throw new Error('non'); }; }); await p.click('[data-act=photoCadre][data-pour=mediaPhoto]'); await p.waitForSelector('text=le navigateur ne l’a pas ouvert'); await p.keyboard.press('Escape'); assert.equal(await p.locator('#co-cadre').count(), 0);
   });
+  await step('tirer la page : coupé au départ ; choisi, le haut vient sous le pouce puis remonte ; gardé après « Actualiser »', async () => {
+    const cdp = await p.context().newCDPSession(p), glisse = async (x, y1, y2) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: y1 }] }); for (let i = 1; i <= 6; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y1 + ((y2 - y1) * i) / 6 }] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(350); };
+    const haut = () => p.evaluate(() => Math.round(document.querySelector('#main').getBoundingClientRect().top)), tiree = () => p.evaluate(() => document.documentElement.hasAttribute('data-tiree'));
+    await aller('#/home/dash'); await p.evaluate(() => scrollTo(0, 0)); await glisse(180, 260, 460); assert.equal(await tiree(), false, 'rien sans choix');
+    await aller('#/settings/dMien/main'); assert.ok(await p.locator('[data-co-choix="tirer"] input[value="non"]').isChecked()); await p.click('[data-co-choix="tirer"] input[value="oui"]'); await p.waitForSelector('html[data-tirer]'); await large('tirer');
+    await attendre(async () => (await serveur()).choix.tirer, 'le choix part sur le compte'); await p.reload(); await p.waitForSelector('html[data-tirer]'); await aller('#/home/dash'); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(300);
+    const a = await haut(); await glisse(180, 260, 460); assert.equal(await tiree(), true); const b = await haut(); assert.ok(b - a > 200, `descend de ${b - a} px`); await large('page tirée'); await shot('tiree');
+    await p.keyboard.press('Escape'); await p.waitForTimeout(350); assert.equal(await tiree(), false); assert.ok(Math.abs((await haut()) - a) < 3, 'remontée'); await glisse(180, 460, 260); assert.equal(await tiree(), false, 'vers le haut : défile');
+    await aller('#/settings/dMien/main'); await p.click('[data-co-choix="tirer"] input[value="non"]'); await p.waitForFunction(() => !document.documentElement.hasAttribute('data-tirer'));
+  });
+  await step('« Mon avis » : questions facultatives, rien de choisi, reçu avec les idées', async () => {
+    await p.evaluate(async () => { (await import('/state.js')).ACT.ideaNew(); }); await p.click('[data-act=avisOpen]'); await p.waitForSelector('[data-avis]'); assert.equal(await p.locator('[data-avis] [aria-pressed=true]').count(), 0); await large('avis'); await shot('avis');
+    await p.click('[data-submit=avisGo] > button'); await p.waitForSelector('text=Réponds à une question au moins'); await p.click('[data-avis-choix="clair:Oui"]'); await p.fill('[data-avis-texte="manque"]', 'Des séances de 15 min'); await p.click('[data-submit=avisGo] > button'); await p.waitForSelector('text=Ton avis est envoyé');
+    const r = (await env.DB.prepare('SELECT * FROM proposals').all()).results; assert.equal(r.length, 1); assert.match(JSON.stringify(r[0]), /faciles à comprendre \? Oui[\s\S]*Des séances de 15 min/);
+  });
   await step('la visite des nouveautés 8.70.0 montre un vrai élément à chaque étape', async () => {
     const etapes = await p.evaluate(async () => (await import('/news.js')).NEWS.find((n) => n.v === '8.70.0').steps); assert.equal(etapes.length, 3);
     for (const [page, sous, sel, titre] of etapes) { await aller(`#/${page}/${sous}`); await p.waitForSelector(sel); assert.match(await p.locator(sel).first().innerText(), new RegExp(titre.replace(/^\S+ /, '').slice(0, 9)), titre); }

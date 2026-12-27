@@ -40,4 +40,14 @@ await ok('S12 : une personne non partenaire ne reçoit rien ; une réponse d’u
   assert.equal((await B.get('/api/social/meets')).data.meets[0].answer, 1);
 });
 await ok('S12 : date invalide refusée', async () => assert.equal((await A.post('/api/social/meet', { usernames: ['bruno'], day: 'demain' })).status, 400));
+await ok('S18 monde : mélangé seulement entre partenaires qui l’ont tous les deux choisi, sans nom', async () => {
+  const env2 = makeEnv(), P = new Client(env2), Q = new Client(env2), R = new Client(env2); await P.register('paul'); await Q.register('quentin'); await R.register('rose'); const u = Date.now();
+  for (const c of [P, Q, R]) await c.post('/api/social/profile', { visibility: 'public', bio: '', shareStats: false, shareRecords: false, shareSessions: false, share: {} });
+  await P.post('/api/social/follow', { username: 'quentin' }); await Q.post('/api/social/follow', { username: 'paul' }); await P.post('/api/social/follow', { username: 'rose' });
+  const on = (c, v, n) => c.post('/api/items', { changes: [{ c: 'config', id: 'sports', u: u + n, d: { crowdShare: v } }] }), touch = (c, id) => c.post('/api/items', { changes: [{ c: 'crowd', id, u, d: { place: 'Salle A', dow: 2, slot: 'soir', level: 'beaucoup', date: u } }] });
+  await touch(Q, 'q1'); await touch(R, 'r1'); const lit = () => P.get('/api/social/crowd?place=salle%20a');
+  assert.equal((await lit()).status, 403, 'il faut avoir choisi soi-même'); await on(P, true, 1); assert.equal((await lit()).data.touches.length, 0, 'le partenaire n’a pas choisi');
+  await on(Q, true, 1); await on(R, true, 1); const r = (await lit()).data; assert.deepEqual(r, { ok: true, people: 1, touches: [{ dow: 2, slot: 'soir', level: 'beaucoup' }] }, 'Rose ne suit pas en retour ; aucun nom');
+  await on(Q, false, 2); assert.equal((await lit()).data.touches.length, 0);
+});
 await done();

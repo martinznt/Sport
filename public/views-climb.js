@@ -16,7 +16,7 @@ import { addField, onChoice } from './views-choices.js';
 import { climbTools } from './views-sports.js';
 import { openWizard } from './views-climbplan.js';
 import { projectExtras, climbExtraCards } from './views-climbextra.js';
-import { lot2Card } from './views-lot2.js';
+import { lot2Card, newGymNote, twistField } from './views-lot2.js';
 
 const C = () => (S.carnet ||= { kind: 'bloc', period: 'year', hold: 'main' });
 const PERIODS = [['3m', '3 mois', 90], ['year', '1 an', 365], ['all', 'Tout', 0]];
@@ -48,7 +48,7 @@ function trend(ft) {
 }
 /** Où : « Salle » ou « Falaise › secteur » (les anciennes saisies n'ont que le nom). */
 const ascWhere = (a) => { const e = a.context?.env && ctx().envs.find((x) => x.id === a.context.env), p = a.context?.place || ''; return [e?.name, p && p !== e?.name ? p : ''].filter(Boolean).join(' › '); };
-const ascRow = (a) => h`<div class="item"><span class="gpill" ${a.grade?.color ? raw(`style="--lc:${esc(a.grade.color)}"`) : ''}>${a.grade?.label || a.gradeText || '?'}</span><button class="grow rowbtn" data-act="ascEdit" data-id="${a.id}" aria-label="Modifier cette entrée"><b>${a.name || (a.kind === 'voie' ? 'Voie' : 'Bloc')}</b><div class="tiny muted">${RESULT_WORD[a.result] || a.result}${a.nuance ? ` · ${a.nuance}` : ''}${a.attempts > 1 ? ` · ${a.attempts} essais` : ''}${ascWhere(a) ? ` · ${ascWhere(a)}` : ''} · ${fmtDay(a.date)}</div>${a.note ? h`<div class="tiny muted">« ${a.note} »</div>` : ''}</button><button class="btn ghost sm ic" data-act="ascDel" data-id="${a.id}" aria-label="Supprimer">✕</button></div>`;
+const ascRow = (a) => h`<div class="item"><span class="gpill" ${a.grade?.color ? raw(`style="--lc:${esc(a.grade.color)}"`) : ''}>${a.grade?.label || a.gradeText || '?'}</span><button class="grow rowbtn" data-act="ascEdit" data-id="${a.id}" aria-label="Modifier cette entrée"><b>${a.name || (a.kind === 'voie' ? 'Voie' : 'Bloc')}</b><div class="tiny muted">${RESULT_WORD[a.result] || a.result}${a.nuance ? ` · ${a.nuance}` : ''}${a.attempts > 1 ? ` · ${a.attempts} essais` : ''}${ascWhere(a) ? ` · ${ascWhere(a)}` : ''} · ${fmtDay(a.date)}</div>${a.twist ? h`<div class="tiny muted">🎲 ${a.twist}</div>` : ''}${a.note ? h`<div class="tiny muted">« ${a.note} »</div>` : ''}</button><button class="btn ghost sm ic" data-act="ascDel" data-id="${a.id}" aria-label="Supprimer">✕</button></div>`;
 function projRow(p) {
   const s = projectStats(p), ph = p.hasPhoto ? item('photo', p.id) : null;
   return h`<div class="proj card"><button class="proj-thumb" data-act="projOpen" data-id="${p.id}" aria-label="Ouvrir le projet">${ph?.data ? raw(`<img src="${esc(ph.data)}" alt="">`) : p.kind === 'voie' ? '🧗' : '🪨'}</button>
@@ -98,7 +98,7 @@ function aqBody() {
   return h`<div class="aq"><h2>${q.id ? 'Modifier ce bloc / cette voie' : 'Bloc ou voie'}</h2>${seg('aqKind', q.kind, [['bloc', '🪨 Bloc'], ['voie', '🧗 Voie']])}
     <label>Où ?</label><div class="chips">${[['salle', '🏢 En salle'], ['falaise', '🌄 En falaise']].map(([k, l]) => chip(q.where === k, l, `data-act="aqWhere" data-v="${k}"`))}</div>
     ${q.where ? (() => { const list = gl.filter((e) => whereOf(e) === q.where), cur = c.envs.find((e) => e.id === q.env);
-      return h`<div class="chips">${list.map((e) => chip(q.env === e.id, e.name, `data-act="aqEnv" data-v="${e.id}"`))}<button type="button" class="chip add" data-act="aqNewPlace" data-v="${q.where}">＋ ${q.where === 'falaise' ? 'Ajouter une falaise' : 'Ajouter une salle'}</button></div>
+      return h`<div class="chips">${list.map((e) => chip(q.env === e.id, e.name, `data-act="aqEnv" data-v="${e.id}"`))}<button type="button" class="chip add" data-act="aqNewPlace" data-v="${q.where}">＋ ${q.where === 'falaise' ? 'Ajouter une falaise' : 'Ajouter une salle'}</button></div>${cur && q.where === 'salle' ? newGymNote(cur.name) : ''}
         ${cur && whereOf(cur) === 'falaise' ? h`<label>Secteur</label><div class="chips">${(cur.sectors || []).map((x) => chip(q.sector === x, x, `data-act="aqSector" data-v="${x}"`))}</div><input id="aq-sector" maxlength="60" value="${(cur.sectors || []).includes(q.sector) ? '' : q.sector || ''}" placeholder="Autre secteur (il sera ajouté à la falaise)">` : ''}`; })() : ''}
     <label>Niveau <span class="tiny muted">(${sys?.name || ''})</span></label>${gradeChips(sys, q.levelId, 'aqGrade')}
     ${lv ? h`<label>Pour un ${lv.label}, c’était…</label><div class="chips">${NUANCE.map(([k, l]) => chip(q.nuance === k, l, `data-act="aqNuance" data-v="${k}"`))}</div>` : ''}
@@ -106,6 +106,7 @@ function aqBody() {
     <label>Résultat</label><div class="chips">${results.map(([k, l]) => h`<button type="button" class="chip ${q.result === k ? 'on' : ''}" data-act="aqResult" data-v="${k}">${l}</button>`)}</div>
     ${q.result === 'onsight' || q.result === 'flash' ? h`<p class="tiny muted">${q.result === 'onsight' ? 'À vue : du premier coup, sans rien savoir de la voie à l’avance.' : 'Flash : du premier coup, en ayant vu quelqu’un ou eu des infos.'}</p>` : ''}
     ${q.result !== 'flash' && q.result !== 'onsight' ? h`<label>Essais</label><div class="stepper sm"><button type="button" data-act="aqAtt" data-d="-1" aria-label="Moins" ${q.attempts > 1 ? '' : 'disabled'}>−</button><b>${q.attempts}</b><button type="button" data-act="aqAtt" data-d="1" aria-label="Plus">+</button></div>` : ''}
+    ${twistField(q.twist || '')}
     <details class="how mini" ${q.id || q.day !== ymd(new Date()) || q.note ? 'open' : ''}><summary>Date, nom et note</summary>
       <label>Quand ?<input id="aq-day" type="date" max="${ymd(new Date())}" min="1990-01-01" value="${q.day}"></label>
       <label>Nom<input id="aq-name" maxlength="80" value="${q.name || ''}" placeholder="Le jaune du dévers…"></label>
@@ -129,7 +130,7 @@ ACT.ascEdit = (el) => {
   const a = item('ascent', el.dataset.id), c = ctx(); if (!a) return;
   const sys = a.grade?.systemId && c.systems[a.grade.systemId] ? c.systems[a.grade.systemId] : sysFor(a.kind), env = c.envs.find((e) => e.id === a.context?.env);
   S.aq = { id: el.dataset.id, kind: a.kind, env: env?.id || '', where: env ? whereOf(env) : a.context?.kind === 'falaise' ? 'falaise' : 'salle', sector: env && whereOf(env) === 'falaise' ? a.context?.place || '' : '',
-    systemId: sys?.id, levelId: sys && sortedLevels(sys).some((l) => l.id === a.grade?.levelId) ? a.grade.levelId : '', result: a.result, attempts: a.attempts || 1, name: a.name || '', nuance: a.nuance || '', styles: [...(a.styles || [])], day: ymd(new Date(a.date || Date.now())), note: a.note || '', date0: a.date };
+    systemId: sys?.id, levelId: sys && sortedLevels(sys).some((l) => l.id === a.grade?.levelId) ? a.grade.levelId : '', result: a.result, attempts: a.attempts || 1, name: a.name || '', nuance: a.nuance || '', twist: a.twist || '', styles: [...(a.styles || [])], day: ymd(new Date(a.date || Date.now())), note: a.note || '', date0: a.date };
   openSheet(aqBody());
 };
 ACT.aqWhere = (el) => { S.aq.where = el.dataset.v; const g = ctx().envs.find((e) => e.id === S.aq.env); if (g && whereOf(g) !== el.dataset.v) { S.aq.env = ''; S.aq.sector = ''; } aqDraw(); };
@@ -148,6 +149,7 @@ CHG.styleQuick = (el) => {
   toast(found ? `« ${found.label} » coché` : `Style « ${label} » ajouté`);
 };
 ACT.aqNuance = (el) => { S.aq.nuance = S.aq.nuance === el.dataset.v ? '' : el.dataset.v; aqDraw(); };
+ACT.aqTwist = (el) => { S.aq.twist = S.aq.twist === el.dataset.v ? '' : el.dataset.v; aqDraw(); };
 ACT.aqStyle = (el) => { const l = (S.aq.styles ||= []), i = l.indexOf(el.dataset.v); if (i >= 0) l.splice(i, 1); else l.push(el.dataset.v); aqDraw(); };
 ACT.aqKind = (el) => { S.aq.kind = el.dataset.id; S.aq.systemId = sysFor(el.dataset.id)?.id; S.aq.levelId = ''; aqDraw(); };
 ACT.aqGrade = (el) => { S.aq.levelId = el.dataset.v; aqDraw(); };
@@ -163,7 +165,7 @@ ACT.aqSave = () => {
   const gym = c.envs.find((e) => e.id === q.env), sc = $('#aq-sector'); if (sc && sc.value.trim()) q.sector = sc.value.trim();
   // Nouveau secteur tapé : ajouté à la falaise pour la prochaine fois.
   if (gym && whereOf(gym) === 'falaise' && q.sector && !(gym.sectors || []).includes(q.sector)) putItem('env', gym.id, { ...gym, sectors: [...(gym.sectors || []), q.sector].slice(0, 30) });
-  putItem('ascent', q.id || 'asc-' + uid().slice(0, 14), { kind: q.kind, name: q.name.trim(), grade, result: q.result, attempts: q.result === 'flash' || q.result === 'onsight' ? 1 : q.attempts, styles: q.styles || [], nuance: q.nuance || '', date: when, note: String(q.note || '').trim().slice(0, 300), context: gym ? { env: gym.id, place: whereOf(gym) === 'falaise' ? q.sector || '' : '', kind: whereOf(gym) } : q.where ? { kind: q.where } : null });
+  putItem('ascent', q.id || 'asc-' + uid().slice(0, 14), { kind: q.kind, name: q.name.trim(), grade, result: q.result, attempts: q.result === 'flash' || q.result === 'onsight' ? 1 : q.attempts, styles: q.styles || [], nuance: q.nuance || '', twist: q.twist || '', date: when, note: String(q.note || '').trim().slice(0, 300), context: gym ? { env: gym.id, place: whereOf(gym) === 'falaise' ? q.sector || '' : '', kind: whereOf(gym) } : q.where ? { kind: q.where } : null });
   C().kind = q.kind; closeSheet(); buzzOk(); render();
   toast(q.id ? 'Entrée modifiée' : SENT.has(q.result) ? `${grade.label} ajouté à ton carnet` : 'Essai noté. Tu l’auras la prochaine fois.');
 };

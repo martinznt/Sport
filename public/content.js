@@ -531,8 +531,22 @@ function ideaSheet() {
     ${d.place ? h`<div class="card flat acc-b row"><span class="grow small">📍 <b>Endroit joint</b> : « ${d.place.snippet || 'élément'} »</span><button type="button" class="btn sm ic" data-act="ideaPlaceDel" aria-label="Retirer l’endroit">✕</button></div>`
       : h`<button type="button" class="btn" data-act="ideaPick">📍 Choisir l’endroit à changer <span class="tiny muted">(facultatif)</span></button>`}
     ${shotField('idea')}
-    <button class="btn pri big">Envoyer</button></form>`);
+    <button class="btn pri big">Envoyer</button></form>
+    <button type="button" class="btn" data-act="avisOpen">🗳️ Plutôt donner mon avis en quelques touches</button>`);
 }
+/* Un petit questionnaire, tout facultatif : il arrive au même endroit que les idées. */
+let avis = null;
+ACT.avisOpen = async () => {
+  if (!S.user || S.user.guest) { toast('Crée un compte (gratuit) pour donner ton avis.'); return; }
+  const { champsAvis } = await import('./avis.js'); avis = champsAvis();
+  openSheet(h`<form data-submit="avisGo" class="stack"><h2 style="margin:0">🗳️ Mon avis sur le site</h2><div id="avis-champs"></div><button class="btn pri big">Envoyer mon avis</button></form>`);
+  document.getElementById('avis-champs')?.replaceWith(avis.noeud);
+};
+SUBMIT.avisGo = async () => {
+  const text = avis?.texte() || ''; if (!text) { toast('Réponds à une question au moins.'); return; }
+  try { await api('POST', '/api/proposals', { kind: 'idea', label: 'Mon avis sur le site', detail: text, from: '#/settings/idea' }); avis = null; closeSheet(); toast('Merci ! Ton avis est envoyé aux administrateurs.'); }
+  catch (e) { toast(e.offline ? 'Connexion requise pour envoyer : tes réponses restent à l’écran.' : e.message, 4500, 'bad'); }
+};
 ACT.ideaNew = () => {
   if (!S.user || S.user.guest) { toast('Crée un compte (gratuit) pour proposer une amélioration.'); return; }
   S.ideaDraft = null; clearShots('idea'); closeSheet(); ideaSheet();

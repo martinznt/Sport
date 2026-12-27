@@ -27,4 +27,38 @@ ok('S13 : séances du catalogue : jamais une séance de bloc seul, de course ou 
 });
 ok('S13 : « en tête », « lead », « encordé », « avec corde » comptent ; la corde à sauter et « tête en bas » non ; à la main pour toute escalade hors bloc', () => { const t = (name, activity = 'climbing') => L.ropeSession({ activity, exercises: [{ name, block: 'main' }] }); for (const n of ['Escalade en tête', 'Grimper en tête 6a', 'Lead 6b', 'Escalade avec corde', 'Endurance sur cordes', 'Effort encordé', 'Moulinettes']) assert.equal(t(n), true, n); for (const n of ['Saut à la corde', 'Chien tête en bas', 'Traversée', 'Leadership']) assert.equal(t(n), false, n); assert.equal(L.maybeRope({ activity: 'climbing_route' }), true); assert.equal(L.maybeRope({ activity: 'climbing_boulder' }), false); assert.equal(L.maybeRope({ activity: 'running' }), false); });
 ok('S13 : seulement une séance d’escalade, hors échauffement', () => { assert.equal(L.ropeSession({ activity: 'climbing', exercises: [{ name: 'Voies faciles', block: 'main' }] }), true); assert.equal(L.ropeSession({ activity: 'climbing', exercises: [{ name: 'Voie de chauffe', block: 'warmup' }] }), false); assert.equal(L.ropeSession({ activity: 'climbing', exercises: [{ name: 'Blocs faciles' }] }), false); assert.equal(L.ropeSession({ activity: 'running', exercises: [{ name: 'voie' }] }), false); assert.equal(L.CHECK_GESTES.length, 5); });
-console.log('10 tests du lot 2 (S14 à S22) OK');
+ok('S14 : la salle choisie dans « Où ? » compte, même sans nom écrit ; pyramide ; un mot dans une salle peu connue', () => {
+  const envs = [{ id: 'e1', name: 'Salle A' }, { id: 'e2', name: 'Salle B' }], B = (env, g, order, n) => Array.from({ length: n }, () => ({ context: { env, place: '' }, grade: { label: g, order }, result: 'send' }));
+  const c = L.gymCompare([...B('e1', '6a', 1, 8), ...B('e1', '6b', 2, 4), ...B('e2', '6a', 1, 3)], envs);
+  assert.deepEqual(c.places.map((p) => [p.place, p.sends]), [['Salle A', 12], ['Salle B', 3]]);
+  assert.deepEqual(L.gymPyramid(c.places[0]), [{ grade: '6b', done: 4 }, { grade: '6a', done: 8 }]);
+  assert.match(L.newGymHint(c, 'Salle B'), /3 réussites notées/); assert.equal(L.newGymHint(c, 'Salle A'), ''); assert.equal(L.newGymHint(L.gymCompare([], envs), 'Salle B'), '');
+});
+ok('S15 : tirage à un bras et jambe ; la note « côté faible » seulement si elle est choisie, une fois, sur le bon exercice', () => {
+  const sides = [{ what: 'bras', side: 'g', reps: 5, date: 1 }, { what: 'bras', side: 'd', reps: 8, date: 2 }, { what: 'jambe', side: 'g', reps: 10, date: 1 }, { what: 'jambe', side: 'd', reps: 10, date: 2 }];
+  assert.equal(L.repGap(sides, 'bras').weaker, 'g'); assert.equal(L.repGap(sides, 'jambe').pct, 0);
+  const ex = [{ name: 'Rowing', group: 'tirer', perSide: true, block: 'main' }, { name: 'Fente', group: 'jambes', perSide: true, block: 'main' }, { name: 'Traction', group: 'tirer', block: 'main' }];
+  assert.deepEqual(L.applyWeakSide(ex, { sides }), ex); const r = L.applyWeakSide(ex, { sides, on: true });
+  assert.match(r[0].note, /plus à gauche/); assert.equal(r[1].note, undefined); assert.equal(r[2].note, undefined); assert.deepEqual(L.applyWeakSide(r, { sides, on: true }), r);
+});
+ok('S16 : contrainte écrite dans la technique si elle est choisie ; compte de la semaine', () => {
+  const d = new Date('2026-12-27T12:00'), cfg = { twistWeek: `${L.weekKey(d)}|Sans le pouce` }; assert.equal(L.twistOf(cfg, d), 'Sans le pouce'); assert.equal(L.twistOf(cfg, new Date('2027-01-06T12:00')), '');
+  const ex = [{ name: 'Blocs 4 — pieds silencieux', block: 'main' }, { name: 'Blocs 6a', block: 'main' }];
+  assert.equal(L.personalNotes(ex, { config: { sports: cfg }, now: +d })[0].note, undefined);
+  const r = L.personalNotes(ex, { config: { sports: { ...cfg, twistOn: true } }, now: +d }); assert.match(r[0].note, /Contrainte de la semaine : Sans le pouce/); assert.equal(r[1].note, undefined);
+  assert.equal(L.twistCount([{ twist: 'Sans le pouce', date: +d }, { twist: 'Sans le pouce', date: +d - 30 * 864e5 }, { date: +d }], 'Sans le pouce', d), 1);
+});
+ok('S18 : la semaine en cases et « souvent beaucoup de monde »', () => {
+  const t = [{ place: 'A', dow: 2, slot: 'soir', level: 'beaucoup' }, { place: 'A', dow: 2, slot: 'soir', level: 'beaucoup' }, { place: 'B', dow: 2, slot: 'soir', level: 'peu' }], g = L.crowdGrid(t, 'A');
+  assert.equal(g[2].cells[1].avg, 2); assert.equal(g[0].cells[1].avg, null); assert.equal(L.busySlot(t, 'A', '2026-12-29', '19:00'), true); assert.equal(L.busySlot(t, 'A', '2026-12-29', '09:00'), false); assert.equal(L.busySlot(t.slice(1), 'A', '2026-12-29', '19:00'), false);
+});
+ok('S19 : la question arrive le soir du jour choisi, sinon le lendemain', () => {
+  const p = { day: '2026-12-27', time: '18:30', date: 0 }; assert.equal(L.planToAsk([p], Date.parse('2026-12-27T18:45')), undefined); assert.equal(L.planToAsk([p], Date.parse('2026-12-27T19:45')), p);
+  const q = { date: Date.parse('2026-12-26T12:00') }; assert.equal(L.planToAsk([q], Date.parse('2026-12-26T20:00')), undefined); assert.equal(L.planToAsk([q], Date.parse('2026-12-27T12:00')), q);
+});
+const { buildFromParts } = await import('../public/climbplan.js'), { buildContext } = await import('../public/brain.js');
+ok('S15 et S16 : les notes arrivent dans une vraie séance fabriquée par le site', () => {
+  const base = buildContext({ items: new Map(), history: [], events: [], seances: [] }), ctx = { ...base, now: Date.now(), config: { ...base.config, sports: { twistWeek: `${L.weekKey(new Date())}|Sans le pouce`, twistOn: true } } };
+  const s = buildFromParts([{ id: 'p1', type: 'climb', kind: 'bloc', intensity: 'easy', minutes: 30, structure: 'technique' }], ctx, { name: 'Test' }); assert.ok(s.exercises.some((e) => /Sans le pouce/.test(e.note)), JSON.stringify(s.exercises.map((e) => [e.name, e.note])));
+});
+console.log('16 tests du lot 2 (S14 à S22) OK');

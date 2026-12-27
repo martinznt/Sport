@@ -3,10 +3,12 @@ const DONE = new Set(['send', 'flash', 'onsight', 'top']);
 export const MIN_SENDS = 10;
 
 /* S14 — cotation salle par salle : réussites par cotation, dans chaque salle. Rien tant qu'une salle a moins de 10 réussites. */
-export function gymCompare(ascents = []) {
+/** Nom du lieu d'une entrée : la salle (ou la falaise) choisie dans « Où ? » ; à défaut, le nom écrit. */
+export const placeName = (a, envs = []) => String(envs.find((e) => e.id && e.id === a.context?.env)?.name || a.context?.place || '').trim();
+export function gymCompare(ascents = [], envs = []) {
   const places = new Map();
   for (const a of ascents) {
-    const place = String(a.context?.place || '').trim(), g = a.grade?.label || a.gradeText || '';
+    const place = placeName(a, envs), g = a.grade?.label || a.gradeText || '';
     if (!place || !g) continue;
     const p = places.get(place) || { place, sends: 0, tries: 0, grades: new Map() };
     const r = p.grades.get(g) || { grade: g, order: a.grade?.order ?? 0, done: 0, total: 0 };
@@ -30,6 +32,15 @@ export function gymSentence(cmp, here) {
 /** « Mon niveau partout » : part de réussite par salle, toutes cotations ensemble (repère, pas une conversion). */
 export const gymOverall = (cmp) => cmp.ready.map((p) => ({ place: p.place, pct: Math.round((100 * p.sends) / Math.max(1, p.tries)) }));
 
+/** Pyramide d'une salle : réussites par cotation, de la plus dure à la plus facile. */
+export const gymPyramid = (p) => (p?.rows || []).filter((r) => r.done).sort((a, b) => b.order - a.order).map((r) => ({ grade: r.grade, done: r.done }));
+/** Salle encore peu connue (moins de 10 réussites) alors qu'une autre l'est : un mot, jamais un calcul de cotation. */
+export function newGymHint(cmp, place = '') {
+  if (!place || !cmp.ready.length) return '';
+  const p = cmp.places.find((x) => x.place === place); if (p?.ready) return '';
+  return `Salle encore peu connue (${p?.sends || 0} réussite${(p?.sends || 0) > 1 ? 's' : ''} notée${(p?.sends || 0) > 1 ? 's' : ''} ici) : les cotations changent d’une salle à l’autre. Prends les premiers blocs comme un repère.`;
+}
+
 /* S15 — gauche / droite. Un test garde son côté ('g', 'd' ou '2' pour les deux). */
 export const SIDES = [['g', 'Gauche'], ['d', 'Droite'], ['2', 'Les deux']];
 export const testValue = (t) => Math.max(0, Number(t?.endKg) || 0, ...((t?.values || []).map((x) => Number(x.v) || 0)));
@@ -45,6 +56,37 @@ export const gapHistory = (tests = []) => {
   for (const g of gs.sort((a, b) => a.date - b.date)) { const d = ds.filter((x) => x.date <= g.date).sort((a, b) => b.date - a.date)[0]; if (d) { const a = testValue(g), b = testValue(d); out.push(Math.round((100 * Math.abs(a - b)) / Math.max(a, b))); } }
   return out;
 };
+
+/* S15 — les deux autres tests, en répétitions : tirage à un bras et jambe. */
+export const SIDE_TESTS = [['doigts', 'Doigts'], ['bras', 'Tirage à un bras'], ['jambe', 'Jambe']];
+export const repGap = (list = [], what = 'bras') => sideGap(list.filter((x) => x.what === what && x.reps > 0).map((x) => ({ side: x.side, date: x.date, endKg: x.reps })));
+export const MIN_GAP = 10;
+const LEGS = new Set(['jambes']), ARMS = new Set(['tirer', 'doigts', 'pousser', 'epaules', 'biceps']);
+/** « Une série de plus du côté le plus faible », écrite sur les exercices qui se font un côté après l'autre. Seulement si la personne l'a choisi. */
+export function applyWeakSide(exercises = [], { fingers = [], sides = [], on = false } = {}) {
+  if (!on) return exercises;
+  const g = { doigts: sideGap(fingers), bras: repGap(sides, 'bras'), jambe: repGap(sides, 'jambe') };
+  const weak = (x) => (x && x.pct >= MIN_GAP && x.weaker ? x.weaker : ''), arm = weak(g.bras) || weak(g.doigts), leg = weak(g.jambe), hand = weak(g.doigts) || weak(g.bras);
+  return exercises.map((e) => {
+    if (!e.perSide || !['main', undefined, ''].includes(e.block) || /côté le plus faible/.test(e.note || '')) return e;
+    const s = LEGS.has(e.group) ? leg : e.group === 'doigts' ? hand : ARMS.has(e.group) ? arm : '';
+    return s ? { ...e, note: `${e.note ? e.note + ' ' : ''}Une série de plus à ${s === 'g' ? 'gauche' : 'droite'}, ton côté le plus faible à ton dernier test (pratique de terrain, si aucune douleur).` } : e;
+  });
+}
+/* S16 — la contrainte de la semaine, écrite sur les exercices de technique en grimpant. Seulement si la personne l'a choisi. */
+const isTechnique = (e) => (e.block || 'main') === 'main' && (/technique|pieds silencieux|hanches contre le mur|bras tendus$|regarder chaque pied/i.test(`${e.name || ''} ${e.part || ''}`) || ['technique', 'skill'].includes(e.kind)) && !/pause|étirement/i.test(e.name || '');
+export function applyTwist(exercises = [], twist = '', on = false) {
+  if (!on || !twist) return exercises;
+  return exercises.map((e) => (isTechnique(e) && !/Contrainte de la semaine/.test(e.note || '') ? { ...e, note: `${e.note ? e.note + ' ' : ''}Contrainte de la semaine : ${twist}.` } : e));
+}
+export const twistOf = (cfg = {}, d = new Date()) => { const [k, ...t] = String(cfg?.twistWeek || '').split('|'); return k === weekKey(d) ? t.join('|') : ''; };
+/** Les deux notes ci-dessus, avec les données de la personne (contexte du site). */
+export function personalNotes(exercises, c = {}) {
+  const cfg = c.config?.sports || {};
+  return applyTwist(applyWeakSide(exercises, { fingers: c.fingertests || [], sides: c.sidetests || [], on: !!cfg.weakSide }), twistOf(cfg, new Date(c.now || Date.now())), !!cfg.twistOn);
+}
+/** Blocs et voies faits cette semaine avec la contrainte. */
+export const twistCount = (ascents = [], twist = '', d = new Date()) => { const from = Date.parse(weekKey(d) + 'T00:00'); return twist ? ascents.filter((a) => a.twist === twist && (a.date || 0) >= from).length : 0; };
 
 /* S22 — force des doigts en % du poids du corps. */
 export const fingerPct = (force, weight) => (force > 0 && weight > 0 ? Math.round((100 * force) / weight) : null);
@@ -74,6 +116,18 @@ export function calmSlot(touches = [], place = '') {
   const best = [...by.values()].filter((e) => e.n >= 2).sort((a, b) => a.sum / a.n - b.sum / b.n || b.n - a.n)[0];
   return best && best.sum / best.n < 1 ? { dow: best.dow, slot: best.slot, n: best.n, calm: best.sum === 0 ? best.n : best.n - Math.round(best.sum / 2), of: t.length } : null;
 }
+const SLOT_NAMES = [['matin', 'Matin'], ['midi', 'Journée'], ['soir', 'Soir']];
+/** La semaine en cases (lundi à dimanche × matin, journée, soir) : moyenne de 0 (peu) à 2 (beaucoup), vide sans touche. */
+export function crowdGrid(touches = [], place = '') {
+  const at = (dow, slot) => { const t = touches.filter((x) => (!place || x.place === place) && x.dow === dow && x.slot === slot && x.level in LV); return { n: t.length, avg: t.length ? t.reduce((s, x) => s + LV[x.level], 0) / t.length : null }; };
+  return SLOT_NAMES.map(([slot, name]) => ({ slot, name, cells: [1, 2, 3, 4, 5, 6, 0].map((dow) => ({ dow, ...at(dow, slot) })) }));
+}
+/** « Souvent beaucoup de monde » : au moins 2 touches sur ce créneau, et une moyenne proche de « beaucoup ». */
+export function busySlot(touches = [], place = '', day = '', time = '') {
+  if (!place || !/^\d{4}-\d{2}-\d{2}$/.test(day) || !/^\d{2}:\d{2}/.test(time)) return false;
+  const dow = new Date(day + 'T12:00').getDay(), c = crowdGrid(touches, place).find((r) => r.slot === slotOf(Number(time.slice(0, 2)))).cells.find((x) => x.dow === dow);
+  return c.n >= 2 && c.avg >= 1.5;
+}
 export const DAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
 export const calmText = (c) => (c ? `Ta salle est la plus calme le ${DAYS[c.dow]}, ${c.slot === 'soir' ? 'en soirée' : c.slot === 'matin' ? 'le matin' : 'dans la journée'} (d’après tes ${c.of} touches, ${c.n} sur ce créneau).` : '');
 
@@ -88,6 +142,9 @@ export function gearAge(g, now = Date.now()) {
 /* S19 — plan « si… alors… ». */
 export const IFTHEN_READY = [['Si je suis fatigué', 'je fais la séance courte'], ['S’il pleut', 'je fais une séance en salle ou à la maison'], ['Si je rate une séance', 'je la fais le lendemain']];
 export const planKept = (plans = []) => { const d = plans.filter((p) => p.outcome); return d.length ? { yes: d.filter((p) => p.outcome === 'oui').length, half: d.filter((p) => p.outcome === 'moitie').length, no: d.filter((p) => p.outcome === 'non').length } : null; };
+
+/** Les plans à demander maintenant : le soir du jour choisi (1 h après l'heure prévue), ou le lendemain quand aucun jour n'est choisi. */
+export const planToAsk = (plans = [], now = Date.now()) => plans.find((p) => !p.outcome && (p.day ? now >= Date.parse(`${p.day}T${p.time || '18:00'}`) + 3600000 : now - p.date > 20 * 3600000));
 
 /* S17 — la pluie change la sortie : propose le prochain créneau sec (score ≥ 1) et dit si la prévue est mauvaise. */
 export function rainSwap(conditions = [], plannedDay = '') {
