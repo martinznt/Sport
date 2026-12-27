@@ -11,6 +11,7 @@ const env = makeEnv({ EDIT_PASSWORD: 'secret-admin-de-test' }), admin = new Clie
 await admin.register('ChefPage'); assert.equal((await admin.post('/api/admin/activate', { password: 'secret-admin-de-test' })).status, 200);
 const M = (await member.register('MembrePage')).data.user.id;
 const O = (await other.register('AutrePage')).data.user.id;
+await env.DB.prepare("UPDATE users SET email='autre@example.org', email_verified=0 WHERE id=?").bind(O).run();
 await member.post('/api/bugs', { id: 'bug-page-1', title: 'Bouton qui ne répond pas', description: 'Le bouton Enregistrer ne fait rien sur mon téléphone.', page: 'accueil' });
 const srv = await startServer(env), browser = await chromium.launch(process.env.PW_EXEC ? { executablePath: process.env.PW_EXEC } : {});
 const ctx = await browser.newContext({ viewport: { width: 360, height: 760 }, serviceWorkers: 'block', hasTouch: true });
