@@ -6,7 +6,7 @@ import { test, expect, go, loaded, synced, confirm, manual, login, PASSWORD } fr
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
 test('F01 fichier choisi pendant que la page se redessine : l’import démarre quand même (défaut N02, corrigé)', async ({ page }) => {
-  await go(page, 'settings/data', 'input[data-change=importJson]');
+  await go(page, 'settings/backup', 'input[data-change=importJson]');
   const file = { name: 'sauvegarde.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'mes-seances', version: 8, seances: { items: [{ id: 'imp-1', name: 'Importée pendant un redessin', exercises: [] }], tomb: {} } })) };
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('label:has(input[data-change=importJson])')]);
   await page.evaluate(async () => { const m = await import('/state.js'); await m.syncAll(); m.render(); }); // la page change pendant que la fenêtre de choix est ouverte

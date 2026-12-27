@@ -18,7 +18,7 @@ async function timer(p, format) {
   await go(p, 'home/dash', '#main [data-act=timerOpen]'); await p.locator('#main [data-act=timerOpen]').first().click(); await p.click('#sheet [data-act=timerFmt][data-id=' + format + ']');
 }
 async function addPhotos(p, n = 2) {
-  await go(p, 'profile/training', '[data-act=photosOpen]'); await p.click('[data-act=photosOpen]');
+  await go(p, 'profile/body', '[data-act=photosOpen]'); await p.click('[data-act=photosOpen]');
   for (let i = 0; i < n; i++) { await p.locator('#sheet input[data-change=photoAdd]').setInputFiles(path.join(ROOT, 'public/icon-192.png')); await expect(p.locator('#sheet [data-act=photoPick]')).toHaveCount(i + 1); }
   return p.evaluate(async () => { const { S, idb } = await import('/state.js'); return { uid: S.user.id, photos: await idb.get('photos:' + S.user.id) }; });
 }
@@ -34,7 +34,7 @@ async function openDay(p, d) {
   await p.click('[data-act=calDay][data-id="' + d + '"]');
 }
 async function plan(p, date) {
-  await go(p, 'home/dash', '[data-act=agendaPlan]'); await p.click('[data-act=agendaPlan]');
+  await go(p, 'home/cal', '[data-act=agendaPlan]'); await p.click('[data-act=agendaPlan]');
   await p.fill('[data-submit=agendaParse] input', 'Tous les mardis et vendredis, escalade voie à Nicole Abar'); await p.click('[data-submit=agendaParse] button');
   await expect(p.locator('[name=place]')).toHaveValue('Nicole Abar'); await p.fill('[name=date]', date); await p.click('[data-submit=agendaSave] button[type=submit]'); await synced(p);
 }
@@ -141,16 +141,16 @@ test('A20 un changement de compte ne révèle pas le brouillon de chrono', async
 test('A21 export JSON puis import sur un autre compte, sans doublon', async ({ page }, info) => {
   await manual(page, '4 × 8 tractions repos 2 min', 'Sauvegarde transportable');
   await page.evaluate(async () => { const m = await import('/state.js'); m.putItem('choice', 'my-zone-backup', { list: 'zone', label: 'Hanche gauche', on: true }); m.putItem('chrono', 'chrono-backup', { name: 'Chrono sauvegardé', format: 'emom', every: 60, minutes: 12, text: 'Squats' }); m.putItem('env', 'env-backup', { name: 'Salle sauvegardée', type: 'maison', equipment: ['mat'] }); m.addHistory({ id: 'history-backup', sessionName: 'Sortie sauvegardée', startedAt: Date.now() - 86400000, durationSeconds: 3600, data: { activity: 'running', rpe: 3, exercises: [] } }); m.saveEvent({ id: 'event-backup', date: '2026-10-20', title: 'Rendez-vous sauvegardé', completed: false }); });
-  await synced(page); await go(page, 'settings/data', '[data-act=export]'); const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=export]')]); const file = info.outputPath('backup.json'); await dl.saveAs(file);
+  await synced(page); await go(page, 'settings/backup', '[data-act=export]'); const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=export]')]); const file = info.outputPath('backup.json'); await dl.saveAs(file);
   const data = JSON.parse(fs.readFileSync(file)); expect(data.seances.items.some((x) => x.name === 'Sauvegarde transportable')).toBe(true);
-  await logout(page); await login(page, 'AuditBob'); await loaded(page); await go(page, 'settings/data', 'input[data-change=importJson]');
+  await logout(page); await login(page, 'AuditBob'); await loaded(page); await go(page, 'settings/backup', 'input[data-change=importJson]');
   for (let i = 0; i < 2; i++) { await page.locator('input[data-change=importJson]').setInputFiles(file); await confirm(page); await expect(page.locator('#toast')).toContainText('Importé'); await synced(page); }
   await page.reload(); await loaded(page); expect(await page.evaluate(async () => (await import('/state.js')).S.seances.items.filter((x) => x.name === 'Sauvegarde transportable').length)).toBe(1);
   const recovered = await page.evaluate(async () => { const m = await import('/state.js'); return { choice: m.item('choice', 'my-zone-backup')?.label, chrono: m.item('chrono', 'chrono-backup')?.minutes, env: m.item('env', 'env-backup')?.name, history: m.S.history.filter((h) => h.sessionName === 'Sortie sauvegardée').map((h) => h.durationSeconds), events: m.S.events.filter((e) => e.title === 'Rendez-vous sauvegardé').map((e) => e.date) }; });
   expect(recovered).toEqual({ choice: 'Hanche gauche', chrono: 12, env: 'Salle sauvegardée', history: [3600], events: ['2026-10-20'] });
 });
 test('A22 JSON invalide : message compréhensible et données conservées', async ({ page }) => {
-  await manual(page, '8 squats', 'À garder'); await go(page, 'settings/data', 'input[data-change=importJson]'); await page.locator('input[data-change=importJson]').setInputFiles({ name: 'cassé.json', mimeType: 'application/json', buffer: Buffer.from('{incorrect') }); await expect(page.locator('#toast')).toContainText('JSON valide');
+  await manual(page, '8 squats', 'À garder'); await go(page, 'settings/backup', 'input[data-change=importJson]'); await page.locator('input[data-change=importJson]').setInputFiles({ name: 'cassé.json', mimeType: 'application/json', buffer: Buffer.from('{incorrect') }); await expect(page.locator('#toast')).toContainText('JSON valide');
   await page.reload(); await loaded(page); expect(await page.evaluate(async () => (await import('/state.js')).S.seances.items.some((x) => x.name === 'À garder'))).toBe(true);
 });
 test('A23 membre : accès direct à l’administration refusé par le serveur', async ({ page }) => {
@@ -227,7 +227,7 @@ test('A34 récurrence : modifier une occurrence puis les suivantes garde les aut
   expect(await get(d.laterTuesday)).toEqual(['Nouvelle salle']); expect(await get(d.nextTuesday)).toEqual(['Lieu exceptionnel']); expect(await get(d.tuesday)).toEqual(['Nicole Abar']);
 });
 test('A35 agenda : rappel sans heure et fin avant début refusés', async ({ page }) => {
-  const d = await calendarDates(page); await go(page, 'home/dash', '[data-act=agendaPlan]'); await page.click('[data-act=agendaPlan]'); await page.getByText('Heure, durée, rappel et autres options', { exact: true }).click(); await page.selectOption('[name=reminderMin]', '30'); await page.click('[data-submit=agendaSave] button[type=submit]'); await expect(page.locator('#toast')).toContainText('Renseigne une heure');
+  const d = await calendarDates(page); await go(page, 'home/cal', '[data-act=agendaPlan]'); await page.click('[data-act=agendaPlan]'); await page.getByText('Heure, durée, rappel et autres options', { exact: true }).click(); await page.selectOption('[name=reminderMin]', '30'); await page.click('[data-submit=agendaSave] button[type=submit]'); await expect(page.locator('#toast')).toContainText('Renseigne une heure');
   expect(await page.evaluate(async () => (await import('/state.js')).S.events.length)).toBe(0); await page.fill('[name=time]', '18:30'); await page.fill('[name=date]', d.nextTuesday); await page.fill('[name=until]', d.tuesday); await page.click('[data-submit=agendaSave] button[type=submit]'); await expect(page.locator('#toast')).toContainText('Vérifie les dates'); expect(await page.evaluate(async () => (await import('/state.js')).S.events.length)).toBe(0);
 });
 test('A36 séance interrompue : reprendre et enregistrer une seule fois les séries', async ({ page }) => {
@@ -256,9 +256,9 @@ test('A40 une annonce de mise à jour ne recouvre pas le lecteur de séance', as
   await page.evaluate(() => localStorage.setItem('sea:news-toured', JSON.stringify('8.3.0'))); await page.reload(); await loaded(page); await expect(page.locator('#updbar.fresh')).toBeVisible(); await page.click('#main [data-act=play]'); await expect(page.locator('#player.open')).toBeVisible(); await expect(page.locator('#updbar')).not.toBeVisible();
 });
 test('A41 sauvegarde : récupérer une séance supprimée sur le même compte', async ({ page }, info) => {
-  await manual(page, '4 × 8 tractions repos 2 min', 'À récupérer'); await synced(page); const editUrl = page.url(); await go(page, 'settings/data', '[data-act=export]'); const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=export]')]); const file = info.outputPath('before-deletion.json'); await dl.saveAs(file);
+  await manual(page, '4 × 8 tractions repos 2 min', 'À récupérer'); await synced(page); const editUrl = page.url(); await go(page, 'settings/backup', '[data-act=export]'); const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=export]')]); const file = info.outputPath('before-deletion.json'); await dl.saveAs(file);
   await page.goto(editUrl); await loaded(page); const del = page.locator('#main [data-act=sDelete]'); for (const d of (await del.locator('xpath=ancestor::details[not(@open)]').all()).reverse()) await d.locator(':scope > summary').click(); await del.click(); await confirm(page); await synced(page); expect(await page.evaluate(async () => (await import('/state.js')).S.seances.items.length)).toBe(0);
-  await test.step('import : confirmer', async () => { await go(page, 'settings/data', 'input[data-change=importJson]'); await page.locator('input[data-change=importJson]').setInputFiles(file); await confirm(page); });
+  await test.step('import : confirmer', async () => { await go(page, 'settings/backup', 'input[data-change=importJson]'); await page.locator('input[data-change=importJson]').setInputFiles(file); await confirm(page); });
   await test.step('import : « Récupérer » la séance supprimée', async () => { await expect(page.locator('#dialog.open')).toContainText('Récupérer'); await confirm(page); });
   await expect(page.locator('#toast')).toContainText('Importé'); await synced(page); await page.reload(); await loaded(page);
   expect(await page.evaluate(async () => (await import('/state.js')).S.seances.items.filter((x) => x.name === 'À récupérer').length)).toBe(1);

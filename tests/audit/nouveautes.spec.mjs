@@ -8,8 +8,9 @@ const cpState = (p) => S(p, (st) => ({ step: st.S.cp.step, parts: st.S.cp.parts.
 
 test('NV01 Mes phases : créée dans le Profil, proposée dans le créateur pour son sport', async ({ page }) => {
   // Lot 3 (17/12, C-11) : « Mes phases » est rangée dans Séances seulement (les anciens liens y mènent).
-  await go(page, 'library/home', '#main');
-  await expect(page.locator('#main [data-act=libSub][data-id=phases]'), 'Mes phases à l’accueil de Séances').toBeVisible();
+  // 27/12 (maquette unique) : six portes à l'accueil de Séances ; « Mes phases » est dans « Mes séances ».
+  await go(page, 'library/seances', '#main [data-act=libSub][data-id=phases]');
+  await expect(page.locator('#main [data-act=libSub][data-id=phases]'), 'Mes phases dans Mes séances').toBeVisible();
   await page.click('#main [data-act=libSub][data-id=phases]'); await page.waitForSelector('[data-act=roNew]');
   await page.click('[data-act=roNew]'); await page.waitForSelector('#sheet form[data-submit=roSave]');
   await page.fill('#sheet input[name=label]', 'Spray wall audit');
