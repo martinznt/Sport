@@ -155,6 +155,7 @@ const isGym = (e) => !!e && ['salle', 'escalade'].includes(e.type) && !e.archive
 /** Fin de séance dans une salle : une seule touche, facultative. */
 export function crowdQuiz(p) {
   const env = ctx().envs.find((e) => e.id === (p?.s?.context?.env || '')); if (!isGym(env)) return '';
+  if (env.type === 'escalade' && !String(p.s.activity || '').startsWith('climbing')) return ''; // renforcement, course… : la question sur la salle d'escalade n'a pas de sens
   const id = 'cr-' + Number(p.startedAt || 0).toString(36), cur = item('crowd', id)?.level || '';
   return h`<div class="card"><b class="small">Du monde à ${env.name} ?</b><div class="chips">${CROWD.map(([k, n]) => h`<button type="button" class="chip ${cur === k ? 'on' : ''}" aria-pressed="${cur === k}" data-act="lotCrowdEnd" data-id="${id}" data-p="${env.name}" data-at="${p.startedAt || 0}" data-v="${k}">${n}</button>`)}</div></div>`;
 }

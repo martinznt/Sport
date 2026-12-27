@@ -477,7 +477,8 @@ SUBMIT.announceGo = async (f) => {
 export { announcements };
 
 /* ───────── Questions fréquentes et sources (administrateur) ───────── */
-export const faqAdminButtons = (id) => (isAdmin() ? h`<span class="row tight"><button class="btn sm ic" data-act="faqEdit" data-id="${id}" aria-label="Modifier">✏️</button><button class="btn sm ic danger" data-act="faqHide" data-id="${id}" aria-label="Supprimer">🗑</button></span>` : '');
+const faqQ = (id) => FAQ.find((x) => x[2] === id)?.[0] || '';
+export const faqAdminButtons = (id) => (isAdmin() ? h`<span class="row tight"><button class="btn sm ic" data-act="faqEdit" data-id="${id}" aria-label="Modifier : ${faqQ(id)}">✏️</button><button class="btn sm ic danger" data-act="faqHide" data-id="${id}" aria-label="Supprimer : ${faqQ(id)}">🗑</button></span>` : '');
 ACT.faqEdit = (el) => {
   const f = FAQ.find((x) => x[2] === el.dataset.id) || ['', '', ''];
   openSheet(h`<form data-submit="faqSave" class="stack"><input type="hidden" name="id" value="${f[2]}"><h2 style="margin:0">${f[2] ? '✏️ Modifier la question' : '＋ Nouvelle question'}</h2>

@@ -99,7 +99,7 @@ function nextCard(date) {
 /** « Mes raccourcis » : les pages qu'on ouvre le plus, un toucher chacune (4 choix), et « Tout l’accueil » (le reste). */
 function shortcutsCard() {
   const b = (act, ic, t, id = '') => h`<button class="btn" data-act="${act}" ${id ? raw(`data-id="${id}"`) : ''}><span aria-hidden="true">${ic}</span> ${t}</button>`;
-  return h`<section class="card stack"><h3 style="margin:0">Mes raccourcis</h3><div class="grid2">${b('goLib', '📚', 'Mes séances')}${b('topCal', '📅', 'Planning')}${b('topJour', '🕒', 'Ma journée')}${b('goProgressTop', '📈', 'Profil et progrès')}${b('timerOpen', '⏱', 'Chrono')}</div><button class="btn ghost" data-act="homeDetails">Tout l’accueil : conseils, progression, commandes</button></section>`;
+  return h`<section class="card stack"><h3 style="margin:0">Mes raccourcis</h3><div class="grid2">${b('goLib', '📚', 'Mes séances')}${b('topCal', '📅', 'Planning')}${b('topJour', '🕒', 'Ma journée')}${b('goProfileTop', '📈', 'Profil et progrès')}${b('timerOpen', '⏱', 'Chrono')}</div><button class="btn ghost" data-act="homeDetails">Tout l’accueil : conseils, progression, commandes</button></section>`;
 }
 ACT.homeAcc = (el) => { const s = new Set(S.accHome || []); if (s.has(el.dataset.id)) s.delete(el.dataset.id); else s.add(el.dataset.id); S.accHome = [...s]; render(); };
 ACT.homeSimple = () => { S.homeDetails = false; render(); };
@@ -188,6 +188,7 @@ ACT.goCarnet = () => go('profile', 'climbing');
 ACT.topJour = () => go('home', 'jour');
 ACT.topCal = () => go('home', 'cal');
 ACT.goProgressTop = () => go('profile', 'training');
+ACT.goProfileTop = () => go('profile', 'home'); // le raccourci porte le nom de l'onglet : il ouvre l'onglet
 // Programme, calendrier et rappels : une seule page « Planning ».
 ACT.topProgram = () => ACT.topCal();
 /** « Je suis à : … » : changer de lieu d'un toucher (la séance du jour s'adapte à son matériel). */
@@ -219,7 +220,7 @@ const BLOCK_VIEWS = {
   next() {
     const days = [...Array(8)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() + i); return ymd(d); });
     const list = days.flatMap((d) => eventsOn(d).map((e) => ({ d, e }))).slice(0, 5);
-    return card('📅 Prochaines séances', list.length ? list.map(({ d, e }) => { const s = e.sessionId && getSeance(e.sessionId); return h`<div class="item"><div class="ico">${s?.emoji || '📅'}</div><div class="grow"><b>${e.title || s?.name || 'Séance'}</b><div class="tiny muted">${relDate(new Date(d + 'T12:00:00').getTime())}${e.time ? ' à ' + e.time : ''}${e.recurrence ? ' · chaque semaine' : ''}</div></div>${s ? h`<button class="btn pri sm" data-act="play" data-id="${s.id}" data-event="${e.sourceId}" data-date="${d}" aria-label="Lancer la séance">▶</button>` : h`<button class="btn sm" data-act="agendaEdit" data-id="${e.id}" data-date="${d}">Voir</button>`}</div>`; }) : h`<p class="muted small">Rien de planifié cette semaine. <button class="btn sm" data-act="homeSub" data-id="cal">Planifier</button></p>`);
+    return card('📅 Prochaines séances', list.length ? list.map(({ d, e }) => { const s = e.sessionId && getSeance(e.sessionId); return h`<div class="item"><div class="ico">${s?.emoji || '📅'}</div><div class="grow"><b>${e.title || s?.name || 'Séance'}</b><div class="tiny muted">${relDate(new Date(d + 'T12:00:00').getTime())}${e.time ? ' à ' + e.time : ''}${e.recurrence ? ' · chaque semaine' : ''}</div></div>${s ? h`<button class="btn pri sm" data-act="play" data-id="${s.id}" data-event="${e.sourceId}" data-date="${d}" aria-label="Lancer la séance">▶</button>` : h`<button class="btn sm" data-act="agendaEdit" data-id="${e.id}" data-date="${d}" aria-label="Voir ${e.title}">Voir</button>`}</div>`; }) : h`<p class="muted small">Rien de planifié cette semaine. <button class="btn sm" data-act="homeSub" data-id="cal">Planifier</button></p>`);
   },
   progress() {
     const b = benchmarks(ctx(), 7), d = (x) => (x == null ? '' : x === 0 ? ' (stable)' : x > 0 ? ` (+${x} %)` : ` (${x} %)`);
@@ -249,7 +250,7 @@ const BLOCK_VIEWS = {
     for (const t of testReminders(c).slice(0, 2)) items.push({ icon: '📏', text: t.unknown ? `Faire le test : ${t.label.toLowerCase()}` : t.age != null ? `Refaire le test : ${t.label.toLowerCase()}` : `Mesurer : ${t.label.toLowerCase()}`, act: h`<button class="btn sm" data-act="perfAdd" data-id="${t.metricId}">Saisir</button>` });
     for (const u of undertrained(c).items.slice(0, 1)) items.push({ icon: '🧩', text: `Peu travaillé ces temps-ci : ${u.label.toLowerCase()}`, act: '' });
     for (const hb of habits(c).filter((x) => x.proposal).slice(0, 2)) items.push({ icon: '🔁', text: hb.text, act: h`<button class="btn sm pri" data-act="habitYes" data-k="${hb.key}">Oui</button><button class="btn sm" data-act="habitNo" data-k="${hb.key}">Non</button>` });
-    for (const n of neverTried(c).slice(0, 1)) items.push({ icon: '🆕', text: `À essayer : ${n.lib.name}`, act: h`<button class="btn sm" data-act="libInfo" data-id="${n.lib.id}">Voir</button>` });
+    for (const n of neverTried(c).slice(0, 1)) items.push({ icon: '🆕', text: `À essayer : ${n.lib.name}`, act: h`<button class="btn sm" data-act="libInfo" data-id="${n.lib.id}" aria-label="Voir ${n.lib.name}">Voir</button>` });
     return card('💡 Recommandations', items.length ? items.map((x) => h`<div class="item"><div class="ico sm">${x.icon}</div><div class="grow small">${x.text}</div><div class="row tight">${x.act}</div></div>`) : h`<p class="muted small">Rien à signaler pour l’instant.</p>`);
   },
   load() {

@@ -43,3 +43,7 @@ Deuxième comparaison, version par version. Erreur corrigée : ce document disai
 - S13 : cinq cases et les deux boutons dans le détail ; au choix, dernière voie, bloc, gestes à soi. Le bouton principal reste seul.
 - SP3 : Cloudflare n'envoie des e-mails à toute adresse que dans l'offre payante (https://developers.cloudflare.com/email-service/platform/pricing/). À la place, l'administrateur note « e-mail vérifié » à la main.
 - Tests : climbextra, lot2, goalsense, variety, model, verif-lot6-s4 (.test) ; climbextra-e2e, lot2-e2e, meet-e2e.
+
+### Petits défauts corrigés en 8.81.0 (analyse du 27/12), essai : petits-defauts-e2e
+Nom technique dans « Signaler un bug » ; titres doublés en administration ; nombres doublés dans « Pourquoi ces conseils » ; boutons « Voir », « Modifier », « Supprimer » identiques pour un lecteur d'écran ; raccourci « Profil et progrès » ; question « du monde ? » après une séance hors escalade ; badge fêté pendant la séance. Boutons sans mot : aucun trouvé sur les 46 pages relevées (les boutons à icône ont un nom caché).
+L'organisation (Profil, accueil, barre du haut, pages longues) n'est pas changée : elle attend l'avis de Martin.

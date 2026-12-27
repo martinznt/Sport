@@ -18,6 +18,7 @@ import { vImpact } from './views-impact.js';
 import { vDevice, vTrash, vOffline } from './views-common.js';
 // views-settings.js — Paramètres : séance, apparence, compte, données (export / import JSON, import CSV),
 // synchronisation et diagnostic, administration (EDIT_PASSWORD vérifié par le serveur), signalement de bug.
+import { PAGE_INTRO } from './pagetour.js';
 import { h, raw, icon, $, toast, openSheet, closeSheet, ask, seg, chip, tag, empty, fmtDateTime, fmtDay, relDate, buzzOk, skeleton, subHead, menuList, whenReleased } from './ui.js';
 import { shotField, shotsOf, shotsPayload, clearShots, shotsView } from './shots.js';
 import { isLocal } from './appareil.js';
@@ -572,8 +573,10 @@ function vAdminHub(hub) {
   if (formeOf(hub) !== 'liste') return h`<p class="small muted pagehelp">${HUB_INTRO[hub]}</p>${rubForm(hub, all.map(([id, title, body]) => ({ id, title, body })))}`;
   const rubs = all.map(([id, title, body]) => ({ id, title, body })), seen = new Set(rubSeen(hub, rubs).map((x) => x.id)); all.splice(0, all.length, ...all.filter(([id]) => seen.has(id)));
   const toc = all.length > 1 ? h`<nav class="adm-toc" aria-label="Sommaire de la page">${all.map(([id, title]) => h`<button type="button" class="chip" data-act="${TOC_ROUTE.has(id) ? 'setSub' : 'admJump'}" data-id="${id}">${title}</button>`)}</nav>` : '';
-  return h`<p class="small muted pagehelp">${HUB_INTRO[hub]}</p>${toc}${all.map(([id, title, body]) => h`<section class="adm-sec" id="adm-${id}" aria-label="${title.replace(/^\S+\s/, '')}"><div class="adm-sec-h"><h2 class="adm-sec-t">${title}</h2>${toc ? h`<button type="button" class="btn sm ghost" data-act="admTop">↑ Sommaire</button>` : ''}</div>${body}</section>`)}${rubAway(rubs)}`;
+  return h`<p class="small muted pagehelp">${HUB_INTRO[hub]}</p>${toc}${all.map(([id, title, body]) => h`<section class="adm-sec" id="adm-${id}" aria-label="${title.replace(/^\S+\s/, '')}"><div class="adm-sec-h"><h2 class="adm-sec-t">${title}</h2>${toc ? h`<button type="button" class="btn sm ghost" data-act="admTop">↑ Sommaire</button>` : ''}</div>${sameTitleOnce(title, body)}</section>`)}${rubAway(rubs)}`;
 }
+/** Le titre de la rubrique est déjà écrit au-dessus : on ne le répète pas dans sa première carte. */
+const sameTitleOnce = (title, body) => raw(String(body?.s ?? body).replace(`<h3>${title}</h3>`, '<span class="grow"></span>'));
 /** Descend à la section demandée (une fois par adresse : un rechargement des données ne fait pas sauter la page). */
 function jumpTo(id) {
   const key = location.hash + '|' + id; if (jumped === key) return; jumped = key;
@@ -851,11 +854,17 @@ async function loadMyBugs() {
   catch { if (!accountMatches(token)) return; /* hors ligne : liste indisponible */ }
   if (S.tab === 'settings' && S.sub.settings === 'bug') render();
 }
+/** Nom d'une page en mots simples, jamais son adresse technique (« settings/horsligne » → « Avec ou sans Internet »). */
+const TAB_NAMES = { home: 'Accueil', library: 'Séances', profile: 'Profil et progrès', progress: 'Profil et progrès', settings: 'Paramètres' };
+export function pageName(route = '') {
+  const [tab, sub] = String(route).split('/'), row = tab === 'settings' ? SUBS.find(([k]) => k === sub)?.[1] : '';
+  return row || (PAGE_INTRO[`${tab}/${sub}`]?.[0] || '').replace(/^[^\p{L}]+/u, '') || TAB_NAMES[tab] || 'Une page du site';
+}
 function vBug() {
   const pages = [['', '—'], ['accueil', 'Accueil'], ['progres', 'Profil et progrès'], ['bibliotheque', 'Séances'], ['generateur', 'Générateur'], ['seance', 'Mode séance'], ['profil', 'Mon corps et mes sports'], ['parametres', 'Paramètres'], ['synchronisation', 'Synchronisation / hors ligne']];
   const previous = (window.__seaRoutes || []).filter((r) => !r.startsWith('#/settings/bug')).at(-1);
   const page = S.bugFrom?.owner === S.user?.id ? S.bugFrom.page : previous?.split('/').slice(1, 3).join('/') || 'settings/main';
-  pages.unshift([page, `Page d’origine : ${page}`]);
+  pages.unshift([page, `La page d’avant : ${pageName(page)}`]);
   return h`<form data-submit="bugSend" class="card"><h3>🐞 Signaler un bug</h3>
       <label>Titre court (facultatif)<input name="title" maxlength="120" placeholder="Créé à partir de ta description si tu le laisses vide"></label>
       <label>Description détaillée<textarea name="description" required minlength="5" maxlength="5000" placeholder="Ce que tu faisais, ce qui s’est passé, ce que tu attendais…"></textarea></label>
