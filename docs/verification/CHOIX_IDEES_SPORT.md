@@ -47,3 +47,6 @@ Deuxième comparaison, version par version. Erreur corrigée : ce document disai
 ### Petits défauts corrigés en 8.81.0 (analyse du 27/12), essai : petits-defauts-e2e
 Nom technique dans « Signaler un bug » ; titres doublés en administration ; nombres doublés dans « Pourquoi ces conseils » ; boutons « Voir », « Modifier », « Supprimer » identiques pour un lecteur d'écran ; raccourci « Profil et progrès » ; question « du monde ? » après une séance hors escalade ; badge fêté pendant la séance. Boutons sans mot : aucun trouvé sur les 46 pages relevées (les boutons à icône ont un nom caché).
 L'organisation (Profil, accueil, barre du haut, pages longues) n'est pas changée : elle attend l'avis de Martin.
+
+### Crayon ✏️ (réuni dans la 8.81.0)
+Pour l'administrateur, le crayon est sur chaque page, même pendant une séance, sans entrer avant dans le site admin. Pas annoncé dans la visite des nouveautés : il ne concerne pas les autres personnes.
