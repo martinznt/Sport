@@ -31,11 +31,12 @@ try {
   await p.click('[data-act=setSub][data-id=admin]');
   await p.getByRole('region', { name: 'Rubriques de l’administration', exact: true }).waitFor();
   await step('12/12 : 6 réglages, chacun UNE page avec sommaire ; chaque outil dans un seul réglage, rien à dérouler', async () => {
-    const hubs = await p.locator('main section[aria-label="Rubriques de l’administration"] .setrow').evaluateAll((rows) => rows.map((x) => `${x.dataset.act}/${x.dataset.id || ''}`));
-    assert.deepEqual(hubs, /* lot 6 (S-2) : ordre du Livre de recettes */ ['setSub/content', 'setSub/aPeople', 'setSub/aAI', 'setSub/aEdit', 'setSub/aTech', 'setSub/aInbox']);
+    const hubs = await p.locator('main section[aria-label="Rubriques de l’administration"] .porte').evaluateAll((rows) => rows.map((x) => `${x.dataset.act}/${x.dataset.id || ''}`));
+    assert.deepEqual(hubs, /* 27/12 (maquette de Martin) : cinq portes ; les signalements sont dans l'état, en haut */ ['setSub/content', 'setSub/aPeople', 'setSub/aAI', 'setSub/aEdit', 'setSub/aTech']);
+    assert.deepEqual(await p.locator('main [data-choice-group=etat] .setrow').evaluateAll((r) => r.map((x) => x.dataset.id)), ['release', 'aInbox', 'members'], 'l’état d’un coup d’œil');
     assert.equal(await p.locator('main details').count(), 0, 'aucune rubrique repliée');
     const all = [];
-    const TITLES = { aPeople: 'Personnes et accès', aInbox: 'Signalements et demandes', aEdit: 'Modifier le site', aAI: 'IA du site', aTech: 'Données et sauvegardes' };
+    const TITLES = { aPeople: 'Personnes et accès', aInbox: 'Signalements et demandes', aEdit: 'Modifier le site', aAI: 'IA du site', aTech: 'Santé et journal' };
     for (const hub of ['aPeople', 'aInbox', 'aEdit', 'aAI', 'aTech']) {
       await p.click(`main [data-act=setSub][data-id=${hub}]`); await p.waitForFunction((t) => document.querySelector('main h1')?.textContent.includes(t), TITLES[hub]);
       await p.waitForSelector('main nav.adm-toc');

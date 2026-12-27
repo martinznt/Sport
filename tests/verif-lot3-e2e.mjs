@@ -60,7 +60,7 @@ try {
   await step('C-11 : « Mes phases » est seulement dans Séances', async () => {
     await goTo(page, '#/profile/phases', '#/library/phases'); assert.match(await page.locator('main h1').innerText(), /Mes phases/);
     await goTo(page, '#/library/moments', '#/library/phases');
-    await goTo(page, '#/library/home'); assert.ok((await rows(page)).some((x) => /Mes phases/.test(x)), 'entrée dans Séances'); assert.doesNotMatch(await text(page), /Profil › Mes phases/);
+    await goTo(page, '#/library/seances'); assert.equal(await page.locator('#main [data-act=libSub][data-id=phases]').count(), 1, 'entrée dans Séances › Mes séances'); assert.doesNotMatch(await text(page), /Profil › Mes phases/);
     await goTo(page, '#/profile/home'); assert.ok(!(await rows(page)).some((x) => /Mes phases/.test(x)), 'plus dans Profil');
   });
   await step('C-12 : le Journal a une seule adresse (historique et frise y mènent)', async () => {
@@ -72,10 +72,10 @@ try {
   });
   await step('C-19, C-20 : noms clairs dans les Paramètres, le Profil et Séances (C-18)', async () => {
     await goTo(page, '#/settings/main'); const s = await rows(page);
-    assert.ok(s.includes('Nouveautés et aide'), s.join(' | ')); assert.ok(s.includes('Partager le site'), s.join(' | '));
-    await goTo(page, '#/profile/home'); assert.ok((await rows(page)).includes('Mon profil public'));
+    assert.ok(s.includes('Nouveautés et aide'), s.join(' | ')); assert.ok(s.includes('Mes données'), s.join(' | ')); await goTo(page, '#/settings/news'); assert.ok((await rows(page)).includes('Partager le site'));
+    await goTo(page, '#/profile/journal'); assert.ok((await rows(page)).includes('Partager'));
     await goTo(page, '#/library/home'); const l = await rows(page);
-    assert.ok(l.includes('Séances partagées'), l.join(' | ')); assert.ok(l.includes('Chercher une séance ou un exercice'), l.join(' | '));
+    assert.ok(l.includes('Séances toutes prêtes'), l.join(' | ')); await goTo(page, '#/library/catalog'); for (const k of ['common', 'search']) assert.equal(await page.locator(`#main [data-act=libSub][data-id=${k}]`).count(), 1, k);
   });
   await step('C-22 : « Importer une activité » se fait dans Paramètres › Données ; Records n’a qu’un raccourci', async () => {
     await goTo(page, '#/profile/perfs'); assert.equal(await page.locator('main [data-act=importOpen]').count(), 0, 'pas de 2e fenêtre d’import');

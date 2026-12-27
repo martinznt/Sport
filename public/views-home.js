@@ -1,7 +1,7 @@
 import { advancedUI, creationChoices, applyInterfaceRequest } from './views-experience.js';
 import { ifThenCard } from './views-lot2.js';
 import { blockHidden } from './views-adds.js';
-import { homeSimpleEntries, HOME_SIMPLE } from './layout.js';
+import { homeSimpleEntries } from './layout.js';
 import { tip } from './tips.js';
 import { occurrenceChange, agendaEvents } from './agenda.js';
 import { agendaActions, agendaDayCards, openActivityPlan } from './views-agenda.js';
@@ -39,7 +39,7 @@ import { startCard } from './start.js';
 import { formeBlock } from './views-forme.js';
 import { planTools, planAlerts, weekReviewCard, slotPlaceNow } from './views-planning.js';
 import { storyHome } from './views-story.js';
-import { dayCard, weekCard } from './views-jour.js';
+import { dayCard, weekCard, weekDays } from './views-jour.js';
 
 export const DASH_BLOCKS = {
   today: 'Que faire aujourd’hui ?', command: 'Commande', next: 'Prochaines séances', progress: 'Progression', goals: 'Objectifs', records: 'Records',
@@ -61,7 +61,7 @@ export function vHome() {
   if (S.sub.home === 'jour') return h`${subHead('homeSub', 'dash', 'Accueil', '📅 Ma journée')}<p class="small muted pagehelp">Le sport et la cuisine au même endroit.</p>${vJournee()}`;
   if (S.sub.home === 'repas') return h`${subHead('homeSub', 'dash', 'Accueil', '🍽 Je mange à telle heure')}<p class="small muted pagehelp">Quelle séance faire avant ? Pratique, ce n’est pas un avis médical.</p>${vRepas()}`;
   const sub = S.sub.home === 'cal' ? 'cal' : 'dash';
-  if (sub === 'cal') return h`${subHead('homeSub', 'dash', 'Accueil', '📅 Planning')}<p class="tiny muted pagehelp">Touche un jour pour planifier une séance (avec son heure) ou un événement important. En dessous : ta semaine proposée automatiquement, un objectif daté, tes disponibilités, une pause, l’abonnement agenda.</p>${vCalendar()}`;
+  if (sub === 'cal') return h`${subHead('libSub', 'home', 'Séances', '📅 Planning')}<p class="tiny muted pagehelp">Touche un jour pour planifier.</p>${vCalendar()}`;
   return h`${vMoment()}${vDash()}`;
 }
 /** Après « Enregistrer » : ce que la séance change pour la suite (15 min), sur l'accueil. */
@@ -80,9 +80,9 @@ function simpleHome() {
   // rappel « profil incomplet », puis les premiers pas. Les autres restent dans « Tout l’accueil ».
   const welcome = item('config', 'main')?.setupLater ? '' : setupCard();
   const begin = welcome || questionCard() || setupCard() || startCard(setupDone());
-  const blocks = { hero: B('hero', hero()), now: B('now', String(now).trim() ? now : ''), next: B('next', dayCard()), create: blockHidden('home', 'create') ? '' : creationChoices(activeProgram()?.id, date), shortcuts: B('shortcuts', weekCard()), begin: B('begin', begin), install: B('install', installCard()) };
+  const blocks = { hero: B('hero', hero()), now: B('now', String(now).trim() ? now : ''), next: B('next', h`${dayCard()}<button class="btn big noter" data-act="quickLog" data-date="${date}">✓ Noter ce que j’ai fait</button>`), create: blockHidden('home', 'create') ? '' : creationChoices(activeProgram()?.id), shortcuts: B('shortcuts', weekCard()), begin: B('begin', begin), install: B('install', installCard()) };
   // Ordre de base, puis l'ordre choisi par un administrateur (cercle d'outils, 26/12).
-  const entries = homeSimpleEntries(HOME_SIMPLE), TITLE = { hero: 'Bonjour', now: 'En cours', next: 'Ma séance du jour', create: 'Noter ou créer', shortcuts: 'Ma semaine', begin: 'Pour commencer', install: 'Installer l’application' };
+  const entries = homeSimpleEntries(), TITLE = { hero: 'Bonjour', now: 'En cours', next: 'Ma séance du jour', create: 'Noter ou créer', shortcuts: 'Ma semaine', begin: 'Pour commencer', install: 'Installer l’application' };
   // « Changer la forme » (cercle d'outils) : un bloc peut devenir un bandeau qui se déroule sur place.
   return h`${entries.map(({ id, as }) => { const html = String(blocks[id] || ''); if (!html || as !== 'icon') return raw(html); const on = (S.accHome || []).includes(id); return h`<section class="acc-item${on ? ' open' : ''}" data-acc-home="${id}" data-block="home.${id}"><button type="button" class="setrow acc-head" data-act="homeAcc" data-id="${id}" aria-expanded="${on}"><span class="grow"><b>${TITLE[id]}</b></span><span class="chev" aria-hidden="true">${on ? '⌄' : '›'}</span></button>${on ? raw(html) : ''}</section>`; })}`;
 }
@@ -393,6 +393,12 @@ ACT.calRange = (el) => { S.calRange = ['week', 'weeks'].includes(el.dataset.v) ?
 ACT.calShift = (el) => { S.calAnchor = shiftAnchor(S.calRange, S.calAnchor || ymd(new Date()), Number(el.dataset.id), S.calWeeks || 6); render(); };
 CHG.calWeeks = (el) => { S.calWeeks = clampWeeks(el.value); render(); };
 ACT.calGoalWeeks = (el) => { S.calWeeks = clampWeeks(el.dataset.v); render(); };
+/** Sous le calendrier : la jauge de la semaine, si un nombre de séances par semaine est choisi (27/12, maquette). */
+function weekGoal(c) {
+  const n = Number(item('config', 'main')?.perWeek) || 0; if (!n) return '';
+  const k = weekDays(Date.now(), c.history, () => false), from = k[0].date, done = c.history.filter((x) => { const d = ymd(new Date(x.startedAt)); return d >= from && d <= k[6].date; }).length;
+  return h`<section class="card stack"><b>${n} séance${n > 1 ? 's' : ''} par semaine : ${done}/${n}</b><progress max="${n}" value="${Math.min(done, n)}" aria-label="Séances faites cette semaine"></progress></section>`;
+}
 function vCalendar() {
   const c = ctx(), { y, m } = S.cal || { y: new Date().getFullYear(), m: new Date().getMonth() };
   const inMonth = c.history.filter((x) => { const d = new Date(x.startedAt); return d.getFullYear() === y && d.getMonth() === m; });
@@ -400,8 +406,9 @@ function vCalendar() {
   const reg = regularity(c);
   // 8.61.0 (rangement n° 2, §3.8) : chaque bloc est un groupe ; le mois est un sélecteur de date (compté comme 1 choix).
   return h`${planAlerts()}<div class="card" data-choice-group="calendrier" data-date-grid="1">${rangePicker()}${monthGrid()}<div class="legend small"><span><i class="lg done"></i> réalisée</span><span><i class="lg plan"></i> prévue</span>${activeProgram() ? h`<span><i class="lg prog"></i> programme</span>` : ''}</div></div>
+    ${weekGoal(c)}<div data-choice-group="planifier"><button class="btn big" data-act="agendaPlan">＋ Planifier une activité</button></div>
     <div data-choice-group="semaine"><span class="kicker">Organiser ma semaine${tip('plan-week', 'organiser ma semaine')}</span>${planTools('week')}</div>
-    <div data-choice-group="agenda"><span class="kicker">Agenda du téléphone et partage</span>${planTools('share')}</div>
+    <details class="card fold sujet-pli" data-choice-group="agenda"><summary><span class="grow"><b>Agenda du téléphone et partage</b><small>Abonnement, fichier, partenaire</small></span></summary>${planTools('share')}</details>
     ${ifThenCard()}
     ${activeProgram() ? h`<div data-choice-group="programme">${programCard()}</div>` : h`<section class="card prog" data-choice-group="programme"><b>📆 Un objectif sur plusieurs semaines ?</b><p class="small muted">4 questions, et ton calendrier se remplit tout seul.</p><button class="btn pri" data-act="progNew">Créer un programme</button></section>`}
     <div class="card"><h3>Ce mois-ci</h3><p class="small">${inMonth.length} séance(s) réalisée(s)${Object.keys(acts).length ? ' · ' + Object.entries(acts).map(([a, n]) => `${activityLabel(a, c)} ×${n}`).join(', ') : ''}.</p><p class="small muted">${reg.text}</p>

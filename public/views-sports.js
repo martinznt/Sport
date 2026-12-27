@@ -169,7 +169,7 @@ export function sportTools() {
     ['platesOpen', '', '⚖️', 'Disques sur la barre', 'Quels disques mettre de chaque côté'],
     ['paceOpen', '', '🏃', 'Allures et prévisions de course', 'Depuis ta VMA ou un temps de course'],
     ...(shownSport('swimming') ? [['lapsOpen', '', '🏊', 'Compteur de longueurs', 'Natation : distance et temps aux 100 m']] : []),
-    ['allGo', '', '📥', 'Importer une activité (GPX, TCX)', 'Dans Paramètres › Données › Applications connectées', 'settings/integrations'],
+    ['allGo', '', '📥', 'Importer une activité (GPX, TCX)', 'Dans Paramètres › Mes données › Applications connectées', 'settings/integrations'],
   ])}`;
 }
 ACT.rmOpen = () => {

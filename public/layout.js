@@ -186,9 +186,11 @@ ACT.layEdit = () => { const page = S.tab; if (!FEATURES[page]) return; S.lay = {
 /** Cercle d'outils (26/12) : monter, descendre, agrandir, réduire, changer la forme d'un bloc de la page affichée, tout de suite, pour tout le monde. */
 export const blockInfo = (page, id) => { const f = FEATURES[page]?.[id]; const e = f && layout(page).find((x) => x.id === id); return e ? { f, e } : null; };
 /** Accueil simple (7 blocs fixes) : l'ordre choisi par l'administrateur pour tout le monde (page « homesimple » de la mise en page de base). */
-export const HOME_SIMPLE = ['hero', 'now', 'next', 'create', 'shortcuts', 'begin', 'install'];
-export const homeSimpleEntries = (base = HOME_SIMPLE) => { const saved = (globalLayout().pages?.homesimple || []).filter((e) => base.includes(e.id)); return [...saved.map((e) => ({ id: e.id, as: e.as === 'icon' ? 'icon' : 'big' })), ...base.filter((x) => !saved.some((e) => e.id === x)).map((id) => ({ id, as: 'big' }))]; };
-export const homeSimpleOrder = (base = HOME_SIMPLE) => homeSimpleEntries(base).map((e) => e.id);
+export const HOME_SIMPLE = ['hero', 'now', 'next', 'shortcuts', 'create', 'begin', 'install'];
+/** Sans aucune séance faite, « Une autre séance » (créer, toutes prêtes, programme) passe avant une semaine encore vide. */
+export const homeBase = () => (S.history?.length ? HOME_SIMPLE : ['hero', 'now', 'next', 'create', 'shortcuts', 'begin', 'install']);
+export const homeSimpleEntries = (base = homeBase()) => { const saved = (globalLayout().pages?.homesimple || []).filter((e) => base.includes(e.id)); return [...saved.map((e) => ({ id: e.id, as: e.as === 'icon' ? 'icon' : 'big' })), ...base.filter((x) => !saved.some((e) => e.id === x)).map((id) => ({ id, as: 'big' }))]; };
+export const homeSimpleOrder = (base = homeBase()) => homeSimpleEntries(base).map((e) => e.id);
 let layFile = Promise.resolve();
 /** Un changement à la fois : deux touchers rapprochés partent chacun de la mise en page laissée par le précédent, aucun n'est perdu. */
 export function layQuick(page, id, op) { const r = layFile.then(() => layQuickNow(page, id, op)); layFile = r.catch(() => {}); return r; }

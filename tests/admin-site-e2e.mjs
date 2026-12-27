@@ -55,7 +55,7 @@ try {
     }
   });
   await step('Plan : ✏️ d’une ligne entre dans la vraie page ; « ← Plan » en haut à gauche revient sur la même carte', async () => {
-    await hash('#/settings/main'); await page.click('[data-site-admin] [data-act=setSub][data-id=plan]'); await page.waitForSelector('[data-plan-list]');
+    await hash('#/settings/admin'); await page.click('main [data-act=setSub][data-id=aEdit]'); await page.click('main [data-act=setSub][data-id=plan]'); await page.waitForSelector('[data-plan-list]');
     assert.equal(await page.locator('#adminbar [data-act=siteLeave]').count(), 1);
     if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/2-plan.png` });
     await page.locator('.plan-rub:not([open])').filter({ hasText: 'R-04' }).first().locator('> summary').click();

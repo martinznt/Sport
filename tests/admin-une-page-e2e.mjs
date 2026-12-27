@@ -28,9 +28,9 @@ try {
 
   await step('6 réglages ; chacun ouvre UNE page avec un sommaire, sans rien à dérouler', async () => {
     await hash('#/settings/admin'); await page.waitForSelector('section[aria-label="Rubriques de l’administration"]');
-    const names = await page.locator('section[aria-label="Rubriques de l’administration"] .setrow b').allInnerTexts();
-    assert.deepEqual(names.map((x) => x.trim()), /* lot 6 (S-2, Martin 17/12) : même ordre que le Livre de recettes */ ['Séances, exercices et objectifs', 'Personnes et accès', 'IA du site', 'Modifier le site', 'Données et sauvegardes', 'Signalements et demandes']);
-    const expected = { aPeople: ['users', 'roles', 'maintMode', 'defaults'], aInbox: ['bugs', 'members'], aEdit: ['siteicon', 'studio', 'changes'], aAI: ['assistant', 'lab'], aTech: ['release', 'health', 'audit', 'push', 'maint', 'code'] };
+    const names = await page.locator('section[aria-label="Rubriques de l’administration"] .porte b').allInnerTexts();
+    assert.deepEqual(names.map((x) => x.trim()), /* 27/12 (maquette de Martin) : cinq portes */ ['Contenu', 'Personnes et accès', 'IA du site', 'Modifier le site', 'Santé et journal']);
+    const expected = { aPeople: ['users', 'roles', 'maintMode', 'defaults'], aInbox: ['bugs', 'members'], aEdit: ['release', 'siteicon', 'studio', 'changes', 'push', 'code'], aAI: ['assistant', 'lab'], aTech: ['health', 'audit', 'maint'] };
     for (const [hub, secs] of Object.entries(expected)) {
       await hash('#/settings/' + hub); await page.waitForSelector('nav.adm-toc');
       const ids = await page.locator('main section.adm-sec').evaluateAll((list) => list.map((x) => x.id.replace('adm-', '')));

@@ -1,4 +1,4 @@
-// tests/release-e2e.mjs — 17/12/2026 : page Administration › Données et sauvegardes › « 🚀 Mises en ligne », vrai écran
+// tests/release-e2e.mjs — 17/12/2026 : page Administration › Modifier le site › « 🚀 Mises en ligne », vrai écran
 // à 360 px, GitHub simulé côté serveur. Rien n'est mis en ligne sans l'appui et la confirmation de l'admin.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
@@ -55,8 +55,8 @@ try {
     await page.click('[data-act=releaseRollback]'); await page.waitForSelector('#dialog.open'); await page.click('#dialog [data-dlg="1"]');
     await page.waitForSelector('[data-release-next]'); assert.deepEqual(GH.patches.at(-1), { sha: s('a'), force: true });
   });
-  await step('la page est rangée dans Données et sauvegardes, sans débordement à 360 px', async () => {
-    await page.evaluate(() => { location.hash = '#/settings/aTech'; }); await page.waitForSelector('[data-release]');
+  await step('la page est rangée dans Modifier le site, sans débordement à 360 px', async () => {
+    await page.evaluate(() => { location.hash = '#/settings/aEdit'; }); await page.waitForSelector('[data-release]');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 360));
   });
   assert.deepEqual(errors, [], 'aucune erreur JavaScript');

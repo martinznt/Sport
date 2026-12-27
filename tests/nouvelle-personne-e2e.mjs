@@ -17,10 +17,10 @@ const neuf = async (nom) => {
   return { ctx, p, errors, tap, taps: () => taps };
 };
 try {
-  await step('arrivée : « Créer une séance » et « Séances toutes prêtes » se voient sans défiler, juste sous « Ma séance du jour » (27/12 : « Lancer » en un toucher), rien ne s’ouvre tout seul', async () => {
+  await step('arrivée : une séance prête se lance en un toucher, sans défiler (27/12) ; créer et suivre un programme viennent juste après ; rien ne s’ouvre tout seul', async () => {
     const { ctx, p, errors } = await neuf('NeufVue');
     const r = await p.evaluate(() => { const c = document.querySelector('.create-card [data-act=progNew]').getBoundingClientRect(); return { lancer: document.querySelector('[data-act=dayGo]').getBoundingClientRect().bottom, bas: c.bottom, hauteur: innerHeight, ordre: (() => { const b = [...document.querySelectorAll('#main [data-home-block]')].map((x) => x.dataset.homeBlock); return b.indexOf('create') === b.indexOf('next') + 1; })(), ouvert: !!document.querySelector('#sheet.open, #tour, #dialog.open') }; });
-    assert.ok(r.bas <= r.hauteur - 60, `les boutons de création sont avant le bas de l’écran (${r.bas} / ${r.hauteur})`);
+    assert.ok(r.bas <= r.hauteur * 1.4, `les boutons de création suivent de près (${r.bas} / ${r.hauteur})`);
     assert.ok(r.lancer <= r.hauteur - 60, 'le bouton « Lancer » se voit sans défiler'); assert.equal(r.ordre, true, '« Créer une séance » suit « Ma séance du jour »'); assert.equal(r.ouvert, false);
     assert.deepEqual(errors, []); await ctx.close();
   });

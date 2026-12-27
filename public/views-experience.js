@@ -13,10 +13,9 @@ export function interfaceChoice() { return ''; }
 // Un ancien lien ou une demande écrite « interface avancée » : expliqué, jamais un réglage caché.
 ACT.interfaceSet = () => { S.homeDetails = false; if (S.settings.interfaceMode) { delete S.settings.interfaceMode; saveSettings(); } render(); toast('L’app n’a plus qu’une interface, simple : tout y est, rangé dans des rubriques à déplier.', 5000); };
 export function applyInterfaceRequest(text) { if (!parseInterfaceRequest(text)) return false; ACT.interfaceSet(); return true; }
-export function creationChoices(programme = '', date = '') {
-  // 25/12 (Martin) : trouver une séance ou un programme en un toucher, sans rien régler d'avance. 27/12 : « Noter ce que
-  // j'ai fait » passe en premier, juste sous « Ma séance du jour ».
-  return h`<section class="card stack create-card" data-home-block="create" data-block="home.create"><div class="grid2 trouver"><button class="btn" data-act="quickLog" data-date="${date}">✓ Noter ce que j’ai fait</button><button class="btn" data-act="newChoose">＋ Créer une séance</button><button class="btn" data-act="libSub" data-id="catalog">📚 Séances toutes prêtes</button>${programme ? h`<button class="btn" data-act="progOpen" data-id="${programme}">📆 Mon programme</button>` : h`<button class="btn" data-act="progNew">📆 Suivre un programme</button>`}</div></section>`;
+export function creationChoices(programme = '') {
+  // 25/12 (Martin) : trouver une séance ou un programme en un toucher, sans rien régler d'avance.
+  return h`<section class="card stack create-card" data-home-block="create" data-block="home.create"><h3 style="margin:0">Une autre séance</h3><button class="btn" data-act="newChoose">＋ Créer une séance</button><div class="grid2 trouver"><button class="btn" data-act="libSub" data-id="catalog">📚 Séances toutes prêtes</button>${programme ? h`<button class="btn" data-act="progOpen" data-id="${programme}">📆 Mon programme</button>` : h`<button class="btn" data-act="progNew">📆 Suivre un programme</button>`}</div></section>`;
 }
 ACT.advancedCreate = () => openWizard({ auto: false });
 ACT.expressOpen = () => {

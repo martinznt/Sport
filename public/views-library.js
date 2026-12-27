@@ -40,6 +40,7 @@ import { pageToSession, parseAnyText } from './webimport.js';
 import { exportSessionText, sessionMinutes, exMinutes, parseRest, parseQuickList } from './engine.js';
 import { boostSession } from './program.js';
 import { vGenerateForm, genOptions } from './views-gen.js';
+import { activeProgram } from './views-program.js';
 import { vCatalog, vBest, catCountLine } from './views-catalog.js';
 import { sourcesLine, exerciseSourcesBlock } from './srcui.js';
 import { CATALOG, buildSession } from './catalog.js';
@@ -88,7 +89,8 @@ export function vLibrary() {
   if (sub === 'moments') { setTimeout(() => go('library', 'phases'), 0); return ''; }
   const cur = ['seances', 'climbplan', 'generate', 'gym', 'stretch', 'catalog', 'best', 'exercises', 'common', 'search', 'phases', 'calculs'].includes(sub) ? sub : 'home';
   if (cur === 'home') return vLibHome();
-  const views = { seances: vSeances, climbplan: vClimbPlan, generate: vGenerate, gym: vGym, stretch: vStretch, catalog: vCatalog, best: vBest, exercises: vExercises, common: vCommon, search: vSearch, phases: vRoutines, calculs: () => sportTools() };
+  const plus = (ids) => { const l = ids.filter((k) => !actOff('libSub', k)); return l.length ? h`<div class="duo" data-choice-group="plus">${l.map((k) => h`<button class="btn sm" data-act="libSub" data-id="${k}">${LIB_INFO[k][0]} ${LIB_INFO[k][1]}</button>`)}</div>` : ''; };
+  const views = { seances: () => h`${vSeances()}${plus(['phases'])}`, climbplan: vClimbPlan, generate: vGenerate, gym: vGym, stretch: vStretch, catalog: () => h`${plus(['search', 'common'])}${vCatalog()}`, best: vBest, exercises: vExercises, common: vCommon, search: vSearch, phases: vRoutines, calculs: () => sportTools() };
   if (cur === 'best') return h`${views.best()}${medicalNote()}`; // a son propre retour vers Exercices ; avertissement (Q7)
   const [ic, t] = LIB_INFO[cur];
   return h`${subHead('libSub', 'home', 'Séances', `${ic} ${t}`)}${views[cur]()}${cur === 'catalog' ? medicalNote() : ''}`;
@@ -107,19 +109,26 @@ const LIB_INFO = {
   cal: ['📅', 'Planning', () => 'Ma semaine, mes disponibilités, un objectif daté'], timer: ['⏱', 'Chrono', () => 'EMOM, AMRAP, Tabata, repos…'], calculs: ['🧰', 'Calculs', () => 'Charge max, disques sur la barre, allures de course'],
 };
 registerPaths('Séances', 'library', Object.entries(LIB_INFO).filter(([id]) => id !== 'cal' && id !== 'timer').map(([id, [, label]]) => [label, id]));
-const LIB_GROUPS = [['Mes séances', ['seances', 'phases', 'gym'], () => tip('lib-mine', 'mes séances')], ['Trouver une séance', ['catalog', 'common', 'search'], () => tip('lib-ready', 'les séances prêtes')],
-  ['Exercices et étirements', ['exercises', 'stretch']], ['Planning et outils', ['cal', 'timer', 'calculs']]];
-/** 25/12 (Martin : trouver vite une séance, sans rien remplir) : tant qu'on n'a aucune séance à soi, « Trouver une séance » vient en premier. */
-const libGroups = () => (S.seances.items.some((s) => !s.archived) ? LIB_GROUPS : [LIB_GROUPS[1], LIB_GROUPS[0], ...LIB_GROUPS.slice(2)]);
+// 27/12 (maquette choisie par Martin) : « Je veux faire… » en six images, puis une courte liste d'outils. Les séances
+// partagées et la recherche sont en haut de « Séances toutes prêtes » ; Mes phases, en haut de « Mes séances ».
+const LIB_TOOLS = ['seances', 'catalog', 'cal', 'exercises', 'timer', 'calculs'];
+const DOORS = [['catDoor', 'climbing', '🧗', 'Escalade', 'bloc, voies'], ['catDoor', 'conditioning', '💪', 'Renforcement', 'haut, bas, gainage'], ['catDoor', 'running', '🏃', 'Course à pied', 'footing, fractionné'],
+  ['libSub', 'stretch', '🧘', 'Étirements', 'adaptés à ta séance'], ['libSub', 'gym', '🏋️', 'Salle de sport', 'machines, poids'], ['progNew', '', '📆', 'Programmes', 'plusieurs semaines']];
+/** Une porte dessinée : l'image d'abord, le nom, deux mots. */
+const door = ([act, id, ic, t, d]) => h`<button class="porte" data-act="${act}" data-id="${id}"><span class="rond" aria-hidden="true">${ic}</span><b>${t}</b><small>${d}</small></button>`;
+const doors = () => DOORS.filter(([act, id]) => (act === 'catDoor' ? shownSport(id) && !actOff('libSub', 'catalog') : act === 'progNew' || !actOff('libSub', id))).map((x) => (x[0] === 'progNew' && activeProgram() ? ['progOpen', activeProgram().id, x[2], 'Mon programme', 'où j’en suis'] : x));
+ACT.catDoor = (el) => { S.catF = { goal: '', time: '', view: 'book', onlyEq: true, ...(S.catF || {}), sport: el.dataset.id, level: '', cap: '' }; S.catF.view = 'book'; S.catAllLv = false; go('library', 'catalog'); };
 /** Bibliothèque : créer une séance, puis la liste des rubriques (même format que les paramètres). */
 function vLibHome() {
   // Interface simple : les mêmes rubriques et les mêmes noms qu'en avancé (LIB_INFO), juste moins nombreuses.
   const libRows = (ids) => menuList(ids.map((k) => { const [ic, t, d] = LIB_INFO[k]; return ['libSub', k, ic, blockName('library', 'r-' + k) || t, d()]; }));
   // 11/12 soir (Martin) : plus aucun bloc « à dérouler » (« Programmes et outils spécialisés » cachait la salle et la recherche).
   // De grandes rubriques visibles, chacune avec ses petites fonctions ; « Créer une séance » en tête (avant, elle n'était que sur l'Accueil).
-  if (!advancedUI() && !S.lay && !savedLayouts().library) return h`<h1>Séances</h1><p class="small muted pagehelp">Créer une séance, retrouver les tiennes, ou en prendre une toute prête.</p><div data-choice-group="create">${draftBanner()}<button class="btn pri big" data-act="newChoose">＋ Créer une séance</button></div>
-
-    ${/* Rangement n° 2, étape 3 (§3.3) : 3 groupes ; la recherche va avec « Trouver une séance », les étirements avec les exercices. */ ''}${libGroups().map(([t, ids, tp]) => [t, ids.filter((k) => !actOff('libSub', k)), tp]).filter(([, ids]) => ids.length).map(([t, ids, tp]) => h`<div data-library-group="${t}" data-choice-group="${t}"><span class="kicker">${t}${tp ? tp() : ''}</span>${libRows(ids)}</div>`)}`;
+  const tools = LIB_TOOLS.filter((k) => !actOff('libSub', k));
+  if (!advancedUI() && !S.lay && !savedLayouts().library) return h`<h1>Séances</h1>${draftBanner()}
+    <div data-library-group="Je veux faire…" data-choice-group="portes"><p class="small muted pagehelp">Je veux faire…${tip('lib-ready', 'les séances prêtes')}</p><div class="portes">${doors().map(door)}</div></div>
+    <div data-choice-group="create"><button class="btn big" data-act="newChoose">＋ Créer une séance</button></div>
+    ${tools.length ? h`<div data-library-group="Mes outils" data-choice-group="outils"><span class="kicker">Mes outils${tip('lib-mine', 'mes outils')}</span>${libRows(tools)}</div>` : ''}`;
   // Chaque élément se déplace, se masque ou se colore avec ✏️ « Organiser » (mise en page de la Bibliothèque).
   const row = (k) => () => { const [ic, t, d] = LIB_INFO[k]; return menuRow(['libSub', k, ic, t, d()]); };
   return h`<h1>Séances</h1><p class="tiny muted pagehelp">Tes séances, et tout pour en créer : par l’app, guidée, prête à l’emploi ou à la main.</p>${composePage('library', {

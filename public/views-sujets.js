@@ -5,7 +5,7 @@ import { h, raw, menuList, bars, lineChart, seg, relDate } from './ui.js';
 import { S, ACT, ctx, go, item } from './state.js';
 import { activeGoals, goalProgress, goalLabel, regularity, bestPerf, perfText, entryActivity, loadAnalysis } from './brain.js';
 import { assessment } from './assess.js';
-import { fmtQty, qtyOut } from './units.js';
+import { fmtQty, qtyOut, twoUnits } from './units.js';
 import { storyRows } from './views-story.js';
 
 const WEEK = 7 * 86400000;
@@ -15,15 +15,15 @@ export function spark(values) {
   const min = Math.min(...v), span = Math.max(...v) - min;
   return raw(`<svg class="spark" viewBox="0 0 120 30" aria-hidden="true">${`<polyline points="${v.map((x, i) => `${((i / (v.length - 1)) * 116 + 2).toFixed(1)},${(span ? 27 - ((x - min) / span) * 24 : 15).toFixed(1)}`).join(' ')}"/>`}</svg>`);
 }
-/** Le poids en gros, son autre unité en petit. */
-const kilo = (v) => { const [a, b] = fmtQty(v, 'kg', S.settings).split(' ('); return b ? h`${a} <small style="display:inline;font-weight:400">(${b}</small>` : a; };
+/** Le poids en gros, son autre unité en petit (sauf si la personne ne veut qu'une unité). */
+const kilo = (v) => { const [a, b] = twoUnits(fmtQty(v, 'kg', S.settings)).split(' ('); return h`<span data-one-unit>${a}${b && S.settings.twoUnits !== false ? h` <small class="autre">(${b}</small>` : ''}</span>`; };
 const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
 /** Semaines : nombre de séances sur les six dernières (la plus ancienne d'abord). */
 export function sixWeeks(history, now) { const w = Array(6).fill(0); for (const x of history) { const k = Math.floor((now - x.startedAt) / WEEK); if (k >= 0 && k < 6) w[5 - k]++; } return w; }
 const weights = (c) => c.perfs.filter((p) => p.metricId === 'body_weight' && Number.isFinite(p.value) && !p.unknown).sort((a, b) => a.date - b.date);
 function weightSince(w) {
   if (w.length < 2) return '';
-  const last = w.at(-1), old = w.filter((p) => last.date - p.date <= 6 * WEEK)[0]; if (!old || old === last) return '';
+  const last = w.at(-1), old = w.filter((p) => last.date - p.date <= 6 * WEEK && p !== last)[0] || w.at(-2);
   const d = Math.round((last.value - old.value) * 10) / 10, wk = Math.max(1, Math.round((last.date - old.date) / WEEK));
   return `${d > 0 ? '+' : d < 0 ? '−' : ''}${fmtQty(Math.abs(d), 'kg', S.settings)} en ${wk} sem.`;
 }
@@ -53,7 +53,7 @@ const folds = (page, rows) => h`<div class="stack" data-choice-group="${page}">$
 /** ❤️ Mon corps : le poids et sa courbe en haut, puis tout le sujet. parts = contenus des anciennes pages. */
 export function vCorps(parts) {
   const c = ctx(), w = weights(c), unit = qtyOut(0, 'kg', S.settings).u, st = storyRows();
-  return h`<section class="card stack"><div class="v row between"><span><b style="font-size:1.6rem">${w.length ? kilo(w.at(-1).value) : 'Mon poids'}</b> <span class="small muted">${weightSince(w)}</span></span><button class="btn sm pri" data-act="weighIn">＋ Pesée</button></div>${w.length >= 2 ? lineChart(w.slice(-30).map((p) => ({ v: qtyOut(p.value, 'kg', S.settings).v, t: p.date })), unit) : h`<p class="small muted" style="margin:0">${w.length ? 'Une pesée de plus et la courbe apparaît ici.' : 'Note ton poids de temps en temps : la courbe apparaît ici.'}</p>`}</section>
+  return h`<section class="card stack" data-choice-group="poids"><div class="v row between"><span><b style="font-size:1.6rem">${w.length ? kilo(w.at(-1).value) : 'Mon poids'}</b> <span class="small muted">${weightSince(w)}</span></span><button class="btn sm pri" data-act="weighIn">＋ Pesée</button></div>${w.length >= 2 ? lineChart(w.slice(-30).map((p) => ({ v: qtyOut(p.value, 'kg', S.settings).v, t: p.date })), unit) : h`<p class="small muted" style="margin:0">${w.length ? 'Une pesée de plus et la courbe apparaît ici.' : 'Note ton poids de temps en temps : la courbe apparaît ici.'}</p>`}</section>
     ${folds('corps', [
       ['bMeasures', '⚖️', 'Mesures et courbes', 'Âge, taille, poids, pesées, mensurations', parts.bMeasures],
       ['photos', '📷', 'Photos et avant / après', 'Privées : toi seul les vois', () => menuList([st.baOpen, st.photosOpen])],
@@ -84,7 +84,7 @@ export function vSait(parts, tab) {
   const t = SAIT.some(([k]) => k === tab) ? tab : 'reperes', bil = assessment(ctx());
   return h`<div data-choice-group="sait">${seg('saitTab', t, SAIT)}</div>${t === 'habitudes' ? parts.habitudes() : t === 'corrections' ? parts.corrections() : menuList([
     ['profSub', 'bilan', '🩺', 'Bilan et tests guidés', bil.total ? `${bil.known} repère${bil.known > 1 ? 's' : ''} connu${bil.known > 1 ? 's' : ''} sur ${bil.total}` : 'Mes repères et les tests'],
-    ['profSub', 'map', '🗺️', 'Mes capacités', 'Forces et points à travailler, muscles travaillés'], ['profSub', 'analyses', '🔍', 'Tendances et diagnostics', 'Peu travaillé, objectifs délaissés, pourquoi je stagne'],
-    ['profSub', 'understand', '🔎', 'Pourquoi ces conseils', 'D’où viennent les conseils, et ce qui manque'], ['profSub', 'lab', '🧪', 'Mes essais', 'Tester une idée sur quelques semaines']])}`;
+    ['profSub', 'map', '🗺️', 'Mes capacités', 'Forces et points à travailler, muscles travaillés'], ['profSub', 'analyses', '📊', 'Tendances et diagnostics', 'Peu travaillé, objectifs délaissés, pourquoi je stagne'],
+    ['profSub', 'understand', '💡', 'Pourquoi ces conseils', 'D’où viennent les conseils, et ce qui manque'], ['profSub', 'lab', '🧪', 'Mes essais', 'Tester une idée sur quelques semaines']])}${t === 'reperes' ? parts.compte() : ''}`;
 }
 ACT.saitTab = (el) => go('profile', { habitudes: 'memory', corrections: 'mine' }[el.dataset.id] || 'analyse');

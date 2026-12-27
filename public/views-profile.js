@@ -1,3 +1,4 @@
+import { aboutMeCard } from './views-settings.js';
 import { advancedUI, memoryView } from './views-experience.js';
 // views-profile.js — Profil : comprendre mon profil, carte d'entraînement et graphe, activités et catégories,
 // performances, escalade (cotations, styles, maxima, journal), objectifs complexes, matériel, préférences, profil public.
@@ -65,7 +66,7 @@ export function vProfile() {
   if (sub === 'home') return vHub();
   // 27/12 (maquette choisie par Martin) : « Ce que l'app sait de moi » réunit cinq pages en trois vues. Les anciennes adresses (mémoire, préférences, ajouts) ouvrent la bonne vue.
   const sait = { analyse: 'reperes', memory: 'habitudes', mine: 'corrections', bPrefs: 'corrections', prefs: 'corrections' }[sub];
-  if (sait) return h`${subHead('profSub', 'home', 'Profil', '🔎 Ce que l’app sait de moi')}${vSait({ habitudes: memoryView, corrections: () => h`${vPrefsLikes()}<h2>✍️ Mes ajouts aux listes</h2>${vMine()}` }, sait)}`;
+  if (sait) return h`${subHead('profSub', 'home', 'Profil', '🔎 Ce que l’app sait de moi')}${vSait({ compte: aboutMeCard, habitudes: memoryView, corrections: () => h`${vPrefsLikes()}<h2>✍️ Mes ajouts aux listes</h2>${vMine()}` }, sait)}`;
   // Rangement n° 2, étape 2 (§3.5) : les 5 rubriques de « Mon corps », chacune sur sa page, « ‹ Mon corps » pour revenir.
   const part = BODY_PARTS.find(([k]) => k === sub);
   if (part) return h`${subHead('profSub', 'body', 'Mon corps', `${part[1]} ${part[2]}`)}${BODY_VIEWS[sub]()}`;

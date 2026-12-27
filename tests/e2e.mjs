@@ -262,7 +262,7 @@ await step('séances prêtes : filtres, tri pour toi, sources consultables, lanc
   await a.tab('settings'); await a.sub('setSub', 'help'); await A.waitForSelector('text=Sources citées');
 });
 await step('programme : création en 4 questions, calendrier rempli, séance du jour avec la forme', async () => {
-  await a.tab('home'); await a.click('.topicons [data-act=topCal]'); await a.click('[data-act=progNew]'); await A.waitForSelector('.pwiz');
+  await a.tab('home'); await a.click('#main [data-act=topCal]'); await a.click('#main [data-act=progNew]'); await A.waitForSelector('.pwiz');
   await a.click('.pwiz [data-act=pwSet][data-k=goal][data-v=force]'); await a.click('.pwiz [data-act=pwSet][data-k=weeks][data-v="4"]');
   const today = (new Date().getDay() + 6) % 7;
   for (const d of [0, 1, 2, 3, 4, 5, 6]) { const on = await A.locator(`.pwiz [data-act=pwDay][data-v="${d}"].on`).count(); if (!on && d === today) await a.click(`.pwiz [data-act=pwDay][data-v="${d}"]`); }
@@ -452,19 +452,19 @@ await step('« Que faire aujourd’hui ? » et tableau de bord personnalisé', a
   assert.match(await a.text('main'), /Que faire aujourd’hui/);
   // Mode édition : explication claire, « ✕ Quitter » en haut, aperçu avant d'enregistrer
   await a.click('.topicons [data-act=layEdit]'); await A.waitForSelector('.edlist');
-  assert.match(await a.text('.editbar'), /Grand[\s\S]*Icône[\s\S]*Masqué/); assert.equal(await a.count('header [data-act=layQuit], .topicons [data-act=layQuit], [data-act=layQuit]') >= 1, true);
-  await a.click('[data-act=layAs][data-id=records][data-v=big]'); await a.click('[data-act=layAs][data-id=timer][data-v=icon]');
+  assert.match(await a.text('.editbar'), /Grand[\s\S]*Masqué/); assert.equal(await a.count('header [data-act=layQuit], .topicons [data-act=layQuit], [data-act=layQuit]') >= 1, true);
+  await a.click('[data-act=layAs][data-id=records][data-v=big]'); await a.click('[data-act=layAs][data-id=timer][data-v=off]');
   await a.click('[data-act=layPick][data-id=gen]'); await a.click('[data-act=layColor][data-id=gen][data-v="#5fa8d3"]');
   await A.locator('[data-act=layQuit]').first().click(); await a.confirm();
   // 8.35 : sans mise en page enregistrée, l'accueil est l'accueil simple (plus de tableau de bord « avancé » par défaut).
   await A.waitForSelector('.edlist', { state: 'detached' }); assert.match(await a.text('main'), /Que faire aujourd’hui/); assert.equal(await a.count('h3:has-text("Records")'), 0, 'quitté : rien n’a changé');
-  await a.click('.topicons [data-act=layEdit]'); await a.click('[data-act=layAs][data-id=records][data-v=big]'); await a.click('[data-act=layAs][data-id=timer][data-v=icon]');
+  await a.click('.topicons [data-act=layEdit]'); await a.click('[data-act=layAs][data-id=records][data-v=big]'); await a.click('[data-act=layAs][data-id=timer][data-v=off]');
   await a.click('[data-act=layPick][data-id=gen]'); await a.click('[data-act=layColor][data-id=gen][data-v="#5fa8d3"]');
-  await a.click('.editdock [data-act=layPreview]'); await A.waitForSelector('h3:has-text("Records")'); assert.equal(await a.count('.topicons [data-act=timerOpen]'), 1, 'aperçu : minuteur en icône');
+  await a.click('.editdock [data-act=layPreview]'); await A.waitForSelector('h3:has-text("Records")'); assert.equal(await a.count('.topicons [data-act=timerOpen]'), 0, '27/12 : la barre du haut est la même partout');
   await a.click('.editdock [data-act=layBack]'); await A.waitForSelector('.edlist');
   await a.click('.editdock [data-act=laySave]'); await a.confirm();
   await A.waitForSelector('h3:has-text("Records")'); assert.equal(await a.count('.quick [data-act=timerOpen]'), 0);
-  assert.equal(await a.count('.topicons [data-act=timerOpen]'), 1, 'minuteur passé en icône en haut');
+  assert.equal(await a.count('.topicons [data-act=timerOpen]'), 0, 'masquer un bloc ne change pas la barre du haut');
   assert.equal(await a.count('.slot[style*="#5fa8d3"] [data-act=genOpen]'), 1, 'couleur appliquée');
   await A.reload(); await A.waitForSelector('h3:has-text("Records")');
   await poll(async () => (await a.api('GET', '/api/items?since=0')).data.items.some((i) => i.c === 'config' && i.id === 'layout' && /records/.test(i.d.lay)), 12000, 'mise en page liée au compte');
@@ -495,7 +495,7 @@ await step('export JSON', async () => {
   assert.ok(!JSON.stringify(data).includes('secret-admin-de-test'));
 });
 await step('calendrier : planifier une séance, prévu visible, enregistré sur le serveur', async () => {
-  await a.tab('home'); await a.click('.topicons [data-act=topCal]'); await A.waitForSelector('[data-act=calDay].today');
+  await a.tab('home'); await a.click('#main [data-act=topCal]'); await A.waitForSelector('[data-act=calDay].today');
   // 11/12 soir : la fiche du jour n'a plus de bloc à dérouler : « 📋 Planifier une de mes séances » ouvre le formulaire.
   await a.click('[data-act=calDay].today'); await a.click('#sheet [data-act=dayPlanForm]'); await A.waitForSelector('#sheet form[data-submit=addEvent]');
   await a.click('#sheet form[data-submit=addEvent] button[type=submit]'); await A.waitForSelector('#sheet >> text=Prévu');
@@ -778,7 +778,7 @@ await step('8.30 : visite de la page (reste sur la page, chaque partie expliqué
   const t = await a.text('#main'); assert.match(t, /🤸 Calisthenics[\s\S]*🌱 Débutant[\s\S]*🌿 Intermédiaire[\s\S]*🌳 Avancé/); assert.match(t, /Vers le muscle-up/);
   await a.click('[data-act=catPick][data-k=sport][data-v=""]'); await a.click('[data-act=catPick][data-k=sport][data-v=climbing]'); await a.click('[data-act=catPick][data-k=level][data-v="2"]'); const t2 = await a.text('#main');
   assert.doesNotMatch(t2, /🌱 Débutant ·/); assert.match(t2, /Bloc à la limite/); await a.click('[data-act=catPick][data-k=sport][data-v=""]');
-  await a.click('[data-act=pageTour]'); await A.waitForSelector('#tour .tour-bubble'); assert.match(await a.text('#tour'), /Les séances toutes prêtes/);
+  await a.click('[data-act=helpTop]'); await a.click('#sheet [data-act=helpPage]'); await A.waitForSelector('#tour .tour-bubble'); assert.match(await a.text('#tour'), /Les séances toutes prêtes/);
   const total = Number((await a.text('#tour .tour-step')).split('/')[1]); assert.ok(total >= 4, `${total} étapes`);
   for (let k = 1; k < total; k++) await a.click('#tour [data-act=tourNext]');
   assert.match(await a.text('#tour'), /Les onglets[\s\S]*Séances[\s\S]*Paramètres/);
@@ -1072,7 +1072,7 @@ await step('Studio : brouillon invisible, vérifications, publication confirmée
     releaseStudio(); releasePublishedGlobal(); releaseRolledBackGlobal();
     await C.unroute(studioListURL, delayedStudio); await C.unroute(studioGlobalURL, delayedStudioGlobal);
   }
-  await C.evaluate(() => { location.hash = '#/settings/audit'; }); await C.waitForSelector('#adm-audit .audit-row'); // 12/12 : le Journal est sur la page « Données et sauvegardes »
+  await C.evaluate(() => { location.hash = '#/settings/audit'; }); await C.waitForSelector('#adm-audit .audit-row'); // 12/12 : le Journal est sur la page « Santé et journal »
   assert.match(await c.text('#adm-audit'), /Retour arrière/); assert.ok(!(await c.text('main')).includes('secret-admin-de-test'));
   let releaseBugs; const bugsGate = new Promise((resolve) => { releaseBugs = resolve; });
   const bugListURL = (url) => url.pathname === '/api/admin/bugs';

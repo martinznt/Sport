@@ -8,7 +8,7 @@ import { registerPaths } from './pathlinks.js';
 import { adminSearchCard } from './admin-search.js';
 import { vMaintMode } from './views-maintenance.js';
 import { TOOL_HUB, adminShows } from './admin-pages.js';
-import { vRelease } from './views-release.js';
+import { vRelease, releaseState } from './views-release.js';
 import { vPlan } from './views-plan.js';
 import { vPropositions } from './views-propositions.js';
 import { vMien, pageMien } from './ma-facon.js';
@@ -55,7 +55,7 @@ const COLOR_GROUPS = [
   ['couleurs-chaudes', 'Chaudes', [['gres', '#d4a056', 'Or'], ['', '#fb923c', 'Orange'], ['corail', '#ef6f5e', 'Rouge'], ['', '#fb6f92', 'Framboise'], ['rose', '#f472b6', 'Rose']]],
   ['couleurs-fraiches', 'Fraîches et neutres', [['granit', '#5fa8d3', 'Bleu'], ['', '#2dd4bf', 'Turquoise'], ['foret', '#5cb87a', 'Vert'], ['', '#b5bd4c', 'Olive'], ['encre', '#a78bfa', 'Violet'], ['', '#b8bcc4', 'Gris'], ['contraste', '#ffd60a', 'Contraste fort']]],
 ];
-const SUBS = [['main', 'Paramètres'], ['acces', 'Qui a accès à quoi'], ['account', 'Mon compte'], ['news', 'Nouveautés et aide'], ['display', 'Affichage'], ['dTheme', 'Clair ou sombre et taille du texte'], ['dA11y', 'Accessibilité'], ['dColors', 'Couleurs et ambiance'], ['dMien', 'À ma façon'], ['dHelp', 'Aide et unités'], ['appareil', 'Sur cet appareil ou sur mon compte'], ['corbeille', 'Corbeille'], ['impact', 'Énergie et eau'], ['horsligne', 'Avec ou sans Internet'], ['session', 'Pendant la séance'], ['dLayout', 'Organiser mes écrans'], ['notifs', 'Notifications'], ['help', 'Aide'], ['data', 'Données'], ['integrations', 'Applications connectées'], ['sync', 'Synchronisation'], ['updates', 'Toutes les mises à jour'], ['bug', 'Signaler un bug'], ['admin', 'Administration'], ['studio', 'Studio'], ['studioSet', 'Lot'], ['audit', 'Journal'], ['lab', 'Essais de l’assistant'], ['health', 'Santé des données'], ['maint', 'Maintenance'], ['maintMode', 'Suspendre ou ouvrir le site'], ['code', 'Propositions de code'], ['codeItem', 'Proposition'], ['assistant', 'Assistant du site'], ['content', 'Contenu de l’app'], ['look', 'Textes et apparence'], ['changes', 'Tout ce qui a été modifié'], ['members', 'Propositions des membres'], ['bugs', 'Signalements'], ['users', 'Comptes et rôles'], ['push', 'Annonces de mise à jour'], ['icons', 'Icône de l’appli'], ['aPeople', 'Membres et accès'], ['aInbox', 'Messages des membres'], ['aEdit', 'Modifier le site'], ['aAI', 'IA du site'], ['aTech', 'Technique et sauvegardes'], ['release', 'Mises en ligne'], ['plan', 'Plan du site'], ['propositions', 'Propositions']];
+const SUBS = [['main', 'Paramètres'], ['acces', 'Qui a accès à quoi'], ['account', 'Mon compte'], ['news', 'Nouveautés et aide'], ['display', 'Affichage'], ['dTheme', 'Clair ou sombre et taille du texte'], ['dA11y', 'Accessibilité'], ['dColors', 'Couleurs et ambiance'], ['dMien', 'À ma façon'], ['dHelp', 'Aide et unités'], ['appareil', 'Sur cet appareil ou sur mon compte'], ['corbeille', 'Corbeille'], ['impact', 'Énergie et eau'], ['horsligne', 'Avec ou sans Internet'], ['session', 'Pendant la séance'], ['dLayout', 'Organiser mes écrans'], ['notifs', 'Notifications'], ['help', 'Aide'], ['data', 'Mes données'], ['backup', 'Sauvegarder et importer'], ['integrations', 'Applications connectées'], ['sync', 'Synchronisation'], ['updates', 'Toutes les mises à jour'], ['bug', 'Signaler un bug'], ['admin', 'Administration'], ['studio', 'Studio'], ['studioSet', 'Lot'], ['audit', 'Journal'], ['lab', 'Essais de l’assistant'], ['health', 'Santé des données'], ['maint', 'Maintenance'], ['maintMode', 'Suspendre ou ouvrir le site'], ['code', 'Propositions de code'], ['codeItem', 'Proposition'], ['assistant', 'Assistant du site'], ['content', 'Contenu de l’app'], ['look', 'Textes et apparence'], ['changes', 'Tout ce qui a été modifié'], ['members', 'Propositions des membres'], ['bugs', 'Signalements'], ['users', 'Comptes et rôles'], ['push', 'Annonces de mise à jour'], ['icons', 'Icône de l’appli'], ['aPeople', 'Membres et accès'], ['aInbox', 'Messages des membres'], ['aEdit', 'Modifier le site'], ['aAI', 'IA du site'], ['aTech', 'Santé et journal'], ['release', 'Mises en ligne'], ['plan', 'Plan du site'], ['propositions', 'Propositions']];
 /** Rubriques des paramètres : une ligne claire par rubrique, comme les réglages d'un téléphone. */
 // Organisation reprise du Livre de recettes (Martin, 10 déc. 2026) : un titre simple et englobant, et en sous-titre ce
 // qu'il y a dedans, comme les réglages d'un téléphone. Rien à dérouler. Les autres pages sont rangées dans ces rubriques (HUB).
@@ -63,10 +63,9 @@ const MENU = [
   ['account', '👤', 'Mon compte', 'Nom, mot de passe, déconnexion, suppression'],
   ['notifs', '🔔', 'Notifications', 'Rappels de séance, mises à jour, appareils qui reçoivent'],
   ['display', '🎨', 'Affichage', 'Clair ou sombre, taille du texte, accessibilité, couleurs, à ma façon, unités, pendant la séance'],
-  ['data', '💾', 'Données', 'Ce que le site sait de moi, sauvegarde, importer et exporter, synchronisation, applications connectées'],
-  ['news', '🆕', 'Nouveautés et aide', 'Mises à jour, aide et visite guidée, signaler un bug, proposer une idée'],
-  ['shareapp', '📲', 'Partager le site', 'Lien et QR code du site à montrer ou envoyer à un proche', 'shareApp'],
-  ['admin', '🛡️', 'Administration', 'Membres et accès, messages des membres, contenu, modifier le site, IA, technique et sauvegardes'],
+  ['data', '💾', 'Mes données', 'Sauvegarder et importer, synchronisation, applications connectées, corbeille'],
+  ['news', '🆕', 'Nouveautés et aide', 'Mises à jour, aide, partager le site, signaler un bug, proposer une idée'],
+  ['admin', '🛡️', 'Administration', 'Contenu, personnes, IA, modifier le site, santé et journal'],
 ];
 /** Pages rangées dans une rubrique : [id, icône, titre, sous-titre, action?] et leur rubrique (pour « ‹ Retour »). */
 const HUB = {
@@ -74,12 +73,14 @@ const HUB = {
   display: [['dTheme', '🌗', 'Clair ou sombre et taille du texte', 'Thème, teinte du sombre, taille du texte'], ['dA11y', '♿', 'Accessibilité', 'Lecture facile, gros boutons, contraste, daltonisme, espacement, animations'],
     ['dColors', '🎨', 'Couleurs et ambiance', 'Ambiance, couleur principale, décor de saison'], ['dMien', '✏️', 'À ma façon', 'Mes dessins, mon écriture, mes photos, à une main, mon accueil'], ['dHelp', '📏', 'Aide et unités', 'Niveau d’aide, kilos ou livres, allure ou vitesse, langue'],
     ['session', '▶️', 'Pendant la séance', 'Voix, sons, vibration, repos et durée'], ['dLayout', '🧩', 'Organiser mes écrans', 'Ordre et contenu de l’accueil, de Séances, de Volume et progrès et du Profil']],
-  data: [['sync', '🔄', 'Synchronisation', 'État de l’envoi de tes données'], ['integrations', '🔗', 'Applications connectées', 'Strava, montres et imports sportifs'], ['appareil', '📱', 'Sur cet appareil ou sur mon compte', 'Choisir les réglages qui te suivent partout'], ['corbeille', '🗑️', 'Corbeille', 'Reprendre ce que tu as supprimé depuis moins de 30 jours'], ['impact', '🌱', 'Énergie et eau', 'Ce que le site consomme, estimé avec ses sources']],
+  data: [['backup', '📦', 'Sauvegarder et importer', 'Un fichier de toutes tes données, ou un tableau à importer'], ['sync', '🔄', 'Synchronisation', 'État de l’envoi de tes données'], ['integrations', '🔗', 'Applications connectées', 'Strava, montres et imports sportifs'], ['corbeille', '🗑️', 'Corbeille', 'Reprendre ce que tu as supprimé depuis moins de 30 jours']],
+  // Utile rarement : rangé sous les quatre lignes (27/12).
+  data2: [['appareil', '📱', 'Sur cet appareil ou sur mon compte', 'Choisir les réglages qui te suivent partout'], ['impact', '🌱', 'Énergie et eau', 'Ce que le site consomme, estimé avec ses sources']],
   news: [['updates', '🆕', 'Toutes les mises à jour', 'L’évolution de l’app depuis le début, avec une visite pour chacune'], ['help', '❓', 'Aide', 'Visite guidée, questions fréquentes, sources'], ['horsligne', '📴', 'Avec ou sans Internet', 'Ce qui marche sans connexion, et ce qui en demande'],
     ['bug', '🐞', 'Signaler un bug', 'Un problème ? Dis-le nous'], ['idea', '💡', 'Proposer une amélioration', 'Une idée, une modification ? Les administrateurs répondent', 'ideaNew'],
-    ['votes', '🗳️', 'Idées à voter', 'Les idées retenues par l’équipe : vote pour celles que tu veux', 'ideasOpen']],
+    ['votes', '🗳️', 'Idées à voter', 'Les idées retenues par l’équipe : vote pour celles que tu veux', 'ideasOpen'], ['shareapp', '📲', 'Partager le site', 'Lien et QR code du site à montrer ou envoyer à un proche', 'shareApp']],
 };
-const HUB_OF = Object.fromEntries(Object.entries(HUB).flatMap(([hub, list]) => list.map(([k]) => [k, hub])));
+const HUB_OF = Object.fromEntries(Object.entries(HUB).flatMap(([hub, list]) => list.map(([k]) => [k, hub.replace('data2', 'data')])));
 const hubRows = (hub) => { const list = (HUB[hub] || []).filter(([k]) => !(S.user.guest && ['sync', 'idea', 'votes', 'appareil'].includes(k)));
   const rubs = list.map(([k, ic, t, d, a]) => ({ id: k, ic: icon(k, ic), title: t, desc: d, act: a, body: a || !DISPLAY_VIEWS?.[k] ? null : () => DISPLAY_VIEWS[k]() }));
   if (list.length && formeOf(hub) !== 'liste') return rubForm(hub, rubs);
@@ -87,6 +88,7 @@ const hubRows = (hub) => { const list = (HUB[hub] || []).filter(([k]) => !(S.use
   return seen.length ? h`<div class="setmenu" data-choice-group="${hub}">${seen.map((x) => h`<button class="setrow" data-act="${x.act || 'setSub'}" data-id="${x.id}"><span class="sic" aria-hidden="true">${x.ic}</span><span class="grow"><b>${x.title}</b><small>${x.desc}</small></span><span class="chev">›</span></button>`)}</div>${away}` : away; };
 // Les indications de chemin vers ces pages, écrites dans l'app, deviennent des liens (pas les actions).
 registerPaths('Paramètres', 'settings', [...MENU, ...Object.values(HUB).flat()].filter((m) => m.length < 5).map(([id, , label]) => [label, id]));
+registerPaths('Paramètres', 'settings', [['Données', 'data']]); // ancien nom, écrit dans les vieilles nouveautés
 /** Partager le site : QR code qui ouvre l'adresse de l'app, comme si on la tapait. */
 export const SITE_URL = 'https://seances-sport.pages.dev/';
 ACT.shareApp = async () => {
@@ -108,7 +110,7 @@ const guestNeed = (what) => h`<div class="card acc-b"><h3>🔒 Compte nécessair
 // 11/12 soir (Martin : « Administration très mal rangée ») : 6 grandes rubriques, chacune avec ses outils ; le retour mène à la rubrique.
 const HUB_P = (k, l) => [k, l];
 // 12/12 : un outil d'une rubrique s'affiche sur la page de sa rubrique (TOOL_HUB) ; le retour mène à l'Administration.
-const HUB_TITLE = { aPeople: '👥 Personnes et accès', aInbox: '📬 Signalements et demandes', aEdit: '✏️ Modifier le site', aAI: '💬 IA du site', aTech: '🗄️ Données et sauvegardes' };
+const HUB_TITLE = { aPeople: '👥 Personnes et accès', aInbox: '📬 Signalements et demandes', aEdit: '✏️ Modifier le site', aAI: '💬 IA du site', aTech: '🩺 Santé et journal' };
 const ADMIN_PARENT = { aPeople: ['admin', 'Administration'], aInbox: ['admin', 'Administration'], aEdit: ['admin', 'Administration'], aAI: ['admin', 'Administration'], aTech: ['admin', 'Administration'],
   ...Object.fromEntries(Object.keys(TOOL_HUB).map((k) => [k, ['admin', 'Administration']])),
   acces: HUB_P('aPeople', 'Personnes et accès'), content: ['admin', 'Administration'], icons: HUB_P('aEdit', 'Modifier le site'), plan: HUB_P('aEdit', 'Modifier le site'), propositions: HUB_P('aEdit', 'Modifier le site'),
@@ -118,7 +120,7 @@ const adminOnly = (fn, role) => () => (!S.user?.isAdmin ? h`<p class="small mute
 export function vSettings() {
   const subs = S.user.guest ? SUBS.filter(([k]) => k !== 'sync' && k !== 'appareil' && !ADMIN_PARENT[k] && k !== 'admin') : SUBS;
   const sub = subs.some(([k]) => k === S.sub.settings) ? S.sub.settings : 'main';
-  const views = { acces: adminOnly(vAccess, 'super'), plan: adminOnly(vPlan, 'content'), propositions: adminOnly(vPropositions, 'content'), aPeople: () => vAdminHub('aPeople'), aInbox: () => vAdminHub('aInbox'), aEdit: () => vAdminHub('aEdit'), aAI: () => vAdminHub('aAI'), aTech: () => vAdminHub('aTech'), main: vMain, account: vAccount, news: vNews, display: vDisplay, dTheme: vDTheme, dA11y: vDA11y, dColors: vDColors, dMien: vMien, dHelp: vDHelp, appareil: vDevice, corbeille: vTrash, impact: vImpact, horsligne: vOffline, dLayout: vDLayout, session: vSession, updates: vUpdates, notifs: vNotifs, help: vHelp, data: vData, integrations: vIntegrations, sync: vSync, admin: vAdmin, studio: vStudio, studioSet: vStudioSet, audit: vAudit, lab: vLab, health: vHealth, maint: vMaint, maintMode: adminOnly(vMaintMode, 'technical'), code: vCode, codeItem: vCodeItem, assistant: adminOnly(vAssistant), content: adminOnly(vAdminContent, 'content'), look: adminOnly(vAdminLook, 'content'), changes: adminOnly(vAdminChanges, 'content'), members: adminOnly(vAdminProposals, 'content'), bugs: adminOnly(vAdminBugs, 'technical'), users: adminOnly(vAdminUsers, 'users'), push: adminOnly(vAdminPush, 'technical'), release: adminOnly(vRelease, 'technical'), icons: adminOnly(vAdminIcons, 'content'), bug: () => (S.user.guest ? guestNeed('Envoyer un signalement') : vBug()) };
+  const views = { acces: adminOnly(vAccess, 'super'), plan: adminOnly(vPlan, 'content'), propositions: adminOnly(vPropositions, 'content'), aPeople: () => vAdminHub('aPeople'), aInbox: () => vAdminHub('aInbox'), aEdit: () => vAdminHub('aEdit'), aAI: () => vAdminHub('aAI'), aTech: () => vAdminHub('aTech'), main: vMain, account: vAccount, news: vNews, display: vDisplay, dTheme: vDTheme, dA11y: vDA11y, dColors: vDColors, dMien: vMien, dHelp: vDHelp, appareil: vDevice, corbeille: vTrash, impact: vImpact, horsligne: vOffline, dLayout: vDLayout, session: vSession, updates: vUpdates, notifs: vNotifs, help: vHelp, data: vData, backup: vBackup, integrations: vIntegrations, sync: vSync, admin: vAdmin, studio: vStudio, studioSet: vStudioSet, audit: vAudit, lab: vLab, health: vHealth, maint: vMaint, maintMode: adminOnly(vMaintMode, 'technical'), code: vCode, codeItem: vCodeItem, assistant: adminOnly(vAssistant), content: adminOnly(vAdminContent, 'content'), look: adminOnly(vAdminLook, 'content'), changes: adminOnly(vAdminChanges, 'content'), members: adminOnly(vAdminProposals, 'content'), bugs: adminOnly(vAdminBugs, 'technical'), users: adminOnly(vAdminUsers, 'users'), push: adminOnly(vAdminPush, 'technical'), release: adminOnly(vRelease, 'technical'), icons: adminOnly(vAdminIcons, 'content'), bug: () => (S.user.guest ? guestNeed('Envoyer un signalement') : vBug()) };
   DISPLAY_VIEWS = views;
   if (sub === 'main') return h`<h1>Paramètres</h1><p class="tiny muted pagehelp">${S.user.guest ? 'Mode invité' : S.user.username}${S.user.isAdmin ? ' · administrateur' : ''}</p>${views.main()}`;
   if (TOOL_HUB[sub]) {
@@ -142,10 +144,7 @@ function vMain() {
   const rows = (list) => h`<div class="setmenu">${list.map(([k, ic, t, d, a]) => h`<button class="setrow" data-act="${a || 'setSub'}" data-id="${k}"><span class="sic" aria-hidden="true">${icon(k, ic)}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">›</span></button>`)}</div>`;
   return h`<label class="findbox"><span aria-hidden="true">🔍</span><input type="search" data-input="setFind" placeholder="Ex. texte, rappel, mot de passe…" aria-label="Rechercher un paramètre" autocomplete="off"></label>
     <div id="setfindres" aria-live="polite"></div>
-    <div class="setmain">${guestCard}${S.user?.isAdmin && !S.user.guest ? h`<div class="card acc-b stack" data-site-admin><h3>🛠️ Site admin</h3>
-      <p class="small">${adminSite() ? 'Tu es dans le site admin : ✏️ en haut modifie la page où tu es. Ton affichage à toi (thème, couleurs, texte) reste le tien.' : 'Modifier le site : ✏️ en haut de chaque page, touche un élément, choisis ce que tu veux. Ton affichage à toi (thème, couleurs, texte) reste le tien.'}</p>
-      ${adminSite() ? h`<button class="btn" data-act="siteLeave">✕ Quitter le site admin</button>` : ''}
-      <button class="btn" data-act="setSub" data-id="plan">🗺️ Plan du site</button></div>` : ''}${rows(entries)}${isInstalled() ? '' : installCard({ force: true })}
+    <div class="setmain">${guestCard}${adminSite() ? h`<div class="card acc-b stack" data-site-admin><p class="small">Tu modifies le site : ✏️ en haut de chaque page.</p><button class="btn" data-act="siteLeave">✕ Quitter le site admin</button></div>` : ''}${rows(entries)}${isInstalled() ? '' : installCard({ force: true })}
     <p class="tiny muted">Séances entraînement · version ${APP_VERSION}. Les séances et analyses suivent des principes d’entraînement publiés (sources citées) ; elles ne remplacent pas un avis médical.</p></div>`;
 }
 /* Mon compte : le compte, puis le profil sportif (ce qui permet à l'app de s'adapter). */
@@ -337,15 +336,17 @@ ACT.delAccount = async () => { const token = accountToken(); if (!(await ask('Su
 SUBMIT.delacct = async (f) => { const token = accountToken(); try { const id = S.user.id, result = await api('POST', '/api/auth/delete', { password: new FormData(f).get('password') }); await clearLocal(id); if (!accountMatches(token)) return; ls.del('sea:user'); closeSheet(); S.user = null; S.authMode = 'register'; location.hash = ''; render(); toast(result.notice ? 'Compte supprimé. '+result.notice : 'Compte supprimé', result.notice ? 15000 : 3000); } catch (e) { if (accountMatches(token)) toast(e.offline ? 'Connexion requise.' : e.message, 4000, 'bad'); } };
 
 /* ═════════ Données : export / import JSON, import CSV ═════════ */
-function aboutMeCard() {
+export function aboutMeCard() {
   let coach = null; try { const k = Object.keys(localStorage).find((x) => x.startsWith('sea:coach-profile:' + S.user.id + ':')); if (k) coach = JSON.parse(localStorage.getItem(k)) === true; } catch { /* stockage indisponible */ }
   const list = aboutMe(ctx(), { username: S.user.username, seances: (S.seances?.items || []).filter((x) => !x.archived).length, coachProfile: coach });
-  return h`<section class="card" id="about-me"><h3>🔎 Ce que le site sait de moi</h3><p class="small muted">Tout ce que ton compte a enregistré, en clair. Touche une rubrique pour la modifier.</p>
-    <div class="setmenu">${list.map((x) => h`<button class="setrow" data-act="allGo" data-to="${x.to}"><span class="grow"><b>${x.title}</b>${x.lines.map((l) => h`<small>${l}</small>`)}</span><span class="chev">›</span></button>`)}</div></section>`;
+  return h`<details class="card fold sujet-pli" id="about-me"><summary><span class="grow"><b>Tout ce que mon compte a enregistré</b><small>En clair, rubrique par rubrique</small></span></summary>
+    <div class="setmenu">${list.map((x) => h`<button class="setrow" data-act="allGo" data-to="${x.to}"><span class="grow"><b>${x.title}</b>${x.lines.map((l) => h`<small>${l}</small>`)}</span><span class="chev">›</span></button>`)}</div></details>`;
 }
-function vData() {
+/** 27/12 : quatre lignes, puis ce qui sert rarement. « Ce que le site sait de moi » est dans Profil et progrès. */
+function vData() { return h`${hubRows('data')}<span class="kicker">Moins souvent</span>${hubRows('data2')}`; }
+function vBackup() {
   const c = S.csv;
-  return h`${hubRows('data')}${aboutMeCard()}<div class="card"><h3>📦 Sauvegarde complète</h3><p class="small muted">Exporte toutes tes données (séances, historique, calendrier, profil, performances, objectifs, cotations, préférences…) dans un fichier JSON réimportable.</p>
+  return h`<div class="card"><h3>📦 Sauvegarde complète</h3><p class="small muted">Exporte toutes tes données (séances, historique, calendrier, profil, performances, objectifs, cotations, préférences…) dans un fichier JSON réimportable.</p>
       <div class="row wrapf"><button class="btn pri" data-act="export">📥 Exporter</button><label class="btn">📤 Importer un JSON<input type="file" accept="application/json,.json" data-change="importJson" class="hidden"></label></div>
       <label class="chk"><input type="checkbox" data-change="backupWeekly" ${own.get('sea:backup-weekly', !!S.user?.guest, { legacy: 'keep' }) ? 'checked' : ''}> 🗓️ Me rappeler chaque semaine de faire une sauvegarde (une carte sur l’accueil)</label>
       ${own.get('sea:backup-last', 0, { legacy: 'keep' }) ? h`<p class="tiny muted">Dernière sauvegarde depuis cet appareil : ${fmtDay(own.get('sea:backup-last', 0, { legacy: 'keep' }))}</p>` : ''}</div>
@@ -530,6 +531,9 @@ function adminGroups() {
     ...row('content', ['setSub', 'icons', '🖼️', 'Essais d’icônes sur mon compte', 'Essayer une autre icône de l’app ou des notifications, pour toi seul']),
     ...row('content', ['setSub', 'studio', '🧪', 'Brouillons et publication', 'Vérifier et publier une modification, ou annuler une publication']),
     ...row('content', ['setSub', 'changes', '📝', 'Tout ce qui a été modifié', changed ? `${changed} élément${changed > 1 ? 's' : ''} différent${changed > 1 ? 's' : ''} de l’origine · annulable` : 'Aucune modification publiée pour l’instant']),
+    ...row('technical', ['setSub', 'release', '🚀', 'Mises en ligne', 'Mettre la nouvelle version sur le vrai site, ou revenir en arrière']),
+    ...row('technical', ['setSub', 'push', '🔔', 'Annonces de mise à jour', 'Vérifier les envois aux téléphones et les appareils abonnés']),
+    ...row('technical', ['setSub', 'code', '💻', 'Propositions de code', 'Relire une correction et préparer une Pull Request GitHub']),
   ];
   const ai = [
     ...(canRole('content') || canRole('intelligence') ? [['setSub', 'assistant', '💬', 'Assistant du site', canRole('content') ? 'Décris la modification ; relis le brouillon proposé avant de publier. Modèle, test et limite de l’IA' : 'Modèle, style des réponses et limite quotidienne de l’IA']] : []),
@@ -539,24 +543,22 @@ function adminGroups() {
     ...row('content', ['adminGlobalExport', '', '📦', 'Sauvegarder le contenu commun', 'Télécharger une copie des contenus publiés']),
     ...row('intelligence', ['setSub', 'health', '🩺', 'Santé des données', 'Vérifier les doublons et les liens entre exercices et objectifs']),
     ['setSub', 'audit', '📜', 'Journal', 'Retrouver les actions des administrateurs, avec leurs dates'],
-    ...row('technical', ['setSub', 'push', '🔔', 'Annonces de mise à jour', 'Vérifier les envois aux téléphones et les appareils abonnés']),
     ...row('technical', ['setSub', 'maint', '🧰', 'Pistes de correction', 'Regrouper les signalements et préparer des pistes de correction']),
-    ...row('technical', ['setSub', 'code', '💻', 'Propositions de code', 'Relire une correction et préparer une Pull Request GitHub']),
   ];
   const content = row('content', ['setSub', 'content', '🧩', 'Séances, exercices et objectifs', 'Exercices, séances prêtes, intentions par sport, aide, cotations']);
   return { people, inbox, content, edit, ai, tech, openBugs, props, changed };
 }
 /* 12/12 (Martin, comme le Livre de recettes) : chaque rubrique = UN réglage = UNE page. Tous ses outils y sont des
  * sections l'une sous l'autre, avec un sommaire collant ; les anciennes adresses descendent à leur section. */
-const HUB_INTRO = { aPeople: 'Qui peut entrer, avec quels droits : tout ce qui concerne une personne est sur sa carte.', aInbox: 'Ce que les membres t’envoient : problèmes signalés et demandes, au même endroit.', aEdit: 'Tout se modifie directement sur le site, pour tout le monde. Chaque changement reste annulable dans « Tout ce qui a été modifié ».', aAI: 'Facultative : tout le site marche sans elle.', aTech: 'Mises en ligne (c’est toi qui décides), sauvegarde, santé des données, journal et outils techniques.' };
+const HUB_INTRO = { aPeople: 'Qui peut entrer, avec quels droits : tout ce qui concerne une personne est sur sa carte.', aInbox: 'Ce que les membres t’envoient : problèmes signalés et demandes, au même endroit.', aEdit: 'La seule porte pour changer le site : le modifier, voir son plan, le mettre en ligne. Tout se modifie directement sur le site, pour tout le monde. Chaque changement reste annulable dans « Tout ce qui a été modifié ».', aAI: 'Facultative : tout le site marche sans elle.', aTech: 'Vérifier que tout va bien : santé des données, sauvegarde du contenu, journal, pistes de correction.' };
 const HUB_KEY = { aPeople: 'people', aInbox: 'inbox', aEdit: 'edit', aAI: 'ai', aTech: 'tech' };
 /** Sections de chaque page : [id, titre, vue] ; une vue qui renvoie '' (rôle manquant) n'est pas montrée. */
 const HUB_SECTIONS = {
   aPeople: () => [['users', '👥 Comptes', () => (canRole('users') ? vAdminUsers() : '')], ['roles', '🛡️ Rôles d’administration', () => (canRole('users') ? rolesCard() : '')], ['maintMode', '🚧 Suspendre ou ouvrir le site', () => (canRole('technical') ? vMaintMode() : '')], ['defaults', '🆕 Nouveaux comptes', () => (canRole('users') ? defaultsCard() : '')]],
   aInbox: () => [['bugs', '🐞 Signalements', () => (canRole('technical') ? vAdminBugs() : '')], ['members', '📬 Demandes des membres', () => (canRole('content') ? vAdminProposals() : '')]],
-  aEdit: () => [['siteicon', '🖼️ Icône de l’appli', () => (canRole('content') ? siteIconCard() : '')], ['studio', '🧪 Brouillons et publication', () => (canRole('content') ? vStudio() : '')], ['changes', '📝 Tout ce qui a été modifié', () => (canRole('content') ? vAdminChanges() : '')]],
+  aEdit: () => [['release', '🚀 Mises en ligne', () => (canRole('technical') ? vRelease() : '')], ['siteicon', '🖼️ Icône de l’appli', () => (canRole('content') ? siteIconCard() : '')], ['studio', '🧪 Brouillons et publication', () => (canRole('content') ? vStudio() : '')], ['changes', '📝 Tout ce qui a été modifié', () => (canRole('content') ? vAdminChanges() : '')], ['push', '🔔 Annonces de mise à jour', () => (canRole('technical') ? vAdminPush() : '')], ['code', '💻 Propositions de code', () => (canRole('technical') ? vCode() : '')]],
   aAI: () => [['assistant', '💬 Assistant du site', () => (canRole('content') || canRole('intelligence') ? vAssistant() : '')], ['lab', '🧠 Essais de l’assistant', () => (canRole('intelligence') ? vLab() : '')]],
-  aTech: () => [['release', '🚀 Mises en ligne', () => (canRole('technical') ? vRelease() : '')], ['health', '🩺 Santé des données', () => (canRole('intelligence') ? vHealth() : '')], ['audit', '📜 Journal', () => vAudit()], ['push', '🔔 Annonces de mise à jour', () => (canRole('technical') ? vAdminPush() : '')], ['maint', '🧰 Pistes de correction', () => (canRole('technical') ? vMaint() : '')], ['code', '💻 Propositions de code', () => (canRole('technical') ? vCode() : '')]],
+  aTech: () => [['health', '🩺 Santé des données', () => (canRole('intelligence') ? vHealth() : '')], ['audit', '📜 Journal', () => vAudit()], ['maint', '🧰 Pistes de correction', () => (canRole('technical') ? vMaint() : '')]],
 };
 const TOC_ROUTE = new Set(Object.keys(TOOL_HUB));
 /** Rôle(s) nécessaire(s) pour chaque outil (le serveur vérifie de toute façon). */
@@ -600,19 +602,16 @@ function vAdmin() {
   const g = adminGroups(), n = (list) => list.length;
   // 12/12 (Martin) : 6 réglages, un par partie ; chacun ouvre UNE page avec un sommaire (comme le Livre de recettes).
   // Sources : NN/G, « Progressive Disclosure » (peu d'options d'abord, le reste à un 2e niveau évident) ; rien n'est caché derrière un bloc à déplier.
-  const inboxNote = [g.openBugs ? `${g.openBugs} signalement${g.openBugs > 1 ? 's' : ''} ouvert${g.openBugs > 1 ? 's' : ''}` : '', g.props ? `${g.props} demande${g.props > 1 ? 's' : ''} à traiter` : ''].filter(Boolean).join(' · ');
-  // Lot 6 (S-2, Martin 17/12) : même ordre que le Livre de recettes (contenu, personnes, IA, modifier le site, données, demandes).
-  const hubs = [
-    ...g.content,
-    n(g.people) ? ['setSub', 'aPeople', '👥', 'Personnes et accès', 'Une carte par compte (rôle, fonctions coupées, accès, mot de passe), rôles, suspendre ou ouvrir le site, nouveaux comptes'] : null,
-    n(g.ai) ? ['setSub', 'aAI', '💬', 'IA du site', 'Assistant du site et essais de l’assistant (facultatifs)'] : null,
-    n(g.edit) ? ['setSub', 'aEdit', '✏️', 'Modifier le site', 'Toucher une page pour la modifier, textes, barre du bas, annonces, icône, brouillons et tout ce qui a été modifié'] : null,
-    n(g.tech) ? ['setSub', 'aTech', '🗄️', 'Données et sauvegardes', 'Mises en ligne, sauvegarde, santé des données, journal, annonces, pistes de correction, code'] : null,
-    n(g.inbox) ? ['setSub', 'aInbox', '📬', 'Signalements et demandes', inboxNote || 'Problèmes signalés, demandes des membres, idées à voter, bibliothèque commune'] : null,
-  ].filter(Boolean);
-  return h`<div class="card"><h3>Tu es administrateur</h3><p class="small muted">Ton rôle : ${(S.user.roles || ['super']).map((r) => ROLE_L[r] || r).join(', ')}. Tout ce que tu fais ici est noté dans le Journal.</p><button class="btn sm ghost" data-act="adminOff">Quitter ce rôle</button></div>
+  // 27/12 (maquette choisie par Martin) : l'état d'un coup d'œil, puis cinq portes dessinées, les mêmes que dans le Livre.
+  const live = canRole('technical') ? releaseState() : null;
+  const etats = [live, canRole('technical') ? [!g.openBugs, 'aInbox', 'Signalements', S.admin.error ? 'Lecture impossible' : !S.admin.bugs ? 'Lecture…' : g.openBugs ? `${g.openBugs} à lire` : 'Rien à lire'] : null,
+    canRole('content') ? [!g.props, 'members', 'Demandes et idées des membres', S.admin.propErr ? 'Lecture impossible' : !S.admin.props ? 'Lecture…' : g.props ? `${g.props} à traiter` : 'Rien à traiter'] : null].filter(Boolean);
+  const portes = [n(g.content) ? ['content', '📂', 'Contenu', 'séances, exercices, objectifs'] : null, n(g.people) ? ['aPeople', '👥', 'Personnes et accès', 'comptes, rôles, qui voit quoi'] : null, n(g.ai) ? ['aAI', '🤖', 'IA du site', 'assistant et essais'] : null,
+    n(g.edit) ? ['aEdit', '✏️', 'Modifier le site', 'modifier, plan, mises en ligne'] : null, n(g.tech) ? ['aTech', '🩺', 'Santé et journal', 'données, sauvegarde, journal'] : null].filter(Boolean);
+  return h`${etats.length ? h`<div class="setmenu" data-choice-group="etat">${etats.map(([ok, id, t, d]) => h`<button class="setrow" data-act="setSub" data-id="${id}"><span class="etat${ok ? '' : ' voir'}" role="img" aria-label="${ok ? 'rien à faire' : 'à regarder'}"></span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">›</span></button>`)}</div>` : ''}
+    <section class="portes" aria-label="Rubriques de l’administration" data-choice-group="admin">${portes.map(([id, ic, t, d]) => h`<button class="porte" data-act="setSub" data-id="${id}"><span class="rond" aria-hidden="true">${ic}</span><b>${t}</b><small>${d}</small></button>`)}</section>
     ${adminSearchCard([...g.people, ...g.inbox, ...g.content, ...g.edit, ...g.ai, ...g.tech])}
-    <section class="stack" aria-label="Rubriques de l’administration">${menuList(hubs)}</section>`;
+    <p class="tiny muted">Ton rôle : ${(S.user.roles || ['super']).map((r) => ROLE_L[r] || r).join(', ')}. Tout ce que tu fais ici est noté dans le Journal.</p><button class="btn sm ghost" data-act="adminOff">Quitter le rôle d’administrateur</button>`;
 }
 /** Administration › Icône de l'appli : l'icône de tous, puis (essais) celle de mon compte d'administrateur. */
 function vAdminIcons() {

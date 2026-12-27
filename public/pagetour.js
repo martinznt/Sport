@@ -46,7 +46,7 @@ export const PAGE_INTRO = {
   'profile/climbing': ['🧗 Carnet d’escalade', 'Tes blocs et voies notés, tes projets, ta pyramide.'],
   'profile/public': ['🌍 Partage', 'Ce que tu choisis de montrer aux autres (rien par défaut), et le lien de partage.'],
   'settings/session': ['▶️ Pendant la séance', 'Coach vocal, bips, vibrations, repos par défaut et grand affichage.'],
-  'settings/data': ['💾 Données', 'Exporter ou importer tes données, et ce qui est gardé sur cet appareil.'],
+  'settings/data': ['💾 Mes données', 'Sauvegarder, importer, synchroniser, et reprendre ce que tu as supprimé.'],
   'settings/sync': ['🔄 Synchronisation', 'L’état de l’envoi de tes données vers ton compte, et ce qui attend d’être envoyé.'],
   'settings/updates': ['🆕 Toutes les mises à jour', 'Chaque version de l’app : ce qui a changé et pourquoi, avec une visite de chaque nouveauté.'],
   'settings/bug': ['🐞 Signaler un bug', 'Décris ce qui ne marche pas : le message arrive directement aux administrateurs.'],

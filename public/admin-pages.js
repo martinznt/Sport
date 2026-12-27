@@ -8,9 +8,9 @@ import { S } from './state.js';
 export const TOOL_HUB = {
   users: 'aPeople', maintMode: 'aPeople',
   members: 'aInbox', bugs: 'aInbox',
-  look: 'aEdit', studio: 'aEdit', changes: 'aEdit', // « icons » garde sa page (essais sur mon compte)
+  look: 'aEdit', studio: 'aEdit', changes: 'aEdit', release: 'aEdit', push: 'aEdit', code: 'aEdit', // « icons » garde sa page (essais sur mon compte)
   assistant: 'aAI', lab: 'aAI',
-  release: 'aTech', health: 'aTech', audit: 'aTech', push: 'aTech', maint: 'aTech', code: 'aTech',
+  health: 'aTech', audit: 'aTech', maint: 'aTech',
 };
 /** Vrai si l'outil est affiché maintenant (sa propre adresse ou la page de sa rubrique). */
 export const adminShows = (key) => S.tab === 'settings' && (S.sub.settings === key || S.sub.settings === TOOL_HUB[key]);

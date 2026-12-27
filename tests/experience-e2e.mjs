@@ -28,7 +28,7 @@ try {
     await p.getByRole('button',{name:'Paramètres',exact:true}).click();
     await p.waitForSelector('.setmain > .setmenu .setrow');
     assert.equal(await p.locator('nav.tabs .ico svg').count(),3,'3 onglets en bas (Paramètres en haut à droite, comme le Livre de recettes)');
-    assert.equal(await p.locator('.setmain > .setmenu .setrow').count(),7,'Mon compte, Notifications, Affichage, Données, Nouveautés et aide, Partager le site, Administration');
+    assert.equal(await p.locator('.setmain > .setmenu .setrow').count(),6,'Mon compte, Notifications, Affichage, Mes données, Nouveautés et aide, Administration (27/12 : « Partager le site » est dans Nouveautés et aide)');
     assert.equal(await p.locator('[data-act=interfaceSet]').count(),0);
     assert.equal(await p.locator('#settings-more').count(),0,'plus rien à dérouler');
     await p.fill('[data-input=setFind]','administration');await p.click('#setfindres [data-act=findGo]');await p.waitForSelector('[data-submit=adminOn]');
@@ -76,7 +76,7 @@ try {
   await step('visites de page, générale et nouveauté : passer à toute étape et relancer',async()=>{
     await p.setViewportSize({width:320,height:568});
     const canSkip=async()=>{const b=p.getByRole('button',{name:'Passer la visite',exact:true});await b.waitFor();await p.waitForTimeout(350);const r=await b.boundingBox();assert.ok(r&&r.y>=0&&r.y+r.height<=p.viewportSize().height);};
-    await p.click('nav [data-id=settings]');await p.click('[data-act=pageTour]');await canSkip();await p.click('#tour [data-act=tourNext]');await p.waitForSelector('#tour .tour-step:text-matches("^2 /")');await canSkip();
+    await p.click('nav [data-id=settings]');await p.click('[data-act=helpTop]');await p.click('#sheet [data-act=helpPage]');await canSkip();await p.click('#tour [data-act=tourNext]');await p.waitForSelector('#tour .tour-step:text-matches("^2 /")');await canSkip();
     await p.getByRole('button',{name:'Passer la visite',exact:true}).click();await p.waitForSelector('#tour',{state:'detached'});assert.match(p.url(),/#\/settings\/main/);
     await p.click('[data-act=setSub][data-id=news]');await p.click('[data-act=setSub][data-id=help]');await p.click('[data-act=helpTour]');await canSkip();await p.click('#tour [data-act=tourNext]');await p.waitForSelector('#tour .tour-step:text-matches("^2 /")');await canSkip();
     await p.getByRole('button',{name:'Passer la visite',exact:true}).click();await p.waitForSelector('#tour',{state:'detached'});

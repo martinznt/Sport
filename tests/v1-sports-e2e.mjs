@@ -25,7 +25,7 @@ try {
   await page.waitForSelector('nav.tabs'); await page.waitForFunction(async () => { const { S } = await import('/state.js'); return S.loaded && S.sync === 'ok'; });
   await step('par défaut : ni natation ni vélo proposés ; les 3 séances passées sont toujours là', async () => {
     assert.deepEqual(await state(), { acts: ['climbing_boulder'], history: 3 });
-    await page.evaluate(() => { location.hash = '#/profile/activities'; }); await page.waitForSelector('#main [data-sujet=choix]'); await page.click('#main [data-sujet=choix] > summary'); await page.waitForSelector('input[data-change=showAllSports]');
+    await page.evaluate(() => { location.hash = '#/profile/activities'; }); await page.waitForSelector('#main [data-sujet=choix]'); if (!await page.locator('#main [data-sujet=choix][open]').count()) await page.click('#main [data-sujet=choix] > summary'); await page.waitForSelector('input[data-change=showAllSports]');
     assert.equal(await page.locator('#main [data-act=sportPick][data-id=swimming]').count(), 0, 'natation absente de Mes sports');
     assert.ok(await page.locator('#main [data-act=sportPick][data-id=running]').count() > 0, 'course présente');
     assert.doesNotMatch(await page.locator('#main').innerText(), /Mes activités personnalisées/);
@@ -37,7 +37,7 @@ try {
     assert.equal(await page.locator('#main [data-act=cpSport][data-id=custom-velo]').count(), 0);
   });
   await step('« Afficher aussi… » : natation et vélo reviennent, rien n’a été perdu ; décocher les remasque', async () => {
-    await page.evaluate(() => { location.hash = '#/profile/activities'; }); await page.waitForSelector('#main [data-sujet=choix]'); await page.click('#main [data-sujet=choix] > summary'); await page.waitForSelector('input[data-change=showAllSports]');
+    await page.evaluate(() => { location.hash = '#/profile/activities'; }); await page.waitForSelector('#main [data-sujet=choix]'); if (!await page.locator('#main [data-sujet=choix][open]').count()) await page.click('#main [data-sujet=choix] > summary'); await page.waitForSelector('input[data-change=showAllSports]');
     await page.check('input[data-change=showAllSports]'); await page.waitForSelector('#main [data-act=sportPick][data-id=swimming]');
     assert.deepEqual(await state(), { acts: ['climbing_boulder', 'custom-velo', 'swimming'], history: 3 });
     assert.match(await page.locator('#main').innerText(), /Mes activités personnalisées[\s\S]*Vélo/);

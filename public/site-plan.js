@@ -28,8 +28,8 @@ const page = (id, titre, route, code, fns = [], key = '') => ({ id, kind: 'page'
 const route = (tab, sub) => `#/${tab}/${sub}`;
 const PROFIL = [['phases', 'Mes phases'], ['memory', 'Mémoire d’entraînement'], ['bilan', 'Mon bilan physique'], ['analyse', 'Ce que l’app sait de moi'], ['body', 'Mon corps'], ['bMeasures', 'Mes mesures'], ['bForm', 'Ma forme'], ['bChange', 'Ce que je veux changer'], ['bPrefs', 'Mes préférences'], ['bPain', 'Douleurs à ménager'], ['understand', 'Pourquoi ces conseils'], ['map', 'Mes capacités'], ['activities', 'Sports'], ['perfs', 'Mesures'], ['climbing', 'Carnet'], ['goals', 'Objectifs'], ['equipment', 'Matériel'], ['prefs', 'Préférences'], ['public', 'Partage'], ['mine', 'Mes ajouts']];
 const PROGRES = [['summary', 'Résumé'], ['history', 'Historique'], ['records', 'Records'], ['timeline', 'Timeline'], ['journal', 'Journal'], ['analyses', 'Analyses'], ['lab', 'Lab'], ['bilan', 'Bilan'], ['analyse', 'Analyse'], ['map', 'Capacités'], ['understand', 'Pourquoi']];
-const REGLAGES = [['account', 'Mon compte'], ['notifs', 'Notifications'], ['display', 'Affichage'], ['dTheme', 'Clair ou sombre et taille du texte'], ['dA11y', 'Accessibilité'], ['dColors', 'Couleurs et ambiance'], ['dHelp', 'Aide et unités'], ['appareil', 'Sur cet appareil ou sur mon compte'], ['corbeille', 'Corbeille'], ['impact', 'Énergie et eau'], ['horsligne', 'Avec ou sans Internet'], ['session', 'Pendant la séance'], ['dLayout', 'Organiser mes écrans'], ['data', 'Données'], ['sync', 'Synchronisation'], ['integrations', 'Applications connectées'], ['news', 'Nouveautés et aide'], ['updates', 'Toutes les mises à jour'], ['help', 'Aide'], ['bug', 'Signaler un bug']];
-const ADMIN = [['aPeople', 'Personnes et accès'], ['aInbox', 'Signalements et demandes'], ['aEdit', 'Modifier le site'], ['aAI', 'IA du site'], ['aTech', 'Données et sauvegardes']];
+const REGLAGES = [['account', 'Mon compte'], ['notifs', 'Notifications'], ['display', 'Affichage'], ['dTheme', 'Clair ou sombre et taille du texte'], ['dA11y', 'Accessibilité'], ['dColors', 'Couleurs et ambiance'], ['dHelp', 'Aide et unités'], ['appareil', 'Sur cet appareil ou sur mon compte'], ['corbeille', 'Corbeille'], ['impact', 'Énergie et eau'], ['horsligne', 'Avec ou sans Internet'], ['session', 'Pendant la séance'], ['dLayout', 'Organiser mes écrans'], ['data', 'Mes données'], ['sync', 'Synchronisation'], ['integrations', 'Applications connectées'], ['news', 'Nouveautés et aide'], ['updates', 'Toutes les mises à jour'], ['help', 'Aide'], ['bug', 'Signaler un bug']];
+const ADMIN = [['aPeople', 'Personnes et accès'], ['aInbox', 'Signalements et demandes'], ['aEdit', 'Modifier le site'], ['aAI', 'IA du site'], ['aTech', 'Santé et journal']];
 
 let n = 0;
 const P = () => `P-${String(++n).padStart(2, '0')}`;
@@ -68,6 +68,9 @@ export const BASE_PLAN = {
 BASE_PLAN.rubriques[0].pages.push(page(P(), 'Ma journée', '#/home/jour', 'ma-journee.js'), page(P(), 'Je mange à telle heure', '#/home/repas', 'ma-journee.js'));
 BASE_PLAN.rubriques[2].pages.push(page(P(), 'Mon année en affiche', '#/progress/annee', 'ma-journee.js'));
 BASE_PLAN.rubriques[4].pages.push(page(P(), 'À ma façon', '#/settings/dMien', 'ma-facon.js'));
+// 27/12 : les pages « Calculs » et « Sauvegarder et importer ».
+BASE_PLAN.rubriques[1].pages.push(page(P(), 'Calculs', '#/library/calculs', 'views-sports.js'));
+BASE_PLAN.rubriques[4].pages.push(page(P(), 'Sauvegarder et importer', '#/settings/backup', 'views-settings.js'));
 
 // S23 (25/12) : l'onglet Progrès est réuni à Profil. Les pages déjà présentes dans Profil ne sont montrées qu'une fois ; les numéros ne changent pas,
 // et ce qui était noté sur l'ancienne ligne suit la page gardée (REMPLACE : « P-19 » → « P-41 »).

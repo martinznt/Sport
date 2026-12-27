@@ -63,10 +63,11 @@ try {
     await page.locator('[data-display-band] .band-chip').last().scrollIntoViewIfNeeded(); await page.locator('[data-display-band] .band-chip').last().click(); await page.waitForTimeout(150);
     const a = await pos(); assert.ok(a.x > 50 && a.vu, JSON.stringify(a)); await page.evaluate(async () => (await import('/state.js')).render()); const b = await pos(); assert.ok(Math.abs(b.x - a.x) < 2 && b.vu, JSON.stringify([a, b]));
   });
-  await step('onglet actif bien visible, raccourcis de l’accueil en tuiles', async () => {
+  await step('onglet actif bien visible, la semaine sur une ligne', async () => {
     await go('home/dash'); const on = await page.evaluate(() => { const g = (s) => getComputedStyle(document.querySelector(s)).backgroundColor; return [g('nav.tabs button.on'), g('nav.tabs button:not(.on)')]; }); assert.notEqual(on[0], on[1]); assert.ok(!/, 0(\.\d+)?\)$/.test(on[0]), on[0]);
-    const y = await page.evaluate(() => [...document.querySelectorAll('[data-home-block=shortcuts] .grid2 .btn')].map((e) => Math.round(e.getBoundingClientRect().y))); assert.equal(y.length, 5); assert.equal(y[0], y[1]); assert.equal(y[2], y[3]);
-    const dernier = await page.evaluate(() => { const g = document.querySelector('[data-home-block=shortcuts] .grid2'), b = g.lastElementChild; return Math.round(g.getBoundingClientRect().width - b.getBoundingClientRect().width); }); assert.ok(dernier <= 2, `cinquième tuile (« Ma journée ») sur toute la ligne : ${dernier}`);
+    // 27/12 : les raccourcis en double sont partis ; il reste la semaine (7 jours sur une ligne) et deux boutons côte à côte.
+    const y = await page.evaluate(() => [...document.querySelectorAll('[data-home-block=shortcuts] .semaine button')].map((e) => Math.round(e.getBoundingClientRect().y))); assert.equal(y.length, 7); assert.equal(new Set(y).size, 1);
+    const duo = await page.evaluate(() => [...document.querySelectorAll('[data-home-block=shortcuts] .duo .btn')].map((e) => Math.round(e.getBoundingClientRect().y))); assert.equal(duo.length, 2); assert.equal(duo[0], duo[1]);
   });
   await step('boutons d’au moins 44 px, rien qui dépasse : 360 px, puis 320 px, puis texte très grand', async () => {
     for (const [w, size] of [[360, 'm'], [320, 'm'], [320, 'xl']]) {
