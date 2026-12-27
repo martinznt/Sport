@@ -191,6 +191,7 @@ nav.tabs button{border-radius:8px;min-height:52px}nav.tabs button.on{background:
 nav.tabs button.on .ico{transform:none}nav.tabs .ico svg{display:block}
 body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
 /* Accueil */
+.accueil{display:grid;gap:var(--gap);grid-template-columns:minmax(0,1fr)}.accueil>*{min-width:0}
 .hero{position:relative;overflow:hidden;border:1px solid var(--line)!important;padding:18px!important;background:var(--card)!important}
 .hero h1{margin:0;font-size:1.8rem}.hero .date{color:var(--muted);font-size:.85rem;display:inline-block}.hero .date::first-letter{text-transform:uppercase}
 .hero .stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.hero .stats span{background:#ffffff14;border-radius:999px;padding:6px 12px;font-size:.85rem;font-weight:650}
@@ -529,7 +530,8 @@ html[data-motion=off] .scene *{animation:none!important}
   nav.tabs{top:0;bottom:0;right:auto;width:220px;grid-template-columns:1fr;grid-auto-rows:min-content;align-content:start;gap:4px;padding:76px 12px 12px;border-top:0;border-right:1px solid var(--line)}
   nav.tabs button{grid-auto-flow:column;justify-content:start;align-items:center;gap:12px;padding:10px 14px;font-size:.95rem;min-height:46px}
   header.top{margin-left:-220px;padding-left:220px}
-  .wrap{max-width:1080px;padding:18px 28px 0}
+  .wrap{max-width:960px;padding:18px 28px 0}
+  .accueil{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);column-gap:32px;align-items:start}.accueil>:is([data-home-block=hero],[data-home-block=now]){grid-column:1/-1}
   header.top .wrap{padding:10px 28px}
   #sheet .sheet,#dialog .dlg{max-width:620px;margin-left:auto;margin-right:auto}
   #toast{left:236px}
@@ -1088,3 +1090,6 @@ html[data-ecriture] .ecrit{font-family:"Mon écriture",system-ui,sans-serif;font
 .noter{width:100%;margin-top:var(--gap)}
 .card progress,.sujet progress{accent-color:var(--accent);width:100%;height:10px}
 .autre,.sujet .autre{display:inline;font-weight:400;font-size:.86rem;color:var(--muted);white-space:nowrap}
+.salut .date{color:var(--muted);font-size:.85rem;display:block}.salut .date::first-letter{text-transform:uppercase}.salut h1{margin:0;font-size:1.6rem}
+.jour .jour-t{margin:0;font-size:1.6rem;overflow-wrap:anywhere}.jour-d{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0}.jour-min b{font-size:2rem;font-variant-numeric:tabular-nums}.jour-r{margin:0;font-style:italic}
+.chiffres{display:flex;border-block:2px solid var(--line);margin-bottom:var(--gap)}.chiffres>div{flex:1 1 0;min-width:0;text-align:center;padding:8px 4px}.chiffres>div+div{border-left:1px solid var(--line)}.chiffres b{display:block;font-size:1.7rem;line-height:1.1;font-variant-numeric:tabular-nums}.chiffres small{color:var(--muted)}

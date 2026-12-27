@@ -80,29 +80,41 @@ function simpleHome() {
   // rappel « profil incomplet », puis les premiers pas. Les autres restent dans « Tout l’accueil ».
   const welcome = item('config', 'main')?.setupLater ? '' : setupCard();
   const begin = welcome || questionCard() || setupCard() || startCard(setupDone());
-  const blocks = { hero: B('hero', hero()), now: B('now', String(now).trim() ? now : ''), next: B('next', h`${dayCard()}<button class="btn big noter" data-act="quickLog" data-date="${date}">✓ Noter ce que j’ai fait</button>`), create: blockHidden('home', 'create') ? '' : creationChoices(activeProgram()?.id), shortcuts: B('shortcuts', weekCard()), begin: B('begin', begin), install: B('install', installCard()) };
+  const blocks = { hero: B('hero', hero(true)), now: B('now', String(now).trim() ? now : ''), next: B('next', h`${dayCard()}<button class="btn big noter" data-act="quickLog" data-date="${date}">✓ Noter ce que j’ai fait</button>`), create: blockHidden('home', 'create') ? '' : creationChoices(activeProgram()?.id), shortcuts: B('shortcuts', h`${chiffres()}${weekCard()}`), begin: B('begin', begin), install: B('install', installCard()) };
   // Ordre de base, puis l'ordre choisi par un administrateur (cercle d'outils, 26/12).
   const entries = homeSimpleEntries(), TITLE = { hero: 'Bonjour', now: 'En cours', next: 'Ma séance du jour', create: 'Noter ou créer', shortcuts: 'Ma semaine', begin: 'Pour commencer', install: 'Installer l’application' };
   // « Changer la forme » (cercle d'outils) : un bloc peut devenir un bandeau qui se déroule sur place.
-  return h`${entries.map(({ id, as }) => { const html = String(blocks[id] || ''); if (!html || as !== 'icon') return raw(html); const on = (S.accHome || []).includes(id); return h`<section class="acc-item${on ? ' open' : ''}" data-acc-home="${id}" data-block="home.${id}"><button type="button" class="setrow acc-head" data-act="homeAcc" data-id="${id}" aria-expanded="${on}"><span class="grow"><b>${TITLE[id]}</b></span><span class="chev" aria-hidden="true">${on ? '⌄' : '›'}</span></button>${on ? raw(html) : ''}</section>`; })}`;
+  return h`<div class="accueil">${entries.map(({ id, as }) => { const html = String(blocks[id] || ''); if (!html || as !== 'icon') return raw(html); const on = (S.accHome || []).includes(id); return h`<section class="acc-item${on ? ' open' : ''}" data-acc-home="${id}" data-block="home.${id}"><button type="button" class="setrow acc-head" data-act="homeAcc" data-id="${id}" aria-expanded="${on}"><span class="grow"><b>${TITLE[id]}</b></span><span class="chev" aria-hidden="true">${on ? '⌄' : '›'}</span></button>${on ? raw(html) : ''}</section>`; })}</div>`;
 }
 ACT.homeAcc = (el) => { const s = new Set(S.accHome || []); if (s.has(el.dataset.id)) s.delete(el.dataset.id); else s.add(el.dataset.id); S.accHome = [...s]; render(); };
 ACT.homeSimple = () => { S.homeDetails = false; render(); };
 ACT.homeDetails = () => { S.homeDetails = true; render(); };
-function hero() {
-  const c = ctx(), hr = new Date().getHours();
-  const hello = hr < 6 ? 'Bonne nuit' : hr < 12 ? 'Bonjour' : hr < 18 ? 'Salut' : 'Bonsoir';
+/** Les chiffres de la semaine : séances (sur l'objectif), minutes, semaines d'affilée. */
+function semaineEnChiffres(c) {
   const monday = new Date(); monday.setHours(0, 0, 0, 0); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
   const week = c.history.filter((x) => x.startedAt >= monday.getTime());
-  const target = Number(item('config', 'main')?.perWeek) || 0, streak = regularity(c).streakWeeks;
-  const mins = Math.round(week.reduce((t, x) => t + (x.durationSeconds || 0), 0) / 60);
-  const pills = [target ? `${week.length}/${target} séance${target > 1 ? 's' : ''} cette semaine` : `${week.length} séance${week.length > 1 ? 's' : ''} cette semaine`];
+  return { n: week.length, target: Number(item('config', 'main')?.perWeek) || 0, mins: Math.round(week.reduce((t, x) => t + (x.durationSeconds || 0), 0) / 60), streak: regularity(c).streakWeeks };
+}
+/** Trois grands chiffres au-dessus de la semaine (maquette « Carnet de montagne »). Rien tant qu'il n'y a ni séance ni objectif. */
+function chiffres() {
+  const c = ctx(), { n, target, mins, streak } = semaineEnChiffres(c); if (!c.history.length && !target) return '';
+  const list = [[target ? `${n}/${target}` : n, (target || n) > 1 ? 'séances' : 'séance', target ? `${n} séance${n > 1 ? 's' : ''} sur ${target} cette semaine` : `${n} séance${n > 1 ? 's' : ''} cette semaine`],
+    ...(mins ? [[mins, mins > 1 ? 'minutes' : 'minute', `${mins} minutes cette semaine`]] : []), ...(streak >= 2 ? [[streak, 'semaines', `${streak} semaines d’affilée`]] : [])];
+  return h`<div class="chiffres" role="group" aria-label="Ma semaine en chiffres">${list.map(([v, l, full]) => h`<div role="img" aria-label="${full}"><b>${v}</b><small>${l}</small></div>`)}</div>`;
+}
+/** L'en-tête de l'accueil. `simple` : une ligne (la séance du jour est le grand titre) ; sinon la carte avec les chiffres. */
+function hero(simple = false) {
+  const c = ctx(), hr = new Date().getHours();
+  const hello = hr < 6 ? 'Bonne nuit' : hr < 12 ? 'Bonjour' : hr < 18 ? 'Salut' : 'Bonsoir';
+  const { n, target, mins, streak } = semaineEnChiffres(c);
+  const pills = [target ? `${n}/${target} séance${target > 1 ? 's' : ''} cette semaine` : `${n} séance${n > 1 ? 's' : ''} cette semaine`];
   if (mins) pills.push(`⏱ ${mins} min`);
   if (streak >= 2) pills.push(`🔥 ${streak} semaines d’affilée`);
   const now = new Date(), today = new Date(now); today.setHours(0, 0, 0, 0);
-  const mood = moodLine({ first: !c.history.length, done: c.history.some((x) => x.startedAt >= today.getTime()), target, weekCount: week.length, hour: hr, day: Math.floor(today.getTime() / 86400000) });
+  const mood = moodLine({ first: !c.history.length, done: c.history.some((x) => x.startedAt >= today.getTime()), target, weekCount: n, hour: hr, day: Math.floor(today.getTime() / 86400000) });
+  if (simple && !S.settings.season) return h`<section class="salut"><span class="date">${now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</span><h1>${hello}${S.user.guest ? '' : ' ' + S.user.username}</h1></section>`;
   return h`<section class="card hero">${S.settings.season ? raw(sceneSvg(now, { season: true })) : ''}<span class="date">${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
-    <h1>${hello}${S.user.guest ? '' : ' ' + S.user.username}</h1>${advancedUI() ? h`<p>${mood}</p>` : ''}${c.history.length || target ? h`<div class="stats">${pills.map((p) => h`<span>${p}</span>`)}</div>` : ''}</section>`;
+    <h1>${hello}${S.user.guest ? '' : ' ' + S.user.username}</h1>${advancedUI() ? h`<p>${mood}</p>` : ''}${!simple && (c.history.length || target) ? h`<div class="stats">${pills.map((p) => h`<span>${p}</span>`)}</div>` : ''}</section>`;
 }
 ACT.homeSub = (el) => go('home', el.dataset.id);
 

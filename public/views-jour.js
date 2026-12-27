@@ -43,8 +43,8 @@ export function dayCard() {
   if (n < 0) return h`<section class="card stack jour" data-jour="prevu">${head}${plan}<button class="btn" data-act="dayNext">Autre idée</button></section>`;
   const { ideas, rest } = ideasNow(); if (!ideas.length) return h`<section class="card stack jour" data-jour="repos">${head}<h2 style="margin:0">${rest?.title || 'Repos'}</h2><p class="small muted">${rest?.reason || ''}</p></section>`;
   const i = n % ideas.length, o = S.dayShown = ideas[i], c = ctx(), act = c.activities[o.sport];
-  return h`<section class="card stack jour" data-jour="${o.id}">${head}<h2 style="margin:0">${o.title}</h2>
-    <p class="small muted" style="margin:0">${act ? `${act.emoji || ''} ${act.label} · ` : ''}environ ${o.minutes} min</p><p class="small" style="margin:0"><i>${o.reason}</i></p>
+  return h`<section class="card stack jour" data-jour="${o.id}">${head}<h2 class="jour-t">${o.title}</h2>
+    <p class="jour-d"><span class="jour-min"><b>${o.minutes}</b> min</span>${act ? h`<span class="small muted">${act.emoji || ''} ${act.label}</span>` : ''}</p><p class="jour-r">${o.reason}</p>
     <button class="btn pri big" data-act="dayGo" data-id="${o.id}">▶ Lancer</button>
     <div class="duo">${ideas.length > 1 || plan ? h`<button class="btn" data-act="dayNext">Autre idée (${i + 1}/${ideas.length})</button>` : ''}<button class="btn" data-act="todayDo" data-id="${o.id}" aria-label="Voir et changer la séance avant de commencer">Voir avant</button></div>
     ${rest ? h`<p class="tiny muted" style="margin:0">${rest.reason}</p>` : ''}</section>`;
@@ -70,6 +70,6 @@ export function weekDays(now, history, isPlanned) {
 export function weekCard() {
   const p = activeProgram(), prog = new Set(p ? programStatus(p, S.history).list.filter((x) => x.status !== 'done').map((x) => x.date) : []);
   const days = weekDays(Date.now(), ctx().history, (d) => prog.has(d) || agendaEvents(S.events, d).some((e) => !['missed', 'cancelled'].includes(e.meta?.status)));
-  return h`<section class="card stack"><h3 style="margin:0">Ma semaine${tip('week', 'ma semaine')}</h3><div class="semaine" data-date-grid="1" role="group" aria-label="Ma semaine : touche un jour pour planifier">${days.map((d) => h`<button type="button" class="${d.done ? 'fait' : d.planned ? 'prevu' : ''}${d.today ? ' auj' : ''}" data-act="calDay" data-id="${d.date}" aria-label="${d.name}${d.today ? ', aujourd’hui' : ''} : ${d.done ? 'séance faite' : d.planned ? 'séance prévue' : 'rien de prévu'}"><b>${d.letter}</b><span aria-hidden="true">${d.done ? '✓' : d.planned ? '•' : ''}</span></button>`)}</div>
+  return h`<section class="card stack ma-semaine"><h3 style="margin:0">Ma semaine${tip('week', 'ma semaine')}</h3><div class="semaine" data-date-grid="1" role="group" aria-label="Ma semaine : touche un jour pour planifier">${days.map((d) => h`<button type="button" class="${d.done ? 'fait' : d.planned ? 'prevu' : ''}${d.today ? ' auj' : ''}" data-act="calDay" data-id="${d.date}" aria-label="${d.name}${d.today ? ', aujourd’hui' : ''} : ${d.done ? 'séance faite' : d.planned ? 'séance prévue' : 'rien de prévu'}"><b>${d.letter}</b><span aria-hidden="true">${d.done ? '✓' : d.planned ? '•' : ''}</span></button>`)}</div>
     <p class="small muted" style="margin:0">Touche un jour pour planifier.</p><div class="duo"><button class="btn sm" data-act="topCal">📅 Planning</button><button class="btn sm" data-act="topJour">🕒 Ma journée</button></div><button class="btn sm ghost" data-act="homeDetails">Tout l’accueil ›</button></section>`;
 }

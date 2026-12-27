@@ -975,9 +975,9 @@ await step('mauvais mot de passe admin refusé ; bon EDIT_PASSWORD → compte ad
   await C.waitForFunction(() => /incorrect/i.test(document.querySelector('#toast')?.textContent || ''));
   assert.equal(await C.inputValue('form[data-submit=adminOn] input[name=password]'), '', 'champ effacé après traitement');
   await C.fill('form[data-submit=adminOn] input[name=password]', 'secret-admin-de-test'); await c.click('form[data-submit=adminOn] button');
-  await C.waitForSelector('text=Tu es administrateur');
+  await C.waitForSelector('text=Quitter le rôle d’administrateur');
   const ls = await C.evaluate(() => JSON.stringify(localStorage)); assert.ok(!ls.includes('secret-admin-de-test'), 'secret jamais stocké côté navigateur');
-  await C.reload(); await C.waitForSelector('nav.tabs'); await c.tab('settings'); await c.sub('setSub', 'admin'); await C.waitForSelector('text=Tu es administrateur');
+  await C.reload(); await C.waitForSelector('nav.tabs'); await c.tab('settings'); await c.sub('setSub', 'admin'); await C.waitForSelector('text=Quitter le rôle d’administrateur');
 });
 await step('l’admin voit le signalement (texte échappé, auteur) et le marque traité', async () => {
   await c.click('[data-act=setSub][data-id=aInbox]'); await c.click('[data-act=setSub][data-id=bugs]'); // 11/12 soir : Administration en 6 rubriques

@@ -15,7 +15,7 @@ function removed(sub, sel, words) {
 
 // [onglet, sous-page, sélecteur de l'élément à montrer, titre, texte]
 const STEPS = [
-  ['home', 'dash', '.hero', '👋 Bienvenue !', 'Voici ton accueil : ta semaine en un coup d’œil. On fait le tour des 3 onglets ensemble, en une minute.'],
+  ['home', 'dash', '.hero, .salut', '👋 Bienvenue !', 'Voici ton accueil : ta semaine en un coup d’œil. On fait le tour des 3 onglets ensemble, en une minute.'],
   ['home', 'dash', '.quick .qa.pri, [data-home-block=create] [data-act=newChoose]', '＋ Créer une séance', 'Un seul bouton : vite (séance express, séance du jour), avec l’app, à partir d’une séance prête, ou toi-même. Tu peux tout modifier avant de commencer.'],
   ['home', 'dash', '.help-top', '❓ Une aide sur chaque page', 'Sur chaque écran, le « ? » t’explique la page : chaque partie, ce qu’il y a dedans et à quoi ça sert.'],
   ['profile', 'training', '#main h1', '🏋️ Volume et progrès', 'Tes chiffres, ta régularité, tes records et ton journal, comparés uniquement à toi-même.'],
