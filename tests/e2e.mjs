@@ -1093,7 +1093,7 @@ await step('Studio : brouillon invisible, vérifications, publication confirmée
   await c.click('.subhead [data-act=setSub][data-id=admin]'); await c.click('[data-act=setSub][data-id=aTech]'); await c.click('[data-act=setSub][data-id=health]'); await C.waitForSelector('text=Santé des données');
   await C.waitForSelector('[data-act=healthReload]'); assert.match(await c.text('main'), /capacités/);
   // 27/12 : « Propositions de code » a rejoint « Modifier le site », la seule porte pour changer le site.
-  await c.click('.subhead [data-act=setSub][data-id=admin]'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('#adm-tools [data-act=setSub][data-id=code]'); await C.waitForSelector('text=L’app ne fusionne et ne déploie jamais de code');
+  await c.click('.subhead [data-act=setSub][data-id=admin]'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('nav.adm-toc [data-act=setSub][data-id=code]'); await C.waitForSelector('text=L’app ne fusionne et ne déploie jamais de code');
 });
 await step('l’admin modifie puis supprime la contribution ; pas d’accès aux données privées', async () => {
   const d = (await c.api('GET', '/api/shared/' + commonId)).data.item; assert.equal(d.canEdit, true);
