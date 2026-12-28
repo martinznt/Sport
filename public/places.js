@@ -1,7 +1,7 @@
 // places.js — les lieux (salles, falaises et leurs secteurs, maison…) et tout ce qui y a été fait :
 // séances, blocs et voies du carnet, mesures. Sans DOM, testé. Seules les données enregistrées sont utilisées.
-export const PLACE_KIND = { escalade: 'salle', salle: 'salle', falaise: 'falaise', exterieur: 'falaise', maison: 'maison', piscine: 'autre', piste: 'autre', autre: 'autre' };
-export const KIND_LABEL = { salle: ['🏢', 'Salles'], falaise: ['🌄', 'Falaises et sites'], maison: ['🏠', 'Maison'], autre: ['📍', 'Autres lieux'] };
+export const PLACE_KIND = { escalade: 'salle', salle: 'salle', falaise: 'falaise', exterieur: 'falaise', maison: 'maison', piscine: 'eau', piste: 'eau', autre: 'autre' };
+export const KIND_LABEL = { salle: ['🏢', 'Salles'], falaise: ['🌄', 'Falaises et sites'], maison: ['🏠', 'Maison'], eau: ['🏊', 'Piscines et pistes'], autre: ['📍', 'Lieux sans type'] };
 export const kindOfEnv = (e) => PLACE_KIND[e?.type] || 'autre';
 /** Lieux d'un genre (salle / falaise) pour le choisir au moment d'enregistrer. */
 export const placesOf = (envs, kind) => envs.filter((e) => !e.archived && (!kind || kindOfEnv(e) === kind));
@@ -23,10 +23,10 @@ export function placeStats(envId, ctx, envName = '') {
   return { sessions, ascents, perfs, sectors: [...sectors.entries()].map(([name, list]) => ({ name, list, sent: list.filter((a) => ['onsight', 'flash', 'send', 'work', 'top'].includes(a.result)).length })),
     count: sessions.length + ascents.length + perfs.length, minutes, bestBloc: best('bloc'), bestVoie: best('voie'), sent: done.length, last };
 }
-/** Tous les lieux, regroupés (salles, falaises, maison, autres), avec ce qui y a été fait ; les plus fréquentés d'abord. */
+/** Tous les lieux, regroupés (salles, falaises, maison, piscines et pistes, sans type), avec ce qui y a été fait ; les plus fréquentés d'abord. */
 export function allPlaces(envs, ctx) {
   const groups = {};
   for (const e of envs.filter((x) => !x.archived)) { const k = kindOfEnv(e); (groups[k] ||= []).push({ env: e, stats: placeStats(e.id, ctx, e.name) }); }
   for (const k of Object.keys(groups)) groups[k].sort((a, b) => b.stats.count - a.stats.count || b.stats.last - a.stats.last);
-  return ['salle', 'falaise', 'maison', 'autre'].filter((k) => groups[k]?.length).map((k) => ({ kind: k, places: groups[k] }));
+  return ['salle', 'falaise', 'maison', 'eau', 'autre'].filter((k) => groups[k]?.length).map((k) => ({ kind: k, places: groups[k] }));
 }

@@ -77,11 +77,11 @@ try {
     await poll(async()=>await page.evaluate(()=>sessionStorage.getItem('sea:user-update'))===null,'ancienne demande sans installation');
     assert.equal(await activeBuild(),'activation-next');assert.equal(await page.locator('#updbar [data-act=updNow]').count(),0);
   });
-  await step('rattrapage des visites : résumé, pages regroupées et bouton Passer à chaque étape, puis fin sans relance',async()=>{
+  await step('très ancienne visite : seulement la dernière mise à jour, bouton Passer à chaque étape, puis fin sans relance',async()=>{
     await page.evaluate(()=>localStorage.setItem('sea:news-toured',JSON.stringify('8.3.0')));await page.reload();await page.waitForSelector('nav.tabs');
-    await page.waitForSelector('#updbar [data-act=newsTour]');assert.match(await page.locator('#updbar').innerText(),/mises à jour depuis ta dernière visite/);
+    await page.waitForSelector('#updbar [data-act=newsTour]');assert.match(await page.locator('#updbar').innerText(),/a été mise à jour/);
     const expected=await page.evaluate(async()=>{const {NEWS}=await import('/news.js');const {catchUpSteps}=await import('/catchup.js');const {APP_VERSION}=await import('/state.js');return catchUpSteps(NEWS,'8.3.0',APP_VERSION).length;});
-    await page.click('#updbar [data-act=newsTour]');await page.waitForSelector('#tour .tour-bubble');assert.match(await page.locator('#tour h3').innerText(),/mises à jour à rattraper/);
+    await page.click('#updbar [data-act=newsTour]');await page.waitForSelector('#tour .tour-bubble');assert.doesNotMatch(await page.locator('#tour h3').innerText(),/à rattraper/);
     const titles=[];
     for(let index=1;index<=expected;index++){
       await page.waitForFunction(number=>document.querySelector('#tour .tour-step')?.textContent?.startsWith(number+' /'),index);

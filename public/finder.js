@@ -10,7 +10,6 @@ export const SETTINGS_INDEX = [
   E('setting', '🌙', 'Thème sombre ou clair', 'Affichage', 'settings/dTheme', 'mode nuit jour clair sombre couleur fond noir blanc', { sel: '[data-k=mode]' }),
   E('setting', '🖼️', 'Icône de l’application', 'Administration › Modifier le site', 'settings/aEdit', 'icone icon app application accueil telephone installer installation android iphone pwa sobre dore', { sel: '#site-icon' }),
   E('setting', '🎨', 'Ambiance', 'Affichage', 'settings/dColors', 'style look chaleureux muscu neon nature minimal apparence', { sel: '.vibes' }),
-  E('setting', '✏️', 'Mes dessins et mon écriture', 'Affichage › À ma façon', 'settings/dMien', 'dessin icone ecriture manuscrite police papier photo teinte main gauche droite pouce accueil moment', {}),
   E('setting', '🖍️', 'Couleur principale', 'Affichage', 'settings/dColors', 'couleur accent palette or bleu vert rouge rose violet', { sel: '.palette' }),
   E('setting', '🔠', 'Taille du texte', 'Affichage', 'settings/dTheme', 'police grand petit lisible ecriture zoom', { sel: '[data-act=a11ySize]' }),
   E('setting', '📖', 'Lecture facile', 'Accessibilité', 'settings/dA11y', 'accessibilite lecture dyslexie police lisible', { sel: '[data-act=a11ySet][data-k=easy]' }),

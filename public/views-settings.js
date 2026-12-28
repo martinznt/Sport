@@ -1,6 +1,5 @@
 import { aboutMe } from './aboutme.js';
 import { rubForm, formeOf, rubSeen, rubAway } from './rubriques.js';
-import { HELP_LEVELS, helpLevel } from './helplevel.js';
 import { vIntegrations } from './views-integrations.js';
 import { advancedUI } from './views-experience.js';
 import { appIconsCard, notificationIconsCard, siteIconCard } from './app-icons.js';
@@ -11,7 +10,6 @@ import { TOOL_HUB, adminShows } from './admin-pages.js';
 import { vRelease, releaseState } from './views-release.js';
 import { vPlan } from './views-plan.js';
 import { vPropositions } from './views-propositions.js';
-import { vMien, pageMien } from './ma-facon.js';
 import { vAccess, myRolesCard } from './views-access.js';
 import { motsSetting } from './views-mots.js';
 import { vImpact } from './views-impact.js';
@@ -19,7 +17,7 @@ import { vDevice, vTrash, vOffline } from './views-common.js';
 // views-settings.js — Paramètres : séance, apparence, compte, données (export / import JSON, import CSV),
 // synchronisation et diagnostic, administration (EDIT_PASSWORD vérifié par le serveur), signalement de bug.
 import { PAGE_INTRO } from './pagetour.js';
-import { h, raw, icon, $, toast, openSheet, closeSheet, ask, seg, chip, tag, empty, fmtDateTime, fmtDay, relDate, buzzOk, skeleton, subHead, menuList, whenReleased } from './ui.js';
+import { h, raw, icon, $, toast, openSheet, closeSheet, ask, seg, chip, tag, empty, fmtDateTime, fmtDay, relDate, buzzOk, skeleton, subHead, menuList, whenReleased, openAround } from './ui.js';
 import { shotField, shotsOf, shotsPayload, clearShots, shotsView } from './shots.js';
 import { isLocal } from './appareil.js';
 import { device, adminSite, S, ACT, SUBMIT, CHG, INPUT, APP_VERSION, ctx, go, render, api, queue, saveSettings, syncAll, retryFailed, discardFailed, restoreConflict, pendingCount, persistNow, clearLocal, DEFAULT_SETTINGS, putItem, itemsOf, addHistory, saveEvent, ls, own, writePending, persist, bump, syncSoon, accountToken, accountMatches, lireUneFois } from './state.js';
@@ -32,7 +30,7 @@ import { installCard, openSetup, showTour } from './views-setup.js';
 import { isInstalled } from './install.js';
 import { SOUND_STYLES, beep } from './sound.js';
 import { remindersCard, notifState } from './reminders.js';
-import { NEWS, GROSSES, missedGroups, newsDates } from './news.js';
+import { GROSSES, missedGroups } from './news.js';
 import { filterBugs } from './adminlist.js';
 import { vStudio, vStudioSet, vAudit, vLab, vHealth, vMaint, vCode, vCodeItem, canRole, ROLE_L } from './views-studio.js';
 import { FAQ, faqParSujet, faqCherche } from './help.js';
@@ -57,14 +55,14 @@ const COLOR_GROUPS = [
   ['couleurs-chaudes', 'Chaudes', [['gres', '#d4a056', 'Or'], ['', '#fb923c', 'Orange'], ['corail', '#ef6f5e', 'Rouge'], ['', '#fb6f92', 'Framboise'], ['rose', '#f472b6', 'Rose']]],
   ['couleurs-fraiches', 'Fraîches et neutres', [['granit', '#5fa8d3', 'Bleu'], ['', '#2dd4bf', 'Turquoise'], ['foret', '#5cb87a', 'Vert'], ['', '#b5bd4c', 'Olive'], ['encre', '#a78bfa', 'Violet'], ['', '#b8bcc4', 'Gris'], ['contraste', '#ffd60a', 'Contraste fort']]],
 ];
-const SUBS = [['main', 'Paramètres'], ['acces', 'Qui a accès à quoi'], ['account', 'Mon compte'], ['news', 'Nouveautés et aide'], ['display', 'Affichage'], ['dTheme', 'Clair ou sombre et taille du texte'], ['dA11y', 'Accessibilité'], ['dColors', 'Couleurs et ambiance'], ['dMien', 'À ma façon'], ['dHelp', 'Aide et unités'], ['appareil', 'Sur cet appareil ou sur mon compte'], ['corbeille', 'Corbeille'], ['impact', 'Énergie et eau'], ['horsligne', 'Avec ou sans Internet'], ['session', 'Pendant la séance'], ['dLayout', 'Organiser mes écrans'], ['notifs', 'Notifications'], ['help', 'Aide'], ['data', 'Mes données'], ['backup', 'Sauvegarder et importer'], ['integrations', 'Applications connectées'], ['sync', 'Synchronisation'], ['updates', 'Toutes les mises à jour'], ['bug', 'Signaler un bug'], ['admin', 'Administration'], ['studio', 'Studio'], ['studioSet', 'Lot'], ['audit', 'Journal'], ['lab', 'Essais de l’assistant'], ['health', 'Santé des données'], ['maint', 'Maintenance'], ['maintMode', 'Suspendre ou ouvrir le site'], ['code', 'Propositions de code'], ['codeItem', 'Proposition'], ['assistant', 'Assistant du site'], ['content', 'Contenu de l’app'], ['look', 'Textes et apparence'], ['changes', 'Tout ce qui a été modifié'], ['members', 'Propositions des membres'], ['bugs', 'Signalements'], ['users', 'Comptes et rôles'], ['push', 'Annonces de mise à jour'], ['icons', 'Icône de l’appli'], ['aPeople', 'Membres et accès'], ['aInbox', 'Messages des membres'], ['aEdit', 'Modifier le site'], ['aAI', 'IA du site'], ['aTech', 'Santé et journal'], ['release', 'Mises en ligne'], ['plan', 'Plan du site'], ['propositions', 'Propositions']];
+const SUBS = [['main', 'Paramètres'], ['acces', 'Qui a accès à quoi'], ['account', 'Mon compte'], ['news', 'Nouveautés et aide'], ['display', 'Affichage'], ['dTheme', 'Clair ou sombre et taille du texte'], ['dA11y', 'Accessibilité'], ['dColors', 'Couleurs et ambiance'], ['dHelp', 'Unités, mots et langue'], ['appareil', 'Sur cet appareil ou sur mon compte'], ['corbeille', 'Corbeille'], ['impact', 'Énergie et eau'], ['horsligne', 'Avec ou sans Internet'], ['session', 'Pendant la séance'], ['dLayout', 'Organiser mes écrans'], ['notifs', 'Notifications'], ['help', 'Aide'], ['data', 'Mes données'], ['backup', 'Sauvegarder et importer'], ['integrations', 'Applications connectées'], ['sync', 'Synchronisation'], ['updates', 'Dernière mise à jour'], ['bug', 'Signaler un bug'], ['admin', 'Administration'], ['studio', 'Studio'], ['studioSet', 'Lot'], ['audit', 'Journal'], ['lab', 'Essais de l’assistant'], ['health', 'Santé des données'], ['maint', 'Maintenance'], ['maintMode', 'Suspendre ou ouvrir le site'], ['code', 'Propositions de code'], ['codeItem', 'Proposition'], ['assistant', 'Assistant du site'], ['content', 'Contenu de l’app'], ['look', 'Textes et apparence'], ['changes', 'Tout ce qui a été modifié'], ['members', 'Propositions des membres'], ['bugs', 'Signalements'], ['users', 'Comptes et rôles'], ['push', 'Annonces de mise à jour'], ['icons', 'Icône de l’appli'], ['aPeople', 'Membres et accès'], ['aInbox', 'Messages des membres'], ['aEdit', 'Modifier le site'], ['aAI', 'IA du site'], ['aTech', 'Santé et journal'], ['release', 'Mises en ligne'], ['plan', 'Plan du site'], ['propositions', 'Propositions']];
 /** Rubriques des paramètres : une ligne claire par rubrique, comme les réglages d'un téléphone. */
 // Organisation reprise du Livre de recettes (Martin, 10 déc. 2026) : un titre simple et englobant, et en sous-titre ce
 // qu'il y a dedans, comme les réglages d'un téléphone. Rien à dérouler. Les autres pages sont rangées dans ces rubriques (HUB).
 const MENU = [
   ['account', '👤', 'Mon compte', 'Nom, mot de passe, déconnexion, suppression'],
   ['notifs', '🔔', 'Notifications', 'Rappels de séance, mises à jour, appareils qui reçoivent'],
-  ['display', '🎨', 'Affichage', 'Clair ou sombre, taille du texte, accessibilité, couleurs, à ma façon, unités, pendant la séance'],
+  ['display', '🎨', 'Affichage', 'Clair ou sombre, taille du texte, accessibilité, couleurs, unités, pendant la séance'],
   ['data', '💾', 'Mes données', 'Sauvegarder et importer, synchronisation, applications connectées, corbeille'],
   ['news', '🆕', 'Nouveautés et aide', 'Mises à jour, aide, partager le site, signaler un bug, proposer une idée'],
   ['admin', '🛡️', 'Administration', 'Contenu, personnes, IA, modifier le site, santé et journal'],
@@ -73,12 +71,12 @@ const MENU = [
 const HUB = {
   // Rangement n° 2, étape 2 (§3.6, plan validé par Martin le 17/12) : Affichage en 6 rubriques, une page chacune.
   display: [['dTheme', '🌗', 'Clair ou sombre et taille du texte', 'Thème, teinte du sombre, taille du texte'], ['dA11y', '♿', 'Accessibilité', 'Lecture facile, gros boutons, contraste, daltonisme, espacement, animations'],
-    ['dColors', '🎨', 'Couleurs et ambiance', 'Ambiance, couleur principale, décor de saison'], ['dMien', '✏️', 'À ma façon', 'Mes dessins, mon écriture, mes photos, à une main, mon accueil'], ['dHelp', '📏', 'Aide et unités', 'Niveau d’aide, kilos ou livres, allure ou vitesse, langue'],
+    ['dColors', '🎨', 'Couleurs et ambiance', 'Ambiance, couleur principale, décor de saison'], ['dHelp', '📏', 'Unités, mots et langue', 'kilos ou livres, allure ou vitesse, langue'],
     ['session', '▶️', 'Pendant la séance', 'Voix, sons, vibration, repos et durée'], ['dLayout', '🧩', 'Organiser mes écrans', 'Ordre et contenu de l’accueil, de Séances, de Volume et progrès et du Profil']],
   data: [['backup', '📦', 'Sauvegarder et importer', 'Un fichier de toutes tes données, ou un tableau à importer'], ['sync', '🔄', 'Synchronisation', 'État de l’envoi de tes données'], ['integrations', '🔗', 'Applications connectées', 'Strava, montres et imports sportifs'], ['corbeille', '🗑️', 'Corbeille', 'Reprendre ce que tu as supprimé depuis moins de 30 jours']],
   // Utile rarement : rangé sous les quatre lignes (27/12).
   data2: [['appareil', '📱', 'Sur cet appareil ou sur mon compte', 'Choisir les réglages qui te suivent partout'], ['impact', '🌱', 'Énergie et eau', 'Ce que le site consomme, estimé avec ses sources']],
-  news: [['updates', '🆕', 'Toutes les mises à jour', 'L’évolution de l’app depuis le début, avec une visite pour chacune'], ['help', '❓', 'Aide', 'Visite guidée, questions fréquentes, sources'], ['horsligne', '📴', 'Avec ou sans Internet', 'Ce qui marche sans connexion, et ce qui en demande'],
+  news: [['updates', '🆕', 'Dernière mise à jour', 'Ce qui a changé, avec une visite pour le voir'], ['help', '❓', 'Aide', 'Visite guidée, questions fréquentes, sources'], ['horsligne', '📴', 'Avec ou sans Internet', 'Ce qui marche sans connexion, et ce qui en demande'],
     ['bug', '🐞', 'Signaler un bug', 'Un problème ? Dis-le nous'], ['idea', '💡', 'Proposer une amélioration', 'Une idée, une modification ? Les administrateurs répondent', 'ideaNew'],
     ['votes', '🗳️', 'Idées à voter', 'Les idées retenues par l’équipe : vote pour celles que tu veux', 'ideasOpen'], ['shareapp', '📲', 'Partager le site', 'Lien et QR code du site à montrer ou envoyer à un proche', 'shareApp']],
 };
@@ -124,8 +122,9 @@ const withTabs = (active, fn) => () => h`<nav class="chips" aria-label="Plan et 
 const adminOnly = (fn, role) => () => (!S.user?.isAdmin ? h`<p class="small muted">Réservé aux administrateurs.</p>` : role && !canRole(role) ? h`<div class="card"><p class="small">Rôle « ${ROLE_L[role]} » nécessaire pour cette rubrique.</p></div>` : fn());
 export function vSettings() {
   const subs = S.user.guest ? SUBS.filter(([k]) => k !== 'sync' && k !== 'appareil' && !ADMIN_PARENT[k] && k !== 'admin') : SUBS;
-  const sub = subs.some(([k]) => k === S.sub.settings) ? S.sub.settings : 'main';
-  const views = { acces: adminOnly(vAccess, 'super'), plan: adminOnly(withTabs('plan', vPlan), 'content'), propositions: adminOnly(withTabs('propositions', vPropositions), 'content'), aPeople: () => vAdminHub('aPeople'), aInbox: () => vAdminHub('aInbox'), aEdit: () => vAdminHub('aEdit'), aAI: () => vAdminHub('aAI'), aTech: () => vAdminHub('aTech'), main: vMain, account: vAccount, news: vNews, display: vDisplay, dTheme: vDTheme, dA11y: vDA11y, dColors: vDColors, dMien: vMien, dHelp: vDHelp, appareil: vDevice, corbeille: vTrash, impact: vImpact, horsligne: vOffline, dLayout: vDLayout, session: vSession, updates: vUpdates, notifs: vNotifs, help: vHelp, data: vData, backup: vBackup, integrations: vIntegrations, sync: vSync, admin: vAdmin, studio: vStudio, studioSet: vStudioSet, audit: vAudit, lab: vLab, health: vHealth, maint: vMaint, maintMode: adminOnly(vMaintMode, 'technical'), code: vCode, codeItem: vCodeItem, assistant: adminOnly(vAssistant), content: adminOnly(vAdminContent, 'content'), look: adminOnly(vAdminLook, 'content'), changes: adminOnly(withTabs('changes', vAdminChanges), 'content'), members: adminOnly(vAdminProposals, 'content'), bugs: adminOnly(vAdminBugs, 'technical'), users: adminOnly(vAdminUsers, 'users'), push: adminOnly(vAdminPush, 'technical'), release: adminOnly(vRelease, 'technical'), icons: adminOnly(vAdminIcons, 'content'), bug: () => (S.user.guest ? guestNeed('Envoyer un signalement') : vBug()) };
+  const demande = S.sub.settings === 'dMien' ? 'display' : S.sub.settings; // « À ma façon » n'existe plus : les anciens liens ouvrent Affichage
+  const sub = subs.some(([k]) => k === demande) ? demande : 'main';
+  const views = { acces: adminOnly(vAccess, 'super'), plan: adminOnly(withTabs('plan', vPlan), 'content'), propositions: adminOnly(withTabs('propositions', vPropositions), 'content'), aPeople: () => vAdminHub('aPeople'), aInbox: () => vAdminHub('aInbox'), aEdit: () => vAdminHub('aEdit'), aAI: () => vAdminHub('aAI'), aTech: () => vAdminHub('aTech'), main: vMain, account: vAccount, news: vNews, display: vDisplay, dTheme: vDTheme, dA11y: vDA11y, dColors: vDColors,  dHelp: vDHelp, appareil: vDevice, corbeille: vTrash, impact: vImpact, horsligne: vOffline, dLayout: vDLayout, session: vSession, updates: vUpdates, notifs: vNotifs, help: vHelp, data: vData, backup: vBackup, integrations: vIntegrations, sync: vSync, admin: vAdmin, studio: vStudio, studioSet: vStudioSet, audit: vAudit, lab: vLab, health: vHealth, maint: vMaint, maintMode: adminOnly(vMaintMode, 'technical'), code: vCode, codeItem: vCodeItem, assistant: adminOnly(vAssistant), content: adminOnly(vAdminContent, 'content'), look: adminOnly(vAdminLook, 'content'), changes: adminOnly(withTabs('changes', vAdminChanges), 'content'), members: adminOnly(vAdminProposals, 'content'), bugs: adminOnly(vAdminBugs, 'technical'), users: adminOnly(vAdminUsers, 'users'), push: adminOnly(vAdminPush, 'technical'), release: adminOnly(vRelease, 'technical'), icons: adminOnly(vAdminIcons, 'content'), bug: () => (S.user.guest ? guestNeed('Envoyer un signalement') : vBug()) };
   DISPLAY_VIEWS = views;
   if (sub === 'main') return h`<h1>Paramètres</h1><p class="tiny muted pagehelp">${S.user.guest ? 'Mode invité' : S.user.username}${S.user.isAdmin ? ' · administrateur' : ''}</p>${views.main()}`;
   if (TOOL_HUB[sub]) {
@@ -133,7 +132,6 @@ export function vSettings() {
     return h`${subHead('setSub', 'admin', 'Administration', HUB_TITLE[hub])}${S.user?.isAdmin && !ok ? h`<div class="card"><p class="small">Rôle « ${ROLE_L[need[0]]} » nécessaire pour cette rubrique.</p></div>` : ''}${views[hub]()}`;
   }
   if (ADMIN_PARENT[sub]) { const [pk, pl] = ADMIN_PARENT[sub]; return h`${subHead('setSub', pk, pl, ADMIN_TITLE[sub] || sub)}${views[sub]()}`; }
-  if (sub === 'dMien' && pageMien()) return h`${subHead('setSub', 'dMien', 'À ma façon', pageMien()[1])}${views.dMien()}`;
   if (HUB_OF[sub]) { const hub = HUB_OF[sub]; return h`${subHead('setSub', hub, SUBS.find(([k]) => k === hub)[1], subs.find(([k]) => k === sub)[1])}${views[sub]()}`; }
   return h`${subHead('setSub', 'main', 'Paramètres', subs.find(([k]) => k === sub)[1])}${views[sub]()}`;
 }
@@ -149,10 +147,11 @@ function vMain() {
     .map((m) => (m[0] === 'account' && S.user.guest ? ['account', '👀', 'Mode invité', 'Créer un compte, se connecter, profil sportif'] : m));
   // Le réglage se voit dans la ligne, sans ouvrir la page (27/12, maquette) ; les autres lignes disent ce qu'on y trouve.
   const now = { notifs: S.user.guest ? '' : notifState(), display: displayState(), news: `Version ${APP_VERSION}, aide, partager, signaler un bug` };
+  // Administration est à part, sous les cinq rubriques de tout le monde (maquette, 28/12).
   const rows = (list) => h`<div class="setmenu">${list.map(([k, ic, t, d, a]) => h`<button class="setrow" data-act="${a || 'setSub'}" data-id="${k}"><span class="sic" aria-hidden="true">${icon(k, ic)}</span><span class="grow"><b>${t}</b><small>${now[k] || d}</small></span><span class="chev">›</span></button>`)}</div>`;
   return h`<label class="findbox"><span aria-hidden="true">🔍</span><input type="search" data-input="setFind" placeholder="Ex. texte, rappel, mot de passe…" aria-label="Rechercher un paramètre" autocomplete="off"></label>
     <div id="setfindres" aria-live="polite"></div>
-    <div class="setmain">${guestCard}${adminSite() ? h`<div class="card acc-b stack" data-site-admin><p class="small">Tu modifies le site : le crayon est en haut de chaque page.</p><button class="btn" data-act="siteLeave">✕ Quitter le site admin</button></div>` : ''}${rows(entries)}${isInstalled() ? '' : installCard({ force: true })}
+    <div class="setmain">${guestCard}${adminSite() ? h`<div class="card acc-b stack" data-site-admin><p class="small">Tu modifies le site : le crayon est en haut de chaque page.</p><button class="btn" data-act="siteLeave">✕ Quitter le site admin</button></div>` : ''}${rows(entries.filter(([k]) => k !== 'admin'))}${entries.some(([k]) => k === 'admin') ? rows(entries.filter(([k]) => k === 'admin')) : ''}${isInstalled() ? '' : installCard({ force: true })}
     <p class="tiny muted">Séances entraînement · version ${APP_VERSION}. Les séances et analyses suivent des principes d’entraînement publiés (sources citées) ; elles ne remplacent pas un avis médical.</p></div>`;
 }
 /* Mon compte : le compte, puis le profil sportif (ce qui permet à l'app de s'adapter). */
@@ -172,20 +171,19 @@ function prefs() {
   const tog = ([k, l]) => h`<label class="chk"><input type="checkbox" data-change="pref" name="${k}" ${st[k] ? 'checked' : ''}> ${l}</label>`;
   return { st, a, segA, tog };
 }
-/* ═════════ Toutes les mises à jour, de la plus récente à la première ═════════ */
+/* ═════════ La dernière mise à jour ═════════ */
 function vUpdates() {
-  // Étape 4 (§3.7) : l'utilisateur voit de grosses mises à jour (au plus 7 points chacune), la plus récente d'abord, et
-  // d'abord celles qu'il n'a pas vues. Les petites corrections et le détail version par version sont réservés à l'administrateur.
+  // 28/12 (Martin) : seulement la dernière mise à jour, avec sa visite. Les anciennes, regroupées et sans visite, sont dans
+  // l'administration (Mises en ligne).
   const notes = announcements().filter((a) => a.update), missed = missedGroups();
-  const all = [...GROSSES, ...missedGroups(GROSSES.at(-1).upTo).filter((g) => g.id === 'recent')].reverse(), new_ = new Set(missed.map((g) => g.id));
+  const all = [...GROSSES.slice(-1), ...missedGroups(GROSSES.at(-1).upTo).filter((g) => g.id === 'recent')].reverse(), new_ = new Set(missed.map((g) => g.id));
   const day = (d) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
   const card = (g, i) => h`<div class="card upd ${i === 0 ? 'acc-b' : ''}" data-group="${g.id}"><div class="row between"><span class="kicker">${new_.has(g.id) ? '🆕 Depuis ta dernière visite' : i === 0 ? 'La plus récente' : 'Grosse mise à jour'} · version ${g.upTo}</span><span class="tiny muted">${day(g.date)}</span></div>
       <h3 style="margin:.2em 0">${U2(g.title)}</h3><p class="small">${U2(g.why)}</p>
       <ul class="small">${g.points.map((p) => h`<li>${U2(p)}</li>`)}</ul>
       <div class="row wrapf"><button class="btn sm ${i === 0 ? 'pri' : ''}" data-act="notifGroupTour" data-g="${g.id}">🧭 Lancer la visite</button></div></div>`;
-  const admin = S.user?.isAdmin ? h`<details class="how mini"><summary>📒 Toutes les versions, petites corrections comprises (administrateur)</summary>${NEWS.slice().reverse().map((n) => h`<div class="card upd"><div class="row between"><span class="kicker">Version ${n.v}${n.pour === 'admin' ? ' · petite correction' : ''}</span><span class="tiny muted">${day(n.date)}</span></div><h3 style="margin:.2em 0">${U2(n.title)}</h3><p class="small">${U2(n.why)}</p>
-      <div class="row wrapf"><button class="btn sm" data-act="notifTour" data-v="${n.v}">🧭 Lancer la visite (${n.steps.length} étape${n.steps.length > 1 ? 's' : ''})</button></div></div>`)}</details>` : '';
-  return h`<p class="small muted">Les grosses mises à jour, avec seulement les vrais changements. Chacune a sa visite : elle montre, à l’écran, ce qui a changé.</p>
+  const admin = S.user?.isAdmin && canRole('technical') ? h`<button class="btn" data-act="setSub" data-id="release">📒 Anciennes mises à jour (administrateur)</button>` : '';
+  return h`<p class="small muted">La dernière mise à jour, avec seulement les vrais changements. Sa visite montre, à l’écran, ce qui a changé.</p>
     ${notes.map((a) => h`<div class="card upd"><div class="row between"><span class="kicker">${a.emoji} Note de l’équipe</span><span class="tiny muted">${new Date(a.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</span></div><h3 style="margin:.2em 0">${a.title}</h3>${a.body ? h`<p class="small">${a.body}</p>` : ''}</div>`)}
     ${all.map(card)}${admin}`;
 }
@@ -213,21 +211,23 @@ function vDA11y() {
     <div class="card"><h3>Espacement et animations</h3>
       <label>Espacement</label>${segA('density', [['compact', 'Serré'], ['normal', 'Normal'], ['airy', 'Aéré']])}<label>Animations</label>${segA('motion', [['on', 'Oui'], ['off', 'Non']])}</div>`;
 }
-/** Couleurs et ambiance. */
+/** Nom de la couleur en cours : celle de la liste, « À moi » si elle vient de la palette, ou celle de l'ambiance. */
+const colorName = (a, classic) => { const c = COLOR_GROUPS.flatMap(([, , l]) => l).find(([id, hex]) => (a.accent ? a.accent === hex : classic && a.palette === id)); return c ? c[2] : a.accent ? 'À moi' : 'Couleur de l’ambiance'; };
+/** Couleurs et ambiance. Martin, 28/12 : « Ma couleur » est un seul bouton, avec les couleurs prêtes et une palette libre dedans. */
 function vDColors() {
   const { a, tog } = prefs(), classic = ['classique', 'kraft', 'sobre'].includes(a.vibe || 'classique');
   return h`${ownLookNote()}<div class="card"><h3>Ambiance</h3>${VIBE_GROUPS.map(([g, title, ids]) => h`<p class="small muted">${title}</p><div class="vibes" data-choice-group="${g}">${VIBES.filter(([id]) => ids.includes(id)).map(([id, n, d]) => h`<button type="button" class="vibe ${(a.vibe || 'classique') === id ? 'on' : ''}" data-act="appear" data-k="vibe" data-v="${id}" data-vibe-preview="${id}"><span class="vprev"><i></i><i></i><i></i></span><b>${n}</b><small>${d}</small></button>`)}</div>`)}</div>
-    <div class="card"><h3>Couleur</h3>${COLOR_GROUPS.map(([g, title, list]) => h`<p class="small muted">${title}</p><div class="palette" data-choice-group="${g}">${list.map(([id, c, n]) => { const on = a.accent ? a.accent === c : classic && a.palette === id; return h`<button type="button" class="swb ${on ? 'on' : ''}" aria-pressed="${on ? 'true' : 'false'}" data-act="appearColor" data-id="${id}" data-v="${c}"><span class="sw" style="background:${c}" aria-hidden="true"></span><small>${n}</small></button>`; })}</div>`)}
-      ${classic ? '' : h`<div class="row" data-choice-group="accent-none"><button type="button" class="sw none ${a.accent ? '' : 'on'}" title="Couleur de l’ambiance" aria-label="Couleur de l’ambiance" data-act="appearColor" data-v="">∅</button><span class="small muted">Garder la couleur de l’ambiance</span></div>`}</div>
+    <div class="card" data-choice-group="ma-couleur"><details class="macouleur" data-detail="ma-couleur"><summary><span class="sw" style="background:${a.accent || 'var(--accent)'}" aria-hidden="true"></span><span class="grow"><b>Ma couleur</b><small>${colorName(a, classic)}</small></span><span class="chev" aria-hidden="true">›</span></summary>
+      ${COLOR_GROUPS.map(([g, title, list]) => h`<p class="small muted">${title}</p><div class="palette" data-choice-group="${g}">${list.map(([id, c, n]) => { const on = a.accent ? a.accent === c : classic && a.palette === id; return h`<button type="button" class="swb ${on ? 'on' : ''}" aria-pressed="${on ? 'true' : 'false'}" data-act="appearColor" data-id="${id}" data-v="${c}"><span class="sw" style="background:${c}" aria-hidden="true"></span><small>${n}</small></button>`; })}</div>`)}
+      ${classic ? '' : h`<div class="row" data-choice-group="accent-none"><button type="button" class="sw none ${a.accent ? '' : 'on'}" title="Couleur de l’ambiance" aria-label="Couleur de l’ambiance" data-act="appearColor" data-v="">∅</button><span class="small muted">Garder la couleur de l’ambiance</span></div>`}
+      <label class="macouleur-libre" data-choice-group="couleur-libre">Une autre couleur <input type="color" data-change="appearColorFree" value="${/^#[0-9a-f]{6}$/i.test(a.accent || '') ? a.accent : '#d4a056'}"></label><p class="tiny muted">Une couleur trop pâle ou trop sombre est ajustée un peu, pour que le texte reste lisible.</p></details></div>
     <div class="card" data-choice-group="season">${tog(['season', '🍂 Décor de saison sur l’accueil (neige, fleurs, feuilles…)'])}</div>
     <div class="card"><h3>Petits dessins</h3><div class="chips" data-choice-group="dessins">${[['trait', 'Au trait'], ['emojis', 'Emojis en couleur']].map(([v, l]) => chip((S.settings.dessins || 'trait') === v, l, `data-act="dessins" data-v="${v}"`))}</div><p class="tiny muted">Les petites images à côté des mots : dessinées au trait, ou en emojis de ton téléphone.</p></div>`;
 }
-/** Aide et unités (et la langue). */
+/** Unités, mots du sport et langue (« Aide et unités » avant le 28/12 : le choix du niveau d'aide est retiré). */
 function vDHelp() {
   const { st } = prefs();
-  return h`<div class="card" data-choice-group="help-units"><h3>Aide et unités</h3>
-      <label>Niveau d’aide<select data-change="pref" name="helpLevel">${HELP_LEVELS.map(([v, l]) => h`<option value="${v}" ${helpLevel(st) === v ? 'selected' : ''}>${l}</option>`)}</select></label>
-      <p class="tiny muted">Complet : toutes les explications et suggestions. Léger : une seule suggestion par page, sans les petites explications. Aucun : ni l’un ni l’autre. L’icône « ? » en haut à gauche reste toujours là.</p>
+  return h`<div class="card" data-choice-group="help-units"><h3>Unités, mots et langue</h3>
       <label>Unités<select data-change="pref" name="units"><option value="metric" ${st.units !== 'imperial' ? 'selected' : ''}>Kilos et kilomètres (kg, km)</option><option value="imperial" ${st.units === 'imperial' ? 'selected' : ''}>Livres et miles (lb, mi)</option></select></label>
       <label class="chk"><input type="checkbox" data-change="pref" name="twoUnits" ${st.twoUnits !== false ? 'checked' : ''}> Montrer aussi l’autre unité (« 20 kg (44,1 lb) »)</label>
       <label>Course : allure ou vitesse<select data-change="pref" name="pace"><option value="pace" ${st.pace !== 'speed' ? 'selected' : ''}>Allure (min/km ou min/mi)</option><option value="speed" ${st.pace === 'speed' ? 'selected' : ''}>Vitesse (km/h ou mph)</option></select></label>
@@ -318,6 +318,7 @@ ACT.appearColor = (el) => {
   const patch = classic ? (el.dataset.id ? { palette: el.dataset.id, accent: '' } : { palette: 'gres', accent: el.dataset.v || '' }) : { accent: el.dataset.v || '' };
   saveAppear({ ...a, ...patch });
 };
+CHG.appearColorFree = (el) => { if (/^#[0-9a-f]{6}$/i.test(el.value)) ACT.appearColor({ dataset: { v: el.value.toLowerCase() } }); };
 /** « Revenir à l'affichage d'origine » (repris de Recettes) : thème, couleurs, taille, espacement et animations. L'accessibilité n'est pas touchée. */
 ACT.appearReset = async () => {
   if (!(await ask('Revenir à l’affichage d’origine ?', { ok: 'Oui, revenir', detail: 'Thème, ambiance, couleur, taille du texte, espacement et animations. Tes réglages d’accessibilité et tes données ne changent pas.' }))) return;
@@ -575,22 +576,30 @@ function vAdminHub(hub) {
   // Outils qui s'ouvrent ailleurs (sur la page à modifier, dans une fenêtre) : en tête de page.
   const quick = adminGroups()[HUB_KEY[hub]].filter((r) => r[0] !== 'setSub' || !HUB_SECTIONS[hub]().some(([id]) => id === r[1]));
   const secs = HUB_SECTIONS[hub]().map(([id, title, view]) => { let body = ''; try { body = view(); } catch (e) { console.error(e); body = h`<p class="small warn-t">« ${title} » n’a pas pu s’afficher : ${e.message}</p>`; } return [id, title, body]; }).filter(([, , body]) => body);
-  const all = [...(quick.length ? [['tools', '🧰 Outils', menuList(quick)]] : []), ...secs];
+  const all = [...(quick.length ? [['tools', '⚡ Accès rapides', menuList(quick)]] : []), ...secs];
   if (!all.length) return h`<p class="small muted">Aucun outil de cette rubrique pour tes rôles.</p>`;
   if (formeOf(hub) !== 'liste') return h`<p class="small muted pagehelp">${HUB_INTRO[hub]}</p>${rubForm(hub, all.map(([id, title, body]) => ({ id, title, body })))}`;
   const rubs = all.map(([id, title, body]) => ({ id, title, body })), seen = new Set(rubSeen(hub, rubs).map((x) => x.id)); all.splice(0, all.length, ...all.filter(([id]) => seen.has(id)));
   const toc = all.length > 1 ? h`<nav class="adm-toc" aria-label="Sommaire de la page">${all.map(([id, title]) => h`<button type="button" class="chip" data-act="${TOC_ROUTE.has(id) ? 'setSub' : 'admJump'}" data-id="${id}">${title}</button>`)}</nav>` : '';
-  return h`<p class="small muted pagehelp">${HUB_INTRO[hub]}</p>${toc}${all.map(([id, title, body]) => h`<section class="adm-sec" id="adm-${id}" aria-label="${title.replace(/^\S+\s/, '')}"><div class="adm-sec-h"><h2 class="adm-sec-t">${title}</h2>${toc ? h`<button type="button" class="btn sm ghost" data-act="admTop">↑ Sommaire</button>` : ''}</div>${sameTitleOnce(title, body)}</section>`)}${rubAway(rubs)}`;
+  return h`<p class="small muted pagehelp">${HUB_INTRO[hub]}</p>${toc}${all.map(([id, title, body], i) => { const r = admResume(id), premier = id === 'tools' || all.findIndex(([x]) => x !== 'tools') === i; return h`<section class="adm-sec" id="adm-${id}" aria-label="${title.replace(/^\S+\s/, '')}"><details class="adm-fold" data-detail="adm-${id}" ${r.open || premier ? 'open' : ''}><summary class="adm-sec-h"><h2 class="adm-sec-t">${title}</h2><span class="tiny muted adm-res">${r.text}</span></summary>${toc ? h`<div class="row"><button type="button" class="btn sm ghost" data-act="admTop">↑ Sommaire</button></div>` : ''}${sameTitleOnce(title, body)}</details></section>`; })}${rubAway(rubs)}`;
+}
+/** Bandeau d'une section d'administration : un court résumé ; ouvert d'office seulement si quelque chose attend une action (28/12). */
+const ADM_RESUME = { tools: 'Ouvrent une autre page', users: 'Voir, inviter, bloquer', roles: 'Qui peut faire quoi', maintMode: 'Fermer le site pour une réparation', defaults: 'Réglages de départ des nouveaux comptes', bugs: 'Problèmes signalés', members: 'Idées et demandes des membres', release: 'Version en ligne et mises en ligne', siteicon: 'Image de l’appli', studio: 'Préparer une page avant de la publier', changes: 'Les modifications faites sur le site', push: 'Prévenir les membres d’une mise à jour', code: 'Idées de code proposées', assistant: 'Réponses et règles de l’assistant', lab: 'Tester l’assistant sans risque', health: 'Contrôle des données', audit: 'Qui a fait quoi, et quand', maint: 'Réparations conseillées' };
+function admResume(id) {
+  const bugs = (S.admin.bugs || []).filter((b) => b.status === 'open').length, props = (S.admin.propF || 'open') === 'open' ? (S.admin.props || []).length : 0;
+  if (id === 'bugs' && bugs) return { text: `${bugs} à traiter`, open: true };
+  if (id === 'members' && props) return { text: `${props} à lire`, open: true };
+  return { text: ADM_RESUME[id] || '', open: false };
 }
 /** Le titre de la rubrique est déjà écrit au-dessus : on ne le répète pas dans sa première carte. */
 const sameTitleOnce = (title, body) => raw(String(body?.s ?? body).replace(`<h3>${title}</h3>`, '<span class="grow"></span>'));
 /** Descend à la section demandée (une fois par adresse : un rechargement des données ne fait pas sauter la page). */
 function jumpTo(id) {
   const key = location.hash + '|' + id; if (jumped === key) return; jumped = key;
-  setTimeout(() => { const el = document.getElementById('adm-' + id); if (el) el.scrollIntoView({ block: 'start' }); }, 0);
+  setTimeout(() => { const el = document.getElementById('adm-' + id); if (el) { const d = el.querySelector('details.adm-fold'); if (d) openAround(d); el.scrollIntoView({ block: 'start' }); } }, 0);
 }
 ACT.admTop = () => { const t = document.querySelector('nav.adm-toc'); if (t) t.scrollIntoView({ block: 'center' }); };
-ACT.admJump = (el) => { const sec = document.getElementById('adm-' + el.dataset.id); if (sec) sec.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+ACT.admJump = (el) => { const sec = document.getElementById('adm-' + el.dataset.id); { const d = sec?.querySelector('details.adm-fold'); if (d) openAround(d); } if (sec) sec.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
 let jumped = ''; // hors de S.admin : rien de l'administration ne survit à un changement de compte
 addEventListener('hashchange', () => { jumped = ''; });
 /** Les rôles d'administration, expliqués (le choix se fait sur la carte de chaque administrateur). */
@@ -808,7 +817,7 @@ CHG.userBlock = async (el) => {
   try { await api('PUT', `/api/admin/global/block/${encodeURIComponent(id)}`, { data: next }); const { loadGlobal } = await import('./content.js'); await loadGlobal(); render(); toast(el.checked ? 'Fonction coupée pour ce compte' : 'Fonction rendue à ce compte'); }
   catch (e) { el.checked = !el.checked; toast(e.message || 'Impossible d’enregistrer.', 4500, 'bad'); }
 };
-const DEF_KEYS = [['helpLevel', 'Niveau d’aide', [['full', 'Complet'], ['light', 'Léger'], ['none', 'Aucun']]], ['units', 'Unités', [['metric', 'kg et km'], ['imperial', 'lb et miles']]], ['pace', 'Course', [['pace', 'Allure'], ['speed', 'Vitesse']]]];
+const DEF_KEYS = [['units', 'Unités', [['metric', 'kg et km'], ['imperial', 'lb et miles']]], ['pace', 'Course', [['pace', 'Allure'], ['speed', 'Vitesse']]]];
 const DEF_BOOLS = [['sound', 'Bips pour les chronos'], ['vibration', 'Vibration à la fin du repos'], ['voice', 'Coach vocal'], ['handsFree', 'Mains libres'], ['autoWarm', 'Échauffement de 5 min ajouté aux séances'], ['keepAwake', 'Écran toujours allumé pendant la séance'], ['bigMode', 'Grand affichage'], ['redMode', 'Mode rouge pour la nuit'], ['platesLb', 'Disques en livres'], ['season', 'Décor de saison sur l’accueil']];
 /** L'administrateur propose l'anglais (bêta) à tous ? Coupé par défaut. */
 const langEnOn = () => !!globalItems().find((g) => g.kind === 'defaults' && g.id === 'settings' && !g.hidden)?.data?.langEn;
@@ -831,7 +840,7 @@ function defaultsCard() {
     <button class="btn pri" type="submit">Enregistrer pour les nouveaux comptes</button></form>`;
 }
 SUBMIT.defaultsSave = async (f) => {
-  const v = new FormData(f), settings = { helpLevel: v.get('helpLevel'), units: v.get('units'), pace: v.get('pace'), defaultMinutes: Number(v.get('defaultMinutes')) || 30, defaultRest: Number(v.get('defaultRest')) || 0,
+  const v = new FormData(f), settings = { units: v.get('units'), pace: v.get('pace'), defaultMinutes: Number(v.get('defaultMinutes')) || 30, defaultRest: Number(v.get('defaultRest')) || 0,
     soundStyle: v.get('soundStyle'), notifSound: v.get('notifSound'), volume: Number(v.get('volume')) || 0, interfaceMode: v.get('interfaceMode'), ...Object.fromEntries(DEF_BOOLS.map(([k]) => [k, v.get(k) === 'on'])) };
   const appearance = Object.fromEntries(APPEAR_OPTS.map(([k]) => [k, v.get('ap_' + k)]));
   try { await api('PUT', '/api/admin/global/defaults/settings', { data: { settings, appearance, langEn: v.get('langEn') === 'on' } }); const { loadGlobal } = await import('./content.js'); await loadGlobal(); render(); toast('Réglages enregistrés pour les prochains comptes'); }

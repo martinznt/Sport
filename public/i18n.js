@@ -78,7 +78,7 @@ const EN = {
   'Tous les comptes le voient, dès leur prochaine ouverture de l’app.': 'Every account sees it the next time they open the app.', '✏️ Modifier': '✏️ Edit', '🙈 Masquer': '🙈 Hide', '↺ Retirer ma modification': '↺ Remove my change',
   '↺ Annuler': '↺ Undo', 'Rien n’a encore été changé.': 'Nothing has been changed yet.', '＋ Ajouter une intention': '＋ Add a focus', 'Enregistrer pour tout le monde': 'Save for everyone',
   '💡 Proposer à tout le monde': '💡 Suggest to everyone', '🌍 Pour tout le monde': '🌍 For everyone', 'Envoyer la proposition': 'Send the suggestion', 'Voir et décider': 'View and decide', '📍 Voir et décider': '📍 View and decide',
-  '✓ Ajouter pour tout le monde': '✓ Add for everyone', '✗ Refuser': '✗ Decline', '🧭 Lancer la visite': '🧭 Start the tour', 'Toutes les mises à jour': 'All updates', 'Ce qui a changé': 'What changed',
+  '✓ Ajouter pour tout le monde': '✓ Add for everyone', '✗ Refuser': '✗ Decline', '🧭 Lancer la visite': '🧭 Start the tour', 'Dernière mise à jour': 'Latest update', 'Ce qui a changé': 'What changed',
   'L’évolution de l’app depuis le début, avec une visite pour chacune': 'How the app evolved, with a tour for each update', '💡 Proposer comme séance prête': '💡 Suggest as a ready-made session',
   'Modifier les textes': 'Edit texts', 'Écrire une annonce': 'Write an announcement', 'Mise en page pour tous': 'Layout for everyone', 'Questions fréquentes et sources': 'FAQ and sources', 'Nommer admin': 'Make admin', 'Retirer admin': 'Remove admin', 'Terminer': 'Done',
   // Partage et séance à deux

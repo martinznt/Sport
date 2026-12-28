@@ -271,8 +271,8 @@ export function vClimbPlan() {
   const st = c.step, [, title] = STEPS[st - 1], list = shownSteps(c), k = list.indexOf(st) + 1, nextN = list[k], prevN = list[k - 2];
   const body = [vBase, vWhy, vStructure, vContent, vImprove, vValidate][st - 1]();
   const NEXT = { 2: 'Mes objectifs ›', 3: 'Voir la structure ›', 4: 'Choisir les exercices ›', 5: 'Chercher des améliorations ›', 6: 'Structure finale ›' };
-  return h`<div class="steps"><div class="row between" data-choice-group="etapes"><b>Étape ${k}/${list.length} · ${title}</b>${st > 1 ? h`<button class="btn sm ghost" data-act="cpRestart">Recommencer</button>` : ''}</div>
-      <div class="meter"><i style="width:${Math.round((k / list.length) * 100)}%"></i></div><p class="tiny muted stephelp">ℹ️ ${STEP_HELP[st]}</p></div>
+  return h`<div class="steps"><div class="row between" data-choice-group="etapes"><b>Étape ${k} · ${title}</b>${st > 1 ? h`<button class="btn sm ghost" data-act="cpRestart">Recommencer</button>` : ''}</div>
+      <div class="meter"><i style="width:${Math.round((st / NSTEPS) * 100)}%"></i></div><p class="tiny muted stephelp">ℹ️ ${STEP_HELP[st]}</p></div>
     ${body}
     <div class="stepdock" data-choice-group="navigation">${prevN ? h`<button class="btn" data-act="cpStep" data-d="-1">‹ Retour</button>` : h`<span></span>`}${nextN ? h`<button class="btn${st === 1 ? '' : ' pri'}" data-act="cpStep" data-d="1" ${st === SI.why && isClimb(c.sport) && c.aim === 'grade' && climbTarget(c) == null ? 'disabled' : ''}>${NEXT[nextN] || 'Suivant ›'}</button>` : ''}</div>
     ${st > 1 ? chooseBar() : ''}`;
@@ -312,16 +312,16 @@ function todayAims() {
     ${chipGroups('cp-but', cat.families.map((a) => [has(a.key), chip(has(a.key), `${a.emoji} ${FAM_TITLE[a.family] || a.label}`, `data-act="cpAimAdd" data-k="${a.key}" data-sp="${c.sport}"`)]), { open: !!c.moreChips?.['cp-but'], toggle: 'data-act="cpMoreChips" data-k="cp-but"' })}
     <div class="chips" data-choice-group="cp-but-detail"><button type="button" class="chip add" data-act="cpStepTo" data-id="2">🎯 Objectifs détaillés ›</button></div>`;
 }
-/** « Autres sports, lieux et horaires » : tout ce qui sert moins souvent, replié ; ouvert d'office si l'un d'eux est déjà utilisé. */
+/** « Plusieurs sports, horaires et choix » : tout ce qui sert moins souvent, replié ; ouvert d'office si l'un d'eux est déjà utilisé. */
 const moreUsed = (c = CP()) => sportsOf(c).length > 1 || !!c.useWin || Object.values(chooseOf(c)).some(Boolean);
 function vMoreSettings() {
   const c = CP(), x = ctx(), more = sportsOf(c).slice(1), open = c.moreOpen ?? moreUsed(c);
   const sports = [...new Set([...Object.keys(x.activities), ...Object.keys(ACTIVITIES)])].filter((id) => (x.activities[id] || ACTIVITIES[id]) && (proposable(id, c.sport) || more.includes(id)));
   const multi = more.some((sp) => (c.places?.[sp] || '') && c.places[sp] !== baseEnv(c));
   const sum = [more.length ? `${sportsOf(c).length} sports` : '', c.useWin ? 'horaires précis' : '', Object.values(chooseOf(c)).some(Boolean) ? 'choix détaillés' : ''].filter(Boolean).join(' · ');
-  return h`<details class="card fold" id="cp-more" data-choice-group="plus-de-reglages" ${open ? 'open' : ''}><summary data-act="cpMore"><span>⚙️ Autres sports, lieux et horaires</span> <span class="tiny muted">${sum || 'plusieurs sports, horaires, choix détaillés'}</span></summary>
+  return h`<details class="card fold" id="cp-more" data-choice-group="plus-de-reglages" ${open ? 'open' : ''}><summary data-act="cpMore"><span>⚙️ Plusieurs sports, horaires et choix</span> <span class="tiny muted">${sum || 'plusieurs sports, horaires, choix détaillés'}</span></summary>
     <div class="stack">
-    <span class="kicker">Autres sports dans la même séance <span class="tiny muted">(facultatif, plusieurs possibles)</span></span>
+    <span class="kicker">Plusieurs sports dans la même séance <span class="tiny muted">(facultatif, plusieurs possibles)</span></span>
     ${chipGroups('cp-autres-sports', sports.filter((id) => id !== c.sport).map((id) => [more.includes(id), chip(more.includes(id), sportLabel(id), `data-act="cpSport2" data-id="${id}"`)]), { open: !!c.moreChips?.['cp-autres-sports'], toggle: 'data-act="cpMoreChips" data-k="cp-autres-sports"' })}
     ${more.length ? h`<p class="tiny muted">Dans cette séance (${sportsOf(c).length} sports, autant que tu veux) : <b>${sportsOf(c).map((sp) => sportShort(sp, x.activities)).join(' → ')}</b>. L’app les place selon tes objectifs et les lieux ; tu peux tout déplacer à l’étape 3.</p>` : ''}
     ${more.map((sp) => h`<label>Lieu pour ${sportLabel(sp)}<select data-change="cpEnvFor" data-sp="${sp}"><option value="">Le même que la phase d’avant</option>${envOptions(c.places?.[sp] || '', x)}<option value="__new">＋ Ajouter un lieu…</option></select></label>`)}
@@ -1226,7 +1226,7 @@ function linkSubs(p, i) {
   const chosenFams = [...new Set((p.subIntents || []).map((x) => x.id.split('.')[0]))];
   const pri = [...new Set([...Object.keys(ACTIVITIES[p.activity]?.caps || {}).slice(0, 8), ...(p.priorities || [])])];
   return h`${fams.slice(0, first.length || 1).map(famChips)}
-    ${fams.length > (first.length || 1) ? h`<details class="how mini"><summary>Autres familles (${fams.length - (first.length || 1)})</summary>${fams.slice(first.length || 1).map(famChips)}</details>` : ''}
+    ${fams.length > (first.length || 1) ? h`<details class="how mini"><summary>Voir toutes les familles de priorités (${fams.length - (first.length || 1)} de plus)</summary>${fams.slice(first.length || 1).map(famChips)}</details>` : ''}
     ${prioRows(p.subIntents, 'cpPhSubPrio', `data-i="${i}"`)}
     ${chosenFams.length > 1 ? h`<span class="kicker">Règles entre priorités</span>
       ${(p.rules || []).map((r, k) => h`<div class="row between"><span class="small">« ${labelOf(r.under)} » ne prend jamais le dessus sur « ${labelOf(r.over)} »</span><button type="button" class="chip" data-act="cpPhRuleDel" data-i="${i}" data-id="${k}" aria-label="Retirer la règle">✕</button></div>`)}

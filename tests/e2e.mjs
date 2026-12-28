@@ -220,7 +220,11 @@ await step('notifications : boîte des mises à jour (utilité, visite), répons
   await a.tab('home'); await A.evaluate(() => localStorage.setItem('sea:inbox-seen', '1'));
   await A.reload(); await A.waitForSelector('.topicons [data-act=notifOpen] .badge-dot', { timeout: 10000 });
   await a.click('.topicons [data-act=notifOpen]'); await A.waitForSelector('.inbox .nitem.unread');
-  assert.match(await a.text('.inbox'), /Ambiances[\s\S]*Minuteur/); await A.locator('.inbox details summary').first().click();
+  assert.equal(await a.count('.inbox [data-act=notifTour]'), 1, '28/12 : seulement la dernière mise à jour, avec sa visite');
+  assert.ok((await a.text('.inbox')).includes(await A.evaluate(async () => (await import('/news.js')).NEWS.at(-1).title)));
+  // Une deuxième notification, pour essayer aussi « Tout marquer comme vu ».
+  await a.click('[data-act=closeSheet]').catch(() => A.keyboard.press('Escape')); await A.evaluate(async () => { (await import('/news.js')).NEWS.unshift({ v: '8.81.9', pour: 'tous', date: '2026-12-27', title: 'Essai de liste', why: 'x', steps: [['home', 'dash', '#main', 'Essai', 'x']] }); });
+  await A.waitForFunction(() => !document.querySelector('#sheet.open')); await a.click('.topicons [data-act=notifOpen]'); await A.waitForSelector('.inbox .nitem.unread:has-text("Essai de liste")'); await A.locator('.inbox details summary').first().click();
   assert.match(await a.text('.inbox'), /Ce qui a changé/);
   // Chaque notification se coche « vu » ; les vues passent dans « Déjà vues », plus discrètes
   const n0 = await a.count('.inbox .nitem.unread');
@@ -313,6 +317,7 @@ await step('objectif complexe : front lever (arbre, blocages, chemins)', async (
 });
 await step('matériel : ajout d’une barre et d’un élastique à la maison', async () => {
   await a.sub('profSub', 'equipment'); await A.locator('[data-act=placeOpen]').filter({ hasNotText: 'Arkose' }).first().click(); await a.click('[data-act=envEdit]');
+  if (!(await A.locator('#sheet [data-detail=envmat][open]').count())) await A.click('#sheet [data-detail=envmat] > summary');
   for (const t of ['Barre de traction', 'Élastique']) { const chip = A.locator(`#sheet label.chip:has-text("${t}")`); if (!(await chip.getAttribute('class')).includes('on')) await chip.click(); }
   await a.click('#sheet button[type=submit]'); await A.waitForSelector('text=Barre de traction');
 });
@@ -678,7 +683,7 @@ await step('8.29 : plusieurs sports, objectifs classés ; n°1 « Performer · V
   await A.evaluate(async()=>{(await import('/state.js')).putItem('env','e2e-autre-voie',{name:'Autre salle de voie E2E',type:'salle',equipment:['wall','leadwall']});});
   await cpFresh('auto'); await cpTo(1); await a.click('[data-act=cpSport][data-id=climbing_route]'); await a.click('[data-act=cpMin][data-id="150"]');
   await a.click('[data-act=cpSport2][data-id=climbing_boulder]');
-  await cpTo(2); assert.match(await a.text('.steps b'), /Étape 2\/6 · Tes objectifs/);
+  await cpTo(2); assert.match(await a.text('.steps b'), /^Étape 2 · Tes objectifs/);
   while (await a.count('.aimrow [data-act=cpAimDel]')) { await A.locator('.aimrow [data-act=cpAimDel]').first().click(); await A.waitForTimeout(60); } // objectifs tirés du profil : on repart de zéro
   await a.click('[data-act=cpAimAdd][data-k="fam:performance@climbing_route"]');
   await a.click('[data-act=cpAddFor][data-id=climbing_boulder]'); await a.click('[data-act=cpAimAdd][data-k="fam:technique@climbing_boulder"]');
@@ -808,9 +813,9 @@ await step('8.30 : « 🔁 Adapter » une séance (20 min, zone à ménager, phr
 });
 await step('8.28 : « L’essentiel » puis ⚡ Proposer ma séance ; envies → bilan physique guidé, valeur mesurée, objectif précis proposé', async () => {
   await cpFresh('auto'); await a.click('[data-act=cpSport][data-id=conditioning]'); await a.click('[data-act=cpMin][data-id="45"]');
-  assert.match(await a.text('.steps b'), /Étape 1\/6 · L’essentiel/); assert.match(await a.text('#main'), /le but du jour/i);
-  await a.click('[data-act=cpQuick]'); await A.waitForSelector('#cpresult'); assert.match(await a.text('.steps b'), /Étape 4\/6/);
-  await a.click('[data-act=cpQuickGo]'); await A.waitForSelector('#cpresult [data-act=cpSave]'); assert.match(await a.text('.steps b'), /Étape 6\/6/);
+  assert.match(await a.text('.steps b'), /^Étape 1 · L’essentiel/); assert.match(await a.text('#main'), /le but du jour/i);
+  await a.click('[data-act=cpQuick]'); await A.waitForSelector('#cpresult'); assert.match(await a.text('.steps b'), /^Étape 4 · /);
+  await a.click('[data-act=cpQuickGo]'); await A.waitForSelector('#cpresult [data-act=cpSave]'); assert.match(await a.text('.steps b'), /^Étape 6 · /);
   // Envies → tests utiles ; bilan guidé : un test, une valeur, enregistrée comme mesurée.
   await a.tab('profile'); await a.sub('profSub', 'goals'); await envies(A); await a.click('[data-act=goalsToggle][data-id=force]');
   await a.sub('profSub', 'bilan'); await A.waitForSelector('[data-act=bilanRun]');
@@ -1141,7 +1146,7 @@ await step('idée d’un utilisateur (système de cotation) → notification de 
   await B.waitForSelector('#main .tag:has-text("pour tous")', { timeout: 10000 });
   await b.click('[data-act=ascNew]').catch(() => {});
   cur = C; await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('[data-act=setSub][data-id=plan]'); await c.click('[data-act=setSub][data-id=changes]'); await C.waitForSelector('[data-act=glReset][data-k=grading]'); await c.click('[data-act=glReset][data-k=grading]'); await c.confirm();
-  await c.tab('settings'); await c.sub('setSub', 'updates'); await C.waitForSelector('.upd [data-act=notifGroupTour]'); assert.ok(await c.count('.upd') >= 6, 'toutes les grosses mises à jour listées'); assert.ok(!/Version 8\.32\.1|petite correction/.test(await C.locator('main').innerText()), 'un membre ne voit pas les petites corrections');
+  await c.tab('settings'); await c.sub('setSub', 'updates'); await C.waitForSelector('.upd [data-act=notifGroupTour]'); assert.equal(await c.count('.upd [data-act=notifGroupTour]'), 1, 'une seule visite : celle de la dernière mise à jour'); assert.equal(await c.count('[data-group=g1], [data-group=g3]'), 0, 'les anciennes ne sont pas ici'); assert.ok(!/Version 8\.32\.1|petite correction/.test(await C.locator('main').innerText()), 'un membre ne voit pas les petites corrections');
   await B.keyboard.press('Escape');
 });
 await step('demande de modification d’un non-administrateur → l’admin l’applique → tout le monde la voit', async () => {
@@ -1263,7 +1268,7 @@ await step('tout suit le compte sur un autre appareil : données, réglages et a
   await a2.tab('settings'); await a2.sub('setSub', 'display');
   // 8.53.0 : Affichage en rubriques ; thème et taille du texte dans la première, les couleurs dans « Couleurs et ambiance ».
   await a2.sub('setSub', 'dTheme'); await a2.click('[data-act=appear][data-k=mode][data-v=light]'); await a2.click('[data-act=a11ySize][data-v=l]');
-  await a2.sub('setSub', 'display'); await a2.sub('setSub', 'dColors'); await a2.click('[data-act=appearColor][data-id=granit]');
+  await a2.sub('setSub', 'display'); await a2.sub('setSub', 'dColors'); await a2.click('.macouleur > summary'); await a2.click('[data-act=appearColor][data-id=granit]');
   await a2.sub('setSub', 'main'); await a2.sub('setSub', 'session');
   await A2.fill('input[name=defaultRest]', '75'); await A2.dispatchEvent('input[name=defaultRest]', 'change');
   await poll(async () => (await a2.api('GET', '/api/items?since=0')).data.items.some((i) => i.c === 'config' && i.id === 'appearance' && i.d.palette === 'granit'), 15000, 'apparence enregistrée dans le compte');
@@ -1348,15 +1353,15 @@ await step('mise à jour automatique : un nouveau déploiement s’installe tout
 });
 await step('après une mise à jour : visite des nouveautés, seulement ce qui a changé', async () => {
   await G.evaluate(() => localStorage.setItem('sea:news-toured', JSON.stringify('8.3.0'))); await G.reload(); await G.waitForSelector('nav.tabs');
-  await G.waitForSelector('#updbar [data-act=newsTour]', { timeout: 10000 }); assert.match(await g.text('#updbar'), /mises à jour depuis ta dernière visite/);
+  await G.waitForSelector('#updbar [data-act=newsTour]', { timeout: 10000 }); assert.match(await g.text('#updbar'), /a été mise à jour/); /* 28/12 : plus de rattrapage des anciennes */
   const expected = await G.evaluate(async () => { const n = await import('/news.js'), cu = await import('/catchup.js'), st = await import('/state.js'); return cu.catchUpSteps(n.NEWS, '8.3.0', st.APP_VERSION).length; });
   await g.click('#updbar [data-act=newsTour]');
-  await G.waitForSelector('#tour .tour-bubble'); assert.match(await g.text('#tour .tour-bubble'), /mises à jour à rattraper/, 'rattrapage : un résumé d’abord');
+  await G.waitForSelector('#tour .tour-bubble'); assert.doesNotMatch(await g.text('#tour .tour-bubble'), /à rattraper/, 'directement la dernière mise à jour');
   assert.match(await g.text('#tour .tour-step'), new RegExp('^1 / ' + expected + '$'), 'toutes les versions pas encore vues, en une visite');
   // On avance jusqu'à une étape qui change de page : la visite y mène et pointe l'élément.
-  const titles = new Set();
-  for (let k = 0; k < 8; k++) { await g.click('#tour [data-act=tourNext]'); await G.waitForTimeout(250); titles.add(await g.text('#tour .tour-bubble h3')); if (await g.count('#tour .tour-arrow.up, #tour .tour-arrow.down') && titles.size >= 3) break; }
-  assert.ok(titles.size >= 3 && ![...titles].some((t) => /à rattraper/.test(t)), 'les étapes des versions ratées suivent le résumé');
+  const titles = new Set([await g.text('#tour .tour-bubble h3')]);
+  for (let k = 0; k < expected - 1; k++) { await g.click('#tour [data-act=tourNext]'); await G.waitForTimeout(250); titles.add(await g.text('#tour .tour-bubble h3')); if (await g.count('#tour .tour-arrow.up, #tour .tour-arrow.down') && titles.size >= 3) break; }
+  assert.ok(titles.size >= 3 && ![...titles].some((t) => /à rattraper/.test(t)), 'les étapes de la dernière mise à jour');
   await G.waitForSelector('#tour .tour-arrow.up, #tour .tour-arrow.down', { timeout: 5000 });
   await g.click('#tour [data-act=tourEnd]'); await G.waitForSelector('#tour', { state: 'detached' });
   assert.equal(await G.evaluate(() => JSON.parse(localStorage.getItem('sea:news-toured'))), await G.evaluate(() => window.__seaVersion));
@@ -1432,7 +1437,7 @@ await step('ancienne adresse → nouvelle : compte, réglages et séances retrou
   await P.fill('input[name=username]', 'Voyageur'); await P.fill('input[name=password]', 'motdepasse9'); await m.click('button[type=submit]');
   await P.waitForSelector('nav.tabs'); if (await m.count('[data-act=setupLater]')) await m.click('[data-act=setupLater]');
   if (await P.$('#tour')) await m.click('#tour .tour-x');
-  await m.tab('settings'); await m.sub('setSub', 'display'); await m.sub('setSub', 'dColors'); await m.click('[data-act=appearColor][data-id=foret]'); await P.waitForTimeout(300);
+  await m.tab('settings'); await m.sub('setSub', 'display'); await m.sub('setSub', 'dColors'); await m.click('.macouleur > summary'); await m.click('[data-act=appearColor][data-id=foret]'); await P.waitForTimeout(300);
   await m.tab('library'); await m.sub('libSub', 'seances'); await m.click('[data-act=newChoose]'); await m.click('#sheet [data-act=newSeance]'); await P.waitForSelector('input[data-change=sName]');
   await P.fill('input[data-change=sName]', 'Séance déménagée'); await P.press('input[data-change=sName]', 'Tab'); await P.waitForTimeout(600);
   delete env.MOVE_TO; // déménagement actif (adresse par défaut)

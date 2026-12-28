@@ -44,7 +44,7 @@ try {
     await p.waitForFunction(() => /2 sur 4/.test(document.querySelector('[data-start-guide]')?.textContent || ''));
     assert.ok(await card.locator('li[data-step=seance].is-done').count());
   });
-  await step('bulle « ? » : un toucher montre l’explication, un second la referme ; Niveau d’aide « Aucun » les retire', async () => {
+  await step('bulle « ? » : un toucher montre l’explication, un second la referme ; un ancien niveau d’aide « Aucun » ne les retire plus', async () => {
     await p.click('.create-card [data-act=newChoose]'); await p.click('#sheet [data-act=xpChoose]'); await p.waitForSelector('#sheet .express');
     const q = p.locator('#sheet .express [data-act=tipToggle]'); const box = p.locator('#sheet .express .help-bubble-text');
     assert.equal(await box.isVisible(), false); await q.click(); assert.ok(await box.isVisible()); assert.match(await box.innerText(), /Commencer/);
@@ -52,7 +52,7 @@ try {
     const size = await q.boundingBox(); assert.ok(size.width >= 24 && size.height >= 24, 'cible tactile ≥ 24 px (WCAG 2.2)');
     await p.evaluate(async () => (await import('/ui.js')).closeSheet());
     await p.evaluate(async () => { const { S, render, saveSettings } = await import('/state.js'); S.settings.helpLevel = 'none'; saveSettings(); render(); });
-    assert.equal(await p.locator('.help-bubble:visible').count(), 0); assert.equal(await p.locator('[data-start-guide]').count(), 0);
+    assert.equal(await p.evaluate(() => document.documentElement.dataset.help), 'full', 'même aide pour tous');
     await p.evaluate(async () => { const { S, render, saveSettings } = await import('/state.js'); S.settings.helpLevel = 'full'; saveSettings(); render(); });
   });
   await step('Séances : six portes, « Créer une séance », puis les outils, plus de « Programmes et outils spécialisés » à dérouler', async () => {

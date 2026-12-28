@@ -456,7 +456,7 @@ ACT.updWhat = () => {
   const day = (d) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
   const body = h`<div class="news"><h2>🆕 Quoi de neuf ?</h2><p class="small muted">${intro}</p>
     <ol class="newslist">${shown.map((g) => h`<li><span class="nd">${day(g.date)}<br>v${g.upTo}</span><div><b>${g.title}</b> <span class="tiny muted">(version ${g.upTo})</span><ul>${g.points.map((p) => h`<li>${p}</li>`)}</ul></div></li>`)}</ol>
-    <div class="row">${UPD.available ? h`<button class="btn pri" data-act="updNow">Mettre à jour maintenant</button>` : tour ? h`<button class="btn pri" data-act="newsTour">🧭 ${missed.length > 1 ? `Tout rattraper (${pendingNews().length} étapes)` : 'Visite des nouveautés'}</button>` : ''}${S.user?.isAdmin ? h`<button class="btn" data-act="goPath" data-to="settings/updates">📒 Toutes les versions</button>` : ''}<span class="grow"></span><button class="btn" data-act="closeSheet">Fermer</button></div></div>`;
+    <div class="row">${UPD.available ? h`<button class="btn pri" data-act="updNow">Mettre à jour maintenant</button>` : tour ? h`<button class="btn pri" data-act="newsTour">🧭 ${missed.length > 1 ? `Tout rattraper (${pendingNews().length} étapes)` : 'Visite des nouveautés'}</button>` : ''}${S.user?.isAdmin ? h`<button class="btn" data-act="goPath" data-to="settings/updates">📒 Mises à jour</button>` : ''}<span class="grow"></span><button class="btn" data-act="closeSheet">Fermer</button></div></div>`;
   openSheet(body);
 };
 /* Demande de mise à jour : gardée 2 minutes (même après un rechargement), retirée quand la nouvelle version est active. */

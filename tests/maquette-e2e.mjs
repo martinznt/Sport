@@ -31,8 +31,8 @@ try {
   });
   await step('Accueil : « Noter ce que j’ai fait » juste sous la séance du jour, puis la semaine ; un jour ouvre la planification', async () => {
     // Une séance faite à l'instant : le lundi, la semaine de l'exemple est encore vide et « les jours faits » échouait (28/12).
-    await p.evaluate(async () => { const { S, bump, render } = await import('/state.js'); S.history = [{ ...S.history[0], id: 'essai-lundi', startedAt: Date.now() - 1000 }, ...S.history]; bump(); render(); });
-    await go('home/dash', '.semaine'); const y = await p.evaluate(() => ['.jour', '.noter', '.semaine', '.create-card'].map((s) => document.querySelector(s).getBoundingClientRect().top)); assert.deepEqual(y, [...y].sort((a, b) => a - b));
+    await p.evaluate(async () => { const { bump, render, addHistory } = await import('/state.js'); addHistory({ id: 'essai-lundi', sessionName: 'Essai du lundi', startedAt: Date.now() - 1000, durationSeconds: 600, data: { activity: 'conditioning', exercises: [] } }); bump(); render(); }); // addHistory l'envoie au serveur : sinon la synchronisation suivante l'efface
+    await go('home/dash', '.semaine .fait'); const y = await p.evaluate(() => ['.jour', '.noter', '.semaine', '.create-card'].map((s) => document.querySelector(s).getBoundingClientRect().top)); assert.deepEqual(y, [...y].sort((a, b) => a - b));
     assert.equal(await p.locator('.semaine button').count(), 7); assert.equal(await p.locator('.semaine .auj').count(), 1); assert.ok(await p.locator('.semaine .fait').count() >= 1, 'les jours faits sont cochés');
     await p.click('.semaine .auj'); await p.waitForSelector('#sheet.open'); await p.evaluate(async () => (await import('/ui.js')).closeSheet());
     await p.click('.noter'); await p.waitForSelector('#sheet form[data-submit=quickSave]');
@@ -63,6 +63,10 @@ try {
   });
   await step('« Ce que l’app sait de moi » : trois vues, et tout ce que le compte a enregistré', async () => {
     await go('profile/analyse', '#about-me'); await p.click('[data-act=saitTab][data-id=habitudes]'); await p.waitForFunction(() => location.hash === '#/profile/memory'); await p.click('[data-act=saitTab][data-id=corrections]'); await p.waitForFunction(() => location.hash === '#/profile/mine');
+  });
+  await step('Paramètres : cinq rubriques ensemble, Administration à part juste en dessous', async () => {
+    await go('settings/main', '.setmain > .setmenu .setrow');
+    assert.deepEqual(await p.locator('.setmain > .setmenu').evaluateAll((g) => g.map((x) => [...x.querySelectorAll('.setrow')].map((r) => r.dataset.id))), [['account', 'notifs', 'display', 'data', 'news'], ['admin']]);
   });
   await step('Mes données : quatre lignes, la sauvegarde s’ouvre ; la recherche mène au bon bouton', async () => {
     await go('settings/data', '[data-choice-group=data]'); assert.equal(await p.locator('[data-choice-group=data] .setrow').count(), 4); await p.click('[data-act=setSub][data-id=backup]'); await p.waitForSelector('[data-act=export]');

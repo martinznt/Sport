@@ -183,7 +183,7 @@ function draw(anim = false) {
   try { const key = playerSnapshotKey(p.ownerId); if (key) ls.set(key, snapshot(p, Date.now(), p.ownerId)); } catch { /* stockage plein : pas de reprise possible, la séance continue */ }
   const climb = /climb/.test(p.s.activity || '');
   root.innerHTML = h`<div class="pl ${anim ? 'slide' : ''} ${big ? 'big' : ''}"><div class="row between"><button class="btn sm" data-act="pQuit">✕ Terminer</button><span class="muted small">Exercice ${p.i + 1} / ${n} · <span id="pclock">${mmss(Math.floor(clock.real(p) / 1000))}</span> <b id="phr" class="hr">${hrNow() ? `❤ ${hrNow()}` : ''}</b></span></div>
-    <div class="row ptools">${adminSite() ? h`<button class="btn sm" data-act="editMenu" aria-label="Modifier le site : commentaire, textes" title="Modifier le site">✏️</button>` : ''}<button class="btn sm" data-act="pHurt">🩹 J’ai mal</button><button class="btn sm" data-act="pSwap">🔄 Remplacer</button>${climb ? h`<button class="btn sm" data-act="pBlocs">🧗 Mes blocs</button>` : h`<button class="btn sm" data-act="pSets">✍️ Séries</button>`}<button class="btn sm" data-act="pTools" aria-label="Autres outils de la séance : note, mode nuit, coach vocal, grand affichage, à deux, commandes vocales">⋯ Plus</button></div>
+    <div class="row ptools">${adminSite() ? h`<button class="btn sm" data-act="editMenu" aria-label="Modifier le site : commentaire, textes" title="Modifier le site">✏️</button>` : ''}<button class="btn sm" data-act="pHurt">🩹 J’ai mal</button><button class="btn sm" data-act="pSwap">🔄 Remplacer</button>${climb ? h`<button class="btn sm" data-act="pBlocs">🧗 Mes blocs</button>` : h`<button class="btn sm" data-act="pSets">✍️ Séries</button>`}<button class="btn sm" data-act="pTools" aria-label="Réglages de la séance : temps restant, note, mode nuit, coach vocal, grand affichage, à deux, commandes vocales">⚙️ Réglages</button></div>
     ${S.duo ? h`<div class="duobar small"><span class="dot ${S.duo.lost ? 'off' : ''}"></span>${S.duo.members.length ? `Avec ${S.duo.members.join(', ')}` : `Code ${S.duo.code} : en attente de ton partenaire`}${S.duo.lost ? ' · connexion perdue' : ''}</div>` : ''}
     ${warm ? h`<div class="card flat row warmnote"><span class="grow small">On commence par ${p.warmAdded > 1 ? `${p.warmAdded} exercices` : 'un exercice'} d’échauffement.</span><button class="btn sm" data-act="pSkipWarm">Passer</button></div>` : ''}
     ${big && p.phase !== 'done' ? h`<p class="tiny muted center">Touche l’écran n’importe où pour valider</p>` : ''}
@@ -245,7 +245,7 @@ function blocsSheet() {
     ${list.length ? list.map((a) => h`<button class="setrow" data-act="ascEdit" data-id="${a.id}"><span class="grow"><b>${a.grade?.label || a.gradeText || '?'}</b> · ${a.name || (a.kind === 'voie' ? 'Voie' : 'Bloc')}<small>${({ onsight: 'à vue', flash: 'flash', send: 'réussi', work: 'travaillé', top: 'réussi', attempt: 'essayé', fail: 'raté' })[a.result] || a.result} · ${a.attempts || 1} essai(s)</small></span><span class="chev">›</span></button>`) : h`<p class="small muted">Aucun bloc noté aujourd’hui.</p>`}
     <button class="btn pri" data-act="ascQuick">＋ Noter un bloc</button><button class="btn" data-act="closeSheet">Fermer</button></div>`);
 }
-/** S06 : toutes les séries faites, à corriger quand on veut (fiche « Outils de la séance »). */
+/** S06 : toutes les séries faites, à corriger quand on veut (fiche « Réglages de la séance »). */
 function allSetsSheet(p) {
   const rows = p.log.map((l, i) => ({ l, i, ex: p.s.exercises[i] })).filter((x) => x.l.sets.length);
   openSheet(h`<div class="stack"><h2 style="margin:0">✍️ Mes séries</h2><p class="tiny muted">Touche pour corriger ce que tu as fait. C’est ce qui sera enregistré.</p>
@@ -372,17 +372,20 @@ Object.assign(ACT, {
   pCheck2: () => { if (S.player) checkTwoMaybe(S.player.s, { asked: true }); },
   pTools: () => {
     const p = S.player; if (!p) return;
-    openSheet(h`<div class="stack"><h2 style="margin:0">⋯ Outils de la séance</h2><div class="setmenu">
+    openSheet(h`<div class="stack"><h2 style="margin:0">⚙️ Réglages de la séance</h2><div class="setmenu">
       ${maybeRope(p.s) ? h`<button class="setrow" data-act="pCheck2"><span class="sic">🪢</span><span class="grow"><b>Contrôle à deux</b><small>Un bouton « J’ai vérifié », le détail si tu veux</small></span><span class="chev">›</span></button>` : ''}
       ${/climb/.test(p.s.activity || '') ? '' : h`<button class="setrow" data-act="pBlocs"><span class="sic">🧗</span><span class="grow"><b>Noter ou corriger un bloc</b><small>Cotation, résultat et essais du bloc que je viens de faire</small></span><span class="chev">›</span></button>`}
       ${/climb/.test(p.s.activity || '') ? h`<button class="setrow" data-act="pSets"><span class="sic">✍️</span><span class="grow"><b>Corriger mes séries</b><small>Poids, répétitions ou durée de ce que j’ai déjà fait</small></span><span class="chev">›</span></button>` : ''}
+      <span class="kicker">Ma séance</span>
       <button class="setrow" data-act="pTime"><span class="sic">⏱</span><span class="grow"><b>Il me reste peu de temps</b><small>La suite tient dans le temps qu’il te reste</small></span><span class="chev">›</span></button>
       <button class="setrow" data-act="pSetup"><span class="sic">⚙️</span><span class="grow"><b>Mes réglages pour cet exercice</b><small>${item('exsetup', setupId(cur()))?.setup || 'Siège, dossier, prise… affichés à chaque fois'}</small></span><span class="chev">›</span></button>
       <button class="setrow" data-act="pNote"><span class="sic">📝</span><span class="grow"><b>Note sur cet exercice</b><small>${p.log[p.i]?.note ? p.log[p.i].note : 'Gardée dans ton journal avec la séance'}</small></span><span class="chev">›</span></button>
+      <span class="kicker">Pendant l’effort</span>
       <button class="setrow" data-act="pRed"><span class="sic">🔴</span><span class="grow"><b>Mode nuit ${S.settings.redMode ? '(activé)' : ''}</b><small>Écran rouge et sombre : n’éblouit pas (falaise, soir, bivouac)</small></span><span class="chev">${S.settings.redMode ? '✓' : '›'}</span></button>
       <button class="setrow" data-act="pHands"><span class="sic">🎙️</span><span class="grow"><b>Commandes vocales ${S.settings.handsFree ? '(activées)' : ''}</b><small>« Suivant », « pause », « facile », « j’ai mal », « il me reste 10 minutes »… selon le navigateur</small></span><span class="chev">${S.settings.handsFree ? '✓' : '›'}</span></button>
       <button class="setrow" data-act="pVoice" aria-pressed="${S.settings.voice ? 'true' : 'false'}"><span class="sic">${S.settings.voice ? '🔊' : '🔇'}</span><span class="grow"><b>Coach vocal ${S.settings.voice ? '(activé)' : ''}</b><small>Il annonce les séries, le repos et le décompte (réglable aussi dans Affichage)</small></span><span class="chev">${S.settings.voice ? '✓' : '›'}</span></button>
       <button class="setrow" data-act="pBig" aria-pressed="${S.settings.bigMode ? 'true' : 'false'}"><span class="sic">Aa</span><span class="grow"><b>Grand affichage ${S.settings.bigMode ? '(activé)' : ''}</b><small>Gros texte ; toucher l’écran valide la série</small></span><span class="chev">${S.settings.bigMode ? '✓' : '›'}</span></button>
+      <span class="kicker">À plusieurs</span>
       ${S.user && !S.user.guest ? h`<button class="setrow" data-act="duoOpen"><span class="sic">👥</span><span class="grow"><b>${S.duo ? S.duo.members.length ? 'À ' + (S.duo.members.length + 1) : 'À deux : en attente' : 'Séance à deux'}</b><small>Les chronos sont partagés avec ton partenaire</small></span><span class="chev">›</span></button>` : ''}
       ${hrSupported() ? h`<button class="setrow" data-act="pHr"><span class="sic">❤</span><span class="grow"><b>${hrConnected() ? 'Capteur cardio connecté' : 'Capteur cardio'}</b><small>Affiche ton rythme cardiaque pendant la séance</small></span><span class="chev">›</span></button>` : ''}
     </div><button class="btn" data-act="closeSheet">Fermer</button></div>`);

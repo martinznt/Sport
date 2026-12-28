@@ -30,7 +30,7 @@ try {
       S.settings.helpLevel = 'none'; saveSettings();
       putItem('config', 'layout', { lay: JSON.stringify({ home: layout('home').map((e) => ({ id: e.id, as: e.id === 'gen' ? 'off' : e.as })) }) }); location.hash = '#/home/dash'; render();
     });
-    const d = await root(); assert.equal(d.size, 'xl'); assert.equal(d.tint, 'marron'); assert.equal(d.help, 'none');
+    const d = await root(); assert.equal(d.size, 'xl'); assert.equal(d.tint, 'marron'); assert.equal(d.help, 'full');
     assert.equal(await page.evaluate(async () => (await import('/layout.js')).layout('home').find((e) => e.id === 'gen').as), 'off');
   });
   // Le rechargement complète les réglages (valeurs vides) : la photo « avant » est prise après, pour comparer ce qui est comparable.
@@ -38,7 +38,7 @@ try {
   const before = await mine();
   await step('Paramètres › « Entrer dans le site admin » : ton affichage reste le tien, mise en page de base, barre en haut', async () => {
     await hash('#/settings/main'); await page.click('#penentry [data-act=editHere]'); await page.waitForSelector('#eltbar'); await page.click('#adminbar [data-act=editMenu]'); await page.waitForSelector('#adminbar');
-    const d = await root(); assert.equal(d.size, 'xl', 'ton affichage à toi reste'); assert.equal(d.tint, 'marron', 'ta teinte reste'); assert.equal(d.help, 'none', 'ton niveau d’aide reste');
+    const d = await root(); assert.equal(d.size, 'xl', 'ton affichage à toi reste'); assert.equal(d.tint, 'marron', 'ta teinte reste'); assert.equal(d.help, 'full', 'même aide pour tous');
     assert.notEqual(await page.evaluate(async () => (await import('/layout.js')).layout('home').find((e) => e.id === 'gen').as), 'off');
     const b = await page.locator('#adminbar .ab').first().boundingBox(); assert.ok(b.y < 60, `barre en haut (${b.y})`);
     assert.ok(await page.evaluate(() => { const t = document.querySelector('.topicons'); return t.scrollWidth <= t.clientWidth + 1; }), 'les icônes habituelles ne sont pas coupées');
@@ -99,7 +99,7 @@ try {
   });
   await step('« Quitter » : l’administrateur retrouve exactement ses réglages', async () => {
     await hash('#/home/dash'); await page.click('[data-act=siteLeave]'); await page.waitForFunction(() => !document.getElementById('adminbar'));
-    const d = await root(); assert.equal(d.size, 'xl'); assert.equal(d.tint, 'marron'); assert.equal(d.help, 'none');
+    const d = await root(); assert.equal(d.size, 'xl'); assert.equal(d.tint, 'marron'); assert.equal(d.help, 'full');
 const [a, s, l] = JSON.parse(await mine()), [a0, s0, l0] = JSON.parse(before), look = (x) => { const o = JSON.parse(x); return ['size', 'tint', 'mode', 'palette', 'vibe', 'density', 'accent'].map((k) => o[k]); };
     assert.deepEqual(look(a), look(a0)); assert.deepEqual(s, s0, 'réglages'); assert.deepEqual(JSON.parse(l.lay), JSON.parse(l0.lay), 'mise en page personnelle');
     await page.waitForTimeout(900); assert.equal(await page.locator('[data-act=editMenu]:visible').count(), 0);

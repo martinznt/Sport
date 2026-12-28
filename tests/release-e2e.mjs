@@ -32,6 +32,11 @@ try {
   await step('la notification mène à la page : version en ligne, version prête, tests réussis, changement listé', async () => {
     await page.evaluate(() => { location.hash = '#/settings/release'; });
     await page.waitForSelector('[data-release-next]');
+    // 28/12 (Martin) : les anciennes mises à jour sont ici, en quelques grosses étapes, sans visite.
+    await page.click('[data-act=oldUpdates]'); await page.waitForSelector('#sheet.open [data-old-list]');
+    assert.ok(await page.locator('[data-old-list] .upd').count() >= 6); assert.match(await page.locator('[data-old-list]').innerText(), /Les débuts/);
+    assert.equal(await page.locator('[data-old-list] [data-act]:not([data-act=closeSheet])').count(), 0, 'plus aucune visite des anciennes');
+    await page.click('[data-old-list] [data-act=closeSheet]'); await page.waitForSelector('#sheet.open', { state: 'detached' }).catch(() => page.waitForFunction(() => !document.querySelector('#sheet.open')));
     const t = await page.locator('[data-release]').innerText();
     assert.match(t, /En ligne maintenant/); assert.match(t, /Version aaaaaaa/); assert.match(t, /Nouvelle version prête : 1 changement/); assert.match(t, /Tests réussis/); assert.match(t, /Créer une séance en un seul bouton/);
     assert.equal(GH.patches.length, 0, 'rien de mis en ligne en ouvrant la page');

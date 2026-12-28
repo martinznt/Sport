@@ -26,6 +26,7 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true, 'rien ne dépasse à 360 px');
   });
   await step('Réglages des nouveaux comptes : enregistrés puis reçus par un compte créé ensuite', async () => {
+    await page.click('nav.adm-toc [data-id=defaults]'); await page.waitForSelector('#adm-defaults details[open]'); // la section est un bandeau à dérouler
     await page.selectOption('#new-account-defaults select[name=units]', 'imperial'); await page.fill('#new-account-defaults input[name=defaultMinutes]', '50');
     await page.click('#new-account-defaults button[type=submit]');
     await page.waitForFunction(async () => (await import('/global.js')).globalItems().some((g) => g.kind === 'defaults' && g.data?.settings?.units === 'imperial'));

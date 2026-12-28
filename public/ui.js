@@ -125,7 +125,8 @@ let sheetStack = 0;
 // suivent l'app. Rubriques à état propre : .setsec, [data-free], ou un titre avec data-act (l'app gère son état).
 // Une fenêtre (#sheet) garde ses rubriques tant qu'elle est ouverte ; rouverte plus tard, elle repart de zéro.
 const userOpen = new Map();
-const detailText = (d) => (d.querySelector(':scope > summary')?.textContent || '').replace(/\d+/g, '#').replace(/\s+/g, ' ').trim().slice(0, 80);
+// Un titre qui dit le choix en cours change avec lui : `data-detail` donne alors un nom fixe à la rubrique.
+const detailText = (d) => d.dataset.detail || (d.querySelector(':scope > summary')?.textContent || '').replace(/\d+/g, '#').replace(/\s+/g, ' ').trim().slice(0, 80);
 const scopeOf = (root) => (root.id === 'main' ? 'page:' + (location.hash || '#/').split('?')[0] : root.id === 'player' ? 'player' : 'sheet:' + sheetTitle(root));
 function keyOf(root, target) {
   const seen = new Map();
