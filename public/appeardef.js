@@ -2,7 +2,7 @@
 export const APPEAR_OPTS = [
   ['mode', 'Thème', [['auto', 'Automatique'], ['dark', 'Sombre'], ['light', 'Clair']]],
   ['tint', 'Teinte du sombre', [['noir', 'Noir'], ['marron', 'Marron'], ['ardoise', 'Ardoise']]],
-  ['vibe', 'Ambiance', [['classique', 'Classique'], ['chaleureux', 'Chaleureux'], ['muscu', 'Salle de muscu'], ['nature', 'Grand air'], ['minimal', 'Minimal'], ['neon', 'Néon']]],
+  ['vibe', 'Ambiance', [['classique', 'Classique'], ['kraft', 'Carnet kraft'], ['chaleureux', 'Chaleureux'], ['muscu', 'Salle de muscu'], ['nature', 'Grand air'], ['minimal', 'Minimal'], ['neon', 'Néon']]],
   ['palette', 'Couleur', [['gres', 'Or'], ['corail', 'Rouge'], ['rose', 'Rose'], ['granit', 'Bleu'], ['foret', 'Vert'], ['encre', 'Violet'], ['contraste', 'Contraste fort']]],
   ['size', 'Taille du texte', [['s', 'Petit'], ['m', 'Normal'], ['l', 'Grand'], ['xl', 'Très grand']]],
   ['radius', 'Coins des cartes', [['sharp', 'Droits'], ['soft', 'Doux'], ['bubble', 'Très ronds']]],

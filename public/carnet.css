@@ -41,7 +41,7 @@ html[data-carnet=on]:not([data-easy=on]) .setrow b{font-size:1.2rem;line-height:
 html[data-carnet=on]:not([data-easy=on]) :is(.btn.pri,.btn.big){font-size:1.18rem}
 html[data-carnet=on]:not([data-easy=on]) .btn.pri.sm{font-size:1.05rem}
 html[data-carnet=on]:not([data-easy=on]) nav.tabs .lbl{font-size:min(.92rem,4.4vw)}
-.vibe[data-vibe-preview=sobre]{--p0:#111113;--p1:#2e2e33;--p2:#d4a056}.vibe[data-vibe-preview=classique]{--p0:#efe8d8;--p1:#c9bb9c;--p2:#85521f}
+.vibe[data-vibe-preview=sobre]{--p0:#111113;--p1:#2e2e33;--p2:#d4a056}.vibe[data-vibe-preview=classique]{--p0:#f7f4ee;--p1:#d6cfc0;--p2:#8c5b25}.vibe[data-vibe-preview=kraft]{--p0:#efe8d8;--p1:#201910;--p2:#85521f}
 @media print{body::before{display:none!important}}
 
 /* ───── 3. Boutons faciles à toucher (44 px), dans les pages et les fenêtres. Avant : 36 px, 24 px pour certains. ───── */

@@ -10,11 +10,11 @@ const val = (b, v) => { const m = new RegExp(`${v}:\\s*(#[0-9a-f]{6})`).exec(b);
 const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
-const clair = bloc('html[data-carnet=on][data-mode=light]:not([data-palette=contraste]):not([data-contrast=on]) {');
-const clairAccent = bloc('html[data-carnet=on][data-mode=light]:not([data-palette]):not([data-contrast=on]),');
-const nuit = bloc('html[data-carnet=on][data-mode=dark]:not([data-tint=marron])');
-const nuitAccent = bloc('html[data-carnet=on][data-mode=dark]:not([data-palette]):not([data-contrast=on]),');
-const nuitRouge = bloc('html[data-carnet=on][data-mode=dark]:not([data-palette=contraste]):not([data-contrast=on]) {');
+const clair = bloc('html[data-ticket=on][data-mode=light]:not([data-palette=contraste]):not([data-contrast=on]) {');
+const clairAccent = bloc('html[data-ticket=on][data-mode=light]:not([data-palette]):not([data-contrast=on]),');
+const nuit = bloc('html[data-ticket=on][data-mode=dark]:not([data-tint=marron])');
+const nuitAccent = bloc('html[data-ticket=on][data-mode=dark]:not([data-palette]):not([data-contrast=on]),');
+const nuitRouge = bloc('html[data-ticket=on][data-mode=dark]:not([data-palette=contraste]):not([data-contrast=on]) {');
 
 console.log('Thème Carnet de montagne');
 for (const [nom, b, acc, rouge] of [['clair', clair, clairAccent, clair], ['nuit', nuit, nuitAccent, nuitRouge]]) {
@@ -31,9 +31,14 @@ for (const [nom, b, acc, rouge] of [['clair', clair, clairAccent, clair], ['nuit
 await ok('nuit : fond noir profond', () => assert.ok(lum(val(nuit, '--bg')) < 0.01));
 await ok('les choix de la personne gagnent : couleur, coins, contraste fort, mode facile', () => {
   assert.match(css, /\[data-palette\]\):not\(\[data-contrast=on\]\)/);
-  assert.match(css, /html\[data-carnet=on\]\[data-radius=soft\]/);
+  assert.match(css, /html\[data-ticket=on\]\[data-radius=soft\]/);
   assert.match(css, /:not\(\[data-easy=on\]\)/);
   assert.ok(!/!important/.test(css));
 });
 await ok('fichier relié à la page, après carnet.css', () => assert.ok(html.indexOf('/theme-carnet.css') > html.indexOf('/carnet.css')));
+await ok('au choix, jamais au départ : seule l’ambiance « Carnet kraft » le pose', () => {
+  const boot = readFileSync(new URL('../public/boot.js', import.meta.url), 'utf8');
+  assert.match(boot, /if \(a\.vibe === 'kraft'\) root\.dataset\.ticket = 'on'; else delete root\.dataset\.ticket;/);
+  assert.ok(!/data-carnet=on/.test(css), 'aucune règle du kraft sur l’aspect de départ');
+});
 done();
