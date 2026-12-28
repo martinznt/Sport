@@ -26,6 +26,14 @@ try {
   await page.waitForSelector('nav.tabs'); await page.waitForFunction(async () => { const { S } = await import('/state.js'); return S.loaded && S.sync === 'ok' && S.user?.isAdmin; });
   await page.evaluate(async () => { const { S, putItem } = await import('/state.js'); putItem('config', 'main', { tourDone: true, asked: ['acts', 'place', 'minutes', 'perWeek', 'goal', 'avoid'] }); S.settings.onboarded = true; });
 
+  await step('première page : les trois lignes d’état se remplissent toutes seules, et la recherche garde ce qu’on écrit', async () => {
+    await page.route('**/api/admin/proposals**', async (r) => { await new Promise((ok) => setTimeout(ok, 1200)); await r.continue(); });
+    await hash('#/settings/admin'); await page.waitForSelector('[data-choice-group=etat] .setrow');
+    const champ = page.locator('main input[type=search], main input[name=q]').first(); await champ.click(); await champ.pressSequentially('exe', { delay: 60 });
+    await page.waitForFunction(() => { const x = [...document.querySelectorAll('[data-choice-group=etat] .setrow small')]; return x.length === 3 && x.every((y) => y.textContent && !y.textContent.includes('Lecture')); }, null, { timeout: 8000 });
+    assert.match(await page.locator('[data-choice-group=etat] [data-id=aInbox] small').innerText(), /^1 à lire$/);
+    assert.equal(await champ.inputValue(), 'exe'); await champ.fill(''); await page.unrouteAll({ behavior: 'wait' });
+  });
   await step('6 réglages ; chacun ouvre UNE page avec un sommaire, sans rien à dérouler', async () => {
     await hash('#/settings/admin'); await page.waitForSelector('section[aria-label="Rubriques de l’administration"]');
     const names = await page.locator('section[aria-label="Rubriques de l’administration"] .porte b').allInnerTexts();

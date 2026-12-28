@@ -488,18 +488,11 @@ ACT.diag = async () => {
 ACT.hardReload = async () => { if (!(await ask('Recharger l’application ?', { detail: 'Tes données sont conservées. Le cache des fichiers est vidé pour récupérer la dernière version.' }))) return; await persistNow(); try { for (const k of await caches.keys()) await caches.delete(k); } catch { /* rien */ } location.reload(); };
 
 /* ═════════ Administration ═════════ */
-function refreshAdminSummary() {
-  if (S.tab !== 'settings' || S.sub.settings !== 'admin' || !$('#admin-advanced')) return false;
-  const a = S.admin, bugs = (a.bugs || []).filter((b) => b.status === 'open').length, props = (a.propF || 'open') === 'open' ? (a.props || []).length : 0;
-  const labels = { bugs: a.error ? 'Chargement impossible · ouvrir pour réessayer' : !a.bugs ? 'Chargement des signalements…' : bugs ? `${bugs} ouvert${bugs > 1 ? 's' : ''}` : 'Aucun signalement ouvert', members: a.propErr ? 'Chargement impossible · ouvrir pour réessayer' : !a.props ? 'Chargement des propositions…' : props ? `${props} à traiter` : 'Idées, intentions, demandes de modification' };
-  for (const [id, label] of Object.entries(labels)) { const text = $(`#main [data-act=setSub][data-id=${id}] small`); if (text) text.textContent = label; }
-  return true;
-}
 async function loadBugs() {
   const owner = S.user?.id, admin = S.admin;
   try { const r = await api('GET', '/api/admin/bugs'); if (S.user?.id !== owner || S.admin !== admin) return; admin.bugs = r.reports; admin.error = ''; }
   catch (e) { if (S.user?.id !== owner || S.admin !== admin) return; admin.error = e.offline ? 'Connexion requise.' : e.message; }
-  if (!refreshAdminSummary() && adminShows('bugs')) render();
+  if (adminShows('bugs')) render();
 }
 /** Suivi des notifications « nouvelle mise à jour » : quand la dernière est partie et vers combien d'appareils. */
 function pushStatusCard(open = false) {
@@ -706,7 +699,7 @@ async function loadProps() {
   const owner = S.user?.id, admin = S.admin;
   try { const [p, ci] = await Promise.all([api('GET', '/api/admin/proposals?status=' + (admin.propF || 'open')), api('GET', '/api/community/intents')]); if (S.user?.id !== owner || S.admin !== admin) return; admin.props = p.proposals; admin.cintents = ci.intents; admin.propErr = ''; }
   catch (e) { if (S.user?.id !== owner || S.admin !== admin) return; admin.propErr = e.offline ? 'Connexion requise.' : e.message; }
-  if (!refreshAdminSummary() && adminShows('members')) render();
+  if (adminShows('members')) render();
 }
 function vAdminProposals() {
   const p = S.admin.props; if (!p && !S.admin.propErr) lireUneFois(loadProps);

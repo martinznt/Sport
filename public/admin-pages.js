@@ -12,5 +12,7 @@ export const TOOL_HUB = {
   assistant: 'aAI', lab: 'aAI',
   health: 'aTech', audit: 'aTech', maint: 'aTech',
 };
-/** Vrai si l'outil est affiché maintenant (sa propre adresse ou la page de sa rubrique). */
-export const adminShows = (key) => S.tab === 'settings' && (S.sub.settings === key || S.sub.settings === TOOL_HUB[key]);
+/** Lignes d'état de la première page de l'Administration : elles se mettent à jour dès que la réponse arrive. */
+const ETATS = ['release', 'bugs', 'members'];
+/** Vrai si l'outil est affiché maintenant (sa propre adresse, la page de sa rubrique, ou sa ligne d'état en première page). */
+export const adminShows = (key) => S.tab === 'settings' && (S.sub.settings === key || S.sub.settings === TOOL_HUB[key] || (S.sub.settings === 'admin' && ETATS.includes(key)));
