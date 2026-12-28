@@ -21,18 +21,13 @@ try {
   await page.goto(srv.base); await page.click('[data-act=authPick][data-id=login]'); await page.fill('[name=username]', 'Aide'); await page.fill('[name=password]', 'motdepasse1'); await page.click('form[data-submit=login] button[type=submit]');
   await page.waitForSelector('nav.tabs'); await page.waitForFunction(async () => { const { S } = await import('/state.js'); return S.loaded && S.sync === 'ok'; });
 
-  await step('Niveau d’aide « Aucun » : plus de suggestions ni d’explications de page, le « ? » reste', async () => {
-    await go('#/settings/dHelp', 'select[name=helpLevel]');
-    assert.equal(await page.inputValue('select[name=helpLevel]'), 'full', 'complet par défaut');
-    await page.selectOption('select[name=helpLevel]', 'none');
-    await page.waitForFunction(() => document.documentElement.dataset.help === 'none');
-    await go('#/progress/summary', 'main');
-    assert.equal(await page.locator('.hints').count(), 0, 'aucune suggestion');
-    const visibleHelp = await page.locator('.pagehelp').evaluateAll((l) => l.filter((e) => e.offsetParent !== null).length);
-    assert.equal(visibleHelp, 0, 'aucune explication de page visible');
+  await step('plus de choix de niveau d’aide : même aide pour tous, même si un ancien choix « Aucun » était gardé ; le « ? » reste', async () => {
+    await go('#/settings/dHelp', 'select[name=units]');
+    assert.equal(await page.locator('select[name=helpLevel]').count(), 0, 'plus de niveau d’aide');
+    await page.evaluate(async () => { const { S, saveSettings, render } = await import('/state.js'); S.settings.helpLevel = 'none'; saveSettings(); render(); });
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.help), 'full'); await page.reload(); await page.waitForSelector('nav.tabs');
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.help), 'full', 'toujours complet');
     assert.ok(await page.locator('header .help-top').isVisible(), 'le « ? » Nouveautés et aide reste');
-    await page.reload(); await page.waitForSelector('nav.tabs');
-    await page.waitForFunction(() => document.documentElement.dataset.help === 'none'); // retenu
   });
 
   await step('Unités « Livres et miles » : le journal montre 220,5 lb au lieu de 100 kg, et c’est retenu', async () => {

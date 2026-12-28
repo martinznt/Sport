@@ -371,8 +371,7 @@ export const NEWS = [
   { v:'8.69.0', pour: 'admin', date:'2026-12-25', title:'Modifier le site : réglages, textes et schémas', why:'Tu peux poser sur une page autre chose qu’un bouton, et choisir pour qui : tout le monde, des rôles, des personnes.', steps:[
     ['settings','main','[data-act=siteEnter]','✏️ Réglage, texte, schéma','Administrateur : dans « Modifier le site », ajoute un réglage, un texte ou un schéma sur la page, pour les personnes que tu nommes.'],
   ] },
-  { v:'8.70.0', pour: 'tous', date:'2026-12-25', title:'À ma façon, et le sport avec la cuisine', why:'Le site prend ta main : tes dessins, ton écriture, tes photos. Et ta journée montre le sport et la cuisine ensemble.', steps:[
-    ['settings','dMien','#main h1','✏️ À ma façon','Redessine les petits dessins au doigt, écris avec ton écriture, cadre tes photos, mets les boutons sous ton pouce. Tout se remet comme avant quand tu veux.'],
+  { v:'8.70.0', pour: 'tous', date:'2026-12-25', title:'Le sport avec la cuisine', why:'Ta journée montre le sport et la cuisine ensemble. (« À ma façon » a été retiré le 28/12.)', steps:[
     ['home','jour','#main h1','🕒 Ma journée','Tes séances et ta cuisine du jour ensemble. L’app te prévient si deux choses se chevauchent.'],
     ['progress','annee','#main h1','🖼️ Mon année en affiche','Ton année de sport sur une affiche à imprimer ou à offrir.'],
   ] },

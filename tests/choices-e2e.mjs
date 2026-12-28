@@ -45,7 +45,7 @@ try {
   });
   await step('Mon lieu : « ＋ Autre matériel » coche le matériel écrit ; il est nommé dans Mes lieux', async () => {
     await page.evaluate(() => { location.hash = '#/profile/equipment/env-maison'; }); await page.waitForSelector('[data-act=envEdit]');
-    await page.click('[data-act=envEdit][data-id=env-maison]'); await page.waitForSelector('#sheet.open input[data-list=equipment]');
+    await page.click('[data-act=envEdit][data-id=env-maison]'); await page.waitForSelector('#sheet.open [data-detail=envmat]'); assert.equal(await page.locator('#sheet [data-detail=envmat][open]').count(), 0, 'le matériel est un bandeau fermé, avec son résumé'); await page.click('#sheet [data-detail=envmat] > summary'); await page.waitForSelector('#sheet.open input[data-list=equipment]');
     await page.fill('#sheet input[name=name]', 'Maison (garage)');
     await type('#sheet input[data-list=equipment]', 'Sac de frappe');
     await page.waitForSelector('#sheet label.chip.on:has-text("Sac de frappe")');

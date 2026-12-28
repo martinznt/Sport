@@ -14,20 +14,25 @@ let etat = sain(null), aEnvoyer = false, pour = null, minuterie = 0, envoi = nul
 const garder = () => { try { localStorage.setItem(cle(), JSON.stringify({ etat, aEnvoyer })); return true; } catch { return false; } };
 const surLeCompte = () => !!S.user && !S.user.guest;
 /** L'état d'aujourd'hui, pour les autres pages. */
-export const monEtat = () => etat;
+/** « À ma façon » a été retiré (28/12, Martin) : dessins, écriture, une main, teinte, cadre photo et accueil par moment ne s'appliquent plus ;
+ *  ce qui a été choisi reste gardé (rien n'est effacé) mais n'a plus d'effet. Seuls « Ma journée » et « Mon année » lisent encore l'état. */
+const RETIRES = ['main', 'mainEnCours', 'tirer', 'teinte', 'ecriture', 'ecritureOu', 'cadre', 'moments', 'moment', 'retenir'];
+export const monEtat = () => { const e = sain(etat); for (const k of RETIRES) delete e.choix[k]; e.dessins = {}; e.ecritures = {}; e.choix.cadre = { v: 'non', at: 0 }; return e; };
 
 /* ───── Les petits dessins de l'appli : ceux des textes (traits-data.js) et ceux des onglets (ui.js) ───── */
 const NOMS = { 'menu-home': 'Accueil', 'menu-library': 'Séances', 'menu-progress': 'Profil et progrès', 'menu-profile': 'Profil et progrès', 'menu-settings': 'Paramètres', 'menu-cal': 'Planning', 'menu-search': 'Chercher', 'menu-timer': 'Chrono',
   dumbbell: 'Musculation', mountain: 'Escalade', 'biceps-flexed': 'Force', 'person-standing': 'Au poids du corps', 'chevrons-right': 'Course', waves: 'Natation', bike: 'Vélo', 'flower-2': 'Souplesse', footprints: 'Jambes et pas', target: 'Objectif', flame: 'Série en cours', trophy: 'Record', medal: 'Médaille', 'trending-up': 'En progrès', 'trending-down': 'En baisse', 'chart-column': 'Chiffres', zap: 'Énergie', heart: 'Cœur', 'battery-medium': 'Forme du jour', brain: 'Réfléchir', moon: 'Repos et sommeil', bandage: 'À ménager', stethoscope: 'Santé', timer: 'Durée', clock: 'Heure', hourglass: 'Attendre', 'alarm-clock': 'Réveil', calendar: 'Calendrier', 'notebook-pen': 'Note', pencil: 'Écrire', 'clipboard-list': 'Consignes', library: 'Mes séances', 'book-open': 'Carnet', compass: 'Se repérer', 'map-pin': 'Lieu', lightbulb: 'Idée', puzzle: 'Morceaux', 'wand-sparkles': 'Proposé', sparkle: 'Nouveau', dices: 'Au hasard', repeat: 'Refaire', 'refresh-cw': 'Actualiser', shuffle: 'Mélanger', users: 'À plusieurs', user: 'Moi', hand: 'Bonjour', smile: 'Facile', frown: 'Difficile', meh: 'Moyen', 'thumbs-up': 'J’aime', 'thumbs-down': 'Je n’aime pas', star: 'Favori', 'party-popper': 'Bravo', rocket: 'C’est parti', sprout: 'Débuter', search: 'Loupe', save: 'Enregistrer', 'trash-2': 'Supprimer', archive: 'Archives', download: 'Recevoir', upload: 'Envoyer', printer: 'Imprimer', link: 'Lien', paperclip: 'Joindre', camera: 'Photo', image: 'Image', clapperboard: 'Vidéo', bell: 'Rappel', 'bell-off': 'Sans rappel', megaphone: 'Annonce', 'message-circle': 'Discuter', mail: 'Message', bot: 'Assistant', palette: 'Couleurs', type: 'Taille du texte', eye: 'Voir', 'eye-off': 'Cacher', lock: 'Privé', key: 'Mot de passe', shield: 'Administration', settings: 'Outils', 'sliders-horizontal': 'Régler', smartphone: 'Téléphone', laptop: 'Ordinateur', wifi: 'Avec Internet', 'wifi-off': 'Sans Internet', 'circle-check': 'Fait', 'triangle-alert': 'Attention', 'circle-help': 'Question', info: 'Aide', ban: 'Interdit', flag: 'Arrivée', house: 'Maison', building: 'Salle', 'brick-wall': 'Pan', trees: 'Dehors', sun: 'Soleil', wind: 'Souffle', droplet: 'Eau', utensils: 'Manger', backpack: 'Sac', briefcase: 'Matériel', scale: 'Poids', ruler: 'Mesure', bone: 'Os et articulations', pointer: 'Toucher', pause: 'Pause', music: 'Musique', mic: 'Micro', 'volume-2': 'Son', 'volume-x': 'Sans son' };
 const formes = (k) => () => { const t = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); t.innerHTML = k.startsWith('menu-') ? `<path d="${ICONS[k.slice(5)]}"/>` : DESSINS[k] || ''; return [...t.children]; };
 function poser() {
-  const miens = dessins(etat).map((d) => [d.k, `<path d="${esc(chemin(d.d))}" fill="${d.c || '#000'}" fill-rule="evenodd" stroke="none"/>`, d.c || '']);
+  const miens = dessins(monEtat()).map((d) => [d.k, `<path d="${esc(chemin(d.d))}" fill="${d.c || '#000'}" fill-rule="evenodd" stroke="none"/>`, d.c || '']);
   miennes(new Map(miens.filter(([k]) => k.startsWith('menu-')).map(([k, t, c]) => [k.slice(5), c ? t : t.replace('fill="#000"', 'fill="currentColor"')])));
   remplacer(new Map(miens.filter(([k]) => !k.startsWith('menu-')).map(([k, t, c]) => [k, { t, c }])));
-  appliquer(etat).catch(() => {});
+  appliquer(monEtat()).catch(() => {});
 }
 export function changer(suivant) {
-  etat = sain(suivant); aEnvoyer = surLeCompte(); if (!garder()) toast('Plus de place sur cet appareil : ce choix sera perdu en fermant l’appli.', 4000, 'bad');
+  // Les pages encore là (journée, année) changent leurs propres choix à partir de l'état effectif : les réglages retirés restent tels qu'ils étaient gardés.
+  const x = sain(suivant); for (const k of RETIRES) { if (etat.choix[k]) x.choix[k] = etat.choix[k]; else delete x.choix[k]; } x.dessins = etat.dessins; x.ecritures = etat.ecritures;
+  etat = sain(x); aEnvoyer = surLeCompte(); if (!garder()) toast('Plus de place sur cet appareil : ce choix sera perdu en fermant l’appli.', 4000, 'bad');
   poser(); clearTimeout(minuterie); if (aEnvoyer) minuterie = setTimeout(envoyer, 700);
 }
 async function envoyer() {
@@ -58,24 +63,8 @@ export function poserBlocs() {
   for (const [k, v] of vivants) if (!vus.has(k)) { v.outil?.quitter?.(); vivants.delete(k); }
 }
 
-/* ───── La page ───── */
-export const pageMien = () => PAGES_MIEN.find(([k]) => k === S.param);
-export function vMien() {
-  const p = pageMien(), sic = { dessins: '✏️', ecriture: '📝', photos: '📷', main: '👋', moments: '🏠' };
-  if (!p) return h`<p class="small muted pagehelp">L’appli, à ta main. Rien n’est changé tant que tu n’as rien choisi.</p><nav class="setmenu" data-choice-group="mien" aria-label="À ma façon">${PAGES_MIEN.map(([k, nom, quoi]) => h`<button type="button" class="setrow" data-act="mienPage" data-id="${k}" data-mien="${k}"><span class="sic" aria-hidden="true">${sic[k]}</span><span class="grow"><b>${nom}</b><small>${quoi}</small></span><span class="chev">›</span></button>`)}</nav>`;
-  return bloc(`mien-${p[0]}`, (boite) => monterMien(boite, {
-    page: p[0], sansTitre: true, etat: monEtat, changer, dire: (t) => toast(t),
-    dessins: Object.entries(NOMS).filter(([k]) => (k.startsWith('menu-') ? ICONS[k.slice(5)] : DESSINS[k])).map(([k, nom]) => ({ cle: k, nom, formes: formes(k) })),
-    exemple: itemsOf('photo').find((x) => x.data)?.data || '/icon-192.png',
-    sansPhoto: () => itemsOf('project').filter((x) => !x.hasPhoto && x.status !== 'archived').map((x) => ({ nom: x.name || 'Projet', href: '#/profile/climbing' })),
-    mots: { encours: 'Pendant la séance', cadre: 'un bouton « Avec le cadre » à côté de chaque photo' },
-  }));
-}
-
-ACT.mienPage = (b) => go('settings', 'dMien', b.dataset.id);
-
 /* ───── Le cadre au moment de la photo ───── */
 const AIDE = { photoAdd: 'Toujours la même distance, la même pose et la même lumière.', def: 'De face, à 2 m (6,5 pi). Le mur dans le cadre.', mediaPhoto: 'Ce que tu veux garder, dans le rond.' };
 /** Bouton « avec le cadre » : la photo passe ensuite par le même chemin que l'image choisie à la main. */
-export const boutonCadre = (action, id = '') => (choix(etat, 'cadre') === 'non' ? '' : h`<button type="button" class="btn sm" data-act="photoCadre" data-pour="${action}"${raw(id ? ` data-id="${esc(id)}"` : '')}>📷 Avec le cadre</button>`);
+export const boutonCadre = (action, id = '') => (choix(monEtat(), 'cadre') === 'non' ? '' : h`<button type="button" class="btn sm" data-act="photoCadre" data-pour="${action}"${raw(id ? ` data-id="${esc(id)}"` : '')}>📷 Avec le cadre</button>`);
 ACT.photoCadre = async (b) => { const action = b.dataset.pour, id = b.dataset.id || ''; if (!CHG[action]) return; const f = await photoAvecCadre({ aide: AIDE[action] || AIDE.def }); if (f) CHG[action]({ files: [f], dataset: { id }, value: '' }); };

@@ -1,6 +1,5 @@
 import { aboutMe } from './aboutme.js';
 import { rubForm, formeOf, rubSeen, rubAway } from './rubriques.js';
-import { HELP_LEVELS, helpLevel } from './helplevel.js';
 import { vIntegrations } from './views-integrations.js';
 import { advancedUI } from './views-experience.js';
 import { appIconsCard, notificationIconsCard, siteIconCard } from './app-icons.js';
@@ -11,7 +10,6 @@ import { TOOL_HUB, adminShows } from './admin-pages.js';
 import { vRelease, releaseState } from './views-release.js';
 import { vPlan } from './views-plan.js';
 import { vPropositions } from './views-propositions.js';
-import { vMien, pageMien } from './ma-facon.js';
 import { vAccess, myRolesCard } from './views-access.js';
 import { motsSetting } from './views-mots.js';
 import { vImpact } from './views-impact.js';
@@ -57,7 +55,7 @@ const COLOR_GROUPS = [
   ['couleurs-chaudes', 'Chaudes', [['gres', '#d4a056', 'Or'], ['', '#fb923c', 'Orange'], ['corail', '#ef6f5e', 'Rouge'], ['', '#fb6f92', 'Framboise'], ['rose', '#f472b6', 'Rose']]],
   ['couleurs-fraiches', 'Fraîches et neutres', [['granit', '#5fa8d3', 'Bleu'], ['', '#2dd4bf', 'Turquoise'], ['foret', '#5cb87a', 'Vert'], ['', '#b5bd4c', 'Olive'], ['encre', '#a78bfa', 'Violet'], ['', '#b8bcc4', 'Gris'], ['contraste', '#ffd60a', 'Contraste fort']]],
 ];
-const SUBS = [['main', 'Paramètres'], ['acces', 'Qui a accès à quoi'], ['account', 'Mon compte'], ['news', 'Nouveautés et aide'], ['display', 'Affichage'], ['dTheme', 'Clair ou sombre et taille du texte'], ['dA11y', 'Accessibilité'], ['dColors', 'Couleurs et ambiance'], ['dMien', 'À ma façon'], ['dHelp', 'Aide et unités'], ['appareil', 'Sur cet appareil ou sur mon compte'], ['corbeille', 'Corbeille'], ['impact', 'Énergie et eau'], ['horsligne', 'Avec ou sans Internet'], ['session', 'Pendant la séance'], ['dLayout', 'Organiser mes écrans'], ['notifs', 'Notifications'], ['help', 'Aide'], ['data', 'Mes données'], ['backup', 'Sauvegarder et importer'], ['integrations', 'Applications connectées'], ['sync', 'Synchronisation'], ['updates', 'Toutes les mises à jour'], ['bug', 'Signaler un bug'], ['admin', 'Administration'], ['studio', 'Studio'], ['studioSet', 'Lot'], ['audit', 'Journal'], ['lab', 'Essais de l’assistant'], ['health', 'Santé des données'], ['maint', 'Maintenance'], ['maintMode', 'Suspendre ou ouvrir le site'], ['code', 'Propositions de code'], ['codeItem', 'Proposition'], ['assistant', 'Assistant du site'], ['content', 'Contenu de l’app'], ['look', 'Textes et apparence'], ['changes', 'Tout ce qui a été modifié'], ['members', 'Propositions des membres'], ['bugs', 'Signalements'], ['users', 'Comptes et rôles'], ['push', 'Annonces de mise à jour'], ['icons', 'Icône de l’appli'], ['aPeople', 'Membres et accès'], ['aInbox', 'Messages des membres'], ['aEdit', 'Modifier le site'], ['aAI', 'IA du site'], ['aTech', 'Santé et journal'], ['release', 'Mises en ligne'], ['plan', 'Plan du site'], ['propositions', 'Propositions']];
+const SUBS = [['main', 'Paramètres'], ['acces', 'Qui a accès à quoi'], ['account', 'Mon compte'], ['news', 'Nouveautés et aide'], ['display', 'Affichage'], ['dTheme', 'Clair ou sombre et taille du texte'], ['dA11y', 'Accessibilité'], ['dColors', 'Couleurs et ambiance'], ['dHelp', 'Unités, mots et langue'], ['appareil', 'Sur cet appareil ou sur mon compte'], ['corbeille', 'Corbeille'], ['impact', 'Énergie et eau'], ['horsligne', 'Avec ou sans Internet'], ['session', 'Pendant la séance'], ['dLayout', 'Organiser mes écrans'], ['notifs', 'Notifications'], ['help', 'Aide'], ['data', 'Mes données'], ['backup', 'Sauvegarder et importer'], ['integrations', 'Applications connectées'], ['sync', 'Synchronisation'], ['updates', 'Toutes les mises à jour'], ['bug', 'Signaler un bug'], ['admin', 'Administration'], ['studio', 'Studio'], ['studioSet', 'Lot'], ['audit', 'Journal'], ['lab', 'Essais de l’assistant'], ['health', 'Santé des données'], ['maint', 'Maintenance'], ['maintMode', 'Suspendre ou ouvrir le site'], ['code', 'Propositions de code'], ['codeItem', 'Proposition'], ['assistant', 'Assistant du site'], ['content', 'Contenu de l’app'], ['look', 'Textes et apparence'], ['changes', 'Tout ce qui a été modifié'], ['members', 'Propositions des membres'], ['bugs', 'Signalements'], ['users', 'Comptes et rôles'], ['push', 'Annonces de mise à jour'], ['icons', 'Icône de l’appli'], ['aPeople', 'Membres et accès'], ['aInbox', 'Messages des membres'], ['aEdit', 'Modifier le site'], ['aAI', 'IA du site'], ['aTech', 'Santé et journal'], ['release', 'Mises en ligne'], ['plan', 'Plan du site'], ['propositions', 'Propositions']];
 /** Rubriques des paramètres : une ligne claire par rubrique, comme les réglages d'un téléphone. */
 // Organisation reprise du Livre de recettes (Martin, 10 déc. 2026) : un titre simple et englobant, et en sous-titre ce
 // qu'il y a dedans, comme les réglages d'un téléphone. Rien à dérouler. Les autres pages sont rangées dans ces rubriques (HUB).
@@ -73,7 +71,7 @@ const MENU = [
 const HUB = {
   // Rangement n° 2, étape 2 (§3.6, plan validé par Martin le 17/12) : Affichage en 6 rubriques, une page chacune.
   display: [['dTheme', '🌗', 'Clair ou sombre et taille du texte', 'Thème, teinte du sombre, taille du texte'], ['dA11y', '♿', 'Accessibilité', 'Lecture facile, gros boutons, contraste, daltonisme, espacement, animations'],
-    ['dColors', '🎨', 'Couleurs et ambiance', 'Ambiance, couleur principale, décor de saison'], ['dMien', '✏️', 'À ma façon', 'Mes dessins, mon écriture, mes photos, à une main, mon accueil'], ['dHelp', '📏', 'Aide et unités', 'Niveau d’aide, kilos ou livres, allure ou vitesse, langue'],
+    ['dColors', '🎨', 'Couleurs et ambiance', 'Ambiance, couleur principale, décor de saison'], ['dHelp', '📏', 'Unités, mots et langue', 'kilos ou livres, allure ou vitesse, langue'],
     ['session', '▶️', 'Pendant la séance', 'Voix, sons, vibration, repos et durée'], ['dLayout', '🧩', 'Organiser mes écrans', 'Ordre et contenu de l’accueil, de Séances, de Volume et progrès et du Profil']],
   data: [['backup', '📦', 'Sauvegarder et importer', 'Un fichier de toutes tes données, ou un tableau à importer'], ['sync', '🔄', 'Synchronisation', 'État de l’envoi de tes données'], ['integrations', '🔗', 'Applications connectées', 'Strava, montres et imports sportifs'], ['corbeille', '🗑️', 'Corbeille', 'Reprendre ce que tu as supprimé depuis moins de 30 jours']],
   // Utile rarement : rangé sous les quatre lignes (27/12).
@@ -124,8 +122,9 @@ const withTabs = (active, fn) => () => h`<nav class="chips" aria-label="Plan et 
 const adminOnly = (fn, role) => () => (!S.user?.isAdmin ? h`<p class="small muted">Réservé aux administrateurs.</p>` : role && !canRole(role) ? h`<div class="card"><p class="small">Rôle « ${ROLE_L[role]} » nécessaire pour cette rubrique.</p></div>` : fn());
 export function vSettings() {
   const subs = S.user.guest ? SUBS.filter(([k]) => k !== 'sync' && k !== 'appareil' && !ADMIN_PARENT[k] && k !== 'admin') : SUBS;
-  const sub = subs.some(([k]) => k === S.sub.settings) ? S.sub.settings : 'main';
-  const views = { acces: adminOnly(vAccess, 'super'), plan: adminOnly(withTabs('plan', vPlan), 'content'), propositions: adminOnly(withTabs('propositions', vPropositions), 'content'), aPeople: () => vAdminHub('aPeople'), aInbox: () => vAdminHub('aInbox'), aEdit: () => vAdminHub('aEdit'), aAI: () => vAdminHub('aAI'), aTech: () => vAdminHub('aTech'), main: vMain, account: vAccount, news: vNews, display: vDisplay, dTheme: vDTheme, dA11y: vDA11y, dColors: vDColors, dMien: vMien, dHelp: vDHelp, appareil: vDevice, corbeille: vTrash, impact: vImpact, horsligne: vOffline, dLayout: vDLayout, session: vSession, updates: vUpdates, notifs: vNotifs, help: vHelp, data: vData, backup: vBackup, integrations: vIntegrations, sync: vSync, admin: vAdmin, studio: vStudio, studioSet: vStudioSet, audit: vAudit, lab: vLab, health: vHealth, maint: vMaint, maintMode: adminOnly(vMaintMode, 'technical'), code: vCode, codeItem: vCodeItem, assistant: adminOnly(vAssistant), content: adminOnly(vAdminContent, 'content'), look: adminOnly(vAdminLook, 'content'), changes: adminOnly(withTabs('changes', vAdminChanges), 'content'), members: adminOnly(vAdminProposals, 'content'), bugs: adminOnly(vAdminBugs, 'technical'), users: adminOnly(vAdminUsers, 'users'), push: adminOnly(vAdminPush, 'technical'), release: adminOnly(vRelease, 'technical'), icons: adminOnly(vAdminIcons, 'content'), bug: () => (S.user.guest ? guestNeed('Envoyer un signalement') : vBug()) };
+  const demande = S.sub.settings === 'dMien' ? 'display' : S.sub.settings; // « À ma façon » n'existe plus : les anciens liens ouvrent Affichage
+  const sub = subs.some(([k]) => k === demande) ? demande : 'main';
+  const views = { acces: adminOnly(vAccess, 'super'), plan: adminOnly(withTabs('plan', vPlan), 'content'), propositions: adminOnly(withTabs('propositions', vPropositions), 'content'), aPeople: () => vAdminHub('aPeople'), aInbox: () => vAdminHub('aInbox'), aEdit: () => vAdminHub('aEdit'), aAI: () => vAdminHub('aAI'), aTech: () => vAdminHub('aTech'), main: vMain, account: vAccount, news: vNews, display: vDisplay, dTheme: vDTheme, dA11y: vDA11y, dColors: vDColors,  dHelp: vDHelp, appareil: vDevice, corbeille: vTrash, impact: vImpact, horsligne: vOffline, dLayout: vDLayout, session: vSession, updates: vUpdates, notifs: vNotifs, help: vHelp, data: vData, backup: vBackup, integrations: vIntegrations, sync: vSync, admin: vAdmin, studio: vStudio, studioSet: vStudioSet, audit: vAudit, lab: vLab, health: vHealth, maint: vMaint, maintMode: adminOnly(vMaintMode, 'technical'), code: vCode, codeItem: vCodeItem, assistant: adminOnly(vAssistant), content: adminOnly(vAdminContent, 'content'), look: adminOnly(vAdminLook, 'content'), changes: adminOnly(withTabs('changes', vAdminChanges), 'content'), members: adminOnly(vAdminProposals, 'content'), bugs: adminOnly(vAdminBugs, 'technical'), users: adminOnly(vAdminUsers, 'users'), push: adminOnly(vAdminPush, 'technical'), release: adminOnly(vRelease, 'technical'), icons: adminOnly(vAdminIcons, 'content'), bug: () => (S.user.guest ? guestNeed('Envoyer un signalement') : vBug()) };
   DISPLAY_VIEWS = views;
   if (sub === 'main') return h`<h1>Paramètres</h1><p class="tiny muted pagehelp">${S.user.guest ? 'Mode invité' : S.user.username}${S.user.isAdmin ? ' · administrateur' : ''}</p>${views.main()}`;
   if (TOOL_HUB[sub]) {
@@ -133,7 +132,6 @@ export function vSettings() {
     return h`${subHead('setSub', 'admin', 'Administration', HUB_TITLE[hub])}${S.user?.isAdmin && !ok ? h`<div class="card"><p class="small">Rôle « ${ROLE_L[need[0]]} » nécessaire pour cette rubrique.</p></div>` : ''}${views[hub]()}`;
   }
   if (ADMIN_PARENT[sub]) { const [pk, pl] = ADMIN_PARENT[sub]; return h`${subHead('setSub', pk, pl, ADMIN_TITLE[sub] || sub)}${views[sub]()}`; }
-  if (sub === 'dMien' && pageMien()) return h`${subHead('setSub', 'dMien', 'À ma façon', pageMien()[1])}${views.dMien()}`;
   if (HUB_OF[sub]) { const hub = HUB_OF[sub]; return h`${subHead('setSub', hub, SUBS.find(([k]) => k === hub)[1], subs.find(([k]) => k === sub)[1])}${views[sub]()}`; }
   return h`${subHead('setSub', 'main', 'Paramètres', subs.find(([k]) => k === sub)[1])}${views[sub]()}`;
 }
@@ -222,12 +220,10 @@ function vDColors() {
     <div class="card" data-choice-group="season">${tog(['season', '🍂 Décor de saison sur l’accueil (neige, fleurs, feuilles…)'])}</div>
     <div class="card"><h3>Petits dessins</h3><div class="chips" data-choice-group="dessins">${[['trait', 'Au trait'], ['emojis', 'Emojis en couleur']].map(([v, l]) => chip((S.settings.dessins || 'trait') === v, l, `data-act="dessins" data-v="${v}"`))}</div><p class="tiny muted">Les petites images à côté des mots : dessinées au trait, ou en emojis de ton téléphone.</p></div>`;
 }
-/** Aide et unités (et la langue). */
+/** Unités, mots du sport et langue (« Aide et unités » avant le 28/12 : le choix du niveau d'aide est retiré). */
 function vDHelp() {
   const { st } = prefs();
-  return h`<div class="card" data-choice-group="help-units"><h3>Aide et unités</h3>
-      <label>Niveau d’aide<select data-change="pref" name="helpLevel">${HELP_LEVELS.map(([v, l]) => h`<option value="${v}" ${helpLevel(st) === v ? 'selected' : ''}>${l}</option>`)}</select></label>
-      <p class="tiny muted">Complet : toutes les explications et suggestions. Léger : une seule suggestion par page, sans les petites explications. Aucun : ni l’un ni l’autre. L’icône « ? » en haut à gauche reste toujours là.</p>
+  return h`<div class="card" data-choice-group="help-units"><h3>Unités, mots et langue</h3>
       <label>Unités<select data-change="pref" name="units"><option value="metric" ${st.units !== 'imperial' ? 'selected' : ''}>Kilos et kilomètres (kg, km)</option><option value="imperial" ${st.units === 'imperial' ? 'selected' : ''}>Livres et miles (lb, mi)</option></select></label>
       <label class="chk"><input type="checkbox" data-change="pref" name="twoUnits" ${st.twoUnits !== false ? 'checked' : ''}> Montrer aussi l’autre unité (« 20 kg (44,1 lb) »)</label>
       <label>Course : allure ou vitesse<select data-change="pref" name="pace"><option value="pace" ${st.pace !== 'speed' ? 'selected' : ''}>Allure (min/km ou min/mi)</option><option value="speed" ${st.pace === 'speed' ? 'selected' : ''}>Vitesse (km/h ou mph)</option></select></label>
@@ -808,7 +804,7 @@ CHG.userBlock = async (el) => {
   try { await api('PUT', `/api/admin/global/block/${encodeURIComponent(id)}`, { data: next }); const { loadGlobal } = await import('./content.js'); await loadGlobal(); render(); toast(el.checked ? 'Fonction coupée pour ce compte' : 'Fonction rendue à ce compte'); }
   catch (e) { el.checked = !el.checked; toast(e.message || 'Impossible d’enregistrer.', 4500, 'bad'); }
 };
-const DEF_KEYS = [['helpLevel', 'Niveau d’aide', [['full', 'Complet'], ['light', 'Léger'], ['none', 'Aucun']]], ['units', 'Unités', [['metric', 'kg et km'], ['imperial', 'lb et miles']]], ['pace', 'Course', [['pace', 'Allure'], ['speed', 'Vitesse']]]];
+const DEF_KEYS = [['units', 'Unités', [['metric', 'kg et km'], ['imperial', 'lb et miles']]], ['pace', 'Course', [['pace', 'Allure'], ['speed', 'Vitesse']]]];
 const DEF_BOOLS = [['sound', 'Bips pour les chronos'], ['vibration', 'Vibration à la fin du repos'], ['voice', 'Coach vocal'], ['handsFree', 'Mains libres'], ['autoWarm', 'Échauffement de 5 min ajouté aux séances'], ['keepAwake', 'Écran toujours allumé pendant la séance'], ['bigMode', 'Grand affichage'], ['redMode', 'Mode rouge pour la nuit'], ['platesLb', 'Disques en livres'], ['season', 'Décor de saison sur l’accueil']];
 /** L'administrateur propose l'anglais (bêta) à tous ? Coupé par défaut. */
 const langEnOn = () => !!globalItems().find((g) => g.kind === 'defaults' && g.id === 'settings' && !g.hidden)?.data?.langEn;
@@ -831,7 +827,7 @@ function defaultsCard() {
     <button class="btn pri" type="submit">Enregistrer pour les nouveaux comptes</button></form>`;
 }
 SUBMIT.defaultsSave = async (f) => {
-  const v = new FormData(f), settings = { helpLevel: v.get('helpLevel'), units: v.get('units'), pace: v.get('pace'), defaultMinutes: Number(v.get('defaultMinutes')) || 30, defaultRest: Number(v.get('defaultRest')) || 0,
+  const v = new FormData(f), settings = { units: v.get('units'), pace: v.get('pace'), defaultMinutes: Number(v.get('defaultMinutes')) || 30, defaultRest: Number(v.get('defaultRest')) || 0,
     soundStyle: v.get('soundStyle'), notifSound: v.get('notifSound'), volume: Number(v.get('volume')) || 0, interfaceMode: v.get('interfaceMode'), ...Object.fromEntries(DEF_BOOLS.map(([k]) => [k, v.get(k) === 'on'])) };
   const appearance = Object.fromEntries(APPEAR_OPTS.map(([k]) => [k, v.get('ap_' + k)]));
   try { await api('PUT', '/api/admin/global/defaults/settings', { data: { settings, appearance, langEn: v.get('langEn') === 'on' } }); const { loadGlobal } = await import('./content.js'); await loadGlobal(); render(); toast('Réglages enregistrés pour les prochains comptes'); }

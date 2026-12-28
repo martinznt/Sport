@@ -313,6 +313,7 @@ await step('objectif complexe : front lever (arbre, blocages, chemins)', async (
 });
 await step('matériel : ajout d’une barre et d’un élastique à la maison', async () => {
   await a.sub('profSub', 'equipment'); await A.locator('[data-act=placeOpen]').filter({ hasNotText: 'Arkose' }).first().click(); await a.click('[data-act=envEdit]');
+  if (!(await A.locator('#sheet [data-detail=envmat][open]').count())) await A.click('#sheet [data-detail=envmat] > summary');
   for (const t of ['Barre de traction', 'Élastique']) { const chip = A.locator(`#sheet label.chip:has-text("${t}")`); if (!(await chip.getAttribute('class')).includes('on')) await chip.click(); }
   await a.click('#sheet button[type=submit]'); await A.waitForSelector('text=Barre de traction');
 });
