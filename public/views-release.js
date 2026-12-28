@@ -1,9 +1,11 @@
 // views-release.js — 17/12/2026 (Martin) : la nouvelle version attend l'accord de l'admin. Administration › Données et
 // sauvegardes › « 🚀 Mises en ligne » : ce qui est en ligne, la version prête (changements, tests), « Mettre en ligne »
 // et « Annuler la dernière mise en ligne ». Le serveur vérifie tout (rôle Technique, tests réussis, bonne version).
-import { h, ask, toast, fmtDateTime, skeleton } from './ui.js';
+import { h, openSheet, ask, toast, fmtDateTime, skeleton } from './ui.js';
 import { S, ACT, api, render, accountToken, accountMatches } from './state.js';
 import { adminShows } from './admin-pages.js';
+import { ANCIENNES } from './news.js';
+import { bothUnits } from './units.js';
 
 const CI = { ok: ['✅', 'Tests réussis'], running: ['⏳', 'Tests en cours'], failed: ['❌', 'Tests échoués : ne pas mettre en ligne'], none: ['❔', 'Aucun test trouvé'] };
 const TEST = { ok: ['✅', 'Réussis'], running: ['⏳', 'En cours'], failed: ['❌', 'Échoués'], blocked: ['⚠️', 'Pas lancés par GitHub'], cancelled: ['❔', 'Arrêtés'] };
@@ -48,7 +50,11 @@ export function releaseState() {
   const r = S.admin.release, n = r?.next;
   return [!n && !!r, 'release', 'Mises en ligne', r === null ? 'Lecture…' : !r ? 'Lecture impossible' : !r.configured ? 'À relier à GitHub' : n ? `Nouvelle version prête : ${n.short}` : `À jour · version ${r.live.short}`];
 }
-export function vRelease() {
+/** Les anciennes mises à jour, en quelques grosses étapes, sans visite (28/12, demande de Martin). Lisibles même sans réseau. */
+const oldUpdates = () => h`<section class="card stack" data-old-updates><button class="btn" data-act="oldUpdates">📒 Anciennes mises à jour (${ANCIENNES.length})</button></section>`;
+ACT.oldUpdates = () => openSheet(h`<div class="stack" data-old-list><h2>📒 Anciennes mises à jour</h2>${ANCIENNES.slice().reverse().map((g) => h`<div class="card flat upd" data-group="${g.id}"><span class="kicker">Jusqu’à la version ${g.upTo}</span><h3>${bothUnits(g.title, S.settings)}</h3><p class="small">${bothUnits(g.why, S.settings)}</p><ul class="small">${g.points.map((p) => h`<li>${bothUnits(p, S.settings)}</li>`)}</ul></div>`)}<button class="btn" data-act="closeSheet">Fermer</button></div>`);
+export const vRelease = () => h`${releaseCard()}${oldUpdates()}`;
+function releaseCard() {
   if (S.admin.release === undefined) { S.admin.release = null; loadRelease(); }
   const r = S.admin.release, busy = S.admin.releaseBusy;
   const head = h`<div class="row between"><h3>🚀 Mises en ligne</h3><button class="btn sm" data-act="releaseReload">Actualiser</button></div>

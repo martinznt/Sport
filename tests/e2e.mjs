@@ -220,7 +220,11 @@ await step('notifications : boîte des mises à jour (utilité, visite), répons
   await a.tab('home'); await A.evaluate(() => localStorage.setItem('sea:inbox-seen', '1'));
   await A.reload(); await A.waitForSelector('.topicons [data-act=notifOpen] .badge-dot', { timeout: 10000 });
   await a.click('.topicons [data-act=notifOpen]'); await A.waitForSelector('.inbox .nitem.unread');
-  assert.match(await a.text('.inbox'), /Ambiances[\s\S]*Minuteur/); await A.locator('.inbox details summary').first().click();
+  assert.equal(await a.count('.inbox [data-act=notifTour]'), 1, '28/12 : seulement la dernière mise à jour, avec sa visite');
+  assert.ok((await a.text('.inbox')).includes(await A.evaluate(async () => (await import('/news.js')).NEWS.at(-1).title)));
+  // Une deuxième notification, pour essayer aussi « Tout marquer comme vu ».
+  await a.click('[data-act=closeSheet]').catch(() => A.keyboard.press('Escape')); await A.evaluate(async () => { (await import('/news.js')).NEWS.unshift({ v: '8.81.9', pour: 'tous', date: '2026-12-27', title: 'Essai de liste', why: 'x', steps: [['home', 'dash', '#main', 'Essai', 'x']] }); });
+  await A.waitForFunction(() => !document.querySelector('#sheet.open')); await a.click('.topicons [data-act=notifOpen]'); await A.waitForSelector('.inbox .nitem.unread:has-text("Essai de liste")'); await A.locator('.inbox details summary').first().click();
   assert.match(await a.text('.inbox'), /Ce qui a changé/);
   // Chaque notification se coche « vu » ; les vues passent dans « Déjà vues », plus discrètes
   const n0 = await a.count('.inbox .nitem.unread');
@@ -1141,7 +1145,7 @@ await step('idée d’un utilisateur (système de cotation) → notification de 
   await B.waitForSelector('#main .tag:has-text("pour tous")', { timeout: 10000 });
   await b.click('[data-act=ascNew]').catch(() => {});
   cur = C; await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('[data-act=setSub][data-id=plan]'); await c.click('[data-act=setSub][data-id=changes]'); await C.waitForSelector('[data-act=glReset][data-k=grading]'); await c.click('[data-act=glReset][data-k=grading]'); await c.confirm();
-  await c.tab('settings'); await c.sub('setSub', 'updates'); await C.waitForSelector('.upd [data-act=notifGroupTour]'); assert.ok(await c.count('.upd') >= 6, 'toutes les grosses mises à jour listées'); assert.ok(!/Version 8\.32\.1|petite correction/.test(await C.locator('main').innerText()), 'un membre ne voit pas les petites corrections');
+  await c.tab('settings'); await c.sub('setSub', 'updates'); await C.waitForSelector('.upd [data-act=notifGroupTour]'); assert.equal(await c.count('.upd [data-act=notifGroupTour]'), 1, 'une seule visite : celle de la dernière mise à jour'); assert.equal(await c.count('[data-group=g1], [data-group=g3]'), 0, 'les anciennes ne sont pas ici'); assert.ok(!/Version 8\.32\.1|petite correction/.test(await C.locator('main').innerText()), 'un membre ne voit pas les petites corrections');
   await B.keyboard.press('Escape');
 });
 await step('demande de modification d’un non-administrateur → l’admin l’applique → tout le monde la voit', async () => {
@@ -1348,15 +1352,15 @@ await step('mise à jour automatique : un nouveau déploiement s’installe tout
 });
 await step('après une mise à jour : visite des nouveautés, seulement ce qui a changé', async () => {
   await G.evaluate(() => localStorage.setItem('sea:news-toured', JSON.stringify('8.3.0'))); await G.reload(); await G.waitForSelector('nav.tabs');
-  await G.waitForSelector('#updbar [data-act=newsTour]', { timeout: 10000 }); assert.match(await g.text('#updbar'), /mises à jour depuis ta dernière visite/);
+  await G.waitForSelector('#updbar [data-act=newsTour]', { timeout: 10000 }); assert.match(await g.text('#updbar'), /a été mise à jour/); /* 28/12 : plus de rattrapage des anciennes */
   const expected = await G.evaluate(async () => { const n = await import('/news.js'), cu = await import('/catchup.js'), st = await import('/state.js'); return cu.catchUpSteps(n.NEWS, '8.3.0', st.APP_VERSION).length; });
   await g.click('#updbar [data-act=newsTour]');
-  await G.waitForSelector('#tour .tour-bubble'); assert.match(await g.text('#tour .tour-bubble'), /mises à jour à rattraper/, 'rattrapage : un résumé d’abord');
+  await G.waitForSelector('#tour .tour-bubble'); assert.doesNotMatch(await g.text('#tour .tour-bubble'), /à rattraper/, 'directement la dernière mise à jour');
   assert.match(await g.text('#tour .tour-step'), new RegExp('^1 / ' + expected + '$'), 'toutes les versions pas encore vues, en une visite');
   // On avance jusqu'à une étape qui change de page : la visite y mène et pointe l'élément.
-  const titles = new Set();
-  for (let k = 0; k < 8; k++) { await g.click('#tour [data-act=tourNext]'); await G.waitForTimeout(250); titles.add(await g.text('#tour .tour-bubble h3')); if (await g.count('#tour .tour-arrow.up, #tour .tour-arrow.down') && titles.size >= 3) break; }
-  assert.ok(titles.size >= 3 && ![...titles].some((t) => /à rattraper/.test(t)), 'les étapes des versions ratées suivent le résumé');
+  const titles = new Set([await g.text('#tour .tour-bubble h3')]);
+  for (let k = 0; k < expected - 1; k++) { await g.click('#tour [data-act=tourNext]'); await G.waitForTimeout(250); titles.add(await g.text('#tour .tour-bubble h3')); if (await g.count('#tour .tour-arrow.up, #tour .tour-arrow.down') && titles.size >= 3) break; }
+  assert.ok(titles.size >= 3 && ![...titles].some((t) => /à rattraper/.test(t)), 'les étapes de la dernière mise à jour');
   await G.waitForSelector('#tour .tour-arrow.up, #tour .tour-arrow.down', { timeout: 5000 });
   await g.click('#tour [data-act=tourEnd]'); await G.waitForSelector('#tour', { state: 'detached' });
   assert.equal(await G.evaluate(() => JSON.parse(localStorage.getItem('sea:news-toured'))), await G.evaluate(() => window.__seaVersion));

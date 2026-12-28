@@ -32,7 +32,7 @@ import { installCard, openSetup, showTour } from './views-setup.js';
 import { isInstalled } from './install.js';
 import { SOUND_STYLES, beep } from './sound.js';
 import { remindersCard, notifState } from './reminders.js';
-import { NEWS, GROSSES, missedGroups, newsDates } from './news.js';
+import { GROSSES, missedGroups } from './news.js';
 import { filterBugs } from './adminlist.js';
 import { vStudio, vStudioSet, vAudit, vLab, vHealth, vMaint, vCode, vCodeItem, canRole, ROLE_L } from './views-studio.js';
 import { FAQ, faqParSujet, faqCherche } from './help.js';
@@ -57,7 +57,7 @@ const COLOR_GROUPS = [
   ['couleurs-chaudes', 'Chaudes', [['gres', '#d4a056', 'Or'], ['', '#fb923c', 'Orange'], ['corail', '#ef6f5e', 'Rouge'], ['', '#fb6f92', 'Framboise'], ['rose', '#f472b6', 'Rose']]],
   ['couleurs-fraiches', 'Fraîches et neutres', [['granit', '#5fa8d3', 'Bleu'], ['', '#2dd4bf', 'Turquoise'], ['foret', '#5cb87a', 'Vert'], ['', '#b5bd4c', 'Olive'], ['encre', '#a78bfa', 'Violet'], ['', '#b8bcc4', 'Gris'], ['contraste', '#ffd60a', 'Contraste fort']]],
 ];
-const SUBS = [['main', 'Paramètres'], ['acces', 'Qui a accès à quoi'], ['account', 'Mon compte'], ['news', 'Nouveautés et aide'], ['display', 'Affichage'], ['dTheme', 'Clair ou sombre et taille du texte'], ['dA11y', 'Accessibilité'], ['dColors', 'Couleurs et ambiance'], ['dMien', 'À ma façon'], ['dHelp', 'Aide et unités'], ['appareil', 'Sur cet appareil ou sur mon compte'], ['corbeille', 'Corbeille'], ['impact', 'Énergie et eau'], ['horsligne', 'Avec ou sans Internet'], ['session', 'Pendant la séance'], ['dLayout', 'Organiser mes écrans'], ['notifs', 'Notifications'], ['help', 'Aide'], ['data', 'Mes données'], ['backup', 'Sauvegarder et importer'], ['integrations', 'Applications connectées'], ['sync', 'Synchronisation'], ['updates', 'Toutes les mises à jour'], ['bug', 'Signaler un bug'], ['admin', 'Administration'], ['studio', 'Studio'], ['studioSet', 'Lot'], ['audit', 'Journal'], ['lab', 'Essais de l’assistant'], ['health', 'Santé des données'], ['maint', 'Maintenance'], ['maintMode', 'Suspendre ou ouvrir le site'], ['code', 'Propositions de code'], ['codeItem', 'Proposition'], ['assistant', 'Assistant du site'], ['content', 'Contenu de l’app'], ['look', 'Textes et apparence'], ['changes', 'Tout ce qui a été modifié'], ['members', 'Propositions des membres'], ['bugs', 'Signalements'], ['users', 'Comptes et rôles'], ['push', 'Annonces de mise à jour'], ['icons', 'Icône de l’appli'], ['aPeople', 'Membres et accès'], ['aInbox', 'Messages des membres'], ['aEdit', 'Modifier le site'], ['aAI', 'IA du site'], ['aTech', 'Santé et journal'], ['release', 'Mises en ligne'], ['plan', 'Plan du site'], ['propositions', 'Propositions']];
+const SUBS = [['main', 'Paramètres'], ['acces', 'Qui a accès à quoi'], ['account', 'Mon compte'], ['news', 'Nouveautés et aide'], ['display', 'Affichage'], ['dTheme', 'Clair ou sombre et taille du texte'], ['dA11y', 'Accessibilité'], ['dColors', 'Couleurs et ambiance'], ['dMien', 'À ma façon'], ['dHelp', 'Aide et unités'], ['appareil', 'Sur cet appareil ou sur mon compte'], ['corbeille', 'Corbeille'], ['impact', 'Énergie et eau'], ['horsligne', 'Avec ou sans Internet'], ['session', 'Pendant la séance'], ['dLayout', 'Organiser mes écrans'], ['notifs', 'Notifications'], ['help', 'Aide'], ['data', 'Mes données'], ['backup', 'Sauvegarder et importer'], ['integrations', 'Applications connectées'], ['sync', 'Synchronisation'], ['updates', 'Dernière mise à jour'], ['bug', 'Signaler un bug'], ['admin', 'Administration'], ['studio', 'Studio'], ['studioSet', 'Lot'], ['audit', 'Journal'], ['lab', 'Essais de l’assistant'], ['health', 'Santé des données'], ['maint', 'Maintenance'], ['maintMode', 'Suspendre ou ouvrir le site'], ['code', 'Propositions de code'], ['codeItem', 'Proposition'], ['assistant', 'Assistant du site'], ['content', 'Contenu de l’app'], ['look', 'Textes et apparence'], ['changes', 'Tout ce qui a été modifié'], ['members', 'Propositions des membres'], ['bugs', 'Signalements'], ['users', 'Comptes et rôles'], ['push', 'Annonces de mise à jour'], ['icons', 'Icône de l’appli'], ['aPeople', 'Membres et accès'], ['aInbox', 'Messages des membres'], ['aEdit', 'Modifier le site'], ['aAI', 'IA du site'], ['aTech', 'Santé et journal'], ['release', 'Mises en ligne'], ['plan', 'Plan du site'], ['propositions', 'Propositions']];
 /** Rubriques des paramètres : une ligne claire par rubrique, comme les réglages d'un téléphone. */
 // Organisation reprise du Livre de recettes (Martin, 10 déc. 2026) : un titre simple et englobant, et en sous-titre ce
 // qu'il y a dedans, comme les réglages d'un téléphone. Rien à dérouler. Les autres pages sont rangées dans ces rubriques (HUB).
@@ -78,7 +78,7 @@ const HUB = {
   data: [['backup', '📦', 'Sauvegarder et importer', 'Un fichier de toutes tes données, ou un tableau à importer'], ['sync', '🔄', 'Synchronisation', 'État de l’envoi de tes données'], ['integrations', '🔗', 'Applications connectées', 'Strava, montres et imports sportifs'], ['corbeille', '🗑️', 'Corbeille', 'Reprendre ce que tu as supprimé depuis moins de 30 jours']],
   // Utile rarement : rangé sous les quatre lignes (27/12).
   data2: [['appareil', '📱', 'Sur cet appareil ou sur mon compte', 'Choisir les réglages qui te suivent partout'], ['impact', '🌱', 'Énergie et eau', 'Ce que le site consomme, estimé avec ses sources']],
-  news: [['updates', '🆕', 'Toutes les mises à jour', 'L’évolution de l’app depuis le début, avec une visite pour chacune'], ['help', '❓', 'Aide', 'Visite guidée, questions fréquentes, sources'], ['horsligne', '📴', 'Avec ou sans Internet', 'Ce qui marche sans connexion, et ce qui en demande'],
+  news: [['updates', '🆕', 'Dernière mise à jour', 'Ce qui a changé, avec une visite pour le voir'], ['help', '❓', 'Aide', 'Visite guidée, questions fréquentes, sources'], ['horsligne', '📴', 'Avec ou sans Internet', 'Ce qui marche sans connexion, et ce qui en demande'],
     ['bug', '🐞', 'Signaler un bug', 'Un problème ? Dis-le nous'], ['idea', '💡', 'Proposer une amélioration', 'Une idée, une modification ? Les administrateurs répondent', 'ideaNew'],
     ['votes', '🗳️', 'Idées à voter', 'Les idées retenues par l’équipe : vote pour celles que tu veux', 'ideasOpen'], ['shareapp', '📲', 'Partager le site', 'Lien et QR code du site à montrer ou envoyer à un proche', 'shareApp']],
 };
@@ -173,20 +173,19 @@ function prefs() {
   const tog = ([k, l]) => h`<label class="chk"><input type="checkbox" data-change="pref" name="${k}" ${st[k] ? 'checked' : ''}> ${l}</label>`;
   return { st, a, segA, tog };
 }
-/* ═════════ Toutes les mises à jour, de la plus récente à la première ═════════ */
+/* ═════════ La dernière mise à jour ═════════ */
 function vUpdates() {
-  // Étape 4 (§3.7) : l'utilisateur voit de grosses mises à jour (au plus 7 points chacune), la plus récente d'abord, et
-  // d'abord celles qu'il n'a pas vues. Les petites corrections et le détail version par version sont réservés à l'administrateur.
+  // 28/12 (Martin) : seulement la dernière mise à jour, avec sa visite. Les anciennes, regroupées et sans visite, sont dans
+  // l'administration (Mises en ligne).
   const notes = announcements().filter((a) => a.update), missed = missedGroups();
-  const all = [...GROSSES, ...missedGroups(GROSSES.at(-1).upTo).filter((g) => g.id === 'recent')].reverse(), new_ = new Set(missed.map((g) => g.id));
+  const all = [...GROSSES.slice(-1), ...missedGroups(GROSSES.at(-1).upTo).filter((g) => g.id === 'recent')].reverse(), new_ = new Set(missed.map((g) => g.id));
   const day = (d) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
   const card = (g, i) => h`<div class="card upd ${i === 0 ? 'acc-b' : ''}" data-group="${g.id}"><div class="row between"><span class="kicker">${new_.has(g.id) ? '🆕 Depuis ta dernière visite' : i === 0 ? 'La plus récente' : 'Grosse mise à jour'} · version ${g.upTo}</span><span class="tiny muted">${day(g.date)}</span></div>
       <h3 style="margin:.2em 0">${U2(g.title)}</h3><p class="small">${U2(g.why)}</p>
       <ul class="small">${g.points.map((p) => h`<li>${U2(p)}</li>`)}</ul>
       <div class="row wrapf"><button class="btn sm ${i === 0 ? 'pri' : ''}" data-act="notifGroupTour" data-g="${g.id}">🧭 Lancer la visite</button></div></div>`;
-  const admin = S.user?.isAdmin ? h`<details class="how mini"><summary>📒 Toutes les versions, petites corrections comprises (administrateur)</summary>${NEWS.slice().reverse().map((n) => h`<div class="card upd"><div class="row between"><span class="kicker">Version ${n.v}${n.pour === 'admin' ? ' · petite correction' : ''}</span><span class="tiny muted">${day(n.date)}</span></div><h3 style="margin:.2em 0">${U2(n.title)}</h3><p class="small">${U2(n.why)}</p>
-      <div class="row wrapf"><button class="btn sm" data-act="notifTour" data-v="${n.v}">🧭 Lancer la visite (${n.steps.length} étape${n.steps.length > 1 ? 's' : ''})</button></div></div>`)}</details>` : '';
-  return h`<p class="small muted">Les grosses mises à jour, avec seulement les vrais changements. Chacune a sa visite : elle montre, à l’écran, ce qui a changé.</p>
+  const admin = S.user?.isAdmin && canRole('technical') ? h`<button class="btn" data-act="setSub" data-id="release">📒 Anciennes mises à jour (administrateur)</button>` : '';
+  return h`<p class="small muted">La dernière mise à jour, avec seulement les vrais changements. Sa visite montre, à l’écran, ce qui a changé.</p>
     ${notes.map((a) => h`<div class="card upd"><div class="row between"><span class="kicker">${a.emoji} Note de l’équipe</span><span class="tiny muted">${new Date(a.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</span></div><h3 style="margin:.2em 0">${a.title}</h3>${a.body ? h`<p class="small">${a.body}</p>` : ''}</div>`)}
     ${all.map(card)}${admin}`;
 }

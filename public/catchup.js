@@ -45,7 +45,7 @@ export function catchUpSteps(news, done, now, { since = 0, groups = null, summar
   const named = groups || missed;
   if (summary && named.length > 1) {
     const when = since ? ` (depuis le ${new Date(since).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })})` : '';
-    steps.unshift(['', '', '', `🧭 ${named.length} mises à jour à rattraper${when}`, `On fait le tour de tout ce qui a changé : ${(named.length > 4 ? named.slice(-3) : named).map((n) => `« ${n.title} »`).join(', ')}${named.length > 4 ? ` et ${named.length - 3} autres` : ''}. Tu peux quitter la visite à tout moment et la reprendre dans Paramètres › Toutes les mises à jour.`]);
+    steps.unshift(['', '', '', `🧭 ${named.length} mises à jour à rattraper${when}`, `On fait le tour de tout ce qui a changé : ${(named.length > 4 ? named.slice(-3) : named).map((n) => `« ${n.title} »`).join(', ')}${named.length > 4 ? ` et ${named.length - 3} autres` : ''}. Tu peux quitter la visite à tout moment et la reprendre dans Paramètres › Dernière mise à jour.`]);
   }
   return steps;
 }

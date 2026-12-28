@@ -462,7 +462,7 @@ ACT.announceNew = () => {
   openSheet(h`<form data-submit="announceGo" class="stack"><h2 style="margin:0">📣 Écrire une annonce</h2>
     <label>Titre<input name="title" maxlength="100" required placeholder="Ex. Nouvelle salle ajoutée"></label>
     <label>Message<textarea name="body" rows="4" maxlength="1200" placeholder="Ce qui change, et à quoi ça sert"></textarea></label>
-    <label class="chk"><input type="checkbox" name="update"> C’est une note de mise à jour (elle apparaît aussi dans « Toutes les mises à jour »)</label>
+    <label class="chk"><input type="checkbox" name="update"> C’est une note de mise à jour (elle apparaît aussi dans « Dernière mise à jour »)</label>
     <label class="chk"><input type="checkbox" name="banner"> Afficher aussi en bandeau en haut de l’app (ex. maintenance prévue)</label>
     <label>Bandeau affiché jusqu’au (facultatif)<input type="date" name="until"></label>
     <p class="tiny muted">Tout le monde la reçoit dans ses notifications 🔔, et sur son téléphone s’il a activé les nouveautés.</p>

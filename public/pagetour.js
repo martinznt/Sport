@@ -48,7 +48,7 @@ export const PAGE_INTRO = {
   'settings/session': ['▶️ Pendant la séance', 'Coach vocal, bips, vibrations, repos par défaut et grand affichage.'],
   'settings/data': ['💾 Mes données', 'Sauvegarder, importer, synchroniser, et reprendre ce que tu as supprimé.'],
   'settings/sync': ['🔄 Synchronisation', 'L’état de l’envoi de tes données vers ton compte, et ce qui attend d’être envoyé.'],
-  'settings/updates': ['🆕 Toutes les mises à jour', 'Chaque version de l’app : ce qui a changé et pourquoi, avec une visite de chaque nouveauté.'],
+  'settings/updates': ['🆕 Dernière mise à jour', 'Ce qui vient de changer et pourquoi, avec une visite.'],
   'settings/bug': ['🐞 Signaler un bug', 'Décris ce qui ne marche pas : le message arrive directement aux administrateurs.'],
   'settings/admin': ['🛡️ Administration', 'Les outils des administrateurs, rangés en 6 grandes rubriques : membres et accès, messages des membres, contenu, modifier le site, IA, technique et sauvegardes. La recherche en haut trouve n’importe quel outil.'],
   'settings/aPeople': ['👥 Membres et accès', 'Les comptes et leurs rôles, le mode maintenance, ce que voit un nouveau membre et les statistiques anonymes.'],
