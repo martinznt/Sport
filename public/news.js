@@ -11,7 +11,7 @@ export const NEWS = [
     ['home', 'dash', '.jour', '▶ Ta séance du jour', '« Lancer » la démarre tout de suite. « Autre idée » en propose une autre. Dessous : noter ce que tu as fait, puis ta semaine.'],
     ['library', 'home', '#main .portes', '📚 Six portes pour trouver', 'Escalade, renforcement, course, étirements, salle ou programme. Planning, chrono et calculs sont dessous. Quand tu crées une séance, un curseur dit combien elle change de tes dernières.'],
     ['profile', 'home', '#main', '👤 Un sujet, tout dedans', 'Objectifs, corps, sports, journal, et ce que l’app sait de toi. Ton dernier chiffre et ta courbe se voient sur la carte.'],
-    ['settings', 'main', '#main .setmenu', '⚙️ Des réglages courts', 'Tu vois ton réglage dans la ligne. L’aide se cherche et se range par sujet. Pendant une séance, la barre du bas reste en place : précédent, avancement, suivant.'],
+    ['settings', 'main', '#main .setmenu', '⚙️ Des réglages courts', 'Tu vois ton réglage dans la ligne. Le texte est un peu plus petit : tu peux l’agrandir dans Affichage. L’aide se cherche et se range par sujet. Pendant une séance, la barre du bas reste en place : précédent, avancement, suivant.'],
   ] },
 ];
 
@@ -74,7 +74,7 @@ export const GROSSES = [
     'Pendant la séance : barre du bas fixe, haut allégé, ressenti seulement si tu veux',
     'Escalade : numéros sur la photo d’un projet, secteurs, deux côtés à comparer, contrôle à deux',
     'Tes séances s’impriment, tes notes se dictent',
-    'Réglages courts, aide rangée par sujet avec une recherche'] },
+    'Réglages plus courts, textes plus petits, « Ma couleur » en un seul bouton'] },
 ];
 /** Début (exclu) d'une grosse mise à jour : la fin de la précédente. */
 const groupFrom = (g) => GROSSES[GROSSES.indexOf(g) - 1]?.upTo || '0';
