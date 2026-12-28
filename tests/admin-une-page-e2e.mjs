@@ -34,7 +34,7 @@ try {
     assert.match(await page.locator('[data-choice-group=etat] [data-id=aInbox] small').innerText(), /^1 à lire$/);
     assert.equal(await champ.inputValue(), 'exe'); await champ.fill(''); await page.unrouteAll({ behavior: 'wait' });
   });
-  await step('6 réglages ; chacun ouvre UNE page avec un sommaire, sans rien à dérouler', async () => {
+  await step('6 réglages ; chacun ouvre UNE page avec un sommaire, sans bandeaux à dérouler', async () => {
     await hash('#/settings/admin'); await page.waitForSelector('section[aria-label="Rubriques de l’administration"]');
     const names = await page.locator('section[aria-label="Rubriques de l’administration"] .porte b').allInnerTexts();
     assert.deepEqual(names.map((x) => x.trim()), /* 27/12 (maquette de Martin) : cinq portes */ ['Contenu', 'Personnes et accès', 'IA du site', 'Modifier le site', 'Santé et journal']);
@@ -44,7 +44,9 @@ try {
       const ids = await page.locator('main section.adm-sec').evaluateAll((list) => list.map((x) => x.id.replace('adm-', '')));
       for (const id of secs) assert.ok(ids.includes(id), `${hub} : section ${id} sur la même page (${ids.join(', ')})`);
       assert.equal(await page.locator('nav.adm-toc .chip').count(), ids.length, `${hub} : une entrée de sommaire par section`);
-      assert.equal(await page.locator('main details').count(), 0, `${hub} : rien à dérouler`);
+      // 28/12 (Martin) : chaque section est un bandeau à dérouler avec un court résumé ; ce qui attend une action s'ouvre seul.
+      assert.equal(await page.locator('main details').count(), await page.locator('main section.adm-sec > details.adm-fold').count(), `${hub} : seules les sections sont des bandeaux`);
+      assert.ok(await page.locator('main details.adm-fold > summary .adm-res').evaluateAll((l) => l.length > 0 && l.every((x) => x.textContent.trim().length > 3)), `${hub} : un résumé sur chaque bandeau`);
       assert.doesNotMatch(await page.locator('main').innerText(), /undefined|NaN|\[object Object\]|n’a pas pu s’afficher/);
       await noOverflow(hub);
     }
@@ -69,6 +71,7 @@ try {
     for (const act of ['userAccess', 'userPw', 'userRename', 'userRole']) assert.equal(await card.locator(`[data-act=${act}]`).count(), 1, act);
     const mine = page.locator('article.person', { hasText: 'ChefPage' });
     assert.equal(await mine.locator('[data-act=userAccess],[data-act=userPw],[data-act=userRename]').count(), 0, 'pas d’action sur son propre compte');
+    await page.click('nav.adm-toc [data-id=roles]'); await page.waitForSelector('#adm-roles details[open]');
     assert.match(await page.locator('#adm-roles').innerText(), /Super-administrateur/);
     await noOverflow('cartes des comptes');
   });
