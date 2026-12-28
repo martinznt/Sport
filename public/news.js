@@ -7,7 +7,7 @@ import { catchUpSteps, missedVersions, vnum } from './catchup.js';
 export const NEWS = [
   // 28/12 (Martin) : seule la dernière mise à jour garde sa visite. Les anciennes sont résumées dans GROSSES, lues dans
   // l'administration (Mises en ligne). À la version suivante : remplacer cette fiche, ou la compléter si rien n'est encore en ligne.
-  { v:'8.82.0', pour: 'tous', date:'2026-12-28', title:'Un site mieux rangé, sujet par sujet', why:'Le plus utile d’abord, le détail si tu le demandes. Rien de ce que tu as enregistré n’a été enlevé.', steps:[
+  { v:'8.83.0', pour: 'tous', date:'2026-12-28', title:'Un site mieux rangé, sujet par sujet', why:'Le plus utile d’abord, le détail si tu le demandes. Rien de ce que tu as enregistré n’a été enlevé.', steps:[
     ['home', 'dash', '.jour', '▶ Ta séance du jour', '« Lancer » la démarre tout de suite. « Autre idée » en propose une autre. Dessous : noter ce que tu as fait, puis ta semaine.'],
     ['library', 'home', '#main .portes', '📚 Six portes pour trouver', 'Escalade, renforcement, course, étirements, salle ou programme. Planning, chrono et calculs sont dessous. Quand tu crées une séance, un curseur dit combien elle change de tes dernières.'],
     ['profile', 'home', '#main', '👤 Un sujet, tout dedans', 'Objectifs, corps, sports, journal, et ce que l’app sait de toi. Ton dernier chiffre et ta courbe se voient sur la carte.'],
@@ -67,7 +67,7 @@ export const GROSSES = [
     'Un carnet de séances simple : le sport, le niveau, puis la liste',
     'Toucher « Progrès » ouvre toujours son accueil',
     'Mises à jour regroupées : tu vois seulement les vrais changements depuis ta dernière visite'] },
-  { id: 'g7', upTo: '8.82.0', date: '2026-12-28', title: 'Un sujet, tout dedans', why: 'Chaque page montre d’abord l’essentiel. Le détail s’ouvre d’un toucher.', points: [
+  { id: 'g7', upTo: '8.83.0', date: '2026-12-28', title: 'Un sujet, tout dedans', why: 'Chaque page montre d’abord l’essentiel. Le détail s’ouvre d’un toucher.', points: [
     'Ta séance du jour se lance en un toucher depuis l’accueil',
     'Séances : six portes, puis la bonne liste',
     'Profil et progrès : cinq cartes avec ton dernier chiffre et ta courbe',
