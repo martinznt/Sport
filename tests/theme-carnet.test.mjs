@@ -1,4 +1,5 @@
 // tests/theme-carnet.test.mjs — thème « Carnet de montagne » : un seul fichier, contrastes AA, choix de la personne respectés.
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ok, done } from './helpers.mjs';
@@ -42,3 +43,10 @@ await ok('au choix, jamais au départ : seule l’ambiance « Carnet kraft » le
   assert.ok(!/data-carnet=on/.test(css), 'aucune règle du kraft sur l’aspect de départ');
 });
 done();
+
+await test('chaque ambiance est proposée une seule fois, en groupes de 7 choix au plus', async () => {
+  const src = await (await import('node:fs/promises')).readFile(new URL('../public/views-settings.js', import.meta.url), 'utf8');
+  const ids = [...src.match(/export const VIBES = (.*);/)[1].matchAll(/\['(\w+)', '/g)].map((m) => m[1]);
+  const groups = [...src.match(/const VIBE_GROUPS = (.*);/)[1].matchAll(/, \[('[^[\]]+)\]\]/g)].map((m) => m[1].match(/\w+/g));
+  assert.ok(groups.length >= 2 && groups.every((g) => g.length <= 7)); assert.deepEqual(groups.flat().sort(), [...ids].sort());
+});

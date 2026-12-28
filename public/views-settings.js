@@ -49,6 +49,8 @@ import { CAPACITIES, ACTIVITIES } from './model.js';
 import { APPEAR_OPTS } from './appeardef.js';
 export const APPEAR_KEYS = ['mode', 'palette', 'accent', 'shape', 'radius', 'size', 'density', 'motion', 'vibe', 'easy', 'cb', 'big', 'contrast', 'tint'];
 export const VIBES = [['classique', 'Carnet de montagne', 'Titres de carnet, fond de carte'], ['sobre', 'Sobre', 'Fond uni, sans dessin'], ['kraft', 'Carnet kraft', 'Grands titres, papier kraft, tickets'], ['chaleureux', 'Chaleureux', 'Tons chauds, tout en douceur'], ['muscu', 'Salle de muscu', 'Noir, rouge, énergique'], ['nature', 'Grand air', 'Vert forêt, esprit falaise'], ['minimal', 'Minimal', 'Épuré, sans effets'], ['neon', 'Néon', 'Sombre et lumineux']];
+/** Deux groupes, 7 choix au plus dans chacun : les simples d'abord, les plus marquées ensuite. */
+const VIBE_GROUPS = [['vibe', 'Simples', ['classique', 'sobre', 'minimal']], ['vibe-more', 'Plus marquées', ['kraft', 'chaleureux', 'muscu', 'nature', 'neon']]];
 /** 12 couleurs nommées (23/12, idée reprise de Recettes), en deux groupes de 7 choix au plus : [palette, couleur, nom].
     Sans palette : couleur posée par-dessus. Claires pour le mode sombre ; en clair, boot.js les fonce juste assez pour rester lisibles. */
 const COLOR_GROUPS = [
@@ -214,7 +216,7 @@ function vDA11y() {
 /** Couleurs et ambiance. */
 function vDColors() {
   const { a, tog } = prefs(), classic = ['classique', 'kraft', 'sobre'].includes(a.vibe || 'classique');
-  return h`${ownLookNote()}<div class="card"><h3>Ambiance</h3><div class="vibes" data-choice-group="vibe">${VIBES.map(([id, n, d]) => h`<button type="button" class="vibe ${(a.vibe || 'classique') === id ? 'on' : ''}" data-act="appear" data-k="vibe" data-v="${id}" data-vibe-preview="${id}"><span class="vprev"><i></i><i></i><i></i></span><b>${n}</b><small>${d}</small></button>`)}</div></div>
+  return h`${ownLookNote()}<div class="card"><h3>Ambiance</h3>${VIBE_GROUPS.map(([g, title, ids]) => h`<p class="small muted">${title}</p><div class="vibes" data-choice-group="${g}">${VIBES.filter(([id]) => ids.includes(id)).map(([id, n, d]) => h`<button type="button" class="vibe ${(a.vibe || 'classique') === id ? 'on' : ''}" data-act="appear" data-k="vibe" data-v="${id}" data-vibe-preview="${id}"><span class="vprev"><i></i><i></i><i></i></span><b>${n}</b><small>${d}</small></button>`)}</div>`)}</div>
     <div class="card"><h3>Couleur</h3>${COLOR_GROUPS.map(([g, title, list]) => h`<p class="small muted">${title}</p><div class="palette" data-choice-group="${g}">${list.map(([id, c, n]) => { const on = a.accent ? a.accent === c : classic && a.palette === id; return h`<button type="button" class="swb ${on ? 'on' : ''}" aria-pressed="${on ? 'true' : 'false'}" data-act="appearColor" data-id="${id}" data-v="${c}"><span class="sw" style="background:${c}" aria-hidden="true"></span><small>${n}</small></button>`; })}</div>`)}
       ${classic ? '' : h`<div class="row" data-choice-group="accent-none"><button type="button" class="sw none ${a.accent ? '' : 'on'}" title="Couleur de l’ambiance" aria-label="Couleur de l’ambiance" data-act="appearColor" data-v="">∅</button><span class="small muted">Garder la couleur de l’ambiance</span></div>`}</div>
     <div class="card" data-choice-group="season">${tog(['season', '🍂 Décor de saison sur l’accueil (neige, fleurs, feuilles…)'])}</div>
