@@ -66,17 +66,8 @@ ACT.gymCreate = (el) => {
   setTimeout(() => ACT.gymMachines(), 50); toast('Salle créée : coche ou décoche les machines qu’il y a vraiment.', 4000);
 };
 ACT.gymPick = (el) => { S.gymEnv = el.dataset.id; st().built = null; render(); };
-ACT.gymMachines = () => {
-  const env = curEnv(); if (!env) return;
-  const eq = new Set(env.equipment || []);
-  openSheet(h`<div class="stack"><h2 style="margin:0">⚙️ Les machines de ${env.name}</h2>
-    <p class="small">Coche ce qu’il y a dans ta salle. Les séances n’utiliseront que ça. Une machine en panne aujourd’hui : décoche-la dans Profil › Mes lieux › « Indisponible aujourd’hui ».</p>
-    <span class="kicker">Partir d’un modèle</span><div class="chips">${Object.entries(GYM_PRESETS).map(([k, [l]]) => h`<button type="button" class="chip" data-act="gymPreset" data-id="${k}">${l}</button>`)}</div>
-    ${GYM_ZONES.map(([z, keys]) => h`<span class="kicker">${z} <span class="tiny muted">${keys.filter((k) => eq.has(k)).length} / ${keys.length}</span></span><div class="chips">${keys.map((k) => chip(eq.has(k), EQUIPMENT[k] || k, `data-act="gymEq" data-id="${k}"`))}</div>`)}
-    <button class="btn pri" data-act="closeSheet">Terminé</button></div>`, { wide: true });
-};
-ACT.gymEq = (el) => { const env = curEnv(); if (!env) return; const eq = new Set(env.equipment || []), k = el.dataset.id; if (eq.has(k)) eq.delete(k); else eq.add(k); saveEnv(env, [...eq]); render(); ACT.gymMachines(); };
-ACT.gymPreset = (el) => { const env = curEnv(), p = GYM_PRESETS[el.dataset.id]; if (!env || !p) return; saveEnv(env, [...(env.equipment || []).filter((k) => !GYM_ZONES.some(([, l]) => l.includes(k))), ...p[1]]); render(); ACT.gymMachines(); toast(`Modèle « ${p[0]} » appliqué`); };
+/** Une seule liste de matériel : celle du lieu (Profil › Mes lieux). D'ici, on ouvre ce lieu, déjà déplié sur son matériel. */
+ACT.gymMachines = () => { const env = curEnv(); if (!env) return; ACT.envEdit({ dataset: { id: env.id } }); setTimeout(() => { const d = document.querySelector('#sheet [data-detail=envmat]'); if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); } }, 80); };
 onChoice('gymMin', { builtins: () => [30, 45, 60, 75, 90], apply: (key, el, r) => ACT.gymSet({ dataset: { k: 'minutes', v: String(r.n) } }) });
 ACT.gymSet = (el) => {
   const g = st(), k = el.dataset.k, v = el.dataset.v;

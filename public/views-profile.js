@@ -33,6 +33,7 @@ import { GOALS, INTENT_OF } from './views-setup.js';
 import { profileSummary } from './views-coach.js';
 import { byId } from './library.js';
 import { donePerf, nextGoals, doneGoals } from './goaldone.js';
+import { GYM_ZONES, GYM_PRESETS } from './gym.js';
 import { allPlaces, placeStats, kindOfEnv, placesOf, KIND_LABEL } from './places.js';
 import { celebrate } from './fx.js';
 import { capMastery, transfers, relationMap, estimatedFormats, MASTERY } from './knowledge.js';
@@ -847,10 +848,11 @@ function envForm(e, back = '') {
       <label>Cotation utilisée<select name="gradeSys"><option value="">Fontainebleau / française</option>${systems.filter((x) => !x.builtin).map((x) => h`<option value="${x.id}" ${e?.gradeSys === x.id ? 'selected' : ''}>${x.name}</option>`)}</select></label>
       <label>Secteurs <span class="tiny muted">(un par ligne : tu les choisiras en notant tes blocs et tes voies)</span><textarea name="sectors" rows="4" placeholder="Ex. Bas Cuvier&#10;Apremont&#10;Secteur des dalles">${(e?.sectors || []).join('\n')}</textarea></label>
       <label>Coordonnées GPS <span class="tiny muted">(facultatif : pour la météo des conditions, ex. « 48.40, 2.63 »)</span><input name="gps" maxlength="40" inputmode="decimal" value="${Number.isFinite(e?.lat) && Number.isFinite(e?.lon) ? `${e.lat}, ${e.lon}` : ''}" placeholder="latitude, longitude"></label>`;
-  } else { const grouped = new Set(EQUIPMENT_GROUPS.flatMap(([, k]) => k)), rest = Object.keys(EQUIPMENT).filter((k) => !grouped.has(k) && !isMine(k)), own = Object.keys(EQUIPMENT).filter(isMine);
+  } else { const groupes = t === 'salle' ? GYM_ZONES : EQUIPMENT_GROUPS, grouped = new Set(groupes.flatMap(([, k]) => k)), rest = Object.keys(EQUIPMENT).filter((k) => !grouped.has(k) && !isMine(k)), own = Object.keys(EQUIPMENT).filter(isMine);
     body = h`<details class="how" data-detail="envmat"${eq.size ? '' : ' open'}><summary style="min-height:44px;display:flex;align-items:center;gap:.3em"><b>🧰 Matériel disponible</b> <span class="tiny muted">· ${eq.size ? `${eq.size} choisi${eq.size > 1 ? 's' : ''}` : 'rien de coché'}</span></summary><p class="tiny muted">« Machines de musculation (toutes) » suffit pour une salle classique ; sinon coche machine par machine.</p>
-      ${EQUIPMENT_GROUPS.map(([t, keys]) => h`<span class="kicker">${t}</span>${eqChips('eq', keys.filter((k) => EQUIPMENT[k]), eq)}`)}${rest.length ? h`<span class="kicker">Matériel en plus</span>${eqChips('eq', rest, eq)}` : ''}
-      <span class="kicker">✍️ Mon matériel <span class="tiny muted">(ce qui manque dans les listes)</span></span>${eqChips('eq', own, eq, true)}</details>`; }
+      ${t === 'salle' ? h`<span class="kicker">Partir d’un modèle</span><div class="chips">${Object.entries(GYM_PRESETS).map(([k, [l]]) => h`<button type="button" class="chip" data-act="envPreset" data-id="${k}">${l}</button>`)}</div>` : ''}
+      ${groupes.map(([t, keys]) => h`<span class="kicker">${t}</span>${eqChips('eq', keys.filter((k) => EQUIPMENT[k]), eq)}`)}${rest.length ? h`<span class="kicker">Matériel en plus</span>${eqChips('eq', rest, eq)}` : ''}
+      <span class="kicker">✍️ Matériel que j’ajoute <span class="tiny muted">(ce qui manque dans les listes)</span></span>${eqChips('eq', own, eq, true)}</details>`; }
   // 8.30 : horaires d'ouverture (lieux qui ferment : salles, piscines, pistes…) — la semaine automatique cale l'heure dessus.
   const H = new Map((e?.hours || []).map((x) => [x.d, x])), hours = ['escalade', 'salle', 'piscine', 'piste', 'autre'].includes(t) ? h`<details class="card flat" ${e?.hours?.length ? 'open' : ''}><summary><b>🕒 Horaires d’ouverture</b> <span class="tiny muted">(facultatif)</span></summary>
       <p class="tiny muted">Laisse vide un jour où c’est fermé. Sans aucun horaire, l’app ne suppose rien.</p>
@@ -863,6 +865,13 @@ function envForm(e, back = '') {
 ACT.envNew = (el) => { S.envType = 'maison'; openSheet(envForm(null, el?.dataset?.back || ''), { wide: true }); };
 ACT.envNewGym = () => { S.envType = 'escalade'; openSheet(envForm(null), { wide: true }); };
 ACT.envNewCrag = () => { S.envType = 'falaise'; openSheet(envForm(null), { wide: true }); };
+/** Modèle de salle dans la fiche du lieu : coche les machines du modèle, garde tout le reste tel quel. */
+ACT.envPreset = (el) => {
+  const p = GYM_PRESETS[el.dataset.id], f = $('#sheet form'); if (!p || !f) return;
+  const zone = new Set(GYM_ZONES.flatMap(([, k]) => k)), voulu = new Set(p[1]);
+  for (const i of f.querySelectorAll('input[name=eq]')) { if (!zone.has(i.value)) continue; i.checked = voulu.has(i.value); i.closest('label')?.classList.toggle('on', i.checked); }
+  toast(`Modèle « ${p[0]} » appliqué : tu peux encore cocher ou décocher`);
+};
 ACT.envEdit = (el) => { const e = item('env', el.dataset.id); if (e) openSheet(envForm(e), { wide: true }); };
 CHG.envType = (el) => { if (!el.form.id.value) { S.envType = el.value; openSheet(envForm(null, el.form.elements.back?.value || ''), { wide: true }); } };
 ACT.hoursCopy = (el) => { const f = el.closest('form'), a = f.elements.hf_0?.value, b = f.elements.ht_0?.value; if (!a || !b) return toast('Remplis d’abord lundi.'); for (let d = 1; d < 7; d++) { f.elements['hf_' + d].value = a; f.elements['ht_' + d].value = b; } };
