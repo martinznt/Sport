@@ -175,7 +175,7 @@ try {
     await page.evaluate(async () => { await (await import('/content.js')).loadGlobal(); (await import('/state.js')).render(); });
   });
   await step('une page d’administration prend aussi la forme choisie ; l’accueil : un bloc devient un bandeau à dérouler', async () => {
-    await page.evaluate(() => { location.hash = '#/settings/aPeople'; }); await page.waitForSelector('main h1, main .pagehelp'); assert.equal(await page.locator('main details').count(), 0, 'la page d’administration garde « rien à dérouler » tant qu’on ne change pas sa forme');
+    await page.evaluate(() => { location.hash = '#/settings/aPeople'; }); await page.waitForSelector('main h1, main .pagehelp'); assert.equal(await page.locator('main details').count(), await page.locator('main section.adm-sec > details.adm-fold').count(), 'au départ, seules les sections sont des bandeaux (28/12)'); assert.equal(await page.locator('[data-forme]').count(), 0, 'forme de départ');
     await page.locator('main .pagehelp').first().click(); await page.waitForSelector('#radial [data-id=organisation]'); await page.click('#radial [data-id=organisation]'); await page.click('#sheet [data-act=formePick][data-id=deroule]');
     await page.waitForSelector('[data-forme=deroule] .acc-head'); assert.ok(await page.locator('.acc-head').count() >= 2); await page.evaluate(async () => { const { layQuick } = await import('/layout.js'); await layQuick('formes', 'aPeople', 'liste'); });
     const id = await pickBlock(false); assert.equal(await page.locator('#radial [data-id=forme]').count(), 1, 'la forme est possible sur l’accueil simple'); await page.click('#radial [data-id=forme]');
