@@ -25,8 +25,13 @@ try {
   const lum = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
   const probe = () => page.evaluate(() => { const d = document.createElement('div'), rgb = (v) => { d.style.color = `var(${v})`; return getComputedStyle(d).color.match(/\d+/g).slice(0, 3).map(Number); }; document.body.append(d); const o = { accent: rgb('--accent'), on: rgb('--on-accent'), bg: rgb('--bg'), card: rgb('--card') }; d.remove(); return o; });
+  const palette = async () => { if (!await page.locator('.macouleur[open]').count()) await page.click('.macouleur > summary'); await page.locator('.palette .swb').first().waitFor(); };
+  await step('28/12 : « Ma couleur » est un seul bouton fermé, qui dit la couleur en cours', async () => {
+    await go('#/settings/dColors'); await page.waitForSelector('.macouleur > summary');
+    assert.equal(await page.locator('.palette .swb').first().isVisible(), false); assert.match(await page.locator('.macouleur > summary').innerText(), /Ma couleur\s+Or/);
+  });
   await step('12 couleurs avec leur nom, assez grandes, sans déborder', async () => {
-    await go('#/settings/dColors'); await page.waitForSelector('.palette .swb'); const names = await page.locator('.palette .swb small').allInnerTexts();
+    await palette(); const names = await page.locator('.palette .swb small').allInnerTexts();
     assert.equal(names.length, 12); assert.equal(new Set(names).size, 12); assert.ok(names.every((n) => n.length > 1));
     for (const b of await page.locator('.palette .swb').all()) { const x = await b.boundingBox(); assert.ok(x.height >= 44 && x.width >= 44 && x.x >= 0 && x.x + x.width <= 360); }
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 360));
@@ -42,7 +47,19 @@ try {
     if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/c1.png` });
   });
   await step('la couleur choisie est gardée après rechargement', async () => {
-    await page.locator('.palette .swb', { hasText: 'Turquoise' }).click(); await page.reload(); await page.waitForSelector('.palette .swb.on'); assert.match(await page.locator('.palette .swb.on').innerText(), /Turquoise/);
+    await page.locator('.palette .swb', { hasText: 'Turquoise' }).click(); await page.reload(); await page.waitForSelector('.macouleur > summary'); assert.match(await page.locator('.macouleur > summary').innerText(), /Turquoise/); await palette(); assert.match(await page.locator('.palette .swb.on').innerText(), /Turquoise/);
+  });
+  await step('palette libre : une couleur trop foncée ou trop pâle reste lisible, en clair et en sombre', async () => {
+    for (const m of ['light', 'dark']) { await mode(m); for (const c of ['#101040', '#ffffcc', '#808080']) {
+      await palette(); await page.locator('[data-change=appearColorFree]').evaluate((el, v) => { el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); }, c);
+      await page.waitForFunction((v) => window.__sea.load().accent === v, c); const x = await probe();
+      for (const [n, y] of [['texte du bouton', x.on], ['fond', x.bg], ['carte', x.card]]) assert.ok(ratio(x.accent, y) >= 4.5, `${c} en ${m}, ${n} : ${ratio(x.accent, y).toFixed(2)}`);
+      assert.match(await page.locator('.macouleur > summary').innerText(), /À moi/);
+    } }
+  });
+  await step('taille du texte (28/12) : « Normal » vaut l’ancien « Petit », « Grand » et « Très grand » ne changent pas', async () => {
+    const px = async (s) => { await page.evaluate((v) => window.__sea.save({ ...window.__sea.load(), size: v }), s); return page.evaluate(() => getComputedStyle(document.documentElement).fontSize); };
+    assert.deepEqual([await px('s'), await px('l'), await px('xl'), await px('m')], ['13px', '18px', '20px', '14.5px']);
   });
   await step('« Revenir à l’affichage d’origine » demande avant, puis garde l’accessibilité', async () => {
     await page.evaluate(() => window.__sea.save({ ...window.__sea.load(), size: 'xl', big: 'on', vibe: 'neon' })); await go('#/settings/dTheme');

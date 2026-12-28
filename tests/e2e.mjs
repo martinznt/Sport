@@ -1268,7 +1268,7 @@ await step('tout suit le compte sur un autre appareil : données, réglages et a
   await a2.tab('settings'); await a2.sub('setSub', 'display');
   // 8.53.0 : Affichage en rubriques ; thème et taille du texte dans la première, les couleurs dans « Couleurs et ambiance ».
   await a2.sub('setSub', 'dTheme'); await a2.click('[data-act=appear][data-k=mode][data-v=light]'); await a2.click('[data-act=a11ySize][data-v=l]');
-  await a2.sub('setSub', 'display'); await a2.sub('setSub', 'dColors'); await a2.click('[data-act=appearColor][data-id=granit]');
+  await a2.sub('setSub', 'display'); await a2.sub('setSub', 'dColors'); await a2.click('.macouleur > summary'); await a2.click('[data-act=appearColor][data-id=granit]');
   await a2.sub('setSub', 'main'); await a2.sub('setSub', 'session');
   await A2.fill('input[name=defaultRest]', '75'); await A2.dispatchEvent('input[name=defaultRest]', 'change');
   await poll(async () => (await a2.api('GET', '/api/items?since=0')).data.items.some((i) => i.c === 'config' && i.id === 'appearance' && i.d.palette === 'granit'), 15000, 'apparence enregistrée dans le compte');
@@ -1437,7 +1437,7 @@ await step('ancienne adresse → nouvelle : compte, réglages et séances retrou
   await P.fill('input[name=username]', 'Voyageur'); await P.fill('input[name=password]', 'motdepasse9'); await m.click('button[type=submit]');
   await P.waitForSelector('nav.tabs'); if (await m.count('[data-act=setupLater]')) await m.click('[data-act=setupLater]');
   if (await P.$('#tour')) await m.click('#tour .tour-x');
-  await m.tab('settings'); await m.sub('setSub', 'display'); await m.sub('setSub', 'dColors'); await m.click('[data-act=appearColor][data-id=foret]'); await P.waitForTimeout(300);
+  await m.tab('settings'); await m.sub('setSub', 'display'); await m.sub('setSub', 'dColors'); await m.click('.macouleur > summary'); await m.click('[data-act=appearColor][data-id=foret]'); await P.waitForTimeout(300);
   await m.tab('library'); await m.sub('libSub', 'seances'); await m.click('[data-act=newChoose]'); await m.click('#sheet [data-act=newSeance]'); await P.waitForSelector('input[data-change=sName]');
   await P.fill('input[data-change=sName]', 'Séance déménagée'); await P.press('input[data-change=sName]', 'Tab'); await P.waitForTimeout(600);
   delete env.MOVE_TO; // déménagement actif (adresse par défaut)

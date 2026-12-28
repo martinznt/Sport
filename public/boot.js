@@ -16,6 +16,15 @@
     }
     return out;
   }
+  /** Thème sombre : une couleur libre trop foncée est éclaircie juste assez (4,6 pour 1 sur la carte sombre la plus claire). */
+  function readableDark(hex) {
+    var bg = lum('#271e17'), out = hex.toLowerCase(), k = 0;
+    while ((lum(out) + 0.05) / (bg + 0.05) < 4.6 && k < 1) {
+      k += 0.02;
+      out = '#' + [1, 3, 5].map(function (i) { var c = parseInt(hex.slice(i, i + 2), 16), v = Math.round(c + (255 - c) * k).toString(16); return v.length < 2 ? '0' + v : v; }).join('');
+    }
+    return out;
+  }
   function apply(a) {
     // « Site admin » : affichage forcé (réglages par défaut), sans rien changer à ce qui est enregistré.
     a = (window.__sea && window.__sea.force) || a || load();
@@ -36,7 +45,7 @@
     // Couleur choisie à la main (par-dessus l'ambiance) : prioritaire sur la couleur de l'ambiance.
     // En thème clair, une couleur choisie à la main est foncée juste assez pour rester lisible (4,5 pour 1 au moins,
     // WCAG 1.4.3) sur le fond clair le plus foncé du site (kraft #e8dfc9) et sous un texte blanc (constat C-02, 16/12/2026).
-    if (/^#[0-9a-f]{6}$/i.test(a.accent || '')) root.style.setProperty('--accent', dark ? a.accent : readable(a.accent)); else root.style.removeProperty('--accent');
+    if (/^#[0-9a-f]{6}$/i.test(a.accent || '')) root.style.setProperty('--accent', dark ? readableDark(a.accent) : readable(a.accent)); else root.style.removeProperty('--accent');
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', dark ? ({ marron: '#140f0b', ardoise: '#0e1418' }[root.dataset.tint] || '#000000') : root.dataset.ticket ? '#efe8d8' : root.dataset.carnet === 'on' ? '#f7f4ee' : '#f5f5f7');
   }

@@ -41,7 +41,7 @@ try {
     assert.equal(await p.locator('[data-k=density]').count(),0,'rangement n° 2 : l’espacement est dans Accessibilité, pas ici');
     await p.click('[data-act=a11ySize][data-v=l]');assert.equal(await p.locator('html').getAttribute('data-size'),'l');
     await p.click('[data-act=a11ySize][data-v=m]');
-    await p.click('[data-act=dispBand][data-id=dColors]');await p.waitForSelector('[data-display-band-body=dColors]');assert.equal(await p.locator('[data-act=appearColor]').first().isVisible(),true,'11/12 : couleurs visibles directement, sans rien déplier (rubrique Couleurs et ambiance)');
+    await p.click('[data-act=dispBand][data-id=dColors]');await p.waitForSelector('[data-display-band-body=dColors]');await p.click('.macouleur > summary');assert.equal(await p.locator('[data-act=appearColor]').first().isVisible(),true,'28/12 : les couleurs sont dans le bouton « Ma couleur »');
     await p.click('nav [data-id=settings]');await p.fill('[data-input=setFind]','espacement');await p.click('#setfindres [data-act=findGo]');
     await p.waitForSelector('[data-k=density].found');assert.match(await p.locator('main h1').textContent(),/Accessibilité/,'la recherche ouvre la bonne rubrique');
     await p.click('nav [data-id=settings]');await p.fill('[data-input=setFind]','gros boutons');await p.click('#setfindres [data-act=findGo]');

@@ -211,12 +211,16 @@ function vDA11y() {
     <div class="card"><h3>Espacement et animations</h3>
       <label>Espacement</label>${segA('density', [['compact', 'Serré'], ['normal', 'Normal'], ['airy', 'Aéré']])}<label>Animations</label>${segA('motion', [['on', 'Oui'], ['off', 'Non']])}</div>`;
 }
-/** Couleurs et ambiance. */
+/** Nom de la couleur en cours : celle de la liste, « À moi » si elle vient de la palette, ou celle de l'ambiance. */
+const colorName = (a, classic) => { const c = COLOR_GROUPS.flatMap(([, , l]) => l).find(([id, hex]) => (a.accent ? a.accent === hex : classic && a.palette === id)); return c ? c[2] : a.accent ? 'À moi' : 'Couleur de l’ambiance'; };
+/** Couleurs et ambiance. Martin, 28/12 : « Ma couleur » est un seul bouton, avec les couleurs prêtes et une palette libre dedans. */
 function vDColors() {
   const { a, tog } = prefs(), classic = ['classique', 'kraft', 'sobre'].includes(a.vibe || 'classique');
   return h`${ownLookNote()}<div class="card"><h3>Ambiance</h3>${VIBE_GROUPS.map(([g, title, ids]) => h`<p class="small muted">${title}</p><div class="vibes" data-choice-group="${g}">${VIBES.filter(([id]) => ids.includes(id)).map(([id, n, d]) => h`<button type="button" class="vibe ${(a.vibe || 'classique') === id ? 'on' : ''}" data-act="appear" data-k="vibe" data-v="${id}" data-vibe-preview="${id}"><span class="vprev"><i></i><i></i><i></i></span><b>${n}</b><small>${d}</small></button>`)}</div>`)}</div>
-    <div class="card"><h3>Couleur</h3>${COLOR_GROUPS.map(([g, title, list]) => h`<p class="small muted">${title}</p><div class="palette" data-choice-group="${g}">${list.map(([id, c, n]) => { const on = a.accent ? a.accent === c : classic && a.palette === id; return h`<button type="button" class="swb ${on ? 'on' : ''}" aria-pressed="${on ? 'true' : 'false'}" data-act="appearColor" data-id="${id}" data-v="${c}"><span class="sw" style="background:${c}" aria-hidden="true"></span><small>${n}</small></button>`; })}</div>`)}
-      ${classic ? '' : h`<div class="row" data-choice-group="accent-none"><button type="button" class="sw none ${a.accent ? '' : 'on'}" title="Couleur de l’ambiance" aria-label="Couleur de l’ambiance" data-act="appearColor" data-v="">∅</button><span class="small muted">Garder la couleur de l’ambiance</span></div>`}</div>
+    <div class="card"><details class="macouleur" data-detail="ma-couleur"><summary><span class="sw" style="background:${a.accent || 'var(--accent)'}" aria-hidden="true"></span><span class="grow"><b>Ma couleur</b><small>${colorName(a, classic)}</small></span><span class="chev" aria-hidden="true">›</span></summary>
+      ${COLOR_GROUPS.map(([g, title, list]) => h`<p class="small muted">${title}</p><div class="palette" data-choice-group="${g}">${list.map(([id, c, n]) => { const on = a.accent ? a.accent === c : classic && a.palette === id; return h`<button type="button" class="swb ${on ? 'on' : ''}" aria-pressed="${on ? 'true' : 'false'}" data-act="appearColor" data-id="${id}" data-v="${c}"><span class="sw" style="background:${c}" aria-hidden="true"></span><small>${n}</small></button>`; })}</div>`)}
+      ${classic ? '' : h`<div class="row" data-choice-group="accent-none"><button type="button" class="sw none ${a.accent ? '' : 'on'}" title="Couleur de l’ambiance" aria-label="Couleur de l’ambiance" data-act="appearColor" data-v="">∅</button><span class="small muted">Garder la couleur de l’ambiance</span></div>`}
+      <label class="macouleur-libre" data-choice-group="couleur-libre">Une autre couleur <input type="color" data-change="appearColorFree" value="${/^#[0-9a-f]{6}$/i.test(a.accent || '') ? a.accent : '#d4a056'}"></label><p class="tiny muted">Une couleur trop pâle ou trop sombre est ajustée un peu, pour que le texte reste lisible.</p></details></div>
     <div class="card" data-choice-group="season">${tog(['season', '🍂 Décor de saison sur l’accueil (neige, fleurs, feuilles…)'])}</div>
     <div class="card"><h3>Petits dessins</h3><div class="chips" data-choice-group="dessins">${[['trait', 'Au trait'], ['emojis', 'Emojis en couleur']].map(([v, l]) => chip((S.settings.dessins || 'trait') === v, l, `data-act="dessins" data-v="${v}"`))}</div><p class="tiny muted">Les petites images à côté des mots : dessinées au trait, ou en emojis de ton téléphone.</p></div>`;
 }
@@ -314,6 +318,7 @@ ACT.appearColor = (el) => {
   const patch = classic ? (el.dataset.id ? { palette: el.dataset.id, accent: '' } : { palette: 'gres', accent: el.dataset.v || '' }) : { accent: el.dataset.v || '' };
   saveAppear({ ...a, ...patch });
 };
+CHG.appearColorFree = (el) => { if (/^#[0-9a-f]{6}$/i.test(el.value)) ACT.appearColor({ dataset: { v: el.value.toLowerCase() } }); };
 /** « Revenir à l'affichage d'origine » (repris de Recettes) : thème, couleurs, taille, espacement et animations. L'accessibilité n'est pas touchée. */
 ACT.appearReset = async () => {
   if (!(await ask('Revenir à l’affichage d’origine ?', { ok: 'Oui, revenir', detail: 'Thème, ambiance, couleur, taille du texte, espacement et animations. Tes réglages d’accessibilité et tes données ne changent pas.' }))) return;
