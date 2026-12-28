@@ -1097,3 +1097,6 @@ html[data-ecriture] .ecrit{font-family:"Mon écriture",system-ui,sans-serif;font
 .salut .date{color:var(--muted);font-size:.85rem;display:block}.salut .date::first-letter{text-transform:uppercase}.salut h1{margin:0;font-size:1.6rem}
 .jour .jour-t{margin:0;font-size:1.6rem;overflow-wrap:anywhere}.jour-d{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0}.jour-min b{font-size:2rem;font-variant-numeric:tabular-nums}.jour-r{margin:0;font-style:italic}
 .chiffres{display:flex;border-block:2px solid var(--line);margin-bottom:var(--gap)}.chiffres>div{flex:1 1 0;min-width:0;text-align:center;padding:8px 4px}.chiffres>div+div{border-left:1px solid var(--line)}.chiffres b{display:block;font-size:1.7rem;line-height:1.1;font-variant-numeric:tabular-nums}.chiffres small{color:var(--muted)}
+
+/* 28/12 : sections d'administration en bandeaux à dérouler, avec un court résumé */
+.adm-fold>summary{list-style:none;cursor:pointer;min-height:44px;flex-wrap:wrap;align-content:center;padding:4px 2px}.adm-fold>summary::-webkit-details-marker{display:none}.adm-fold>summary::after{content:'›';margin-left:auto;color:var(--muted);transition:transform .15s}.adm-fold[open]>summary::after{transform:rotate(90deg)}.adm-fold>summary .adm-res{flex-basis:100%}.adm-fold>summary .adm-sec-t{margin:8px 0 0}

@@ -30,7 +30,7 @@ try {
   await p.click('nav [data-id=settings]');
   await p.click('[data-act=setSub][data-id=admin]');
   await p.getByRole('region', { name: 'Rubriques de l’administration', exact: true }).waitFor();
-  await step('12/12 : 6 réglages, chacun UNE page avec sommaire ; chaque outil dans un seul réglage, rien à dérouler', async () => {
+  await step('12/12 : 6 réglages, chacun UNE page avec sommaire ; chaque outil dans un seul réglage, bandeaux à dérouler', async () => {
     const hubs = await p.locator('main section[aria-label="Rubriques de l’administration"] .porte').evaluateAll((rows) => rows.map((x) => `${x.dataset.act}/${x.dataset.id || ''}`));
     assert.deepEqual(hubs, /* 27/12 (maquette de Martin) : cinq portes ; les signalements sont dans l'état, en haut */ ['setSub/content', 'setSub/aPeople', 'setSub/aAI', 'setSub/aEdit', 'setSub/aTech']);
     assert.deepEqual(await p.locator('main [data-choice-group=etat] .setrow').evaluateAll((r) => r.map((x) => x.dataset.id)), ['release', 'aInbox', 'members'], 'l’état d’un coup d’œil');
@@ -40,9 +40,11 @@ try {
     for (const hub of ['aPeople', 'aInbox', 'aEdit', 'aAI', 'aTech']) {
       await p.click(`main [data-act=setSub][data-id=${hub}]`); await p.waitForFunction((t) => document.querySelector('main h1')?.textContent.includes(t), TITLES[hub]);
       await p.waitForSelector('main nav.adm-toc');
-      assert.equal(await p.locator('main details').count(), 0, `${hub} : rien à dérouler`);
+      // 28/12 (Martin) : chaque section est un bandeau à dérouler avec un court résumé ; ce qui attend une action s'ouvre seul.
+      assert.equal(await p.locator('main details').count(), await p.locator('main section.adm-sec > details.adm-fold').count(), `${hub} : seules les sections sont des bandeaux`);
+      assert.ok(await p.locator('main details.adm-fold > summary .adm-res').evaluateAll((l) => l.length > 0 && l.every((x) => x.textContent.trim().length > 3)), `${hub} : un résumé sur chaque bandeau`);
       // Outils de tête (ils s'ouvrent ailleurs) + sections de la page (sommaire).
-      all.push(...await p.locator('#adm-tools > .setmenu > .setrow').evaluateAll((rows) => rows.map((x) => `${x.dataset.act}/${x.dataset.id || ''}`)));
+      all.push(...await p.locator('#adm-tools .setmenu > .setrow').evaluateAll((rows) => rows.map((x) => `${x.dataset.act}/${x.dataset.id || ''}`)));
       all.push(...await p.locator('main nav.adm-toc .chip').evaluateAll((rows) => rows.filter((x) => x.dataset.id !== 'tools').map((x) => `${x.dataset.act === 'admJump' ? 'section' : x.dataset.act}/${x.dataset.id}`)));
       await p.click('main .subhead [data-act=setSub][data-id=admin]'); await p.waitForSelector('main section[aria-label="Rubriques de l’administration"]'); await p.waitForTimeout(100);
     }
@@ -66,7 +68,7 @@ try {
   await step('brouillons : création évidente sur la page « Modifier le site », sans rien à déplier, et retour clair', async () => {
     await open('studio'); await p.waitForSelector('[data-act=studioNew]');
     assert.ok(await p.locator('[data-act=studioNew]').isVisible());
-    assert.equal(await p.locator('main details').count(), 0);
+    assert.equal(await p.locator('#adm-studio details.adm-fold[open]').count(), 1, 'la section des brouillons s’ouvre d’elle-même');
     assert.match(await p.locator('main h1').textContent(), /Modifier le site/);
     await p.click('[data-act=studioNew]'); await p.waitForSelector('[data-submit=studioDraftGo]');
     await p.fill('#sheet input[name=title]', 'Aide lisible');

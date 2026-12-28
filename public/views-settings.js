@@ -17,7 +17,7 @@ import { vDevice, vTrash, vOffline } from './views-common.js';
 // views-settings.js — Paramètres : séance, apparence, compte, données (export / import JSON, import CSV),
 // synchronisation et diagnostic, administration (EDIT_PASSWORD vérifié par le serveur), signalement de bug.
 import { PAGE_INTRO } from './pagetour.js';
-import { h, raw, icon, $, toast, openSheet, closeSheet, ask, seg, chip, tag, empty, fmtDateTime, fmtDay, relDate, buzzOk, skeleton, subHead, menuList, whenReleased } from './ui.js';
+import { h, raw, icon, $, toast, openSheet, closeSheet, ask, seg, chip, tag, empty, fmtDateTime, fmtDay, relDate, buzzOk, skeleton, subHead, menuList, whenReleased, openAround } from './ui.js';
 import { shotField, shotsOf, shotsPayload, clearShots, shotsView } from './shots.js';
 import { isLocal } from './appareil.js';
 import { device, adminSite, S, ACT, SUBMIT, CHG, INPUT, APP_VERSION, ctx, go, render, api, queue, saveSettings, syncAll, retryFailed, discardFailed, restoreConflict, pendingCount, persistNow, clearLocal, DEFAULT_SETTINGS, putItem, itemsOf, addHistory, saveEvent, ls, own, writePending, persist, bump, syncSoon, accountToken, accountMatches, lireUneFois } from './state.js';
@@ -581,17 +581,25 @@ function vAdminHub(hub) {
   if (formeOf(hub) !== 'liste') return h`<p class="small muted pagehelp">${HUB_INTRO[hub]}</p>${rubForm(hub, all.map(([id, title, body]) => ({ id, title, body })))}`;
   const rubs = all.map(([id, title, body]) => ({ id, title, body })), seen = new Set(rubSeen(hub, rubs).map((x) => x.id)); all.splice(0, all.length, ...all.filter(([id]) => seen.has(id)));
   const toc = all.length > 1 ? h`<nav class="adm-toc" aria-label="Sommaire de la page">${all.map(([id, title]) => h`<button type="button" class="chip" data-act="${TOC_ROUTE.has(id) ? 'setSub' : 'admJump'}" data-id="${id}">${title}</button>`)}</nav>` : '';
-  return h`<p class="small muted pagehelp">${HUB_INTRO[hub]}</p>${toc}${all.map(([id, title, body]) => h`<section class="adm-sec" id="adm-${id}" aria-label="${title.replace(/^\S+\s/, '')}"><div class="adm-sec-h"><h2 class="adm-sec-t">${title}</h2>${toc ? h`<button type="button" class="btn sm ghost" data-act="admTop">↑ Sommaire</button>` : ''}</div>${sameTitleOnce(title, body)}</section>`)}${rubAway(rubs)}`;
+  return h`<p class="small muted pagehelp">${HUB_INTRO[hub]}</p>${toc}${all.map(([id, title, body], i) => { const r = admResume(id), premier = id === 'tools' || all.findIndex(([x]) => x !== 'tools') === i; return h`<section class="adm-sec" id="adm-${id}" aria-label="${title.replace(/^\S+\s/, '')}"><details class="adm-fold" data-detail="adm-${id}" ${r.open || premier ? 'open' : ''}><summary class="adm-sec-h"><h2 class="adm-sec-t">${title}</h2><span class="tiny muted adm-res">${r.text}</span></summary>${toc ? h`<div class="row"><button type="button" class="btn sm ghost" data-act="admTop">↑ Sommaire</button></div>` : ''}${sameTitleOnce(title, body)}</details></section>`; })}${rubAway(rubs)}`;
+}
+/** Bandeau d'une section d'administration : un court résumé ; ouvert d'office seulement si quelque chose attend une action (28/12). */
+const ADM_RESUME = { tools: 'Ouvrent une autre page', users: 'Voir, inviter, bloquer', roles: 'Qui peut faire quoi', maintMode: 'Fermer le site pour une réparation', defaults: 'Réglages de départ des nouveaux comptes', bugs: 'Problèmes signalés', members: 'Idées et demandes des membres', release: 'Version en ligne et mises en ligne', siteicon: 'Image de l’appli', studio: 'Préparer une page avant de la publier', changes: 'Les modifications faites sur le site', push: 'Prévenir les membres d’une mise à jour', code: 'Idées de code proposées', assistant: 'Réponses et règles de l’assistant', lab: 'Tester l’assistant sans risque', health: 'Contrôle des données', audit: 'Qui a fait quoi, et quand', maint: 'Réparations conseillées' };
+function admResume(id) {
+  const bugs = (S.admin.bugs || []).filter((b) => b.status === 'open').length, props = (S.admin.propF || 'open') === 'open' ? (S.admin.props || []).length : 0;
+  if (id === 'bugs' && bugs) return { text: `${bugs} à traiter`, open: true };
+  if (id === 'members' && props) return { text: `${props} à lire`, open: true };
+  return { text: ADM_RESUME[id] || '', open: false };
 }
 /** Le titre de la rubrique est déjà écrit au-dessus : on ne le répète pas dans sa première carte. */
 const sameTitleOnce = (title, body) => raw(String(body?.s ?? body).replace(`<h3>${title}</h3>`, '<span class="grow"></span>'));
 /** Descend à la section demandée (une fois par adresse : un rechargement des données ne fait pas sauter la page). */
 function jumpTo(id) {
   const key = location.hash + '|' + id; if (jumped === key) return; jumped = key;
-  setTimeout(() => { const el = document.getElementById('adm-' + id); if (el) el.scrollIntoView({ block: 'start' }); }, 0);
+  setTimeout(() => { const el = document.getElementById('adm-' + id); if (el) { const d = el.querySelector('details.adm-fold'); if (d) openAround(d); el.scrollIntoView({ block: 'start' }); } }, 0);
 }
 ACT.admTop = () => { const t = document.querySelector('nav.adm-toc'); if (t) t.scrollIntoView({ block: 'center' }); };
-ACT.admJump = (el) => { const sec = document.getElementById('adm-' + el.dataset.id); if (sec) sec.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+ACT.admJump = (el) => { const sec = document.getElementById('adm-' + el.dataset.id); { const d = sec?.querySelector('details.adm-fold'); if (d) openAround(d); } if (sec) sec.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
 let jumped = ''; // hors de S.admin : rien de l'administration ne survit à un changement de compte
 addEventListener('hashchange', () => { jumped = ''; });
 /** Les rôles d'administration, expliqués (le choix se fait sur la carte de chaque administrateur). */
