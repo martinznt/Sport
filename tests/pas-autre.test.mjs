@@ -10,6 +10,6 @@ const interdits = [
   ["'🧰 Outils'", 'rubrique « Outils » des pages d’administration'], ["|| 'Autres'", 'groupe « Autres » des capacités'], ['<span class="kicker">Autre</span>', 'titre « Autre » du matériel'],
 ];
 for (const [mot, nom] of interdits) ok(`plus de ${nom}`, () => { const trouve = code.filter(([, s]) => s.includes(mot)).map(([f]) => f); assert.deepEqual(trouve, [], `${nom} encore dans ${trouve}`); });
-ok('une seule liste de matériel : « Mes machines » dit qu’elle est la même que Mes lieux', () => { const g = fs.readFileSync(new URL('../public/views-gym.js', import.meta.url), 'utf8'); assert.match(g, /même liste que « Matériel disponible » dans Profil › Mes lieux/); });
+ok('une seule liste de matériel : « Mes machines » n’a plus son propre éditeur, il ouvre la fiche du lieu', () => { const g = fs.readFileSync(new URL('../public/views-gym.js', import.meta.url), 'utf8'); assert.doesNotMatch(g, /ACT\.gymEq|ACT\.gymPreset/); assert.match(g, /ACT\.envEdit/); });
 ok('trois choses différentes ne s’appellent plus toutes « Mon matériel »', () => { const n = code.filter(([, s]) => /<h3[^>]*>🧵 Mon matériel|title: 'Mon matériel'|✍️ Mon matériel/.test(s)).map(([f]) => f); assert.deepEqual(n, []); });
 console.log(`\n${n} contrôles « pas de fourre-tout » OK`);
