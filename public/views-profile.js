@@ -850,7 +850,7 @@ function envForm(e, back = '') {
   } else { const grouped = new Set(EQUIPMENT_GROUPS.flatMap(([, k]) => k)), rest = Object.keys(EQUIPMENT).filter((k) => !grouped.has(k) && !isMine(k)), own = Object.keys(EQUIPMENT).filter(isMine);
     body = h`<details class="how" data-detail="envmat"${eq.size ? '' : ' open'}><summary style="min-height:44px;display:flex;align-items:center;gap:.3em"><b>🧰 Matériel disponible</b> <span class="tiny muted">· ${eq.size ? `${eq.size} choisi${eq.size > 1 ? 's' : ''}` : 'rien de coché'}</span></summary><p class="tiny muted">« Machines de musculation (toutes) » suffit pour une salle classique ; sinon coche machine par machine.</p>
       ${EQUIPMENT_GROUPS.map(([t, keys]) => h`<span class="kicker">${t}</span>${eqChips('eq', keys.filter((k) => EQUIPMENT[k]), eq)}`)}${rest.length ? h`<span class="kicker">Matériel en plus</span>${eqChips('eq', rest, eq)}` : ''}
-      <span class="kicker">✍️ Mon matériel <span class="tiny muted">(ce qui manque dans les listes)</span></span>${eqChips('eq', own, eq, true)}</details>`; }
+      <span class="kicker">✍️ Matériel que j’ajoute <span class="tiny muted">(ce qui manque dans les listes)</span></span>${eqChips('eq', own, eq, true)}</details>`; }
   // 8.30 : horaires d'ouverture (lieux qui ferment : salles, piscines, pistes…) — la semaine automatique cale l'heure dessus.
   const H = new Map((e?.hours || []).map((x) => [x.d, x])), hours = ['escalade', 'salle', 'piscine', 'piste', 'autre'].includes(t) ? h`<details class="card flat" ${e?.hours?.length ? 'open' : ''}><summary><b>🕒 Horaires d’ouverture</b> <span class="tiny muted">(facultatif)</span></summary>
       <p class="tiny muted">Laisse vide un jour où c’est fermé. Sans aucun horaire, l’app ne suppose rien.</p>

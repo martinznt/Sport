@@ -70,7 +70,7 @@ ACT.gymMachines = () => {
   const env = curEnv(); if (!env) return;
   const eq = new Set(env.equipment || []);
   openSheet(h`<div class="stack"><h2 style="margin:0">⚙️ Les machines de ${env.name}</h2>
-    <p class="small">Coche ce qu’il y a dans ta salle. Les séances n’utiliseront que ça. Une machine en panne aujourd’hui : décoche-la dans Profil › Mes lieux › « Indisponible aujourd’hui ».</p>
+    <p class="small">Coche ce qu’il y a dans ta salle. Les séances n’utiliseront que ça. C’est la même liste que « Matériel disponible » dans Profil › Mes lieux : la changer ici la change là-bas. Une machine en panne aujourd’hui : décoche-la dans Profil › Mes lieux › « Indisponible aujourd’hui ».</p>
     <span class="kicker">Partir d’un modèle</span><div class="chips">${Object.entries(GYM_PRESETS).map(([k, [l]]) => h`<button type="button" class="chip" data-act="gymPreset" data-id="${k}">${l}</button>`)}</div>
     ${GYM_ZONES.map(([z, keys]) => h`<span class="kicker">${z} <span class="tiny muted">${keys.filter((k) => eq.has(k)).length} / ${keys.length}</span></span><div class="chips">${keys.map((k) => chip(eq.has(k), EQUIPMENT[k] || k, `data-act="gymEq" data-id="${k}"`))}</div>`)}
     <button class="btn pri" data-act="closeSheet">Terminé</button></div>`, { wide: true });

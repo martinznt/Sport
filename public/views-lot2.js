@@ -171,7 +171,7 @@ ACT.lotCrowd = async () => { sheetCrowd(); if (sportCfg().crowdShare) { await lo
 ACT.lotCrowdSet = (el) => { const d = today(), now = d.getTime(); putItem('crowd', 'cr-' + now.toString(36), { place: el.dataset.p, dow: d.getDay(), slot: slotOf(d.getHours()), level: el.dataset.v, date: now }); toast('Noté.'); sheetCrowd(); };
 
 /* ───── S20 : le matériel qui vieillit (page « Mes lieux et matériel ») ───── */
-export function gearCard() { return h`<section class="card stack" id="gear"><h3 style="margin:0">🧵 Mon matériel</h3><button class="btn" data-act="lotGear">Voir mon matériel</button></section>`; }
+export function gearCard() { return h`<section class="card stack" id="gear"><h3 style="margin:0">🧵 Mon équipement d’escalade</h3><button class="btn" data-act="lotGear">Voir mon équipement</button></section>`; }
 const gearList = () => itemsOf('gear').map((x) => ({ ...(x.data || x), id: x.id })).filter((g) => !g.retired);
 let gearOut = new Set(); // cochés pour la sortie du jour : jamais d'avance, oubliés à la fermeture de la page
 const noticeOf = (g) => (g.notice ? item('photo', g.id)?.data || '' : '');
@@ -185,7 +185,7 @@ function gearRow(g) {
 const gearBefore = (list) => h`<div class="stack" data-choice-group="avant-sortie">${list.map((g) => h`<label class="chk"><input type="checkbox" data-change="lotGearPick" value="${g.id}" ${gearOut.has(g.id) ? 'checked' : ''}> ${g.name}${gearAge(g).toCheck ? ' (à contrôler)' : ''}</label>`)}<button class="btn pri" data-act="lotGearGo">C’est vérifié : +1 sortie</button></div>`;
 function sheetGear({ sortie = false } = {}) {
   const list = gearList();
-  sheet('🧵 Mon matériel', h`${list.length ? h`<details ${sortie ? 'open' : ''}><summary class="small">Avant la sortie</summary><p class="small">Coche ce que tu prends, une fois regardé.</p>${gearBefore(list)}</details><div class="stack">${list.map(gearRow)}</div>` : h`<p class="small">Rien pour l’instant. Ajoute ta corde, ton baudrier ou tes chaussons.</p>`}
+  sheet('🧵 Mon équipement d’escalade', h`${list.length ? h`<details ${sortie ? 'open' : ''}><summary class="small">Avant la sortie</summary><p class="small">Coche ce que tu prends, une fois regardé.</p>${gearBefore(list)}</details><div class="stack">${list.map(gearRow)}</div>` : h`<p class="small">Rien pour l’instant. Ajoute ta corde, ton baudrier ou tes chaussons.</p>`}
     <p class="tiny muted">L’app rappelle de contrôler, mais ne fixe jamais de date limite : c’est la notice du fabricant qui fait foi. Pratique de terrain, non prouvé.</p>
     <details ${list.length ? '' : 'open'}><summary class="small">Ajouter un objet</summary><form class="stack" data-submit="lotGearAdd"><select name="k" aria-label="Type d’objet">${GEAR_KINDS.map(([k, n]) => h`<option value="${k}">${n}</option>`)}</select><input name="n" maxlength="60" placeholder="Nom (ex. corde 60 m)" aria-label="Nom"><label>Date d’achat (facultatif)<input type="date" name="d"></label><button class="btn pri">Ajouter</button></form></details>`);
 }

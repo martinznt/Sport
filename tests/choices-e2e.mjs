@@ -25,7 +25,7 @@ try {
 
   await step('Profil › Mes ajouts : chaque liste dit ce que l’app fait d’un ajout ; une zone écrite est cochée « en ce moment »', async () => {
     await page.evaluate(() => { location.hash = '#/profile/mine'; }); await page.waitForSelector('#main details.fold');
-    assert.match(await page.locator('#main').innerText(), /Zones à ménager[\s\S]*Mon matériel[\s\S]*Mes envies de séance/);
+    assert.match(await page.locator('#main').innerText(), /Zones à ménager[\s\S]*Matériel que j’ajoute[\s\S]*Mes envies de séance/);
     await page.locator('#main details.fold').first().locator('summary').click();
     await type('#main input[data-list=zone]', 'Hanche gauche');
     await page.waitForFunction(() => /Hanche gauche/.test(document.querySelector('#main')?.textContent || ''));
@@ -85,7 +85,7 @@ try {
   });
   await step('retirer un ajout : il disparaît aussi du lieu où il était coché', async () => {
     await page.evaluate(() => { location.hash = '#/profile/mine'; }); await page.waitForSelector('#main [data-act=choiceDel]');
-    const box = page.locator('#main details.fold').filter({ hasText: 'Mon matériel' });
+    const box = page.locator('#main details.fold').filter({ hasText: 'Matériel que j’ajoute' });
     if (!(await box.evaluate((d) => d.open))) await box.locator('summary').click();
     await box.locator('[data-act=choiceDel]').first().click(); await page.waitForSelector('#dialog.open'); await page.click('#dialog.open .btn.danger');
     await page.waitForFunction(async () => !(await import('/state.js')).item('env', 'env-maison').equipment.some((k) => k.startsWith('my-')));
