@@ -683,7 +683,7 @@ await step('8.29 : plusieurs sports, objectifs classés ; n°1 « Performer · V
   await A.evaluate(async()=>{(await import('/state.js')).putItem('env','e2e-autre-voie',{name:'Autre salle de voie E2E',type:'salle',equipment:['wall','leadwall']});});
   await cpFresh('auto'); await cpTo(1); await a.click('[data-act=cpSport][data-id=climbing_route]'); await a.click('[data-act=cpMin][data-id="150"]');
   await a.click('[data-act=cpSport2][data-id=climbing_boulder]');
-  await cpTo(2); assert.match(await a.text('.steps b'), /Étape 2\/6 · Tes objectifs/);
+  await cpTo(2); assert.match(await a.text('.steps b'), /^Étape 2 · Tes objectifs/);
   while (await a.count('.aimrow [data-act=cpAimDel]')) { await A.locator('.aimrow [data-act=cpAimDel]').first().click(); await A.waitForTimeout(60); } // objectifs tirés du profil : on repart de zéro
   await a.click('[data-act=cpAimAdd][data-k="fam:performance@climbing_route"]');
   await a.click('[data-act=cpAddFor][data-id=climbing_boulder]'); await a.click('[data-act=cpAimAdd][data-k="fam:technique@climbing_boulder"]');
@@ -813,9 +813,9 @@ await step('8.30 : « 🔁 Adapter » une séance (20 min, zone à ménager, phr
 });
 await step('8.28 : « L’essentiel » puis ⚡ Proposer ma séance ; envies → bilan physique guidé, valeur mesurée, objectif précis proposé', async () => {
   await cpFresh('auto'); await a.click('[data-act=cpSport][data-id=conditioning]'); await a.click('[data-act=cpMin][data-id="45"]');
-  assert.match(await a.text('.steps b'), /Étape 1\/6 · L’essentiel/); assert.match(await a.text('#main'), /le but du jour/i);
-  await a.click('[data-act=cpQuick]'); await A.waitForSelector('#cpresult'); assert.match(await a.text('.steps b'), /Étape 4\/6/);
-  await a.click('[data-act=cpQuickGo]'); await A.waitForSelector('#cpresult [data-act=cpSave]'); assert.match(await a.text('.steps b'), /Étape 6\/6/);
+  assert.match(await a.text('.steps b'), /^Étape 1 · L’essentiel/); assert.match(await a.text('#main'), /le but du jour/i);
+  await a.click('[data-act=cpQuick]'); await A.waitForSelector('#cpresult'); assert.match(await a.text('.steps b'), /^Étape 4 · /);
+  await a.click('[data-act=cpQuickGo]'); await A.waitForSelector('#cpresult [data-act=cpSave]'); assert.match(await a.text('.steps b'), /^Étape 6 · /);
   // Envies → tests utiles ; bilan guidé : un test, une valeur, enregistrée comme mesurée.
   await a.tab('profile'); await a.sub('profSub', 'goals'); await envies(A); await a.click('[data-act=goalsToggle][data-id=force]');
   await a.sub('profSub', 'bilan'); await A.waitForSelector('[data-act=bilanRun]');

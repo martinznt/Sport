@@ -271,8 +271,8 @@ export function vClimbPlan() {
   const st = c.step, [, title] = STEPS[st - 1], list = shownSteps(c), k = list.indexOf(st) + 1, nextN = list[k], prevN = list[k - 2];
   const body = [vBase, vWhy, vStructure, vContent, vImprove, vValidate][st - 1]();
   const NEXT = { 2: 'Mes objectifs ›', 3: 'Voir la structure ›', 4: 'Choisir les exercices ›', 5: 'Chercher des améliorations ›', 6: 'Structure finale ›' };
-  return h`<div class="steps"><div class="row between" data-choice-group="etapes"><b>Étape ${k}/${list.length} · ${title}</b>${st > 1 ? h`<button class="btn sm ghost" data-act="cpRestart">Recommencer</button>` : ''}</div>
-      <div class="meter"><i style="width:${Math.round((k / list.length) * 100)}%"></i></div><p class="tiny muted stephelp">ℹ️ ${STEP_HELP[st]}</p></div>
+  return h`<div class="steps"><div class="row between" data-choice-group="etapes"><b>Étape ${k} · ${title}</b>${st > 1 ? h`<button class="btn sm ghost" data-act="cpRestart">Recommencer</button>` : ''}</div>
+      <div class="meter"><i style="width:${Math.round((st / NSTEPS) * 100)}%"></i></div><p class="tiny muted stephelp">ℹ️ ${STEP_HELP[st]}</p></div>
     ${body}
     <div class="stepdock" data-choice-group="navigation">${prevN ? h`<button class="btn" data-act="cpStep" data-d="-1">‹ Retour</button>` : h`<span></span>`}${nextN ? h`<button class="btn${st === 1 ? '' : ' pri'}" data-act="cpStep" data-d="1" ${st === SI.why && isClimb(c.sport) && c.aim === 'grade' && climbTarget(c) == null ? 'disabled' : ''}>${NEXT[nextN] || 'Suivant ›'}</button>` : ''}</div>
     ${st > 1 ? chooseBar() : ''}`;
