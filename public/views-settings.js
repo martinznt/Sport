@@ -149,10 +149,11 @@ function vMain() {
     .map((m) => (m[0] === 'account' && S.user.guest ? ['account', '👀', 'Mode invité', 'Créer un compte, se connecter, profil sportif'] : m));
   // Le réglage se voit dans la ligne, sans ouvrir la page (27/12, maquette) ; les autres lignes disent ce qu'on y trouve.
   const now = { notifs: S.user.guest ? '' : notifState(), display: displayState(), news: `Version ${APP_VERSION}, aide, partager, signaler un bug` };
+  // Administration est à part, sous les cinq rubriques de tout le monde (maquette, 28/12).
   const rows = (list) => h`<div class="setmenu">${list.map(([k, ic, t, d, a]) => h`<button class="setrow" data-act="${a || 'setSub'}" data-id="${k}"><span class="sic" aria-hidden="true">${icon(k, ic)}</span><span class="grow"><b>${t}</b><small>${now[k] || d}</small></span><span class="chev">›</span></button>`)}</div>`;
   return h`<label class="findbox"><span aria-hidden="true">🔍</span><input type="search" data-input="setFind" placeholder="Ex. texte, rappel, mot de passe…" aria-label="Rechercher un paramètre" autocomplete="off"></label>
     <div id="setfindres" aria-live="polite"></div>
-    <div class="setmain">${guestCard}${adminSite() ? h`<div class="card acc-b stack" data-site-admin><p class="small">Tu modifies le site : le crayon est en haut de chaque page.</p><button class="btn" data-act="siteLeave">✕ Quitter le site admin</button></div>` : ''}${rows(entries)}${isInstalled() ? '' : installCard({ force: true })}
+    <div class="setmain">${guestCard}${adminSite() ? h`<div class="card acc-b stack" data-site-admin><p class="small">Tu modifies le site : le crayon est en haut de chaque page.</p><button class="btn" data-act="siteLeave">✕ Quitter le site admin</button></div>` : ''}${rows(entries.filter(([k]) => k !== 'admin'))}${entries.some(([k]) => k === 'admin') ? rows(entries.filter(([k]) => k === 'admin')) : ''}${isInstalled() ? '' : installCard({ force: true })}
     <p class="tiny muted">Séances entraînement · version ${APP_VERSION}. Les séances et analyses suivent des principes d’entraînement publiés (sources citées) ; elles ne remplacent pas un avis médical.</p></div>`;
 }
 /* Mon compte : le compte, puis le profil sportif (ce qui permet à l'app de s'adapter). */

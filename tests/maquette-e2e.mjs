@@ -64,6 +64,10 @@ try {
   await step('« Ce que l’app sait de moi » : trois vues, et tout ce que le compte a enregistré', async () => {
     await go('profile/analyse', '#about-me'); await p.click('[data-act=saitTab][data-id=habitudes]'); await p.waitForFunction(() => location.hash === '#/profile/memory'); await p.click('[data-act=saitTab][data-id=corrections]'); await p.waitForFunction(() => location.hash === '#/profile/mine');
   });
+  await step('Paramètres : cinq rubriques ensemble, Administration à part juste en dessous', async () => {
+    await go('settings/main', '.setmain > .setmenu .setrow');
+    assert.deepEqual(await p.locator('.setmain > .setmenu').evaluateAll((g) => g.map((x) => [...x.querySelectorAll('.setrow')].map((r) => r.dataset.id))), [['account', 'notifs', 'display', 'data', 'news'], ['admin']]);
+  });
   await step('Mes données : quatre lignes, la sauvegarde s’ouvre ; la recherche mène au bon bouton', async () => {
     await go('settings/data', '[data-choice-group=data]'); assert.equal(await p.locator('[data-choice-group=data] .setrow').count(), 4); await p.click('[data-act=setSub][data-id=backup]'); await p.waitForSelector('[data-act=export]');
     await go('home/dash'); await p.click('header [data-act=findOpen]'); await p.fill('#sheet input[data-input=findQ]', 'exporter'); await p.locator('#findres [data-act=findGo]').first().click(); await p.waitForSelector('[data-act=export]');
