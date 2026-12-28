@@ -1,6 +1,6 @@
 // views-mots.js — les mots du sport à toucher (24/12) : dans les fiches d'exercice, les séances prêtes et la séance en
 // cours, chaque mot technique est coloré et souligné ; le toucher ouvre son explication par-dessus, sans quitter la page.
-// Chacun peut les masquer (Paramètres › Affichage › Aide et unités) ; l'administrateur peut fermer la fonction.
+// Chacun peut les masquer (Paramètres › Affichage › Unités, mots et langue) ; l'administrateur peut fermer la fonction.
 import { h, toast } from './ui.js';
 import { S, ACT, CHG, saveSettings, render } from './state.js';
 import { isOff } from './access.js';
@@ -57,7 +57,7 @@ export function openMot(id) {
     <button type="button" class="btn pri" data-mot-close autofocus>Compris</button>
     <div class="grid2"><button type="button" class="btn sm" data-mot-all>📖 Tous les mots</button><button type="button" class="btn sm" data-mot-hide>Ne plus souligner</button></div></div>`, t.name);
   d.querySelector('[data-mot-all]').addEventListener('click', () => { d.close(); openMots(); });
-  d.querySelector('[data-mot-hide]').addEventListener('click', () => { d.close(); S.settings.mots = false; saveSettings(); unmarkMots(); toast('Mots masqués. Pour les revoir : Paramètres › Affichage › Aide et unités.', 6000); });
+  d.querySelector('[data-mot-hide]').addEventListener('click', () => { d.close(); S.settings.mots = false; saveSettings(); unmarkMots(); toast('Mots masqués. Pour les revoir : Paramètres › Affichage › Unités, mots et langue.', 6000); });
 }
 export function openMots() {
   const d = dialog(h`<div class="stack"><h2 style="margin:0">Les mots du sport</h2><input type="search" placeholder="Un mot : arquée, seuil, tempo…" aria-label="Chercher un mot" autocomplete="off"><div data-mot-list></div><button type="button" class="btn" data-mot-close>Fermer</button></div>`, 'Les mots du sport');
@@ -71,6 +71,6 @@ document.addEventListener('click', open, true); document.addEventListener('keydo
 // Fiches, pages et séance en cours se redessinent souvent : on repasse après chaque dessin, une seule fois par image.
 let queued = false;
 new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; markMots(); }); } }).observe(document.body, { childList: true, subtree: true });
-/** Réglage (Affichage › Aide et unités). */
+/** Réglage (Affichage › Unités, mots et langue). */
 export const motsSetting = () => (isOff('termes') ? '' : h`<div class="card stack" data-choice-group="mots"><h3>Mots du sport expliqués</h3><label class="chk"><input type="checkbox" data-change="mots" name="mots" ${S.settings.mots !== false ? 'checked' : ''}> Souligner les mots techniques (les toucher ouvre l’explication)</label><button type="button" class="btn sm" data-act="motsOpen">📖 Voir tous les mots du sport</button></div>`);
 CHG.mots = (el) => { S.settings.mots = el.checked; saveSettings(); if (!el.checked) unmarkMots(); render(); };

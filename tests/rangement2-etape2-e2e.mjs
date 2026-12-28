@@ -11,7 +11,7 @@ const env = makeEnv();
 await new Client(env).register('Rangeuse');
 const srv = await startServer(env), browser = await chromium.launch(process.env.PW_EXEC ? { executablePath: process.env.PW_EXEC } : {});
 let count = 0; const step = async (name, fn) => { await fn(); count++; console.log('  ✓', name); };
-const DISPLAY = [['dTheme', 'Clair ou sombre et taille du texte'], ['dA11y', 'Accessibilité'], ['dColors', 'Couleurs et ambiance'], ['dMien', 'À ma façon'], ['dHelp', 'Aide et unités'], ['session', 'Pendant la séance'], ['dLayout', 'Organiser mes écrans']];
+const DISPLAY = [['dTheme', 'Clair ou sombre et taille du texte'], ['dA11y', 'Accessibilité'], ['dColors', 'Couleurs et ambiance'], ['dHelp', 'Unités, mots et langue'], ['session', 'Pendant la séance'], ['dLayout', 'Organiser mes écrans']];
 // 27/12 (maquette choisie par Martin) : les rubriques s'ouvrent sur place, dans Mon corps ; « Mes préférences » garde son adresse.
 const BODY = [['bMeasures', 'Mesures et courbes'], ['photos', 'Photos et avant / après'], ['bForm', 'Ma forme'], ['bPain', 'Douleurs à ménager'], ['bChange', 'Ce que je veux changer'], ['bilan', 'Bilan et tests guidés']];
 
@@ -46,8 +46,8 @@ try {
     assert.ok(await page.locator('#main [data-display-band-body=dTheme] [data-act=a11ySize]').count() >= 1, 'le réglage s’ouvre sous le bandeau');
   });
   await step('Affichage : chaque rubrique ouvre sa page, avec « ‹ Affichage » pour revenir, au plus 7 choix par groupe', async () => {
-    const want = { dMien: ['[data-mien=dessins]', '[data-mien=moments]'], dTheme: ['[data-act=appear][data-k=mode]', '[data-act=a11ySize]'], dA11y: ['[data-act=a11ySet][data-k=easy]', '[data-act=a11ySet][data-k=cb]'], dColors: ['[data-act=appear][data-k=vibe]', '[data-act=appearColor]', 'input[name=season]'],
-      dHelp: ['select[name=helpLevel]', 'select[name=units]', 'select[name=pace]'], session: ['input[name=voice]', 'input[name=defaultRest]'], dLayout: ['[data-act=layEditAt]', '[data-act=layReset]'] };
+    const want = { dTheme: ['[data-act=appear][data-k=mode]', '[data-act=a11ySize]'], dA11y: ['[data-act=a11ySet][data-k=easy]', '[data-act=a11ySet][data-k=cb]'], dColors: ['[data-act=appear][data-k=vibe]', '[data-act=appearColor]', 'input[name=season]'],
+      dHelp: ['select[name=units]', 'select[name=pace]'], session: ['input[name=voice]', 'input[name=defaultRest]'], dLayout: ['[data-act=layEditAt]', '[data-act=layReset]'] };
     for (const [id, title] of DISPLAY) {
       await goTo('#/settings/display', `#main [data-act=dispBand][data-id=${id}]`); await page.click(`#main [data-act=dispBand][data-id=${id}]`);
       await page.waitForSelector(`#main [data-display-band-body=${id}]`);

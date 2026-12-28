@@ -16,7 +16,6 @@ export const PAGE_INTRO = {
   'profile/training': ['🏋️ Volume et progrès', 'Ce que tes séances ont changé : régularité, volume, records, badges. Tout est comparé à toi-même, jamais aux autres.'],
   'home/jour': ['🕒 Ma journée', 'Tes séances du jour, à l’heure. Relie le site Recettes une fois : ce que tu cuisines apparaît aussi, et l’app prévient si deux choses se chevauchent.'],
   'profile/annee': ['🖼️ Mon année', 'Une affiche avec 12 moments de ton année. Choisis ceux que tu veux, puis imprime ou enregistre en PDF.'],
-  'settings/dMien': ['✏️ À ma façon', 'Tes dessins, ton écriture, tes photos, les boutons près du pouce et ton accueil. Tout peut revenir comme avant.'],
   'profile/journal': ['📝 Le journal', 'Tout ce que tu as fait, séance par séance : blocs et voies notés, notes et ressenti. Les filtres en haut trient par type.'],
   'library/home': ['📚 La bibliothèque', 'Tes séances, et toutes les façons d’en créer : par l’app (sur mesure), guidée étape par étape, toute prête, ou à la main.'],
   'library/seances': ['📋 Mes séances', 'Les séances que tu as enregistrées : lance-les ▶, modifie-les, planifie-les ou partage-les.'],
