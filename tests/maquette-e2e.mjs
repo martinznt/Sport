@@ -30,6 +30,8 @@ try {
     await p.click('.jour [data-act=todayDo]'); await p.waitForTimeout(300); assert.equal(await p.locator('#player.open').count(), 0);
   });
   await step('Accueil : « Noter ce que j’ai fait » juste sous la séance du jour, puis la semaine ; un jour ouvre la planification', async () => {
+    // Une séance faite à l'instant : le lundi, la semaine de l'exemple est encore vide et « les jours faits » échouait (28/12).
+    await p.evaluate(async () => { const { S, bump, render } = await import('/state.js'); S.history = [{ ...S.history[0], id: 'essai-lundi', startedAt: Date.now() - 1000 }, ...S.history]; bump(); render(); });
     await go('home/dash', '.semaine'); const y = await p.evaluate(() => ['.jour', '.noter', '.semaine', '.create-card'].map((s) => document.querySelector(s).getBoundingClientRect().top)); assert.deepEqual(y, [...y].sort((a, b) => a - b));
     assert.equal(await p.locator('.semaine button').count(), 7); assert.equal(await p.locator('.semaine .auj').count(), 1); assert.ok(await p.locator('.semaine .fait').count() >= 1, 'les jours faits sont cochés');
     await p.click('.semaine .auj'); await p.waitForSelector('#sheet.open'); await p.evaluate(async () => (await import('/ui.js')).closeSheet());
