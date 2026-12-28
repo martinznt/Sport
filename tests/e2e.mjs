@@ -126,7 +126,7 @@ await step('mauvais identifiants : message clair', async () => {
 await step('inscription → accueil avec proposition de compléter le profil (aucune séance imposée)', async () => {
   await a.click('[data-act=authMode]'); await A.fill('input[name=username]', 'Alice'); await A.fill('input[name=password]', 'motdepasse1'); await a.click('button[type=submit]');
   await A.waitForSelector('nav.tabs'); await A.waitForSelector('[data-act=setupStart][data-id=quiz]');
-  assert.match(await a.text('h1'), /Alice/);
+  assert.match(await a.text('h1'), /Alice/i);
   assert.equal(await A.evaluate(async () => (await (await fetch('/api/sync')).json()).items.length), 0, 'aucune séance générique créée');
 });
 await step('fiche de profil (tout sur une page) : sports et lieu, puis visite guidée', async () => {
@@ -140,7 +140,7 @@ await step('fiche de profil (tout sur une page) : sports et lieu, puis visite gu
   for (let k = 0; k < 3; k++) await a.click('#tour [data-act=tourNext]');
   await A.waitForFunction(() => location.hash.startsWith('#/profile'), null, { timeout: 5000 }); // la visite va elle-même sur la page
   await A.waitForSelector('#tour .tour-arrow.up, #tour .tour-arrow.down');
-  const spot = await A.evaluate(() => { const r = document.querySelector('#tour .tour-spot').getBoundingClientRect(); return r.width > 0 && r.height > 0; });
+  const spot = await A.waitForFunction(() => { const r = document.querySelector('#tour .tour-spot')?.getBoundingClientRect(); return r && r.width > 0 && r.height > 0; }, null, { timeout: 5000 }).then(() => true, () => false); // l’élément s’agrandit en douceur : on attend sa taille
   assert.ok(spot, 'élément mis en lumière');
   await a.click('#tour .tour-x'); await A.waitForSelector('#tour', { state: 'detached' });
   await A.waitForFunction(() => location.hash.startsWith('#/home'), null, { timeout: 5000 });
@@ -165,7 +165,7 @@ await step('performances : mesure + « je ne sais pas »', async () => {
   assert.ok(await a.count('text=Gainage bateau') > 0);
 });
 await step('cotations (dans Mes sports) : système U1→U8 avec correspondance, style personnalisé ; maxima multiples multi-styles (dans Records et mesures)', async () => {
-  await a.sub('profSub', 'activities'); await A.waitForSelector('#cotations-styles'); await a.click('#cotations-styles summary'); await A.waitForSelector('[data-act=sysNew]');
+  await a.sub('profSub', 'activities'); await a.click('#main [data-sujet=choix] > summary'); await A.waitForSelector('#cotations-styles'); await a.click('#cotations-styles summary'); await A.waitForSelector('[data-act=sysNew]');
   await a.click('[data-act=sysNew]'); await a.click('[data-act=sysFromTpl][data-id=u8]');
   await A.waitForSelector('#sheet form[data-submit=lvlSave]');
   const u5 = A.locator('#sheet form[data-submit=lvlSave]').nth(4);
@@ -262,7 +262,7 @@ await step('séances prêtes : filtres, tri pour toi, sources consultables, lanc
   await a.tab('settings'); await a.sub('setSub', 'help'); await A.waitForSelector('text=Sources citées');
 });
 await step('programme : création en 4 questions, calendrier rempli, séance du jour avec la forme', async () => {
-  await a.tab('home'); await a.click('.topicons [data-act=topCal]'); await a.click('[data-act=progNew]'); await A.waitForSelector('.pwiz');
+  await a.tab('home'); await a.click('#main [data-act=topCal]'); await a.click('#main [data-act=progNew]'); await A.waitForSelector('.pwiz');
   await a.click('.pwiz [data-act=pwSet][data-k=goal][data-v=force]'); await a.click('.pwiz [data-act=pwSet][data-k=weeks][data-v="4"]');
   const today = (new Date().getDay() + 6) % 7;
   for (const d of [0, 1, 2, 3, 4, 5, 6]) { const on = await A.locator(`.pwiz [data-act=pwDay][data-v="${d}"].on`).count(); if (!on && d === today) await a.click(`.pwiz [data-act=pwDay][data-v="${d}"]`); }
@@ -452,19 +452,19 @@ await step('« Que faire aujourd’hui ? » et tableau de bord personnalisé', a
   assert.match(await a.text('main'), /Que faire aujourd’hui/);
   // Mode édition : explication claire, « ✕ Quitter » en haut, aperçu avant d'enregistrer
   await a.click('.topicons [data-act=layEdit]'); await A.waitForSelector('.edlist');
-  assert.match(await a.text('.editbar'), /Grand[\s\S]*Icône[\s\S]*Masqué/); assert.equal(await a.count('header [data-act=layQuit], .topicons [data-act=layQuit], [data-act=layQuit]') >= 1, true);
-  await a.click('[data-act=layAs][data-id=records][data-v=big]'); await a.click('[data-act=layAs][data-id=timer][data-v=icon]');
+  assert.match(await a.text('.editbar'), /Grand[\s\S]*Masqué/); assert.equal(await a.count('header [data-act=layQuit], .topicons [data-act=layQuit], [data-act=layQuit]') >= 1, true);
+  await a.click('[data-act=layAs][data-id=records][data-v=big]'); await a.click('[data-act=layAs][data-id=timer][data-v=off]');
   await a.click('[data-act=layPick][data-id=gen]'); await a.click('[data-act=layColor][data-id=gen][data-v="#5fa8d3"]');
   await A.locator('[data-act=layQuit]').first().click(); await a.confirm();
   // 8.35 : sans mise en page enregistrée, l'accueil est l'accueil simple (plus de tableau de bord « avancé » par défaut).
   await A.waitForSelector('.edlist', { state: 'detached' }); assert.match(await a.text('main'), /Que faire aujourd’hui/); assert.equal(await a.count('h3:has-text("Records")'), 0, 'quitté : rien n’a changé');
-  await a.click('.topicons [data-act=layEdit]'); await a.click('[data-act=layAs][data-id=records][data-v=big]'); await a.click('[data-act=layAs][data-id=timer][data-v=icon]');
+  await a.click('.topicons [data-act=layEdit]'); await a.click('[data-act=layAs][data-id=records][data-v=big]'); await a.click('[data-act=layAs][data-id=timer][data-v=off]');
   await a.click('[data-act=layPick][data-id=gen]'); await a.click('[data-act=layColor][data-id=gen][data-v="#5fa8d3"]');
-  await a.click('.editdock [data-act=layPreview]'); await A.waitForSelector('h3:has-text("Records")'); assert.equal(await a.count('.topicons [data-act=timerOpen]'), 1, 'aperçu : minuteur en icône');
+  await a.click('.editdock [data-act=layPreview]'); await A.waitForSelector('h3:has-text("Records")'); assert.equal(await a.count('.topicons [data-act=timerOpen]'), 0, '27/12 : la barre du haut est la même partout');
   await a.click('.editdock [data-act=layBack]'); await A.waitForSelector('.edlist');
   await a.click('.editdock [data-act=laySave]'); await a.confirm();
   await A.waitForSelector('h3:has-text("Records")'); assert.equal(await a.count('.quick [data-act=timerOpen]'), 0);
-  assert.equal(await a.count('.topicons [data-act=timerOpen]'), 1, 'minuteur passé en icône en haut');
+  assert.equal(await a.count('.topicons [data-act=timerOpen]'), 0, 'masquer un bloc ne change pas la barre du haut');
   assert.equal(await a.count('.slot[style*="#5fa8d3"] [data-act=genOpen]'), 1, 'couleur appliquée');
   await A.reload(); await A.waitForSelector('h3:has-text("Records")');
   await poll(async () => (await a.api('GET', '/api/items?since=0')).data.items.some((i) => i.c === 'config' && i.id === 'layout' && /records/.test(i.d.lay)), 12000, 'mise en page liée au compte');
@@ -485,17 +485,17 @@ await step('carte d’entraînement et « comprendre mon profil »', async () =>
   await a.tab('profile'); await a.sub('profSub', 'map'); await A.waitForSelector('details.fold-cap'); await A.locator('details.fold-cap summary').first().click(); await A.waitForSelector('.capmap .cap');
   await A.locator('.capmap .cap').first().click(); await A.waitForSelector('#sheet >> text=Comment le sais-tu');
   await a.click('#sheet [data-act=closeSheet].btn');
-  await a.sub('profSub', 'understand'); await A.waitForSelector('.statgrid'); await a.click('[data-act=uOpen][data-id="Mesuré"]'); await A.waitForSelector('#u-Mesuré[open]'); assert.match(await a.text('main'), /Tractions strictes max : 8/);
+  await a.sub('profSub', 'understand'); await A.waitForSelector('#u-Mesuré'); await a.click('#u-Mesuré summary'); await A.waitForSelector('#u-Mesuré[open]'); assert.match(await a.text('main'), /Tractions strictes max : 8/);
 });
 await step('export JSON', async () => {
-  await a.tab('settings'); await a.sub('setSub', 'data');
+  await a.tab('settings'); await a.sub('setSub', 'data'); await a.sub('setSub', 'backup');
   const [dl] = await Promise.all([A.waitForEvent('download'), a.click('[data-act=export]')]);
   const data = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
   assert.equal(data.app, 'mes-seances'); assert.ok(data.items.some((i) => i.c === 'perf')); assert.ok(data.history.length === 2 && data.history.some((x) => x.sessionName === 'Tirage maison'), 'séance + séance du programme');
   assert.ok(!JSON.stringify(data).includes('secret-admin-de-test'));
 });
 await step('calendrier : planifier une séance, prévu visible, enregistré sur le serveur', async () => {
-  await a.tab('home'); await a.click('.topicons [data-act=topCal]'); await A.waitForSelector('[data-act=calDay].today');
+  await a.tab('home'); await a.click('#main [data-act=topCal]'); await A.waitForSelector('[data-act=calDay].today');
   // 11/12 soir : la fiche du jour n'a plus de bloc à dérouler : « 📋 Planifier une de mes séances » ouvre le formulaire.
   await a.click('[data-act=calDay].today'); await a.click('#sheet [data-act=dayPlanForm]'); await A.waitForSelector('#sheet form[data-submit=addEvent]');
   await a.click('#sheet form[data-submit=addEvent] button[type=submit]'); await A.waitForSelector('#sheet >> text=Prévu');
@@ -504,7 +504,7 @@ await step('calendrier : planifier une séance, prévu visible, enregistré sur 
   await poll(async () => (await a.api('GET', '/api/calendar')).data.events.length === 1, 12000, 'événement sur le serveur');
 });
 await step('import CSV : correspondance proposée, vérifiée, import sans doublon', async () => {
-  await a.tab('settings'); await a.sub('setSub', 'data');
+  await a.tab('settings'); await a.sub('setSub', 'data'); await a.sub('setSub', 'backup');
   const csv = 'Date;Séance;Exercice;Séries;Reps\n2026-01-05;Import test;Squats;3;10\n2026-01-05;Import test;Pompes;2;12\n';
   await A.setInputFiles('input[data-change=csvFile]', { name: 'hist.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
   await A.waitForSelector('[data-act=csvImport]:not([disabled])');
@@ -778,7 +778,7 @@ await step('8.30 : visite de la page (reste sur la page, chaque partie expliqué
   const t = await a.text('#main'); assert.match(t, /🤸 Calisthenics[\s\S]*🌱 Débutant[\s\S]*🌿 Intermédiaire[\s\S]*🌳 Avancé/); assert.match(t, /Vers le muscle-up/);
   await a.click('[data-act=catPick][data-k=sport][data-v=""]'); await a.click('[data-act=catPick][data-k=sport][data-v=climbing]'); await a.click('[data-act=catPick][data-k=level][data-v="2"]'); const t2 = await a.text('#main');
   assert.doesNotMatch(t2, /🌱 Débutant ·/); assert.match(t2, /Bloc à la limite/); await a.click('[data-act=catPick][data-k=sport][data-v=""]');
-  await a.click('[data-act=pageTour]'); await A.waitForSelector('#tour .tour-bubble'); assert.match(await a.text('#tour'), /Les séances toutes prêtes/);
+  await a.click('[data-act=helpTop]'); await a.click('#sheet [data-act=helpPage]'); await A.waitForSelector('#tour .tour-bubble'); assert.match(await a.text('#tour'), /Les séances toutes prêtes/);
   const total = Number((await a.text('#tour .tour-step')).split('/')[1]); assert.ok(total >= 4, `${total} étapes`);
   for (let k = 1; k < total; k++) await a.click('#tour [data-act=tourNext]');
   assert.match(await a.text('#tour'), /Les onglets[\s\S]*Séances[\s\S]*Paramètres/);
@@ -920,7 +920,7 @@ await step('partage par lien et QR code : B ouvre le lien et garde sa propre cop
 });
 await step('séance à deux : code affiché, B rejoint, les chronos avancent ensemble', async () => {
   cur = A; await a.tab('library'); await a.sub('libSub', 'seances'); await A.locator('.card:has-text("Tirage maison") [data-act=play]').first().click(); await A.waitForSelector('#player.open');
-  await a.click('#player [data-act=duoOpen]'); await A.waitForSelector('#sheet .duocode'); const code = (await a.text('#sheet .duocode')).trim(); assert.match(code, /^[A-Z2-9]{6}$/);
+  await a.click('#player [data-act=pTools]'); await a.click('#sheet [data-act=duoOpen]'); await A.waitForSelector('#sheet .duocode'); const code = (await a.text('#sheet .duocode')).trim(); assert.match(code, /^[A-Z2-9]{6}$/);
   await A.keyboard.press('Escape');
   cur = B; await b.tab('library'); await b.sub('libSub', 'seances'); await b.click('[data-act=newChoose]'); await b.click('#sheet [data-act=groupMenu]'); await b.click('#sheet [data-act=groupJoinAsk]'); await B.fill('#sheet input[name=code]', code.toLowerCase()); await b.click('#sheet button.pri'); // le même champ rejoint aussi un ancien code « à deux »
   await B.waitForSelector('#player.open .duobar:has-text("Avec Alice")');
@@ -964,7 +964,7 @@ await step('8.30 : séance à plusieurs (code, une poutre pour deux, l’organis
   assert.notEqual(ra, rb, 'sur une seule poutre, l’un travaille pendant que l’autre récupère');
   await a.click('#grp [data-act=grpStop]'); await a.confirm();
   await B.waitForFunction(() => !document.getElementById('grp'), null, { timeout: 10000 });
-  await a.tab('settings'); await a.click('[data-act=shareApp]'); await A.waitForSelector('#appqr svg'); assert.match(await a.text('#sheet'), /seances-sport\.pages\.dev/);
+  await a.tab('settings'); await a.click('[data-act=setSub][data-id=news]'); await a.click('[data-act=shareApp]'); await A.waitForSelector('#appqr svg'); assert.match(await a.text('#sheet'), /seances-sport\.pages\.dev/);
   await A.keyboard.press('Escape');
 });
 await step('mauvais mot de passe admin refusé ; bon EDIT_PASSWORD → compte administrateur', async () => {
@@ -975,9 +975,9 @@ await step('mauvais mot de passe admin refusé ; bon EDIT_PASSWORD → compte ad
   await C.waitForFunction(() => /incorrect/i.test(document.querySelector('#toast')?.textContent || ''));
   assert.equal(await C.inputValue('form[data-submit=adminOn] input[name=password]'), '', 'champ effacé après traitement');
   await C.fill('form[data-submit=adminOn] input[name=password]', 'secret-admin-de-test'); await c.click('form[data-submit=adminOn] button');
-  await C.waitForSelector('text=Tu es administrateur');
+  await C.waitForSelector('text=Quitter le rôle d’administrateur');
   const ls = await C.evaluate(() => JSON.stringify(localStorage)); assert.ok(!ls.includes('secret-admin-de-test'), 'secret jamais stocké côté navigateur');
-  await C.reload(); await C.waitForSelector('nav.tabs'); await c.tab('settings'); await c.sub('setSub', 'admin'); await C.waitForSelector('text=Tu es administrateur');
+  await C.reload(); await C.waitForSelector('nav.tabs'); await c.tab('settings'); await c.sub('setSub', 'admin'); await C.waitForSelector('text=Quitter le rôle d’administrateur');
 });
 await step('l’admin voit le signalement (texte échappé, auteur) et le marque traité', async () => {
   await c.click('[data-act=setSub][data-id=aInbox]'); await c.click('[data-act=setSub][data-id=bugs]'); // 11/12 soir : Administration en 6 rubriques
@@ -1072,7 +1072,7 @@ await step('Studio : brouillon invisible, vérifications, publication confirmée
     releaseStudio(); releasePublishedGlobal(); releaseRolledBackGlobal();
     await C.unroute(studioListURL, delayedStudio); await C.unroute(studioGlobalURL, delayedStudioGlobal);
   }
-  await C.evaluate(() => { location.hash = '#/settings/audit'; }); await C.waitForSelector('#adm-audit .audit-row'); // 12/12 : le Journal est sur la page « Données et sauvegardes »
+  await C.evaluate(() => { location.hash = '#/settings/audit'; }); await C.waitForSelector('#adm-audit .audit-row'); // 12/12 : le Journal est sur la page « Santé et journal »
   assert.match(await c.text('#adm-audit'), /Retour arrière/); assert.ok(!(await c.text('main')).includes('secret-admin-de-test'));
   let releaseBugs; const bugsGate = new Promise((resolve) => { releaseBugs = resolve; });
   const bugListURL = (url) => url.pathname === '/api/admin/bugs';
@@ -1092,7 +1092,8 @@ await step('Studio : brouillon invisible, vérifications, publication confirmée
   // V2 : santé des données, maintenance et propositions de code (lecture ; rien n'est appliqué).
   await c.click('.subhead [data-act=setSub][data-id=admin]'); await c.click('[data-act=setSub][data-id=aTech]'); await c.click('[data-act=setSub][data-id=health]'); await C.waitForSelector('text=Santé des données');
   await C.waitForSelector('[data-act=healthReload]'); assert.match(await c.text('main'), /capacités/);
-  await c.click('nav.adm-toc [data-act=setSub][data-id=code]'); await C.waitForSelector('text=L’app ne fusionne et ne déploie jamais de code');
+  // 27/12 : « Propositions de code » a rejoint « Modifier le site », la seule porte pour changer le site.
+  await c.click('.subhead [data-act=setSub][data-id=admin]'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('nav.adm-toc [data-act=setSub][data-id=code]'); await C.waitForSelector('text=L’app ne fusionne et ne déploie jamais de code');
 });
 await step('l’admin modifie puis supprime la contribution ; pas d’accès aux données privées', async () => {
   const d = (await c.api('GET', '/api/shared/' + commonId)).data.item; assert.equal(d.canEdit, true);
@@ -1119,7 +1120,7 @@ await step('admin : modifier un exercice « pour tout le monde » (au choix), un
   await B.locator('#main [data-act=libInfo]').first().click(); await B.waitForSelector('#sheet [data-act=gxEdit]');
   assert.equal(await b.count('#sheet [data-act=exHide]'), 0, 'un compte normal ne voit pas « Masquer pour tout le monde »');
   await B.keyboard.press('Escape');
-  cur = C; await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('[data-act=setSub][data-id=changes]'); await C.waitForSelector('[data-act=glReset]');
+  cur = C; await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('[data-act=setSub][data-id=plan]'); await c.click('[data-act=setSub][data-id=changes]'); await C.waitForSelector('[data-act=glReset]');
   await c.click('[data-act=glReset]'); await c.confirm(); await C.waitForSelector('text=Rien n’a encore été changé');
   cur = B; await B.reload(); await B.waitForSelector('nav.tabs'); await b.tab('library'); await b.sub('libSub', 'exercises');
   await B.waitForSelector(`#main :text-is("${old}")`, { timeout: 10000 });
@@ -1139,7 +1140,7 @@ await step('idée d’un utilisateur (système de cotation) → notification de 
   await B.evaluate(() => { for (const d of document.querySelectorAll('#main details')) if (d.querySelector('[data-act=sysNew]')) d.open = true; }); await B.waitForTimeout(400);
   await B.waitForSelector('#main .tag:has-text("pour tous")', { timeout: 10000 });
   await b.click('[data-act=ascNew]').catch(() => {});
-  cur = C; await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('[data-act=setSub][data-id=changes]'); await C.waitForSelector('[data-act=glReset][data-k=grading]'); await c.click('[data-act=glReset][data-k=grading]'); await c.confirm();
+  cur = C; await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('[data-act=setSub][data-id=plan]'); await c.click('[data-act=setSub][data-id=changes]'); await C.waitForSelector('[data-act=glReset][data-k=grading]'); await c.click('[data-act=glReset][data-k=grading]'); await c.confirm();
   await c.tab('settings'); await c.sub('setSub', 'updates'); await C.waitForSelector('.upd [data-act=notifGroupTour]'); assert.ok(await c.count('.upd') >= 6, 'toutes les grosses mises à jour listées'); assert.ok(!/Version 8\.32\.1|petite correction/.test(await C.locator('main').innerText()), 'un membre ne voit pas les petites corrections');
   await B.keyboard.press('Escape');
 });
@@ -1157,7 +1158,7 @@ await step('demande de modification d’un non-administrateur → l’admin l’
   await c.click('#sheet button[value=accept]'); await C.waitForSelector('#toast.show:has-text("tout le monde")');
   cur = B; await B.reload(); await B.waitForSelector('nav.tabs'); await b.tab('library'); await b.sub('libSub', 'exercises');
   await B.waitForSelector(`#main :text("${old} (demande)")`, { timeout: 10000 });
-  cur = C; await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('[data-act=setSub][data-id=changes]'); await C.waitForSelector('[data-act=glReset]'); await c.click('[data-act=glReset]'); await c.confirm();
+  cur = C; await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('[data-act=setSub][data-id=plan]'); await c.click('[data-act=setSub][data-id=changes]'); await C.waitForSelector('[data-act=glReset]'); await c.click('[data-act=glReset]'); await c.confirm();
   await C.waitForSelector('text=Rien n’a encore été changé');
 });
 await step('idée avec l’endroit : B vise un élément, l’admin y est emmené et le modifie pour tout le monde', async () => {
@@ -1177,7 +1178,7 @@ await step('idée avec l’endroit : B vise un élément, l’admin y est emmen�
   await c.click('#sheet form[data-submit=textSave] button.pri'); await C.waitForSelector('#toast.show:has-text("tout le monde")');
   await c.click('.topicons [data-act=notifOpen]'); await c.click(`#sheet [data-act=propOpen][data-id="${id}"]`); await C.waitForSelector('#sheet button[value=accept]'); await c.click('#sheet button[value=accept]');
   cur = B; await B.reload(); await B.waitForSelector('nav.tabs'); await b.tab('library'); await B.waitForSelector('#main h1:has-text("Ma bibliothèque")', { timeout: 10000 });
-  cur = C; await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('[data-act=setSub][data-id=changes]'); await C.waitForSelector('[data-act=glReset]'); await c.click('[data-act=glReset]'); await c.confirm();
+  cur = C; await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('[data-act=setSub][data-id=plan]'); await c.click('[data-act=setSub][data-id=changes]'); await C.waitForSelector('[data-act=glReset]'); await c.click('[data-act=glReset]'); await c.confirm();
 });
 await step('Admin organisé en 6 rubriques ; assistant du site : on lui écrit, il répond, rien n’est publié sans relecture', async () => {
   cur = C; await c.tab('settings'); await c.sub('setSub', 'admin');
@@ -1194,19 +1195,19 @@ await step('Admin organisé en 6 rubriques ; assistant du site : on lui écrit, 
   assert.equal(await c.count('.msg.user'), 1);
 });
 await step('admin sans code : réécrire un texte et envoyer une annonce ; l’autre compte les voit ; tout s’annule', async () => {
-  cur = C; await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('[data-act=textModeOn]'); await C.waitForSelector('#textbar');
-  // 8.35 : l'accueil est l'accueil simple ; on réécrit son titre (rangement n° 2 : « Créer une séance »).
-  await C.locator('#main h3', { hasText: 'Créer une séance' }).first().click(); await C.waitForSelector('#sheet textarea[name=to]');
-  await C.fill('#sheet textarea[name=to]', 'Ma séance du jour'); await c.click('#sheet form[data-submit=textSave] button.pri'); await C.waitForSelector('#toast.show:has-text("tout le monde")');
-  await c.click('#textbar [data-act=textModeOff]');
+  cur = C; await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('[data-act=editStart]'); await C.waitForSelector('#eltbar');
+  // 8.35 : l'accueil est l'accueil simple ; on réécrit son titre (8.81.0 : « Une autre séance »).
+  await C.locator('#main h3', { hasText: 'Une autre séance' }).first().click(); await C.waitForSelector('#radial [data-id=texte]'); await c.click('#radial [data-id=texte]'); await C.waitForSelector('#sheet textarea[name=to]');
+  await C.fill('#sheet textarea[name=to]', 'Une séance pour toi'); await c.click('#sheet form[data-submit=textSave] button.pri'); await C.waitForSelector('#toast.show:has-text("tout le monde")');
+  await c.click('#adminbar [data-act=editMenu]'); await c.click('#adminbar [data-act=siteLeave]'); if (await C.locator('#sheet.open [data-act=closeSheet]').count()) await c.click('[data-act=closeSheet] >> nth=-1');
   await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('[data-act=announceNew]');
   await C.fill('#sheet input[name=title]', 'Salle Bloc Club ajoutée'); await c.click('#sheet form[data-submit=announceGo] button.pri'); await c.confirm(); await C.waitForSelector('#toast.show:has-text("Annonce")');
   cur = B; await B.reload(); await B.waitForSelector('nav.tabs'); await b.tab('home');
-  await B.waitForSelector('#main :text("Ma séance du jour")', { timeout: 10000 });
+  await B.waitForSelector('#main :text("Une séance pour toi")', { timeout: 10000 });
   await b.click('.topicons [data-act=notifOpen]'); await B.waitForSelector('#sheet :text("Salle Bloc Club ajoutée")', { timeout: 10000 }); await B.keyboard.press('Escape');
-  cur = C; await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('[data-act=setSub][data-id=changes]');
+  cur = C; await c.tab('settings'); await c.sub('setSub', 'admin'); await c.click('[data-act=setSub][data-id=aEdit]'); await c.click('[data-act=setSub][data-id=plan]'); await c.click('[data-act=setSub][data-id=changes]');
   for (let k = 0; k < 2; k++) { await C.locator('[data-act=glReset]').first().click(); await c.confirm(); await C.waitForTimeout(400); }
-  cur = B; await B.reload(); await B.waitForSelector('nav.tabs'); await b.tab('home'); await B.waitForSelector('#main h3:text-is("Créer une séance")', { timeout: 10000 });
+  cur = B; await B.reload(); await B.waitForSelector('nav.tabs'); await b.tab('home'); await B.waitForSelector('#main h3:text-is("Une autre séance")', { timeout: 10000 });
 });
 // Réouverture hors ligne : l'app doit afficher sa navigation. Au-delà de 5 s (0,4 s en local), le journal décrit l'état
 // de la page (écran, données locales chargées, connexion, Service Worker) pour comprendre une lenteur de la CI.
@@ -1364,7 +1365,7 @@ await step('après une mise à jour : visite des nouveautés, seulement ce qui a
 });
 await step('chrono, format intervalles : préréglage, préparation puis effort, pause, arrêt', async () => {
   // 11/12 soir : le chrono est en haut de Séances (plus dans la carte « Créer ma séance »).
-  await g.tab('library'); await g.click('.topicons [data-act=timerOpen]'); await G.waitForSelector('#tform');
+  await G.evaluate(() => { location.hash = '#/library/home'; }); await g.click('#main [data-act=libSub][data-id=timer]'); /* 8.81.0 : dans « Mes outils » */ await G.waitForSelector('#tform');
   await g.click('[data-act=timerFmt][data-id=intervals]'); await G.waitForSelector('#tform input[name=work]');
   await g.click('[data-act=timerPreset][data-id=tabata]'); assert.equal(await G.inputValue('#tform input[name=work]'), '20');
   await g.click('#tform button[type=submit]'); await G.waitForSelector('#itimer.ph-prep');
@@ -1377,13 +1378,13 @@ await step('séance : grand affichage (toucher l’écran valide), coach vocal a
   await g.tab('home'); await g.click('[data-home-block=create] [data-act=newChoose]'); await g.click('#sheet [data-act=cpNew]'); await G.waitForSelector('.steps'); if (await g.count('[data-act=cpRestart]')) await g.click('[data-act=cpRestart]');
   await g.click('[data-act=cpQuick]'); await G.waitForSelector('#cpresult [data-act=cpPlay]', { timeout: 8000 });
   await g.click('#cpresult [data-act=cpPlay]'); await G.waitForSelector('#player.open');
-  await g.click('#player [data-act=pVoice]'); await G.waitForSelector('#player [data-act=pVoice][aria-pressed=true]');
-  await g.click('#player [data-act=pBig]'); await G.waitForSelector('#player .pl.big');
+  await g.click('#player [data-act=pTools]'); await g.click('#sheet [data-act=pVoice]'); await G.waitForTimeout(250); assert.equal(await G.evaluate(async () => (await import('/state.js')).S.settings.voice), true, 'coach vocal activé depuis « ⋯ Plus »');
+  await g.click('#player [data-act=pTools]'); await g.click('#sheet [data-act=pBig]'); await G.waitForSelector('#player .pl.big');
   assert.equal(await G.locator('#player .figbox svg').count(), 1, 'figure animée');
   const before = await g.text('#player');
   await G.mouse.click(200, 560); await G.waitForTimeout(300);
   assert.notEqual(await g.text('#player'), before, 'le toucher a lancé l’action principale');
-  await g.click('#player [data-act=pBig]'); await g.click('#player [data-act=pVoice]');
+  await g.click('#player [data-act=pTools]'); await g.click('#sheet [data-act=pBig]'); await g.click('#player [data-act=pTools]'); await g.click('#sheet [data-act=pVoice]');
   await g.click('#player [data-act=pQuit]'); await g.confirm(); await G.waitForSelector('#player.open [data-act=pDiscard], #player:not(.open)', { state: 'attached' });
   if (await g.count('#player [data-act=pDiscard]')) { await g.click('#player [data-act=pDiscard]'); await g.confirm(); }
 });
@@ -1414,7 +1415,7 @@ await step('8.30 : forme du jour (check-in), mon parcours (saison, lettre scell�
   await g.click('#main [data-act=letterOpen]'); await G.fill('#sheet textarea[name=text]', 'Salut moi <b>du futur</b>'); await g.click('#sheet form[data-submit=letterSave] button.pri');
   await G.waitForSelector('#sheet [data-act=letterRead]'); await g.click('#sheet [data-act=letterRead]'); assert.match(await g.text('#sheet'), /Lettre scellée/, 'pas lisible avant la date');
   await G.keyboard.press('Escape');
-  await G.evaluate(async () => (await import('/state.js')).go('profile', 'perfs')); await G.waitForSelector('#main [data-act=platesOpen]');
+  await G.evaluate(async () => (await import('/state.js')).go('library', 'calculs')); await G.waitForSelector('#main [data-act=platesOpen]');
   await g.click('#main [data-act=platesOpen]'); assert.match(await g.text('#sheet'), /de chaque côté|barre seule/); await G.keyboard.press('Escape');
   await G.evaluate(async () => (await import('/state.js')).go('settings', 'dA11y')); await G.waitForSelector('#main [data-act=a11ySet][data-k=big]'); // 8.53.0 : rubrique Accessibilité
   await g.click('#main [data-act=a11ySet][data-k=big]'); assert.equal(await G.evaluate(() => document.documentElement.dataset.big), 'on'); await g.noOverflow('gros boutons');

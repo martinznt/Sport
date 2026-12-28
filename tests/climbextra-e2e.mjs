@@ -68,6 +68,26 @@ try {
     const v = await page.evaluate(async () => { const { SUBMIT, itemsOf } = await import('/state.js'); await import('/views-climb.js'); const f = document.createElement('form'); f.innerHTML = '<input name="kg" value="22">'; SUBMIT.fingerLoadSave(f); return itemsOf('perf').filter((p) => p.metricId === 'suspension_lestee').map((p) => p.value); });
     assert.equal(v.length, 1); assert.ok(Math.abs(v[0] - 9.98) < 0.05, 'reçu ' + v[0]);
   });
+  await page.evaluate(async () => { const { S, saveSettings } = await import('/state.js'); S.settings.units = 'metric'; saveSettings(); (await import('/ui.js')).closeSheet(); });
+  await step('S02 : le plan des secteurs s’ouvre à la demande, un secteur montre mes blocs', async () => {
+    await page.evaluate(async () => { const st = await import('/state.js'); st.go('profile', 'climbing'); st.render(); }); await page.waitForSelector('#urgent'); await page.click('#urgent summary:has-text("Voir par secteur")');
+    assert.match(await page.locator('.sector').first().innerText(), /Dévers[\s\S]*1 bloc/); await noOverflow(); await page.locator('.sector').first().click(); await page.waitForSelector('#sheet.open [data-act=projOpen]'); assert.match(await page.locator('#sheet').innerText(), /Dévers jaune/); assert.doesNotMatch(await page.locator('#sheet').innerText(), /Mur bleu/);
+  });
+  await step('S03 : un numéro par prise sur la photo ; toucher le numéro écrit ce que j’y fais, sans créer une autre prise', async () => {
+    await page.evaluate(async () => { const st = await import('/state.js'), c = document.createElement('canvas'); c.width = 200; c.height = 200; c.getContext('2d').fillRect(0, 0, 200, 200); st.putItem('photo', 'p-x1', { data: c.toDataURL('image/jpeg'), w: 200, h: 200 }); st.putItem('project', 'p-x1', { ...st.item('project', 'p-x1'), hasPhoto: true, holds: [] }); }); await open();
+    const box = page.locator('#sheet .photo-wrap'); await box.click({ position: { x: 60, y: 60 } }); await page.waitForSelector('#sheet .photo-wrap .bnum'); await box.click({ position: { x: 180, y: 180 } }); await page.waitForFunction(() => document.querySelectorAll('#sheet .photo-wrap .bnum').length === 2);
+    await box.click({ position: { x: 180, y: 180 } }); await page.waitForSelector('#sheet form[data-submit=holdSay]'); assert.match(await page.locator('#sheet h2').innerText(), /Prise 2/); assert.equal(await page.inputValue('#sheet [name=say]'), '');
+    await page.click('#sheet [data-act=holdSayPick] >> nth=1'); await page.click('#sheet form[data-submit=holdSay] button.pri'); await page.waitForSelector('#sheet [data-act=holdOpen]'); const p = await proj(); assert.equal(p.holds.length, 2); assert.equal(p.holds[1].say, 'Main droite réglette'); assert.match(await page.locator('#sheet [data-act=holdOpen]').nth(1).innerText(), /2 · Main droite/); await noOverflow();
+  });
+  await step('S04 : la courbe du dernier test et celle d’avant', async () => {
+    await page.evaluate(async () => { (await import('/ui.js')).closeSheet(); (await import('/state.js')).render(); }); await page.click('#plus-escalade > summary'); await page.click('#enduro summary:has-text("Voir la courbe")'); assert.equal(await page.locator('#enduro .endochart polyline').count(), 2); assert.match(await page.locator('#enduro').innerText(), /kg \(\d/); await noOverflow();
+  });
+  await step('S05 : un trait au doigt sur l’image, et ma note gardée dans le projet', async () => {
+    await page.evaluate(async () => { (await import('/state.js')).ACT.twoVideosOpen(); }); const mp4 = { name: 'a.mp4', mimeType: 'video/mp4', buffer: Buffer.from('00') };
+    await page.setInputFiles('#sheet input[data-k=a]', mp4); await page.setInputFiles('#sheet input[data-k=b]', mp4); await page.waitForSelector('#duoink', { state: 'attached' }); await page.click('#sheet [data-act=duoPen]');
+    const b = await page.locator('#duostage').boundingBox(); await page.mouse.move(b.x + 20, b.y + 20); await page.mouse.down(); await page.mouse.move(b.x + 60, b.y + 50); await page.mouse.move(b.x + 100, b.y + 60); await page.mouse.up(); await page.waitForSelector('#sheet [data-act=duoInkUndo]'); assert.equal(await page.locator('#duoink polyline').count(), 1);
+    await page.fill('#duoNote', 'Talon plus haut'); await page.selectOption('#duoProj', 'p-x1'); await page.click('#sheet [data-act=duoNoteKeep]'); assert.equal((await proj()).note, 'Talon plus haut'); await page.click('#sheet [data-act=duoInkUndo]'); assert.equal(await page.locator('#duoink polyline').count(), 0); await noOverflow();
+  });
   assert.deepEqual(errors, []); console.log(`\n${count} étapes escalade (S01–S05) E2E OK`);
 } finally { await browser.close(); }
 

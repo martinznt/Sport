@@ -40,7 +40,7 @@ try {
   await step('pendant la séance : le mot s’explique sans arrêter la séance', async () => {
     await p.evaluate(async (id) => { const { byId } = await import('/library.js'), { ACT } = await import('/state.js'), { CATALOG, buildSession } = await import('/catalog.js'); const e = CATALOG.find((x) => buildSession(x).exercises.some((y) => y.libId === id)) || CATALOG[0]; ACT.catPlay({ dataset: { id: e.id } }); byId(id); }, ID);
     await p.waitForSelector('#player', { state: 'visible' });
-    for (let i = 0; i < 12 && !(await p.locator('#player .cues [data-mot]:visible').count()); i++) { const d = p.locator('#dialog.open .btn.pri, #dialog.open .btn.danger').first(), b = p.locator('#player [data-act=pSkipWarm]:visible, #player [data-act=pSkip]:visible').first(); if (await d.count()) await d.click(); else if (await b.count()) await b.click({ timeout: 3000 }); await p.waitForTimeout(80); }
+    for (let i = 0; i < 12 && !(await p.locator('#player .cues [data-mot]:visible').count()); i++) { const d = p.locator('#dialog.open .btn.pri, #dialog.open .btn.danger').first(), b = p.locator('#player [data-act=pSkipWarm]:visible, #player [data-act=pSkip]:visible, #player [data-act=pNext]:visible').first(); if (await d.count()) await d.click(); else if (await b.count()) await b.click({ timeout: 3000 }); await p.waitForTimeout(80); }
     assert.ok(await p.locator('#player .cues [data-mot]:visible').count(), await p.locator('#player').innerText());
     await shot('mots-seance'); await p.locator('#player .cues [data-mot]:visible').first().click(); await p.waitForSelector('#mot-dlg[open]'); await p.click('#mot-dlg [data-mot-close]'); assert.ok(await p.locator('#player').isVisible());
   });

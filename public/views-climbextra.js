@@ -1,9 +1,9 @@
 // views-climbextra.js — S01 lire la voie, S02 blocs qui disparaissent, S03 ma méthode, S04 test d'endurance des doigts, S05 deux essais côte à côte.
 import { h, raw, toast, openSheet, closeSheet, buzzOk, mmss, ymd } from './ui.js';
 import { S, ACT, SUBMIT, CHG, INPUT, ctx, render, putItem, item, itemsOf } from './state.js';
-import { THIRDS, READ_SECONDS, readScore, cleanThird, thirdOfY, urgentProjects, leftText, typicalLifespan, parseMoves, moveMove, MOVE_KINDS, CYCLE, endForce, enduranceRatio, retestDue, enduranceAdvice } from './climbextra.js';
+import { THIRDS, READ_SECONDS, readScore, cleanThird, thirdOfY, urgentProjects, sectorPlan, testCurve, leftText, typicalLifespan, parseMoves, moveMove, MOVE_KINDS, CYCLE, endForce, enduranceRatio, retestDue, enduranceAdvice } from './climbextra.js';
 import { sourcesLine } from './srcui.js';
-import { check2On } from './views-lot2.js';
+import { checkTwoSettings } from './views-lot2.js';
 import { bothUnits, qtyOut, qtyIn } from './units.js';
 
 const DAY = 86400000, reopen = (id) => ACT.projOpen({ dataset: { id } });
@@ -36,6 +36,7 @@ export function projectExtras(p) {
         <button class="btn sm ghost ${m.fall ? 'on' : ''}" data-act="mvFall" data-id="${p.id}" data-i="${i}" aria-pressed="${!!m.fall}">${m.fall ? '🪂 Je tombe ici' : 'Je tombe ici ?'}</button><button class="btn sm ghost" data-act="mvDel" data-id="${p.id}" data-i="${i}" aria-label="Retirer ce mouvement">✕</button></div>`)}
       <label class="small">Écris ou dicte ta méthode<textarea id="mvText" rows="3" maxlength="600" placeholder="Départ assis, main droite réglette, talon gauche sur l’arête, jeté vers le bac"></textarea></label>
       <div class="row wrapf"><button class="btn sm" data-act="mvDictate" data-id="${p.id}">🎙 Dicter</button><button class="btn sm pri" data-act="mvAdd" data-id="${p.id}">Ranger en cartes</button></div>
+      <label class="small">Mes notes<textarea rows="2" maxlength="300" data-change="pxNote" data-id="${p.id}" placeholder="Ex. au 3e mouvement, le talon est plus haut">${p.note || ''}</textarea></label>
       <label class="small">La prochaine fois, je veux essayer<input maxlength="200" value="${p.nextTry || ''}" data-change="pxNext" data-id="${p.id}" placeholder="Ex. talon plus haut"></label>
       ${(p.moves || []).length ? h`<div class="row wrapf"><button class="btn sm" data-act="mvReplay" data-id="${p.id}">▶ Relire juste avant l’essai</button><button class="btn sm" data-act="mvShare" data-id="${p.id}">Envoyer à un ami</button></div>` : ''}</div></details>`;
 }
@@ -43,6 +44,7 @@ CHG.pxSector = (el) => { const p = proj(el.dataset.id); if (p) upd(p, { sector: 
 const toTs = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? Date.parse(v + 'T12:00:00') : 0);
 CHG.pxOpened = (el) => { const p = proj(el.dataset.id); if (p) { upd(p, { openedAt: toTs(el.value) }); reopen(p.id); } };
 CHG.pxCloses = (el) => { const p = proj(el.dataset.id); if (p) { upd(p, { closesAt: toTs(el.value) }); reopen(p.id); } };
+CHG.pxNote = (el) => { const p = proj(el.dataset.id); if (p) upd(p, { note: String(el.value).trim().slice(0, 300) }); };
 CHG.pxNext = (el) => { const p = proj(el.dataset.id); if (p) upd(p, { nextTry: String(el.value).trim().slice(0, 200) }); };
 
 /* ───────── S01 : lecture ───────── */
@@ -90,18 +92,32 @@ ACT.mvReplay = (el) => {
 const endBaseOn = () => !!(item('config', 'sports') || {}).endBase;
 CHG.endBase = (el) => { putItem('config', 'sports', { ...(item('config', 'sports') || {}), endBase: !!el.checked }); toast(el.checked ? 'Ton test sera rappelé dans tes séances d’endurance des doigts.' : 'Rappel du test retiré.'); render(); };
 export function climbExtraCards() {
-  const list = urgentProjects(itemsOf('project'), Date.now(), fallbackDays()).filter((x) => x.left != null).slice(0, 5), tests = itemsOf('fingertest'), due = retestDue(tests);
-  return h`${list.length ? h`<section class="card stack" id="urgent"><h3 style="margin:0">⏳ Mes blocs, avant qu’ils disparaissent</h3>
-      ${list.map(({ p, left }) => h`<div class="row between wrapf"><div><b>${p.name}</b><div class="tiny muted">${[p.sector, p.grade?.label].filter(Boolean).join(' · ')} · ${leftText(left)}</div></div><button class="btn sm ${left <= 7 ? 'pri' : ''}" data-act="urgentTrain" data-id="${p.id}">Dans ma séance</button></div>`)}</section>` : ''}
+  const list = urgentProjects(itemsOf('project'), Date.now(), fallbackDays()).filter((x) => x.left != null).slice(0, 5), tests = itemsOf('fingertest'), due = retestDue(tests), plan = sectorPlan(itemsOf('project'), Date.now(), fallbackDays());
+  return h`${list.length || plan.length ? h`<section class="card stack" id="urgent"><h3 style="margin:0">⏳ Mes blocs, avant qu’ils disparaissent</h3>
+      ${list.map(({ p, left }) => h`<div class="row between wrapf"><div><b>${p.name}</b><div class="tiny muted">${[p.sector, p.grade?.label].filter(Boolean).join(' · ')} · ${leftText(left)}</div></div><button class="btn sm ${left <= 7 ? 'pri' : ''}" data-act="urgentTrain" data-id="${p.id}">Dans ma séance</button></div>`)}
+      ${plan.length ? h`<details class="mini" data-detail="plan-secteurs"><summary class="small">Voir par secteur (${plan.length})</summary><div class="sectors" role="group" aria-label="Mes secteurs">${plan.map((s) => h`<button type="button" class="sector ${s.left != null && s.left <= 7 ? 'soon' : ''}" data-act="sectorOpen" data-v="${s.key}"><b>${s.name}</b><span>${s.n} bloc${s.n > 1 ? 's' : ''}</span><small>${s.left == null ? 'sans date' : leftText(s.left)}</small></button>`)}</div></details>` : ''}</section>` : ''}
     <details class="card how" id="plus-escalade"><summary><b>Plus : endurance des doigts, deux essais, contrôle à deux</b></summary><div class="stack">
-    <label class="chk"><input type="checkbox" data-change="check2" ${check2On() ? 'checked' : ''}> Me rappeler le contrôle à deux avant une voie en corde</label>
+    ${checkTwoSettings()}
     <section class="card stack" id="enduro"><h3 style="margin:0">🔥 Endurance des doigts</h3>
       <p class="tiny muted">${tests.length ? enduranceAdvice(tests.map((t) => ({ date: t.date, endKg: t.endKg, cycles: t.cycles }))) : 'Un test de 4 minutes : 7 secondes de serrage, 3 de repos. L’app garde la force de la fin, celle qui dure.'}</p>
+      ${endoChart(tests)}
       ${due === 'oui' ? h`<p class="small warn-t">Ça fait plus de 8 semaines : tu peux refaire le test.</p>` : ''}
       ${tests.length ? h`<label class="chk"><input type="checkbox" data-change="endBase" ${endBaseOn() ? 'checked' : ''}> Rappeler mon test dans mes séances d’endurance des doigts <span class="tiny muted">(un repère écrit sur l’exercice, rien n’est changé d’office)</span></label>` : ''}
       <button class="btn" data-act="endoOpen">Faire le test</button></section>
     <section class="card stack" id="duo"><h3 style="margin:0">🎬 Deux essais côte à côte</h3>
       <p class="tiny muted">Choisis deux vidéos du même bloc. Elles restent sur ton téléphone : rien n’est envoyé.</p><button class="btn" data-act="twoVideosOpen">Comparer deux essais</button></section></div></details>`;
+}
+/** S02 : un secteur touché montre mes blocs de ce secteur. */
+ACT.sectorOpen = (el) => {
+  const s = sectorPlan(itemsOf('project'), Date.now(), fallbackDays()).find((x) => x.key === el.dataset.v); if (!s) return;
+  openSheet(h`<div class="stack"><h2 style="margin:0">🏢 ${s.name}</h2>${s.ids.map(proj).filter(Boolean).map((p) => h`<button class="setrow" data-act="projOpen" data-id="${p.id}"><span class="grow"><b>${p.name}</b><small>${p.grade?.label || p.gradeText || 'Niveau à noter'}</small></span><span class="chev">›</span></button>`)}</div>`);
+};
+/** S04 : la courbe du dernier test, et celle d'avant en clair, à la même échelle. */
+function endoChart(tests) {
+  const [a, b] = tests.filter((t) => t.mode === 'dyn' && (t.values || []).length > 1).sort((x, y) => y.date - x.date).map((t) => t.values.map((x) => x.v)); if (!a) return '';
+  const top = Math.max(...a, ...(b || [])), W = 300, H = 110, line = (v) => testCurve(v, top).map((p) => `${(8 + p.x * (W - 16)).toFixed(1)},${(H - 8 - p.y * (H - 24)).toFixed(1)}`).join(' ');
+  const f = (v) => bothUnits(`${String(v).replace('.', ',')} kg`, S.settings), say = `Du premier au dernier serrage : de ${f(a[0])} à ${f(a.at(-1))}`;
+  return h`<details class="mini" data-detail="courbe-endurance"><summary class="small">Voir la courbe</summary>${raw(`<svg viewBox="0 0 ${W} ${H}" class="chart endochart" role="img" aria-label="${say.replace(/"/g, '')}">${b ? `<polyline class="before" fill="none" points="${line(b)}"/>` : ''}<polyline class="last" fill="none" points="${line(a)}"/></svg>`)}<p class="tiny muted">${say}.${b ? ' En pointillé : le test d’avant.' : ''}</p></details>`;
 }
 ACT.urgentTrain = (el) => { const p = proj(el.dataset.id); if (!p) return; ACT.projTrain({ dataset: { id: p.id } }); };
 
@@ -129,24 +145,42 @@ ACT.endoSave = () => {
 };
 
 /* ───────── S05 : deux essais côte à côte (tout reste sur le téléphone) ───────── */
-const duo = { a: '', b: '', mode: 'side', rate: 0.5, op: 50, line: false, note: '' };
+const duo = { a: '', b: '', mode: 'side', rate: 0.5, op: 50, line: false, draw: false, strokes: [], note: '' };
 const url = (f) => (f && /^video\//.test(f.type) ? URL.createObjectURL(f) : '');
-ACT.twoVideosOpen = () => { for (const u of [duo.a, duo.b]) if (u) URL.revokeObjectURL(u); Object.assign(duo, { a: '', b: '', mode: 'side', rate: 0.5, op: 50, line: false }); duoDraw(); };
+ACT.twoVideosOpen = () => { for (const u of [duo.a, duo.b]) if (u) URL.revokeObjectURL(u); Object.assign(duo, { a: '', b: '', mode: 'side', rate: 0.5, op: 50, line: false, draw: false, strokes: [] }); duoDraw(); };
 function duoDraw() {
   const ready = duo.a && duo.b;
   openSheet(h`<div class="stack duo"><h2 style="margin:0">🎬 Deux essais côte à côte</h2><p class="tiny muted">Rien n’est envoyé : les vidéos restent sur ton téléphone et disparaissent quand tu fermes.</p>
     <div class="grid2"><label class="btn filebtn">${duo.a ? '✓ Essai 1' : '🎬 Essai 1'}<input type="file" accept="video/*" data-change="duoFile" data-k="a" class="hidden"></label><label class="btn filebtn">${duo.b ? '✓ Essai 2' : '🎬 Essai 2'}<input type="file" accept="video/*" data-change="duoFile" data-k="b" class="hidden"></label></div>
     ${ready ? h`<div class="chips" role="group" aria-label="Façon de comparer"><button type="button" class="chip ${duo.mode === 'side' ? 'on' : ''}" data-act="duoMode" data-v="side">L’une à côté de l’autre</button><button type="button" class="chip ${duo.mode === 'over' ? 'on' : ''}" data-act="duoMode" data-v="over">Superposées</button></div>
-      <div class="duostage ${duo.mode}" id="duostage"><video id="vA" src="${duo.a}" playsinline muted preload="auto"></video><video id="vB" src="${duo.b}" playsinline muted preload="auto" style="${duo.mode === 'over' ? `opacity:${duo.op / 100}` : ''}"></video>${duo.line ? h`<i class="duoline"></i>` : ''}</div>
+      <div class="duostage ${duo.mode}" id="duostage"><video id="vA" src="${duo.a}" playsinline muted preload="auto"></video><video id="vB" src="${duo.b}" playsinline muted preload="auto" style="${duo.mode === 'over' ? `opacity:${duo.op / 100}` : ''}"></video>${duo.line ? h`<i class="duoline"></i>` : ''}${raw(`<svg id="duoink" class="${duo.draw ? 'on' : ''}" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">${duo.strokes.map((s) => `<polyline points="${s}"/>`).join('')}</svg>`)}</div>
       <div class="row wrapf"><button class="btn pri" data-act="duoPlay">▶ Lancer les deux</button><button class="btn" data-act="duoReset">↺ Au début</button></div>
       <div class="chips" role="group" aria-label="Vitesse">${[[0.25, '×0,25'], [0.5, '×0,5'], [1, '×1']].map(([r, l]) => h`<button type="button" class="chip ${duo.rate === r ? 'on' : ''}" data-act="duoRate" data-v="${r}">${l}</button>`)}</div>
       ${duo.mode === 'over' ? h`<label class="small">Transparence : <output id="duoOp">${duo.op}</output> %<input type="range" min="10" max="90" step="5" value="${duo.op}" data-input="duoOpLive" aria-label="Transparence de l’essai 2"></label>` : ''}
       <button class="btn sm ${duo.line ? 'on' : ''}" data-act="duoLine" aria-pressed="${duo.line}">${duo.line ? 'Retirer le trait' : '➖ Poser un trait vertical'}</button>
+      <div class="row wrapf"><button class="btn sm ${duo.draw ? 'on' : ''}" data-act="duoPen" aria-pressed="${duo.draw}">${duo.draw ? '✓ Je dessine au doigt' : '✏️ Dessiner un trait'}</button>${duo.strokes.length ? h`<button class="btn sm ghost" data-act="duoInkUndo">↶ Retirer le dernier trait</button>` : ''}</div>
       <label class="small">Ce qui change entre les deux essais<textarea id="duoNote" rows="2" maxlength="300" placeholder="Ex. au 3e mouvement, le talon est plus haut">${duo.note}</textarea></label>
-      <button class="btn sm" data-act="duoNoteCopy">Copier ma note</button>` : h`<p class="small muted center">Choisis les deux vidéos.</p>`}</div>`);
+      <div class="row wrapf"><button class="btn sm" data-act="duoNoteCopy">Copier ma note</button>${actives().length ? h`<select id="duoProj" class="grow" aria-label="Projet où garder la note"><option value="">Garder dans quel projet ?</option>${actives().map((p) => h`<option value="${p.id}">${p.name}</option>`)}</select><button class="btn sm" data-act="duoNoteKeep">Garder</button>` : ''}</div>` : h`<p class="small muted center">Choisis les deux vidéos.</p>`}</div>`);
+  if (ready) inkOn();
   if (ready) setTimeout(() => { for (const id of ['vA', 'vB']) { const v = document.getElementById(id); if (v) v.playbackRate = duo.rate; } }, 0);
 }
 CHG.duoFile = (el) => { const f = el.files?.[0], u = url(f); if (!u) { toast('Choisis une vidéo.'); return; } const k = el.dataset.k === 'b' ? 'b' : 'a'; if (duo[k]) URL.revokeObjectURL(duo[k]); duo[k] = u; duoDraw(); };
+const actives = () => itemsOf('project').filter((p) => p.status === 'active' && !p.board).slice(0, 30);
+/* S05 : un trait au doigt sur l'image. Il reste sur l'écran, il n'est ni enregistré ni envoyé. */
+function inkOn() {
+  const svg = document.getElementById('duoink'); if (!svg || !duo.draw) return; let pts = null, line = null;
+  const at = (e) => { const r = svg.getBoundingClientRect(); return `${Math.round(((e.clientX - r.left) / r.width) * 1000)},${Math.round(((e.clientY - r.top) / r.height) * 1000)}`; };
+  svg.onpointerdown = (e) => { e.preventDefault(); try { svg.setPointerCapture(e.pointerId); } catch { /* sans capture, le trait suit quand même */ } pts = [at(e)]; line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline'); svg.appendChild(line); };
+  svg.onpointermove = (e) => { if (!pts || pts.length > 400) return; pts.push(at(e)); line.setAttribute('points', pts.join(' ')); };
+  svg.onpointerup = svg.onpointercancel = () => { if (!pts) return; const s = pts.join(' '), ok = pts.length > 1; pts = null; if (ok) duo.strokes = [...duo.strokes, s].slice(-20); keepNote(); duoDraw(); };
+}
+const keepNote = () => { duo.note = document.getElementById('duoNote')?.value ?? duo.note; };
+ACT.duoPen = () => { keepNote(); duo.draw = !duo.draw; duoDraw(); };
+ACT.duoInkUndo = () => { keepNote(); duo.strokes = duo.strokes.slice(0, -1); duoDraw(); };
+ACT.duoNoteKeep = () => {
+  const t = String(document.getElementById('duoNote')?.value || '').trim(), p = proj(document.getElementById('duoProj')?.value || ''); if (!t) { toast('Écris d’abord ce qui change.'); return; } if (!p) { toast('Choisis le projet.'); return; }
+  duo.note = t; upd(p, { note: [t, p.note].filter(Boolean).join('\n').slice(0, 300) }); toast(`Gardé dans « ${p.name} ».`);
+};
 const vids = () => ['vA', 'vB'].map((i) => document.getElementById(i)).filter(Boolean);
 ACT.duoMode = (el) => { duo.note = document.getElementById('duoNote')?.value || duo.note; duo.mode = el.dataset.v === 'over' ? 'over' : 'side'; duoDraw(); };
 ACT.duoPlay = () => { for (const v of vids()) { v.playbackRate = duo.rate; v.play?.(); } };

@@ -42,4 +42,14 @@ t('S02 groupe : seuls nom, secteur et jour de fermeture sont partagés, triés d
   assert.match(r[0].d, /^\d{4}-\d{2}-\d{2}$/); assert.equal(X.daysUntil(r[0].d, NOW), 5);
   assert.equal(X.daysUntil('2020-01-01', NOW), 0);
 });
+t('S02 plan des secteurs : un secteur écrit de deux façons compte une fois, le plus pressé d’abord ; fini ou sans secteur : absent', () => {
+  const ps = [{ id: 'a', status: 'active', sector: 'Dalle', openedAt: NOW - D, closesAt: NOW + 20 * D }, { id: 'b', status: 'active', sector: 'Dévers', openedAt: NOW - D, closesAt: NOW + 3 * D }, { id: 'c', status: 'active', sector: 'dévers ' }, { id: 'd', status: 'done', sector: 'Toit' }, { id: 'e', status: 'active' }];
+  assert.deepEqual(X.sectorPlan(ps, NOW).map((s) => [s.name, s.n, s.left]), [['Dévers', 2, 3], ['Dalle', 1, 20]]);
+});
+t('S03 toucher un numéro : la prise la plus proche, sinon rien (la photo haute compte)', () => {
+  const h = [{ x: 0.5, y: 0.5 }, { x: 0.53, y: 0.5 }]; assert.equal(X.holdAt(h, 0.525, 0.5), 1); assert.equal(X.holdAt(h, 0.2, 0.2), -1); assert.equal(X.holdAt(h, 0.5, 0.54, 1), 0); assert.equal(X.holdAt(h, 0.5, 0.54, 2), -1); assert.equal(X.holdAt([], 0, 0), -1);
+});
+t('S04 courbe : du premier au dernier serrage, même échelle pour deux tests', () => {
+  assert.deepEqual(X.testCurve([40, 20], 0).map((p) => [p.x, p.y]), [[0, 1], [1, 0.5]]); assert.equal(X.testCurve([20, 10], 40)[0].y, 0.5); assert.deepEqual(X.testCurve([30]), []);
+});
 console.log(`\n${n} contrôles escalade OK`);

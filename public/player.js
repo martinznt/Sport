@@ -1,7 +1,7 @@
 import { interfaceMode } from './experience.js';
 const advancedUI = () => interfaceMode(S.settings) === 'advanced';
 import { checkTwoMaybe, crowdQuiz } from './views-lot2.js';
-import { maybeRope } from './lot2.js';
+import { maybeRope, lastClimb } from './lot2.js';
 import { fuelCard } from './views-check.js';
 import { agendaEvents, occurrenceChange } from './agenda.js';
 // player.js — mode séance (téléphone) : exercice courant, séries, chronos, repos, pause / reprise, passage,
@@ -137,14 +137,16 @@ function completeSet(secondsDone) {
   if (ex.perSide && p.side === 0) { p.side = 1; p.phase = 'ready'; buzz(80); toast('Change de côté'); draw(); return; }
   p.log[p.i].sets.push({ reps: ex.mode === 'reps' ? p.reps : 0, seconds: ex.mode === 'time' ? secondsDone : 0, load: p.load || 0, done: true });
   p.side = 0; p.duoWhy = 'set'; p.feelText = ''; buzzOk();
-  if (p.set + 1 < ex.sets) { p.set++; startRest(ex.rest); }
+  if (p.set + 1 < ex.sets) { p.set++; startRest(ex.rest); lastCheck(p); }
   else nextExercise();
 }
 function nextExercise() {
   const p = S.player; if (!ownsPlayer(p)) return; p.i++; p.set = 0; p.side = 0; p.phase = 'ready';
   if (p.i >= p.s.exercises.length) return finish(false);
-  initInputs(false); sayExercise(cur()); draw(true);
+  initInputs(false); sayExercise(cur()); draw(true); lastCheck(p);
 }
+/** S13 : le rappel « avant la dernière voie », seulement si la personne l'a demandé. */
+const lastCheck = (p) => { if (lastClimb(p.s, p.i, p.set)) checkTwoMaybe(p.s, { last: true }); };
 function finish(aborted) {
   const p = S.player; if (!ownsPlayer(p)) return;
   if (p.paused) clock.resume(p);
@@ -175,17 +177,18 @@ function closePlayer() { duoHook?.('close'); clearInterval(timer); unwake(); voi
 function draw(anim = false) {
   const p = S.player; if (!ownsPlayer(p)) return; const root = $('#player');
   if (p.phase === 'done') { root.innerHTML = vQuiz(p).s; restoreUserDetails(root); duoHook?.('draw'); return; }
-  const n = p.s.exercises.length, pct = Math.round((p.i / n) * 100);
+  const n = p.s.exercises.length;
   const big = !!S.settings.bigMode, warm = cur()?.block === 'warmup' && p.warmAdded;
   root.classList.toggle('redmode', !!S.settings.redMode);
   try { const key = playerSnapshotKey(p.ownerId); if (key) ls.set(key, snapshot(p, Date.now(), p.ownerId)); } catch { /* stockage plein : pas de reprise possible, la séance continue */ }
-  root.innerHTML = h`<div class="pl ${anim ? 'slide' : ''} ${big ? 'big' : ''}"><div class="row between"><button class="btn sm" data-act="pQuit">✕ Terminer</button><span class="muted small">Exercice ${p.i + 1} / ${n} · <span id="pclock">${mmss(Math.floor(clock.real(p) / 1000))}</span> <b id="phr" class="hr">${hrNow() ? `❤ ${hrNow()}` : ''}</b></span><button class="btn sm" data-act="pSkip">Passer ⏭</button></div>
-    <div class="row ptools">${adminSite() ? h`<button class="btn sm" data-act="editMenu" aria-label="Modifier le site : commentaire, textes" title="Modifier le site">✏️</button>` : ''}<button class="btn sm ${S.settings.voice ? 'on' : ''}" data-act="pVoice" aria-pressed="${S.settings.voice ? 'true' : 'false'}">${S.settings.voice ? '🔊 Coach' : '🔇 Coach'}</button><button class="btn sm ${big ? 'on' : ''}" data-act="pBig" aria-pressed="${big ? 'true' : 'false'}">Aa Grand</button>${hrSupported() ? h`<button class="btn sm ${hrConnected() ? 'on' : ''}" data-act="pHr">${hrConnected() ? '❤ Cardio' : '❤ Capteur'}</button>` : ''}${S.user && !S.user.guest ? h`<button class="btn sm ${S.duo ? 'on' : ''}" data-act="duoOpen">👥 ${S.duo ? S.duo.members.length ? 'À ' + (S.duo.members.length + 1) : 'En attente' : 'À deux'}</button>` : ''}<button class="btn sm" data-act="pTools" aria-label="Outils de la séance : j’ai mal, il me reste peu de temps, note, mode nuit, commandes vocales">⋯ Outils</button></div>
+  const climb = /climb/.test(p.s.activity || '');
+  root.innerHTML = h`<div class="pl ${anim ? 'slide' : ''} ${big ? 'big' : ''}"><div class="row between"><button class="btn sm" data-act="pQuit">✕ Terminer</button><span class="muted small">Exercice ${p.i + 1} / ${n} · <span id="pclock">${mmss(Math.floor(clock.real(p) / 1000))}</span> <b id="phr" class="hr">${hrNow() ? `❤ ${hrNow()}` : ''}</b></span></div>
+    <div class="row ptools">${adminSite() ? h`<button class="btn sm" data-act="editMenu" aria-label="Modifier le site : commentaire, textes" title="Modifier le site">✏️</button>` : ''}<button class="btn sm" data-act="pHurt">🩹 J’ai mal</button><button class="btn sm" data-act="pSwap">🔄 Remplacer</button>${climb ? h`<button class="btn sm" data-act="pBlocs">🧗 Mes blocs</button>` : h`<button class="btn sm" data-act="pSets">✍️ Séries</button>`}<button class="btn sm" data-act="pTools" aria-label="Autres outils de la séance : note, mode nuit, coach vocal, grand affichage, à deux, commandes vocales">⋯ Plus</button></div>
     ${S.duo ? h`<div class="duobar small"><span class="dot ${S.duo.lost ? 'off' : ''}"></span>${S.duo.members.length ? `Avec ${S.duo.members.join(', ')}` : `Code ${S.duo.code} : en attente de ton partenaire`}${S.duo.lost ? ' · connexion perdue' : ''}</div>` : ''}
     ${warm ? h`<div class="card flat row warmnote"><span class="grow small">On commence par ${p.warmAdded > 1 ? `${p.warmAdded} exercices` : 'un exercice'} d’échauffement.</span><button class="btn sm" data-act="pSkipWarm">Passer</button></div>` : ''}
     ${big && p.phase !== 'done' ? h`<p class="tiny muted center">Touche l’écran n’importe où pour valider</p>` : ''}
-    <div class="bar"><i style="width:${pct}%"></i></div>${p.paused ? h`<div class="card flat center warn-b">⏸ En pause : le temps de pause n’est pas compté</div>` : ''}${p.phase === 'rest' ? vRest(p) : vSet(p)}
-    <div class="row wrapf center-row"><button class="btn" data-act="pPause">${p.paused ? '▶ Reprendre' : '⏸ Pause'}</button></div>${nextBar(p)}${playerNotes()}</div>`.s;
+    ${p.paused ? h`<div class="card flat center warn-b">⏸ En pause : le temps de pause n’est pas compté</div>` : ''}${p.phase === 'rest' ? vRest(p) : vSet(p)}
+    <div class="row wrapf center-row"><button class="btn" data-act="pPause">${p.paused ? '▶ Reprendre' : '⏸ Pause'}</button></div>${playerNotes()}${nextBar(p)}</div>`.s;
   tick(); duoHook?.('draw');
 }
 function stepper(k, value, unit, label) { return h`<div class="center"><div class="muted small">${label}</div><div class="stepper"><button data-act="pAdj" data-k="${k}" data-d="-1" aria-label="Moins">−</button><b>${value}<span class="small muted"> ${unit}</span></b><button data-act="pAdj" data-k="${k}" data-d="1" aria-label="Plus">+</button></div></div>`; }
@@ -212,21 +215,20 @@ function vSet(p) {
         <button class="btn pri big" data-act="pGo" ${p.paused ? 'disabled' : ''}>${t ? `▶ Démarrer (${mmss(p.secs)})` : '✓ Série faite'}</button>`}
     ${cues(ex, p.s)}`;
 }
-/** Bandeau du bas, toujours visible (effort compris) : ce qui reste ici, puis l'exercice suivant et ses séries. */
+/** Nom court d'une partie de la séance (« Échauffement », « Force · Renfo », « Retour au calme »). */
+function partName(e) { return e.part ? e.part.replace(/^\S+\s/, '') : e.block === 'warmup' ? 'Échauffement' : e.block === 'cooldown' ? 'Retour au calme' : 'Séance'; }
+/** Petit schéma : une pastille par exercice, groupées par partie ; fait, en cours, à venir. */
+function schema(p) {
+  const segs = []; p.s.exercises.forEach((e, i) => { const nm = partName(e), last = segs.at(-1); if (last && last.nm === nm) last.ids.push(i); else segs.push({ nm, ids: [i] }); });
+  return h`<div class="pschema" role="img" aria-label="Exercice ${p.i + 1} sur ${p.s.exercises.length}, ${partName(cur())}">${segs.map((g) => h`<div class="pseg ${g.ids.includes(p.i) ? 'here' : ''}" style="flex:${Math.max(4, g.ids.length)}"><span class="psl">${g.nm}</span><span class="psd">${g.ids.map((i) => h`<i class="${i < p.i ? 'done' : i === p.i ? 'cur' : ''}"></i>`)}</span></div>`)}</div>`;
+}
+/** Barre du bas, fixe : ‹ Précédent · où j'en suis · Suivant ›, et ce qui vient ensuite. Rien n'est caché derrière (le contenu a une marge). */
 function nextBar(p) {
   const ex = cur(); if (!ex) return '';
-  const left = Math.max(0, ex.sets - p.set - (p.phase === 'rest' ? 0 : 1)), nx = p.s.exercises[p.i + 1];
-  const here = p.phase === 'rest' ? `${ex.name} : encore ${left} série${left > 1 ? 's' : ''}` : left ? `Encore ${left} série${left > 1 ? 's' : ''} de ${ex.name} après celle-ci` : `Dernière série de ${ex.name}`;
-  return h`<div class="pnext" aria-live="polite"><span class="tiny muted">${here}${partLeft(p)}</span>
-    <b class="small">${nx ? h`Ensuite : ${nx.emoji || ''} ${nx.name} · ${nx.sets} série${nx.sets > 1 ? 's' : ''}` : '🏁 Dernier exercice de la séance'}</b></div>`;
-}
-/** Séance au format choisi : temps restant de la partie en cours, et la partie suivante. */
-function partLeft(p) {
-  const ex = cur(); if (!ex?.part) return '';
-  let j = p.i, mins = 0;
-  while (j < p.s.exercises.length && p.s.exercises[j].part === ex.part) { const e = p.s.exercises[j]; mins += exMinutes(e) * (j === p.i ? Math.max(0, e.sets - p.set) / Math.max(1, e.sets) : 1); j++; }
-  const nextPart = p.s.exercises[j]?.part;
-  return ` · ${ex.part.replace(/^\S+\s/, '')} : encore ~${Math.max(1, Math.round(mins))} min${nextPart ? `, puis ${nextPart}` : ''}`;
+  const nx = p.s.exercises[p.i + 1];
+  return h`<div class="pnext" aria-live="polite"><b class="small">${nx ? h`Ensuite : ${nx.emoji || ''} ${nx.name} · ${nx.sets} série${nx.sets > 1 ? 's' : ''}` : '🏁 Dernier exercice de la séance'}</b>
+    ${schema(p)}
+    <div class="pnav"><button class="btn" data-act="pPrev" ${p.i === 0 ? 'disabled' : ''}>‹ Précédent</button><button class="btn pri" data-act="pNext">${nx ? 'Suivant ›' : 'Terminer ›'}</button></div></div>`;
 }
 /** S06 : ce que je viens de faire, à corriger d'un toucher pendant le repos (la dernière série s'ouvre toute seule). */
 function setButtonsHtml(i, j, ex, set) {
@@ -253,10 +255,10 @@ function allSetsSheet(p) {
 function vRest(p) {
   const ex = cur(), last = p.log[p.i]?.sets?.at(-1), mins = Math.floor(clock.real(p) / 60000);
   return h`<div class="center"><div class="muted">Repos</div></div><div class="timer rest" id="ptimer">${mmss(Math.max(0, Math.ceil((p.paused ? p.remaining : p.end - Date.now()) / 1000)))}</div><div class="bar"><i id="pbar2" style="width:0%"></i></div>
+    <div class="grid2"><button class="btn big" data-act="pRestAdd">+ 30 s</button><button class="btn pri big" data-act="pRestSkip">Passer le repos</button></div>
     <div class="center muted">Ensuite : <b>${ex.name} — série ${p.set + 1}/${ex.sets}</b>${p.feelText ? h`<div class="small acc-t">${p.feelText}</div>` : ''}</div>
     ${last ? lastSetCard(p, ex, last) : ''}
-    ${last ? h`<div class="feelrow"><span class="tiny muted">La série d’avant :</span><div class="chips" role="radiogroup" aria-label="Ressenti de la série">${FEELS.map(([v, e, l]) => h`<button type="button" role="radio" aria-checked="${last.feel === v}" class="chip ${last.feel === v ? 'on' : ''}" data-act="pFeel" data-v="${v}">${e} ${l}</button>`)}</div></div>` : ''}
-    <div class="grid2"><button class="btn big" data-act="pRestAdd">+ 30 s</button><button class="btn pri big" data-act="pRestSkip">Passer le repos</button></div>
+    ${last ? h`<details class="how mini feelrow" data-detail="ressenti" ${last.feel ? 'open' : ''}><summary>Comment c’était ? <span class="tiny muted">(facultatif)</span></summary><div class="chips" role="radiogroup" aria-label="Ressenti de la série">${FEELS.map(([v, e, l]) => h`<button type="button" role="radio" aria-checked="${last.feel === v}" class="chip ${last.feel === v ? 'on' : ''}" data-act="pFeel" data-v="${v}">${e} ${l}</button>`)}</div></details>` : ''}
     <p class="small center resttip">${restTip(ex, { minutes: mins, restSec: ex.rest, k: p.set + p.i })}</p>
     ${cues(ex, p.s)}`;
 }
@@ -314,6 +316,20 @@ Object.assign(ACT, {
   pPause: () => { const p = S.player; if (!p || p.phase === 'done') return; if (p.paused) { const before = p.pauseStart; clock.resume(p); if (p.phase === 'rest') p.restPaused = (p.restPaused || 0) + (Date.now() - before); } else clock.pause(p); draw(); },
   pRestAdd: () => { const p = S.player; if (!p || p.phase !== 'rest') return; if (p.paused) p.remaining = Math.max(0, p.remaining || 0) + 30000; else p.end += 30000; p.total += 30000; draw(); },
   pRestSkip: () => { const p = S.player; if (p.paused) { const before = p.pauseStart; clock.resume(p); p.restPaused = (p.restPaused || 0) + (Date.now() - before); } endRest(); draw(); },
+  /** Suivant ›, de la barre du bas : sans question, puisque « ‹ Précédent » ramène (aucune série faite n'est effacée). */
+  pNext: async () => {
+    const p = S.player; if (!ownsPlayer(p) || p.phase === 'done') return;
+    // Dernier exercice pas fini : « Terminer › » demande d'abord (un toucher de trop ne doit pas fermer la séance).
+    if (p.i >= p.s.exercises.length - 1 && p.log[p.i].sets.length < cur().sets && !(await ask('Terminer la séance maintenant ?', { ok: 'Terminer' }))) return;
+    if (!ownsPlayer(p) || p.phase === 'done') return;
+    if (p.phase === 'rest') endRest(); p.duoWhy = 'skip'; nextExercise();
+  },
+  pPrev: () => {
+    const p = S.player; if (!ownsPlayer(p) || p.phase === 'done' || p.i <= 0) return;
+    if (p.phase === 'rest') endRest();
+    p.i--; const ex = cur(); p.set = Math.min(p.log[p.i].sets.length, Math.max(0, ex.sets - 1)); p.side = 0; p.phase = 'ready'; p.duoWhy = 'skip';
+    initInputs(false); sayExercise(ex); draw(true);
+  },
   pSkip: async () => { const p = S.player; if (!ownsPlayer(p) || !(await ask('Passer cet exercice ?', { ok: 'Passer' })) || !ownsPlayer(p)) return; if (p.phase === 'rest') endRest(); p.duoWhy = 'skip'; nextExercise(); },
   pQuit: async () => {
     const p = S.player; if (!ownsPlayer(p)) return; const any = p.log.some((l) => l.sets.length);
@@ -323,8 +339,8 @@ Object.assign(ACT, {
   pDiscard: async () => { const p = S.player; if (ownsPlayer(p) && await ask('Ne pas enregistrer cette séance ?', { ok: 'Ne pas enregistrer', danger: true }) && ownsPlayer(p)) closePlayer(); },
   pSave: () => saveResult(),
   pRedraw: () => draw(),
-  pVoice: () => { S.settings.voice = !S.settings.voice; saveSettings(); if (S.settings.voice) speak('Coach activé.'); else try { speechSynthesis.cancel(); } catch { /* rien */ } draw(); },
-  pBig: () => { S.settings.bigMode = !S.settings.bigMode; saveSettings(); draw(); },
+  pVoice: () => { S.settings.voice = !S.settings.voice; saveSettings(); if (S.settings.voice) speak('Coach activé.'); else try { speechSynthesis.cancel(); } catch { /* rien */ } closeSheet(); draw(); },
+  pBig: () => { S.settings.bigMode = !S.settings.bigMode; saveSettings(); closeSheet(); draw(); },
   pSkipWarm: () => { const p = S.player; if (p.phase === 'rest') endRest(); p.duoWhy = 'skip'; while (p.i < p.s.exercises.length && p.s.exercises[p.i].block === 'warmup' && p.i < p.warmAdded) { p.i++; } p.i--; nextExercise(); },
   pHr: async () => {
     const p = S.player; if (!ownsPlayer(p)) return;
@@ -358,15 +374,17 @@ Object.assign(ACT, {
     const p = S.player; if (!p) return;
     openSheet(h`<div class="stack"><h2 style="margin:0">⋯ Outils de la séance</h2><div class="setmenu">
       ${maybeRope(p.s) ? h`<button class="setrow" data-act="pCheck2"><span class="sic">🪢</span><span class="grow"><b>Contrôle à deux</b><small>Un bouton « J’ai vérifié », le détail si tu veux</small></span><span class="chev">›</span></button>` : ''}
-      <button class="setrow" data-act="pBlocs"><span class="sic">🧗</span><span class="grow"><b>Noter ou corriger un bloc</b><small>Cotation, résultat et essais du bloc que je viens de faire</small></span><span class="chev">›</span></button>
-      <button class="setrow" data-act="pSets"><span class="sic">✍️</span><span class="grow"><b>Corriger mes séries</b><small>Poids, répétitions ou durée de ce que j’ai déjà fait</small></span><span class="chev">›</span></button>
-      <button class="setrow" data-act="pHurt"><span class="sic">🩹</span><span class="grow"><b>J’ai mal</b><small>La suite de la séance ménage la zone (pour cette fois)</small></span><span class="chev">›</span></button>
+      ${/climb/.test(p.s.activity || '') ? '' : h`<button class="setrow" data-act="pBlocs"><span class="sic">🧗</span><span class="grow"><b>Noter ou corriger un bloc</b><small>Cotation, résultat et essais du bloc que je viens de faire</small></span><span class="chev">›</span></button>`}
+      ${/climb/.test(p.s.activity || '') ? h`<button class="setrow" data-act="pSets"><span class="sic">✍️</span><span class="grow"><b>Corriger mes séries</b><small>Poids, répétitions ou durée de ce que j’ai déjà fait</small></span><span class="chev">›</span></button>` : ''}
       <button class="setrow" data-act="pTime"><span class="sic">⏱</span><span class="grow"><b>Il me reste peu de temps</b><small>La suite tient dans le temps qu’il te reste</small></span><span class="chev">›</span></button>
-      <button class="setrow" data-act="pSwap"><span class="sic">🔄</span><span class="grow"><b>Remplacer cet exercice</b><small>Machine prise, matériel absent : un exercice qui travaille la même chose</small></span><span class="chev">›</span></button>
       <button class="setrow" data-act="pSetup"><span class="sic">⚙️</span><span class="grow"><b>Mes réglages pour cet exercice</b><small>${item('exsetup', setupId(cur()))?.setup || 'Siège, dossier, prise… affichés à chaque fois'}</small></span><span class="chev">›</span></button>
       <button class="setrow" data-act="pNote"><span class="sic">📝</span><span class="grow"><b>Note sur cet exercice</b><small>${p.log[p.i]?.note ? p.log[p.i].note : 'Gardée dans ton journal avec la séance'}</small></span><span class="chev">›</span></button>
       <button class="setrow" data-act="pRed"><span class="sic">🔴</span><span class="grow"><b>Mode nuit ${S.settings.redMode ? '(activé)' : ''}</b><small>Écran rouge et sombre : n’éblouit pas (falaise, soir, bivouac)</small></span><span class="chev">${S.settings.redMode ? '✓' : '›'}</span></button>
       <button class="setrow" data-act="pHands"><span class="sic">🎙️</span><span class="grow"><b>Commandes vocales ${S.settings.handsFree ? '(activées)' : ''}</b><small>« Suivant », « pause », « facile », « j’ai mal », « il me reste 10 minutes »… selon le navigateur</small></span><span class="chev">${S.settings.handsFree ? '✓' : '›'}</span></button>
+      <button class="setrow" data-act="pVoice" aria-pressed="${S.settings.voice ? 'true' : 'false'}"><span class="sic">${S.settings.voice ? '🔊' : '🔇'}</span><span class="grow"><b>Coach vocal ${S.settings.voice ? '(activé)' : ''}</b><small>Il annonce les séries, le repos et le décompte (réglable aussi dans Affichage)</small></span><span class="chev">${S.settings.voice ? '✓' : '›'}</span></button>
+      <button class="setrow" data-act="pBig" aria-pressed="${S.settings.bigMode ? 'true' : 'false'}"><span class="sic">Aa</span><span class="grow"><b>Grand affichage ${S.settings.bigMode ? '(activé)' : ''}</b><small>Gros texte ; toucher l’écran valide la série</small></span><span class="chev">${S.settings.bigMode ? '✓' : '›'}</span></button>
+      ${S.user && !S.user.guest ? h`<button class="setrow" data-act="duoOpen"><span class="sic">👥</span><span class="grow"><b>${S.duo ? S.duo.members.length ? 'À ' + (S.duo.members.length + 1) : 'À deux : en attente' : 'Séance à deux'}</b><small>Les chronos sont partagés avec ton partenaire</small></span><span class="chev">›</span></button>` : ''}
+      ${hrSupported() ? h`<button class="setrow" data-act="pHr"><span class="sic">❤</span><span class="grow"><b>${hrConnected() ? 'Capteur cardio connecté' : 'Capteur cardio'}</b><small>Affiche ton rythme cardiaque pendant la séance</small></span><span class="chev">›</span></button>` : ''}
     </div><button class="btn" data-act="closeSheet">Fermer</button></div>`);
   },
   pSetup: async () => {
@@ -396,7 +414,7 @@ Object.assign(ACT, {
     if (t == null || !ownsPlayer(p)) return; l.note = String(t).trim().slice(0, 200); toast(l.note ? 'Note gardée' : 'Note effacée'); draw();
   },
   pHurt: () => {
-    openSheet(h`<div class="stack"><h2 style="margin:0">🩹 Où as-tu mal ?</h2><p class="tiny muted">La suite de la séance est adaptée pour ménager cette zone, pour cette fois. La douleur est aussi notée dans ton suivi (Profil › Mon corps et mes préférences).</p>
+    openSheet(h`<div class="stack"><h2 style="margin:0">🩹 Où as-tu mal ?</h2><p class="tiny muted">La suite de la séance est adaptée pour ménager cette zone, pour cette fois. La douleur est aussi notée dans ton suivi (Profil › Mon corps).</p>
       <div class="chips">${AVOID_ZONES.map(([k, l]) => chip(false, l, `data-act="pHurtZone" data-id="${k}"`))}${addField('zone', 'pHurt')}</div>
       <p class="tiny warn-t">Douleur vive, craquement, gonflement ou fourmillements : arrête la séance.</p><button class="btn" data-act="pHurtStop">⏹ Arrêter la séance</button></div>`);
   },

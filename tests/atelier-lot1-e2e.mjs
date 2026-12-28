@@ -19,7 +19,7 @@ try {
   const ctx = await browser.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block', hasTouch: true }), page = await ctx.newPage(), errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await login(page, 'ChefEdit');
-  await page.evaluate(() => { location.hash = '#/settings/main'; }); await page.click('[data-act=siteEnter]'); await page.waitForSelector('#adminbar');
+  await page.evaluate(() => { location.hash = '#/home/dash'; }); await page.waitForSelector('#penentry [data-act=editHere]'); await page.click('#penentry [data-act=editHere]'); await page.waitForSelector('#eltbar'); await page.click('#adminbar [data-act=editMenu]'); await page.waitForSelector('#adminbar');
   await step('une idée en deux touches : ✏️ puis écrire et « Noter »', async () => {
     await page.evaluate(() => { location.hash = '#/profile/training'; }); await page.locator('#adminbar [data-act=editMenu]').click(); await page.click('#eltbar [data-act=editMore]'); await page.waitForSelector('[data-edit-quick]');
     await page.fill('[data-edit-quick] input[name=note]', 'Voir mes records sur une seule ligne'); await page.click('[data-edit-quick] .btn.pri');

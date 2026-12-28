@@ -21,7 +21,7 @@ try {
   const shot = (p, n) => (process.env.SHOT ? p.screenshot({ path: `${process.env.SHOT}/${n}.png`, fullPage: true }) : null), fits = async (p, n) => assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= 360), n);
   const fresh = async () => { await mem.evaluate(async () => { location.hash = '#/home/dash'; await (await import('/content.js')).loadGlobal(); (await import('/state.js')).render(); }); await mem.waitForSelector('[data-block^="home."]'); };
   const menu = async () => { await page.click('#adminbar [data-act=editMenu]'); await page.click('#eltbar [data-act=editMore]'); await page.waitForSelector('[data-edit-menu]'); };
-  await page.evaluate(() => { location.hash = '#/settings/main'; }); await page.click('[data-site-admin] [data-act=siteEnter]'); await page.waitForSelector('#adminbar');
+  await page.evaluate(() => { location.hash = '#/home/dash'; }); await page.waitForSelector('#penentry [data-act=editHere]'); await page.click('#penentry [data-act=editHere]'); await page.waitForSelector('#eltbar'); await page.click('#adminbar [data-act=editMenu]'); await page.waitForSelector('#adminbar');
   await step('un réglage « choix dans une liste » : refus clairs, puis posé en essai', async () => {
     await menu(); await page.click('[data-act=addItem][data-id=reglage]'); await page.waitForSelector('[data-add-form][data-item-kind=reglage]');
     await page.fill('[data-add-label]', 'Taille du texte'); await page.check('[name=type][value=choix]'); await page.fill('[data-item-options]', 'Petit'); await page.click('[data-save-item]');
@@ -45,7 +45,7 @@ try {
     assert.equal(await page.locator('select.site-reglage-ctl').inputValue(), '1', 'le réglage de l’un n’est pas celui de l’autre');
   });
   await step('l’administrateur change le réglage, puis le retire', async () => {
-    await menu(); await page.click('[data-act=eltOn]'); await page.waitForSelector('#eltbar'); await page.locator('.site-reglage b').click(); await page.waitForSelector('[data-item-kind=reglage]');
+    await menu(); await page.click('[data-act=closeSheet] >> nth=-1'); await page.waitForFunction(() => !document.querySelector('#sheet.open')); await page.click('#adminbar [data-act=editMenu]'); await page.waitForSelector('#eltbar'); await page.locator('.site-reglage b').click(); await page.waitForSelector('[data-item-kind=reglage]');
     assert.equal(await page.inputValue('[data-add-label]'), 'Taille du texte'); await page.click('[data-remove-item]'); await page.click('#dialog .btn.pri, #dialog [data-ok]');
     await page.waitForSelector('.site-reglage', { state: 'detached' }); await fresh(); assert.equal(await mem.locator('.site-reglage').count(), 0);
     assert.equal(await mem.evaluate(() => [...document.documentElement.attributes].some((x) => x.name.startsWith('data-aj-'))), false, 'plus d’attribut');
@@ -60,7 +60,7 @@ try {
     await page.evaluate(() => { location.hash = '#/home/dash'; }); await page.waitForSelector('[data-block^="home."]');
     for (const t of ['Premier mot', 'Deuxième mot']) { await menu(); await page.click('[data-act=addItem][data-id=texte]'); await page.fill('[data-item-body]', t); await page.check('[name=level][value=comptes]'); await page.click('[data-save-item]'); await page.waitForSelector(`.site-texte:has-text("${t}")`); }
     const firstMot = () => page.evaluate(() => [...document.querySelectorAll('.site-texte')].find((x) => /mot/.test(x.textContent))?.textContent || '');
-    assert.match(await firstMot(), /Premier/); await menu(); await page.click('[data-act=eltOn]'); await page.locator('.site-texte:has-text("Deuxième")').click(); await page.waitForSelector('[data-item-kind=texte]');
+    assert.match(await firstMot(), /Premier/); await menu(); await page.click('[data-act=closeSheet] >> nth=-1'); await page.waitForFunction(() => !document.querySelector('#sheet.open')); await page.click('#adminbar [data-act=editMenu]'); await page.locator('.site-texte:has-text("Deuxième")').click(); await page.waitForSelector('[data-item-kind=texte]');
     await page.click('[data-move-up]'); await page.waitForFunction(() => /Deuxième/.test([...document.querySelectorAll('.site-texte')].find((x) => /mot/.test(x.textContent))?.textContent || '')); await page.click('#sheet [data-act=closeSheet]:visible >> nth=-1');
     await fresh(); await mem.waitForFunction(() => /Deuxième/.test([...document.querySelectorAll('.site-texte')].find((x) => /mot/.test(x.textContent))?.textContent || ''));
     await page.locator('[data-block="home.create"]').locator('[data-act=newChoose]').click(); await page.click('#radial [data-id=plus]'); await page.waitForSelector('[data-elt-sheet]'); if (await page.locator('[data-act=eltBlock]').count()) await page.click('[data-act=eltBlock]');

@@ -24,7 +24,7 @@ try {
     await ctx.addCookies([{ name: 'session', value: account.jar.session, url: srv.base, httpOnly: true, sameSite: 'Lax' }]);
     const page = await ctx.newPage(); page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(srv.base + '/#/home/dash'); await page.waitForSelector('nav.tabs'); await page.waitForTimeout(500);
-    for (const vibe of ['classique', 'chaleureux', 'muscu', 'nature', 'minimal', 'neon']) {
+    for (const vibe of ['classique', 'kraft', 'chaleureux', 'muscu', 'nature', 'minimal', 'neon']) {
       await page.evaluate(([v, m]) => { const a = { ...window.__sea.load(), vibe: v, mode: m, accent: '' }; window.__sea.save(a); }, [vibe, mode]);
       for (const route of ['home/dash', 'library/seances']) {
         await page.evaluate((r) => { location.hash = '#/' + r; }, route); await page.waitForTimeout(500);

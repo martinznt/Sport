@@ -83,7 +83,7 @@ export const SCHEMAS = {
   project: {
     kind: ['e', ['bloc', 'voie'], 'bloc'], name: ['s', 80], grade: ['obj', GRADE_SNAPSHOT], gradeText: ['s', 20], place: ['s', 80],
     status: ['e', ['active', 'done', 'archived', 'wish'], 'active'], tries: ['list', { date: ['n', 0, 9e15, 0], n: ['n', 1, 99, 1] }, 200],
-    holds: ['list', { x: ['n', 0, 1, 0], y: ['n', 0, 1, 0], t: ['e', ['main', 'pied', 'depart', 'top', 'chute', 'repos', 'dur'], 'main'] }, 120],
+    holds: ['list', { x: ['n', 0, 1, 0], y: ['n', 0, 1, 0], t: ['e', ['main', 'pied', 'depart', 'top', 'chute', 'repos', 'dur'], 'main'], say: ['s', 60] }, 120],
     hasPhoto: ['b'], startedAt: ['n', 0, 9e15, 0], doneAt: ['n', 0, 9e15, 0], note: ['s', 300],
     // 8.30 : point le plus haut atteint (%), sections, pourquoi on tombe ; pan maison (photo + prises) et blocs générés.
     high: ['n', 0, 100, 0], sections: ['list', { name: ['s', 40], done: ['b'] }, 12], fallWhy: ['strs', 6, 20],
@@ -216,7 +216,7 @@ export const SCHEMAS = {
     // Sport v1 : « Afficher aussi la natation et les sports libres » (masqués par défaut, jamais supprimés).
     showAllSports: ['b'],
     // S04 « séance » : régler mes séances d'endurance des doigts sur mon test (choix de la personne, jamais d'office).
-    endBase: ['b'], twistWeek: ['s', 140], check2on: ['b'], weakSide: ['b'], twistOn: ['b'], crowdShare: ['b'],
+    endBase: ['b'], twistWeek: ['s', 140], check2on: ['b'], check2last: ['b'], check2bloc: ['b'], check2mine: ['strs', 6, 80], weakSide: ['b'], twistOn: ['b'], crowdShare: ['b'],
   },
 };
 export const COLLECTIONS = Object.keys(SCHEMAS);

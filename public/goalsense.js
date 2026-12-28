@@ -24,3 +24,11 @@ export function goalSentence(session, ctx) {
   const ids = [...new Set(session.exercises.flatMap((e) => exerciseSources({ ...e, caps: exCaps(e, ctx) }).flatMap((x) => x.ids)))].slice(0, 4);
   return { text, goal: best.g.id || '', ids, share: Math.round(best.o.share * 100), practice: !ids.length };
 }
+/** S11 « un fil » : cette séance → ce mois → l'objectif. Le mois compte seulement les séances vraiment faites qui travaillent le même objectif. */
+export function goalThread(session, goalId, ctx, now = Date.now()) {
+  const g = activeGoals(ctx).find((x) => x.id === goalId); if (!g) return null;
+  const d = new Date(now), from = new Date(d.getFullYear(), d.getMonth(), 1).getTime();
+  const done = (ctx.history || []).filter((x) => x.startedAt >= from && x.startedAt <= now && overlap({ exercises: (x.data?.exercises || []).map((e) => ({ ...e, sets: Array.isArray(e.sets) ? e.sets.length || 1 : e.sets })) }, g, ctx).share >= 0.25).length;
+  const end = /^\d{4}-\d{2}-\d{2}$/.test(g.deadline || '') ? new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(g.deadline + 'T12:00:00')) : '';
+  return [{ k: 'Cette séance', t: session.name || 'Ma séance' }, { k: 'Ce mois', t: done ? `${done} séance${done > 1 ? 's' : ''} faite${done > 1 ? 's' : ''} pour cet objectif` : 'Ce sera la première pour cet objectif' }, { k: 'Mon objectif', t: goalLabel(g) + (end ? `, avant le ${end}` : '') }];
+}

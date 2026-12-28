@@ -61,4 +61,9 @@ ok('S15 et S16 : les notes arrivent dans une vraie séance fabriquée par le sit
   const base = buildContext({ items: new Map(), history: [], events: [], seances: [] }), ctx = { ...base, now: Date.now(), config: { ...base.config, sports: { twistWeek: `${L.weekKey(new Date())}|Sans le pouce`, twistOn: true } } };
   const s = buildFromParts([{ id: 'p1', type: 'climb', kind: 'bloc', intensity: 'easy', minutes: 30, structure: 'technique' }], ctx, { name: 'Test' }); assert.ok(s.exercises.some((e) => /Sans le pouce/.test(e.note)), JSON.stringify(s.exercises.map((e) => [e.name, e.note])));
 });
-console.log('16 tests du lot 2 (S14 à S22) OK');
+ok('S13 : « avant la dernière voie » = dernière série du dernier exercice principal, jamais dès la première voie ni au retour au calme', () => {
+  const s = { exercises: [{ block: 'warmup', sets: 1 }, { block: 'main', sets: 3 }, { block: 'cooldown', sets: 1 }] };
+  assert.equal(L.lastClimb(s, 1, 2), true); assert.equal(L.lastClimb(s, 1, 1), false); assert.equal(L.lastClimb(s, 2, 0), false); assert.equal(L.lastClimb({ exercises: [{ block: 'main', sets: 1 }] }, 0, 0), false);
+  assert.equal(L.lastClimb({ exercises: [{ block: 'main', sets: 2 }, { block: 'main', sets: 1 }] }, 1, 0), true);
+});
+console.log('17 tests du lot 2 (S13 à S22) OK');

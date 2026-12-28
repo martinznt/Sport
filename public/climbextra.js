@@ -18,6 +18,15 @@ export function urgentProjects(projects = [], now = Date.now(), fallback = 0) {
   return projects.filter((p) => p.status === 'active' && !p.board).map((p) => ({ p, left: daysLeft(p, now, typical, fallback), typical }))
     .sort((a, b) => (a.left == null) - (b.left == null) || (a.left ?? 0) - (b.left ?? 0));
 }
+/** S02 « plan des secteurs » : combien de mes blocs en cours par secteur, le secteur le plus pressé d'abord. */
+export function sectorPlan(projects = [], now = Date.now(), fallback = 0) {
+  const m = new Map();
+  for (const { p, left } of urgentProjects(projects, now, fallback)) {
+    const name = String(p.sector || '').trim(); if (!name) continue; const k = name.toLocaleLowerCase('fr'), s = m.get(k) || { key: k, name, n: 0, left: null, ids: [] };
+    s.n++; s.ids.push(p.id); if (left != null && (s.left == null || left < s.left)) s.left = left; m.set(k, s);
+  }
+  return [...m.values()].sort((a, b) => (a.left == null) - (b.left == null) || (a.left ?? 0) - (b.left ?? 0) || a.name.localeCompare(b.name, 'fr'));
+}
 /** S02 « groupe » : ce que je choisis de montrer (nom, secteur, jour de fermeture estimé). Jamais la photo, ni la méthode. */
 export function closingsOf(projects = [], now = Date.now(), fallback = 0) {
   const ymd = (t) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -54,12 +63,19 @@ export function parseMoves(text = '') {
 }
 export function moveMove(list, i, d) { const j = i + d; if (j < 0 || j >= list.length) return list; const a = [...list]; [a[i], a[j]] = [a[j], a[i]]; return a; }
 
+/** S03 « sur la photo » : la prise déjà posée sous le doigt (la plus proche), ou -1. 'ratio' = hauteur / largeur de la photo. */
+export function holdAt(holds = [], x, y, ratio = 1, radius = 0.045) {
+  let best = -1, d = radius; holds.forEach((h, i) => { const k = Math.hypot(h.x - x, (h.y - y) * ratio); if (k <= d) { d = k; best = i; } }); return best;
+}
+
 /* ───────── S04 : test d'endurance des doigts (7 s de serrage, 3 s de repos) ───────── */
 export const CYCLE = { work: 7, rest: 3, cycles: 24 }; // 24 × 10 s = 4 minutes
 /** Force de fin : moyenne des 3 derniers serrages (kg). Un seul point est trop bruité. */
 export function endForce(values = []) { const v = values.filter((x) => x > 0).slice(-3); return v.length ? Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 10) / 10 : 0; }
 /** Part de la force du début qui reste à la fin (%). */
 export function enduranceRatio(values = []) { const v = values.filter((x) => x > 0); if (v.length < 6) return 0; const start = v.slice(0, 3).reduce((a, b) => a + b, 0) / 3; return Math.round((endForce(v) / start) * 100); }
+/** La courbe du test : un point par serrage (x, y de 0 à 1 ; y = 1 en haut). Même échelle pour deux tests, sinon la comparaison ment. */
+export function testCurve(values = [], max = 0) { const v = values.filter((x) => x > 0), top = Math.max(max, ...v, 1); return v.length < 2 ? [] : v.map((x, i) => ({ x: Math.round((i / (v.length - 1)) * 1000) / 1000, y: Math.round((x / top) * 1000) / 1000, v: x })); }
 /** Faut-il refaire le test ? Toutes les 8 semaines au plus tôt ; aucun test = proposer. */
 export function retestDue(tests = [], now = Date.now(), weeks = 8) { const last = Math.max(0, ...tests.map((t) => t.date || 0)); return !last ? 'jamais' : now - last >= weeks * 7 * DAY ? 'oui' : 'non'; }
 /** Séances d'endurance réglées dessus : durée de série (s) = ce que mes doigts tiennent à 60 % de la force de fin, sans inventer de charge. */

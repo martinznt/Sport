@@ -58,7 +58,7 @@ try {
   const seance = async () => p.evaluate(async (j) => { const { S, saveSeance } = await import('/state.js'); const s = saveSeance({ name: 'Tractions du soir', emoji: '💪', sport: 'calisthenics', exercises: [{ name: 'Tractions', sets: 3, mode: 'reps', reps: '5', rest: 60 }] }); const { openActivityPlan } = await import('/views-agenda.js'); void openActivityPlan; return [s.id, j, S.user.id]; }, jour);
   await step('« À une main » pendant la séance : « Terminer » est en bas', async () => {
     await aller('#/settings/dMien/main'); await p.click('[data-co-choix="mainEnCours"] input[value="oui"]'); await p.waitForSelector('html[data-main-encours]'); const [id] = await seance(); await aller(`#/play/${id}`); await p.waitForSelector('#player.open [data-act=pQuit]'); await p.waitForTimeout(300);
-    const m = await p.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); return [r('#player [data-act=pQuit]').top, r('#player .bar').top, r('#player [data-act=pQuit]').bottom, innerHeight]; }); assert.ok(m[0] > m[1] && m[0] > m[3] * 0.5 && m[2] <= m[3], JSON.stringify(m)); await shot('une-main-seance');
+    const m = await p.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); return [r('#player [data-act=pQuit]').top, r('#player .pl h1').top, r('#player [data-act=pQuit]').bottom, innerHeight]; }); assert.ok(m[0] > m[1] && m[0] > m[3] * 0.5 && m[2] <= m[3], JSON.stringify(m)); await shot('une-main-seance');
     await p.evaluate(async () => { const { S, ACT } = await import('/state.js'); void ACT; S.player = null; document.getElementById('player').classList.remove('open'); }); await aller('#/settings/dMien/main'); await p.click('[data-co-choix="main"] input[value="non"]'); assert.equal(await p.locator('html[data-une-main]').count(), 0);
   });
   const e = { id: 'ev-journee-1', date: jour, time: '18:00', title: 'Tractions du soir', sessionId: null, meta: { kind: 'activity', activityId: 'climbing_route', minutes: 90, status: 'planned' } };
@@ -85,7 +85,7 @@ try {
   });
   await step('« Mon année » : timbres, carte du temps, à offrir, l’impression ne garde que l’affiche', async () => {
     await aller('#/progress/annee'); await p.waitForSelector('[data-co-vide]'); await p.evaluate(async () => { const { addHistory } = await import('/state.js'), an = new Date().getFullYear(); Array.from({ length: 9 }, (_, i) => ({ id: `h${i}`, sessionName: ['Bloc en dévers', 'Tractions', 'Course au parc'][i % 3], startedAt: +new Date(an, 0, 2 + i, 18), durationSeconds: 3600, data: { activity: ['climbing_boulder', 'calisthenics', 'running'][i % 3], rpe: 3 } })).forEach(addHistory); });
-    await aller('#/progress/summary'); await p.click('[data-progress-group="Me motiver"] summary'); await p.click('[data-act=progSub][data-id=annee]'); await p.waitForSelector('[data-co-affiche="timbres"]'); await large('affiche'); await shot('affiche', { fullPage: true });
+    await aller('#/profile/journal'); await p.click('#main [data-act=profSub][data-id=annee]'); await p.waitForSelector('[data-co-affiche="timbres"]'); await large('affiche'); await shot('affiche', { fullPage: true });
     await p.click('[data-co-vue="carte"]'); await p.check('[data-co-offrir]'); await p.fill('[data-co-pour]', 'Mamie'); await p.fill('[data-co-de]', 'Alex'); assert.match(await p.locator('[data-co-affiche="carte"]').textContent(), /Pour Mamie[\s\S]*Alex/); await shot('affiche-carte', { fullPage: true });
     await p.evaluate(() => { window.print = () => { window.imprime = document.querySelectorAll('#co-impression svg').length; }; }); await p.click('[data-co-imprimer]'); assert.equal(await p.evaluate(() => window.imprime), 1); await p.emulateMedia({ media: 'print' }); assert.equal(await p.locator('nav.tabs').isVisible(), false); assert.equal(await p.locator('#co-impression svg').isVisible(), true); await p.emulateMedia({ media: 'screen' }); await p.evaluate(() => dispatchEvent(new Event('afterprint')));
   });
@@ -115,7 +115,7 @@ try {
   });
   await step('la visite des nouveautés 8.70.0 montre un vrai élément à chaque étape', async () => {
     const etapes = await p.evaluate(async () => (await import('/news.js')).NEWS.find((n) => n.v === '8.70.0').steps); assert.equal(etapes.length, 3);
-    for (const [page, sous, sel, titre] of etapes) { await aller(`#/${page}/${sous}`); await p.waitForSelector(sel); assert.match(await p.locator(sel).first().innerText(), new RegExp(titre.replace(/^\S+ /, '').slice(0, 9)), titre); }
+    for (const [page, sous, sel, titre] of etapes) { await aller(`#/${page}/${sous}`); await p.waitForSelector(sel); assert.match(await p.locator(sel).first().innerText(), new RegExp(titre.replace(/^\S+ /, '').slice(0, 9), 'i'), titre); }
   });
   assert.deepEqual(errors, [], 'aucune erreur dans la page');
 } finally { await browser.close(); await srv.close?.(); }

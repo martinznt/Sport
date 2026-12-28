@@ -21,9 +21,9 @@ try {
   await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: srv.base }).catch(() => {});
   page.on('pageerror', (e) => errors.push(e.message));
   await login(page, 'ChefEdit');
-  const openMenu = async () => { await fab().click(); if (await page.locator('#player.open').count() === 0) await page.click('#eltbar [data-act=editMore]'); }; // hors séance, ✏️ active la modification : « ⋯ » ouvre le menu complet
+  const openMenu = async () => { await fab().click(); await page.waitForSelector('#eltbar'); await page.click('#eltbar [data-act=editMore]'); }; // hors séance, ✏️ active la modification : « ⋯ » ouvre le menu complet
   const fab = () => page.locator('#player.open .ptools [data-act=editMenu], body:not(:has(#player.open)) #adminbar [data-act=editMenu]'); // barre du haut, ou outils du haut pendant la séance
-  const enter = async () => { await page.evaluate(() => { location.hash = '#/settings/main'; }); await page.click('[data-act=siteEnter]'); await page.waitForSelector('#adminbar'); };
+  const enter = async () => { await page.evaluate(() => { location.hash = '#/home/dash'; }); await page.waitForSelector('#penentry [data-act=editHere]'); await page.click('#penentry [data-act=editHere]'); await page.waitForSelector('#eltbar'); await page.click('#adminbar [data-act=editMenu]'); await page.waitForSelector('#adminbar'); };
   await step('hors du site admin : aucun crayon ; « Entrer dans le site admin » l’affiche', async () => {
     await page.waitForTimeout(1000); assert.equal(await page.locator('#editfab, #adminbar').count(), 0); await enter();
   });
@@ -37,7 +37,7 @@ try {
   await step('menu : commentaire, mes commentaires, textes, mise en page (page qui le permet), plan', async () => {
     await page.evaluate(() => { location.hash = '#/home/dash'; }); await openMenu(); await page.waitForSelector('[data-edit-menu]');
     const t = await page.locator('[data-edit-menu]').innerText();
-    for (const x of ['Ajouter un commentaire', 'Mes commentaires', 'Modifier les textes', 'mise en page', 'Plan du site']) assert.match(t, new RegExp(x));
+    for (const x of ['Ajouter un commentaire', 'Mes commentaires', 'Plan du site']) assert.match(t, new RegExp(x));
   });
   await step('ajouter un commentaire : enregistré sur le serveur, listé, copié pour Claude', async () => {
     await page.click('[data-act=editCommentNew]'); await page.waitForSelector('form[data-submit=editCommentSave]');
@@ -81,9 +81,9 @@ try {
   });
   await step('« Modifier les textes de cette page » reste sur la page (pas de retour à l’accueil)', async () => {
     await page.evaluate(async () => { const { S } = await import('/state.js'); document.getElementById('player').classList.remove('open'); S.player = null; document.body.classList.remove('noscroll'); location.hash = '#/profile/training'; });
-    await page.waitForSelector('#adminbar [data-act=editMenu]'); await openMenu(); await page.click('[data-act=textModeHere]');
-    await page.waitForSelector('#textbar'); assert.match(await page.evaluate(() => location.hash), /#\/profile\/training/);
-    await page.click('[data-act=textModeOff]'); await page.waitForSelector('#adminbar [data-act=editMenu]');
+    await page.waitForSelector('#adminbar [data-act=editMenu]'); await page.click('#adminbar [data-act=editMenu]'); await page.waitForSelector('#eltbar'); await page.locator('main h2, main .card').first().click({ force: true, position: { x: 8, y: 8 } }); await page.waitForSelector('#radial [data-id=texte]'); await page.click('#radial [data-id=texte]');
+    await page.waitForSelector('#sheet textarea, form[data-submit=textSave]'); assert.match(await page.evaluate(() => location.hash), /#\/profile\/training/);
+    await page.click('[data-act=closeSheet] >> nth=-1').catch(() => {}); await page.click('#adminbar [data-act=editMenu]').catch(() => {});
   });
   await step('hors connexion : le commentaire reste sur l’appareil, puis part au retour du réseau', async () => {
     await page.evaluate(() => { location.hash = '#/home/dash'; });

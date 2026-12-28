@@ -59,7 +59,7 @@ ok('aucun nom d’écran qui n’existe pas (« Réglages », « Compte », « E
   const bad = [];
   for (const [f, src] of files) src.split('\n').forEach((line, i) => {
     if (/dans (les )?Réglages\b(?! du)/.test(line)) bad.push(`${f}:${i + 1} « Réglages » (l’écran s’appelle « Paramètres »)`);
-    if (/Profil › (Matériel|Performances|Mesures\b|Public|Escalade|Mon corps\b(?! et))/.test(line)) bad.push(`${f}:${i + 1} ${line.match(/Profil › [^.,;)]+/)[0]}`);
+    if (/Profil › (Matériel|Performances|Mesures\b|Public|Escalade|Mon corps et mes préférences)/.test(line)) bad.push(`${f}:${i + 1} ${line.match(/Profil › [^.,;)]+/)[0]}`);
   });
   assert.deepEqual(bad, []);
 });

@@ -17,7 +17,7 @@ const login = async (page, user) => {
 };
 const ensureEdit = async (page, r) => {
   await page.evaluate(async () => { (await import('/ui.js')).closeSheet(); });
-  if (!(await page.locator('#adminbar').count())) { await page.evaluate(() => { location.hash = '#/settings/main'; }); await page.click('[data-site-admin] [data-act=siteEnter]'); await page.waitForSelector('#adminbar'); await page.evaluate((x) => { location.hash = x; }, r); await page.waitForTimeout(500); }
+  if (!(await page.locator('#adminbar').count())) { await page.evaluate(() => { location.hash = '#/home/dash'; }); await page.waitForSelector('#penentry [data-act=editHere]'); await page.click('#penentry [data-act=editHere]'); await page.waitForSelector('#eltbar'); await page.click('#adminbar [data-act=editMenu]'); await page.waitForSelector('#adminbar'); await page.evaluate((x) => { location.hash = x; }, r); await page.waitForTimeout(500); }
   if (!(await page.locator('#eltbar').count()) && (await page.locator('#adminbar [data-act=editMenu]').count())) await page.click('#adminbar [data-act=editMenu]');
 };
 const { BASE_PLAN } = await import('../public/site-plan.js');
@@ -26,7 +26,7 @@ const bad = [], boutons = [];
 try {
   const c = await browser.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block', hasTouch: true }), page = await c.newPage(); page.setDefaultTimeout(6000); const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
   await login(page, 'ChefCercle');
-  await page.evaluate(() => { location.hash = '#/settings/main'; }); await page.click('[data-site-admin] [data-act=siteEnter]'); await page.waitForSelector('#adminbar');
+  await page.evaluate(() => { location.hash = '#/home/dash'; }); await page.waitForSelector('#penentry [data-act=editHere]'); await page.click('#penentry [data-act=editHere]'); await page.waitForSelector('#eltbar'); await page.click('#adminbar [data-act=editMenu]'); await page.waitForSelector('#adminbar');
   await page.evaluate(() => { location.hash = '#/home/dash'; }); await page.waitForSelector('[data-block^="home."]'); await page.click('#adminbar [data-act=editMenu]'); await page.waitForSelector('#eltbar');
   // Une carte qui porte un nom donné par la personne est à elle : ce n'est pas une zone du site (la supprimer cacherait la carte du même nom chez les autres).
   const z = await page.evaluate(async () => {

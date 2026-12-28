@@ -49,7 +49,7 @@ export function storyHome() {
   return rows.length ? menuList(rows) : '';
 }
 
-ACT.backupNow = () => { ACT.export?.(); toast('💾 Sauvegarde téléchargée : garde ce fichier (Paramètres › Données pour la réimporter).', 4500); render(); };
+ACT.backupNow = () => { ACT.export?.(); toast('💾 Sauvegarde téléchargée : garde ce fichier (Paramètres › Mes données pour la réimporter).', 4500); render(); };
 
 /* ───────── Saison ───────── */
 ACT.seasonOpen = () => {

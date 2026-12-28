@@ -237,7 +237,7 @@ export const NEWS = [
     ['settings','display','#main h1','🎨 Affichage réorganisé','Clair ou sombre d’abord, puis taille du texte, couleurs, aide et unités (kg ou lb, allure ou vitesse). Le reste est replié avec un titre qui dit ce qu’il contient.'],
     ['profile','home','.kicker','🗂️ Profil en trois groupes','Mon entraînement, Mon corps et mes résultats, Mes réponses et mon partage : tout est visible, rien de caché.'],
     ['','','','⏱️ Séances qui tiennent leur durée','Une séance de 90 minutes dure vraiment 90 minutes, et aucun exercice n’est répété dans l’échauffement ou le retour au calme.'],
-    ['settings','data','','🔎 Ce que le site sait de moi','Dans Paramètres › Données : un résumé clair de ce que le site garde sur toi, et où le changer.'],
+    ['profile','analyse','#about-me','🔎 Ce que le site sait de moi','Dans Profil › Ce que l’app sait de moi : un résumé clair de ce que le site garde sur toi, et où le changer.'],
   ] },
   { v:'8.38.0', pour: 'tous', date:'2026-12-11', title:'« Proposer ma séance » tient vraiment ta durée', why:'450 vraies séances créées avec le bouton « ⚡ Proposer ma séance » : chacune tient maintenant la durée choisie, sans exercice répété.', steps:[
     ['library','climbplan','','⏱️ La durée choisie est tenue','Muscu, renfo, course ou escalade, avec ou sans but : une séance de 90 minutes dure environ 90 minutes. Le mouvement principal garde ses séries ; le temps qui reste est rempli par des exercices complémentaires, de la course facile ou du volume de grimpe facile, et l’app te dit pourquoi.'],
@@ -351,7 +351,7 @@ export const NEWS = [
     ['','','','💾 Copies du plan','Dans le Plan, « Garder une copie maintenant », puis « Comparer » ou « Revenir à cette copie ».'],
   ] },
   { v:'8.65.0', pour: 'admin', date:'2026-12-23', title:'Le site admin', why:'Un bouton des Paramètres ouvre le site avec les réglages par défaut ; ✏️ est dans la barre du haut de chaque page, et le Plan permet d’entrer dans une page puis d’en revenir.', steps:[
-    ['settings','main','[data-site-admin]','🛠️ Site admin','« Entrer dans le site admin » montre le site comme pour un nouveau compte. Dans la barre du haut : ✏️ pour modifier, ✕ pour quitter. Le Plan du site est juste en dessous.'],
+    ['settings','main','[data-site-admin]','🛠️ Site admin','Touche ✏️ en haut de n’importe quelle page pour la modifier, ✕ pour quitter. Le Plan du site est juste en dessous.'],
   ] },
   { v:'8.66.0', pour: 'tous', date:'2026-12-23', title:'12 couleurs avec leur nom', why:'Choisir sa couleur est plus simple : 12 couleurs avec leur nom, les chaudes puis les fraîches. Et un bouton ramène l’affichage d’origine.', steps:[
     ['settings','dColors','#main .palette','🎨 12 couleurs','Touche une couleur : tout le site la prend. Pour tout remettre : Affichage › Clair ou sombre et taille du texte, tout en bas.'],
@@ -414,6 +414,12 @@ export const NEWS = [
     ['profile','climbing','#main h1','🧗 Un côté plus faible, une salle, un partenaire','Compare tes deux côtés avec un petit test. Compare tes salles. Si tu le veux, partage l’affluence de ta salle avec les autres, sans ton nom.'],
     ['settings','display','#main h1','👆 « Tirer la page »','Un geste au choix, à activer si tu veux, dans « À ma façon ». « Mon avis » est un petit questionnaire, seulement si tu l’ouvres.'],
   ] },
+  { v:'8.81.0', pour: 'tous', date:'2026-12-27', title:'Un site mieux rangé, sujet par sujet', why:'Le plus utile d’abord, le détail si tu le demandes. Rien de ce que tu as enregistré n’a été enlevé.', steps:[
+    ['home', 'dash', '.jour', '▶ Ta séance du jour', '« Lancer » la démarre tout de suite. « Autre idée » en propose une autre. Dessous : noter ce que tu as fait, puis ta semaine.'],
+    ['library', 'home', '#main .portes', '📚 Six portes pour trouver', 'Escalade, renforcement, course, étirements, salle ou programme. Planning, chrono et calculs sont dessous. Quand tu crées une séance, un curseur dit combien elle change de tes dernières.'],
+    ['profile', 'home', '#main', '👤 Un sujet, tout dedans', 'Objectifs, corps, sports, journal, et ce que l’app sait de toi. Ton dernier chiffre et ta courbe se voient sur la carte.'],
+    ['settings', 'main', '#main .setmenu', '⚙️ Des réglages courts', 'Tu vois ton réglage dans la ligne. L’aide se cherche et se range par sujet. Pendant une séance, la barre du bas reste en place : précédent, avancement, suivant.'],
+  ] },
 ];
 
 // Ordre croissant des versions : « la plus récente » et « la dernière version » en dépendent.
@@ -468,6 +474,14 @@ export const GROSSES = [
     'Un carnet de séances simple : le sport, le niveau, puis la liste',
     'Toucher « Progrès » ouvre toujours son accueil',
     'Mises à jour regroupées : tu vois seulement les vrais changements depuis ta dernière visite'] },
+  { id: 'g7', upTo: '8.81.0', date: '2026-12-27', title: 'Un sujet, tout dedans', why: 'Chaque page montre d’abord l’essentiel. Le détail s’ouvre d’un toucher.', points: [
+    'Ta séance du jour se lance en un toucher depuis l’accueil',
+    'Séances : six portes, puis la bonne liste',
+    'Profil et progrès : cinq cartes avec ton dernier chiffre et ta courbe',
+    'Pendant la séance : barre du bas fixe, haut allégé, ressenti seulement si tu veux',
+    'Escalade : numéros sur la photo d’un projet, secteurs, deux côtés à comparer, contrôle à deux',
+    'Tes séances s’impriment, tes notes se dictent',
+    'Réglages courts, aide rangée par sujet avec une recherche'] },
 ];
 /** Début (exclu) d'une grosse mise à jour : la fin de la précédente. */
 const groupFrom = (g) => GROSSES[GROSSES.indexOf(g) - 1]?.upTo || '0';

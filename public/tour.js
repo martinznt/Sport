@@ -15,15 +15,15 @@ function removed(sub, sel, words) {
 
 // [onglet, sous-page, sélecteur de l'élément à montrer, titre, texte]
 const STEPS = [
-  ['home', 'dash', '.hero', '👋 Bienvenue !', 'Voici ton accueil : ta semaine en un coup d’œil. On fait le tour des 5 onglets ensemble, en une minute.'],
+  ['home', 'dash', '.hero, .salut', '👋 Bienvenue !', 'Voici ton accueil : ta semaine en un coup d’œil. On fait le tour des 3 onglets ensemble, en une minute.'],
   ['home', 'dash', '.quick .qa.pri, [data-home-block=create] [data-act=newChoose]', '＋ Créer une séance', 'Un seul bouton : vite (séance express, séance du jour), avec l’app, à partir d’une séance prête, ou toi-même. Tu peux tout modifier avant de commencer.'],
-  ['home', 'dash', '.pagetour', '🧭 Une visite sur chaque page', 'Sur chaque écran, ce bouton t’explique la page : chaque partie, ce qu’il y a dedans et à quoi ça sert.'],
-  ['profile', 'training', '#main h1', '🏋️ Mon entraînement', 'Tes chiffres, ta régularité, tes records et ton journal, comparés uniquement à toi-même.'],
+  ['home', 'dash', '.help-top', '❓ Une aide sur chaque page', 'Sur chaque écran, le « ? » t’explique la page : chaque partie, ce qu’il y a dedans et à quoi ça sert.'],
+  ['profile', 'training', '#main h1', '🏋️ Volume et progrès', 'Tes chiffres, ta régularité, tes records et ton journal, comparés uniquement à toi-même.'],
   ['library', 'home', '#main .setmenu', '📚 Séances', 'Tes séances enregistrées, « Créer une séance » (l’app te guide), les séances toutes prêtes par niveau, et tous les exercices.'],
   ['library', 'catalog', '#main h1', '📖 Les séances toutes prêtes', 'Pas le temps de créer ? Des séances toutes prêtes pour chaque sport, de débutant à avancé.'],
   ['profile', 'home', '#main', '👤 Ton profil', 'Tout ce que l’app sait de toi : corps, sports, lieux et matériel, objectifs, mesures. Plus il est complet, plus tes séances sont justes.'],
   ['settings', 'main', '#main .setmenu', 'Paramètres', 'Les réglages courants sont dans la liste ; la recherche retrouve les autres.'],
-  ['settings', 'help', '[data-act=helpTour]', '🧭 C’est parti !', 'Tu pourras relancer cette visite ici, et la visite de chaque page avec le bouton 🧭 en haut. Bon entraînement 💪'],
+  ['settings', 'help', '[data-act=helpTour]', '🧭 C’est parti !', 'Tu pourras relancer cette visite ici, et la visite de chaque page avec le « ? » en haut. Bon entraînement 💪'],
 ];
 const T = { i: -1, onEnd: null, raf: 0, steps: STEPS, stay: false };
 

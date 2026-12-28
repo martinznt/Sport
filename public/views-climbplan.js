@@ -414,7 +414,7 @@ function vWhy() {
     <div class="card stack" data-choice-group="a-menager"><span class="kicker">🛡️ À ménager pour cette séance <span class="tiny muted">(facultatif)</span></span>
       ${chunks(AVOID_ZONES, 6).map((g) => h`<div class="chips" data-choice-group="zones">${g.map(([k, l]) => chip((c.zones || []).includes(k), l, `data-act="cpZone" data-id="${k}"`))}</div>`)}<div class="chips" data-choice-group="zone-ajoutee">${addField('zone', 'cpZone')}</div>
       ${(c.painZones || []).filter((z) => (c.zones || []).includes(z)).length ? h`<p class="tiny warn-t">🩹 Pré-coché d’après tes douleurs notées (${c.painZones.filter((z) => (c.zones || []).includes(z)).map((z) => ZONE_LABEL[z]).join(', ')}). Décoche si c’est passé.</p>` : ''}
-      <p class="tiny muted">Les exercices qui les chargent fort sont écartés de cette séance.${(c.zones || []).some(isMine) ? ' Tes zones ajoutées sont rappelées sur chaque exercice : l’app ne sait pas lesquels les chargent.' : ''}</p>${goHint('Pour toutes tes séances, règle-les une fois dans', 'Profil › Mon corps et mes préférences', 'profile/body')}</div>
+      <p class="tiny muted">Les exercices qui les chargent fort sont écartés de cette séance.${(c.zones || []).some(isMine) ? ' Tes zones ajoutées sont rappelées sur chaque exercice : l’app ne sait pas lesquels les chargent.' : ''}</p>${goHint('Pour toutes tes séances, règle-les une fois dans', 'Profil › Mon corps', 'profile/body')}</div>
     ${aim === 'goals' && stepOn(SI.why, c) ? '' : h`<div class="card stack" data-choice-group="mes-mots">${wordsField(false)}</div>`}`;
 }
 function aimsCard() {
@@ -1135,11 +1135,11 @@ export function openWizard({ sport = '', minutes = 0, goalIds = [], forme = '', 
 }
 /** Séance express (accueil) : la même proposition que « Créer une séance » en mode automatique, sans passer par ses
  * étapes. Retourne la séance prête à lancer (ou null). Aucune IA : générateur local. */
-export function expressSession({ sport, minutes, envId = '' } = {}) {
+export function expressSession({ sport, minutes, envId = '', goalIds = [], focus = null, forme = '' } = {}) {
   // Le brouillon de « Créer une séance » et la page où l'on est ne doivent pas changer : on les remet après.
   const prevCp = S.cp, prevStore = ls.get(key(), null), prevHash = location.hash, prevSub = { ...S.sub };
   let result = null;
-  try { openWizard({ sport, minutes, envId, auto: true }); const c = CP(); if (!c.result) ensureFresh(); result = c.result ? JSON.parse(JSON.stringify(c.result)) : null; }
+  try { openWizard({ sport, minutes, envId, goalIds, focus, forme, auto: true }); const c = CP(); if (!c.result) ensureFresh(); result = c.result ? JSON.parse(JSON.stringify(c.result)) : null; }
   finally { S.cp = prevCp; S.sub = prevSub; ls.set(key(), prevStore || {}); if (location.hash !== prevHash) history.replaceState(null, '', prevHash || '#/home'); }
   return result;
 }

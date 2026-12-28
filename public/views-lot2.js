@@ -2,7 +2,7 @@
 // rien à remplir d'avance. Chaque idée est un bouton qui ouvre une feuille ; rien n'est affiché de force.
 import { h, toast, openSheet, closeSheet } from './ui.js';
 import { S, ACT, SUBMIT, CHG, api, render, putItem, item, itemsOf, delItem, ctx, saveEvent, saveSeance, go } from './state.js';
-import { ropeSession, CHECK_GESTES, gymCompare, gymSentence, gymOverall, SIDES, sideGap, gapHistory, testValue, fingerPct, pctSeries, drawTwists, weekKey, CROWD, slotOf, calmSlot, calmText, GEAR_KINDS, gearAge, IFTHEN_READY, planKept, rainSwap, MIN_SENDS, placeName, gymPyramid, newGymHint, SIDE_TESTS, repGap, MIN_GAP, twistOf, twistCount, crowdGrid, busySlot, planToAsk } from './lot2.js';
+import { ropeSession, CHECK_GESTES, CHECK_BLOC, gymCompare, gymSentence, gymOverall, SIDES, sideGap, gapHistory, testValue, fingerPct, pctSeries, drawTwists, weekKey, CROWD, slotOf, calmSlot, calmText, GEAR_KINDS, gearAge, IFTHEN_READY, planKept, rainSwap, MIN_SENDS, placeName, gymPyramid, newGymHint, SIDE_TESTS, repGap, MIN_GAP, twistOf, twistCount, crowdGrid, busySlot, planToAsk } from './lot2.js';
 import { retestDue } from './climbextra.js';
 import { ecrireIcs } from './journee.js';
 import { DAYS as WEEK } from './meet.js';
@@ -89,7 +89,7 @@ const pctRetest = () => retestDue(pctSeries(tests(), []), Date.now(), 6) === 'ou
 ACT.lotPct = () => {
   const ser = pctSeries(tests(), []), last = ser[ser.length - 1];
   sheet('📈 Mes doigts en % de mon poids', h`${last ? h`<div class="stack"><div style="font-size:2rem"><b>${last.pct} %</b></div><p class="small">de ton poids, avec ${kg(last.weight)} ce jour-là.</p>${ser.length > 1 ? h`<details><summary class="small">La courbe</summary>${curve(ser.map((x) => x.pct + ' %'))}</details>` : ''}</div>`
-    : h`<p class="small">${bodyKg() ? 'Ajoute une force maximale de tes doigts pour voir le pourcentage.' : 'Il faut ton poids (dans Profil › Mon corps et mes préférences), puis une force maximale ci-dessous.'}</p>`}
+    : h`<p class="small">${bodyKg() ? 'Ajoute une force maximale de tes doigts pour voir le pourcentage.' : 'Il faut ton poids (dans Profil › Mon corps), puis une force maximale ci-dessous.'}</p>`}
     ${pctRetest() ? h`<p class="note small">Ça fait plus de 6 semaines : tu peux refaire le test.</p>` : ''}
     <details><summary class="small">Ajouter ma force</summary>${entryForm()}</details>
     <button class="btn sm" data-act="lotWeight">Mettre mon poids à jour</button>
@@ -155,6 +155,7 @@ const isGym = (e) => !!e && ['salle', 'escalade'].includes(e.type) && !e.archive
 /** Fin de séance dans une salle : une seule touche, facultative. */
 export function crowdQuiz(p) {
   const env = ctx().envs.find((e) => e.id === (p?.s?.context?.env || '')); if (!isGym(env)) return '';
+  if (env.type === 'escalade' && !String(p.s.activity || '').startsWith('climbing')) return ''; // renforcement, course… : la question sur la salle d'escalade n'a pas de sens
   const id = 'cr-' + Number(p.startedAt || 0).toString(36), cur = item('crowd', id)?.level || '';
   return h`<div class="card"><b class="small">Du monde à ${env.name} ?</b><div class="chips">${CROWD.map(([k, n]) => h`<button type="button" class="chip ${cur === k ? 'on' : ''}" aria-pressed="${cur === k}" data-act="lotCrowdEnd" data-id="${id}" data-p="${env.name}" data-at="${p.startedAt || 0}" data-v="${k}">${n}</button>`)}</div></div>`;
 }
@@ -294,17 +295,31 @@ ACT.lotCoachStop = async () => { await api('DELETE', '/api/coach'); coachUrl = '
 ACT.lotCoachCopy = async () => { try { await navigator.clipboard.writeText(coachUrl); toast('Lien copié.'); } catch { toast('Sélectionne le lien et copie-le.'); } };
 
 /* ───── S13 : contrôle à deux avant une voie en corde (rappel, jamais un cours ni l’œil de l’assureur) ───── */
-export function checkTwoMaybe(s, { asked = false } = {}) {
-  if (!asked && (!check2On() || !ropeSession(s, byId) || sessionStorage.getItem('sea:check2:' + (s.id || s.name)))) return;
+const c2 = () => item('config', 'sports') || {};
+export function checkTwoMaybe(s, { asked = false, last = false } = {}) {
+  const bloc = s.activity === 'climbing_boulder', on = bloc ? c2().check2bloc === true : check2On() && ropeSession(s, byId), key = `sea:check2:${last ? 'fin:' : ''}${s.id || s.name}`;
+  if (!asked && (!on || (last && !c2().check2last) || sessionStorage.getItem(key))) return;
   if (!S.player || S.player.s !== s || !document.querySelector('#player.open')) return; // la personne est déjà partie
-  sessionStorage.setItem('sea:check2:' + (s.id || s.name), '1');
-  sheet('🪢 Contrôle à deux', h`<p class="small">Avant la première voie : vous regardez chacun le harnais et le nœud de l’autre.</p>
+  sessionStorage.setItem(key, '1'); const mine = c2().check2mine || [], vu = (l) => h`<label class="chk"><input type="checkbox"> ${l}</label>`;
+  sheet(bloc ? '🧗 Avant de grimper' : last ? '🪢 Dernière voie : on revérifie' : '🪢 Contrôle à deux', h`<p class="small">${bloc ? 'Un coup d’œil au tapis avant de partir.' : last ? 'On est fatigué, on oublie plus facilement : regardez encore une fois.' : 'Avant la première voie : vous regardez chacun le harnais et le nœud de l’autre.'}</p>
     <div class="stack" data-choice-group="check2"><button class="btn pri" data-act="lotCheckDone">J’ai vérifié</button></div>
-    <details><summary class="small">Comment vérifier ?</summary><ul class="small">${CHECK_GESTES.map((g) => h`<li>${g}</li>`)}</ul><p class="tiny muted">Un rappel : ça ne remplace ni un cours ni l’œil de ton partenaire.</p>
-      ${sourcesLine(['DAV (club alpin allemand), 27/08/2026 : le contrôle du partenaire avant de grimper est l’une des mesures de sécurité les plus importantes', 'https://www.alpenverein.de/verband/kletterhallen-unfallstatistik-2025-viele-schwere-unfaelle-waeren-vermeidbar'])}</details>
-    <button class="btn sm ghost" data-act="lotCheckOff">Ne plus me le proposer</button>`);
+    <details><summary class="small">Comment vérifier ?</summary><div class="stack tight" data-check-boxes>${(bloc ? CHECK_BLOC : CHECK_GESTES).map(vu)}${mine.map(vu)}</div>
+      ${bloc ? h`<p class="tiny muted">Pratique de terrain, non prouvé : à vérifier.</p>` : h`<p class="small">Chacun valide l’autre, si vous voulez :</p><div class="row wrapf"><button type="button" class="btn sm" data-act="lotCheckWho" aria-pressed="false">J’ai vérifié ton nœud</button><button type="button" class="btn sm" data-act="lotCheckWho" aria-pressed="false">Tu as vérifié le mien</button></div>
+      <p class="tiny muted">Un rappel : ça ne remplace ni un cours ni l’œil de ton partenaire.</p>
+      ${sourcesLine(['DAV (club alpin allemand), 27/08/2026 : le contrôle du partenaire avant de grimper est l’une des mesures de sécurité les plus importantes', 'https://www.alpenverein.de/verband/kletterhallen-unfallstatistik-2025-viele-schwere-unfaelle-waeren-vermeidbar'])}`}</details>
+    <button class="btn sm ghost" data-act="lotCheckOff" data-v="${bloc ? 'bloc' : ''}">Ne plus me le proposer</button>`);
 }
+ACT.lotCheckWho = (el) => { const on = el.getAttribute('aria-pressed') !== 'true'; el.setAttribute('aria-pressed', on); el.classList.toggle('on', on); };
+/** Les réglages du contrôle, dans Carnet › Plus : tout est coupé au départ, le reste s'ouvre seulement si le rappel est voulu. */
+export function checkTwoSettings() {
+  const c = c2(), box = (k, l) => h`<label class="chk"><input type="checkbox" data-change="check2opt" data-k="${k}" ${c[k] ? 'checked' : ''}> ${l}</label>`;
+  return h`<div class="stack tight" id="check2-reglages"><label class="chk"><input type="checkbox" data-change="check2" ${check2On() ? 'checked' : ''}> Me rappeler le contrôle à deux avant une voie en corde</label>
+    <details class="mini" data-detail="check2-plus"><summary class="small">Plus de rappels</summary><div class="stack tight">${box('check2last', 'Encore une fois avant la dernière voie')}${box('check2bloc', 'Avant une séance de bloc : tapis et zone de chute')}
+      <label class="small">Mes gestes à moi, un par ligne<textarea rows="3" maxlength="480" data-change="check2mine" placeholder="Ex. dégaine du bas">${(c.check2mine || []).join('\n')}</textarea></label></div></details></div>`;
+}
+CHG.check2opt = (el) => { const k = el.dataset.k; if (!['check2last', 'check2bloc'].includes(k)) return; putItem('config', 'sports', { ...c2(), [k]: !!el.checked }); toast(el.checked ? 'Rappel ajouté.' : 'Rappel retiré.'); };
+CHG.check2mine = (el) => { putItem('config', 'sports', { ...c2(), check2mine: String(el.value).split('\n').map((x) => x.trim().slice(0, 80)).filter(Boolean).slice(0, 6) }); toast('Tes gestes sont gardés.'); };
 ACT.lotCheckDone = () => closeSheet();
-ACT.lotCheckOff = () => { putItem('config', 'sports', { ...(item('config', 'sports') || {}), check2on: false }); closeSheet(); toast('C’est retiré. Tu peux le remettre dans Profil › Carnet › Plus.', 5000); };
+ACT.lotCheckOff = (el) => { putItem('config', 'sports', { ...c2(), [el?.dataset?.v === 'bloc' ? 'check2bloc' : 'check2on']: false }); closeSheet(); toast('C’est retiré. Tu peux le remettre dans Profil › Carnet › Plus.', 5000); };
 CHG.check2 = (el) => { putItem('config', 'sports', { ...(item('config', 'sports') || {}), check2on: !!el.checked }); toast(el.checked ? 'Le rappel apparaîtra avant une voie en corde.' : 'Rappel retiré.'); };
 export const check2On = () => item('config', 'sports')?.check2on === true;

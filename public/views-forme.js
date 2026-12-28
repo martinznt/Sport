@@ -1,6 +1,6 @@
 // views-forme.js — le coach qui apprend, côté écran :
 //  · Accueil › « Forme du jour » : check-in du matin (10 s), prêt du jour expliqué, séance légère si besoin ;
-//  · Profil › Mon corps et mes préférences › « Douleurs » : carte sur le bonhomme, suivi par zone, étapes de reprise ;
+//  · Profil › Mon corps › « Douleurs » : carte sur le bonhomme, suivi par zone, étapes de reprise ;
 //  · Profil et progrès › « Ce que l’app a appris sur toi » : forme et fatigue, plateaux et pistes, équilibre pousser / tirer,
 //    règles apprises, charge par zone, prévisions des objectifs, récupération.
 // Tout vient des données de la personne (coachbrain.js, testé) ; ce sont des repères, jamais un diagnostic.
@@ -139,7 +139,7 @@ ACT.painDel = async (el) => {
   if (ctx().pains.some((x) => x.zone === el.dataset.z)) ACT.painZone({ dataset: { id: el.dataset.z } }); else closeSheet();
 };
 ACT.painHealed = (el) => { const z = el.dataset.id; if (!ZONES_ALL.includes(z)) return; putItem('pain', 'pn-' + uid().slice(0, 14), { zone: z, level: 0, side: '', when: '', date: Date.now(), note: '', healed: true }); closeSheet(); buzzOk(); toast(`${ZONE_LABEL[z]} : noté comme passé. La zone n’est plus ménagée.`); render(); };
-/** Carte « Douleurs » de Profil › Mon corps et mes préférences. */
+/** Carte « Douleurs » de Profil › Mon corps. */
 /** S09 : ce qui est encore fatigué : le corps (zones qui se remplissent) et des barres, avec ce que j'en ai dit. Un repère, pas un avis médical. */
 export function fatigueCard() {
   const c = ctx(), list = zoneRecency(c.history, c.now), tr = painTrend(c.pains, c.now), loaded = loadedZones(list);

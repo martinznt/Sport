@@ -24,6 +24,9 @@ try {
   assert.equal(await bg(), '#f7f4ee', 'fond clair du style « Carnet de montagne » (8.71.0) ; #f5f5f7 avant et en « Sobre »');
   assert.equal(await page.evaluate(() => document.querySelector('meta[name=theme-color]').content), '#f7f4ee', 'la barre du téléphone suit le fond');
   await page.evaluate(() => window.__sea.save({ ...window.__sea.load(), vibe: 'sobre' })); assert.equal(await bg(), '#f5f5f7');
+  // 28/12 : « Carnet kraft » se choisit dans Couleurs et ambiance, et se quitte d'un toucher.
+  await page.evaluate(() => { location.hash = '#/settings/dColors'; }); await page.click('.vibes [data-v=kraft]'); await page.waitForFunction(() => document.documentElement.dataset.ticket === 'on'); assert.equal(await bg(), '#efe8d8');
+  await page.click('.vibes [data-v=classique]'); await page.waitForFunction(() => !document.documentElement.dataset.ticket); assert.equal(await bg(), '#f7f4ee');
   assert.deepEqual(errors, []);
   console.log('  ✓ Noir, Marron, Ardoise en sombre ; gardée au rechargement ; masquée en clair\n\n1 étape teinte du sombre E2E OK');
 } finally { await browser.close(); await srv.close?.(); }

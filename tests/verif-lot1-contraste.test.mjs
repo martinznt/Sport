@@ -54,6 +54,7 @@ test('C-02 : une couleur choisie à la main reste lisible en thème clair (les 7
     assert.equal(r.mode, 'light');
     assert.ok(r.accent, `${hex} : couleur appliquée`);
     // Le fond clair le plus foncé du site (ambiance « muscu », #e9e9e9) : lisible là, lisible partout.
+    assert.ok(ratio(r.accent, '#e8dfc9') >= 4.5, `${hex} → ${r.accent} sur le kraft le plus foncé`);
     assert.ok(ratio(r.accent, '#e9e9e9') >= 4.5, `${hex} → ${r.accent} : ${ratio(r.accent, '#e9e9e9').toFixed(2)} sur le fond le plus foncé`);
     assert.ok(ratio(r.accent, '#ffffff') >= 4.5, `${hex} → ${r.accent} : texte blanc`);
   }

@@ -21,7 +21,7 @@ export function programCard() {
   const st = programStatus(p, S.history), n = st.next;
   if (st.finished) return h`<section class="card prog"><div class="row"><div class="flame">🏁</div><div class="grow"><b>${p.name}</b><div class="small">Programme terminé : ${st.done} séances sur ${st.total}. Bravo.</div></div></div>
     <div class="row wrapf"><button class="btn pri" data-act="progNew">Nouveau programme</button><button class="btn ghost" data-act="progClose" data-id="${p.id}">Archiver</button></div></section>`;
-  return h`<section class="card prog"><div class="row between"><b>📆 ${p.name}</b><button class="btn sm ghost" data-act="progOpen" data-id="${p.id}">Voir</button></div>
+  return h`<section class="card prog"><div class="row between"><b>📆 ${p.name}</b><button class="btn sm ghost" data-act="progOpen" data-id="${p.id}" aria-label="Voir ${p.name}">Voir</button></div>
     <div class="meter"><i style="width:${st.pct}%"></i></div>
     <div class="tiny muted">Semaine ${st.week} / ${p.weeks} · ${st.done} séance${st.done > 1 ? 's' : ''} sur ${st.total}</div>
     ${p.eventDate ? (() => { const ep = eventPhase(p); return ep ? h`<div class="small acc-t">🏁 ${ep.text}</div>` : ''; })() : ''}

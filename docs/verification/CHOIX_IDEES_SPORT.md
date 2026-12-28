@@ -8,7 +8,7 @@ V = vérifié (test exécuté), R = rapporté (source lue), H = hypothèse.
 | Idée | Fait | Test | Limite honnête |
 |---|---|---|---|
 | S01 Lire la voie | Chrono de n'importe quelle durée (3 min proposées), 2 versions (photo / 3 questions), suivi des lectures justes | climbextra.test, climbextra-e2e (V) | Source : Sanchez et al. 2012 (moins d'arrêts, pas plus de réussites) |
-| S02 Blocs qui disparaissent | Liste urgente, plan des secteurs, durée de vie apprise, **partage au groupe** (nom, secteur, jour de fermeture, au choix) | climbextra.test, meet-server.test (V) | Le groupe = les partenaires qui se suivent tous les deux |
+| S02 Blocs qui disparaissent | Liste urgente, plan des secteurs (seulement depuis 8.81.0), durée de vie apprise, **partage au groupe** (nom, secteur, jour de fermeture, au choix) | climbextra.test, meet-server.test (V) | Le groupe = les partenaires qui se suivent tous les deux |
 | S03 Ma méthode | Cartes, points sur la photo, dictée, relecture avant l'essai, envoi à un ami | climbextra-e2e (V) | — |
 | S04 Test d'endurance | Test 4 min (dynamomètre ou suspensions 7/3), rappel toutes les 8 semaines, **case « Rappeler mon test dans mes séances »** | climbextra.test, endbase.test, endbase-e2e (V) | Le repère est écrit sur l'exercice ; aucune charge n'est changée (pratique de terrain, non prouvé). Branché sur la génération de séance ; essai complet non fait pour une séance d'escalade (H) |
 | S05 Deux essais côte à côte | Deux vidéos, côte à côte ou superposées, ralenti, trait, note | climbextra-e2e (V, avec de faux fichiers) | Le décodage de vraies vidéos n'est pas testé (H) |
@@ -35,3 +35,18 @@ Comparaison réponse par réponse : ce qui manquait encore a été ajouté. Test
 - S17 à S22 : affluence en grille et partage sans nom au choix, plans demandés le bon jour, notes du coach sur la séance, lien d'ami qu'on peut couper.
 - Courte séance de doigts : 12 × 15 s, 20 s de repos. Étude lue : Gilmore et al. 2024, PMC11576708. Le découpage exact est une pratique de terrain.
 - Pas essayé : vrai téléphone.
+
+## 8.81.0 (27/12/2026) : ce qui manquait encore
+Deuxième comparaison, version par version. Erreur corrigée : ce document disait « plan des secteurs » pour S02 alors qu'il n'était pas codé avant 8.81.0.
+- S02 plan des secteurs ; S03 numéros sur la photo et ce que j'y fais ; S04 courbe du test et du test d'avant ; S05 trait au doigt, note gardée dans le projet.
+- S07 : curseur à cinq crans, comme choisi, à la place de trois boutons. S11 : « Voir le fil » (séance, ce mois, objectif). S12 : plus personne de coché d'avance.
+- S13 : cinq cases et les deux boutons dans le détail ; au choix, dernière voie, bloc, gestes à soi. Le bouton principal reste seul.
+- SP3 : Cloudflare n'envoie des e-mails à toute adresse que dans l'offre payante (https://developers.cloudflare.com/email-service/platform/pricing/). À la place, l'administrateur note « e-mail vérifié » à la main.
+- Tests : climbextra, lot2, goalsense, variety, model, verif-lot6-s4 (.test) ; climbextra-e2e, lot2-e2e, meet-e2e.
+
+### Petits défauts corrigés en 8.81.0 (analyse du 27/12), essai : petits-defauts-e2e
+Nom technique dans « Signaler un bug » ; titres doublés en administration ; nombres doublés dans « Pourquoi ces conseils » ; boutons « Voir », « Modifier », « Supprimer » identiques pour un lecteur d'écran ; raccourci « Profil et progrès » ; question « du monde ? » après une séance hors escalade ; badge fêté pendant la séance. Boutons sans mot : aucun trouvé sur les 46 pages relevées (les boutons à icône ont un nom caché).
+L'organisation (Profil, accueil, barre du haut, pages longues) n'est pas changée : elle attend l'avis de Martin.
+
+### Crayon ✏️ (réuni dans la 8.81.0)
+Pour l'administrateur, le crayon est sur chaque page, même pendant une séance, sans entrer avant dans le site admin. Pas annoncé dans la visite des nouveautés : il ne concerne pas les autres personnes.

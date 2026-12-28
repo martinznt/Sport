@@ -16,7 +16,7 @@ async function openDay(page, d) {
   await page.click(`[data-act=calDay][data-id="${d}"]`); await page.waitForSelector('#sheet.open');
 }
 async function planSingle(page, d, time) {
-  await go(page, 'home/dash', '[data-act=agendaPlan]'); await page.click('[data-act=agendaPlan]'); await page.waitForSelector('form[data-submit=agendaSave]');
+  await go(page, 'home/cal', '[data-act=agendaPlan]'); await page.click('[data-act=agendaPlan]'); await page.waitForSelector('form[data-submit=agendaSave]');
   await page.fill('form[data-submit=agendaSave] [name=date]', d); await page.fill('form[data-submit=agendaSave] [name=place]', 'Salle Audit');
   const opts = page.getByText('Heure, durée, rappel et autres options', { exact: true }); if (await opts.count()) await opts.click();
   await page.fill('form[data-submit=agendaSave] [name=time]', time); await page.click('form[data-submit=agendaSave] button[type=submit]');
@@ -38,7 +38,7 @@ test('C01 rendez-vous simple : créer, déplacer à 19 h 15, « Annuler » la su
 
 test('C02 série mardi + vendredi : annuler une occurrence, arrêter la répétition, supprimer la série', async ({ page, audit }) => {
   const dates = await page.evaluate(async () => { const m = await import('/agenda.js'), t = m.dayInZone(Date.now(), 'Europe/Paris'); let tue = m.shiftDay(t, 1); while (m.weekday(tue) !== 2) tue = m.shiftDay(tue, 1); return { tue, fri: m.shiftDay(tue, 3), tue2: m.shiftDay(tue, 7), fri2: m.shiftDay(tue, 10), tue3: m.shiftDay(tue, 14) }; });
-  await go(page, 'home/dash', '[data-act=agendaPlan]'); await page.click('[data-act=agendaPlan]'); await page.waitForSelector('form[data-submit=agendaSave]');
+  await go(page, 'home/cal', '[data-act=agendaPlan]'); await page.click('[data-act=agendaPlan]'); await page.waitForSelector('form[data-submit=agendaSave]');
   await page.fill('form[data-submit=agendaSave] [name=date]', dates.tue); for (const v of ['2', '5']) await page.check(`form[data-submit=agendaSave] [name=days][value="${v}"]`);
   await page.click('form[data-submit=agendaSave] button[type=submit]'); await synced(page);
   for (const d of [dates.tue, dates.fri, dates.tue2, dates.fri2, dates.tue3]) expect((await occurrences(page, d)).length, d).toBe(1);

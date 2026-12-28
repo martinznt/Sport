@@ -32,7 +32,7 @@ try {
     assert.ok(await page.locator('#evolution select').isVisible(), 'choisir un exercice ne referme pas la courbe'); assert.equal(await page.inputValue('#evolution select'), autre);
   });
   await step('Mes sports : cotations et styles dans un seul bloc replié, avec leurs boutons', async () => {
-    await go('#/profile/activities', '#cotations-styles'); assert.ok(await closed('#cotations-styles'));
+    await go('#/profile/activities', '#main [data-sujet=choix]'); assert.ok(await closed('[data-sujet=choix]')); await page.click('#main [data-sujet=choix] > summary'); assert.ok(await closed('#cotations-styles'));
     await page.click('#cotations-styles summary'); assert.ok(await page.locator('#cotations-styles [data-act=sysNew]').isVisible()); assert.ok(await page.locator('#cotations-styles [data-act=styleNew]').isVisible());
   });
   await step('Mémoire : chaque observation est repliée avec son état ; l’ouvrir montre les trois boutons', async () => {

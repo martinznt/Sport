@@ -42,6 +42,12 @@ function followTests(r) {
   again = setTimeout(() => { if (!document.querySelector('[data-release-tests]')) return; if (document.hidden || S.admin.releaseBusy) followTests(S.admin.release); else loadRelease(); }, 60000);
 }
 
+/** Ligne d'état de l'Administration : [rien à faire ?, adresse, titre, détail]. */
+export function releaseState() {
+  if (S.admin.release === undefined) { S.admin.release = null; loadRelease(); }
+  const r = S.admin.release, n = r?.next;
+  return [!n && !!r, 'release', 'Mises en ligne', r === null ? 'Lecture…' : !r ? 'Lecture impossible' : !r.configured ? 'À relier à GitHub' : n ? `Nouvelle version prête : ${n.short}` : `À jour · version ${r.live.short}`];
+}
 export function vRelease() {
   if (S.admin.release === undefined) { S.admin.release = null; loadRelease(); }
   const r = S.admin.release, busy = S.admin.releaseBusy;

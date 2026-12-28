@@ -19,7 +19,7 @@ const login = async (page, user) => {
 try {
   const mk = async () => { const c = await browser.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block', hasTouch: true }), p = await c.newPage(); p.setDefaultTimeout(8000); p.errors = []; p.on('pageerror', (e) => p.errors.push(e.message)); return p; };
   const page = await mk(), mem = await mk(); await login(page, 'ChefCercle'); await login(mem, 'MembreCercle');
-  await page.evaluate(() => { location.hash = '#/settings/main'; }); await page.click('[data-site-admin] [data-act=siteEnter]'); await page.waitForSelector('#adminbar');
+  await page.evaluate(() => { location.hash = '#/home/dash'; }); await page.waitForSelector('#penentry [data-act=editHere]'); await page.click('#penentry [data-act=editHere]'); await page.waitForSelector('#eltbar'); await page.click('#adminbar [data-act=editMenu]'); await page.waitForSelector('#adminbar');
   await step('✏️ active tout de suite la modification, sans menu à choisir ; retoucher ✏️ en sort', async () => {
     await page.evaluate(() => { location.hash = '#/home/dash'; }); await page.waitForSelector('[data-block^="home."]');
     await page.click('#adminbar [data-act=editMenu]'); await page.waitForSelector('#eltbar');
@@ -46,7 +46,7 @@ try {
   });
   const pickBlock = async (detail) => {
     await page.evaluate(async (d) => { location.hash = '#/home/dash'; const { S, render } = await import('/state.js'); S.homeDetails = d; render(); }, !!detail); await page.waitForSelector('[data-block^="home."]');
-    const id = await page.evaluate(async (d) => { const { FEATURES } = await import('/layout.js'); return [...document.querySelectorAll('[data-block^="home."]')].map((b) => b.dataset.block.split('.')[1]).find((x) => d ? FEATURES.home[x]?.k.length > 1 : x === 'shortcuts' && document.querySelector(`[data-block="home.${x}"] [data-act]`)); }, !!detail);
+    const id = await page.evaluate(async (d) => { const { FEATURES, foldable } = await import('/layout.js'); return [...document.querySelectorAll('[data-block^="home."]')].map((b) => b.dataset.block.split('.')[1]).find((x) => d ? foldable(FEATURES.home[x]) : x === 'shortcuts' && document.querySelector(`[data-block="home.${x}"] [data-act]`)); }, !!detail);
     if (!id) console.log(JSON.stringify(await page.evaluate(async () => { const { FEATURES } = await import('/layout.js'); return [...document.querySelectorAll('[data-block^="home."]')].map((b) => b.dataset.block + ':' + (FEATURES.home[b.dataset.block.split('.')[1]]?.k.length) + ':' + b.querySelectorAll('[data-act]').length); }))); assert.ok(id, 'un bloc de l’accueil avec un bouton'); if (!(await page.locator('#eltbar').count())) await page.click('#adminbar [data-act=editMenu]');
     const t = detail ? page.locator(`[data-block="home.${id}"]`).first() : page.locator(`[data-block="home.${id}"] [data-act]:visible`).first(); await t.scrollIntoViewIfNeeded(); await t.click(); await page.waitForSelector('#radial', { timeout: 4000 }).catch(async () => { console.log(JSON.stringify(await page.evaluate(async () => ({ elt: (await import('/state.js')).S.eltMode, bar: !!document.getElementById('eltbar'), sheet: document.getElementById('sheet')?.className, hash: location.hash })))); throw new Error('pas de cercle'); }); return id;
   };
@@ -93,6 +93,9 @@ try {
     const o0 = await order(); await page.click(info.idx === o0.length - 1 ? '#radial [data-id=monter]' : '#radial [data-id=descendre]');
     await page.waitForFunction(async (x) => ((await import('/global.js')).globalLayout().pages?.zones || []).length > 0, info.id); await page.waitForFunction(([x, o]) => JSON.stringify([...document.querySelector(`[data-zone="${x}"]`).parentElement.children].filter((y) => y.dataset?.zone).map((y) => y.dataset.zone)) !== o, [info.id, JSON.stringify(o0)]);
     const m = await mem.evaluate(async () => { await (await import('/content.js')).loadGlobal(); return ((await import('/global.js')).globalLayout().pages?.zones || []).map((e) => e.id); }); assert.ok(m.includes(info.id), 'tout le monde reçoit l’ordre');
+    const o1 = await order(), hashNow = await page.evaluate(() => location.hash), ordM = () => mem.evaluate((x) => { const n = document.querySelector(`[data-zone="${x}"]`); return n ? [...n.parentElement.children].filter((y) => y.dataset?.zone).map((y) => y.dataset.zone) : null; }, info.id);
+    await mem.evaluate((x) => { location.hash = x; }, hashNow); await mem.reload(); await mem.waitForFunction(async () => (await import('/state.js')).S.loaded); await mem.waitForSelector(sel).catch(() => {}); await mem.waitForTimeout(600);
+    assert.deepEqual(await ordM(), o1, 'un membre, après rechargement, voit le nouvel ordre'); assert.notDeepEqual(o1, o0, 'et il a bien changé');
     await page.waitForSelector('#radial'); await page.click('#radial [data-id=cacher]'); await page.click('#dialog [data-dlg="1"]');
     await page.waitForFunction(async (k) => !!(await import('/views-adds.js')).adds().see[k], `zone:${info.id}`);
     await mem.evaluate(async () => { location.hash = '#/profile/bilan'; await (await import('/content.js')).loadGlobal(); (await import('/state.js')).render(); }); await mem.waitForSelector('main [data-zone]');
@@ -116,6 +119,10 @@ try {
     await page.evaluate(() => scrollTo(0, 0)); const t = page.locator('[data-block^="home."] [data-act]:visible').first(); await t.click(); await page.waitForSelector('#radial'); await page.click('#radial [data-id=texte]');
     await page.waitForSelector('form[data-submit=textSave]'); assert.equal(await page.locator('#radial').count(), 0);
     await page.click('[data-act=textCancel]'); await page.waitForSelector('#radial'); assert.equal(await page.locator('#eltbar').count(), 1, 'toujours en modification');
+  });
+  await step('changer de page ferme le cercle : il ne reste pas par-dessus les boutons de la page suivante', async () => {
+    await page.evaluate(() => { location.hash = '#/home/dash'; }); await page.waitForSelector('#main h1'); await page.locator('#main h1').first().click(); await page.waitForSelector('#radial [data-id]');
+    await page.evaluate(() => { location.hash = '#/library/home'; }); await page.waitForSelector('#main .porte'); assert.equal(await page.locator('#radial').count(), 0);
   });
   await step('toucher marche aussi dans les réglages et dans l’administration', async () => {
     for (const hash of ['#/settings/main', '#/settings/display', '#/settings/acces', '#/settings/plan']) {
@@ -162,7 +169,7 @@ try {
     const intro = await mem.evaluate(async () => (await import('/pagetour.js')).pageSteps()[0][4]); assert.match(intro, /Couleurs et ambiance/); assert.doesNotMatch(intro, /ccessibilité/, 'la visite n’annonce pas une rubrique supprimée');
     await mem.evaluate(async () => (await import('/tour.js')).startTour({ stay: true, steps: [['settings', 'display', '#main h1', 'Début', 'Un'], ['settings', 'display', '[data-act=a11ySet]', 'Lecture', 'Dans la rubrique supprimée'], ['settings', 'display', '#main h1', 'Accessibilité', 'Nommée'], ['settings', 'display', '[data-act=vibe], .vibes', 'Ambiances', 'Dans une rubrique repliée']] }));
     await mem.waitForFunction(() => document.querySelector('#tour h3')?.textContent === 'Début'); await mem.click('#tour [data-act=tourNext]'); await mem.waitForFunction(() => document.querySelector('#tour h3')?.textContent !== 'Début');
-    assert.equal(await mem.locator('#tour h3').innerText(), 'Ambiances', 'les étapes de la rubrique supprimée sont passées'); assert.ok(await mem.locator('.vibes').isVisible(), 'la rubrique repliée s’ouvre pour être montrée'); assert.ok((await mem.locator('.tour-spot').boundingBox()).height > 20, 'pas de cadre vide');
+    assert.equal(await mem.locator('#tour h3').innerText(), 'Ambiances', 'les étapes de la rubrique supprimée sont passées'); assert.ok(await mem.locator('.vibes').first().isVisible(), 'la rubrique repliée s’ouvre pour être montrée'); assert.ok((await mem.locator('.tour-spot').boundingBox()).height > 20, 'pas de cadre vide');
     await mem.click('#tour .tour-skip');
     assert.equal((await admin.post('/api/admin/site-adds', { op: 'voir', key: 'btn:dispBand:dA11y', name: 'Accessibilité', level: 'tous' })).status, 200); await reload(); await mem.waitForSelector('.acc-head[data-id=dA11y]');
     await page.evaluate(async () => { await (await import('/content.js')).loadGlobal(); (await import('/state.js')).render(); });
@@ -188,6 +195,17 @@ try {
       await c.saveLayoutGlobal({ pages: cur.pages || {}, off: cur.off || {} }); await c.loadGlobal(); return out; });
     assert.deepEqual(finger, ['big', 'big'], 'la mise en page de base ne peut pas éteindre l’alerte doigts');
     await page.evaluate(() => document.getElementById('radial')?.remove());
+  });
+  await step('un seul bouton ✏️ sur chaque page, sans « entrer dans le site admin » avant : il allume la modification là où l’on est ; absent pour un membre', async () => {
+    const c2 = await browser.newContext({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block', hasTouch: true }), p2 = await c2.newPage(); p2.setDefaultTimeout(8000); await login(p2, 'ChefCercle');
+    for (const r of ['#/home/dash', '#/library/seances', '#/profile/bilan', '#/settings/main']) {
+      await p2.evaluate((x) => { location.hash = x; }, r); await p2.waitForSelector('#penentry [data-act=editHere]');
+    }
+    await p2.evaluate(() => { location.hash = '#/profile/bilan'; }); await p2.waitForSelector('#penentry [data-act=editHere]'); await p2.click('#penentry [data-act=editHere]');
+    await p2.waitForSelector('#eltbar'); assert.equal(await p2.evaluate(() => location.hash), '#/profile/bilan', 'reste sur la même page');
+    await p2.locator('main .card').first().click({ position: { x: 10, y: 10 }, force: true }); await p2.waitForSelector('#radial [data-id]');
+    await c2.close();
+    assert.equal(await mem.locator('#penentry').count(), 0, 'pas de ✏️ pour un membre');
   });
   assert.deepEqual([...page.errors, ...mem.errors], []); console.log(`${count} étapes OK`);
 } finally { await browser.close(); await srv.close?.(); }

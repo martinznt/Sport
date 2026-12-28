@@ -32,6 +32,7 @@ export function badgesCard() {
 /** Nouveaux badges depuis la dernière fois : petite fête. Le premier passage enregistre sans rien fêter. */
 let lastCheck = 0;
 export function checkBadges() {
+  if (S.player && S.player.phase !== 'done') return; // pas de fête par-dessus la consigne : le badge attend la fin de la séance
   if (!S.user || !S.loaded || Date.now() - lastCheck < 1500) return;
   lastCheck = Date.now();
   let list; try { list = badges(motivCtx(), { goal: goalPerWeek() }).filter((b) => b.got).map((b) => b.id); } catch { return; }

@@ -40,6 +40,8 @@ export async function ensurePush() {
   } catch (e) { console.warn('abonnement aux notifications', e?.message || e); }
 }
 ACT.remCheck = async () => { ls.set('sea:push-check', 0); await ensurePush(); toast(S.pushState?.repaired ? 'Abonnement réparé : cet appareil recevra à nouveau les notifications.' : S.pushState?.subscribed ? 'Cet appareil est bien abonné ✓' : 'Impossible de vérifier (connexion ?)', 4500); render(); };
+/** L'état en une phrase, pour la ligne « Notifications » des Paramètres. */
+export const notifState = () => (!pushSupported() ? 'Pas possibles dans ce navigateur' : Notification.permission === 'denied' ? 'Bloquées par le navigateur' : prefs().on ? `Activées sur cet appareil${prefs().types.includes('reminder') ? ` · rappel à ${prefs().hour.replace(':', ' h ')}` : ''}` : 'Désactivées sur cet appareil');
 export function remindersCard() {
   const p = prefs();
   let body;

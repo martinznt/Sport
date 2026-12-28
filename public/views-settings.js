@@ -8,7 +8,7 @@ import { registerPaths } from './pathlinks.js';
 import { adminSearchCard } from './admin-search.js';
 import { vMaintMode } from './views-maintenance.js';
 import { TOOL_HUB, adminShows } from './admin-pages.js';
-import { vRelease } from './views-release.js';
+import { vRelease, releaseState } from './views-release.js';
 import { vPlan } from './views-plan.js';
 import { vPropositions } from './views-propositions.js';
 import { vMien, pageMien } from './ma-facon.js';
@@ -18,6 +18,7 @@ import { vImpact } from './views-impact.js';
 import { vDevice, vTrash, vOffline } from './views-common.js';
 // views-settings.js — Paramètres : séance, apparence, compte, données (export / import JSON, import CSV),
 // synchronisation et diagnostic, administration (EDIT_PASSWORD vérifié par le serveur), signalement de bug.
+import { PAGE_INTRO } from './pagetour.js';
 import { h, raw, icon, $, toast, openSheet, closeSheet, ask, seg, chip, tag, empty, fmtDateTime, fmtDay, relDate, buzzOk, skeleton, subHead, menuList, whenReleased } from './ui.js';
 import { shotField, shotsOf, shotsPayload, clearShots, shotsView } from './shots.js';
 import { isLocal } from './appareil.js';
@@ -30,11 +31,11 @@ import { describeOp } from './outbox.js';
 import { installCard, openSetup, showTour } from './views-setup.js';
 import { isInstalled } from './install.js';
 import { SOUND_STYLES, beep } from './sound.js';
-import { remindersCard } from './reminders.js';
+import { remindersCard, notifState } from './reminders.js';
 import { NEWS, GROSSES, missedGroups, newsDates } from './news.js';
 import { filterBugs } from './adminlist.js';
 import { vStudio, vStudioSet, vAudit, vLab, vHealth, vMaint, vCode, vCodeItem, canRole, ROLE_L } from './views-studio.js';
-import { FAQ } from './help.js';
+import { FAQ, faqParSujet, faqCherche } from './help.js';
 import { bothUnits } from './units.js';
 /** 8.47.0 (C-32) : exemples écrits en dur avec l'équivalent en lb ou miles si « Livres et miles ». */
 const U2 = (t) => bothUnits(t, S.settings);
@@ -47,14 +48,16 @@ import { CAPACITIES, ACTIVITIES } from './model.js';
 
 import { APPEAR_OPTS } from './appeardef.js';
 export const APPEAR_KEYS = ['mode', 'palette', 'accent', 'shape', 'radius', 'size', 'density', 'motion', 'vibe', 'easy', 'cb', 'big', 'contrast', 'tint'];
-export const VIBES = [['classique', 'Carnet de montagne', 'Titres de carnet, fond de carte'], ['sobre', 'Sobre', 'Fond uni, sans dessin'], ['chaleureux', 'Chaleureux', 'Tons chauds, tout en douceur'], ['muscu', 'Salle de muscu', 'Noir, rouge, énergique'], ['nature', 'Grand air', 'Vert forêt, esprit falaise'], ['minimal', 'Minimal', 'Épuré, sans effets'], ['neon', 'Néon', 'Sombre et lumineux']];
+export const VIBES = [['classique', 'Carnet de montagne', 'Titres de carnet, fond de carte'], ['sobre', 'Sobre', 'Fond uni, sans dessin'], ['kraft', 'Carnet kraft', 'Grands titres, papier kraft, tickets'], ['chaleureux', 'Chaleureux', 'Tons chauds, tout en douceur'], ['muscu', 'Salle de muscu', 'Noir, rouge, énergique'], ['nature', 'Grand air', 'Vert forêt, esprit falaise'], ['minimal', 'Minimal', 'Épuré, sans effets'], ['neon', 'Néon', 'Sombre et lumineux']];
+/** Deux groupes, 7 choix au plus dans chacun : les simples d'abord, les plus marquées ensuite. */
+const VIBE_GROUPS = [['vibe', 'Simples', ['classique', 'sobre', 'minimal']], ['vibe-more', 'Plus marquées', ['kraft', 'chaleureux', 'muscu', 'nature', 'neon']]];
 /** 12 couleurs nommées (23/12, idée reprise de Recettes), en deux groupes de 7 choix au plus : [palette, couleur, nom].
     Sans palette : couleur posée par-dessus. Claires pour le mode sombre ; en clair, boot.js les fonce juste assez pour rester lisibles. */
 const COLOR_GROUPS = [
   ['couleurs-chaudes', 'Chaudes', [['gres', '#d4a056', 'Or'], ['', '#fb923c', 'Orange'], ['corail', '#ef6f5e', 'Rouge'], ['', '#fb6f92', 'Framboise'], ['rose', '#f472b6', 'Rose']]],
   ['couleurs-fraiches', 'Fraîches et neutres', [['granit', '#5fa8d3', 'Bleu'], ['', '#2dd4bf', 'Turquoise'], ['foret', '#5cb87a', 'Vert'], ['', '#b5bd4c', 'Olive'], ['encre', '#a78bfa', 'Violet'], ['', '#b8bcc4', 'Gris'], ['contraste', '#ffd60a', 'Contraste fort']]],
 ];
-const SUBS = [['main', 'Paramètres'], ['acces', 'Qui a accès à quoi'], ['account', 'Mon compte'], ['news', 'Nouveautés et aide'], ['display', 'Affichage'], ['dTheme', 'Clair ou sombre et taille du texte'], ['dA11y', 'Accessibilité'], ['dColors', 'Couleurs et ambiance'], ['dMien', 'À ma façon'], ['dHelp', 'Aide et unités'], ['appareil', 'Sur cet appareil ou sur mon compte'], ['corbeille', 'Corbeille'], ['impact', 'Énergie et eau'], ['horsligne', 'Avec ou sans Internet'], ['session', 'Pendant la séance'], ['dLayout', 'Organiser mes écrans'], ['notifs', 'Notifications'], ['help', 'Aide'], ['data', 'Données'], ['integrations', 'Applications connectées'], ['sync', 'Synchronisation'], ['updates', 'Toutes les mises à jour'], ['bug', 'Signaler un bug'], ['admin', 'Administration'], ['studio', 'Studio'], ['studioSet', 'Lot'], ['audit', 'Journal'], ['lab', 'Essais de l’assistant'], ['health', 'Santé des données'], ['maint', 'Maintenance'], ['maintMode', 'Suspendre ou ouvrir le site'], ['code', 'Propositions de code'], ['codeItem', 'Proposition'], ['assistant', 'Assistant du site'], ['content', 'Contenu de l’app'], ['look', 'Textes et apparence'], ['changes', 'Tout ce qui a été modifié'], ['members', 'Propositions des membres'], ['bugs', 'Signalements'], ['users', 'Comptes et rôles'], ['push', 'Annonces de mise à jour'], ['icons', 'Icône de l’appli'], ['aPeople', 'Membres et accès'], ['aInbox', 'Messages des membres'], ['aEdit', 'Modifier le site'], ['aAI', 'IA du site'], ['aTech', 'Technique et sauvegardes'], ['release', 'Mises en ligne'], ['plan', 'Plan du site'], ['propositions', 'Propositions']];
+const SUBS = [['main', 'Paramètres'], ['acces', 'Qui a accès à quoi'], ['account', 'Mon compte'], ['news', 'Nouveautés et aide'], ['display', 'Affichage'], ['dTheme', 'Clair ou sombre et taille du texte'], ['dA11y', 'Accessibilité'], ['dColors', 'Couleurs et ambiance'], ['dMien', 'À ma façon'], ['dHelp', 'Aide et unités'], ['appareil', 'Sur cet appareil ou sur mon compte'], ['corbeille', 'Corbeille'], ['impact', 'Énergie et eau'], ['horsligne', 'Avec ou sans Internet'], ['session', 'Pendant la séance'], ['dLayout', 'Organiser mes écrans'], ['notifs', 'Notifications'], ['help', 'Aide'], ['data', 'Mes données'], ['backup', 'Sauvegarder et importer'], ['integrations', 'Applications connectées'], ['sync', 'Synchronisation'], ['updates', 'Toutes les mises à jour'], ['bug', 'Signaler un bug'], ['admin', 'Administration'], ['studio', 'Studio'], ['studioSet', 'Lot'], ['audit', 'Journal'], ['lab', 'Essais de l’assistant'], ['health', 'Santé des données'], ['maint', 'Maintenance'], ['maintMode', 'Suspendre ou ouvrir le site'], ['code', 'Propositions de code'], ['codeItem', 'Proposition'], ['assistant', 'Assistant du site'], ['content', 'Contenu de l’app'], ['look', 'Textes et apparence'], ['changes', 'Tout ce qui a été modifié'], ['members', 'Propositions des membres'], ['bugs', 'Signalements'], ['users', 'Comptes et rôles'], ['push', 'Annonces de mise à jour'], ['icons', 'Icône de l’appli'], ['aPeople', 'Membres et accès'], ['aInbox', 'Messages des membres'], ['aEdit', 'Modifier le site'], ['aAI', 'IA du site'], ['aTech', 'Santé et journal'], ['release', 'Mises en ligne'], ['plan', 'Plan du site'], ['propositions', 'Propositions']];
 /** Rubriques des paramètres : une ligne claire par rubrique, comme les réglages d'un téléphone. */
 // Organisation reprise du Livre de recettes (Martin, 10 déc. 2026) : un titre simple et englobant, et en sous-titre ce
 // qu'il y a dedans, comme les réglages d'un téléphone. Rien à dérouler. Les autres pages sont rangées dans ces rubriques (HUB).
@@ -62,23 +65,24 @@ const MENU = [
   ['account', '👤', 'Mon compte', 'Nom, mot de passe, déconnexion, suppression'],
   ['notifs', '🔔', 'Notifications', 'Rappels de séance, mises à jour, appareils qui reçoivent'],
   ['display', '🎨', 'Affichage', 'Clair ou sombre, taille du texte, accessibilité, couleurs, à ma façon, unités, pendant la séance'],
-  ['data', '💾', 'Données', 'Ce que le site sait de moi, sauvegarde, importer et exporter, synchronisation, applications connectées'],
-  ['news', '🆕', 'Nouveautés et aide', 'Mises à jour, aide et visite guidée, signaler un bug, proposer une idée'],
-  ['shareapp', '📲', 'Partager le site', 'Lien et QR code du site à montrer ou envoyer à un proche', 'shareApp'],
-  ['admin', '🛡️', 'Administration', 'Membres et accès, messages des membres, contenu, modifier le site, IA, technique et sauvegardes'],
+  ['data', '💾', 'Mes données', 'Sauvegarder et importer, synchronisation, applications connectées, corbeille'],
+  ['news', '🆕', 'Nouveautés et aide', 'Mises à jour, aide, partager le site, signaler un bug, proposer une idée'],
+  ['admin', '🛡️', 'Administration', 'Contenu, personnes, IA, modifier le site, santé et journal'],
 ];
 /** Pages rangées dans une rubrique : [id, icône, titre, sous-titre, action?] et leur rubrique (pour « ‹ Retour »). */
 const HUB = {
   // Rangement n° 2, étape 2 (§3.6, plan validé par Martin le 17/12) : Affichage en 6 rubriques, une page chacune.
   display: [['dTheme', '🌗', 'Clair ou sombre et taille du texte', 'Thème, teinte du sombre, taille du texte'], ['dA11y', '♿', 'Accessibilité', 'Lecture facile, gros boutons, contraste, daltonisme, espacement, animations'],
     ['dColors', '🎨', 'Couleurs et ambiance', 'Ambiance, couleur principale, décor de saison'], ['dMien', '✏️', 'À ma façon', 'Mes dessins, mon écriture, mes photos, à une main, mon accueil'], ['dHelp', '📏', 'Aide et unités', 'Niveau d’aide, kilos ou livres, allure ou vitesse, langue'],
-    ['session', '▶️', 'Pendant la séance', 'Voix, sons, vibration, repos et durée'], ['dLayout', '🧩', 'Organiser mes écrans', 'Ordre et contenu de l’accueil, de Séances, de Mon entraînement et du Profil']],
-  data: [['sync', '🔄', 'Synchronisation', 'État de l’envoi de tes données'], ['integrations', '🔗', 'Applications connectées', 'Strava, montres et imports sportifs'], ['appareil', '📱', 'Sur cet appareil ou sur mon compte', 'Choisir les réglages qui te suivent partout'], ['corbeille', '🗑️', 'Corbeille', 'Reprendre ce que tu as supprimé depuis moins de 30 jours'], ['impact', '🌱', 'Énergie et eau', 'Ce que le site consomme, estimé avec ses sources']],
+    ['session', '▶️', 'Pendant la séance', 'Voix, sons, vibration, repos et durée'], ['dLayout', '🧩', 'Organiser mes écrans', 'Ordre et contenu de l’accueil, de Séances, de Volume et progrès et du Profil']],
+  data: [['backup', '📦', 'Sauvegarder et importer', 'Un fichier de toutes tes données, ou un tableau à importer'], ['sync', '🔄', 'Synchronisation', 'État de l’envoi de tes données'], ['integrations', '🔗', 'Applications connectées', 'Strava, montres et imports sportifs'], ['corbeille', '🗑️', 'Corbeille', 'Reprendre ce que tu as supprimé depuis moins de 30 jours']],
+  // Utile rarement : rangé sous les quatre lignes (27/12).
+  data2: [['appareil', '📱', 'Sur cet appareil ou sur mon compte', 'Choisir les réglages qui te suivent partout'], ['impact', '🌱', 'Énergie et eau', 'Ce que le site consomme, estimé avec ses sources']],
   news: [['updates', '🆕', 'Toutes les mises à jour', 'L’évolution de l’app depuis le début, avec une visite pour chacune'], ['help', '❓', 'Aide', 'Visite guidée, questions fréquentes, sources'], ['horsligne', '📴', 'Avec ou sans Internet', 'Ce qui marche sans connexion, et ce qui en demande'],
     ['bug', '🐞', 'Signaler un bug', 'Un problème ? Dis-le nous'], ['idea', '💡', 'Proposer une amélioration', 'Une idée, une modification ? Les administrateurs répondent', 'ideaNew'],
-    ['votes', '🗳️', 'Idées à voter', 'Les idées retenues par l’équipe : vote pour celles que tu veux', 'ideasOpen']],
+    ['votes', '🗳️', 'Idées à voter', 'Les idées retenues par l’équipe : vote pour celles que tu veux', 'ideasOpen'], ['shareapp', '📲', 'Partager le site', 'Lien et QR code du site à montrer ou envoyer à un proche', 'shareApp']],
 };
-const HUB_OF = Object.fromEntries(Object.entries(HUB).flatMap(([hub, list]) => list.map(([k]) => [k, hub])));
+const HUB_OF = Object.fromEntries(Object.entries(HUB).flatMap(([hub, list]) => list.map(([k]) => [k, hub.replace('data2', 'data')])));
 const hubRows = (hub) => { const list = (HUB[hub] || []).filter(([k]) => !(S.user.guest && ['sync', 'idea', 'votes', 'appareil'].includes(k)));
   const rubs = list.map(([k, ic, t, d, a]) => ({ id: k, ic: icon(k, ic), title: t, desc: d, act: a, body: a || !DISPLAY_VIEWS?.[k] ? null : () => DISPLAY_VIEWS[k]() }));
   if (list.length && formeOf(hub) !== 'liste') return rubForm(hub, rubs);
@@ -86,6 +90,7 @@ const hubRows = (hub) => { const list = (HUB[hub] || []).filter(([k]) => !(S.use
   return seen.length ? h`<div class="setmenu" data-choice-group="${hub}">${seen.map((x) => h`<button class="setrow" data-act="${x.act || 'setSub'}" data-id="${x.id}"><span class="sic" aria-hidden="true">${x.ic}</span><span class="grow"><b>${x.title}</b><small>${x.desc}</small></span><span class="chev">›</span></button>`)}</div>${away}` : away; };
 // Les indications de chemin vers ces pages, écrites dans l'app, deviennent des liens (pas les actions).
 registerPaths('Paramètres', 'settings', [...MENU, ...Object.values(HUB).flat()].filter((m) => m.length < 5).map(([id, , label]) => [label, id]));
+registerPaths('Paramètres', 'settings', [['Données', 'data']]); // ancien nom, écrit dans les vieilles nouveautés
 /** Partager le site : QR code qui ouvre l'adresse de l'app, comme si on la tapait. */
 export const SITE_URL = 'https://seances-sport.pages.dev/';
 ACT.shareApp = async () => {
@@ -107,17 +112,20 @@ const guestNeed = (what) => h`<div class="card acc-b"><h3>🔒 Compte nécessair
 // 11/12 soir (Martin : « Administration très mal rangée ») : 6 grandes rubriques, chacune avec ses outils ; le retour mène à la rubrique.
 const HUB_P = (k, l) => [k, l];
 // 12/12 : un outil d'une rubrique s'affiche sur la page de sa rubrique (TOOL_HUB) ; le retour mène à l'Administration.
-const HUB_TITLE = { aPeople: '👥 Personnes et accès', aInbox: '📬 Signalements et demandes', aEdit: '✏️ Modifier le site', aAI: '💬 IA du site', aTech: '🗄️ Données et sauvegardes' };
+const HUB_TITLE = { aPeople: '👥 Personnes et accès', aInbox: '📬 Signalements et demandes', aEdit: '✏️ Modifier le site', aAI: '💬 IA du site', aTech: '🩺 Santé et journal' };
 const ADMIN_PARENT = { aPeople: ['admin', 'Administration'], aInbox: ['admin', 'Administration'], aEdit: ['admin', 'Administration'], aAI: ['admin', 'Administration'], aTech: ['admin', 'Administration'],
   ...Object.fromEntries(Object.keys(TOOL_HUB).map((k) => [k, ['admin', 'Administration']])),
   acces: HUB_P('aPeople', 'Personnes et accès'), content: ['admin', 'Administration'], icons: HUB_P('aEdit', 'Modifier le site'), plan: HUB_P('aEdit', 'Modifier le site'), propositions: HUB_P('aEdit', 'Modifier le site'),
   studioSet: ['studio', 'Brouillons et publication'], codeItem: ['code', 'Propositions de code'] };
-const ADMIN_TITLE = { ...HUB_TITLE, acces: '🔑 Qui a accès à quoi', plan: '🗺️ Plan du site', propositions: '💡 Propositions', icons: '🖼️ Essais d’icônes sur mon compte', content: '🧩 Séances, exercices et objectifs', studioSet: '📝 Brouillon et modifications', codeItem: '💻 Proposition' };
+const ADMIN_TITLE = { ...HUB_TITLE, acces: '🔑 Qui a accès à quoi', plan: '🗺️ Plan et idées', propositions: '🗺️ Plan et idées', changes: '🗺️ Plan et idées', icons: '🖼️ Essais d’icônes sur mon compte', content: '🧩 Séances, exercices et objectifs', studioSet: '📝 Brouillon et modifications', codeItem: '💻 Proposition' };
+/** « Plan et idées » (27/12, même nom que Recettes) : un seul outil, trois onglets : Plan, Idées (propositions), Historique. */
+const PI_TABS = [['plan', 'Plan'], ['propositions', 'Idées'], ['changes', 'Historique']];
+const withTabs = (active, fn) => () => h`<nav class="chips" aria-label="Plan et idées" data-plan-tabs>${PI_TABS.map(([k, l]) => h`<button type="button" class="chip${k === active ? ' on' : ''}" data-act="setSub" data-id="${k}" aria-pressed="${k === active}">${l}</button>`)}</nav>${fn()}`;
 const adminOnly = (fn, role) => () => (!S.user?.isAdmin ? h`<p class="small muted">Réservé aux administrateurs.</p>` : role && !canRole(role) ? h`<div class="card"><p class="small">Rôle « ${ROLE_L[role]} » nécessaire pour cette rubrique.</p></div>` : fn());
 export function vSettings() {
   const subs = S.user.guest ? SUBS.filter(([k]) => k !== 'sync' && k !== 'appareil' && !ADMIN_PARENT[k] && k !== 'admin') : SUBS;
   const sub = subs.some(([k]) => k === S.sub.settings) ? S.sub.settings : 'main';
-  const views = { acces: adminOnly(vAccess, 'super'), plan: adminOnly(vPlan, 'content'), propositions: adminOnly(vPropositions, 'content'), aPeople: () => vAdminHub('aPeople'), aInbox: () => vAdminHub('aInbox'), aEdit: () => vAdminHub('aEdit'), aAI: () => vAdminHub('aAI'), aTech: () => vAdminHub('aTech'), main: vMain, account: vAccount, news: vNews, display: vDisplay, dTheme: vDTheme, dA11y: vDA11y, dColors: vDColors, dMien: vMien, dHelp: vDHelp, appareil: vDevice, corbeille: vTrash, impact: vImpact, horsligne: vOffline, dLayout: vDLayout, session: vSession, updates: vUpdates, notifs: vNotifs, help: vHelp, data: vData, integrations: vIntegrations, sync: vSync, admin: vAdmin, studio: vStudio, studioSet: vStudioSet, audit: vAudit, lab: vLab, health: vHealth, maint: vMaint, maintMode: adminOnly(vMaintMode, 'technical'), code: vCode, codeItem: vCodeItem, assistant: adminOnly(vAssistant), content: adminOnly(vAdminContent, 'content'), look: adminOnly(vAdminLook, 'content'), changes: adminOnly(vAdminChanges, 'content'), members: adminOnly(vAdminProposals, 'content'), bugs: adminOnly(vAdminBugs, 'technical'), users: adminOnly(vAdminUsers, 'users'), push: adminOnly(vAdminPush, 'technical'), release: adminOnly(vRelease, 'technical'), icons: adminOnly(vAdminIcons, 'content'), bug: () => (S.user.guest ? guestNeed('Envoyer un signalement') : vBug()) };
+  const views = { acces: adminOnly(vAccess, 'super'), plan: adminOnly(withTabs('plan', vPlan), 'content'), propositions: adminOnly(withTabs('propositions', vPropositions), 'content'), aPeople: () => vAdminHub('aPeople'), aInbox: () => vAdminHub('aInbox'), aEdit: () => vAdminHub('aEdit'), aAI: () => vAdminHub('aAI'), aTech: () => vAdminHub('aTech'), main: vMain, account: vAccount, news: vNews, display: vDisplay, dTheme: vDTheme, dA11y: vDA11y, dColors: vDColors, dMien: vMien, dHelp: vDHelp, appareil: vDevice, corbeille: vTrash, impact: vImpact, horsligne: vOffline, dLayout: vDLayout, session: vSession, updates: vUpdates, notifs: vNotifs, help: vHelp, data: vData, backup: vBackup, integrations: vIntegrations, sync: vSync, admin: vAdmin, studio: vStudio, studioSet: vStudioSet, audit: vAudit, lab: vLab, health: vHealth, maint: vMaint, maintMode: adminOnly(vMaintMode, 'technical'), code: vCode, codeItem: vCodeItem, assistant: adminOnly(vAssistant), content: adminOnly(vAdminContent, 'content'), look: adminOnly(vAdminLook, 'content'), changes: adminOnly(withTabs('changes', vAdminChanges), 'content'), members: adminOnly(vAdminProposals, 'content'), bugs: adminOnly(vAdminBugs, 'technical'), users: adminOnly(vAdminUsers, 'users'), push: adminOnly(vAdminPush, 'technical'), release: adminOnly(vRelease, 'technical'), icons: adminOnly(vAdminIcons, 'content'), bug: () => (S.user.guest ? guestNeed('Envoyer un signalement') : vBug()) };
   DISPLAY_VIEWS = views;
   if (sub === 'main') return h`<h1>Paramètres</h1><p class="tiny muted pagehelp">${S.user.guest ? 'Mode invité' : S.user.username}${S.user.isAdmin ? ' · administrateur' : ''}</p>${views.main()}`;
   if (TOOL_HUB[sub]) {
@@ -132,19 +140,19 @@ export function vSettings() {
 ACT.setSub = (el) => { go('settings', el.dataset.id); if ((el.dataset.id === 'admin' || el.dataset.id === 'aInbox') && S.user?.isAdmin) loadBugs(); if (el.dataset.id === 'bug' && !S.user?.guest) loadMyBugs(); };
 
 /* ═════════ Accueil des paramètres : compte, rubriques, profil sportif, installation ═════════ */
+const displayState = () => { const a = window.__sea.load(); return `${{ dark: 'Sombre', light: 'Clair', auto: 'Clair ou sombre automatique' }[a.mode] || 'Automatique'} · texte ${{ s: 'petit', l: 'grand', xl: 'très grand' }[a.size] || 'normal'} · couleurs, unités, pendant la séance`; };
 function vMain() {
   const guestCard = S.user.guest ? h`<div class="card acc-b"><h3>👀 Mode invité</h3><p class="small">Tes données restent <b>uniquement sur cet appareil</b> : si tu effaces le navigateur ou changes de téléphone, elles sont perdues. Crée un compte gratuit pour les garder.</p>
         <button class="btn pri big" data-act="guestUpgrade">Créer mon compte (je garde mes données)</button>
         <div class="row wrapf"><button class="btn" data-act="guestLogin">J’ai déjà un compte</button><button class="btn danger" data-act="guestQuit">Quitter le mode invité</button></div></div>` : '';
   const entries = MENU.filter(([k]) => !(S.user.guest && ['admin'].includes(k)))
     .map((m) => (m[0] === 'account' && S.user.guest ? ['account', '👀', 'Mode invité', 'Créer un compte, se connecter, profil sportif'] : m));
-  const rows = (list) => h`<div class="setmenu">${list.map(([k, ic, t, d, a]) => h`<button class="setrow" data-act="${a || 'setSub'}" data-id="${k}"><span class="sic" aria-hidden="true">${icon(k, ic)}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">›</span></button>`)}</div>`;
+  // Le réglage se voit dans la ligne, sans ouvrir la page (27/12, maquette) ; les autres lignes disent ce qu'on y trouve.
+  const now = { notifs: S.user.guest ? '' : notifState(), display: displayState(), news: `Version ${APP_VERSION}, aide, partager, signaler un bug` };
+  const rows = (list) => h`<div class="setmenu">${list.map(([k, ic, t, d, a]) => h`<button class="setrow" data-act="${a || 'setSub'}" data-id="${k}"><span class="sic" aria-hidden="true">${icon(k, ic)}</span><span class="grow"><b>${t}</b><small>${now[k] || d}</small></span><span class="chev">›</span></button>`)}</div>`;
   return h`<label class="findbox"><span aria-hidden="true">🔍</span><input type="search" data-input="setFind" placeholder="Ex. texte, rappel, mot de passe…" aria-label="Rechercher un paramètre" autocomplete="off"></label>
     <div id="setfindres" aria-live="polite"></div>
-    <div class="setmain">${guestCard}${S.user?.isAdmin && !S.user.guest ? h`<div class="card acc-b stack" data-site-admin><h3>🛠️ Site admin</h3>
-      <p class="small">${adminSite() ? 'Tu es dans le site admin : ✏️ en haut modifie la page où tu es. Ton affichage à toi (thème, couleurs, texte) reste le tien.' : 'Modifier le site : ✏️ en haut de chaque page, touche un élément, choisis ce que tu veux. Ton affichage à toi (thème, couleurs, texte) reste le tien.'}</p>
-      ${adminSite() ? h`<button class="btn" data-act="siteLeave">✕ Quitter le site admin</button>` : h`<button class="btn pri" data-act="siteEnter">✏️ Entrer dans le site admin</button>`}
-      <button class="btn" data-act="setSub" data-id="plan">🗺️ Plan du site</button></div>` : ''}${rows(entries)}${isInstalled() ? '' : installCard({ force: true })}
+    <div class="setmain">${guestCard}${adminSite() ? h`<div class="card acc-b stack" data-site-admin><p class="small">Tu modifies le site : le crayon est en haut de chaque page.</p><button class="btn" data-act="siteLeave">✕ Quitter le site admin</button></div>` : ''}${rows(entries)}${isInstalled() ? '' : installCard({ force: true })}
     <p class="tiny muted">Séances entraînement · version ${APP_VERSION}. Les séances et analyses suivent des principes d’entraînement publiés (sources citées) ; elles ne remplacent pas un avis médical.</p></div>`;
 }
 /* Mon compte : le compte, puis le profil sportif (ce qui permet à l'app de s'adapter). */
@@ -169,7 +177,7 @@ function vUpdates() {
   // Étape 4 (§3.7) : l'utilisateur voit de grosses mises à jour (au plus 7 points chacune), la plus récente d'abord, et
   // d'abord celles qu'il n'a pas vues. Les petites corrections et le détail version par version sont réservés à l'administrateur.
   const notes = announcements().filter((a) => a.update), missed = missedGroups();
-  const all = [...GROSSES, ...missed.filter((g) => g.id === 'recent')].reverse(), new_ = new Set(missed.map((g) => g.id));
+  const all = [...GROSSES, ...missedGroups(GROSSES.at(-1).upTo).filter((g) => g.id === 'recent')].reverse(), new_ = new Set(missed.map((g) => g.id));
   const day = (d) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
   const card = (g, i) => h`<div class="card upd ${i === 0 ? 'acc-b' : ''}" data-group="${g.id}"><div class="row between"><span class="kicker">${new_.has(g.id) ? '🆕 Depuis ta dernière visite' : i === 0 ? 'La plus récente' : 'Grosse mise à jour'} · version ${g.upTo}</span><span class="tiny muted">${day(g.date)}</span></div>
       <h3 style="margin:.2em 0">${U2(g.title)}</h3><p class="small">${U2(g.why)}</p>
@@ -207,8 +215,8 @@ function vDA11y() {
 }
 /** Couleurs et ambiance. */
 function vDColors() {
-  const { a, tog } = prefs(), classic = ['classique', 'sobre'].includes(a.vibe || 'classique');
-  return h`${ownLookNote()}<div class="card"><h3>Ambiance</h3><div class="vibes" data-choice-group="vibe">${VIBES.map(([id, n, d]) => h`<button type="button" class="vibe ${(a.vibe || 'classique') === id ? 'on' : ''}" data-act="appear" data-k="vibe" data-v="${id}" data-vibe-preview="${id}"><span class="vprev"><i></i><i></i><i></i></span><b>${n}</b><small>${d}</small></button>`)}</div></div>
+  const { a, tog } = prefs(), classic = ['classique', 'kraft', 'sobre'].includes(a.vibe || 'classique');
+  return h`${ownLookNote()}<div class="card"><h3>Ambiance</h3>${VIBE_GROUPS.map(([g, title, ids]) => h`<p class="small muted">${title}</p><div class="vibes" data-choice-group="${g}">${VIBES.filter(([id]) => ids.includes(id)).map(([id, n, d]) => h`<button type="button" class="vibe ${(a.vibe || 'classique') === id ? 'on' : ''}" data-act="appear" data-k="vibe" data-v="${id}" data-vibe-preview="${id}"><span class="vprev"><i></i><i></i><i></i></span><b>${n}</b><small>${d}</small></button>`)}</div>`)}</div>
     <div class="card"><h3>Couleur</h3>${COLOR_GROUPS.map(([g, title, list]) => h`<p class="small muted">${title}</p><div class="palette" data-choice-group="${g}">${list.map(([id, c, n]) => { const on = a.accent ? a.accent === c : classic && a.palette === id; return h`<button type="button" class="swb ${on ? 'on' : ''}" aria-pressed="${on ? 'true' : 'false'}" data-act="appearColor" data-id="${id}" data-v="${c}"><span class="sw" style="background:${c}" aria-hidden="true"></span><small>${n}</small></button>`; })}</div>`)}
       ${classic ? '' : h`<div class="row" data-choice-group="accent-none"><button type="button" class="sw none ${a.accent ? '' : 'on'}" title="Couleur de l’ambiance" aria-label="Couleur de l’ambiance" data-act="appearColor" data-v="">∅</button><span class="small muted">Garder la couleur de l’ambiance</span></div>`}</div>
     <div class="card" data-choice-group="season">${tog(['season', '🍂 Décor de saison sur l’accueil (neige, fleurs, feuilles…)'])}</div>
@@ -233,7 +241,7 @@ function vDHelp() {
 function vDLayout() {
   const { tog } = prefs();
   return h`<div class="card"><p class="small muted">Choisis les rubriques et leur ordre. Tu peux aussi utiliser le bouton « Organiser » sur chaque page.</p>
-      <div class="row wrapf" data-choice-group="layout-pages"><button class="btn" data-act="layEditAt" data-to="home/dash">Accueil</button><button class="btn" data-act="layEditAt" data-to="profile/training">Mon entraînement</button><button class="btn" data-act="layEditAt" data-to="library/home">Séances</button><button class="btn" data-act="layEditAt" data-to="profile/home">Profil</button></div></div>
+      <div class="row wrapf" data-choice-group="layout-pages"><button class="btn" data-act="layEditAt" data-to="home/dash">Accueil</button><button class="btn" data-act="layEditAt" data-to="profile/training">Volume et progrès</button><button class="btn" data-act="layEditAt" data-to="library/home">Séances</button><button class="btn" data-act="layEditAt" data-to="profile/home">Profil</button></div></div>
     <div class="card stack" data-choice-group="layout-options">${tog(['showLayEdit', 'Afficher aussi le bouton ✏️ « Organiser » en haut des pages'])}
       <button class="btn ghost" data-act="layReset" data-scope="all">Revenir à la mise en page de base partout</button></div>`;
 }
@@ -264,13 +272,12 @@ function vSession() {
   const { st, tog } = prefs();
   return h`
     <div class="card"><h3>Sons, voix et écran</h3>
-      <div data-choice-group="session-toggles">${[['voice', '🗣️ Coach vocal : il annonce les séries, le repos et le décompte'], ['sound', '🔔 Bips pour les chronos'], ['vibration', '📳 Vibration à la fin du repos'], ['keepAwake', '💡 Garder l’écran allumé'], ['autoWarm', '🔥 Ajouter un échauffement de 5 min à mes séances'], ['bigMode', '🔠 Grand affichage (touche l’écran pour valider)'], ['goalLine', '🎯 Sur chaque séance : une phrase qui dit à quoi elle sert pour mon objectif']].map(tog)}</div>
-      <div data-choice-group="session-sound"><div class="grid2"><label>Son des bips<select data-change="pref" name="soundStyle">${SOUND_STYLES.map(([v, l]) => h`<option value="${v}" ${st.soundStyle === v ? 'selected' : ''}>${l}</option>`)}</select></label>
-      <label>Volume<input type="range" data-change="pref" name="volume" min="0" max="100" step="10" value="${st.volume ?? 60}"></label></div>
-      <button class="btn sm" data-act="soundTest">🔔 Écouter</button></div>
+      <div data-choice-group="session-toggles">${[['voice', '🗣️ Coach vocal : il annonce les séries, le repos et le décompte'], ['sound', '🔔 Bips pour les chronos'], ['vibration', '📳 Vibration à la fin du repos'], ['keepAwake', '💡 Garder l’écran allumé'], ['autoWarm', '🔥 Ajouter un échauffement de 5 min à mes séances'], ['bigMode', '🔠 Grand affichage (touche l’écran pour valider)']].map(tog)}</div>
       <div class="grid2" data-choice-group="session-defaults"><label>Repos par défaut<span class="unitbox"><input type="number" inputmode="numeric" data-change="pref" name="defaultRest" min="0" max="600" value="${st.defaultRest ?? 60}"><em>secondes</em></span></label>
       <label>Durée de séance habituelle<span class="unitbox"><input type="number" inputmode="numeric" data-change="pref" name="defaultMinutes" min="5" max="300" value="${st.defaultMinutes ?? 30}"><em>min</em></span></label></div>
-      <details class="how mini" data-choice-group="session-advanced"><summary>Options avancées</summary>${[['handsFree', 'Mode mains libres (commandes vocales)'], ['autoBase', 'Proposer d’utiliser mes valeurs réalisées comme nouvelle base']].map(tog)}</details></div>
+      <details class="how mini" data-choice-group="session-advanced"><summary>Options avancées : son des bips, mains libres…</summary><div data-choice-group="session-sound"><div class="grid2"><label>Son des bips<select data-change="pref" name="soundStyle">${SOUND_STYLES.map(([v, l]) => h`<option value="${v}" ${st.soundStyle === v ? 'selected' : ''}>${l}</option>`)}</select></label>
+      <label>Volume<input type="range" data-change="pref" name="volume" min="0" max="100" step="10" value="${st.volume ?? 60}"></label></div>
+      <button class="btn sm" data-act="soundTest">🔔 Écouter</button></div>${[['goalLine', '🎯 Sur chaque séance : une phrase qui dit à quoi elle sert pour mon objectif'], ['handsFree', 'Mode mains libres (commandes vocales)'], ['autoBase', 'Proposer d’utiliser mes valeurs réalisées comme nouvelle base']].map(tog)}</details></div>
 `;
 }
 ACT.setupAgain = (el) => openSetup(el.dataset.id);
@@ -280,9 +287,16 @@ ACT.guestQuit = async () => {
 };
 
 /* ═════════ Aide ═════════ */
+const faqRows = (list) => h`${list.map(([q, r, id]) => h`<div class="row faqrow"><details class="faq grow"><summary>${U2(q)}</summary><p class="small">${U2(r)}</p></details>${faqAdminButtons(id)}</div>`)}`;
+INPUT.faqFind = (el) => {
+  const box = $('#faqres'), q = el.value.trim(), found = faqCherche(FAQ, q); if (!box) return;
+  box.innerHTML = q.length < 2 ? '' : (found.length ? h`<p class="tiny muted">${found.length} question${found.length > 1 ? 's' : ''}</p>${faqRows(found)}` : h`<p class="small muted">Rien trouvé. Essaie un autre mot, ou demande à l’assistant.</p>`).s;
+  $('#faqsujets')?.toggleAttribute('hidden', q.length >= 2);
+};
 function vHelp() {
   return h`<div class="card"><h3>🧭 Visite guidée</h3><p class="small">Revois en 30 secondes à quoi sert chaque onglet.</p><div class="row wrapf"><button class="btn pri" data-act="helpTour">Lancer la visite</button><button class="btn" data-act="newsTour">🆕 Revoir les nouveautés</button></div></div>
-    <div class="card"><div class="row between"><h3>❓ Questions fréquentes</h3>${S.user?.isAdmin ? h`<button class="btn sm" data-act="faqEdit" data-id="">＋ Ajouter</button>` : ''}</div>${FAQ.map(([q, r, id]) => h`<div class="row faqrow"><details class="faq grow"><summary>${U2(q)}</summary><p class="small">${U2(r)}</p></details>${faqAdminButtons(id)}</div>`)}</div>${vSources()}`;
+    <div class="card"><div class="row between"><h3>❓ Questions fréquentes</h3>${S.user?.isAdmin ? h`<button class="btn sm" data-act="faqEdit" data-id="">＋ Ajouter</button>` : ''}</div><label class="findbox"><span aria-hidden="true">🔍</span><input type="search" data-input="faqFind" placeholder="Ex. blessure, photo, agenda…" aria-label="Chercher dans l’aide" autocomplete="off"></label>
+    <div id="faqres" aria-live="polite"></div><div id="faqsujets">${faqParSujet(FAQ).map((g) => h`<details class="fold aide-sujet" id="aide-${g.id}"><summary>${g.t}<small>${g.list.length}</small></summary>${faqRows(g.list)}</details>`)}</div></div>${vSources()}`;
 }
 ACT.helpTour = () => showTour(0);
 ACT.soundTest = () => { beep(660, 120); setTimeout(() => beep(1040, 300), 350); };
@@ -300,7 +314,7 @@ function vNotifs() {
 ACT.notifSoundTest = () => { const v = S.settings.notifSound || 'doux'; if (v !== 'aucun') { beep(880, 160, v); setTimeout(() => beep(1175, 220, v), 220); } };
 /** Couleur : en ambiance « Classique », c'est la palette ; dans les autres ambiances, une couleur par-dessus (∅ = celle de l'ambiance). */
 ACT.appearColor = (el) => {
-  const a = window.__sea.load(), classic = ['classique', 'sobre'].includes(a.vibe || 'classique');
+  const a = window.__sea.load(), classic = ['classique', 'kraft', 'sobre'].includes(a.vibe || 'classique');
   const patch = classic ? (el.dataset.id ? { palette: el.dataset.id, accent: '' } : { palette: 'gres', accent: el.dataset.v || '' }) : { accent: el.dataset.v || '' };
   saveAppear({ ...a, ...patch });
 };
@@ -336,15 +350,17 @@ ACT.delAccount = async () => { const token = accountToken(); if (!(await ask('Su
 SUBMIT.delacct = async (f) => { const token = accountToken(); try { const id = S.user.id, result = await api('POST', '/api/auth/delete', { password: new FormData(f).get('password') }); await clearLocal(id); if (!accountMatches(token)) return; ls.del('sea:user'); closeSheet(); S.user = null; S.authMode = 'register'; location.hash = ''; render(); toast(result.notice ? 'Compte supprimé. '+result.notice : 'Compte supprimé', result.notice ? 15000 : 3000); } catch (e) { if (accountMatches(token)) toast(e.offline ? 'Connexion requise.' : e.message, 4000, 'bad'); } };
 
 /* ═════════ Données : export / import JSON, import CSV ═════════ */
-function aboutMeCard() {
+export function aboutMeCard() {
   let coach = null; try { const k = Object.keys(localStorage).find((x) => x.startsWith('sea:coach-profile:' + S.user.id + ':')); if (k) coach = JSON.parse(localStorage.getItem(k)) === true; } catch { /* stockage indisponible */ }
   const list = aboutMe(ctx(), { username: S.user.username, seances: (S.seances?.items || []).filter((x) => !x.archived).length, coachProfile: coach });
-  return h`<section class="card" id="about-me"><h3>🔎 Ce que le site sait de moi</h3><p class="small muted">Tout ce que ton compte a enregistré, en clair. Touche une rubrique pour la modifier.</p>
-    <div class="setmenu">${list.map((x) => h`<button class="setrow" data-act="allGo" data-to="${x.to}"><span class="grow"><b>${x.title}</b>${x.lines.map((l) => h`<small>${l}</small>`)}</span><span class="chev">›</span></button>`)}</div></section>`;
+  return h`<details class="card fold sujet-pli" id="about-me"><summary><span class="grow"><b>Tout ce que mon compte a enregistré</b><small>En clair, rubrique par rubrique</small></span></summary>
+    <div class="setmenu">${list.map((x) => h`<button class="setrow" data-act="allGo" data-to="${x.to}"><span class="grow"><b>${x.title}</b>${x.lines.map((l) => h`<small>${l}</small>`)}</span><span class="chev">›</span></button>`)}</div></details>`;
 }
-function vData() {
+/** 27/12 : quatre lignes, puis ce qui sert rarement. « Ce que le site sait de moi » est dans Profil et progrès. */
+function vData() { return h`${hubRows('data')}<span class="kicker">Moins souvent</span>${hubRows('data2')}`; }
+function vBackup() {
   const c = S.csv;
-  return h`${hubRows('data')}${aboutMeCard()}<div class="card"><h3>📦 Sauvegarde complète</h3><p class="small muted">Exporte toutes tes données (séances, historique, calendrier, profil, performances, objectifs, cotations, préférences…) dans un fichier JSON réimportable.</p>
+  return h`<div class="card"><h3>📦 Sauvegarde complète</h3><p class="small muted">Exporte toutes tes données (séances, historique, calendrier, profil, performances, objectifs, cotations, préférences…) dans un fichier JSON réimportable.</p>
       <div class="row wrapf"><button class="btn pri" data-act="export">📥 Exporter</button><label class="btn">📤 Importer un JSON<input type="file" accept="application/json,.json" data-change="importJson" class="hidden"></label></div>
       <label class="chk"><input type="checkbox" data-change="backupWeekly" ${own.get('sea:backup-weekly', !!S.user?.guest, { legacy: 'keep' }) ? 'checked' : ''}> 🗓️ Me rappeler chaque semaine de faire une sauvegarde (une carte sur l’accueil)</label>
       ${own.get('sea:backup-last', 0, { legacy: 'keep' }) ? h`<p class="tiny muted">Dernière sauvegarde depuis cet appareil : ${fmtDay(own.get('sea:backup-last', 0, { legacy: 'keep' }))}</p>` : ''}</div>
@@ -457,11 +473,12 @@ function vSync() {
       <p class="small">${S.outbox.length} action(s) en file · ${S.dirtyItems.size} donnée(s) de profil à envoyer · ${S.seancesDirty ? 'séances modifiées à envoyer' : 'séances à jour'}</p>
       <div class="row wrapf"><button class="btn pri" data-act="syncNow">🔄 Synchroniser maintenant</button><button class="btn" data-act="diag">🩺 Tester le serveur</button><button class="btn" data-act="hardReload">♻️ Recharger l’application</button></div></div>
     ${S.outbox.length ? h`<div class="card"><h3>File d’attente</h3>${S.outbox.slice(0, 30).map((o, i) => h`<div class="item"><div class="grow small">${i + 1}. ${o.label || describeOp(o)}${o.attempts ? h` <span class="tiny warn-t">(${o.attempts} essai(s) : ${o.lastError || ''})</span>` : ''}<div class="tiny muted">${fmtDateTime(o.at)}</div></div></div>`)}<p class="tiny muted">Envoyée dans l’ordre dès que la connexion revient. Chaque action a un identifiant unique : pas de doublon même si elle est rejouée.</p></div>` : ''}
-    ${S.failed.length ? h`<div class="card bad-b"><h3>Actions en échec (${S.failed.length})</h3><p class="tiny muted">Refusées par le serveur ou mises de côté après des erreurs répétées. Rien n’a été effacé : tu peux réessayer ou abandonner.</p>${S.failed.slice().reverse().slice(0, 30).map((f) => h`<div class="item"><div class="grow small"><b>${f.label || describeOp(f)}</b><div class="tiny err">${f.error}</div><div class="tiny muted">${fmtDateTime(f.failedAt || f.at)}</div></div><button class="btn sm" data-act="failRetry" data-id="${f.opId}">Réessayer</button><button class="btn sm danger" data-act="failDrop" data-id="${f.opId}">Abandonner</button></div>`)}</div>` : ''}
+    ${S.failed.length ? h`<div class="card bad-b"><h3>Actions en échec (${S.failed.length})</h3><p class="tiny muted">Refusées par le serveur ou mises de côté après des erreurs répétées. Rien n’a été effacé : tu peux réessayer ou abandonner.</p>${S.failed.length > 1 ? h`<button class="btn pri" data-act="failRetryAll">Tout réessayer</button>` : ''}${S.failed.slice().reverse().slice(0, 30).map((f) => h`<div class="item"><div class="grow small"><b>${f.label || describeOp(f)}</b><div class="tiny err">${f.error}</div><div class="tiny muted">${fmtDateTime(f.failedAt || f.at)}</div></div><button class="btn sm" data-act="failRetry" data-id="${f.opId}">Réessayer</button><button class="btn sm danger" data-act="failDrop" data-id="${f.opId}">Abandonner</button></div>`)}</div>` : ''}
     ${S.conflicts.length ? h`<div class="card"><h3>Conflits résolus (${S.conflicts.length})</h3><p class="tiny muted">Un autre appareil a modifié la même donnée plus récemment : sa version a été gardée. Ta version locale est conservée ici et peut être restaurée.</p>${S.conflicts.slice(0, 20).map((c, i) => h`<div class="item"><div class="grow small"><b>${c.key.split('/')[0]}</b> · ${fmtDateTime(c.at)}<div class="tiny muted">${JSON.stringify(c.local?.d || {}).slice(0, 120)}</div></div><button class="btn sm" data-act="conflictRestore" data-i="${i}">Restaurer ma version</button></div>`)}</div>` : ''}`;
 }
 ACT.syncNow = () => { toast('Synchronisation…'); syncAll(); };
 ACT.failRetry = (el) => { retryFailed(el.dataset.id); toast('Action remise dans la file'); render(); };
+ACT.failRetryAll = () => { const ids = S.failed.map((f) => f.opId); for (const id of ids) retryFailed(id); toast(`${ids.length} actions remises dans la file`); render(); };
 ACT.failDrop = async (el) => { if (await ask('Abandonner définitivement cette action ?', { ok: 'Abandonner', danger: true, detail: 'Elle ne sera jamais envoyée au serveur.' })) { discardFailed(el.dataset.id); render(); } };
 ACT.conflictRestore = (el) => { restoreConflict(Number(el.dataset.i)); toast('Ta version sera renvoyée au serveur'); render(); };
 ACT.diag = async () => {
@@ -471,18 +488,11 @@ ACT.diag = async () => {
 ACT.hardReload = async () => { if (!(await ask('Recharger l’application ?', { detail: 'Tes données sont conservées. Le cache des fichiers est vidé pour récupérer la dernière version.' }))) return; await persistNow(); try { for (const k of await caches.keys()) await caches.delete(k); } catch { /* rien */ } location.reload(); };
 
 /* ═════════ Administration ═════════ */
-function refreshAdminSummary() {
-  if (S.tab !== 'settings' || S.sub.settings !== 'admin' || !$('#admin-advanced')) return false;
-  const a = S.admin, bugs = (a.bugs || []).filter((b) => b.status === 'open').length, props = (a.propF || 'open') === 'open' ? (a.props || []).length : 0;
-  const labels = { bugs: a.error ? 'Chargement impossible · ouvrir pour réessayer' : !a.bugs ? 'Chargement des signalements…' : bugs ? `${bugs} ouvert${bugs > 1 ? 's' : ''}` : 'Aucun signalement ouvert', members: a.propErr ? 'Chargement impossible · ouvrir pour réessayer' : !a.props ? 'Chargement des propositions…' : props ? `${props} à traiter` : 'Idées, intentions, demandes de modification' };
-  for (const [id, label] of Object.entries(labels)) { const text = $(`#main [data-act=setSub][data-id=${id}] small`); if (text) text.textContent = label; }
-  return true;
-}
 async function loadBugs() {
   const owner = S.user?.id, admin = S.admin;
   try { const r = await api('GET', '/api/admin/bugs'); if (S.user?.id !== owner || S.admin !== admin) return; admin.bugs = r.reports; admin.error = ''; }
   catch (e) { if (S.user?.id !== owner || S.admin !== admin) return; admin.error = e.offline ? 'Connexion requise.' : e.message; }
-  if (!refreshAdminSummary() && adminShows('bugs')) render();
+  if (adminShows('bugs')) render();
 }
 /** Suivi des notifications « nouvelle mise à jour » : quand la dernière est partie et vers combien d'appareils. */
 function pushStatusCard(open = false) {
@@ -520,16 +530,16 @@ function adminGroups() {
     ['libSub', 'common', '🌍', 'Séances partagées', 'Séances partagées par les membres : relire, masquer'],
   ];
   const edit = [
-    ...row('content', ['textModeOn', '', '✏️', 'Modifier les textes', 'Touche n’importe quel texte de l’app et réécris-le pour tout le monde']),
-    ...row('content', ['layEditAt', '', '🧩', 'Modifier une page en la touchant', 'Glisse les blocs au doigt, change leur taille, leur couleur, ou fais-en une petite icône', 'home/dash']),
-    ...row('content', ['tabsEdit', '', '🧭', 'Barre du bas', 'Ordre, nom et icône des 4 onglets du bas, pour tout le monde']),
+    ...row('content', ['editStart', '', '✏️', 'Modifier une page', 'Va sur l’accueil avec le crayon allumé : touche un élément (texte, bloc, bouton…), un cercle montre tout ce qu’on peut changer. Le crayon est sur chaque page.']),
+    ...row('content', ['tabsEdit', '', '🧭', 'Barre du bas', 'Ordre, nom et icône des onglets du bas, pour tout le monde']),
     ...row('content', ['hintNew', '', '💡', 'Ajouter un raccourci', 'Une indication cliquable sur une page, qui mène à une autre']),
     ...row('content', ['announceNew', '', '📣', 'Écrire une annonce', 'Un message à tous, envoyé en notification']),
-    ...row('content', ['setSub', 'plan', '🗺️', 'Plan du site', 'Toutes les pages et fonctions du site : renommer, ranger, proposer des ajouts, suivre un parcours']),
-    ...row('content', ['setSub', 'propositions', '💡', 'Propositions', 'Toutes les idées, avec plusieurs versions : les voir dans la vraie appli, choisir, accepter une partie, commenter']),
+    ...row('content', ['setSub', 'plan', '🗺️', 'Plan et idées', 'Une seule place : le plan de tout le site, réfléchir et réunir des rubriques, choisir des idées, et tout ce qui a été modifié']),
     ...row('content', ['setSub', 'icons', '🖼️', 'Essais d’icônes sur mon compte', 'Essayer une autre icône de l’app ou des notifications, pour toi seul']),
     ...row('content', ['setSub', 'studio', '🧪', 'Brouillons et publication', 'Vérifier et publier une modification, ou annuler une publication']),
-    ...row('content', ['setSub', 'changes', '📝', 'Tout ce qui a été modifié', changed ? `${changed} élément${changed > 1 ? 's' : ''} différent${changed > 1 ? 's' : ''} de l’origine · annulable` : 'Aucune modification publiée pour l’instant']),
+    ...row('technical', ['setSub', 'release', '🚀', 'Mises en ligne', 'Mettre la nouvelle version sur le vrai site, ou revenir en arrière']),
+    ...row('technical', ['setSub', 'push', '🔔', 'Annonces de mise à jour', 'Vérifier les envois aux téléphones et les appareils abonnés']),
+    ...row('technical', ['setSub', 'code', '💻', 'Propositions de code', 'Relire une correction et préparer une Pull Request GitHub']),
   ];
   const ai = [
     ...(canRole('content') || canRole('intelligence') ? [['setSub', 'assistant', '💬', 'Assistant du site', canRole('content') ? 'Décris la modification ; relis le brouillon proposé avant de publier. Modèle, test et limite de l’IA' : 'Modèle, style des réponses et limite quotidienne de l’IA']] : []),
@@ -539,24 +549,22 @@ function adminGroups() {
     ...row('content', ['adminGlobalExport', '', '📦', 'Sauvegarder le contenu commun', 'Télécharger une copie des contenus publiés']),
     ...row('intelligence', ['setSub', 'health', '🩺', 'Santé des données', 'Vérifier les doublons et les liens entre exercices et objectifs']),
     ['setSub', 'audit', '📜', 'Journal', 'Retrouver les actions des administrateurs, avec leurs dates'],
-    ...row('technical', ['setSub', 'push', '🔔', 'Annonces de mise à jour', 'Vérifier les envois aux téléphones et les appareils abonnés']),
     ...row('technical', ['setSub', 'maint', '🧰', 'Pistes de correction', 'Regrouper les signalements et préparer des pistes de correction']),
-    ...row('technical', ['setSub', 'code', '💻', 'Propositions de code', 'Relire une correction et préparer une Pull Request GitHub']),
   ];
   const content = row('content', ['setSub', 'content', '🧩', 'Séances, exercices et objectifs', 'Exercices, séances prêtes, intentions par sport, aide, cotations']);
   return { people, inbox, content, edit, ai, tech, openBugs, props, changed };
 }
 /* 12/12 (Martin, comme le Livre de recettes) : chaque rubrique = UN réglage = UNE page. Tous ses outils y sont des
  * sections l'une sous l'autre, avec un sommaire collant ; les anciennes adresses descendent à leur section. */
-const HUB_INTRO = { aPeople: 'Qui peut entrer, avec quels droits : tout ce qui concerne une personne est sur sa carte.', aInbox: 'Ce que les membres t’envoient : problèmes signalés et demandes, au même endroit.', aEdit: 'Tout se modifie directement sur le site, pour tout le monde. Chaque changement reste annulable dans « Tout ce qui a été modifié ».', aAI: 'Facultative : tout le site marche sans elle.', aTech: 'Mises en ligne (c’est toi qui décides), sauvegarde, santé des données, journal et outils techniques.' };
+const HUB_INTRO = { aPeople: 'Qui peut entrer, avec quels droits : tout ce qui concerne une personne est sur sa carte.', aInbox: 'Ce que les membres t’envoient : problèmes signalés et demandes, au même endroit.', aEdit: 'La seule porte pour changer le site : le modifier, voir son plan, le mettre en ligne. Tout se modifie directement sur le site, pour tout le monde. Chaque changement reste annulable dans « Tout ce qui a été modifié ».', aAI: 'Facultative : tout le site marche sans elle.', aTech: 'Vérifier que tout va bien : santé des données, sauvegarde du contenu, journal, pistes de correction.' };
 const HUB_KEY = { aPeople: 'people', aInbox: 'inbox', aEdit: 'edit', aAI: 'ai', aTech: 'tech' };
 /** Sections de chaque page : [id, titre, vue] ; une vue qui renvoie '' (rôle manquant) n'est pas montrée. */
 const HUB_SECTIONS = {
   aPeople: () => [['users', '👥 Comptes', () => (canRole('users') ? vAdminUsers() : '')], ['roles', '🛡️ Rôles d’administration', () => (canRole('users') ? rolesCard() : '')], ['maintMode', '🚧 Suspendre ou ouvrir le site', () => (canRole('technical') ? vMaintMode() : '')], ['defaults', '🆕 Nouveaux comptes', () => (canRole('users') ? defaultsCard() : '')]],
   aInbox: () => [['bugs', '🐞 Signalements', () => (canRole('technical') ? vAdminBugs() : '')], ['members', '📬 Demandes des membres', () => (canRole('content') ? vAdminProposals() : '')]],
-  aEdit: () => [['siteicon', '🖼️ Icône de l’appli', () => (canRole('content') ? siteIconCard() : '')], ['studio', '🧪 Brouillons et publication', () => (canRole('content') ? vStudio() : '')], ['changes', '📝 Tout ce qui a été modifié', () => (canRole('content') ? vAdminChanges() : '')]],
+  aEdit: () => [['release', '🚀 Mises en ligne', () => (canRole('technical') ? vRelease() : '')], ['siteicon', '🖼️ Icône de l’appli', () => (canRole('content') ? siteIconCard() : '')], ['studio', '🧪 Brouillons et publication', () => (canRole('content') ? vStudio() : '')], ['changes', '📝 Tout ce qui a été modifié', () => (canRole('content') ? vAdminChanges() : '')], ['push', '🔔 Annonces de mise à jour', () => (canRole('technical') ? vAdminPush() : '')], ['code', '💻 Propositions de code', () => (canRole('technical') ? vCode() : '')]],
   aAI: () => [['assistant', '💬 Assistant du site', () => (canRole('content') || canRole('intelligence') ? vAssistant() : '')], ['lab', '🧠 Essais de l’assistant', () => (canRole('intelligence') ? vLab() : '')]],
-  aTech: () => [['release', '🚀 Mises en ligne', () => (canRole('technical') ? vRelease() : '')], ['health', '🩺 Santé des données', () => (canRole('intelligence') ? vHealth() : '')], ['audit', '📜 Journal', () => vAudit()], ['push', '🔔 Annonces de mise à jour', () => (canRole('technical') ? vAdminPush() : '')], ['maint', '🧰 Pistes de correction', () => (canRole('technical') ? vMaint() : '')], ['code', '💻 Propositions de code', () => (canRole('technical') ? vCode() : '')]],
+  aTech: () => [['health', '🩺 Santé des données', () => (canRole('intelligence') ? vHealth() : '')], ['audit', '📜 Journal', () => vAudit()], ['maint', '🧰 Pistes de correction', () => (canRole('technical') ? vMaint() : '')]],
 };
 const TOC_ROUTE = new Set(Object.keys(TOOL_HUB));
 /** Rôle(s) nécessaire(s) pour chaque outil (le serveur vérifie de toute façon). */
@@ -572,8 +580,10 @@ function vAdminHub(hub) {
   if (formeOf(hub) !== 'liste') return h`<p class="small muted pagehelp">${HUB_INTRO[hub]}</p>${rubForm(hub, all.map(([id, title, body]) => ({ id, title, body })))}`;
   const rubs = all.map(([id, title, body]) => ({ id, title, body })), seen = new Set(rubSeen(hub, rubs).map((x) => x.id)); all.splice(0, all.length, ...all.filter(([id]) => seen.has(id)));
   const toc = all.length > 1 ? h`<nav class="adm-toc" aria-label="Sommaire de la page">${all.map(([id, title]) => h`<button type="button" class="chip" data-act="${TOC_ROUTE.has(id) ? 'setSub' : 'admJump'}" data-id="${id}">${title}</button>`)}</nav>` : '';
-  return h`<p class="small muted pagehelp">${HUB_INTRO[hub]}</p>${toc}${all.map(([id, title, body]) => h`<section class="adm-sec" id="adm-${id}" aria-label="${title.replace(/^\S+\s/, '')}"><div class="adm-sec-h"><h2 class="adm-sec-t">${title}</h2>${toc ? h`<button type="button" class="btn sm ghost" data-act="admTop">↑ Sommaire</button>` : ''}</div>${body}</section>`)}${rubAway(rubs)}`;
+  return h`<p class="small muted pagehelp">${HUB_INTRO[hub]}</p>${toc}${all.map(([id, title, body]) => h`<section class="adm-sec" id="adm-${id}" aria-label="${title.replace(/^\S+\s/, '')}"><div class="adm-sec-h"><h2 class="adm-sec-t">${title}</h2>${toc ? h`<button type="button" class="btn sm ghost" data-act="admTop">↑ Sommaire</button>` : ''}</div>${sameTitleOnce(title, body)}</section>`)}${rubAway(rubs)}`;
 }
+/** Le titre de la rubrique est déjà écrit au-dessus : on ne le répète pas dans sa première carte. */
+const sameTitleOnce = (title, body) => raw(String(body?.s ?? body).replace(`<h3>${title}</h3>`, '<span class="grow"></span>'));
 /** Descend à la section demandée (une fois par adresse : un rechargement des données ne fait pas sauter la page). */
 function jumpTo(id) {
   const key = location.hash + '|' + id; if (jumped === key) return; jumped = key;
@@ -598,19 +608,16 @@ function vAdmin() {
   const g = adminGroups(), n = (list) => list.length;
   // 12/12 (Martin) : 6 réglages, un par partie ; chacun ouvre UNE page avec un sommaire (comme le Livre de recettes).
   // Sources : NN/G, « Progressive Disclosure » (peu d'options d'abord, le reste à un 2e niveau évident) ; rien n'est caché derrière un bloc à déplier.
-  const inboxNote = [g.openBugs ? `${g.openBugs} signalement${g.openBugs > 1 ? 's' : ''} ouvert${g.openBugs > 1 ? 's' : ''}` : '', g.props ? `${g.props} demande${g.props > 1 ? 's' : ''} à traiter` : ''].filter(Boolean).join(' · ');
-  // Lot 6 (S-2, Martin 17/12) : même ordre que le Livre de recettes (contenu, personnes, IA, modifier le site, données, demandes).
-  const hubs = [
-    ...g.content,
-    n(g.people) ? ['setSub', 'aPeople', '👥', 'Personnes et accès', 'Une carte par compte (rôle, fonctions coupées, accès, mot de passe), rôles, suspendre ou ouvrir le site, nouveaux comptes'] : null,
-    n(g.ai) ? ['setSub', 'aAI', '💬', 'IA du site', 'Assistant du site et essais de l’assistant (facultatifs)'] : null,
-    n(g.edit) ? ['setSub', 'aEdit', '✏️', 'Modifier le site', 'Toucher une page pour la modifier, textes, barre du bas, annonces, icône, brouillons et tout ce qui a été modifié'] : null,
-    n(g.tech) ? ['setSub', 'aTech', '🗄️', 'Données et sauvegardes', 'Mises en ligne, sauvegarde, santé des données, journal, annonces, pistes de correction, code'] : null,
-    n(g.inbox) ? ['setSub', 'aInbox', '📬', 'Signalements et demandes', inboxNote || 'Problèmes signalés, demandes des membres, idées à voter, bibliothèque commune'] : null,
-  ].filter(Boolean);
-  return h`<div class="card"><h3>Tu es administrateur</h3><p class="small muted">Ton rôle : ${(S.user.roles || ['super']).map((r) => ROLE_L[r] || r).join(', ')}. Tout ce que tu fais ici est noté dans le Journal.</p><button class="btn sm ghost" data-act="adminOff">Quitter ce rôle</button></div>
+  // 27/12 (maquette choisie par Martin) : l'état d'un coup d'œil, puis cinq portes dessinées, les mêmes que dans le Livre.
+  const live = canRole('technical') ? releaseState() : null;
+  const etats = [live, canRole('technical') ? [!g.openBugs, 'aInbox', 'Signalements', S.admin.error ? 'Lecture impossible' : !S.admin.bugs ? 'Lecture…' : g.openBugs ? `${g.openBugs} à lire` : 'Rien à lire'] : null,
+    canRole('content') ? [!g.props, 'members', 'Demandes et idées des membres', S.admin.propErr ? 'Lecture impossible' : !S.admin.props ? 'Lecture…' : g.props ? `${g.props} à traiter` : 'Rien à traiter'] : null].filter(Boolean);
+  const portes = [n(g.content) ? ['content', '📂', 'Contenu', 'séances, exercices, objectifs'] : null, n(g.people) ? ['aPeople', '👥', 'Personnes et accès', 'comptes, rôles, qui voit quoi'] : null, n(g.ai) ? ['aAI', '🤖', 'IA du site', 'assistant et essais'] : null,
+    n(g.edit) ? ['aEdit', '✏️', 'Modifier le site', 'modifier, plan, mises en ligne'] : null, n(g.tech) ? ['aTech', '🩺', 'Santé et journal', 'données, sauvegarde, journal'] : null].filter(Boolean);
+  return h`${etats.length ? h`<div class="setmenu" data-choice-group="etat">${etats.map(([ok, id, t, d]) => h`<button class="setrow" data-act="setSub" data-id="${id}"><span class="etat${d === 'Lecture…' ? ' lit' : ok ? '' : ' voir'}" role="img" aria-label="${d === 'Lecture…' ? 'en cours de lecture' : ok ? 'rien à faire' : 'à regarder'}"></span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">›</span></button>`)}</div>` : ''}
+    <section class="portes" aria-label="Rubriques de l’administration" data-choice-group="admin">${portes.map(([id, ic, t, d]) => h`<button class="porte" data-act="setSub" data-id="${id}"><span class="rond" aria-hidden="true">${ic}</span><b>${t}</b><small>${d}</small></button>`)}</section>
     ${adminSearchCard([...g.people, ...g.inbox, ...g.content, ...g.edit, ...g.ai, ...g.tech])}
-    <section class="stack" aria-label="Rubriques de l’administration">${menuList(hubs)}</section>`;
+    <p class="tiny muted">Ton rôle : ${(S.user.roles || ['super']).map((r) => ROLE_L[r] || r).join(', ')}. Tout ce que tu fais ici est noté dans le Journal.</p><button class="btn sm ghost" data-act="adminOff">Quitter le rôle d’administrateur</button>`;
 }
 /** Administration › Icône de l'appli : l'icône de tous, puis (essais) celle de mon compte d'administrateur. */
 function vAdminIcons() {
@@ -692,7 +699,7 @@ async function loadProps() {
   const owner = S.user?.id, admin = S.admin;
   try { const [p, ci] = await Promise.all([api('GET', '/api/admin/proposals?status=' + (admin.propF || 'open')), api('GET', '/api/community/intents')]); if (S.user?.id !== owner || S.admin !== admin) return; admin.props = p.proposals; admin.cintents = ci.intents; admin.propErr = ''; }
   catch (e) { if (S.user?.id !== owner || S.admin !== admin) return; admin.propErr = e.offline ? 'Connexion requise.' : e.message; }
-  if (!refreshAdminSummary() && adminShows('members')) render();
+  if (adminShows('members')) render();
 }
 function vAdminProposals() {
   const p = S.admin.props; if (!p && !S.admin.propErr) lireUneFois(loadProps);
@@ -745,7 +752,7 @@ function vAdminUsers() {
 function personCard(x) {
   const seen = x.lastSeen || x.lastLogin || 0, me = x.id === S.user?.id, b = blockOf(x.id), canEdit = !me && (!x.isAdmin || canRole('super'));
   return h`<article class="urow person${x.blocked ? ' blocked' : ''}" data-user="${x.id}" aria-label="Compte ${x.username}">
-    <div class="row"><div class="uav">${x.username.slice(0, 1).toUpperCase()}</div><div class="grow"><b class="brk">${x.username}</b> ${me ? tag('toi') : ''}${x.isAdmin ? tag('admin', 'acc') : ''}${x.blocked ? tag('accès bloqué', 'warn') : ''}
+    <div class="row"><div class="uav">${x.username.slice(0, 1).toUpperCase()}</div><div class="grow"><b class="brk">${x.username}</b> ${me ? tag('toi') : ''}${x.isAdmin ? tag('admin', 'acc') : ''}${x.blocked ? tag('accès bloqué', 'warn') : ''}${x.emailVerified ? tag('e-mail vérifié') : ''}
       <div class="tiny muted">inscrit ${relDate(x.createdAt)}${x.email ? ' · ' + x.email : ''} · ${x.sessionsDone} séance${x.sessionsDone > 1 ? 's' : ''} · dernière visite ${seen ? relDate(seen) : 'jamais'}</div></div></div>
     <div class="person-line"><span class="tiny muted">Rôle</span><b class="small">${x.isAdmin ? (x.roles || []).map((r) => ROLE_L[r]).join(', ') || 'Administrateur' : 'Membre'}</b>
       ${canRole('super') && !me ? h`<button class="btn sm ${x.isAdmin ? 'ghost' : ''}" data-act="userRole" data-id="${x.id}" data-v="${x.isAdmin ? '0' : '1'}">${x.isAdmin ? 'Retirer admin' : 'Nommer admin'}</button>${x.isAdmin ? h`<button class="btn sm" data-act="userRoles" data-id="${x.id}">Rôles</button>` : ''}` : ''}</div>
@@ -753,7 +760,7 @@ function personCard(x) {
       <label class="chk"><input type="checkbox" data-change="userBlock" data-id="${x.id}" data-k="ai" ${b.ai ? 'checked' : ''}> Assistant</label>
       <label class="chk"><input type="checkbox" data-change="userBlock" data-id="${x.id}" data-k="share" ${b.share ? 'checked' : ''}> Partage et propositions</label></div>` : ''}
     ${canEdit ? h`<div class="row wrapf">${x.isAdmin ? '' : h`<button class="btn sm ${x.blocked ? 'pri' : 'danger'}" data-act="userAccess" data-id="${x.id}" data-v="${x.blocked ? '0' : '1'}">${x.blocked ? '✅ Rendre l’accès' : '🚫 Bloquer l’accès'}</button>`}
-      <button class="btn sm" data-act="userPw" data-id="${x.id}">🔑 Nouveau mot de passe</button><button class="btn sm" data-act="userRename" data-id="${x.id}">✏️ Renommer</button></div>` : me ? h`<p class="tiny muted">Ton propre compte se règle dans Paramètres › Mon compte.</p>` : ''}
+      <button class="btn sm" data-act="userPw" data-id="${x.id}">🔑 Nouveau mot de passe</button><button class="btn sm" data-act="userRename" data-id="${x.id}">✏️ Renommer</button>${x.email ? h`<button class="btn sm" data-act="userEmailOk" data-id="${x.id}" data-v="${x.emailVerified ? '0' : '1'}">${x.emailVerified ? '↩ E-mail non vérifié' : '✉️ E-mail vérifié'}</button>` : ''}</div>` : me ? h`<p class="tiny muted">Ton propre compte se règle dans Paramètres › Mon compte.</p>` : ''}
   </article>`;
 }
 const userOf = (id) => S.admin.users?.users?.find((x) => x.id === id);
@@ -761,6 +768,13 @@ ACT.userAccess = async (el) => {
   const x = userOf(el.dataset.id), block = el.dataset.v === '1'; if (!x) return;
   if (!(await ask(block ? `Bloquer l’accès de ${x.username} ?` : `Rendre l’accès à ${x.username} ?`, { ok: block ? 'Bloquer' : 'Rendre l’accès', danger: block, detail: block ? 'Il est déconnecté de tous ses appareils et ne peut plus se connecter. Ses données sont gardées ; tu pourras lui rendre l’accès.' : 'Il pourra de nouveau se connecter avec son mot de passe.' }))) return;
   try { await api('POST', `/api/admin/users/${encodeURIComponent(x.id)}/access`, { blocked: block }); x.blocked = block; toast(block ? 'Accès bloqué' : 'Accès rendu'); render(); }
+  catch (e) { toast(e.offline ? 'Connexion requise.' : e.message, 4500, 'bad'); }
+};
+/** SP3 : certifier à la main (écris à la personne, attends sa réponse) ; aucun e-mail n'est envoyé par le site. */
+ACT.userEmailOk = async (el) => {
+  const x = userOf(el.dataset.id), yes = el.dataset.v === '1'; if (!x) return;
+  if (!(await ask(yes ? `L’adresse e-mail de ${x.username} est bien la sienne ?` : `Retirer « e-mail vérifié » à ${x.username} ?`, { ok: yes ? 'Oui, vérifiée' : 'Retirer', detail: yes ? 'Vérifie d’abord toi-même : par exemple, la personne t’a répondu depuis cette adresse. Le site n’envoie rien. Un compte vérifié peut utiliser l’assistant.' : 'L’assistant lui sera de nouveau fermé.' }))) return;
+  try { const r = await api('POST', `/api/admin/users/${encodeURIComponent(x.id)}/email`, { verified: yes }); x.emailVerified = r.emailVerified; toast(yes ? 'E-mail noté vérifié' : 'Retiré'); render(); }
   catch (e) { toast(e.offline ? 'Connexion requise.' : e.message, 4500, 'bad'); }
 };
 ACT.userPw = (el) => {
@@ -844,11 +858,17 @@ async function loadMyBugs() {
   catch { if (!accountMatches(token)) return; /* hors ligne : liste indisponible */ }
   if (S.tab === 'settings' && S.sub.settings === 'bug') render();
 }
+/** Nom d'une page en mots simples, jamais son adresse technique (« settings/horsligne » → « Avec ou sans Internet »). */
+const TAB_NAMES = { home: 'Accueil', library: 'Séances', profile: 'Profil et progrès', progress: 'Profil et progrès', settings: 'Paramètres' };
+export function pageName(route = '') {
+  const [tab, sub] = String(route).split('/'), row = tab === 'settings' ? SUBS.find(([k]) => k === sub)?.[1] : '';
+  return row || (PAGE_INTRO[`${tab}/${sub}`]?.[0] || '').replace(/^[^\p{L}]+/u, '') || TAB_NAMES[tab] || 'Une page du site';
+}
 function vBug() {
   const pages = [['', '—'], ['accueil', 'Accueil'], ['progres', 'Profil et progrès'], ['bibliotheque', 'Séances'], ['generateur', 'Générateur'], ['seance', 'Mode séance'], ['profil', 'Mon corps et mes sports'], ['parametres', 'Paramètres'], ['synchronisation', 'Synchronisation / hors ligne']];
   const previous = (window.__seaRoutes || []).filter((r) => !r.startsWith('#/settings/bug')).at(-1);
   const page = S.bugFrom?.owner === S.user?.id ? S.bugFrom.page : previous?.split('/').slice(1, 3).join('/') || 'settings/main';
-  pages.unshift([page, `Page d’origine : ${page}`]);
+  pages.unshift([page, `La page d’avant : ${pageName(page)}`]);
   return h`<form data-submit="bugSend" class="card"><h3>🐞 Signaler un bug</h3>
       <label>Titre court (facultatif)<input name="title" maxlength="120" placeholder="Créé à partir de ta description si tu le laisses vide"></label>
       <label>Description détaillée<textarea name="description" required minlength="5" maxlength="5000" placeholder="Ce que tu faisais, ce qui s’est passé, ce que tu attendais…"></textarea></label>

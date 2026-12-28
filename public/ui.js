@@ -139,9 +139,16 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
   // À la fin du toucher, avant tout autre geste : écran déjà redessiné = c'est l'app qui a répondu, rien à retenir. Sinon on
   // retient tout de suite (attendre, même un instant, perdait le choix si la page se redessinait juste après).
   const k = keyOf(root, d);
-  if (k) window.addEventListener('click', (ev) => { if (ev === e && d.isConnected && !ev.defaultPrevented) userOpen.set(k, !d.open); }, { once: true });
+  if (k) window.addEventListener('click', (ev) => { if (ev === e && d.isConnected && !ev.defaultPrevented) { userOpen.set(k, !d.open); if (!d.open) othersShut(root, d); } }, { once: true });
   setTimeout(() => { if (d.isConnected && k) userOpen.set(k, d.open); }, 0);
 }, true);
+/** Rubriques « une seule ouverte à la fois » (même nom) : en ouvrir une oublie que les autres étaient ouvertes. */
+function othersShut(root, d) { if (d.name) for (const o of root.querySelectorAll('details')) if (o !== d && o.name === d.name) { const k = keyOf(root, o); if (userOpen.has(k)) userOpen.set(k, false); } }
+/** Ouvre les rubriques qui contiennent un élément (recherche, lien) et s'en souvient, comme si la personne les avait touchées. */
+export function openAround(el) {
+  const root = el?.closest('#sheet > .panel') || el?.closest('#main'); if (!root) return;
+  for (let d = el.closest('details'); d; d = d.parentElement?.closest('details')) { d.open = true; const k = keyOf(root, d); if (k) { userOpen.set(k, true); othersShut(root, d); } }
+}
 /** Réapplique les rubriques ouvertes ou fermées par la personne sur cet écran (après un rendu). */
 export function restoreUserDetails(root) {
   if (!root || !userOpen.size) return;

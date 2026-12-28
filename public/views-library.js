@@ -1,4 +1,5 @@
 import { openRows, actOff } from './access.js';
+import { sportTools } from './views-sports.js';
 import { advancedUI, comparisonView } from './views-experience.js';
 import { bothUnits, twoUnits } from './units.js';
 import { dictBtn } from './dictee.js';
@@ -6,8 +7,8 @@ import { printDoc } from './views-story.js';
 /** 8.47.0 (C-32) : consignes écrites en kg avec l'équivalent en lb si « Livres et miles ». */
 const U2 = (t) => bothUnits(t, S.settings);
 import { tip } from './tips.js';
-import { goalSentence } from './goalsense.js';
-import { VARIETY, compareWithRecent, compareText } from './variety.js';
+import { goalSentence, goalThread } from './goalsense.js';
+import { VARIETY_LABEL, varietyStep, varietyAt, compareWithRecent, compareText } from './variety.js';
 import { checkCard, fuelCard } from './views-check.js';
 import { visibleEx, exHidden, shownSport, shownCap } from './sportprefs.js';
 import { registerPaths } from './pathlinks.js';
@@ -39,6 +40,7 @@ import { pageToSession, parseAnyText } from './webimport.js';
 import { exportSessionText, sessionMinutes, exMinutes, parseRest, parseQuickList } from './engine.js';
 import { boostSession } from './program.js';
 import { vGenerateForm, genOptions } from './views-gen.js';
+import { activeProgram } from './views-program.js';
 import { vCatalog, vBest, catCountLine } from './views-catalog.js';
 import { sourcesLine, exerciseSourcesBlock } from './srcui.js';
 import { CATALOG, buildSession } from './catalog.js';
@@ -85,9 +87,10 @@ export function vLibrary() {
   if (sub === 'import') return vImport();
   // « Mes moments » devient « Mes phases » ; lot 3 (17/12, C-11) : rangée dans Séances seulement (les anciens liens y mènent).
   if (sub === 'moments') { setTimeout(() => go('library', 'phases'), 0); return ''; }
-  const cur = ['seances', 'climbplan', 'generate', 'gym', 'stretch', 'catalog', 'best', 'exercises', 'common', 'search', 'phases'].includes(sub) ? sub : 'home';
+  const cur = ['seances', 'climbplan', 'generate', 'gym', 'stretch', 'catalog', 'best', 'exercises', 'common', 'search', 'phases', 'calculs'].includes(sub) ? sub : 'home';
   if (cur === 'home') return vLibHome();
-  const views = { seances: vSeances, climbplan: vClimbPlan, generate: vGenerate, gym: vGym, stretch: vStretch, catalog: vCatalog, best: vBest, exercises: vExercises, common: vCommon, search: vSearch, phases: vRoutines };
+  const plus = (ids) => { const l = ids.filter((k) => !actOff('libSub', k)); return l.length ? h`<div class="duo" data-choice-group="plus">${l.map((k) => h`<button class="btn sm" data-act="libSub" data-id="${k}">${LIB_INFO[k][0]} ${LIB_INFO[k][1]}</button>`)}</div>` : ''; };
+  const views = { seances: () => h`${vSeances()}${plus(['phases'])}`, climbplan: vClimbPlan, generate: vGenerate, gym: vGym, stretch: vStretch, catalog: () => h`${plus(['search', 'common'])}${vCatalog()}`, best: vBest, exercises: vExercises, common: vCommon, search: vSearch, phases: vRoutines, calculs: () => sportTools() };
   if (cur === 'best') return h`${views.best()}${medicalNote()}`; // a son propre retour vers Exercices ; avertissement (Q7)
   const [ic, t] = LIB_INFO[cur];
   return h`${subHead('libSub', 'home', 'Séances', `${ic} ${t}`)}${views[cur]()}${cur === 'catalog' ? medicalNote() : ''}`;
@@ -103,21 +106,29 @@ const LIB_INFO = {
   common: ['🌍', 'Séances partagées', () => 'Séances partagées par les membres (non vérifiées)'],
   search: ['🔍', 'Chercher une séance ou un exercice', () => 'Une séance, un exercice, une capacité…'],
   phases: ['🧩', 'Mes phases', () => 'Échauffement, spray wall, no foot… proposées quand tu crées une séance'],
+  cal: ['📅', 'Planning', () => 'Ma semaine, mes disponibilités, un objectif daté'], timer: ['⏱', 'Chrono', () => 'EMOM, AMRAP, Tabata, repos…'], calculs: ['🧰', 'Calculs', () => 'Charge max, disques sur la barre, allures de course'],
 };
-registerPaths('Séances', 'library', Object.entries(LIB_INFO).map(([id, [, label]]) => [label, id]));
-const LIB_GROUPS = [['Mes séances', ['seances', 'phases', 'gym'], () => tip('lib-mine', 'mes séances')], ['Trouver une séance', ['catalog', 'common', 'search'], () => tip('lib-ready', 'les séances prêtes')],
-  ['Exercices et étirements', ['exercises', 'stretch']]];
-/** 25/12 (Martin : trouver vite une séance, sans rien remplir) : tant qu'on n'a aucune séance à soi, « Trouver une séance » vient en premier. */
-const libGroups = () => (S.seances.items.some((s) => !s.archived) ? LIB_GROUPS : [LIB_GROUPS[1], LIB_GROUPS[0], LIB_GROUPS[2]]);
+registerPaths('Séances', 'library', Object.entries(LIB_INFO).filter(([id]) => id !== 'cal' && id !== 'timer').map(([id, [, label]]) => [label, id]));
+// 27/12 (maquette choisie par Martin) : « Je veux faire… » en six images, puis une courte liste d'outils. Les séances
+// partagées et la recherche sont en haut de « Séances toutes prêtes » ; Mes phases, en haut de « Mes séances ».
+const LIB_TOOLS = ['seances', 'catalog', 'cal', 'exercises', 'timer', 'calculs'];
+const DOORS = [['catDoor', 'climbing', '🧗', 'Escalade', 'bloc, voies'], ['catDoor', 'conditioning', '💪', 'Renforcement', 'haut, bas, gainage'], ['catDoor', 'running', '🏃', 'Course à pied', 'footing, fractionné'],
+  ['libSub', 'stretch', '🧘', 'Étirements', 'adaptés à ta séance'], ['libSub', 'gym', '🏋️', 'Salle de sport', 'machines, poids'], ['progNew', '', '📆', 'Programmes', 'plusieurs semaines']];
+/** Une porte dessinée : l'image d'abord, le nom, deux mots. */
+const door = ([act, id, ic, t, d]) => h`<button class="porte" data-act="${act}" data-id="${id}"><span class="rond" aria-hidden="true">${ic}</span><b>${t}</b><small>${d}</small></button>`;
+const doors = () => DOORS.filter(([act, id]) => (act === 'catDoor' ? shownSport(id) && !actOff('libSub', 'catalog') : act === 'progNew' || !actOff('libSub', id))).map((x) => (x[0] === 'progNew' && activeProgram() ? ['progOpen', activeProgram().id, x[2], 'Mon programme', 'où j’en suis'] : x));
+ACT.catDoor = (el) => { S.catF = { goal: '', time: '', view: 'book', onlyEq: true, ...(S.catF || {}), sport: el.dataset.id, level: '', cap: '' }; S.catF.view = 'book'; S.catAllLv = false; go('library', 'catalog'); };
 /** Bibliothèque : créer une séance, puis la liste des rubriques (même format que les paramètres). */
 function vLibHome() {
   // Interface simple : les mêmes rubriques et les mêmes noms qu'en avancé (LIB_INFO), juste moins nombreuses.
   const libRows = (ids) => menuList(ids.map((k) => { const [ic, t, d] = LIB_INFO[k]; return ['libSub', k, ic, blockName('library', 'r-' + k) || t, d()]; }));
   // 11/12 soir (Martin) : plus aucun bloc « à dérouler » (« Programmes et outils spécialisés » cachait la salle et la recherche).
   // De grandes rubriques visibles, chacune avec ses petites fonctions ; « Créer une séance » en tête (avant, elle n'était que sur l'Accueil).
-  if (!advancedUI() && !S.lay && !savedLayouts().library) return h`<h1>Séances</h1><p class="small muted pagehelp">Créer une séance, retrouver les tiennes, ou en prendre une toute prête.</p><div data-choice-group="create">${draftBanner()}<button class="btn pri big" data-act="newChoose">＋ Créer une séance</button></div>
-
-    ${/* Rangement n° 2, étape 3 (§3.3) : 3 groupes ; la recherche va avec « Trouver une séance », les étirements avec les exercices. */ ''}${libGroups().map(([t, ids, tp]) => [t, ids.filter((k) => !actOff('libSub', k)), tp]).filter(([, ids]) => ids.length).map(([t, ids, tp]) => h`<div data-library-group="${t}" data-choice-group="${t}"><span class="kicker">${t}${tp ? tp() : ''}</span>${libRows(ids)}</div>`)}`;
+  const tools = LIB_TOOLS.filter((k) => !actOff('libSub', k));
+  if (!advancedUI() && !S.lay && !savedLayouts().library) return h`<h1>Séances</h1>${draftBanner()}
+    <div data-library-group="Je veux faire…" data-choice-group="portes"><p class="small muted pagehelp">Je veux faire…${tip('lib-ready', 'les séances prêtes')}</p><div class="portes">${doors().map(door)}</div></div>
+    <div data-choice-group="create"><button class="btn big" data-act="newChoose">＋ Créer une séance</button></div>
+    ${tools.length ? h`<div data-library-group="Mes outils" data-choice-group="outils"><span class="kicker">Mes outils${tip('lib-mine', 'mes outils')}</span>${libRows(tools)}</div>` : ''}`;
   // Chaque élément se déplace, se masque ou se colore avec ✏️ « Organiser » (mise en page de la Bibliothèque).
   const row = (k) => () => { const [ic, t, d] = LIB_INFO[k]; return menuRow(['libSub', k, ic, t, d()]); };
   return h`<h1>Séances</h1><p class="tiny muted pagehelp">Tes séances, et tout pour en créer : par l’app, guidée, prête à l’emploi ou à la main.</p>${composePage('library', {
@@ -125,7 +136,7 @@ function vLibHome() {
     'r-seances': row('seances'), 'r-phases': row('phases'), 'r-gym': row('gym'), 'r-stretch': row('stretch'), 'r-catalog': row('catalog'), 'r-exercises': row('exercises'), 'r-common': row('common'), 'r-search': row('search'),
   })}`;
 }
-ACT.libSub = (el) => { closeSheet(); S.sel = null; go('library', el.dataset.id); if (el.dataset.id === 'common') loadCommon(); };
+ACT.libSub = (el) => { if (el.dataset.id === 'timer') return ACT.timerOpen(); closeSheet(); if (el.dataset.id === 'cal') return go('home', 'cal'); S.sel = null; go('library', el.dataset.id); if (el.dataset.id === 'common') loadCommon(); };
 
 /* ═════════ Mes séances ═════════ */
 const SF_KEY = 'sea:seances-filter';
@@ -165,7 +176,8 @@ function goalRow(s, row) {
   if (S.settings.goalLine === false) return '';
   let g = null; try { g = goalSentence(s, ctx()); } catch { g = null; }
   if (!g) return '';
-  return row('🏁', 'Pour mon objectif', h`<span class="goalline">${g.text}</span>${g.ids.length ? sourcesLine(g.ids, { claim: 'Règles appliquées aux exercices de cette séance' }) : h`<span class="tiny muted"> Pratique de terrain, non prouvé : à vérifier.</span>`}`,
+  const fil = goalThread(s, g.goal, ctx());
+  return row('🏁', 'Pour mon objectif', h`<span class="goalline">${g.text}</span>${g.ids.length ? sourcesLine(g.ids, { claim: 'Règles appliquées aux exercices de cette séance' }) : h`<span class="tiny muted"> Pratique de terrain, non prouvé : à vérifier.</span>`}${fil ? h`<details class="mini" data-detail="fil-objectif"><summary class="small">Voir le fil</summary><ol class="filgoal">${fil.map((x) => h`<li><b>${x.k}</b><span>${x.t}</span></li>`)}</ol></details>` : ''}`,
     h`<button type="button" class="btn sm" data-act="goalLineOff" aria-label="Masquer cette phrase">Masquer</button>`);
 }
 ACT.goalLineOff = () => { S.settings.goalLine = false; saveSettings(); toast('Phrase masquée. Tu peux la remettre dans Paramètres › Pendant la séance.'); render(); };
@@ -269,7 +281,7 @@ export const CREATE_GROUPS = () => [
     ...(S.user?.guest ? [] : [['groupMenu', '', '👥', 'Séance à plusieurs', 'Rejoindre avec un code, chrono à plusieurs, ou une séance pour un groupe.']])]],
 ];
 const createRow = ([act, id, ic, t, d]) => h`<button class="setrow" data-create-choice data-act="${act}" ${id ? raw(`data-id="${id}"`) : ''}><span class="sic">${ic}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="chev">›</span></button>`;
-ACT.newChoose = () => openSheet(h`<div class="stack create-choice"><h2 style="margin:0">＋ Créer une séance</h2>${draftBanner()}
+ACT.newChoose = () => openSheet(h`<div class="stack create-choice"><h2 style="margin:0">＋ Créer une séance${tip('create', 'créer une séance')}</h2>${draftBanner()}
   ${CREATE_GROUPS().map(([g, rows]) => [g, openRows(rows)]).filter(([, rows]) => rows.length).map(([g, rows]) => h`<section class="create-group" data-create-group="${g}"><span class="kicker">${g}</span><div class="card flat" style="padding:0">${rows.map(createRow)}</div></section>`)}</div>`);
 /** Séance en cours de création (brouillon gardé) : on peut la reprendre où on en était. */
 const newestDraft = () => { const d = savedDraft(); return S.cp && (S.cp.keptAt || 0) >= (d.keptAt || 0) ? S.cp : d; };
@@ -699,7 +711,8 @@ function vPlan(p) {
     <p class="small">🧰 <b>Matériel nécessaire :</b> ${p.neededEquipment?.length ? p.neededEquipment.join(', ') : 'aucun'}</p>
     ${p.missing.length ? h`<p class="small warn-t">⚠ ${p.missing[0]}</p>` : ''}
     <details class="how mini"><summary>Pourquoi ces choix ?</summary><ul class="small">${p.distribution.map((d) => h`<li><b>${d.label}</b> : ${d.reasons.join(' · ')}</li>`)}${p.blocks.map((b) => h`<li><b>${b.label}</b> : ${b.reason}</li>`)}<li>${p.difficulty.text}</li>${p.constraints.map((x) => h`<li>${x}</li>`)}${p.missing.slice(1).map((x) => h`<li>${x}</li>`)}</ul></details>
-    <b class="small">Par rapport à tes dernières séances</b><div class="chips" role="group" aria-label="Nouveauté">${VARIETY.map(([k, l]) => chip((S.gen.variety || 'some') === k, l, `data-act="genVar" data-v="${k}"`))}</div>
+    <label class="stack tight genvar"><span class="row between"><b class="small">Par rapport à tes dernières séances</b><output id="genVarOut" class="small">${VARIETY_LABEL[S.gen.variety || 'some']}</output></span>
+      <input type="range" min="0" max="4" step="1" value="${varietyStep(S.gen.variety)}" data-input="genVarLive" data-change="genVar" aria-label="De pareil à du neuf" aria-valuetext="${VARIETY_LABEL[S.gen.variety || 'some']}"><span class="row between tiny muted"><span>Pareil</span><span>Du neuf</span></span></label>
     ${sourcesLine(['who2020', 'acsm2026', 'soligard2008'])}<button class="btn pri big" data-act="genDo">Générer la séance</button></div>`;
 }
 ACT.prio = (el) => {
@@ -709,7 +722,8 @@ ACT.prio = (el) => {
   if (d === '0') pr[id] = 0; else if (d === 'add') pr[id] = 1.5; else pr[id] = Math.max(0.2, Math.min(3, (pr[id] || 1) + Number(d) * 0.5));
   g.priorities = pr; ACT.genPlan();
 };
-ACT.genVar = (el) => { S.gen.variety = el.dataset.v; ACT.genPlan(); };
+INPUT.genVarLive = (el) => { const l = VARIETY_LABEL[varietyAt(el.value)], o = document.getElementById('genVarOut'); if (o) o.textContent = l; el.setAttribute('aria-valuetext', l); };
+CHG.genVar = (el) => { S.gen.variety = varietyAt(el.value); ACT.genPlan(); };
 ACT.genDo = () => { const g = S.gen; if (!g.plan) return; g.result = generateFromPlan(g.plan, ctx()); if (g.boost) g.result = { ...g.result, session: boostSession(g.result.session, g.boost) }; g.saved = false; g.swaps = []; buzzOk(); render(); setTimeout(() => $('#genresult')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30); };
 function vGenResult(r) {
   const s = r.session;
@@ -735,10 +749,10 @@ function vExercises() {
     <input type="search" data-input="exQ" value="${q}" placeholder="Rechercher un exercice…" aria-label="Rechercher un exercice">
     <div class="grid2"><select data-change="exAct" aria-label="Activité"><option value="">Toutes activités</option>${Object.entries(ACTIVITIES).filter(([id]) => shownSport(id, act)).map(([id, a]) => h`<option value="${id}" ${act === id ? 'selected' : ''}>${a.emoji} ${a.label}</option>`)}</select>
     <select data-change="exCap" aria-label="Capacité"><option value="">Toutes capacités</option>${raw(capOptionGroups(Object.keys(CAPACITIES).filter((k) => shownCap(k) || k === cap), cap))}</select></div>
-    ${tried.length && !q ? h`<div class="card flat"><b class="small">🆕 Jamais essayé</b>${tried.map((t) => h`<div class="item"><div class="ico">${t.lib.emoji}</div><div class="grow"><b>${t.lib.name}</b><div class="tiny muted">${t.reason}</div></div><button class="btn sm" data-act="libInfo" data-id="${t.lib.id}">Voir</button></div>`)}</div>` : ''}
-    <div class="card"><div class="row between"><h3>Mes exercices</h3><button class="btn sm" data-act="persNew">＋ Nouveau</button></div>${S.personal.filter((p) => match(p.name)).map((p) => h`<div class="item wraprow"><div class="ico">${p.data?.emoji || '💪'}</div><div class="grow"><b>${p.name}</b><div class="tiny muted">${exLine(normalizeEx(p.data))}</div></div><div class="row wrapf"><button class="btn sm" data-act="persInfo" data-id="${p.id}">Voir</button>${shareButton('exercise', p.id)}</div></div>`)}${S.personal.length ? '' : h`<p class="muted small">Aucun exercice personnel.</p>`}</div>
-    <div class="card"><h3>Catalogue intégré (${lib.length})</h3>${lib.slice(0, S.exMore ? 200 : 15).map((x) => h`<div class="item"><div class="ico">${x.emoji}</div><div class="grow"><b>${x.name}</b><div class="tiny muted">${Object.entries(x.caps).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k]) => capL(k)).join(', ')} · difficulté ${x.diff}/5</div></div><button class="btn sm" data-act="libInfo" data-id="${x.id}">Voir</button></div>`)}${!S.exMore && lib.length > 15 ? h`<button class="btn ghost" data-act="exMore">Voir les ${lib.length - 15} autres exercices</button>` : ''}</div>
-    <div class="card"><div class="row between"><h3>Exercices communs</h3><button class="btn sm" data-act="cexNew">＋ Proposer</button></div>${S.commonEx.filter((x) => match(x.name)).map((x) => h`<div class="item"><div class="ico">${x.data?.emoji || '💪'}</div><div class="grow"><b>${x.name}</b><div class="tiny muted">par ${x.author || 'compte supprimé'}</div></div><button class="btn sm" data-act="cexInfo" data-id="${x.id}">Voir</button></div>`)}${S.commonEx.length ? '' : h`<p class="muted small">Aucun exercice commun pour l’instant.</p>`}</div>
+    ${tried.length && !q ? h`<div class="card flat"><b class="small">🆕 Jamais essayé</b>${tried.map((t) => h`<div class="item"><div class="ico">${t.lib.emoji}</div><div class="grow"><b>${t.lib.name}</b><div class="tiny muted">${t.reason}</div></div><button class="btn sm" data-act="libInfo" data-id="${t.lib.id}" aria-label="Voir ${t.lib.name}">Voir</button></div>`)}</div>` : ''}
+    <div class="card"><div class="row between"><h3>Mes exercices</h3><button class="btn sm" data-act="persNew">＋ Nouveau</button></div>${S.personal.filter((p) => match(p.name)).map((p) => h`<div class="item wraprow"><div class="ico">${p.data?.emoji || '💪'}</div><div class="grow"><b>${p.name}</b><div class="tiny muted">${exLine(normalizeEx(p.data))}</div></div><div class="row wrapf"><button class="btn sm" data-act="persInfo" data-id="${p.id}" aria-label="Voir ${p.name}">Voir</button>${shareButton('exercise', p.id)}</div></div>`)}${S.personal.length ? '' : h`<p class="muted small">Aucun exercice personnel.</p>`}</div>
+    <div class="card"><h3>Catalogue intégré (${lib.length})</h3>${lib.slice(0, S.exMore ? 200 : 15).map((x) => h`<div class="item"><div class="ico">${x.emoji}</div><div class="grow"><b>${x.name}</b><div class="tiny muted">${Object.entries(x.caps).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k]) => capL(k)).join(', ')} · difficulté ${x.diff}/5</div></div><button class="btn sm" data-act="libInfo" data-id="${x.id}" aria-label="Voir ${x.name}">Voir</button></div>`)}${!S.exMore && lib.length > 15 ? h`<button class="btn ghost" data-act="exMore">Voir les ${lib.length - 15} autres exercices</button>` : ''}</div>
+    <div class="card"><div class="row between"><h3>Exercices communs</h3><button class="btn sm" data-act="cexNew">＋ Proposer</button></div>${S.commonEx.filter((x) => match(x.name)).map((x) => h`<div class="item"><div class="ico">${x.data?.emoji || '💪'}</div><div class="grow"><b>${x.name}</b><div class="tiny muted">par ${x.author || 'compte supprimé'}</div></div><button class="btn sm" data-act="cexInfo" data-id="${x.id}" aria-label="Voir ${x.name}">Voir</button></div>`)}${S.commonEx.length ? '' : h`<p class="muted small">Aucun exercice commun pour l’instant.</p>`}</div>
     <details class="card"><summary><b>Sources d’inspiration</b></summary>${SOURCES.map((s) => h`<p class="small"><b>${s.title}</b> — ${s.by}<br><span class="muted">${s.note}</span></p>`)}</details>`;
 }
 INPUT.exQ = (el) => { S.filters.exq = el.value; clearTimeout(INPUT.exQ.t); INPUT.exQ.t = setTimeout(() => whenReleased(() => { render(); const i = $('[data-input=exQ]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }), 250); };
@@ -817,7 +831,7 @@ function vCommon() {
     ${sh.loading && !sh.common ? skeleton(3) : sh.error ? h`<div class="card flat"><p class="err">${sh.error}</p><button class="btn" data-act="commonReload">Réessayer</button></div>`
       : list.length ? list.map((x) => h`<div class="card"><div class="row"><div class="ico">${x.emoji}</div><div class="grow"><b>${x.title}</b><div class="muted small">par ${x.author || 'compte supprimé'}${x.mine ? ' (toi)' : ''} · ${x.activity ? activityLabel(x.activity, ctx()) + ' · ' : ''}~${x.durationMin} min · ${x.exerciseCount} exercice(s)</div>
           <div class="row wrapf tight">${levelTag(x.level)}${x.needs.length ? tag(x.needs.map((k) => EQUIPMENT[k] || k).join(', ')) : tag('sans matériel', 'ok')}${x.gradeHint ? tag('🧗 ' + gradeHintText(x.gradeHint), 'info') : ''}</div>${x.caps.length ? h`<div class="tiny muted">Capacités : ${x.caps.map(capL).join(', ')}</div>` : ''}${metaTags(x.level?.meta)}</div></div>
-          <div class="row wrapf"><button class="btn sm" data-act="commonOpen" data-id="${x.id}">Voir</button><button class="btn sm pri" data-act="commonCopy" data-id="${x.id}">Enregistrer dans mes séances</button></div></div>`)
+          <div class="row wrapf"><button class="btn sm" data-act="commonOpen" data-id="${x.id}" aria-label="Voir ${x.name || x.title}">Voir</button><button class="btn sm pri" data-act="commonCopy" data-id="${x.id}">Enregistrer dans mes séances</button></div></div>`)
       : empty(sh.common?.length ? 'Aucune séance ne correspond à ces filtres.' : 'La bibliothèque commune est vide pour l’instant : partage la première séance !')}`;
 }
 ACT.commonReload = () => loadCommon();

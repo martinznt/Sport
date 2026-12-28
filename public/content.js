@@ -241,7 +241,7 @@ export function vAdminChanges() {
 CHG.chgShow = (el) => { const on = showSet(); if (el.checked) on.add(el.dataset.id); else on.delete(el.dataset.id); ls.set(showKey(), [...on]); render(); };
 ACT.admAct = (el) => { S.admAct = el.dataset.v; render(); };
 /* Raccourcis ajoutés par un administrateur : sur une page, une indication qui mène à une autre (pour tout le monde). */
-const ROUTES = [['home/dash', 'Accueil'], ['profile/training', 'Mon entraînement'], ['library/home', 'Séances'], ['library/seances', 'Mes séances'], ['library/climbplan', 'Créer une séance'], ['library/exercises', 'Exercices'], ['library/catalog', 'Séances toutes prêtes'], ['profile/home', 'Profil'], ['profile/goals', 'Objectifs'], ['profile/perfs', 'Mesures'], ['profile/climbing', 'Carnet'], ['profile/equipment', 'Mes lieux'], ['settings/main', 'Paramètres']];
+const ROUTES = [['home/dash', 'Accueil'], ['profile/training', 'Volume et progrès'], ['library/home', 'Séances'], ['library/seances', 'Mes séances'], ['library/climbplan', 'Créer une séance'], ['library/exercises', 'Exercices'], ['library/catalog', 'Séances toutes prêtes'], ['profile/home', 'Profil'], ['profile/goals', 'Objectifs'], ['profile/perfs', 'Mesures'], ['profile/climbing', 'Carnet'], ['profile/equipment', 'Mes lieux'], ['settings/main', 'Paramètres']];
 ACT.hintNew = () => { if (!isAdmin()) return; const opt = (sel) => ROUTES.map(([k, l]) => h`<option value="${k}" ${k === sel ? 'selected' : ''}>${l}</option>`);
   openSheet(h`<form data-submit="hintGo" class="stack"><h2 style="margin:0">💡 Nouveau raccourci</h2><p class="small muted">Il s’affiche en haut de la page choisie, pour tout le monde ; chacun peut le masquer.</p>
     <label>Sur la page<select name="where">${opt('home/dash')}</select></label><label>Texte<input name="text" required maxlength="120" placeholder="Ex. Note ton max en bloc ici"></label>
@@ -477,7 +477,8 @@ SUBMIT.announceGo = async (f) => {
 export { announcements };
 
 /* ───────── Questions fréquentes et sources (administrateur) ───────── */
-export const faqAdminButtons = (id) => (isAdmin() ? h`<span class="row tight"><button class="btn sm ic" data-act="faqEdit" data-id="${id}" aria-label="Modifier">✏️</button><button class="btn sm ic danger" data-act="faqHide" data-id="${id}" aria-label="Supprimer">🗑</button></span>` : '');
+const faqQ = (id) => FAQ.find((x) => x[2] === id)?.[0] || '';
+export const faqAdminButtons = (id) => (isAdmin() ? h`<span class="row tight"><button class="btn sm ic" data-act="faqEdit" data-id="${id}" aria-label="Modifier : ${faqQ(id)}">✏️</button><button class="btn sm ic danger" data-act="faqHide" data-id="${id}" aria-label="Supprimer : ${faqQ(id)}">🗑</button></span>` : '');
 ACT.faqEdit = (el) => {
   const f = FAQ.find((x) => x[2] === el.dataset.id) || ['', '', ''];
   openSheet(h`<form data-submit="faqSave" class="stack"><input type="hidden" name="id" value="${f[2]}"><h2 style="margin:0">${f[2] ? '✏️ Modifier la question' : '＋ Nouvelle question'}</h2>

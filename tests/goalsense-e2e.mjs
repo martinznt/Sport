@@ -26,6 +26,14 @@ try {
     assert.ok(await page.locator('.brief .srcbadge, .brief .tiny:has-text("Pratique de terrain")').count() > 0, 'source ou « pratique de terrain » visible');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   });
+  await step('« Voir le fil » s’ouvre à la demande : séance, ce mois, objectif', async () => {
+    assert.equal(await page.locator('.filgoal:visible').count(), 0); await page.click('summary:has-text("Voir le fil")'); assert.deepEqual(await page.locator('.filgoal li b').allInnerTexts(), ['Cette séance', 'Ce mois', 'Mon objectif']);
+  });
+  await step('S07 : le curseur « pareil … du neuf » change le plan proposé', async () => {
+    await page.evaluate(async () => (await import('/state.js')).go('library', 'generate')); await page.waitForSelector('#main [data-act=genPlan]'); await page.click('#main [data-act=genPlan]'); await page.waitForSelector('[data-change=genVar]'); assert.equal(await page.inputValue('[data-change=genVar]'), '2');
+    await page.locator('[data-change=genVar]').focus(); await page.keyboard.press('ArrowRight'); await page.waitForFunction(async () => (await import('/state.js')).S.gen.plan?.variety === 'more'); assert.equal(await page.innerText('#genVarOut'), 'Beaucoup de neuf');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)); await page.evaluate(async () => (await import('/state.js')).go('library', 'seance', 's11-1')); await page.waitForSelector('[data-act=goalLineOff]');
+  });
   await step('« Masquer » cache la phrase et le garde en réglage', async () => {
     await page.click('[data-act=goalLineOff]'); await page.waitForFunction(() => !/Pour mon objectif/.test(document.querySelector('.brief')?.innerText || ''));
     assert.equal(await page.evaluate(async () => (await import('/state.js')).S.settings.goalLine), false);

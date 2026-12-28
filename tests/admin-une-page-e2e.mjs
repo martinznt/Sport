@@ -11,6 +11,7 @@ const env = makeEnv({ EDIT_PASSWORD: 'secret-admin-de-test' }), admin = new Clie
 await admin.register('ChefPage'); assert.equal((await admin.post('/api/admin/activate', { password: 'secret-admin-de-test' })).status, 200);
 const M = (await member.register('MembrePage')).data.user.id;
 const O = (await other.register('AutrePage')).data.user.id;
+await env.DB.prepare("UPDATE users SET email='autre@example.org', email_verified=0 WHERE id=?").bind(O).run();
 await member.post('/api/bugs', { id: 'bug-page-1', title: 'Bouton qui ne répond pas', description: 'Le bouton Enregistrer ne fait rien sur mon téléphone.', page: 'accueil' });
 const srv = await startServer(env), browser = await chromium.launch(process.env.PW_EXEC ? { executablePath: process.env.PW_EXEC } : {});
 const ctx = await browser.newContext({ viewport: { width: 360, height: 760 }, serviceWorkers: 'block', hasTouch: true });
@@ -25,11 +26,19 @@ try {
   await page.waitForSelector('nav.tabs'); await page.waitForFunction(async () => { const { S } = await import('/state.js'); return S.loaded && S.sync === 'ok' && S.user?.isAdmin; });
   await page.evaluate(async () => { const { S, putItem } = await import('/state.js'); putItem('config', 'main', { tourDone: true, asked: ['acts', 'place', 'minutes', 'perWeek', 'goal', 'avoid'] }); S.settings.onboarded = true; });
 
+  await step('première page : les trois lignes d’état se remplissent toutes seules, et la recherche garde ce qu’on écrit', async () => {
+    await page.route('**/api/admin/proposals**', async (r) => { await new Promise((ok) => setTimeout(ok, 1200)); await r.continue(); });
+    await hash('#/settings/admin'); await page.waitForSelector('[data-choice-group=etat] .setrow');
+    const champ = page.locator('main input[type=search], main input[name=q]').first(); await champ.click(); await champ.pressSequentially('exe', { delay: 60 });
+    await page.waitForFunction(() => { const x = [...document.querySelectorAll('[data-choice-group=etat] .setrow small')]; return x.length === 3 && x.every((y) => y.textContent && !y.textContent.includes('Lecture')); }, null, { timeout: 8000 });
+    assert.match(await page.locator('[data-choice-group=etat] [data-id=aInbox] small').innerText(), /^1 à lire$/);
+    assert.equal(await champ.inputValue(), 'exe'); await champ.fill(''); await page.unrouteAll({ behavior: 'wait' });
+  });
   await step('6 réglages ; chacun ouvre UNE page avec un sommaire, sans rien à dérouler', async () => {
     await hash('#/settings/admin'); await page.waitForSelector('section[aria-label="Rubriques de l’administration"]');
-    const names = await page.locator('section[aria-label="Rubriques de l’administration"] .setrow b').allInnerTexts();
-    assert.deepEqual(names.map((x) => x.trim()), /* lot 6 (S-2, Martin 17/12) : même ordre que le Livre de recettes */ ['Séances, exercices et objectifs', 'Personnes et accès', 'IA du site', 'Modifier le site', 'Données et sauvegardes', 'Signalements et demandes']);
-    const expected = { aPeople: ['users', 'roles', 'maintMode', 'defaults'], aInbox: ['bugs', 'members'], aEdit: ['siteicon', 'studio', 'changes'], aAI: ['assistant', 'lab'], aTech: ['release', 'health', 'audit', 'push', 'maint', 'code'] };
+    const names = await page.locator('section[aria-label="Rubriques de l’administration"] .porte b').allInnerTexts();
+    assert.deepEqual(names.map((x) => x.trim()), /* 27/12 (maquette de Martin) : cinq portes */ ['Contenu', 'Personnes et accès', 'IA du site', 'Modifier le site', 'Santé et journal']);
+    const expected = { aPeople: ['users', 'roles', 'maintMode', 'defaults'], aInbox: ['bugs', 'members'], aEdit: ['release', 'siteicon', 'studio', 'changes', 'push', 'code'], aAI: ['assistant', 'lab'], aTech: ['health', 'audit', 'maint'] };
     for (const [hub, secs] of Object.entries(expected)) {
       await hash('#/settings/' + hub); await page.waitForSelector('nav.adm-toc');
       const ids = await page.locator('main section.adm-sec').evaluateAll((list) => list.map((x) => x.id.replace('adm-', '')));
@@ -43,7 +52,7 @@ try {
 
   await step('ancienne adresse : #/settings/bugs ouvre « Signalements et demandes » et descend aux signalements', async () => {
     await hash('#/settings/bugs'); await page.waitForSelector('#adm-bugs');
-    assert.match(await page.locator('main h1').innerText(), /Signalements et demandes/);
+    assert.match(await page.locator('main h1').textContent(), /Signalements et demandes/);
     assert.ok(await page.locator('#adm-members').count(), 'les demandes sont sur la même page');
     await page.waitForFunction(() => { const r = document.getElementById('adm-bugs').getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight / 2; }, null, { timeout: 5000 }).catch(async (e) => { console.log(await page.evaluate(() => ({ y: scrollY, top: document.getElementById('adm-bugs').getBoundingClientRect().top, h: document.body.scrollHeight, ih: innerHeight }))); throw e; });
     assert.match(await page.locator('#adm-bugs').innerText(), /Bouton qui ne répond pas/);
@@ -84,6 +93,7 @@ try {
     assert.equal((await other.get('/api/auth/me')).status, 401, 'ses appareils doivent se reconnecter');
     assert.equal((await new Client(env).post('/api/auth/login', { username: 'AutrePage', password: 'motdepasse1' })).status, 401, 'l’ancien ne marche plus');
     assert.equal((await new Client(env).post('/api/auth/login', { username: 'AutrePage', password: 'NouveauSecret9' })).status, 200, 'le nouveau marche');
+    await page.click(`article.person[data-user="${O}"] [data-act=userEmailOk]`); await confirm(); await page.waitForFunction((id) => /e-mail vérifié/.test(document.querySelector(`article.person[data-user="${id}"]`)?.innerText || ''), O);
     await page.click(`article.person[data-user="${O}"] [data-act=userRename]`); await page.fill('#sheet input[name=username]', 'AutreRenomme');
     await page.click('#sheet form[data-submit=userRenameGo] button[type=submit]');
     await page.waitForFunction((id) => document.querySelector(`article.person[data-user="${id}"]`)?.innerText.includes('AutreRenomme'), O);

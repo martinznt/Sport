@@ -10,7 +10,7 @@ export { SHAPES, ZONES, FITNESS, BREATH, DAILY, SEXES, cleanBody, bodyAdjust } f
 
 /** Groupes d'affichage (rangement n° 2) : seulement l'ordre et les titres changent, pas les données. */
 const UPPER = ['bras', 'epaules', 'dos', 'pecs', 'avantbras'], PHYS_MUSCLE = ['v', 'bras', 'pecs', 'epaules', 'jambes', 'fessiers'];
-/** Formulaire (questionnaire de départ et Profil › Mon corps et mes préférences). act/inp : actions à brancher. */
+/** Formulaire (questionnaire de départ et Profil › Mon corps). act/inp : actions à brancher. */
 // Rangement n° 2, étape 2 (§3.5) : part = 'measures' | 'form' | 'change' montre une seule rubrique de la page « Mon corps » du profil,
 // avec les longues listes coupées en groupes de 7 choix au plus. Sans part (questionnaire de départ) : tout, comme avant.
 export function bodyFields(b = {}, { act = 'bodyPick', inp = 'bodyInput', onChange = false, st = {}, part = '' } = {}) {
