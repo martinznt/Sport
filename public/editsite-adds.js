@@ -127,7 +127,7 @@ ACT.itemRemove = async () => {
 function bar(on) {
   document.getElementById('eltbar')?.remove(); document.body.classList.toggle('eltpick', on); if (!on) return;
   const b = document.createElement('div'); b.id = 'eltbar';
-  b.innerHTML = h`<span data-elt-name>${raw(BAR_TXT)}</span><button class="btn sm" data-act="editMore" aria-label="Autres outils : commentaires, textes, mise en page">⋯</button><button class="btn sm pri" data-act="eltOff">Terminer</button>`.s; document.body.append(b);
+  b.innerHTML = h`<span data-elt-name>${raw(BAR_TXT)}</span><button class="btn sm" data-act="editMore" aria-label="Toutes les actions : commentaires, textes, mise en page">⋯</button><button class="btn sm pri" data-act="eltOff">Terminer</button>`.s; document.body.append(b);
 }
 ACT.eltOn = () => { if (!isAdmin()) return; S.eltMode = true; closeSheet(); bar(true); render(); };
 ACT.eltOff = () => { if (!S.eltMode) return; S.eltMode = false; closeRadial(); bar(false); render(); };
@@ -170,7 +170,7 @@ const RADIAL = [
   ['miseenpage', '🧩', 'Organiser toute la page : blocs, ordre, tailles, couleurs (pour tout le monde)', () => !!FEATURES[S.tab] && !document.getElementById('player')?.classList.contains('open')],
   ['texte', '✏️', 'Changer le texte touché', () => true],
   ['idee', '💡', 'Une idée sur cet élément', () => true],
-  ['plus', '⋯', 'Tout le reste', () => true],
+  ['plus', '⋯', 'Voir toutes les actions', () => true],
 ];
 /** Le bloc de page qui contient l'élément touché (« home.create »), s'il peut être déplacé ou changer de forme par la mise en page. */
 const blockOf = (p) => {

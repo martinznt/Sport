@@ -575,7 +575,7 @@ function vAdminHub(hub) {
   // Outils qui s'ouvrent ailleurs (sur la page à modifier, dans une fenêtre) : en tête de page.
   const quick = adminGroups()[HUB_KEY[hub]].filter((r) => r[0] !== 'setSub' || !HUB_SECTIONS[hub]().some(([id]) => id === r[1]));
   const secs = HUB_SECTIONS[hub]().map(([id, title, view]) => { let body = ''; try { body = view(); } catch (e) { console.error(e); body = h`<p class="small warn-t">« ${title} » n’a pas pu s’afficher : ${e.message}</p>`; } return [id, title, body]; }).filter(([, , body]) => body);
-  const all = [...(quick.length ? [['tools', '🧰 Outils', menuList(quick)]] : []), ...secs];
+  const all = [...(quick.length ? [['tools', '⚡ Accès rapides', menuList(quick)]] : []), ...secs];
   if (!all.length) return h`<p class="small muted">Aucun outil de cette rubrique pour tes rôles.</p>`;
   if (formeOf(hub) !== 'liste') return h`<p class="small muted pagehelp">${HUB_INTRO[hub]}</p>${rubForm(hub, all.map(([id, title, body]) => ({ id, title, body })))}`;
   const rubs = all.map(([id, title, body]) => ({ id, title, body })), seen = new Set(rubSeen(hub, rubs).map((x) => x.id)); all.splice(0, all.length, ...all.filter(([id]) => seen.has(id)));

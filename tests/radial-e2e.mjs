@@ -40,7 +40,7 @@ try {
     await mem.evaluate(async () => { location.hash = '#/home/dash'; await (await import('/content.js')).loadGlobal(); (await import('/state.js')).render(); }); await mem.waitForSelector('[data-block^="home."]');
     assert.equal(await mem.locator('[data-block="home.create"] [data-act=newChoose]:visible').count(), 0, 'le bouton est caché pour le membre'); assert.equal(await page.locator('[data-block="home.create"] [data-act=newChoose]').count(), 1, 'toujours là pour l’administrateur');
   });
-  await step('« Tout le reste » ouvre la fiche complète ; fermer le cercle ne change rien', async () => {
+  await step('« Voir toutes les actions » ouvre la fiche complète ; fermer le cercle ne change rien', async () => {
     await page.locator('[data-block="home.create"]').locator('[data-act=newChoose]').click(); await page.waitForSelector('#radial'); await page.click('#radial [data-id=plus]'); await page.waitForSelector('[data-elt-sheet]'); assert.equal(await page.locator('#radial').count(), 0);
     await page.click('#sheet [data-act=closeSheet]:visible >> nth=-1'); await page.locator('[data-block="home.create"]').locator('[data-act=newChoose]').click(); await page.waitForSelector('#radial'); await page.click('#radial [data-act=radialOff]'); assert.equal(await page.locator('#radial').count(), 0);
   });

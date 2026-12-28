@@ -93,7 +93,7 @@ try {
     assert.equal(await page.locator('#main [data-act=cpMin]').count() >= 9, true, 'toutes les durées restent');
     assert.equal(await page.locator('#main [data-act=cpStepTo][data-id="2"]').count(), 1, 'Objectifs détaillés reste');
   });
-  await step('Pas à pas : « Autres sports, lieux et horaires » ouvert, au plus 7 choix par groupe', async () => {
+  await step('Pas à pas : « Plusieurs sports, horaires et choix » ouvert, au plus 7 choix par groupe', async () => {
     if (!(await page.locator('#cp-more[open]').count())) await page.click('#cp-more > summary');
     await page.waitForSelector('#cp-more[open] [data-choice-group^=cp-autres-sports]');
     await checkPage(page, 'Pas à pas, plus de réglages');

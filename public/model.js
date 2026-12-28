@@ -44,7 +44,7 @@ export const CAPACITIES = {
 /** Options d'une liste de capacités, rangées par famille (Force, Puissance…), pour le sélecteur. */
 export function capOptionGroups(ids, selected, label = (id) => CAPACITIES[id]?.label || id) {
   const by = {}; for (const id of ids) { const f = CAPACITIES[id]?.family || 'autre'; (by[f] ||= []).push(id); }
-  return Object.entries(by).map(([f, list]) => `<optgroup label="${CAP_FAMILIES[f] || 'Autres'}">${list.sort((a, b) => String(label(a)).localeCompare(String(label(b)), 'fr')).map((id) => `<option value="${id}"${id === selected ? ' selected' : ''}>${String(label(id)).replace(/[<>&"]/g, '')}</option>`).join('')}</optgroup>`).join('');
+  return Object.entries(by).map(([f, list]) => `<optgroup label="${CAP_FAMILIES[f] || 'Sans famille'}">${list.sort((a, b) => String(label(a)).localeCompare(String(label(b)), 'fr')).map((id) => `<option value="${id}"${id === selected ? ' selected' : ''}>${String(label(id)).replace(/[<>&"]/g, '')}</option>`).join('')}</optgroup>`).join('');
 }
 export const CAP_FAMILIES = { force: 'Force', puissance: 'Puissance', gainage: 'Gainage', endurance: 'Endurance', technique: 'Technique', mobilite: 'Mobilité', prevention: 'Prévention' };
 

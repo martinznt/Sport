@@ -35,8 +35,9 @@ try {
     const b = await p.evaluate(() => [...document.querySelectorAll('#player .ptools .btn')].map((e) => { const r = e.getBoundingClientRect(); return [e.dataset.act, Math.round(r.y), Math.round(r.height)]; }));
     assert.deepEqual(b.map((x) => x[0]), ['pHurt', 'pSwap', 'pSets', 'pTools']); assert.ok(b.every((x) => x[1] === b[0][1] && x[2] >= 44), JSON.stringify(b));
   });
-  await step('« ⋯ Plus » garde Coach, Grand affichage et À deux, et le coach se règle de là', async () => {
-    await tap('#player [data-act=pTools]');
+  await step('« ⚙️ Réglages » garde Coach, Grand affichage et À deux, et le coach se règle de là', async () => {
+    assert.match(await p.locator('#player [data-act=pTools]').innerText(), /Réglages/); await tap('#player [data-act=pTools]');
+    assert.deepEqual(await p.locator('#sheet .kicker').allInnerTexts(), ['Ma séance', 'Pendant l’effort', 'À plusieurs'], 'les réglages sont rangés par sujet');
     for (const a of ['pVoice', 'pBig', 'duoOpen']) assert.equal(await p.locator(`#sheet [data-act=${a}]`).count(), 1, a);
     await tap('#sheet [data-act=pVoice]'); assert.equal(await p.evaluate(async () => (await import('/state.js')).S.settings.voice), true);
     assert.equal(await p.locator('#sheet.open').count(), 0, 'la fenêtre se ferme'); await tap('#player [data-act=pTools]'); await tap('#sheet [data-act=pVoice]');

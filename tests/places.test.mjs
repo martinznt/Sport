@@ -1,6 +1,6 @@
 // tests/places.test.mjs — lieux (salles, falaises et secteurs) et ce qui y a été fait.
 import assert from 'node:assert/strict';
-import { placeStats, allPlaces, placesOf, kindOfEnv } from '../public/places.js';
+import { placeStats, allPlaces, placesOf, kindOfEnv, KIND_LABEL } from '../public/places.js';
 let n = 0; const ok = (name, fn) => { fn(); n++; console.log('  ✓', name); };
 const envs = [{ id: 'g', name: 'Unibloc', type: 'escalade' }, { id: 'f', name: 'Fontainebleau', type: 'falaise', sectors: ['Bas Cuvier', 'Apremont'] }, { id: 'm', name: 'Maison', type: 'maison' }, { id: 'x', name: 'Vieille', type: 'escalade', archived: true }];
 const gr = (label, order) => ({ systemId: 's', label, order, levelId: 'l' + order, total: 8 });
@@ -25,5 +25,12 @@ ok('salle : séances, minutes, mesures ; l’ancien format (secteur = nom du lie
 });
 ok('tous les lieux regroupés (salles, falaises, maison), sans les archivés', () => {
   const g = allPlaces(envs, ctx); assert.deepEqual(g.map((x) => x.kind), ['salle', 'falaise', 'maison']); assert.equal(g[0].places.length, 1);
+});
+ok('pas de groupe « Autres lieux » : piscines et pistes ont leur groupe, « sans type » seulement s’il y en a', () => {
+  const e = [{ id: 'p', type: 'piscine' }, { id: 'q', type: 'piste' }, { id: 'm', type: 'maison' }];
+  const g = allPlaces(e, { sessions: [], ascents: [], perfs: [] });
+  assert.deepEqual(g.map((x) => x.kind), ['maison', 'eau']);
+  assert.equal(g.find((x) => x.kind === 'eau').places.length, 2);
+  assert.ok(!Object.values(KIND_LABEL).some(([, l]) => /^Autres/i.test(l)));
 });
 console.log(`\n${n} tests des lieux OK`);
