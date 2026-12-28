@@ -109,7 +109,7 @@ try {
     await look({ contrast: 'off', palette: 'contraste' }); assert.equal((await style()).map, false); await look({ palette: 'gres' });
   });
   await step('textes lisibles sur le nouveau fond (4,5 au moins), courbes comprises, clair et sombre', async () => {
-    await go('settings/dColors'); const n = await page.locator('#main .palette button').count(); const low = []; assert.ok(n >= 12, 'les 12 couleurs : ' + n);
+    await go('settings/dColors'); await page.click('.macouleur > summary'); const n = await page.locator('#main .palette button').count(); const low = []; assert.ok(n >= 12, 'les 12 couleurs : ' + n);
     for (const mode of ['light', 'dark']) for (let i = 0; i < n; i++) {
       await look({ mode }); await page.locator('#main .palette button').nth(i).click(); await page.waitForTimeout(60); const color = (await page.locator('#main .palette button').nth(i).innerText()).trim(); if (/Contraste/.test(color)) continue;
       const r = await page.evaluate(() => {
