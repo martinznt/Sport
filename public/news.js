@@ -72,6 +72,7 @@ export const GROSSES = [
     'Séances : six portes, puis la bonne liste',
     'Profil et progrès : cinq cartes avec ton dernier chiffre et ta courbe',
     'Pendant la séance : barre du bas fixe, haut allégé, ressenti seulement si tu veux',
+    'Le matériel d’une salle se règle à un seul endroit : la fiche du lieu',
     'Escalade : numéros sur la photo d’un projet, secteurs, deux côtés à comparer, contrôle à deux',
     'Tes séances s’impriment, tes notes se dictent',
     'Réglages plus courts, textes plus petits, « Ma couleur » en un seul bouton'] },
