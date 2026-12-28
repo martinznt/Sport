@@ -39,10 +39,11 @@ test('NV02 Créateur : cases de l’étape 1, séance proposée, retirer après 
   await go(page, 'library/climbplan', 'input[data-change=cpChoose][data-id=phases]');
   const boxes = page.locator('input[data-change=cpChoose]'); expect(await boxes.count()).toBeGreaterThanOrEqual(5);
   for (const b of await boxes.all()) if (await b.isChecked()) await b.click();
-  const total = async () => Number((await page.locator('.steps b').first().innerText()).match(/Étape \d+\/(\d+)/)[1]);
-  const n0 = await total();
-  await page.click('input[data-change=cpChoose][data-id=phases]'); expect(await total(), 'cocher « Les phases » montre « Ta structure »').toBe(n0 + 1);
-  await page.click('input[data-change=cpChoose][data-id=phases]'); expect(await total()).toBe(n0);
+  // 28/12 : plus de total « 1/6 » qui change ; c'est le bouton Suivant qui dit où l'on va.
+  const suivant = page.locator('.stepdock [data-act=cpStep][data-d="1"]');
+  await expect(suivant).not.toHaveText(/Voir la structure/);
+  await page.click('input[data-change=cpChoose][data-id=phases]'); await expect(suivant, 'cocher « Les phases » montre « Ta structure »').toHaveText(/Voir la structure/);
+  await page.click('input[data-change=cpChoose][data-id=phases]'); await expect(suivant).not.toHaveText(/Voir la structure/);
   await page.click('[data-act=cpSport][data-id=climbing_boulder]');
   await page.click('[data-act=cpQuick]'); await page.waitForSelector('#cpresult [data-act=cpExDrop]');
   const a = await cpState(page); expect(a.ex.length).toBeGreaterThan(1);
